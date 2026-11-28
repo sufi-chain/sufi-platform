@@ -36,6 +36,29 @@ public class RailFlyoutTests
     }
 
     [Fact]
+    public void IconRail_EnterOrSpace_OpensFlyoutAndTabsToChildLinks()
+    {
+        Assert.True(RailKeyboard.OpensFlyout("Enter", hasChildren: true));
+        Assert.True(RailKeyboard.OpensFlyout(" ", hasChildren: true));
+        Assert.False(RailKeyboard.FocusTrap);
+        var layout = File.ReadAllText(ThemeCssFiles.Find("src/SufiChain.SufiTheme.Blazor/Layouts/DualSidebarLayout.razor"));
+        Assert.Contains("SufiTheme.focusFirstIn", layout);
+        Assert.Contains("RailKeyboard.ChildLinkSelector", layout);
+        Assert.DoesNotContain("tabindex=\"0\"", layout.Split("SufiDualSidebar")[0]);
+        var css = File.ReadAllText(ThemeCssFiles.Find("src/SufiChain.SufiTheme.Blazor/wwwroot/sufi-theme.css"));
+        Assert.Contains(".sufi-dual-sidebar__panel--visible", css);
+        Assert.Contains("visibility: visible", css);
+    }
+
+    [Fact]
+    public void IconRail_EnterOnLeaf_Navigates()
+    {
+        Assert.True(RailKeyboard.Navigates("Enter", hasChildren: false, url: "/panel/helpdesk"));
+        Assert.False(RailKeyboard.OpensFlyout("Enter", hasChildren: false));
+        Assert.False(RailKeyboard.Navigates("Tab", hasChildren: false, url: "/panel/helpdesk"));
+    }
+
+    [Fact]
     public void RailItem_ReClickSelected_CollapsesFlyout()
     {
         Assert.True(RailFlyout.CollapseOnReClick(alreadySelected: true, pinned: false, expanded: true));

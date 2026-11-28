@@ -1414,6 +1414,11 @@ body:has(.sufi-app-shell--dual-sidebar) {
 
 .sufi-dual-sidebar__panel--visible {
     width: var(--sufi-expand-panel-width);
+    visibility: visible;
+}
+
+.sufi-dual-sidebar__panel:not(.sufi-dual-sidebar__panel--visible) {
+    visibility: hidden;
 }
 
 /* Unpinned flyout paints over the page. Below 1024px a light backdrop sits under it. */
@@ -1449,6 +1454,7 @@ body:has(.sufi-app-shell--dual-sidebar) {
 /* Hover expand behavior */
 .sufi-dual-sidebar:hover .sufi-dual-sidebar__panel {
     width: var(--sufi-expand-panel-width);
+    visibility: visible;
 }
 
 .sufi-dual-sidebar:not(:hover) .sufi-dual-sidebar__panel:not(.sufi-dual-sidebar__panel--visible) {

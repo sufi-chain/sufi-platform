@@ -344,3 +344,13 @@ export default {
     toggleSubmenu,
     setSubmenuExpanded
 };
+
+if (typeof window !== 'undefined') {
+    window.SufiTheme = window.SufiTheme || {};
+    window.SufiTheme.focusFirstIn = function (selector) {
+        var node = document.querySelector(selector);
+        if (node && typeof node.focus === 'function') {
+            node.focus();
+        }
+    };
+}

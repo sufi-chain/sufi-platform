@@ -434,6 +434,18 @@
     {
         await base.OnAfterRenderAsync(firstRender);
 
+        if (_focusFlyoutLinks)
+        {
+            _focusFlyoutLinks = false;
+            try
+            {
+                await JSRuntime.InvokeVoidAsync("SufiTheme.focusFirstIn", RailKeyboard.ChildLinkSelector);
+            }
+            catch (Exception ex) when (ex is JSException or JSDisconnectedException or ObjectDisposedException or InvalidOperationException)
+            {
+            }
+        }
+
         // Restore sidebar pinned state as soon as localStorage is available (independent of viewport).
         // Run until we've restored once so we don't depend on viewport init succeeding (fixes: menu closed on load while icon shows pinned).
         if (!_pinRestored)
@@ -563,6 +575,7 @@
     }
 
     private SufiDualSidebar? _dualSidebar;
+    private bool _focusFlyoutLinks;
 
     private void SelectMenuItem(ApplicationMenuItem menuItem)
     {
@@ -577,6 +590,7 @@
         if (menuItem.Items.Any())
         {
             _dualSidebar?.Expand();
+            _focusFlyoutLinks = true;
         }
         else if (!string.IsNullOrWhiteSpace(menuItem.Url))
         {
