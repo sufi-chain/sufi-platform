@@ -133,8 +133,14 @@
 	/// <summary>
 	/// Form input model bound from POST data.
 	/// </summary>
+	private LoginInputModel _input = new();
+
 	[SupplyParameterFromForm]
-	public LoginInputModel Input { get; set; } = new();
+	public LoginInputModel Input
+	{
+		get => _input;
+		set => _input = value;
+	}
 
 	private string? ErrorMessage { get; set; }
 	private string? UserNameError { get; set; }

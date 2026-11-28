@@ -18,7 +18,7 @@ public interface IAiProviderProfile
 
     bool RequiresExplicitBaseUrl { get; }
 
-    /// <summary>Name of the <see cref="Catalog.IModelCatalogProvider"/>, or null when this profile has no public catalog.</summary>
+    /// <summary>Name of the <c>IModelCatalogProvider</c>, or null when this profile has no public catalog.</summary>
     string? CatalogName { get; }
 
     /// <summary>Path appended to the base URL. OpenAI uses images/generations. OpenRouter uses images.</summary>

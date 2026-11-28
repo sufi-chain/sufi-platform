@@ -40,8 +40,14 @@ public class HooshvareRuntimeProviderErrorTests
         error.ToString().ShouldNotContain("sk-live");
         foreach (System.Collections.DictionaryEntry entry in error.Data)
         {
-            entry.Value?.ToString().ShouldNotContain("https://");
-            entry.Value?.ToString().ShouldNotContain("sk-live");
+            var text = entry.Value?.ToString();
+            if (text is null)
+            {
+                continue;
+            }
+
+            text.ShouldNotContain("https://");
+            text.ShouldNotContain("sk-live");
         }
     }
 
@@ -162,7 +168,7 @@ public class HooshvareRuntimeProviderErrorTests
                 NullLogger<HooshvareRuntimeAppService>.Instance)
         {
             var features = Substitute.For<IFeatureChecker>();
-            features.GetOrNullAsync(Arg.Any<string>()).Returns(Task.FromResult<string>(null!));
+            features.GetOrNullAsync(Arg.Any<string>()).Returns(Task.FromResult<string?>(null));
             var services = new ServiceCollection();
             services.AddSingleton(features);
             LazyServiceProvider = new AbpLazyServiceProvider(services.BuildServiceProvider());

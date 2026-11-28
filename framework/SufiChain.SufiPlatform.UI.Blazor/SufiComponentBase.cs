@@ -811,7 +811,7 @@ public abstract class SufiComponentBase : OwningComponentBase, IHandleEvent
     // ====== LIFECYCLE ======
 
     /// <summary>
-    /// Wraps parameter assignment and <see cref="OnInitializedAsync"/> so a disposed
+    /// Wraps parameter assignment and <see cref="Microsoft.AspNetCore.Components.ComponentBase.OnInitializedAsync"/> so a disposed
     /// Autofac scope during prerender teardown or fast navigation is not an error page.
     /// </summary>
     public override async Task SetParametersAsync(ParameterView parameters)

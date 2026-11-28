@@ -23,8 +23,14 @@ public partial class ForgotPassword
     [SupplyParameterFromQuery]
     public string? ReturnUrl { get; set; }
 
+    private ForgotPasswordInputModel _input = new();
+
     [SupplyParameterFromForm]
-    public ForgotPasswordInputModel Input { get; set; } = new();
+    public ForgotPasswordInputModel Input
+    {
+        get => _input;
+        set => _input = value;
+    }
 
     protected string? CaptchaChallengeId { get; set; }
 

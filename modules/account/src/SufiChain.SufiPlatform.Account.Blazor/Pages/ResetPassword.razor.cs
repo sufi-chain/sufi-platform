@@ -29,8 +29,14 @@ public partial class ResetPassword
     [SupplyParameterFromQuery]
     public string? Token { get; set; }
 
+    private ResetPasswordInputModel _input = new();
+
     [SupplyParameterFromForm]
-    public ResetPasswordInputModel Input { get; set; } = new();
+    public ResetPasswordInputModel Input
+    {
+        get => _input;
+        set => _input = value;
+    }
 
     protected bool IsTokenValid { get; set; }
 
