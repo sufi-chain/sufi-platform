@@ -558,7 +558,14 @@ public abstract class SufiAccountController : AbpController
                 return Redirect($"/account/login?error=UserNotFound&returnUrl={Uri.EscapeDataString(returnUrl)}");
             }
 
-            await _signInManager.SignInAsync(targetUser, isPersistent: false);
+            var principal = await _signInManager.CreateUserPrincipalAsync(targetUser);
+            if (!sourceLinkTenantId.HasValue && principal.Identity is ClaimsIdentity linkIdentity)
+            {
+                linkIdentity.AddClaim(new Claim(LinkedHostSession.SourceUserIdClaim, sourceLinkUserId.ToString("D")));
+                linkIdentity.AddClaim(new Claim(LinkedHostSession.SourceIsHostClaim, "true"));
+            }
+
+            await HttpContext.SignInAsync(_signInManager.AuthenticationScheme, principal);
         }
 
         await _securityLogAppService.SaveLoginEventAsync(
@@ -567,6 +574,55 @@ public abstract class SufiAccountController : AbpController
             targetUser.UserName);
 
         return LocalRedirect(returnUrl);
+    }
+
+    [HttpPost]
+    [Route("/account/back-to-host")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> BackToHost()
+    {
+        if (!LinkedHostSession.IsReturnToHostAvailable(
+                User.FindFirst(LinkedHostSession.SourceUserIdClaim)?.Value,
+                User.FindFirst(LinkedHostSession.SourceIsHostClaim)?.Value))
+        {
+            return Redirect(DefaultAuthenticatedReturnPath);
+        }
+
+        var sourceUserId = User.FindFirst(LinkedHostSession.SourceUserIdClaim)!.Value;
+        if (!Guid.TryParse(sourceUserId, out var hostUserId) || CurrentUser.Id is not Guid tenantUserId)
+        {
+            return Redirect("/account/login");
+        }
+
+        IdentityUser? hostUser;
+        var lockedOut = false;
+        using (CurrentTenant.Change(null))
+        {
+            hostUser = await _userManager.FindByIdAsync(hostUserId.ToString());
+            if (hostUser != null)
+            {
+                lockedOut = await _userManager.IsLockedOutAsync(hostUser);
+            }
+        }
+
+        var linkUserManager = HttpContext.RequestServices.GetRequiredService<IdentityLinkUserManager>();
+        var linked = hostUser != null && await linkUserManager.IsLinkedAsync(
+            new IdentityLinkUserInfo(hostUser.Id),
+            new IdentityLinkUserInfo(tenantUserId, CurrentTenant.Id));
+        if (hostUser == null ||
+            !LinkedHostSession.CanSignInAsHost(hostUser.IsActive, lockedOut, linked))
+        {
+            Logger.LogWarning("Back to host was refused for host user {HostUserId}.", hostUserId);
+            return Redirect("/account/login");
+        }
+
+        await SetTenantCookieAsync(null, tenantName: null);
+        using (CurrentTenant.Change(null))
+        {
+            await _signInManager.SignInAsync(hostUser, isPersistent: false);
+        }
+
+        return LocalRedirect(DefaultAuthenticatedReturnPath);
     }
 
     protected virtual void RejectLinkLogin(
