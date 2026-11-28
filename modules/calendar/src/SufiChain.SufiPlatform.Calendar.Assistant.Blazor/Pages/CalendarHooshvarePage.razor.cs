@@ -61,17 +61,11 @@ namespace SufiChain.SufiPlatform.Calendar.Hooshvare.Blazor.Pages;
 
 
 /// <summary>
-
 /// Calendar page with an overlay hooshvare widget. Composes
-
 /// <see cref="SufiCalendarScheduler"/> with <see cref="HooshvareChatWidget"/>.
-
 /// The assistant is calendar-aware through the Calendar MCP tools, and the chat
-
 /// composer supports press-and-hold voice/audio messages.
-
 /// Uses only the public Chat surface (<c>Communications.Chat.Blazor.Public</c>).
-
 /// </summary>
 
 public partial class CalendarHooshvarePageBase : CalendarHooshvareComponentBase, IAsyncDisposable
