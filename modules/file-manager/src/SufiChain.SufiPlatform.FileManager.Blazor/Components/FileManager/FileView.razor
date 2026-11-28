@@ -6,11 +6,20 @@
      @oncontextmenu:preventDefault
      @onclick="@HandleBackgroundClick">
     
-    @if (State.Contents == null || (!State.Contents.Folders.Any() && !State.Contents.Files.Any()))
+    @if (ShowEmptyFolder)
     {
         <div class="fm-empty-folder">
             <SbIcon Name="folder-open" Size="SbSize.Xl" Class="text-muted" />
             <p class="text-muted mt-3">@L["FolderIsEmpty"]</p>
+        </div>
+    }
+    else if (ShowPendingUpload)
+    {
+        <div class="fm-upload-pending">
+            @foreach (var name in PendingUploadNames)
+            {
+                <UploadProgress FileName="@name" Progress="100" StatusMessage="@L["Processing"]" CssClass="mb-2" />
+            }
         </div>
     }
     else
@@ -272,6 +281,11 @@
 
 @code {
     [Parameter] public FileManagerState State { get; set; } = new();
+    [Parameter] public IReadOnlyList<string> PendingUploadNames { get; set; } = Array.Empty<string>();
+
+    private bool FolderHasItems => State.Contents != null && (State.Contents.Folders.Any() || State.Contents.Files.Any());
+    private bool ShowPendingUpload => !FolderHasItems && PendingUploadNames.Count > 0;
+    private bool ShowEmptyFolder => !FolderHasItems && !ShowPendingUpload;
     [Parameter] public EventCallback<FolderTreeNodeDto> OnFolderOpen { get; set; }
     [Parameter] public EventCallback<FileItemDto> OnFileOpen { get; set; }
     [Parameter] public EventCallback<(HashSet<Guid> files, HashSet<Guid> folders)> OnSelectionChanged { get; set; }

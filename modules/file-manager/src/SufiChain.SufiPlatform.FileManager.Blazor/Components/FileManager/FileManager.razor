@@ -91,6 +91,7 @@
             {
                 <FileView 
                     State="@_state"
+                    PendingUploadNames="@_pendingUploadNames"
                     OnFolderOpen="@HandleFolderOpen"
                     OnFileOpen="@HandleFileOpen"
                     OnSelectionChanged="@HandleSelectionChanged"
@@ -263,6 +264,7 @@
     private bool _foldersDrawerOpen;
     private bool _newFolderModalOpen;
     private bool _uploadModalOpen;
+    private List<string> _pendingUploadNames = new();
     private SbConfirmDialog? _deleteConfirm;
     private bool _editModalOpen;
     private string _newFolderName = "";
@@ -627,8 +629,20 @@
     private async Task OnUploadCompleted(List<FileItemDto> uploadedItems)
     {
         _uploadModalOpen = false;
-        await RefreshAsync();
-        
+        _pendingUploadNames = uploadedItems
+            .Select(item => item.Name)
+            .Where(name => !string.IsNullOrWhiteSpace(name))
+            .ToList();
+        await InvokeAsync(StateHasChanged);
+        try
+        {
+            await RefreshAsync();
+        }
+        finally
+        {
+            _pendingUploadNames = new List<string>();
+        }
+
         if (uploadedItems.Count > 0)
         {
             await Notify.SuccessAsync(L["UploadedFilesSuccessfully", uploadedItems.Count]);

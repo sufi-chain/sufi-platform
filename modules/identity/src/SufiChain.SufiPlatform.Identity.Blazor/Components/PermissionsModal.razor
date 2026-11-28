@@ -131,6 +131,7 @@
 			<SbButton Variant="SbButtonVariant.Outline" OnClick="RequestCloseAsync">@L["Cancel"]</SbButton>
 			<SbButton Color="SbColor.Primary"
 					  Loading="IsOperationLoading(LoadingKeys.Save)"
+					  Disabled="@(IsOperationLoading(LoadingKeys.LoadPermissions) || GetTotalPermissionCount() == 0)"
 					  OnClick="SaveAsync">@L["Save"]</SbButton>
 		</SbStack>
 	</Footer>

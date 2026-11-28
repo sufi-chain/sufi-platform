@@ -88,29 +88,49 @@ public class FeatureManager : IFeatureManager, ISingletonDependency
 
         var featureValues = new Dictionary<string, FeatureNameValueWithGrantedProvider>();
 
-        foreach (var feature in featureDefinitions)
+        foreach (var provider in providerList)
         {
-            var featureNameValueWithGrantedProvider = new FeatureNameValueWithGrantedProvider(feature.Name, null);
-            foreach (var provider in providerList)
+            string? pk = null;
+            if (provider.Compatible(providerName))
             {
-                string? pk = null;
-                if (provider.Compatible(providerName))
+                pk = providerKey;
+            }
+
+            if (provider is FeaturesProvider stored)
+            {
+                foreach (var pair in await stored.GetAllAsync(pk))
                 {
-                    pk = providerKey;
+                    if (pair.Value == null || featureValues.ContainsKey(pair.Key))
+                    {
+                        continue;
+                    }
+
+                    featureValues[pair.Key] = new FeatureNameValueWithGrantedProvider(pair.Key, pair.Value)
+                    {
+                        Provider = new FeatureValueProviderInfo(provider.Name, pk)
+                    };
+                }
+
+                continue;
+            }
+
+            foreach (var feature in featureDefinitions)
+            {
+                if (featureValues.ContainsKey(feature.Name))
+                {
+                    continue;
                 }
 
                 var value = await provider.GetOrNullAsync(feature, pk);
-                if (value != null)
+                if (value == null)
                 {
-                    featureNameValueWithGrantedProvider.Value = value;
-                    featureNameValueWithGrantedProvider.Provider = new FeatureValueProviderInfo(provider.Name, pk);
-                    break;
+                    continue;
                 }
-            }
 
-            if (featureNameValueWithGrantedProvider.Value != null)
-            {
-                featureValues[feature.Name] = featureNameValueWithGrantedProvider;
+                featureValues[feature.Name] = new FeatureNameValueWithGrantedProvider(feature.Name, value)
+                {
+                    Provider = new FeatureValueProviderInfo(provider.Name, pk)
+                };
             }
         }
 

@@ -162,7 +162,7 @@
 				<SbButton Color="SbColor.Primary"
 						  OnClick="@SaveAsync"
 						  Loading="IsOperationLoading(LoadingKeys.SaveFeatures)"
-						  Disabled="@(!_groups.Any())">
+						  Disabled="@(IsOperationLoading(LoadingKeys.LoadFeatures) || !_groups.Any())">
 					@L["Save"]
 				</SbButton>
 			</SbStack>

@@ -63,6 +63,25 @@ public class FileManagerExplorerTests
     }
 
     [Fact]
+    public void Upload_InFlight_ShowsProgress_NotEmptyState()
+    {
+        var view = Read("Components", "FileManager", "FileView.razor");
+        view.ShouldContain("ShowPendingUpload");
+        view.ShouldContain("UploadProgress");
+        view.ShouldContain("ShowEmptyFolder => !FolderHasItems && !ShowPendingUpload");
+    }
+
+    [Fact]
+    public void Upload_Completes_ListRefreshes()
+    {
+        var manager = Read("Components", "FileManager", "FileManager.razor");
+        var completed = manager[manager.IndexOf("OnUploadCompleted", StringComparison.Ordinal)..];
+        completed.IndexOf("_pendingUploadNames", StringComparison.Ordinal)
+            .ShouldBeLessThan(completed.IndexOf("RefreshAsync", StringComparison.Ordinal));
+        completed.ShouldContain("_pendingUploadNames = new List<string>()");
+    }
+
+    [Fact]
     public void Upload_drop_zone_handles_drag_and_drop()
     {
         var razor = Read("Components", "Upload", "FileUploader.razor");

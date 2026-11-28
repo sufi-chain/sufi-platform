@@ -36,6 +36,27 @@ public class FeaturesStore : IFeaturesStore, ITransientDependency
     }
 
     [UnitOfWork]
+    public virtual async Task<Dictionary<string, string?>> GetAllAsync(string providerName, string providerKey)
+    {
+        var values = (await FeatureValueRepository.GetListAsync(providerName, providerKey))
+            .GroupBy(item => item.Name)
+            .ToDictionary(group => group.Key, group => (string?)group.First().Value);
+
+        var definitions = await FeatureDefinitionManager.GetAllAsync();
+        var cacheItems = new List<KeyValuePair<string, FeatureValueCacheItem>>(definitions.Count);
+        foreach (var definition in definitions)
+        {
+            values.TryGetValue(definition.Name, out var value);
+            cacheItems.Add(new KeyValuePair<string, FeatureValueCacheItem>(
+                CalculateCacheKey(definition.Name, providerName, providerKey),
+                new FeatureValueCacheItem(value)));
+        }
+
+        await Cache.SetManyAsync(cacheItems, FeatureValueCachePolicy.Create(), considerUow: true);
+        return values;
+    }
+
+    [UnitOfWork]
     public virtual async Task SetAsync(string name, string value, string providerName, string providerKey)
     {
         var featureValue = await FeatureValueRepository.FindAsync(name, providerName, providerKey);
