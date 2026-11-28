@@ -47,8 +47,14 @@ public partial class LoginWith2fa
     [SupplyParameterFromQuery]
     public string? PendingToken { get; set; }
 
+    private LoginWith2faInputModel _input = new();
+
     [SupplyParameterFromForm]
-    public LoginWith2faInputModel Input { get; set; } = new();
+    public LoginWith2faInputModel Input
+    {
+        get => _input;
+        set => _input = value;
+    }
 
     protected TwoFactorLoginOptionsDto? Options { get; set; }
 

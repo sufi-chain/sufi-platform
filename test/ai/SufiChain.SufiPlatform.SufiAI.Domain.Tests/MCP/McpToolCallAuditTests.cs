@@ -188,7 +188,8 @@ public class McpToolCallAuditTests
             new Dictionary<string, object?> { ["apiKey"] = "sk-abc", ["input"] = "hello" });
 
         result.Success.ShouldBeTrue(result.ErrorMessage);
-        h.Auditor.Received(1).RecordAsync(
+        // NSubstitute asserts when Received() matches. The returned task is not the assertion.
+        _ = h.Auditor.Received(1).RecordAsync(
             Arg.Is<McpToolCallAuditRecord>(r =>
                 r.ToolName == "demo.run" &&
                 r.Decision == McpToolCallDecision.Allowed &&
@@ -210,7 +211,8 @@ public class McpToolCallAuditTests
 
         result.ErrorMessage.ShouldBe(AgentCallErrorCodes.PermissionDenied);
         h.Probe.Calls.ShouldBe(0);
-        h.Auditor.Received(1).RecordAsync(
+        // NSubstitute asserts when Received() matches. The returned task is not the assertion.
+        _ = h.Auditor.Received(1).RecordAsync(
             Arg.Is<McpToolCallAuditRecord>(r =>
                 r.Decision == McpToolCallDecision.Denied &&
                 r.DecisionReason == AgentCallErrorCodes.PermissionDenied),
@@ -230,7 +232,8 @@ public class McpToolCallAuditTests
             result.Success.ShouldBeTrue(result.ErrorMessage);
         }
 
-        h.Auditor.Received(1).RecordAsync(
+        // NSubstitute asserts when Received() matches. The returned task is not the assertion.
+        _ = h.Auditor.Received(1).RecordAsync(
             Arg.Is<McpToolCallAuditRecord>(r =>
                 r.Identity.UserId == null &&
                 r.Identity.TenantId == TenantA &&

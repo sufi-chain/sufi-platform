@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using SufiChain.SufiPlatform.Settings.Blazor.Settings;
 using SufiChain.SufiPlatform.SufiAI.Blazor.Settings;
-using Volo.Abp.MultiTenancy;
 
 namespace SufiChain.SufiPlatform.SufiAI.Blazor.Pages.AI;
 
@@ -9,9 +8,6 @@ public partial class WebResearchSettingsRedirect : AIComponentBase
 {
     [Inject]
     protected NavigationManager NavigationManager { get; set; } = default!;
-
-    [Inject]
-    protected ICurrentTenant CurrentTenant { get; set; } = default!;
 
     protected override void OnInitialized()
     {
