@@ -205,7 +205,10 @@ public class SufiMultiTenantConnectionStringResolverTests
                 ConnectionStrings = tenantConnectionStrings ?? new ConnectionStrings()
             };
             tenantStore.FindAsync(tenantId.Value).Returns(configuration);
+            // sync EF SavingChanges path; async variants would block/deadlock; revisit with an async-only interceptor
+#pragma warning disable CS0618
             tenantStore.Find(tenantId.Value).Returns(configuration);
+#pragma warning restore CS0618
         }
 
         var services = new ServiceCollection();
