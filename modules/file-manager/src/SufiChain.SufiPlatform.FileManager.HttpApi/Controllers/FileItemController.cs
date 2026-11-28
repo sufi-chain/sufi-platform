@@ -417,10 +417,13 @@ public class FileItemController : SufiControllerBase, IFileItemAppService
         if (result.Content?.Content == null)
             return NotFound();
 
-        var contentType = FileDownloadHeaders.NormalizeContentType(result.Content.MimeType);
+        var contentType = FileDownloadHeaders.ContentType(result.Content.FileName, result.Content.MimeType);
         if (!string.IsNullOrWhiteSpace(result.Content.FileName))
         {
-            Response.Headers.ContentDisposition = FileDownloadHeaders.Attachment(result.Content.FileName);
+            Response.Headers.ContentDisposition = FileDownloadHeaders.DispositionFor(
+                result.Content.FileName,
+                contentType,
+                result.Content.PublicStructure);
         }
 
         return File(result.Content.Content, contentType);
@@ -436,10 +439,14 @@ public class FileItemController : SufiControllerBase, IFileItemAppService
             return Denied();
         if (result.Content?.Stream == null)
             return NotFound();
-        return File(
-            result.Content.Stream,
-            FileDownloadHeaders.NormalizeContentType(result.Content.MimeType),
-            enableRangeProcessing: true);
+        var contentType = FileDownloadHeaders.ContentType(result.Content.FileName, result.Content.MimeType);
+        if (result.Content.PublicStructure && FileDownloadHeaders.IsWebFont(result.Content.FileName, contentType)
+            && !string.IsNullOrWhiteSpace(result.Content.FileName))
+        {
+            Response.Headers.ContentDisposition = FileDownloadHeaders.Inline(result.Content.FileName);
+        }
+
+        return File(result.Content.Stream, contentType, enableRangeProcessing: true);
     }
 
     [HttpGet]

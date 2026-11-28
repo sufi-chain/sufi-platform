@@ -239,7 +239,9 @@ public class FileItemBlobAccessService
             Content = new StreamContentDto
             {
                 Stream = stream,
-                MimeType = NormalizeMimeType(metadata.MimeType)
+                MimeType = NormalizeMimeType(metadata.MimeType),
+                FileName = metadata.OriginalName,
+                PublicStructure = metadata.PublicStructure
             }
         };
     }
@@ -317,7 +319,8 @@ public class FileItemBlobAccessService
                     {
                         Content = blob,
                         MimeType = NormalizeMimeType(metadata.MimeType),
-                        FileName = metadata.OriginalName
+                        FileName = metadata.OriginalName,
+                        PublicStructure = metadata.PublicStructure
                     }
                 };
             }
@@ -355,9 +358,12 @@ public class FileItemBlobAccessService
             return (null, false);
         }
 
-        if (TokenMatchesFile(id, token) || await IsPublicStructureAsync(fileItem))
+        var publicStructure = await IsPublicStructureAsync(fileItem);
+        if (TokenMatchesFile(id, token) || publicStructure)
         {
-            return (MapToStreamMetadata(fileItem), false);
+            var metadata = MapToStreamMetadata(fileItem);
+            metadata.PublicStructure = publicStructure;
+            return (metadata, false);
         }
 
         if (_currentUser.IsAuthenticated && IsInCurrentTenant(fileItem) && await CanReadPrivateFileAsync(fileItem))

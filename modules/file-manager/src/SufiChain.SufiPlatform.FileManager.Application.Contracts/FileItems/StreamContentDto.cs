@@ -10,4 +10,8 @@ public class StreamContentDto
 {
     public Stream Stream { get; set; } = null!;
     public string MimeType { get; set; } = string.Empty;
+
+    public string FileName { get; set; } = string.Empty;
+
+    public bool PublicStructure { get; set; }
 }
