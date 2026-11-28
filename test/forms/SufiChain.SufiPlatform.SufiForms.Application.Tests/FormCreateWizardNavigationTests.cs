@@ -316,7 +316,7 @@ public class FormCreateWizardNavigationTests
             .Returns(new TaskCompletionSource<FormDefinitionDto>().Task);
         var wizard = new TimeoutWizard(service);
 
-        await wizard.BuildAsync();
+        await wizard.InvokeBuildAsync();
 
         wizard.CurrentStep.ShouldBe(1);
         wizard.IsBusy.ShouldBeFalse();
@@ -347,7 +347,7 @@ public class FormCreateWizardNavigationTests
 
         public bool IsBusy => Busy;
 
-        public Task BuildAsync() => base.BuildAsync();
+        public Task InvokeBuildAsync() => base.BuildAsync();
 
         protected override TimeSpan BuildClientTimeout => TimeSpan.FromMilliseconds(40);
 
