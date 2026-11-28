@@ -360,9 +360,7 @@ body:has(.sufi-app-shell--dual-sidebar) {
     transition: margin-left 0.25s ease;
 }
 
-/* When sidebar panel is expanded (hover or pinned), header + content slide right with it */
-.sufi-dual-sidebar:not(.sufi-dual-sidebar--disabled):hover ~ .sufi-app-shell__content-wrapper,
-.sufi-dual-sidebar:not(.sufi-dual-sidebar--disabled).sufi-dual-sidebar--expanded ~ .sufi-app-shell__content-wrapper,
+/* Only a pinned panel reserves content width. An unpinned flyout overlays the page. */
 .sufi-dual-sidebar:not(.sufi-dual-sidebar--disabled).sufi-dual-sidebar--pinned ~ .sufi-app-shell__content-wrapper {
     margin-left: calc(var(--sufi-sidebar-width, 60px) + var(--sufi-expand-panel-width, 260px) + var(--sufi-sidebar-content-gap, var(--sb-space-6)) - var(--sb-space-2));
 }
@@ -382,8 +380,6 @@ body:has(.sufi-app-shell--dual-sidebar) {
     transition: margin-right 0.25s ease;
 }
 
-[dir="rtl"] .sufi-dual-sidebar:not(.sufi-dual-sidebar--disabled):hover ~ .sufi-app-shell__content-wrapper,
-[dir="rtl"] .sufi-dual-sidebar:not(.sufi-dual-sidebar--disabled).sufi-dual-sidebar--expanded ~ .sufi-app-shell__content-wrapper,
 [dir="rtl"] .sufi-dual-sidebar:not(.sufi-dual-sidebar--disabled).sufi-dual-sidebar--pinned ~ .sufi-app-shell__content-wrapper {
     margin-left: 0;
     margin-right: calc(var(--sufi-sidebar-width, 60px) + var(--sufi-expand-panel-width, 260px) + var(--sufi-sidebar-content-gap, var(--sb-space-6)) - var(--sb-space-2));
@@ -428,8 +424,6 @@ body:has(.sufi-app-shell--dual-sidebar) {
     min-height: min-content;
 }
 
-[dir="rtl"] .sufi-dual-sidebar:not(.sufi-dual-sidebar--disabled):hover ~ .sufi-app-shell__content-wrapper .sufi-app-shell__main,
-[dir="rtl"] .sufi-dual-sidebar:not(.sufi-dual-sidebar--disabled).sufi-dual-sidebar--expanded ~ .sufi-app-shell__content-wrapper .sufi-app-shell__main,
 [dir="rtl"] .sufi-dual-sidebar:not(.sufi-dual-sidebar--disabled).sufi-dual-sidebar--pinned ~ .sufi-app-shell__content-wrapper .sufi-app-shell__main {
     right: calc(var(--sufi-sidebar-width, 60px) + var(--sufi-expand-panel-width, 260px) + var(--sb-space-6));
 }
@@ -479,8 +473,6 @@ body:has(.sufi-app-shell--dual-sidebar) {
     min-height: min-content;
 }
 
-[dir="ltr"] .sufi-dual-sidebar:not(.sufi-dual-sidebar--disabled):hover ~ .sufi-app-shell__content-wrapper .sufi-app-shell__main,
-[dir="ltr"] .sufi-dual-sidebar:not(.sufi-dual-sidebar--disabled).sufi-dual-sidebar--expanded ~ .sufi-app-shell__content-wrapper .sufi-app-shell__main,
 [dir="ltr"] .sufi-dual-sidebar:not(.sufi-dual-sidebar--disabled).sufi-dual-sidebar--pinned ~ .sufi-app-shell__content-wrapper .sufi-app-shell__main {
     left: calc(var(--sufi-sidebar-width, 60px) + var(--sufi-expand-panel-width, 260px) + var(--sb-space-6));
 }
@@ -1422,6 +1414,32 @@ body:has(.sufi-app-shell--dual-sidebar) {
 
 .sufi-dual-sidebar__panel--visible {
     width: var(--sufi-expand-panel-width);
+}
+
+/* Unpinned flyout paints over the page. Below 1024px a light backdrop sits under it. */
+.sufi-dual-sidebar:not(.sufi-dual-sidebar--pinned).sufi-dual-sidebar--expanded {
+    overflow: visible;
+}
+
+.sufi-dual-sidebar:not(.sufi-dual-sidebar--pinned) .sufi-dual-sidebar__panel--visible {
+    position: absolute;
+    inset-inline-start: var(--sufi-sidebar-width);
+    top: 0;
+    bottom: 0;
+    z-index: 3;
+}
+
+.sufi-dual-sidebar__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: transparent;
+}
+
+@media (max-width: 1024px) {
+    .sufi-dual-sidebar__backdrop {
+        background: rgba(15, 23, 42, 0.2);
+    }
 }
 
 .sufi-dual-sidebar--pinned .sufi-dual-sidebar__panel {

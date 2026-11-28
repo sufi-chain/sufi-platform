@@ -54,7 +54,7 @@
         </TopBar>
 
         <DualSidebar>
-            <SufiDualSidebar ExpandOnHover="@BlazorOptions.Value.ExpandOnHover" CanExpand="@(_selectedMenuItem?.Items.Any() == true)" Pinned="@_sidebarPinned" PinnedChanged="OnSidebarPinnedChanged"
+            <SufiDualSidebar @ref="_dualSidebar" ExpandOnHover="@BlazorOptions.Value.ExpandOnHover" CanExpand="@(_selectedMenuItem?.Items.Any() == true)" Pinned="@_sidebarPinned" PinnedChanged="OnSidebarPinnedChanged"
                              Open="@_mobileSidebarOpen">
                 <IconRail>
                     <SufiIconRail Dark="@BlazorOptions.Value.IconRailDarkMode">
@@ -562,10 +562,23 @@
         }
     }
 
+    private SufiDualSidebar? _dualSidebar;
+
     private void SelectMenuItem(ApplicationMenuItem menuItem)
     {
+        var alreadySelected = _selectedMenuItem?.Name == menuItem.Name;
+        if (RailFlyout.CollapseOnReClick(alreadySelected, _dualSidebar?.IsPinned == true, _dualSidebar?.IsExpanded == true))
+        {
+            _dualSidebar?.Collapse();
+            return;
+        }
+
         _selectedMenuItem = menuItem;
-        if (!menuItem.Items.Any() && !string.IsNullOrWhiteSpace(menuItem.Url))
+        if (menuItem.Items.Any())
+        {
+            _dualSidebar?.Expand();
+        }
+        else if (!string.IsNullOrWhiteSpace(menuItem.Url))
         {
             NavigationManager.NavigateTo(menuItem.Url);
         }
