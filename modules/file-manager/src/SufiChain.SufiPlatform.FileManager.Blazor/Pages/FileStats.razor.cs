@@ -27,6 +27,7 @@ public partial class FileStats : FileManagerComponentBase
     private FileItemDto? _viewingItem;
    private List<FileStructureDto> _structures = new();
    private FileStatistics _statistics = new();
+    private StorageQuotaDto? _quota;
     private bool _canDelete;
     private bool _statsReady;
     private bool _statsFailed;
@@ -155,6 +156,15 @@ public partial class FileStats : FileManagerComponentBase
             _statistics.AudioCount = (int)stats.AudioCount;
             _statistics.TotalSize = stats.TotalSize;
             _statsLoaded = true;
+            try
+            {
+                _quota = await FileItemAppService.GetStorageQuotaAsync();
+            }
+            catch (Exception quotaException)
+            {
+                _quota = null;
+                Logger.LogDebug(quotaException, "Storage quota could not be loaded.");
+            }
             _statsFailed = false;
         }
         catch (Exception exception)

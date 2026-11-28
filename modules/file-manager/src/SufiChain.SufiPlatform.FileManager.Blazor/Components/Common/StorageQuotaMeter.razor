@@ -1,5 +1,6 @@
 @namespace SufiChain.SufiPlatform.FileManager.Blazor.Components.Common
 @using Microsoft.Extensions.Localization
+@using SufiChain.SufiPlatform.FileManager.Blazor.Helpers
 @inject IStringLocalizer<SufiFileManagerResource> L
 <div class="storage-quota-meter @CssClass">
     @if (Quota != null)
@@ -7,8 +8,8 @@
         <SbStack Direction="SbStackDirection.Row" Justify="SbJustify.SpaceBetween" Align="SbAlign.Center" Class="mb-2">
             <span class="fw-bold">@L["StorageUsage"]</span>
             <span class="text-muted">
-                @L["Megabytes", Quota.UsedMB.ToString("0.##")] /
-                @(Quota.IsUnlimited ? L["Unlimited"] : L["Megabytes", Quota.LimitMB.ToString("0.##")])
+                @FileManagerHelpers.FormatFileSize(Quota.UsedBytes) /
+                @(Quota.IsUnlimited ? L["Unlimited"] : FileManagerHelpers.FormatFileSize(Quota.LimitBytes))
             </span>
         </SbStack>
 
@@ -25,7 +26,7 @@
                 <small class="text-muted">
                     <div>
                         @L["Available"]:
-                        @(Quota.IsUnlimited ? L["Unlimited"] : L["Megabytes", Quota.AvailableMB.ToString("0.##")])
+                        @(Quota.IsUnlimited ? L["Unlimited"] : FileManagerHelpers.FormatFileSize(Quota.AvailableBytes))
                     </div>
                     @if (Quota.PercentageUsed >= 90 && Quota.PercentageUsed < 100)
                     {

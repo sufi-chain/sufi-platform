@@ -41,7 +41,7 @@ public static class SufiFileManagerFeatures
         public const string MaxBytes = GroupName + ".Storage.MaxBytes";
 
         public const string DefaultProvider = Providers.Database;
-        public const string DefaultMaxBytes = "100000000";
+        public const string DefaultMaxBytes = "104857600";
 
         public static class Providers
         {

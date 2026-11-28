@@ -43,6 +43,10 @@
 				<Icon><SbIcon Name="folder" Size="SbSize.Lg" Color="SbColor.Warning" /></Icon>
 			</SbStatCard>
 		</SbStack>
+		@if (_quota != null)
+		{
+			<p class="fm-quota-counted text-muted">@L["QuotaCountedToward", FileManagerHelpers.FormatFileSize(_quota.UsedBytes)]</p>
+		}
 			}
 		</ChildContent>
 	</SbLoadingSkeleton>
