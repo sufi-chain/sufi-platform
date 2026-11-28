@@ -487,6 +487,8 @@
     "ExpirationCustomRange": "Enter a number of minutes from {0} to {1}.",
     "CreateLink": "Create Link",
     "Link": "Link",
+    "ItemId": "ID",
+    "ItemIdCopied": "Copied",
     "CopyToClipboard": "Copy to clipboard",
     "CopyToClipboardFailed": "Failed to copy to clipboard",
     "LinkCreated": "Link created",

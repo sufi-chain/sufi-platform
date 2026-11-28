@@ -435,6 +435,8 @@
     "ExpirationCustomRange": "أدخل عدد الدقائق من {0} إلى {1}.",
     "CreateLink": "إنشاء رابط",
     "Link": "الرابط",
+    "ItemId": "المعرف",
+    "ItemIdCopied": "تم النسخ",
     "CopyToClipboard": "نسخ إلى الحافظة",
     "CopyToClipboardFailed": "فشل النسخ إلى الحافظة",
     "LinkCreated": "تم إنشاء الرابط",

@@ -424,6 +424,8 @@
     "ExpirationCustomRange": "تعداد دقیقه‌ها را از {0} تا {1} وارد کنید.",
     "CreateLink": "ایجاد لینک",
     "Link": "لینک",
+    "ItemId": "شناسه",
+    "ItemIdCopied": "کپی شد",
     "CopyToClipboard": "کپی به کلیپبورد",
     "CopyToClipboardFailed": "کپی به کلیپبورد ناموفق بود",
     "LinkCreated": "لینک ایجاد شد",
