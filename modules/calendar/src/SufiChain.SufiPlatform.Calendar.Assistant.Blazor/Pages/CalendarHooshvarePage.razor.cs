@@ -254,6 +254,10 @@ public partial class CalendarHooshvarePageBase : CalendarHooshvareComponentBase,
 
     {
 
+        // TODO(V278): Hide the global AI launcher while this page is open, and release it in DisposeAsync.
+        // origin/fix/11.3.0-lane4-conversation's sufi-platform branch has no platform UI suppression abstraction.
+        // Do not call the pro-module GlobalAiLauncherSuppression type from this platform page.
+
         HubClientService.MessageReceived += OnMessageReceivedAsync;
 
         HubClientService.UsageLimitExceeded += OnUsageLimitExceededAsync;
