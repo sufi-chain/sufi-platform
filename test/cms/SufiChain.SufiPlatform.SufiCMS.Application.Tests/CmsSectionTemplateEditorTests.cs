@@ -176,7 +176,7 @@ public class CmsSectionTemplateEditorTests
         public int IgnoredTenantLookupCount { get; private set; }
 
         public TenantScopedPageAppService(Guid? tenantId, Page? filtered, Page? unfiltered, CmsPageDraftService? drafts = null)
-            : base(null!, drafts!, null!, null!, null!, null!, null!)
+            : base(null!, drafts!, null!, null!, null!, null!, null!, null!)
         {
             _tenantId = tenantId;
             _filtered = filtered;
