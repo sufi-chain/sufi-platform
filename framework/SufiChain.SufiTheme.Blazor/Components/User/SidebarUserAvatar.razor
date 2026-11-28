@@ -61,6 +61,18 @@
                         {
                             <SbDivider />
                         }
+                        else if (BackToHostNavigation.IsBackToHost(menuItem.Url))
+                        {
+                            <BackToHostSubmit>
+                                <Icon>
+                                    @if (!string.IsNullOrEmpty(menuItem.Icon) && SufiIcons.GetIcon(menuItem.Icon) != null)
+                                    {
+                                        <SbIcon Name="@menuItem.Icon" />
+                                    }
+                                </Icon>
+                                <ChildContent>@menuItem.DisplayName</ChildContent>
+                            </BackToHostSubmit>
+                        }
                         else
                         {
                             <SbMenuItem OnClick="() => NavigateToAsync(menuItem.Url, menuItem.Target)">
