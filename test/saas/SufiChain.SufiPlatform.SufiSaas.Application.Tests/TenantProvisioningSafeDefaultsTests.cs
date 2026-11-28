@@ -184,8 +184,8 @@ public class TenantProvisioningSafeDefaultsTests
         public Task<Tenant> ExposeEnsureTenantAsync(TenantRequest request, Guid editionId) =>
             EnsureTenantAsync(request, editionId);
 
-        public Task ExposePersistFailureAsync(Guid requestId, string error) =>
-            PersistFailureAsync(requestId, error);
+        public Task ExposePersistFailureAsync(Guid requestId, string error, string errorCode) =>
+            PersistFailureAsync(requestId, error, errorCode);
     }
 
     [Fact]
@@ -297,10 +297,11 @@ public class TenantProvisioningSafeDefaultsTests
             Substitute.For<ISettingManager>(),
             uows);
 
-        await job.ExposePersistFailureAsync(request.Id, "Password=***");
+        await job.ExposePersistFailureAsync(request.Id, "Password=***", "SufiSaas:TenantProvisioningFailed");
 
         request.Status.ShouldBe(TenantRequestStatus.Failed);
         request.LastError.ShouldBe("Password=***");
+        request.LastErrorCode.ShouldBe("SufiSaas:TenantProvisioningFailed");
         request.LastFailedAt.ShouldBe(failedAt);
         await uow.Received(1).CompleteAsync(Arg.Any<System.Threading.CancellationToken>());
     }
