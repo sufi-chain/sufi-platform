@@ -15,6 +15,7 @@ using Volo.Abp;
 using Volo.Abp.AspNetCore.Mvc;
 using Volo.Abp.Domain.Entities;
 using Volo.Abp.Settings;
+using Volo.Abp.Uow;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.Security.Claims;
 using IdentityUser = SufiChain.SufiPlatform.Identity.IdentityUser;
@@ -126,23 +127,36 @@ public abstract class SufiAccountController : AbpController
         Response.Headers.CacheControl = "no-store, no-cache, must-revalidate";
         Response.Headers["Clear-Site-Data"] = "\"cookies\"";
 
-        try
+        await LogoutSession.RunAsync(
+            () => SaveLogoutLogIsolatedAsync(userName),
+            () => _signInManager.SignOutAsync(),
+            [
+                () => HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme),
+                () => HttpContext.SignOutAsync(IdentityConstants.ExternalScheme),
+                () => HttpContext.SignOutAsync(IdentityConstants.TwoFactorUserIdScheme)
+            ],
+            ex => Logger.LogWarning(ex, "A logout step failed and was skipped."));
+    }
+
+    private async Task SaveLogoutLogIsolatedAsync(string? userName)
+    {
+        var uowManager = LazyServiceProvider.LazyGetService<IUnitOfWorkManager>();
+        if (uowManager == null)
         {
-            await _securityLogAppService.SaveLoginEventAsync(
-                IdentitySecurityLogIdentityConsts.Identity,
-                IdentitySecurityLogActionConsts.Logout,
-                userName);
-        }
-        catch (Exception ex)
-        {
-            Logger.LogWarning(ex, "Logout security log was not saved.");
+            await SaveLogoutLogAsync(userName);
+            return;
         }
 
-        await _signInManager.SignOutAsync();
-        await HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
-        await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
-        await HttpContext.SignOutAsync(IdentityConstants.TwoFactorUserIdScheme);
+        using var uow = uowManager.Begin(requiresNew: true, isTransactional: true);
+        await SaveLogoutLogAsync(userName);
+        await uow.CompleteAsync();
     }
+
+    private Task SaveLogoutLogAsync(string? userName) =>
+        _securityLogAppService.SaveLoginEventAsync(
+            IdentitySecurityLogIdentityConsts.Identity,
+            IdentitySecurityLogActionConsts.Logout,
+            userName);
 
     /// <summary>
     /// Initiates external login challenge (Google, Microsoft, Facebook, etc.).
@@ -412,7 +426,19 @@ public abstract class SufiAccountController : AbpController
 
         try
         {
-            await _signInManager.SignInAsync(user, rememberMe);
+            await _signInManager.SignInAsync(user, LoginCookiePersistence.Create(rememberMe));
+            var cultureCookie = HttpContext.RequestServices.GetService<ILoginCultureCookieWriter>();
+            if (cultureCookie != null)
+            {
+                try
+                {
+                    await cultureCookie.AppendForUserAsync(HttpContext, user.Id);
+                }
+                catch (Exception exception)
+                {
+                    Logger.LogWarning(exception, "Saved language was not written to the culture cookie.");
+                }
+            }
         }
         catch (Exception ex)
         {
@@ -532,7 +558,14 @@ public abstract class SufiAccountController : AbpController
                 return Redirect($"/account/login?error=UserNotFound&returnUrl={Uri.EscapeDataString(returnUrl)}");
             }
 
-            await _signInManager.SignInAsync(targetUser, isPersistent: false);
+            var principal = await _signInManager.CreateUserPrincipalAsync(targetUser);
+            if (!sourceLinkTenantId.HasValue && principal.Identity is ClaimsIdentity linkIdentity)
+            {
+                linkIdentity.AddClaim(new Claim(LinkedHostSession.SourceUserIdClaim, sourceLinkUserId.ToString("D")));
+                linkIdentity.AddClaim(new Claim(LinkedHostSession.SourceIsHostClaim, "true"));
+            }
+
+            await HttpContext.SignInAsync(_signInManager.AuthenticationScheme, principal);
         }
 
         await _securityLogAppService.SaveLoginEventAsync(
@@ -541,6 +574,55 @@ public abstract class SufiAccountController : AbpController
             targetUser.UserName);
 
         return LocalRedirect(returnUrl);
+    }
+
+    [HttpPost]
+    [Route("/account/back-to-host")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> BackToHost()
+    {
+        if (!LinkedHostSession.IsReturnToHostAvailable(
+                User.FindFirst(LinkedHostSession.SourceUserIdClaim)?.Value,
+                User.FindFirst(LinkedHostSession.SourceIsHostClaim)?.Value))
+        {
+            return Redirect(DefaultAuthenticatedReturnPath);
+        }
+
+        var sourceUserId = User.FindFirst(LinkedHostSession.SourceUserIdClaim)!.Value;
+        if (!Guid.TryParse(sourceUserId, out var hostUserId) || CurrentUser.Id is not Guid tenantUserId)
+        {
+            return Redirect("/account/login");
+        }
+
+        IdentityUser? hostUser;
+        var lockedOut = false;
+        using (CurrentTenant.Change(null))
+        {
+            hostUser = await _userManager.FindByIdAsync(hostUserId.ToString());
+            if (hostUser != null)
+            {
+                lockedOut = await _userManager.IsLockedOutAsync(hostUser);
+            }
+        }
+
+        var linkUserManager = HttpContext.RequestServices.GetRequiredService<IdentityLinkUserManager>();
+        var linked = hostUser != null && await linkUserManager.IsLinkedAsync(
+            new IdentityLinkUserInfo(hostUser.Id),
+            new IdentityLinkUserInfo(tenantUserId, CurrentTenant.Id));
+        if (hostUser == null ||
+            !LinkedHostSession.CanSignInAsHost(hostUser.IsActive, lockedOut, linked))
+        {
+            Logger.LogWarning("Back to host was refused for host user {HostUserId}.", hostUserId);
+            return Redirect("/account/login");
+        }
+
+        await SetTenantCookieAsync(null, tenantName: null);
+        using (CurrentTenant.Change(null))
+        {
+            await _signInManager.SignInAsync(hostUser, isPersistent: false);
+        }
+
+        return LocalRedirect(DefaultAuthenticatedReturnPath);
     }
 
     protected virtual void RejectLinkLogin(
