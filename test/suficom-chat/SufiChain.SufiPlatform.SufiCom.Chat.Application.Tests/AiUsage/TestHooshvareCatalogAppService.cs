@@ -160,6 +160,11 @@ public class TestHooshvareCatalogAppService : IHooshvareCatalogAppService
 
     }
 
+    public Task<HooshvareCatalogItemDto> FindExistingAsync(Guid id)
+    {
+        return GetAsync(id);
+    }
+
     public void Add(HooshvareCatalogItemDto item)
     {
         _items.RemoveAll(existing => existing.Id == item.Id);

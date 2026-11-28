@@ -130,7 +130,8 @@ public class FolderRoleGrantTests
                 Substitute.For<IFileItemRepository>(),
                 Substitute.For<IFileStructureRepository>()),
             store,
-            Substitute.For<IPermissionChecker>())
+            Substitute.For<IPermissionChecker>(),
+            Substitute.For<SufiChain.SufiPlatform.FileManager.Caching.IStructureCache>())
         {
             LazyServiceProvider = LazyGuids()
         };

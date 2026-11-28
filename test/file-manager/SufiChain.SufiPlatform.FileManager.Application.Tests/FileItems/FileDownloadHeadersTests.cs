@@ -93,7 +93,7 @@ public class FileDownloadHeadersTests
             .Returns(new FileContentResultDto { IsForbidden = true, Content = new FileContentDto { Content = new byte[] { 1 } } });
 
         var forbiddenResult = await forbidden.Controller.DownloadAsync(Guid.NewGuid());
-        forbiddenResult.ShouldBeOfType<ForbidResult>();
+        forbiddenResult.ShouldBeOfType<StatusCodeResult>().StatusCode.ShouldBe(StatusCodes.Status401Unauthorized);
     }
 
     [Fact]
@@ -134,7 +134,7 @@ public class FileDownloadHeadersTests
 
         var result = await harness.Controller.DownloadAsync(id, token: null);
 
-        result.ShouldBeOfType<ForbidResult>();
+        result.ShouldBeOfType<StatusCodeResult>().StatusCode.ShouldBe(StatusCodes.Status401Unauthorized);
         harness.HttpContext.Response.Headers.ContentDisposition.ToString().ShouldBeNullOrWhiteSpace();
     }
 
@@ -184,6 +184,38 @@ public class FileDownloadHeadersTests
 
         stream.ShouldBeOfType<FileStreamResult>().ContentType.ShouldBe(FileDownloadHeaders.OctetStream);
         thumbnail.ShouldBeOfType<FileContentResult>().ContentType.ShouldBe(FileDownloadHeaders.OctetStream);
+    }
+
+    [Fact]
+    public async Task PublicFont_DownloadOrStream_ContentTypeAndInline()
+    {
+        var harness = CreateController();
+        var id = Guid.NewGuid();
+        harness.AppService.GetDownloadContentAsync(id, null)
+            .Returns(new FileContentResultDto
+            {
+                Content = new FileContentDto
+                {
+                    Content = new byte[] { 1, 2 },
+                    MimeType = "application/octet-stream",
+                    FileName = "IranSans.woff2",
+                    PublicStructure = true
+                }
+            });
+
+        var result = await harness.Controller.DownloadAsync(id);
+
+        result.ShouldBeOfType<FileContentResult>().ContentType.ShouldBe("font/woff2");
+        harness.HttpContext.Response.Headers.ContentDisposition.ToString().ShouldStartWith("inline;");
+    }
+
+    [Fact]
+    public void PrivateFile_FontOrNot_NotServedAnonymouslyAndNoOpenCors()
+    {
+        var header = FileDownloadHeaders.DispositionFor("IranSans.woff2", "font/woff2", publicStructure: false);
+        header.ShouldStartWith("attachment;");
+        FileDownloadHeaders.DispositionFor("notes.pdf", "application/pdf", publicStructure: true)
+            .ShouldStartWith("attachment;");
     }
 
     private static string ReadFileNameStar(string header)

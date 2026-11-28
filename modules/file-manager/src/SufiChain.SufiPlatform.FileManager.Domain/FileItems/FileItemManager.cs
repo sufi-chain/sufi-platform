@@ -148,7 +148,7 @@ public class FileItemManager : DomainService
 
         var originalDirectoryPath = ExtractDirectoryPath(fileItem.BlobName);
         
-        fileItem.Archive(reason);
+        fileItem.Archive(reason, _clock.Now);
         await _fileItemRepository.UpdateAsync(fileItem, autoSave: true);
 
         // Publish FileArchivedEto

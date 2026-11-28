@@ -1,5 +1,5 @@
 @inherits FileManagerComponentBase
-<div class="fm-context-menu @(_isVisible ? "visible" : "")" style="left: @(_posX)px; top: @(_posY)px;" @onclick:stopPropagation>
+<div @ref="_menu" class="fm-context-menu @(_isVisible ? "visible" : "")" style="left: @(_posX)px; top: @(_posY)px;" @onclick:stopPropagation>
     @if (_isVisible)
     {
         <div class="fm-context-menu-content">
@@ -29,6 +29,13 @@
             @if (_hasSelection)
             {
                 <div class="fm-menu-divider"></div>
+                @if (_isFile && _canArchive)
+                {
+                    <div class="fm-menu-item" @onclick="@HandleArchive">
+                        <SbIcon Name="archive" />
+                        <span>@L["Archive"]</span>
+                    </div>
+                }
                 <div class="fm-menu-item @(_canDelete ? "" : "disabled")" @onclick="@HandleDelete">
                     <SbIcon Name="trash" />
                     <span>@L["Delete"]</span>
@@ -85,6 +92,7 @@
     [Parameter] public EventCallback OnCopy { get; set; }
     [Parameter] public EventCallback OnPaste { get; set; }
     [Parameter] public EventCallback OnDelete { get; set; }
+    [Parameter] public EventCallback OnArchive { get; set; }
     [Parameter] public EventCallback OnRename { get; set; }
     [Parameter] public EventCallback OnNewFolder { get; set; }
     [Parameter] public EventCallback OnDownload { get; set; }
@@ -96,6 +104,10 @@
     [Parameter] public string? EditImageLabel { get; set; }
     [Parameter] public bool CanPaste { get; set; }
 
+    [Inject] private IJSRuntime Js { get; set; } = default!;
+
+    private ElementReference _menu;
+    private bool _clampPending;
     private bool _isVisible = false;
     private double _posX = 0;
     private double _posY = 0;
@@ -104,16 +116,56 @@
     private bool _hasSelection => _fileId.HasValue || _folderId.HasValue;
     private bool _isFile => _fileId.HasValue;
     private bool _canDelete;
+    private bool _canArchive;
 
-    public void Show(double x, double y, Guid? fileId, Guid? folderId, bool canDelete)
+    public void Show(double x, double y, Guid? fileId, Guid? folderId, bool canDelete, bool canArchive)
     {
         _posX = x;
         _posY = y;
         _fileId = fileId;
         _folderId = folderId;
         _canDelete = canDelete;
+        _canArchive = canArchive;
         _isVisible = true;
+        _clampPending = true;
         StateHasChanged();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_isVisible || !_clampPending)
+        {
+            return;
+        }
+
+        _clampPending = false;
+        try
+        {
+            var module = await Js.InvokeAsync<IJSObjectReference>(
+                "import",
+                "./_content/SufiChain.SufiPlatform.FileManager.Blazor/js/sufi-file-manager.js?v=file-manager-upload-v2");
+            var box = await module.InvokeAsync<MenuBox?>("clampFixedMenu", _menu, ContextMenuPlacement.Margin);
+            if (box == null)
+            {
+                return;
+            }
+
+            if (Math.Abs(box.Left - _posX) > 0.5 || Math.Abs(box.Top - _posY) > 0.5)
+            {
+                _posX = box.Left;
+                _posY = box.Top;
+                StateHasChanged();
+            }
+        }
+        catch (JSException)
+        {
+        }
+    }
+
+    private sealed class MenuBox
+    {
+        public double Left { get; set; }
+        public double Top { get; set; }
     }
 
     public void Hide()
@@ -145,6 +197,17 @@
         if (!CanPaste) return;
         Hide();
         await OnPaste.InvokeAsync();
+    }
+
+    private async Task HandleArchive()
+    {
+        if (!_isFile || !_canArchive)
+        {
+            return;
+        }
+
+        Hide();
+        await OnArchive.InvokeAsync();
     }
 
     private async Task HandleDelete()

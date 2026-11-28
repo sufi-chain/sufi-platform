@@ -19,4 +19,7 @@ public class FileStreamMetadataDto
     public Guid? TenantId { get; set; }
     /// <summary>Provider recorded when the blob was written; null uses legacy structure/default resolution.</summary>
     public FileStructureStorageProvider? StorageProvider { get; set; }
+
+    /// <summary>True when this file's structure allows anonymous public read.</summary>
+    public bool PublicStructure { get; set; }
 }

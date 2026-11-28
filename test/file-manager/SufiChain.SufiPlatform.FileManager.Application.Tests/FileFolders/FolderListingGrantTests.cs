@@ -31,6 +31,20 @@ public class FolderListingGrantTests
     private readonly Guid _otherRoleId = Guid.Parse("44444444-4444-4444-4444-444444444444");
 
     [Fact]
+    public async Task FolderTree_PublicStructure_SetsStructureIsPublicAccess()
+    {
+        var tree = SampleTree();
+        tree.Single(folder => folder.Path == "/open").StructureKey = "general";
+        tree.Single(folder => folder.Path == "/docs").StructureKey = "private-docs";
+        var service = Service(tree, grantedRole: _roleId, permissions: FileManagerPermissions.FileItems.Default);
+
+        var nodes = await service.GetTreeAsync();
+
+        Find(nodes, "/open").StructureIsPublicAccess.ShouldBeTrue();
+        Find(nodes, "/docs").StructureIsPublicAccess.ShouldBeFalse();
+    }
+
+    [Fact]
     public async Task Tree_UserWithoutRead_DoesNotSeeGrantedOnlyFolders()
     {
         var tree = SampleTree();
@@ -170,6 +184,9 @@ public class FolderListingGrantTests
         };
         var accessContext = Substitute.For<IUserFolderAccessContextProvider>();
         accessContext.GetContextAsync(Arg.Any<CancellationToken>()).Returns(context);
+        var cache = Substitute.For<SufiChain.SufiPlatform.FileManager.Caching.IStructureCache>();
+        cache.IsPublicAccessAsync(Arg.Any<string?>(), Arg.Any<CancellationToken>())
+            .Returns(call => Task.FromResult(string.Equals(call.ArgAt<string?>(0), "general", StringComparison.OrdinalIgnoreCase)));
         var checker = Substitute.For<IPermissionChecker>();
         checker.IsGrantedAsync(Arg.Any<string>()).Returns(call => permissions.Contains(call.ArgAt<string>(0)));
         var tenant = Substitute.For<ICurrentTenant>();
@@ -185,7 +202,8 @@ public class FolderListingGrantTests
             accessContext,
             cleanup,
             Substitute.For<IFolderGrantPrincipalStore>(),
-            checker)
+            checker,
+            cache)
         {
             LazyServiceProvider = new AbpLazyServiceProvider(services.BuildServiceProvider())
         };

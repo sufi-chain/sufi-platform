@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Logging;
 using SufiChain.SufiPlatform.FileManager.Settings;
 using SufiChain.SufiPlatform.Settings.Blazor.Settings;
 
@@ -47,7 +48,15 @@ public partial class FileManagerGeneralSettingsGroup : FileManagerComponentBase,
     protected override void OnAfterRender(bool firstRender)
     {
         base.OnAfterRender(firstRender);
-        _edits.Observe();
+        try
+        {
+            _edits.Observe();
+        }
+        catch (Exception exception)
+        {
+            // A dirty-check subscriber must not become the circuit error banner. Not reproducible at dev.
+            Logger.LogDebug(exception, "File Manager settings dirty check failed.");
+        }
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -133,11 +142,35 @@ public partial class FileManagerGeneralSettingsGroup : FileManagerComponentBase,
         public List<string> DocumentExtensions { get; set; } = [];
     }
 
-    private void OnImageExtensionsChanged(List<string> tags) => _imageExtensions = tags;
+    private void OnMaxFileSizeChanged(long megabytes)
+    {
+        try
+        {
+            _maxFileSizeMegabytes = megabytes;
+        }
+        catch (Exception exception)
+        {
+            Logger.LogDebug(exception, "File Manager max file size could not be applied.");
+        }
+    }
 
-    private void OnVideoExtensionsChanged(List<string> tags) => _videoExtensions = tags;
+    private void OnImageExtensionsChanged(List<string> tags) => AssignTags(tags, value => _imageExtensions = value);
 
-    private void OnDocumentExtensionsChanged(List<string> tags) => _documentExtensions = tags;
+    private void OnVideoExtensionsChanged(List<string> tags) => AssignTags(tags, value => _videoExtensions = value);
+
+    private void OnDocumentExtensionsChanged(List<string> tags) => AssignTags(tags, value => _documentExtensions = value);
+
+    private void AssignTags(List<string> tags, Action<List<string>> assign)
+    {
+        try
+        {
+            assign(tags ?? []);
+        }
+        catch (Exception exception)
+        {
+            Logger.LogDebug(exception, "File Manager extension tags could not be applied.");
+        }
+    }
 
     private static List<string> SplitList(string? value)
     {

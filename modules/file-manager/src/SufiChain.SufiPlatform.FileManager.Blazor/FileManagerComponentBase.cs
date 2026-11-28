@@ -7,6 +7,7 @@ using SufiChain.SufiPlatform.FileManager.FileStructures;
 using SufiChain.SufiPlatform.FileManager.FileTypes;
 using SufiChain.SufiPlatform.FileManager.Localization;
 using SufiChain.SufiPlatform.UI.Blazor;
+using Volo.Abp;
 using Volo.Abp.Authorization;
 using AbpFeatureChecker = Volo.Abp.Features.IFeatureChecker;
 using RequiresFeatureAttribute = Volo.Abp.Features.RequiresFeatureAttribute;
@@ -64,6 +65,33 @@ public abstract class FileManagerComponentBase : SufiComponentBase
     protected async Task NotifyOperationFailedAsync(Exception exception, string localizationKey)
     {
         Logger.LogError(exception, "File Manager UI operation failed: {LocalizationKey}", localizationKey);
+        if (exception is BusinessException business && !string.IsNullOrWhiteSpace(business.Code))
+        {
+            var text = L[business.Code].Value;
+            if (business.Data != null)
+            {
+                foreach (System.Collections.DictionaryEntry entry in business.Data)
+                {
+                    text = text.Replace("{" + entry.Key + "}", entry.Value?.ToString() ?? string.Empty, StringComparison.Ordinal);
+                }
+            }
+
+            await Notify.ErrorAsync(text);
+            return;
+        }
+
+        if (exception is UserFriendlyException friendly)
+        {
+            await Notify.ErrorAsync(friendly.Message);
+            return;
+        }
+
+        if (exception is AbpAuthorizationException)
+        {
+            await Notify.ErrorAsync(L["OperationNotPermitted"]);
+            return;
+        }
+
         await Notify.ErrorAsync(L[localizationKey]);
     }
 

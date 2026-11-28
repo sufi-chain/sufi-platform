@@ -10,6 +10,7 @@ using SufiChain.SufiPlatform.FileManager.AccessControl;
 using SufiChain.SufiPlatform.FileManager.Caching;
 using SufiChain.SufiPlatform.FileManager.Configuration;
 using SufiChain.SufiPlatform.FileManager.Features;
+using SufiChain.SufiPlatform.FileManager.Localization;
 using SufiChain.SufiPlatform.Features;
 using SufiChain.SufiPlatform.FileManager.FileFolders;
 using SufiChain.SufiPlatform.FileManager.FileStructures;
@@ -96,6 +97,7 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
         _blobAccessService = blobAccessService;
         _storageQuotaGuard = storageQuotaGuard;
         _fileStorageQuota = fileStorageQuota;
+        LocalizationResource = typeof(SufiFileManagerResource);
     }
 
     [RemoteService(false)]

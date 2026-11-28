@@ -9,6 +9,7 @@ public static class FileManagerErrorCodes
     // Folder errors (010xxx) - Following ABP's numbering convention
     public const string FolderNotFound = "SufiChain.SufiPlatform.FileManager:010001";
     public const string FolderNameAlreadyExists = "SufiChain.SufiPlatform.FileManager:010002";
+    public const string ParentFolderNotFound = "SufiChain.SufiPlatform.FileManager:ParentFolderNotFound";
     public const string CannotRenameSystemFolders = "SufiChain.SufiPlatform.FileManager:010003";
     public const string CannotDeleteSystemFolders = "SufiChain.SufiPlatform.FileManager:010004";
     public const string FolderNotEmpty = "SufiChain.SufiPlatform.FileManager:010005";
@@ -28,6 +29,8 @@ public static class FileManagerErrorCodes
     public const string FileItemNotFound = "SufiChain.SufiPlatform.FileManager:020007";
     public const string UnsafeFileName = "SufiChain.SufiPlatform.FileManager:020008";
     public const string BlockedFileExtension = "SufiChain.SufiPlatform.FileManager:020009";
+    public const string FileAlreadyArchived = "SufiChain.SufiPlatform.FileManager:020010";
+    public const string FileNotArchived = "SufiChain.SufiPlatform.FileManager:020011";
     
     // Image validation errors (030xxx)
     public const string ImageWidthTooSmall = "SufiChain.SufiPlatform.FileManager:030001";

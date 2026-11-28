@@ -48,6 +48,9 @@ public class FeatureAppService : SufiApplicationService, IFeatureAppService
             hostOnlyNames = await GetHostOnlyFeatureNamesAsync();
         }
 
+        var granted = (await FeatureManager.GetAllWithProviderAsync(providerName, providerKey))
+            .ToDictionary(feature => feature.Name);
+
         foreach (var group in await FeatureDefinitionManager.GetGroupsAsync())
         {
             var groupDto = new FeatureGroupDto
@@ -72,13 +75,10 @@ public class FeatureAppService : SufiApplicationService, IFeatureAppService
                     continue;
                 }
 
-                var feature = await FeatureManager.GetOrNullWithProviderAsync(
-                    featureDefinition.Name,
-                    providerName,
-                    providerKey
-                );
-
-                groupDto.Features.Add(CreateFeatureDto(feature, featureDefinition));
+                granted.TryGetValue(featureDefinition.Name, out var feature);
+                groupDto.Features.Add(CreateFeatureDto(
+                    feature ?? new FeatureNameValueWithGrantedProvider(featureDefinition.Name, featureDefinition.DefaultValue),
+                    featureDefinition));
             }
 
             SetFeatureDepth(groupDto.Features);

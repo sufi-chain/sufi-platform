@@ -9,10 +9,10 @@
 		<StorageQuotaMeter Quota="@_storageQuota" Class="mb-3" />
 	}
 
-	@if (_structure != null && !string.IsNullOrEmpty(_structure.Description))
+	@if (_structure != null && !string.IsNullOrEmpty(ResolveStructureDescription(_structure)))
 	{
 		<SbAlert Severity="SbAlertSeverity.Info" Class="mb-3">
-			@L[_structure.Description]
+			@ResolveStructureDescription(_structure)
 		</SbAlert>
 	}
 

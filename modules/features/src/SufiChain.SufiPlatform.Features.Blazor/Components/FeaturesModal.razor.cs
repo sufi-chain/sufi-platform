@@ -60,6 +60,10 @@ public partial class FeaturesModal
         }
     }
 
+    private string DialogTitle => string.IsNullOrEmpty(_providerKey)
+        ? L["HostFeaturesTitle"]
+        : L["TenantFeaturesTitle", _entityDisplayName];
+
     /// <summary>
     /// Opens the feature management modal for a specific provider.
     /// </summary>

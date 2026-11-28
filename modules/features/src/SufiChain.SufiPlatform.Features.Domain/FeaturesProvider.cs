@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using SufiChain.SufiPlatform.Features;
 using Volo.Abp;
@@ -29,6 +30,11 @@ public abstract class FeaturesProvider : IFeaturesProvider
     public virtual async Task<string> GetOrNullAsync(FeatureDefinition feature, string providerKey)
     {
         return await Store.GetOrNullAsync(feature.Name, Name, await NormalizeProviderKeyAsync(providerKey));
+    }
+
+    public virtual async Task<Dictionary<string, string?>> GetAllAsync(string providerKey)
+    {
+        return await Store.GetAllAsync(Name, await NormalizeProviderKeyAsync(providerKey));
     }
 
     public virtual async Task SetAsync(FeatureDefinition feature, string value, string providerKey)

@@ -383,6 +383,18 @@ export function getImageDataUrl(file) {
 /**
  * Scroll to element
  */
+export function focusRenameInput(selector) {
+    const root = document.querySelector(selector || '.fm-rename-input');
+    const input = root && (root.matches('input, textarea') ? root : root.querySelector('input, textarea'));
+    if (!input) {
+        return;
+    }
+    input.focus();
+    if (typeof input.select === 'function') {
+        input.select();
+    }
+}
+
 export function scrollToElement(elementId) {
     const element = document.getElementById(elementId);
     if (element) {
@@ -514,3 +526,34 @@ style.textContent = `
     }
 `;
 document.head.appendChild(style);
+
+/** Keep a position:fixed menu inside the viewport with an 8px margin. Physical left/top, so RTL edges clamp the same way. */
+export function clampFixedMenu(element, margin) {
+    if (!element || !element.getBoundingClientRect) {
+        return null;
+    }
+
+    const rect = element.getBoundingClientRect();
+    const marginPx = typeof margin === 'number' ? margin : 8;
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    let left = rect.left;
+    let top = rect.top;
+    if (left + rect.width > viewportWidth - marginPx) {
+        left = Math.max(marginPx, viewportWidth - rect.width - marginPx);
+    }
+
+    if (top + rect.height > viewportHeight - marginPx) {
+        top = Math.max(marginPx, viewportHeight - rect.height - marginPx);
+    }
+
+    if (left < marginPx) {
+        left = marginPx;
+    }
+
+    if (top < marginPx) {
+        top = marginPx;
+    }
+
+    return { left, top };
+}

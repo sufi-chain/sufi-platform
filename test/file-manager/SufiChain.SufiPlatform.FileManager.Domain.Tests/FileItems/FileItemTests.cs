@@ -12,10 +12,11 @@ public class FileItemTests : FileManagerDomainTestBase<SufiFileManagerDomainTest
     {
         var fileItem = CreateFileItem();
 
-        fileItem.Archive("retention policy");
+        var when = new DateTime(2026, 11, 28, 12, 0, 0, DateTimeKind.Utc);
+        fileItem.Archive("retention policy", when);
 
         fileItem.IsArchived.ShouldBeTrue();
-        fileItem.ArchivedAt.ShouldNotBeNull();
+        fileItem.ArchivedAt.ShouldBe(when);
 
         fileItem.RestoreFromArchive();
 

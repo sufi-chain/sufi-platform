@@ -1,3 +1,7 @@
+@using Microsoft.Extensions.DependencyInjection
+@using Microsoft.Extensions.Logging
+@using SufiChain.SufiPlatform.FileManager
+@using Volo.Abp
 @implements IDisposable
 @inject IFolderAppService FolderAppService
 @inject IFileManagerAppService FileManagerAppService
@@ -88,11 +92,13 @@
             {
                 <FileView 
                     State="@_state"
+                    PendingUploadNames="@_pendingUploadNames"
                     OnFolderOpen="@HandleFolderOpen"
                     OnFileOpen="@HandleFileOpen"
                     OnSelectionChanged="@HandleSelectionChanged"
                     OnContextMenu="@HandleContextMenu"
                     OnRename="@HandleRename"
+                    OnStartRename="@(() => StartRename())"
                     OnDrop="@HandleDrop" />
             }
         </div>
@@ -127,6 +133,7 @@
         OnCopy="@HandleCopy"
         OnPaste="@HandlePaste"
         OnDelete="@HandleDelete"
+        OnArchive="@OpenArchiveAsync"
         OnRename="@(() => StartRename())"
         OnNewFolder="@HandleNewFolder"
         OnDownload="@HandleDownload"
@@ -144,11 +151,24 @@
             <SbFormField Label="@L["FolderName"]">
                 <SbTextField @bind-Value="@_newFolderName" Placeholder="@L["EnterFolderName"]" />
             </SbFormField>
+            <p class="fm-folder-access-hint">@L["FolderAccessSetOnStructures"]</p>
         </ChildContent>
         <Footer>
             <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
                 <SbButton Color="SbColor.Default" OnClick="@(() => _newFolderModalOpen = false)">@L["Cancel"]</SbButton>
                 <SbButton Color="SbColor.Primary" OnClick="@CreateNewFolder">@L["Create"]</SbButton>
+            </SbStack>
+        </Footer>
+    </SbDialog>
+
+    <SbDialog @bind-Open="_archiveOpen" Title="@L["Archive"]">
+        <ChildContent>
+            <SbTextField @bind-Value="_archiveReason" Label="@L["ArchiveReason"]" />
+        </ChildContent>
+        <Footer>
+            <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+                <SbButton Color="SbColor.Default" OnClick="@(() => _archiveOpen = false)">@L["Cancel"]</SbButton>
+                <SbButton Color="SbColor.Primary" OnClick="@ConfirmArchiveAsync">@L["Archive"]</SbButton>
             </SbStack>
         </Footer>
     </SbDialog>
@@ -258,6 +278,10 @@
     private bool _foldersDrawerOpen;
     private bool _newFolderModalOpen;
     private bool _uploadModalOpen;
+    private bool _archivingEnabled;
+    private bool _archiveOpen;
+    private string _archiveReason = "";
+    private List<string> _pendingUploadNames = new();
     private SbConfirmDialog? _deleteConfirm;
     private bool _editModalOpen;
     private string _newFolderName = "";
@@ -278,6 +302,8 @@
 
     protected override async Task OnInitializedAsync()
     {
+        _archivingEnabled = await ScopedServices.GetRequiredService<Volo.Abp.Features.IFeatureChecker>()
+            .IsEnabledAsync(SufiFileManagerFeatures.Archiving);
         _state.ViewMode = await ReadStoredViewModeAsync();
         var folderId = await ReadStoredFolderIdAsync();
         _state.NavigateTo(folderId, "/");
@@ -319,6 +345,10 @@
 
             _state.Contents = await FolderAppService.GetContentsAsync(input);
             await PersistFolderAsync(_state.CurrentFolderId);
+        }
+        catch (BusinessException ex) when (ex.Code == FileManagerErrorCodes.FolderNotFound && _state.CurrentFolderId.HasValue)
+        {
+            await ResetMissingStoredFolderAsync();
         }
         catch (Exception ex)
         {
@@ -535,17 +565,25 @@
 
         try
         {
+            var currentFolderLoaded = _state.Contents?.CurrentFolder != null;
             await FolderAppService.CreateAsync(new CreateFolderInput
             {
                 Name = _newFolderName,
-                ParentId = _state.CurrentFolderId,
-                ParentPath = _state.CurrentPath
+                ParentId = FileManagerStorageKeys.ParentIdForCreate(_state.CurrentFolderId, currentFolderLoaded),
+                ParentPath = currentFolderLoaded ? _state.CurrentPath : null
             });
 
             _newFolderModalOpen = false;
-            _treeRefreshTrigger++;
-            await RefreshAsync();
             await Notify.SuccessAsync(L["FolderCreatedSuccessfully"]);
+            try
+            {
+                _treeRefreshTrigger++;
+                await RefreshAsync();
+            }
+            catch (Exception refreshEx)
+            {
+                Logger.LogWarning(refreshEx, "Folder was created but the list did not refresh.");
+            }
         }
         catch (Exception ex)
         {
@@ -610,8 +648,20 @@
     private async Task OnUploadCompleted(List<FileItemDto> uploadedItems)
     {
         _uploadModalOpen = false;
-        await RefreshAsync();
-        
+        _pendingUploadNames = uploadedItems
+            .Select(item => item.Name)
+            .Where(name => !string.IsNullOrWhiteSpace(name))
+            .ToList();
+        await InvokeAsync(StateHasChanged);
+        try
+        {
+            await RefreshAsync();
+        }
+        finally
+        {
+            _pendingUploadNames = new List<string>();
+        }
+
         if (uploadedItems.Count > 0)
         {
             await Notify.SuccessAsync(L["UploadedFilesSuccessfully", uploadedItems.Count]);
@@ -642,10 +692,29 @@
         return PersistAsync(StorageKey("FolderId"), folderId?.ToString() ?? string.Empty);
     }
 
+    private async Task ResetMissingStoredFolderAsync()
+    {
+        _state.NavigateTo(null, "/");
+        await PersistFolderAsync(null);
+        try
+        {
+            _state.Contents = await FolderAppService.GetContentsAsync(new GetFolderContentsInput
+            {
+                StructureKey = !string.IsNullOrWhiteSpace(StructureKey) ? StructureKey : null,
+                SourceMode = _state.SourceMode,
+                Sorting = $"{_state.SortField} {(_state.SortDescending ? "DESC" : "ASC")}"
+            });
+            await Notify.InfoAsync(L["StoredFolderMissing"]);
+        }
+        catch (Exception ex)
+        {
+            await NotifyOperationFailedAsync(ex, "FailedToLoadFolderContents");
+        }
+    }
+
     private string StorageKey(string name)
     {
-        var scope = string.IsNullOrWhiteSpace(StructureKey) ? "default" : StructureKey.Trim();
-        return "SufiFileManager." + scope + "." + name;
+        return FileManagerStorageKeys.Build(CurrentTenant.Id, CurrentUser.Id, StructureKey, name);
     }
 
     private async Task<string?> ReadAsync(string key)
@@ -687,7 +756,33 @@
 
     private void HandleContextMenu((double x, double y, Guid? fileId, Guid? folderId) args)
     {
-        _contextMenu?.Show(args.x, args.y, args.fileId, args.folderId, _state.CanDeleteSelection);
+        _contextMenu?.Show(args.x, args.y, args.fileId, args.folderId, _state.CanDeleteSelection, _archivingEnabled && _state.CanDeleteSelection);
+    }
+
+    private Task OpenArchiveAsync()
+    {
+        if (_state.SelectedFiles.Count != 1)
+        {
+            return Task.CompletedTask;
+        }
+
+        _archiveReason = string.Empty;
+        _archiveOpen = true;
+        return Task.CompletedTask;
+    }
+
+    private async Task ConfirmArchiveAsync()
+    {
+        var id = _state.SelectedFiles.FirstOrDefault();
+        var reason = string.IsNullOrWhiteSpace(_archiveReason) ? null : _archiveReason.Trim();
+        _archiveOpen = false;
+        if (id == Guid.Empty)
+        {
+            return;
+        }
+
+        await FileItemAppService.ArchiveAsync(id, reason);
+        await RefreshAsync();
     }
 
     private async Task HandleContextMenuOpen()
