@@ -188,17 +188,17 @@
                         <tr>
                             <th class="fm-col-icon"></th>
                             <th class="fm-col-name" @onclick="@(() => SortBy("Name"))">
-                                Name @GetSortIndicator("Name")
+                                @L["Name"] @GetSortIndicator("Name")
                             </th>
                             <th class="fm-col-status">@L["Status"]</th>
                             <th class="fm-col-date" @onclick="@(() => SortBy("CreationTime"))">
-                                Date Modified @GetSortIndicator("CreationTime")
+                                @L["DateModified"] @GetSortIndicator("CreationTime")
                             </th>
                             <th class="fm-col-type" @onclick="@(() => SortBy("FileType"))">
-                                Type @GetSortIndicator("FileType")
+                                @L["Type"] @GetSortIndicator("FileType")
                             </th>
                             <th class="fm-col-size" @onclick="@(() => SortBy("Size"))">
-                                Size @GetSortIndicator("Size")
+                                @L["Size"] @GetSortIndicator("Size")
                             </th>
                         </tr>
                     </thead>
@@ -567,11 +567,11 @@
 
     private string GetFileType(FileItemDto file) => file.FileType switch
     {
-        FileType.Image => "Image",
-        FileType.Video => "Video",
-        FileType.Audio => "Audio",
-        FileType.Document => "Document",
-        _ => "File"
+        FileType.Image => L["FileTypeImage"],
+        FileType.Video => L["FileTypeVideo"],
+        FileType.Audio => L["FileTypeAudio"],
+        FileType.Document => L["FileTypeDocument"],
+        _ => L["FileTypeFile"]
     };
 
     private string FormatFileSize(long bytes)

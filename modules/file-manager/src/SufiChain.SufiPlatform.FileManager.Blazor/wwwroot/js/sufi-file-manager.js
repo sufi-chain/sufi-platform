@@ -526,3 +526,34 @@ style.textContent = `
     }
 `;
 document.head.appendChild(style);
+
+/** Keep a position:fixed menu inside the viewport with an 8px margin. Physical left/top, so RTL edges clamp the same way. */
+export function clampFixedMenu(element, margin) {
+    if (!element || !element.getBoundingClientRect) {
+        return null;
+    }
+
+    const rect = element.getBoundingClientRect();
+    const marginPx = typeof margin === 'number' ? margin : 8;
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    let left = rect.left;
+    let top = rect.top;
+    if (left + rect.width > viewportWidth - marginPx) {
+        left = Math.max(marginPx, viewportWidth - rect.width - marginPx);
+    }
+
+    if (top + rect.height > viewportHeight - marginPx) {
+        top = Math.max(marginPx, viewportHeight - rect.height - marginPx);
+    }
+
+    if (left < marginPx) {
+        left = marginPx;
+    }
+
+    if (top < marginPx) {
+        top = marginPx;
+    }
+
+    return { left, top };
+}

@@ -1,5 +1,5 @@
 @inherits FileManagerComponentBase
-<div class="fm-context-menu @(_isVisible ? "visible" : "")" style="left: @(_posX)px; top: @(_posY)px;" @onclick:stopPropagation>
+<div @ref="_menu" class="fm-context-menu @(_isVisible ? "visible" : "")" style="left: @(_posX)px; top: @(_posY)px;" @onclick:stopPropagation>
     @if (_isVisible)
     {
         <div class="fm-context-menu-content">
@@ -104,6 +104,10 @@
     [Parameter] public string? EditImageLabel { get; set; }
     [Parameter] public bool CanPaste { get; set; }
 
+    [Inject] private IJSRuntime Js { get; set; } = default!;
+
+    private ElementReference _menu;
+    private bool _clampPending;
     private bool _isVisible = false;
     private double _posX = 0;
     private double _posY = 0;
@@ -123,7 +127,45 @@
         _canDelete = canDelete;
         _canArchive = canArchive;
         _isVisible = true;
+        _clampPending = true;
         StateHasChanged();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_isVisible || !_clampPending)
+        {
+            return;
+        }
+
+        _clampPending = false;
+        try
+        {
+            var module = await Js.InvokeAsync<IJSObjectReference>(
+                "import",
+                "./_content/SufiChain.SufiPlatform.FileManager.Blazor/js/sufi-file-manager.js?v=file-manager-upload-v2");
+            var box = await module.InvokeAsync<MenuBox?>("clampFixedMenu", _menu, ContextMenuPlacement.Margin);
+            if (box == null)
+            {
+                return;
+            }
+
+            if (Math.Abs(box.Left - _posX) > 0.5 || Math.Abs(box.Top - _posY) > 0.5)
+            {
+                _posX = box.Left;
+                _posY = box.Top;
+                StateHasChanged();
+            }
+        }
+        catch (JSException)
+        {
+        }
+    }
+
+    private sealed class MenuBox
+    {
+        public double Left { get; set; }
+        public double Top { get; set; }
     }
 
     public void Hide()

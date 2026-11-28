@@ -1,3 +1,4 @@
+using SufiChain.SufiPlatform.FileManager.Blazor.Components.FileManager;
 using SufiChain.SufiPlatform.FileManager.FileFolders;
 using Shouldly;
 using Xunit;
@@ -114,6 +115,62 @@ public class FileManagerExplorerTests
         razor.ShouldContain("@ondragover:preventDefault");
         razor.ShouldContain("@ondrop=\"HandleDrop\"");
         razor.ShouldContain("@ondrop:preventDefault");
+    }
+
+    [Fact]
+    public void ContextMenu_OpenedNearViewportBottom_IsRepositionedInsideViewport()
+    {
+        var bottom = ContextMenuPlacement.Clamp(100, 900, 200, 280, 1200, 800);
+        bottom.Y.ShouldBe(800 - 280 - ContextMenuPlacement.Margin);
+        bottom.X.ShouldBe(100);
+
+        var right = ContextMenuPlacement.Clamp(1100, 40, 200, 280, 1200, 800);
+        right.X.ShouldBe(1200 - 200 - ContextMenuPlacement.Margin);
+
+        var leftEdge = ContextMenuPlacement.Clamp(2, 40, 200, 280, 1200, 800);
+        leftEdge.X.ShouldBe(ContextMenuPlacement.Margin);
+
+        var menu = Read("Components", "FileManager", "FileManagerContextMenu.razor");
+        menu.ShouldContain("clampFixedMenu");
+        var script = Read("wwwroot", "js", "sufi-file-manager.js");
+        script.ShouldContain("export function clampFixedMenu");
+        var css = Read("Components", "FileManager", "FileManager.razor.css");
+        css.ShouldContain("inset: 0 !important");
+    }
+
+    [Fact]
+    public void FileView_Details_FaCulture_HeadersAndTypeValuesLocalized()
+    {
+        var view = Read("Components", "FileManager", "FileView.razor");
+        view.ShouldContain("L[\"Name\"]");
+        view.ShouldContain("L[\"DateModified\"]");
+        view.ShouldContain("L[\"Type\"]");
+        view.ShouldContain("L[\"Size\"]");
+        view.ShouldContain("L[\"FileTypeImage\"]");
+        view.ShouldContain("L[\"FileTypeDocument\"]");
+        view.ShouldNotContain(">Name ");
+        var fa = File.ReadAllText(Find("Domain.Shared", "Localization", "FileManager", "fa.json"));
+        fa.ShouldContain("\"DateModified\": \"تاریخ تغییر\"");
+        fa.ShouldContain("\"FileTypeImage\": \"تصویر\"");
+        fa.ShouldContain("\"FileTypeDocument\": \"سند\"");
+    }
+
+    private static string Find(params string[] parts)
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null)
+        {
+            var root = Path.Combine(dir.FullName, "modules", "file-manager", "src");
+            if (Directory.Exists(root))
+            {
+                var project = Directory.GetDirectories(root).First(path => path.EndsWith("." + parts[0], StringComparison.Ordinal));
+                return Path.Combine(new[] { project }.Concat(parts.Skip(1)).ToArray());
+            }
+
+            dir = dir.Parent;
+        }
+
+        throw new FileNotFoundException(string.Join("/", parts));
     }
 
     private static string Read(params string[] parts)
