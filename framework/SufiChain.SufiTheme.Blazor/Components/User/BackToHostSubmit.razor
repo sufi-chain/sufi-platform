@@ -1,0 +1,22 @@
+@*
+    State-changing return to the host account. The button posts so the MVC action
+    can require an antiforgery token. A GET menu link cannot do that.
+*@
+<form method="post" action="/account/back-to-host">
+    <AntiforgeryToken />
+    <button type="submit" class="sb-menu-item" role="menuitem">
+        @if (Icon != null)
+        {
+            <span class="sb-menu-item__icon">@Icon</span>
+        }
+        <span class="sb-menu-item__text">@ChildContent</span>
+    </button>
+</form>
+
+@code {
+    [Parameter]
+    public RenderFragment? Icon { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

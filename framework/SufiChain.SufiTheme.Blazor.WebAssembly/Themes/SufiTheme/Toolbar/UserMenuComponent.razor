@@ -1,4 +1,5 @@
 @using SufiChain.SufiPlatform.UI.Authentication
+@using SufiChain.SufiTheme.Blazor.Components.User
 @inject IMenuManager MenuManager
 @inject NavigationManager NavigationManager
 @inject ICurrentUser CurrentUser
@@ -22,13 +23,29 @@
             {
                 @foreach (var item in _userMenu.Items)
                 {
-                    <SbMenuItem OnClick="() => NavigateToAsync(item.Url, item.Target)">
-                        @if (!string.IsNullOrEmpty(item.Icon))
-                        {
-                            <SbIcon Name="@item.Icon" />
-                        }
-                        @item.DisplayName
-                    </SbMenuItem>
+                    var menuItem = item;
+                    if (BackToHostNavigation.IsBackToHost(menuItem.Url))
+                    {
+                        <BackToHostSubmit>
+                            <Icon>
+                                @if (!string.IsNullOrEmpty(menuItem.Icon))
+                                {
+                                    <SbIcon Name="@menuItem.Icon" />
+                                }
+                            </Icon>
+                            <ChildContent>@menuItem.DisplayName</ChildContent>
+                        </BackToHostSubmit>
+                    }
+                    else
+                    {
+                        <SbMenuItem OnClick="() => NavigateToAsync(menuItem.Url, menuItem.Target)">
+                            @if (!string.IsNullOrEmpty(menuItem.Icon))
+                            {
+                                <SbIcon Name="@menuItem.Icon" />
+                            }
+                            @menuItem.DisplayName
+                        </SbMenuItem>
+                    }
                 }
             }
             <SbMenuItem OnClick="BeginSignOut">
