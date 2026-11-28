@@ -12,7 +12,9 @@
               Class="@($"sufi-icon-rail-item {(IsSelected ? "sufi-icon-rail-item--active" : "")}")"
               OnClick="HandleClick"
               Title="@MenuItem.DisplayName"
-              AriaLabel="@MenuItem.DisplayName">
+              AriaLabel="@MenuItem.DisplayName"
+              aria-haspopup="@(MenuItem.Items.Any() ? "true" : null)"
+              aria-expanded="@(MenuItem.Items.Any() ? (IsSelected ? "true" : "false") : null)">
     @if (!string.IsNullOrEmpty(MenuItem.Icon))
     {
         <SbIcon Name="@MenuItem.Icon" Size="SbSize.Md" />

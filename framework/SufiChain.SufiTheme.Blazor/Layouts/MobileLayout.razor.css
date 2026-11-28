@@ -72,6 +72,17 @@
     box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.06);
 }
 
+.sufi-mobile-layout ::deep .sufi-mobile-bottom-menu__items {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--sb-space-1, 0.25rem);
+    min-width: 0;
+    padding-inline-end: 0.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+}
+
 .sufi-mobile-layout ::deep .sufi-mobile-bottom-menu__side {
     display: flex;
     flex: 1 1 0;

@@ -1,4 +1,5 @@
 @namespace SufiChain.SufiTheme.Blazor.Components.Layout
+@using Microsoft.AspNetCore.Components.Web
 
 @*
     SufiDualSidebar - Container for icon rail + expandable panel
@@ -11,6 +12,9 @@
 *@
 
 <div class="sufi-dual-sidebar @(_isExpanded && CanExpand ? "sufi-dual-sidebar--expanded" : "") @(_isPinned && CanExpand ? "sufi-dual-sidebar--pinned" : "") @(!CanExpand ? "sufi-dual-sidebar--disabled" : "") @(Open ? "sufi-dual-sidebar--open" : "") @Class"
+     tabindex="-1"
+     @ref="_root"
+     @onkeydown="OnKeyDown"
      @onmouseenter="OnMouseEnter"
      @onmouseleave="OnMouseLeave">
     
@@ -22,6 +26,10 @@
             </div>
         }
         
+        @if (RailFlyout.ShowBackdrop(_isExpanded, _isPinned))
+        {
+            <div class="sufi-dual-sidebar__backdrop" @onclick="CollapseFromOutside"></div>
+        }
         @if (ExpandPanel != null && CanExpand)
         {
             <div class="sufi-dual-sidebar__panel @(_isExpanded || _isPinned ? "sufi-dual-sidebar__panel--visible" : "")">
@@ -34,6 +42,7 @@
 @code {
     private bool _isExpanded;
     private bool _isPinned;
+    private ElementReference _root;
     
     /// <summary>
     /// Icon rail content.
@@ -104,9 +113,25 @@
     
     private void OnMouseLeave()
     {
-        if (CanExpand && !_isPinned)
+        if (RailFlyout.CollapseOnOutsideClick(_isPinned) && CanExpand)
         {
             _isExpanded = false;
+        }
+    }
+
+    private void OnKeyDown(KeyboardEventArgs args)
+    {
+        if (args.Key == "Escape" && RailFlyout.CollapseOnEscape(_isPinned))
+        {
+            Collapse();
+        }
+    }
+
+    private void CollapseFromOutside()
+    {
+        if (RailFlyout.CollapseOnOutsideClick(_isPinned))
+        {
+            Collapse();
         }
     }
     

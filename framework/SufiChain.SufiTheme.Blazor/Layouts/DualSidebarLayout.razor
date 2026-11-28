@@ -54,7 +54,7 @@
         </TopBar>
 
         <DualSidebar>
-            <SufiDualSidebar ExpandOnHover="@BlazorOptions.Value.ExpandOnHover" CanExpand="@(_selectedMenuItem?.Items.Any() == true)" Pinned="@_sidebarPinned" PinnedChanged="OnSidebarPinnedChanged"
+            <SufiDualSidebar @ref="_dualSidebar" ExpandOnHover="@BlazorOptions.Value.ExpandOnHover" CanExpand="@(_selectedMenuItem?.Items.Any() == true)" Pinned="@_sidebarPinned" PinnedChanged="OnSidebarPinnedChanged"
                              Open="@_mobileSidebarOpen">
                 <IconRail>
                     <SufiIconRail Dark="@BlazorOptions.Value.IconRailDarkMode">
@@ -434,6 +434,18 @@
     {
         await base.OnAfterRenderAsync(firstRender);
 
+        if (_focusFlyoutLinks)
+        {
+            _focusFlyoutLinks = false;
+            try
+            {
+                await JSRuntime.InvokeVoidAsync("SufiTheme.focusFirstIn", RailKeyboard.ChildLinkSelector);
+            }
+            catch (Exception ex) when (ex is JSException or JSDisconnectedException or ObjectDisposedException or InvalidOperationException)
+            {
+            }
+        }
+
         // Restore sidebar pinned state as soon as localStorage is available (independent of viewport).
         // Run until we've restored once so we don't depend on viewport init succeeding (fixes: menu closed on load while icon shows pinned).
         if (!_pinRestored)
@@ -562,10 +574,25 @@
         }
     }
 
+    private SufiDualSidebar? _dualSidebar;
+    private bool _focusFlyoutLinks;
+
     private void SelectMenuItem(ApplicationMenuItem menuItem)
     {
+        var alreadySelected = _selectedMenuItem?.Name == menuItem.Name;
+        if (RailFlyout.CollapseOnReClick(alreadySelected, _dualSidebar?.IsPinned == true, _dualSidebar?.IsExpanded == true))
+        {
+            _dualSidebar?.Collapse();
+            return;
+        }
+
         _selectedMenuItem = menuItem;
-        if (!menuItem.Items.Any() && !string.IsNullOrWhiteSpace(menuItem.Url))
+        if (menuItem.Items.Any())
+        {
+            _dualSidebar?.Expand();
+            _focusFlyoutLinks = true;
+        }
+        else if (!string.IsNullOrWhiteSpace(menuItem.Url))
         {
             NavigationManager.NavigateTo(menuItem.Url);
         }

@@ -1,4 +1,7 @@
 @namespace SufiChain.SufiTheme.Blazor.Components.Layout
+@using Microsoft.Extensions.Localization
+@using SufiChain.SufiPlatform.UI.Localization
+@inject IStringLocalizer<SufiFrameworkResource> L
 
 @*
     SufiIconRail - A narrow icon-only navigation rail component
@@ -20,7 +23,7 @@
         </div>
     }
     
-    <nav class="sufi-icon-rail__nav">
+    <nav class="sufi-icon-rail__nav" aria-label="@EffectiveAriaLabel">
         @ChildContent
     </nav>
     
@@ -62,4 +65,13 @@
     /// </summary>
     [Parameter]
     public string? Class { get; set; }
+
+    /// <summary>
+    /// Accessible name for the rail landmark. Hosts can override the localized default.
+    /// </summary>
+    [Parameter]
+    public string? AriaLabel { get; set; }
+
+    private string EffectiveAriaLabel =>
+        string.IsNullOrWhiteSpace(AriaLabel) ? L["Nav:MainMenu"] : AriaLabel;
 }
