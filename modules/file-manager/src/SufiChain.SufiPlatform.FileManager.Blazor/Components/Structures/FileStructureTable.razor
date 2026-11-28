@@ -9,6 +9,7 @@
             <th>@L["FileTypes"]</th>
             <th>@L["MaxSize"]</th>
             <th>@L["Status"]</th>
+            <th>@L["PublicAccess"]</th>
             <th style="min-width: 180px;">@L["Actions"]</th>
         </tr>
     </HeaderContent>
@@ -47,6 +48,16 @@
             else
             {
                 <SbChip Color="SbColor.Success" Size="SbSize.Sm">@L["Default"]</SbChip>
+            }
+        </td>
+        <td class="fm-structure-public">
+            @if (structure.IsPublicAccess)
+            {
+                <SbChip Color="SbColor.Warning" Size="SbSize.Sm">@L["Yes"]</SbChip>
+            }
+            else
+            {
+                <SbChip Color="SbColor.Default" Size="SbSize.Sm">@L["No"]</SbChip>
             }
         </td>
         <td>

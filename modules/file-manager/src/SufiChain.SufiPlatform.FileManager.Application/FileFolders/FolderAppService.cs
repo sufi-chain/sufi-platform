@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using SufiChain.SufiPlatform.FileManager.AccessControl;
+using SufiChain.SufiPlatform.FileManager.Caching;
 using Volo.Abp.Authorization.Permissions;
 using SufiChain.SufiPlatform.FileManager;
 using SufiChain.SufiPlatform.FileManager.Features;
@@ -33,6 +34,7 @@ public class FolderAppService : SufiApplicationService, IFolderAppService
     private readonly StructureRootFolderCleanup _structureRootCleanup;
     private readonly IFolderGrantPrincipalStore _principalStore;
     private readonly IPermissionChecker _permissionChecker;
+    private readonly IStructureCache _structureCache;
 
    public FolderAppService(
        IFileFolderRepository folderRepository,
@@ -41,7 +43,8 @@ public class FolderAppService : SufiApplicationService, IFolderAppService
         IUserFolderAccessContextProvider accessContextProvider,
         StructureRootFolderCleanup structureRootCleanup,
         IFolderGrantPrincipalStore principalStore,
-        IPermissionChecker permissionChecker)
+        IPermissionChecker permissionChecker,
+        IStructureCache structureCache)
    {
        _folderRepository = folderRepository;
        _fileItemRepository = fileItemRepository;
@@ -50,6 +53,7 @@ public class FolderAppService : SufiApplicationService, IFolderAppService
         _structureRootCleanup = structureRootCleanup;
         _principalStore = principalStore;
         _permissionChecker = permissionChecker;
+        _structureCache = structureCache;
         LocalizationResource = typeof(SufiFileManagerResource);
    }
 
@@ -83,7 +87,9 @@ public class FolderAppService : SufiApplicationService, IFolderAppService
         var plan = FolderVisibility.Build(folders, accessContext, _accessResolver);
         var rootFolders = folders.Where(f => f.ParentId == null && plan.Shows(f.Id)).ToList();
         var existingKeys = await _structureRootCleanup.GetExistingKeysAsync();
-        return BuildTreeNodes(rootFolders, folders, accessContext, existingKeys, plan);
+        var nodes = BuildTreeNodes(rootFolders, folders, accessContext, existingKeys, plan);
+        await ApplyPublicAccessAsync(nodes);
+        return nodes;
    }
 
     public async Task<List<FolderTreeNodeDto>> GetChildrenAsync(Guid? parentId, string? parentPath = null)
@@ -223,6 +229,7 @@ public class FolderAppService : SufiApplicationService, IFolderAppService
         FolderNameFilter.Apply(result, input.Filter);
         result.TotalFolderCount = result.Folders.Count;
         result.TotalSize = result.Files.Sum(f => f.Size);
+        await ApplyPublicAccessAsync(ContentNodes(result));
 
         return result;
     }
@@ -320,7 +327,58 @@ public class FolderAppService : SufiApplicationService, IFolderAppService
         FolderNameFilter.Apply(result, input.Filter);
         result.TotalFolderCount = result.Folders.Count;
         result.TotalSize = result.Files.Sum(f => f.Size);
+        await ApplyPublicAccessAsync(ContentNodes(result));
         return result;
+    }
+
+    private static IEnumerable<FolderTreeNodeDto> ContentNodes(FolderContentsDto result)
+    {
+        if (result.CurrentFolder != null)
+        {
+            yield return result.CurrentFolder;
+        }
+
+        if (result.ParentFolder != null)
+        {
+            yield return result.ParentFolder;
+        }
+
+        foreach (var folder in result.Folders)
+        {
+            yield return folder;
+        }
+    }
+
+    private async Task ApplyPublicAccessAsync(IEnumerable<FolderTreeNodeDto> nodes)
+    {
+        var flat = Flatten(nodes).ToList();
+        var flags = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+        foreach (var key in flat.Select(node => node.StructureKey).Where(key => !string.IsNullOrWhiteSpace(key)).Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            flags[key!] = await _structureCache.IsPublicAccessAsync(key);
+        }
+
+        foreach (var node in flat)
+        {
+            node.StructureIsPublicAccess = !string.IsNullOrWhiteSpace(node.StructureKey)
+                && flags.TryGetValue(node.StructureKey, out var isPublic)
+                && isPublic;
+        }
+    }
+
+    private static IEnumerable<FolderTreeNodeDto> Flatten(IEnumerable<FolderTreeNodeDto> nodes)
+    {
+        foreach (var node in nodes)
+        {
+            yield return node;
+            if (node.Children != null)
+            {
+                foreach (var child in Flatten(node.Children))
+                {
+                    yield return child;
+                }
+            }
+        }
     }
 
     protected virtual async Task<List<FileItem>> GetBlobPathFilesAsync(string? filter, string? structureKey)

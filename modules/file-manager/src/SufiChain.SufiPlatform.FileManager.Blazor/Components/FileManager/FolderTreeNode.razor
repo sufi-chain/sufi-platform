@@ -18,6 +18,14 @@
         </span>
         
         <span class="fm-tree-label">@GetNodeDisplayName()</span>
+        @if (Node.StructureIsPublicAccess)
+        {
+            <SbTooltip Text="@L["PublicStructureCaption"]">
+                <span class="fm-public-structure" aria-label="@L["PublicAccess"]" title="@L["PublicStructureCaption"]">
+                    <SbIcon Name="globe" />
+                </span>
+            </SbTooltip>
+        }
         
         @if (Node.FileCount > 0)
         {

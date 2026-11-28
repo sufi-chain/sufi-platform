@@ -30,6 +30,15 @@
                     </SbIconButton>
                 </dd>
 
+                @if (file.StructureIsPublicAccess)
+                {
+                    <dt>@L["PublicAccess"]</dt>
+                    <dd class="fm-public-access">
+                        <SbChip Color="SbColor.Warning" Size="SbSize.Sm">@L["Yes"]</SbChip>
+                        <small class="text-muted">@L["PublicStructureCaption"]</small>
+                    </dd>
+                }
+
                 <dt>@L["Type"]</dt>
                 <dd>@GetFileTypeName(file)</dd>
                 
@@ -155,6 +164,15 @@
                                       OnClick="@(() => CopyItemIdAsync(folder.Id.Value))">
                             <SbIcon Name="copy" />
                         </SbIconButton>
+                    </dd>
+                }
+
+                @if (folder.StructureIsPublicAccess)
+                {
+                    <dt>@L["PublicAccess"]</dt>
+                    <dd class="fm-public-access">
+                        <SbChip Color="SbColor.Warning" Size="SbSize.Sm">@L["Yes"]</SbChip>
+                        <small class="text-muted">@L["PublicStructureCaption"]</small>
                     </dd>
                 }
 

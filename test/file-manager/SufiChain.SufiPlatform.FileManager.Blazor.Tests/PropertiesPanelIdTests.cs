@@ -68,6 +68,56 @@ public class PropertiesPanelIdTests : BunitContext
     }
 
     [Fact]
+    public void PropertiesPanel_PublicStructureFolder_ShowsPublicRow()
+    {
+        var cut = Render<PropertiesPanel>(p => p.Add(x => x.SelectedFolders, new List<FolderTreeNodeDto>
+        {
+            new()
+            {
+                Id = Guid.NewGuid(),
+                Name = "General Files",
+                Path = "/general",
+                StructureKey = "general",
+                StructureIsPublicAccess = true
+            }
+        }));
+
+        cut.Find(".fm-public-access").TextContent.ShouldContain("Yes");
+        cut.Find(".fm-public-access").TextContent.ShouldContain("PublicStructureCaption");
+    }
+
+    [Fact]
+    public void PropertiesPanel_PrivateStructureFile_HasNoPublicRow()
+    {
+        var cut = Render<PropertiesPanel>(p => p.Add(x => x.SelectedFiles, new List<FileItemDto>
+        {
+            new()
+            {
+                Id = Guid.NewGuid(),
+                Name = "notes.txt",
+                OriginalName = "notes.txt",
+                FileType = FileType.Document,
+                MimeType = "text/plain",
+                StructureKey = "private-docs",
+                StructureIsPublicAccess = false
+            }
+        }));
+
+        cut.Markup.ShouldNotContain("fm-public-access");
+    }
+
+    [Fact]
+    public void FileStructureTable_ShowsPublicColumn()
+    {
+        var razor = Read("Components", "Structures", "FileStructureTable.razor");
+        var header = razor.IndexOf("PublicAccess", StringComparison.Ordinal);
+        var cell = razor.IndexOf("fm-structure-public", StringComparison.Ordinal);
+        header.ShouldBeGreaterThan(0);
+        cell.ShouldBeGreaterThan(header);
+        razor.ShouldContain("structure.IsPublicAccess");
+    }
+
+    [Fact]
     public void PropertiesPanel_MultiSelect_NoId()
     {
         var first = Guid.NewGuid();
@@ -81,6 +131,23 @@ public class PropertiesPanelIdTests : BunitContext
         cut.Markup.ShouldNotContain("fm-item-id");
         cut.Markup.ShouldNotContain(first.ToString());
         cut.Markup.ShouldNotContain(second.ToString());
+    }
+
+    private static string Read(params string[] parts)
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null)
+        {
+            var path = Path.Combine(new[] { dir.FullName, "modules", "file-manager", "src", "SufiChain.SufiPlatform.FileManager.Blazor" }.Concat(parts).ToArray());
+            if (File.Exists(path))
+            {
+                return File.ReadAllText(path);
+            }
+
+            dir = dir.Parent;
+        }
+
+        throw new FileNotFoundException(string.Join("/", parts));
     }
 
     private sealed class KeyLocalizerFactory : IStringLocalizerFactory

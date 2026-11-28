@@ -80,6 +80,11 @@ public class FolderTreeNodeDto
     public string? StructureKey { get; set; }
 
     /// <summary>
+    /// The folder's structure allows downloads without a signed token.
+    /// </summary>
+    public bool StructureIsPublicAccess { get; set; }
+
+    /// <summary>
     /// Tenant ID for multi-tenant scenarios
     /// </summary>
     public Guid? TenantId { get; set; }
