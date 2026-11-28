@@ -16,7 +16,7 @@
         <p class="text-muted">@L["FileManagerGeneralSettingsHint"]</p>
 
         <SbFormField Label="@L["MaxFileSizeMegabytes"]" HelperText="@L["MaxFileSizeMegabytesHint"]">
-            <SbNumberField TNumber="long" @bind-Value="@_maxFileSizeMegabytes" Min="1" />
+            <SbNumberField TNumber="long" Value="@_maxFileSizeMegabytes" ValueChanged="OnMaxFileSizeChanged" Min="1" />
         </SbFormField>
 
         <SbFormField Label="@L["AllowedImageExtensions"]">
