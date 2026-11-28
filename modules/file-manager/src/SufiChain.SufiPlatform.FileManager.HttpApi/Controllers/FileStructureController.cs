@@ -11,7 +11,6 @@ using SufiChain.SufiPlatform.AspNetCore.Mvc.Controllers;
 
 namespace SufiChain.SufiPlatform.FileManager.Controllers;
 
-[Authorize(FileManagerPermissions.FileStructures.Default)]
 [Area(FileManagerRemoteServiceConsts.ModuleName)]
 [RemoteService(Name = FileManagerRemoteServiceConsts.RemoteServiceName)]
 [Route("api/file-manager/file-structures")]
@@ -25,6 +24,7 @@ public class FileStructureController : SufiControllerBase, IFileStructureAppServ
     }
 
     [HttpGet]
+    [Authorize(FileManagerPermissions.FileStructures.Default)]
     public virtual Task<PagedResultDto<FileStructureDto>> GetListAsync([FromQuery] PagedAndSortedResultRequestDto input)
     {
         return _fileStructureAppService.GetListAsync(input);
@@ -32,6 +32,7 @@ public class FileStructureController : SufiControllerBase, IFileStructureAppServ
 
     [HttpGet]
     [Route("{id}")]
+    [Authorize(FileManagerPermissions.FileStructures.Default)]
     public virtual Task<FileStructureDto> GetAsync(Guid id)
     {
         return _fileStructureAppService.GetAsync(id);
@@ -39,13 +40,23 @@ public class FileStructureController : SufiControllerBase, IFileStructureAppServ
 
     [HttpGet]
     [Route("by-key/{key}")]
+    [Authorize(FileManagerPermissions.FileItems.Default)]
     public virtual Task<FileStructureDto> GetByKeyAsync(string key)
     {
         return _fileStructureAppService.GetByKeyAsync(key);
     }
 
     [HttpGet]
+    [Route("upload-options")]
+    [Authorize(FileManagerPermissions.FileItems.Default)]
+    public virtual Task<List<FileStructureUploadOptionDto>> GetUploadOptionsAsync()
+    {
+        return _fileStructureAppService.GetUploadOptionsAsync();
+    }
+
+    [HttpGet]
     [Route("exists/{key}")]
+    [Authorize(FileManagerPermissions.FileStructures.Default)]
     public virtual Task<bool> ExistsAsync(string key)
     {
         return _fileStructureAppService.ExistsAsync(key);
@@ -76,6 +87,7 @@ public class FileStructureController : SufiControllerBase, IFileStructureAppServ
 
     [HttpGet]
     [Route("defaults/{key}")]
+    [Authorize(FileManagerPermissions.FileStructures.Default)]
     public virtual Task<FileStructureDefaultDto?> GetDefaultConfigAsync(string key)
     {
         return _fileStructureAppService.GetDefaultConfigAsync(key);
@@ -83,6 +95,7 @@ public class FileStructureController : SufiControllerBase, IFileStructureAppServ
 
     [HttpGet]
     [Route("defaults")]
+    [Authorize(FileManagerPermissions.FileStructures.Default)]
     public virtual Task<List<FileStructureDefaultDto>> GetAllDefaultConfigsAsync()
     {
         return _fileStructureAppService.GetAllDefaultConfigsAsync();
@@ -98,6 +111,7 @@ public class FileStructureController : SufiControllerBase, IFileStructureAppServ
 
     [HttpGet]
     [Route("{id}/is-modified")]
+    [Authorize(FileManagerPermissions.FileStructures.Default)]
     public virtual Task<bool> IsModifiedFromDefaultAsync(Guid id)
     {
         return _fileStructureAppService.IsModifiedFromDefaultAsync(id);

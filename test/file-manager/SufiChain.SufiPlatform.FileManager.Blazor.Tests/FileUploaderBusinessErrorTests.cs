@@ -15,6 +15,7 @@ using SufiChain.SufiPlatform.FileManager.FileStructures;
 using SufiChain.SufiPlatform.FileManager.Localization;
 using SufiChain.SufiPlatform.FileManager.Uploads;
 using SufiChain.SufiPlatform.UI.Notifications;
+using Volo.Abp.Authorization;
 using Xunit;
 
 namespace SufiChain.SufiPlatform.FileManager.Blazor.Tests;
@@ -23,6 +24,7 @@ namespace SufiChain.SufiPlatform.FileManager.Blazor.Tests;
 public class FileUploaderBusinessErrorTests : BunitContext
 {
     private const string QuotaMessage = "سهمیه فضای ذخیره‌سازی پر شده است.";
+    private readonly IUiNotificationService _notify = Substitute.For<IUiNotificationService>();
 
     public FileUploaderBusinessErrorTests()
     {
@@ -37,12 +39,11 @@ public class FileUploaderBusinessErrorTests : BunitContext
         structures.GetByKeyAsync(Arg.Any<string>()).Returns(new FileStructureDto { IsMultiple = true });
         Services.AddSingleton(structures);
         Services.AddSingleton(Substitute.For<IFileUploadAccessTokenProvider>());
-        var notify = Substitute.For<IUiNotificationService>();
-        notify.SuccessAsync(Arg.Any<string>(), Arg.Any<string?>(), Arg.Any<Action<UiNotificationOptions>?>()).Returns(Task.CompletedTask);
-        notify.WarnAsync(Arg.Any<string>(), Arg.Any<string?>(), Arg.Any<Action<UiNotificationOptions>?>()).Returns(Task.CompletedTask);
-        notify.ErrorAsync(Arg.Any<string>(), Arg.Any<string?>(), Arg.Any<Action<UiNotificationOptions>?>()).Returns(Task.CompletedTask);
-        notify.InfoAsync(Arg.Any<string>(), Arg.Any<string?>(), Arg.Any<Action<UiNotificationOptions>?>()).Returns(Task.CompletedTask);
-        Services.AddSingleton(notify);
+        _notify.SuccessAsync(Arg.Any<string>(), Arg.Any<string?>(), Arg.Any<Action<UiNotificationOptions>?>()).Returns(Task.CompletedTask);
+        _notify.WarnAsync(Arg.Any<string>(), Arg.Any<string?>(), Arg.Any<Action<UiNotificationOptions>?>()).Returns(Task.CompletedTask);
+        _notify.ErrorAsync(Arg.Any<string>(), Arg.Any<string?>(), Arg.Any<Action<UiNotificationOptions>?>()).Returns(Task.CompletedTask);
+        _notify.InfoAsync(Arg.Any<string>(), Arg.Any<string?>(), Arg.Any<Action<UiNotificationOptions>?>()).Returns(Task.CompletedTask);
+        Services.AddSingleton(_notify);
         Services.AddSingleton<FileManagerJsInterop, DisposableFileManagerJsInterop>();
     }
 
@@ -60,6 +61,27 @@ public class FileUploaderBusinessErrorTests : BunitContext
 
         cut.Markup.ShouldContain(QuotaMessage);
         cut.Markup.ShouldNotContain("UploadFailed");
+    }
+
+    [Fact]
+    public async Task AssetManager_NonAdmin_NoStructureToasts()
+    {
+        var structures = Substitute.For<IFileStructureAppService>();
+        structures.GetUploadOptionsAsync()
+            .Returns<List<FileStructureUploadOptionDto>>(_ => throw new AbpAuthorizationException("structures"));
+        structures.GetByKeyAsync(Arg.Any<string>())
+            .Returns<FileStructureDto>(_ => throw new AbpAuthorizationException("structures"));
+        Services.AddSingleton(structures);
+
+        var cut = Render<FileUploader>(p => p
+            .Add(x => x.ShowStorageQuota, false)
+            .Add(x => x.ShowStructureSelector, true)
+            .Add(x => x.StructureKey, "general"));
+        await cut.WaitForStateAsync(() => cut.Markup.Contains("fm-uploader") || cut.Markup.Length > 0);
+
+        cut.Markup.ShouldNotContain("FailedToLoadStructures");
+        await _notify.DidNotReceive().ErrorAsync(Arg.Any<string>(), Arg.Any<string?>(), Arg.Any<Action<UiNotificationOptions>?>());
+        await _notify.DidNotReceive().WarnAsync(Arg.Any<string>(), Arg.Any<string?>(), Arg.Any<Action<UiNotificationOptions>?>());
     }
 
     private static int AddRow(FileUploader uploader)

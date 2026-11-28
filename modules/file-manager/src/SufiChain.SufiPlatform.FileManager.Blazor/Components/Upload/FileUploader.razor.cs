@@ -12,6 +12,7 @@ using SufiChain.SufiPlatform.FileManager.FileStructures;
 using SufiChain.SufiPlatform.FileManager.Localization;
 using SufiChain.SufiPlatform.FileManager.Uploads;
 using SufiChain.SufiPlatform.UI.Blazor;
+using Volo.Abp.Authorization;
 using SufiChain.SufiPlatform.Application.Dtos;
 
 namespace SufiChain.SufiPlatform.FileManager.Blazor.Components.Upload;
@@ -111,12 +112,20 @@ public partial class FileUploader : FileManagerComponentBase, IDisposable
             {
                 try
                 {
-                    var result = await FileStructureAppService.GetListAsync(new PagedAndSortedResultRequestDto
+                    var options = await FileStructureAppService.GetUploadOptionsAsync();
+                    _availableStructures = options.Select(option => new FileStructureDto
                     {
-                        MaxResultCount = 100,
-                        Sorting = "DisplayName"
-                    });
-                    _availableStructures = result.Items.ToList();
+                        Key = option.Key,
+                        DisplayName = option.DisplayName,
+                        AllowedExtensions = option.AllowedExtensions,
+                        AllowedMimeTypes = option.AllowedMimeTypes,
+                        MaxFileSize = option.MaxFileSize,
+                        IsMultiple = option.IsMultiple
+                    }).ToList();
+                }
+                catch (AbpAuthorizationException)
+                {
+                    _availableStructures = [];
                 }
                 catch (Exception ex)
                 {
@@ -156,6 +165,10 @@ public partial class FileUploader : FileManagerComponentBase, IDisposable
         {
             _structure = await FileStructureAppService.GetByKeyAsync(structureKey);
             AllowMultiple = _structure.IsMultiple;
+        }
+        catch (AbpAuthorizationException)
+        {
+            _structure = null;
         }
         catch (Exception ex)
         {

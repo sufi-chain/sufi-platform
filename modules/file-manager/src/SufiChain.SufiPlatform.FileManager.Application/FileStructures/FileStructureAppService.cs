@@ -24,7 +24,6 @@ using Volo.Abp.ObjectExtending;
 
 namespace SufiChain.SufiPlatform.FileManager.FileStructures;
 
-[Authorize(FileManagerPermissions.FileStructures.Default)]
 [RequiresFeature(SufiFileManagerFeatures.Enable, SufiFileManagerFeatures.FileStructures)]
 public class FileStructureAppService : 
     SufiCrudAppService<FileStructure, FileStructureDto, Guid, PagedAndSortedResultRequestDto, CreateUpdateFileStructureDto, CreateUpdateFileStructureDto>,
@@ -64,6 +63,7 @@ public class FileStructureAppService :
         DeletePolicyName = FileManagerPermissions.FileStructures.Delete;
     }
 
+    [Authorize(FileManagerPermissions.FileItems.Default)]
     public async Task<FileStructureDto> GetByKeyAsync(string key)
     {
         var query = await _structureRepository.GetQueryableAsync();
@@ -80,6 +80,23 @@ public class FileStructureAppService :
         return dto;
     }
 
+    [Authorize(FileManagerPermissions.FileItems.Default)]
+    public async Task<List<FileStructureUploadOptionDto>> GetUploadOptionsAsync()
+    {
+        var query = await _structureRepository.GetQueryableAsync();
+        var structures = await AsyncExecuter.ToListAsync(query);
+        return structures.Select(structure => new FileStructureUploadOptionDto
+        {
+            Key = structure.Key,
+            DisplayName = structure.DisplayName,
+            AllowedExtensions = structure.AllowedExtensions,
+            AllowedMimeTypes = structure.AllowedMimeTypes,
+            MaxFileSize = structure.MaxFileSize,
+            IsMultiple = structure.IsMultiple
+        }).ToList();
+    }
+
+    [Authorize(FileManagerPermissions.FileStructures.Default)]
     public async Task<bool> ExistsAsync(string key)
     {
         var query = await _structureRepository.GetQueryableAsync();
@@ -186,6 +203,7 @@ public class FileStructureAppService :
         await base.DeleteAsync(id);
     }
 
+    [Authorize(FileManagerPermissions.FileStructures.Default)]
     public Task<FileStructureDefaultDto?> GetDefaultConfigAsync(string key)
     {
         var config = _options.Structures.FirstOrDefault(x => x.Key == key);
@@ -197,6 +215,7 @@ public class FileStructureAppService :
         return Task.FromResult<FileStructureDefaultDto?>(MapConfigToDefaultDto(config));
     }
 
+    [Authorize(FileManagerPermissions.FileStructures.Default)]
     public Task<List<FileStructureDefaultDto>> GetAllDefaultConfigsAsync()
     {
         var defaults = _options.Structures
@@ -249,6 +268,7 @@ public class FileStructureAppService :
         return dto;
     }
 
+    [Authorize(FileManagerPermissions.FileStructures.Default)]
     public async Task<bool> IsModifiedFromDefaultAsync(Guid id)
     {
         var structure = await _structureRepository.GetAsync(id);
@@ -262,6 +282,7 @@ public class FileStructureAppService :
         return IsModifiedFromDefault(structure, defaultConfig);
     }
 
+    [Authorize(FileManagerPermissions.FileStructures.Create)]
     public async Task<int> SeedDefaultStructuresAsync()
     {
         // Add default structures to options if enabled

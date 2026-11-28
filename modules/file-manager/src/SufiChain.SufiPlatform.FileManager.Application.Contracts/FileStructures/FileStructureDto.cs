@@ -6,6 +6,21 @@ using SufiChain.SufiPlatform.Application.Dtos;
 
 namespace SufiChain.SufiPlatform.FileManager.FileStructures;
 
+public class FileStructureUploadOptionDto
+{
+    public string Key { get; set; } = default!;
+
+    public string DisplayName { get; set; } = default!;
+
+    public string AllowedExtensions { get; set; } = default!;
+
+    public string AllowedMimeTypes { get; set; } = default!;
+
+    public long MaxFileSize { get; set; }
+
+    public bool IsMultiple { get; set; }
+}
+
 public class FileStructureDto : AuditedEntityDto<Guid>
 {
     public string Key { get; set; } = default!;

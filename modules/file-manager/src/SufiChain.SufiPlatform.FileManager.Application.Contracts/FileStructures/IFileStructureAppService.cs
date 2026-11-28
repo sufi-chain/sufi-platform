@@ -21,6 +21,12 @@ public interface IFileStructureAppService : ISufiCrudAppService<
     Task<FileStructureDto> GetByKeyAsync(string key);
 
     /// <summary>
+    /// Structure choices an uploader may show with the media-items permission.
+    /// Does not include storage credentials.
+    /// </summary>
+    Task<List<FileStructureUploadOptionDto>> GetUploadOptionsAsync();
+
+    /// <summary>
     /// Check if a file structure with the given key exists
     /// </summary>
     Task<bool> ExistsAsync(string key);
