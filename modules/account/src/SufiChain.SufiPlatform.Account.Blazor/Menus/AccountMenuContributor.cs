@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using SufiChain.SufiPlatform.Account;
 using SufiChain.SufiPlatform.Account.Localization;
 using SufiChain.SufiPlatform.Identity.Localization;
 using SufiChain.SufiPlatform.UI.Navigation;
@@ -62,7 +63,7 @@ public class AccountMenuContributor : IMenuContributor
             context.Menu.AddItem(new ApplicationMenuItem(
                 AccountMenuNames.BackToHost,
                 accountL["BackToHost"],
-                url: "/account/back-to-host",
+                url: LinkedHostSession.BackToHostPath,
                 icon: "corner-up-left",
                 order: 20
             ));

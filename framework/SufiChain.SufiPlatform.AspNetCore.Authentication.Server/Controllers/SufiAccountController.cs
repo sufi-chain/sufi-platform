@@ -550,8 +550,9 @@ public abstract class SufiAccountController : AbpController
         return LocalRedirect(returnUrl);
     }
 
-    [HttpGet]
+    [HttpPost]
     [Route("/account/back-to-host")]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> BackToHost()
     {
         if (!LinkedHostSession.IsReturnToHostAvailable(
@@ -562,15 +563,36 @@ public abstract class SufiAccountController : AbpController
         }
 
         var sourceUserId = User.FindFirst(LinkedHostSession.SourceUserIdClaim)!.Value;
+        if (!Guid.TryParse(sourceUserId, out var hostUserId) || CurrentUser.Id is not Guid tenantUserId)
+        {
+            return Redirect("/account/login");
+        }
+
+        IdentityUser? hostUser;
+        var lockedOut = false;
+        using (CurrentTenant.Change(null))
+        {
+            hostUser = await _userManager.FindByIdAsync(hostUserId.ToString());
+            if (hostUser != null)
+            {
+                lockedOut = await _userManager.IsLockedOutAsync(hostUser);
+            }
+        }
+
+        var linkUserManager = HttpContext.RequestServices.GetRequiredService<IdentityLinkUserManager>();
+        var linked = hostUser != null && await linkUserManager.IsLinkedAsync(
+            new IdentityLinkUserInfo(hostUser.Id),
+            new IdentityLinkUserInfo(tenantUserId, CurrentTenant.Id));
+        if (hostUser == null ||
+            !LinkedHostSession.CanSignInAsHost(hostUser.IsActive, lockedOut, linked))
+        {
+            Logger.LogWarning("Back to host was refused for host user {HostUserId}.", hostUserId);
+            return Redirect("/account/login");
+        }
+
         await SetTenantCookieAsync(null, tenantName: null);
         using (CurrentTenant.Change(null))
         {
-            var hostUser = await _userManager.FindByIdAsync(sourceUserId);
-            if (hostUser == null)
-            {
-                return Redirect("/account/login");
-            }
-
             await _signInManager.SignInAsync(hostUser, isPersistent: false);
         }
 

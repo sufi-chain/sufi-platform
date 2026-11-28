@@ -27,4 +27,13 @@ public class LinkedHostSessionTests
     {
         LinkedHostSession.IsReturnToHostAvailable(null, null).ShouldBeFalse();
     }
+
+    [Fact]
+    public void BackToHost_RequiresAnActiveUnlockedLinkedHostUser()
+    {
+        LinkedHostSession.CanSignInAsHost(isActive: true, isLockedOut: false, linkExists: true).ShouldBeTrue();
+        LinkedHostSession.CanSignInAsHost(isActive: false, isLockedOut: false, linkExists: true).ShouldBeFalse();
+        LinkedHostSession.CanSignInAsHost(isActive: true, isLockedOut: true, linkExists: true).ShouldBeFalse();
+        LinkedHostSession.CanSignInAsHost(isActive: true, isLockedOut: false, linkExists: false).ShouldBeFalse();
+    }
 }
