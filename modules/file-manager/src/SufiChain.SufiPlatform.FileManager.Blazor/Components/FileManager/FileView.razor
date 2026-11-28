@@ -1,5 +1,7 @@
 @inherits FileManagerComponentBase
-<div class="fm-file-view fm-view-@State.ViewMode.ToString().ToLower()" 
+<div class="fm-file-view fm-view-@State.ViewMode.ToString().ToLower()"
+     tabindex="0"
+     @onkeydown="HandleViewKeyDown"
      @oncontextmenu="@HandleBackgroundContextMenu" 
      @oncontextmenu:preventDefault
      @onclick="@HandleBackgroundClick">
@@ -171,6 +173,7 @@
                 break;
                 
             case FileViewMode.Details:
+                <div class="fm-details-scroll">
                 <table class="fm-details-table">
                     <thead>
                         <tr>
@@ -261,6 +264,7 @@
                         }
                     </tbody>
                 </table>
+                </div>
                 break;
         }
     }
@@ -273,10 +277,58 @@
     [Parameter] public EventCallback<(HashSet<Guid> files, HashSet<Guid> folders)> OnSelectionChanged { get; set; }
     [Parameter] public EventCallback<(double x, double y, Guid? fileId, Guid? folderId)> OnContextMenu { get; set; }
     [Parameter] public EventCallback<(Guid id, string newName, bool isFolder)> OnRename { get; set; }
+    [Parameter] public EventCallback OnStartRename { get; set; }
+
+    [Inject] private IJSRuntime JsRuntime { get; set; } = default!;
     [Parameter] public EventCallback<DragDropEventArgs> OnDrop { get; set; }
 
     private string _renameText = "";
     private Guid? _lastRenamingItemId;
+    private Guid? _focusedRenameId;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (State.IsRenaming && State.RenamingItemId.HasValue && State.RenamingItemId != _focusedRenameId)
+        {
+            _focusedRenameId = State.RenamingItemId;
+            await FocusRenameBoxAsync();
+        }
+
+        if (!State.IsRenaming)
+        {
+            _focusedRenameId = null;
+        }
+    }
+
+    private async Task FocusRenameBoxAsync()
+    {
+        try
+        {
+            var module = await JsRuntime.InvokeAsync<IJSObjectReference>(
+                "import",
+                "./_content/SufiChain.SufiPlatform.FileManager.Blazor/js/sufi-file-manager.js?v=file-manager-upload-v2");
+            await module.InvokeVoidAsync("focusRenameInput", ".fm-rename-input");
+        }
+        catch (Exception)
+        {
+            // autofocus on the field remains when the module is not loaded
+        }
+    }
+
+    private async Task HandleViewKeyDown(KeyboardEventArgs e)
+    {
+        if (!string.Equals(e.Key, "F2", StringComparison.Ordinal) || e.CtrlKey || e.AltKey || e.MetaKey)
+        {
+            return;
+        }
+
+        if (State.SourceMode == FileExplorerSourceMode.BlobPath || State.SelectionCount != 1 || State.IsRenaming)
+        {
+            return;
+        }
+
+        await OnStartRename.InvokeAsync();
+    }
 
     private bool IsFileSelected(FileItemDto file) => State.SelectedFiles.Contains(file.Id);
     private bool IsFolderSelected(FolderTreeNodeDto folder) => folder.Id.HasValue && State.SelectedFolders.Contains(folder.Id.Value);

@@ -383,6 +383,18 @@ export function getImageDataUrl(file) {
 /**
  * Scroll to element
  */
+export function focusRenameInput(selector) {
+    const root = document.querySelector(selector || '.fm-rename-input');
+    const input = root && (root.matches('input, textarea') ? root : root.querySelector('input, textarea'));
+    if (!input) {
+        return;
+    }
+    input.focus();
+    if (typeof input.select === 'function') {
+        input.select();
+    }
+}
+
 export function scrollToElement(elementId) {
     const element = document.getElementById(elementId);
     if (element) {

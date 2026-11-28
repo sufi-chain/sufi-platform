@@ -47,7 +47,7 @@
 
 				<div class="fm-toolbar-spacer"></div>
 
-				<div class="fm-toolbar-search">
+				<div class="fm-toolbar-search" @onkeydown:stopPropagation="true">
 					<SbTextField Placeholder="@L["SearchPlaceholder"]"
 								 @bind-Value="_searchText"
 								 @bind-Value:after="DebouncedSearchAsync">
@@ -152,7 +152,7 @@
 				</SbMenu>
 				</SbStack>
 				<SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Class="fm-toolbar-mobile-search-row">
-					<div class="fm-toolbar-search fm-toolbar-search--mobile">
+					<div class="fm-toolbar-search fm-toolbar-search--mobile" @onkeydown:stopPropagation="true">
 					<SbTextField Placeholder="@L["SearchPlaceholder"]"
 								 @bind-Value="_searchText"
 								 @bind-Value:after="DebouncedSearchAsync">

@@ -93,6 +93,7 @@
                     OnSelectionChanged="@HandleSelectionChanged"
                     OnContextMenu="@HandleContextMenu"
                     OnRename="@HandleRename"
+                    OnStartRename="@(() => StartRename())"
                     OnDrop="@HandleDrop" />
             }
         </div>

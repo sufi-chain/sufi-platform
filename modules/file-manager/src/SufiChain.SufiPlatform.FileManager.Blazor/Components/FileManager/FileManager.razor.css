@@ -411,6 +411,11 @@
 }
 
 /* Details View */
+::deep .fm-details-scroll {
+    overflow-inline: auto;
+    max-inline-size: 100%;
+}
+
 ::deep .fm-details-table {
     width: 100%;
     border-collapse: collapse;
@@ -469,6 +474,13 @@
 ::deep .fm-col-size {
     min-width: 80px;
     text-align: end;
+}
+
+@media (max-width: 767px) {
+    ::deep .fm-col-date,
+    ::deep .fm-col-type {
+        min-width: 4.5rem;
+    }
 }
 
 /* ============================================
