@@ -350,7 +350,7 @@ public class FileItemController : SufiControllerBase, IFileItemAppService
     {
         var result = await _fileItemAppService.GetDownloadContentAsync(id, token);
         if (result.IsForbidden)
-            return Forbid();
+            return Denied();
         if (result.Content?.Content == null)
             return NotFound();
 
@@ -370,7 +370,7 @@ public class FileItemController : SufiControllerBase, IFileItemAppService
     {
         var result = await _fileItemAppService.GetStreamContentAsync(id, token);
         if (result.IsForbidden)
-            return Forbid();
+            return Denied();
         if (result.Content?.Stream == null)
             return NotFound();
         return File(
@@ -386,10 +386,20 @@ public class FileItemController : SufiControllerBase, IFileItemAppService
     {
         var result = await _fileItemAppService.GetThumbnailContentAsync(id, token);
         if (result.IsForbidden)
-            return Forbid();
+            return Denied();
         if (result.Content?.Content == null)
             return NotFound("Thumbnail not available");
         return File(result.Content.Content, FileDownloadHeaders.NormalizeContentType(result.Content.MimeType));
+    }
+
+    /// <summary>
+    /// A signed-out caller gets 401. A signed-in caller without access gets 403.
+    /// Status codes stay on the API response and do not redirect to the access-denied page.
+    /// </summary>
+    private IActionResult Denied()
+    {
+        var authenticated = User?.Identity?.IsAuthenticated == true;
+        return StatusCode(authenticated ? StatusCodes.Status403Forbidden : StatusCodes.Status401Unauthorized);
     }
 
     [HttpPut]

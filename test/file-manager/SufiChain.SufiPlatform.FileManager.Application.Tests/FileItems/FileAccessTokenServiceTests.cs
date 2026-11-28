@@ -58,6 +58,17 @@ public class FileAccessTokenServiceTests
     }
 
     [Fact]
+    public void Malformed_Signature_Should_Not_Validate_Or_Throw()
+    {
+        var sut = CreateSut();
+        var token = sut.GenerateToken(Guid.NewGuid());
+        var payload = token.Split('.')[0];
+
+        Should.NotThrow(() => sut.TryValidateToken(payload + ".%%%", out _).ShouldBeFalse());
+        Should.NotThrow(() => sut.TryValidateToken("abc.%%%", out _).ShouldBeFalse());
+    }
+
+    [Fact]
     public void Payload_Without_Signature_Separator_Should_Not_Validate()
     {
         var sut = CreateSut();

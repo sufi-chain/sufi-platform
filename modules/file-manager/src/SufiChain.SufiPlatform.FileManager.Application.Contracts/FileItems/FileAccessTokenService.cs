@@ -84,7 +84,20 @@ public class FileAccessTokenService : IFileAccessTokenService, ITransientDepende
 
         var secret = GetSecret();
         var expectedSignature = ComputeHmac(secret, payload);
-        var actualSignature = FromBase64Url(parts[1]);
+        byte[] actualSignature;
+        try
+        {
+            actualSignature = FromBase64Url(parts[1]);
+        }
+        catch
+        {
+            return false;
+        }
+
+        if (actualSignature.Length != expectedSignature.Length)
+        {
+            return false;
+        }
 
         return CryptographicOperations.FixedTimeEquals(expectedSignature, actualSignature);
 
