@@ -2613,3 +2613,13 @@ body:has(.sufi-app-shell--dual-sidebar) {
     justify-content: center;
     gap: var(--sb-space-3, 0.75rem);
 }
+
+@media (prefers-reduced-motion: reduce) {
+    .sufi-dual-sidebar,
+    .sufi-dual-sidebar__panel,
+    .sufi-sidebar,
+    .sufi-dual-sidebar-backdrop {
+        transition: none !important;
+        animation: none !important;
+    }
+}
