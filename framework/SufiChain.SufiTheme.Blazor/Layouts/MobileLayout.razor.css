@@ -78,6 +78,7 @@
     align-items: center;
     gap: var(--sb-space-1, 0.25rem);
     min-width: 0;
+    padding-inline-end: 0.5rem;
     overflow-x: auto;
     overscroll-behavior-x: contain;
 }

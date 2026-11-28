@@ -2211,6 +2211,7 @@ body:has(.sufi-app-shell--dual-sidebar) {
         min-width: 0;
         overflow-x: auto;
         overscroll-behavior-x: contain;
+        padding-inline-end: 0.5rem;
         scrollbar-width: none;
     }
 
