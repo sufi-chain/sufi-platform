@@ -54,6 +54,8 @@ using Volo.Abp.Features;
 
 using SufiChain.SufiPlatform.SufiCom.Chat;
 
+using SufiChain.SufiPlatform.UI.Layout;
+
 
 
 namespace SufiChain.SufiPlatform.Calendar.Hooshvare.Blazor.Pages;
@@ -242,16 +244,16 @@ public partial class CalendarHooshvarePageBase : CalendarHooshvareComponentBase,
 
     private Guid? _activeHubSessionId;
 
+    private IDisposable? _aiLauncher;
+
 
 
     protected override async Task OnInitializedAsync()
 
     {
 
-        // TODO(V278): After Lane 4 merges, hide the global launcher for this page's lifetime:
-        // _aiLauncher = AiLauncherSuppression.Begin(ScopedServices); and dispose it in DisposeAsync.
-        // The type is SufiChain.SufiPlatform.UI.Layout.AiLauncherSuppression on sufi-platform
-        // fix/11.3.0-lane4-conversation (f9d09296). This branch does not contain it, so the call is not compiled here.
+        // Hide the global AI launcher while this page is open (V278); disposed in DisposeAsync.
+        _aiLauncher = AiLauncherSuppression.Begin(ScopedServices);
 
         HubClientService.MessageReceived += OnMessageReceivedAsync;
 
@@ -1247,6 +1249,10 @@ public partial class CalendarHooshvarePageBase : CalendarHooshvareComponentBase,
         HubClientService.MessageReceived -= OnMessageReceivedAsync;
 
         HubClientService.UsageLimitExceeded -= OnUsageLimitExceededAsync;
+
+        _aiLauncher?.Dispose();
+
+        _aiLauncher = null;
 
         HubClientService.AssistantProgress -= OnAssistantProgressAsync;
 
