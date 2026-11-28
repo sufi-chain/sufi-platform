@@ -2187,6 +2187,11 @@ body:has(.sufi-app-shell--dual-sidebar) {
         min-width: 0;
         overflow-x: auto;
         overscroll-behavior-x: contain;
+        scrollbar-width: none;
+    }
+
+    .sufi-mobile-bottom-menu__items::-webkit-scrollbar {
+        display: none;
     }
 
     .sufi-mobile-bottom-menu__side {
