@@ -29,6 +29,13 @@
             @if (_hasSelection)
             {
                 <div class="fm-menu-divider"></div>
+                @if (_isFile && _canArchive)
+                {
+                    <div class="fm-menu-item" @onclick="@HandleArchive">
+                        <SbIcon Name="archive" />
+                        <span>@L["Archive"]</span>
+                    </div>
+                }
                 <div class="fm-menu-item @(_canDelete ? "" : "disabled")" @onclick="@HandleDelete">
                     <SbIcon Name="trash" />
                     <span>@L["Delete"]</span>
@@ -85,6 +92,7 @@
     [Parameter] public EventCallback OnCopy { get; set; }
     [Parameter] public EventCallback OnPaste { get; set; }
     [Parameter] public EventCallback OnDelete { get; set; }
+    [Parameter] public EventCallback OnArchive { get; set; }
     [Parameter] public EventCallback OnRename { get; set; }
     [Parameter] public EventCallback OnNewFolder { get; set; }
     [Parameter] public EventCallback OnDownload { get; set; }
@@ -104,14 +112,16 @@
     private bool _hasSelection => _fileId.HasValue || _folderId.HasValue;
     private bool _isFile => _fileId.HasValue;
     private bool _canDelete;
+    private bool _canArchive;
 
-    public void Show(double x, double y, Guid? fileId, Guid? folderId, bool canDelete)
+    public void Show(double x, double y, Guid? fileId, Guid? folderId, bool canDelete, bool canArchive)
     {
         _posX = x;
         _posY = y;
         _fileId = fileId;
         _folderId = folderId;
         _canDelete = canDelete;
+        _canArchive = canArchive;
         _isVisible = true;
         StateHasChanged();
     }
@@ -145,6 +155,17 @@
         if (!CanPaste) return;
         Hide();
         await OnPaste.InvokeAsync();
+    }
+
+    private async Task HandleArchive()
+    {
+        if (!_isFile || !_canArchive)
+        {
+            return;
+        }
+
+        Hide();
+        await OnArchive.InvokeAsync();
     }
 
     private async Task HandleDelete()

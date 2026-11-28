@@ -224,10 +224,10 @@ public class FileItem : FullAuditedAggregateRoot<Guid>, IMultiTenant
         }
     }
     
-    public void Archive(string? reason = null)
+    public void Archive(string? reason = null, DateTime? archivedAt = null)
     {
         IsArchived = true;
-        ArchivedAt = DateTime.UtcNow;
+        ArchivedAt = archivedAt ?? DateTime.UtcNow;
     }
     
     public void RestoreFromArchive()

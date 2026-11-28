@@ -1,3 +1,4 @@
+@using Microsoft.Extensions.DependencyInjection
 @using Microsoft.Extensions.Logging
 @using SufiChain.SufiPlatform.FileManager
 @using Volo.Abp
@@ -132,6 +133,7 @@
         OnCopy="@HandleCopy"
         OnPaste="@HandlePaste"
         OnDelete="@HandleDelete"
+        OnArchive="@OpenArchiveAsync"
         OnRename="@(() => StartRename())"
         OnNewFolder="@HandleNewFolder"
         OnDownload="@HandleDownload"
@@ -155,6 +157,18 @@
             <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
                 <SbButton Color="SbColor.Default" OnClick="@(() => _newFolderModalOpen = false)">@L["Cancel"]</SbButton>
                 <SbButton Color="SbColor.Primary" OnClick="@CreateNewFolder">@L["Create"]</SbButton>
+            </SbStack>
+        </Footer>
+    </SbDialog>
+
+    <SbDialog @bind-Open="_archiveOpen" Title="@L["Archive"]">
+        <ChildContent>
+            <SbTextField @bind-Value="_archiveReason" Label="@L["ArchiveReason"]" />
+        </ChildContent>
+        <Footer>
+            <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+                <SbButton Color="SbColor.Default" OnClick="@(() => _archiveOpen = false)">@L["Cancel"]</SbButton>
+                <SbButton Color="SbColor.Primary" OnClick="@ConfirmArchiveAsync">@L["Archive"]</SbButton>
             </SbStack>
         </Footer>
     </SbDialog>
@@ -264,6 +278,9 @@
     private bool _foldersDrawerOpen;
     private bool _newFolderModalOpen;
     private bool _uploadModalOpen;
+    private bool _archivingEnabled;
+    private bool _archiveOpen;
+    private string _archiveReason = "";
     private List<string> _pendingUploadNames = new();
     private SbConfirmDialog? _deleteConfirm;
     private bool _editModalOpen;
@@ -285,6 +302,8 @@
 
     protected override async Task OnInitializedAsync()
     {
+        _archivingEnabled = await ScopedServices.GetRequiredService<Volo.Abp.Features.IFeatureChecker>()
+            .IsEnabledAsync(SufiFileManagerFeatures.Archiving);
         _state.ViewMode = await ReadStoredViewModeAsync();
         var folderId = await ReadStoredFolderIdAsync();
         _state.NavigateTo(folderId, "/");
@@ -737,7 +756,33 @@
 
     private void HandleContextMenu((double x, double y, Guid? fileId, Guid? folderId) args)
     {
-        _contextMenu?.Show(args.x, args.y, args.fileId, args.folderId, _state.CanDeleteSelection);
+        _contextMenu?.Show(args.x, args.y, args.fileId, args.folderId, _state.CanDeleteSelection, _archivingEnabled && _state.CanDeleteSelection);
+    }
+
+    private Task OpenArchiveAsync()
+    {
+        if (_state.SelectedFiles.Count != 1)
+        {
+            return Task.CompletedTask;
+        }
+
+        _archiveReason = string.Empty;
+        _archiveOpen = true;
+        return Task.CompletedTask;
+    }
+
+    private async Task ConfirmArchiveAsync()
+    {
+        var id = _state.SelectedFiles.FirstOrDefault();
+        var reason = string.IsNullOrWhiteSpace(_archiveReason) ? null : _archiveReason.Trim();
+        _archiveOpen = false;
+        if (id == Guid.Empty)
+        {
+            return;
+        }
+
+        await FileItemAppService.ArchiveAsync(id, reason);
+        await RefreshAsync();
     }
 
     private async Task HandleContextMenuOpen()

@@ -26,7 +26,7 @@ public partial class FileItemAppService
         
         if (fileItem.IsArchived)
         {
-            throw new Volo.Abp.UserFriendlyException("File is already archived");
+            throw new Volo.Abp.BusinessException(FileManagerErrorCodes.FileAlreadyArchived);
         }
 
         await _fileItemManager.ArchiveAsync(fileItem, reason);
@@ -89,7 +89,7 @@ public partial class FileItemAppService
         
         if (!fileItem.IsArchived)
         {
-            throw new Volo.Abp.UserFriendlyException("File is not archived");
+            throw new Volo.Abp.BusinessException(FileManagerErrorCodes.FileNotArchived);
         }
 
         await _fileItemManager.RestoreFromArchiveAsync(fileItem);

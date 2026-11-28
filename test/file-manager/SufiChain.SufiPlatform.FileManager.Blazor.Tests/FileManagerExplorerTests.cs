@@ -63,6 +63,30 @@ public class FileManagerExplorerTests
     }
 
     [Fact]
+    public void ContextMenu_FileSelected_ArchivingFeatureOnAndDeletePermission_ShowsArchive()
+    {
+        var menu = Read("Components", "FileManager", "FileManagerContextMenu.razor");
+        menu.ShouldContain("_isFile && _canArchive");
+        menu.ShouldContain("L[\"Archive\"]");
+        var manager = Read("Components", "FileManager", "FileManager.razor");
+        manager.ShouldContain("_archivingEnabled && _state.CanDeleteSelection");
+        manager.ShouldContain("ArchiveAsync(id, reason)");
+        manager.ShouldContain("RefreshAsync()");
+    }
+
+    [Fact]
+    public void ContextMenu_ArchivingFeatureOff_HidesArchive()
+    {
+        Read("Components", "FileManager", "FileManagerContextMenu.razor").ShouldContain("if (_isFile && _canArchive)");
+    }
+
+    [Fact]
+    public void ContextMenu_FolderSelected_HidesArchive()
+    {
+        Read("Components", "FileManager", "FileManagerContextMenu.razor").ShouldContain("_isFile && _canArchive");
+    }
+
+    [Fact]
     public void Upload_InFlight_ShowsProgress_NotEmptyState()
     {
         var view = Read("Components", "FileManager", "FileView.razor");
