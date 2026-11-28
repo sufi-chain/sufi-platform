@@ -1187,6 +1187,21 @@ body:has(.sufi-app-shell--dual-sidebar) {
     animation: language-menu-in 0.2s ease-out;
 }
 
+/* Rail language menu opens upward, outside the clipped 60px rail. */
+.sufi-icon-rail .language-menu.sb-menu {
+    position: fixed;
+    bottom: 80px;
+    left: 70px;
+    top: auto;
+    right: auto;
+    z-index: var(--sb-z-dropdown, 1400);
+}
+
+[dir="rtl"] .sufi-icon-rail .language-menu.sb-menu {
+    left: auto;
+    right: 70px;
+}
+
 @keyframes language-menu-in {
     from {
         opacity: 0;
@@ -1883,19 +1898,29 @@ body:has(.sufi-app-shell--dual-sidebar) {
         transform: translateX(0);
     }
 
-    /* Sliding sidebar: stop 60px above bottom so it isn’t covered by the fixed bottom menu */
+    /* Sliding sidebar: inset, not transform, so fixed menus are not trapped in the drawer. */
     .sufi-dual-sidebar {
         position: fixed;
-        left: 0;
+        left: auto;
+        right: auto;
+        inset-inline-start: -100%;
         top: 0;
         bottom: var(--sufi-mobile-nav-block);
         z-index: var(--sb-z-fixed);
-        transform: translateX(-100%);
-        transition: transform var(--sb-duration-normal) var(--sb-easing-default);
+        transform: none;
+        transition: inset-inline-start var(--sb-duration-normal) var(--sb-easing-default);
     }
 
     .sufi-dual-sidebar--open {
-        transform: translateX(0);
+        inset-inline-start: 0;
+        transform: none;
+        overflow: visible;
+    }
+
+    .sufi-dual-sidebar--open .sufi-dual-sidebar__rail,
+    .sufi-dual-sidebar--open .sufi-icon-rail,
+    .sufi-dual-sidebar--open .sufi-icon-rail__toolbar {
+        overflow: visible;
     }
 
     /* A closed rail must not sit on the phone as the bottom menu. */
@@ -1903,16 +1928,18 @@ body:has(.sufi-app-shell--dual-sidebar) {
         visibility: hidden;
     }
 
-    /* On mobile RTL: sidebar drawer slides from right */
+    /* On mobile RTL: the same inset-inline-start slide starts from the right. */
     [dir="rtl"] .sufi-dual-sidebar {
         left: auto;
-        right: 0;
+        right: auto;
+        inset-inline-start: -100%;
         bottom: var(--sufi-mobile-nav-block);
-        transform: translateX(100%);
+        transform: none;
     }
 
     [dir="rtl"] .sufi-dual-sidebar--open {
-        transform: translateX(0);
+        inset-inline-start: 0;
+        transform: none;
     }
 
     /* On mobile, sidebar is a drawer – content (and header) never shift; drawer slides over them */
