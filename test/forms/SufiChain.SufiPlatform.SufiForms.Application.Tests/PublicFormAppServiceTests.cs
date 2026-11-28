@@ -48,7 +48,7 @@ public class PublicFormAppServiceTests
     [Fact]
     public async Task PublicForm_PublishedActive_Anonymous_ReturnsDefinition()
     {
-        var definition = Published("intake");
+        var definition = Published("intake", allowAnonymous: true);
         _definitions.FindByKeyAsync("intake", true, Arg.Any<CancellationToken>()).Returns(definition);
 
         var dto = await _service.GetPublishedByKeyAsync("intake");
@@ -67,9 +67,18 @@ public class PublicFormAppServiceTests
     }
 
     [Fact]
-    public async Task PublicForm_Inactive_ReturnsNull()
+    public async Task PublicForm_PublishedActive_WithoutAnonymousFlag_ReturnsNull()
     {
         var definition = Published("intake");
+        _definitions.FindByKeyAsync("intake", true, Arg.Any<CancellationToken>()).Returns(definition);
+
+        (await _service.GetPublishedByKeyAsync("intake")).ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task PublicForm_Inactive_ReturnsNull()
+    {
+        var definition = Published("intake", allowAnonymous: true);
         definition.SetActive(false);
         _definitions.FindByKeyAsync("intake", true, Arg.Any<CancellationToken>()).Returns(definition);
 
@@ -79,13 +88,15 @@ public class PublicFormAppServiceTests
     [Fact]
     public async Task PublicSubmit_PublishedActive_Anonymous_CreatesRecord()
     {
-        var definition = Published("intake");
+        var definition = Published("intake", allowAnonymous: true);
         _definitions.FindByKeyAsync("intake", true, Arg.Any<CancellationToken>()).Returns(definition);
         FormRecord? saved = null;
         _records.InsertAsync(Arg.Any<FormRecord>(), true, Arg.Any<CancellationToken>())
             .Returns(call =>
             {
                 saved = call.Arg<FormRecord>();
+                saved.SetWorkflowInstanceId(Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"));
+                saved.SetChatSessionId(Guid.Parse("cccccccc-cccc-cccc-cccc-cccccccccccc"));
                 return saved;
             });
 
@@ -99,6 +110,9 @@ public class PublicFormAppServiceTests
         saved.SourceModule.ShouldBe(PublicFormAppService.PublicSourceModule);
         saved.FormKey.ShouldBe("intake");
         dto.SourceModule.ShouldBe("cms");
+        dto.Id.ShouldBe(saved.Id);
+        dto.WorkflowInstanceId.ShouldBeNull();
+        dto.ChatSessionId.ShouldBeNull();
         dto.Values["message"]!.ToString().ShouldBe("hello");
         await _events.Received(1).PublishAsync(Arg.Is<FormRecordCreatedEto>(eto =>
             eto.SourceModule == "cms" && eto.FormKey == "intake" && eto.TenantId == _tenantId));
@@ -119,9 +133,24 @@ public class PublicFormAppServiceTests
     }
 
     [Fact]
-    public async Task PublicSubmit_Inactive_Rejected()
+    public async Task PublicSubmit_PublishedActive_WithoutAnonymousFlag_Rejected()
     {
         var definition = Published("intake");
+        _definitions.FindByKeyAsync("intake", true, Arg.Any<CancellationToken>()).Returns(definition);
+
+        var error = await Should.ThrowAsync<BusinessException>(() => _service.SubmitAsync("intake", new PublicFormSubmitInput
+        {
+            Values = new Dictionary<string, object?> { ["message"] = "hello" }
+        }));
+
+        error.Code.ShouldBe(SufiFormsErrorCodes.FormDefinitionNotPublished);
+        await _records.DidNotReceiveWithAnyArgs().InsertAsync(null!, false, CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task PublicSubmit_Inactive_Rejected()
+    {
+        var definition = Published("intake", allowAnonymous: true);
         definition.SetActive(false);
         _definitions.FindByKeyAsync("intake", true, Arg.Any<CancellationToken>()).Returns(definition);
 
@@ -153,10 +182,11 @@ public class PublicFormAppServiceTests
         return definition;
     }
 
-    private static FormDefinition Published(string key)
+    private static FormDefinition Published(string key, bool allowAnonymous = false)
     {
         var definition = Draft(key);
         definition.Publish(incrementVersion: false);
+        definition.SetAllowAnonymousPublic(allowAnonymous);
         return definition;
     }
 
