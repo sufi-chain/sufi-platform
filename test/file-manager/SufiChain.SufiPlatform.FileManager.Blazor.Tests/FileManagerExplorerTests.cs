@@ -53,9 +53,11 @@ public class FileManagerExplorerTests
     public void View_mode_and_folder_are_stored_in_local_storage()
     {
         var razor = Read("Components", "FileManager", "FileManager.razor");
+        var keys = Read("FileManagerStorageKeys.cs");
 
         razor.ShouldContain("ILocalStorageService");
-        razor.ShouldContain("SufiFileManager.");
+        keys.ShouldContain("SufiFileManager.");
+        razor.ShouldContain("FileManagerStorageKeys.Build");
         razor.ShouldContain("ReadStoredViewModeAsync");
         razor.ShouldContain("PersistFolderAsync");
     }

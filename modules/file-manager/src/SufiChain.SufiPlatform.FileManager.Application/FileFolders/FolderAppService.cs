@@ -165,7 +165,8 @@ public class FolderAppService : SufiApplicationService, IFolderAppService
 
         if (input.FolderId.HasValue && folder == null)
         {
-            return result;
+            throw new BusinessException(FileManagerErrorCodes.FolderNotFound)
+                .WithData("FolderId", input.FolderId.Value);
         }
 
         if (folder != null && !plan.CanRead(folder.Id))
@@ -537,6 +538,18 @@ public class FolderAppService : SufiApplicationService, IFolderAppService
 
     #endregion
 
+    private bool IsVisibleParent(FileFolder parent)
+    {
+        if (parent.TenantId == CurrentTenant.Id)
+        {
+            return true;
+        }
+
+        return parent.IsShared
+            && CurrentTenant.Id.HasValue
+            && parent.GetSharedTenantIds().Contains(CurrentTenant.Id.Value);
+    }
+
     #region CRUD Operations
 
     [Authorize(FileManagerPermissions.FileItems.Create)]
@@ -546,14 +559,20 @@ public class FolderAppService : SufiApplicationService, IFolderAppService
         Guid? parentId = input.ParentId;
         string path;
 
+        FileFolder? parent = null;
         if (parentId.HasValue)
         {
-            var parent = await _folderRepository.GetAsync(parentId.Value);
+            parent = await _folderRepository.FindAsync(parentId.Value);
+            if (parent == null || !IsVisibleParent(parent))
+            {
+                throw new BusinessException(FileManagerErrorCodes.ParentFolderNotFound);
+            }
+
             path = $"{parent.Path}/{SanitizeFolderName(input.Name)}";
         }
         else if (!string.IsNullOrEmpty(input.ParentPath))
         {
-            var parent = await _folderRepository.FindByPathAsync(input.ParentPath, CurrentTenant.Id);
+            parent = await _folderRepository.FindByPathAsync(input.ParentPath, CurrentTenant.Id);
             if (parent != null)
             {
                 parentId = parent.Id;
@@ -572,7 +591,8 @@ public class FolderAppService : SufiApplicationService, IFolderAppService
         // Check if path already exists
         if (await _folderRepository.PathExistsAsync(path, CurrentTenant.Id))
         {
-            throw new UserFriendlyException($"A folder with the name '{input.Name}' already exists in this location.");
+            throw new BusinessException(FileManagerErrorCodes.FolderNameAlreadyExists)
+                .WithData("Name", input.Name);
         }
 
         var folder = new FileFolder(
@@ -582,7 +602,7 @@ public class FolderAppService : SufiApplicationService, IFolderAppService
             path,
             FolderType.Custom,
             parentId,
-            parentId.HasValue ? ResolveStructureKey(await _folderRepository.GetAsync(parentId.Value)) : null);
+            parentId.HasValue ? ResolveStructureKey(parent!) : null);
 
         folder.SetDisplayProperties(input.Icon, input.Color, input.Description);
 

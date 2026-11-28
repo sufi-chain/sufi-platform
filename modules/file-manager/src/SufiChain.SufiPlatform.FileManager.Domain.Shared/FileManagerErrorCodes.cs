@@ -9,6 +9,7 @@ public static class FileManagerErrorCodes
     // Folder errors (010xxx) - Following ABP's numbering convention
     public const string FolderNotFound = "SufiChain.SufiPlatform.FileManager:010001";
     public const string FolderNameAlreadyExists = "SufiChain.SufiPlatform.FileManager:010002";
+    public const string ParentFolderNotFound = "SufiChain.SufiPlatform.FileManager:ParentFolderNotFound";
     public const string CannotRenameSystemFolders = "SufiChain.SufiPlatform.FileManager:010003";
     public const string CannotDeleteSystemFolders = "SufiChain.SufiPlatform.FileManager:010004";
     public const string FolderNotEmpty = "SufiChain.SufiPlatform.FileManager:010005";
