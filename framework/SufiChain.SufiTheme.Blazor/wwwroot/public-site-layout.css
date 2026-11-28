@@ -53,27 +53,33 @@
   }
 
   .header-inner {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    position: relative;
   }
 
   .header-actions {
-    width: 100%;
+    width: auto;
     justify-content: flex-end;
-    padding-bottom: 12px;
+  }
+
+  .mobile-nav {
+    position: static;
   }
 
   .mobile-nav[open] .mobile-nav-panel,
   .mobile-nav-panel {
+    display: none;
     width: 100%;
   }
 
-  .mobile-nav[open] {
-    display: contents;
-  }
-
-  .site-header .mobile-nav[open] .mobile-nav-panel {
+  .mobile-nav[open] .mobile-nav-panel {
     display: grid;
-    flex-basis: 100%;
-    order: 8;
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    z-index: 20;
+    background: var(--canvas, #090f1b);
+    padding: 12px 16px 16px;
+    box-shadow: 0 12px 24px rgb(0 0 0 / 28%);
   }
 }
