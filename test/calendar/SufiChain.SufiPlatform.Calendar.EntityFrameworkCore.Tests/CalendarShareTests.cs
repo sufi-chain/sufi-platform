@@ -22,15 +22,15 @@ public class CalendarShareTests : CalendarEntityFrameworkCoreTestBase
         var calendarId = await CreatePersonalCalendarAsync(ownerId);
         var accessor = GetRequiredService<ICurrentPrincipalAccessor>();
         var events = GetRequiredService<ICalendarEventAppService>();
+        var shares = GetRequiredService<ICalendarShareAppService>();
         Guid eventId;
+        CalendarShareDto granted;
         using (accessor.Change(Principal(ownerId)))
         {
             eventId = (await events.CreateAsync(NewEvent(calendarId))).Id;
+            granted = await shares.GrantAsync(calendarId, new GrantCalendarShareInput { UserId = granteeId });
         }
 
-        var granted = await GetRequiredService<ICalendarShareAppService>().GrantAsync(
-            calendarId,
-            new GrantCalendarShareInput { UserId = granteeId });
         granted.UserId.ShouldBe(granteeId);
 
         using (accessor.Change(Principal(granteeId)))
@@ -48,8 +48,12 @@ public class CalendarShareTests : CalendarEntityFrameworkCoreTestBase
         var granteeId = Guid.NewGuid();
         var calendarId = await CreatePersonalCalendarAsync(ownerId);
         var shares = GetRequiredService<ICalendarShareAppService>();
-        var granted = await shares.GrantAsync(calendarId, new GrantCalendarShareInput { UserId = granteeId });
         var accessor = GetRequiredService<ICurrentPrincipalAccessor>();
+        CalendarShareDto granted;
+        using (accessor.Change(Principal(ownerId)))
+        {
+            granted = await shares.GrantAsync(calendarId, new GrantCalendarShareInput { UserId = granteeId });
+        }
         var events = GetRequiredService<ICalendarEventAppService>();
         Guid eventId;
         using (accessor.Change(Principal(ownerId)))
@@ -57,7 +61,10 @@ public class CalendarShareTests : CalendarEntityFrameworkCoreTestBase
             eventId = (await events.CreateAsync(NewEvent(calendarId))).Id;
         }
 
-        await shares.RevokeAsync(calendarId, granted.Id);
+        using (accessor.Change(Principal(ownerId)))
+        {
+            await shares.RevokeAsync(calendarId, granted.Id);
+        }
 
         using (accessor.Change(Principal(granteeId)))
         {
@@ -81,6 +88,108 @@ public class CalendarShareTests : CalendarEntityFrameworkCoreTestBase
         var source = Read("modules/calendar/src/SufiChain.SufiPlatform.Calendar.HttpApi/Controllers/CalendarShareController.cs");
         source.ShouldContain("[Authorize(CalendarPermissions.Calendars.Share)]");
         source.ShouldContain("[Route(\"{calendarId}/shares\")]");
+    }
+
+    [Fact]
+    public async Task CalendarShare_NonOwner_CannotShareAPrivateCalendar()
+    {
+        var ownerId = Guid.NewGuid();
+        var otherId = Guid.NewGuid();
+        var granteeId = Guid.NewGuid();
+        var calendarId = await CreatePersonalCalendarAsync(ownerId);
+        var shares = GetRequiredService<ICalendarShareAppService>();
+        var accessor = GetRequiredService<ICurrentPrincipalAccessor>();
+
+        using (accessor.Change(Principal(otherId)))
+        {
+            var grant = await Should.ThrowAsync<BusinessException>(() =>
+                shares.GrantAsync(calendarId, new GrantCalendarShareInput { UserId = granteeId }));
+            grant.Code.ShouldBe(CalendarErrorCodes.CalendarNotAccessible);
+
+            var list = await Should.ThrowAsync<BusinessException>(() => shares.GetListAsync(calendarId));
+            list.Code.ShouldBe(CalendarErrorCodes.CalendarNotAccessible);
+        }
+    }
+
+    [Fact]
+    public async Task CalendarShare_Grant_RejectsUserOutsideTheCurrentTenant()
+    {
+        var ownerId = Guid.NewGuid();
+        var missingUserId = Guid.NewGuid();
+        var foreignUserId = Guid.NewGuid();
+        var calendarId = await CreatePersonalCalendarAsync(ownerId);
+        var rules = GetRequiredService<CalendarShareTestUserRules>();
+        rules.MissingUserId = missingUserId;
+        rules.ForeignUserId = foreignUserId;
+        var shares = GetRequiredService<ICalendarShareAppService>();
+        var accessor = GetRequiredService<ICurrentPrincipalAccessor>();
+
+        using (accessor.Change(Principal(ownerId)))
+        {
+            var missing = await Should.ThrowAsync<BusinessException>(() =>
+                shares.GrantAsync(calendarId, new GrantCalendarShareInput { UserId = missingUserId }));
+            missing.Code.ShouldBe(CalendarErrorCodes.CalendarShareUserNotInTenant);
+
+            var foreign = await Should.ThrowAsync<BusinessException>(() =>
+                shares.GrantAsync(calendarId, new GrantCalendarShareInput { UserId = foreignUserId }));
+            foreign.Code.ShouldBe(CalendarErrorCodes.CalendarShareUserNotInTenant);
+        }
+    }
+
+    [Fact]
+    public async Task CalendarShare_Revoke_FailsAcrossTenants()
+    {
+        var tenantA = Guid.NewGuid();
+        var tenantB = Guid.NewGuid();
+        var ownerId = Guid.NewGuid();
+        var granteeId = Guid.NewGuid();
+        var shares = GetRequiredService<ICalendarShareAppService>();
+        var accessor = GetRequiredService<ICurrentPrincipalAccessor>();
+        Guid calendarId;
+        Guid shareId;
+
+        using (CurrentTenant.Change(tenantA))
+        {
+            calendarId = await CreatePersonalCalendarAsync(ownerId);
+            using (accessor.Change(Principal(ownerId)))
+            {
+                shareId = (await shares.GrantAsync(calendarId, new GrantCalendarShareInput { UserId = granteeId })).Id;
+            }
+        }
+
+        using (CurrentTenant.Change(tenantB))
+        {
+            using (accessor.Change(Principal(ownerId)))
+            {
+                var error = await Should.ThrowAsync<BusinessException>(() => shares.RevokeAsync(calendarId, shareId));
+                error.Code.ShouldBe(CalendarErrorCodes.CalendarNotAccessible);
+            }
+        }
+
+        using (CurrentTenant.Change(tenantA))
+        {
+            (await GetRequiredService<Volo.Abp.Domain.Repositories.IRepository<CalendarShare, Guid>>().FindAsync(shareId))
+                .ShouldNotBeNull();
+        }
+    }
+
+    [Fact]
+    public async Task CalendarShare_DeleteCalendar_RemovesShares()
+    {
+        var ownerId = Guid.NewGuid();
+        var granteeId = Guid.NewGuid();
+        var calendarId = await CreatePersonalCalendarAsync(ownerId);
+        var shares = GetRequiredService<ICalendarShareAppService>();
+        var accessor = GetRequiredService<ICurrentPrincipalAccessor>();
+        Guid shareId;
+        using (accessor.Change(Principal(ownerId)))
+        {
+            shareId = (await shares.GrantAsync(calendarId, new GrantCalendarShareInput { UserId = granteeId })).Id;
+            await GetRequiredService<Availability.IAvailabilityCalendarAppService>().DeleteAsync(calendarId);
+        }
+
+        (await GetRequiredService<Volo.Abp.Domain.Repositories.IRepository<CalendarShare, Guid>>().FindAsync(shareId))
+            .ShouldBeNull();
     }
 
     private static string Read(string relative)

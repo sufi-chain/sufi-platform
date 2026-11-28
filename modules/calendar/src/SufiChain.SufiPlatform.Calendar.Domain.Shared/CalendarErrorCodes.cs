@@ -10,6 +10,7 @@ public static class CalendarErrorCodes
     public const string CalendarNotAccessible = "Calendar:CalendarNotAccessible";
     public const string CalendarShareReadOnly = "Calendar:CalendarShareReadOnly";
     public const string UserRequired = "Calendar:UserRequired";
+    public const string CalendarShareUserNotInTenant = "Calendar:CalendarShareUserNotInTenant";
     public const string CalendarCannotInheritItself = "Calendar:CalendarCannotInheritItself";
     public const string InheritanceExceedsOneLevel = "Calendar:InheritanceExceedsOneLevel";
     public const string CalendarInheritanceNotFound = "Calendar:CalendarInheritanceNotFound";

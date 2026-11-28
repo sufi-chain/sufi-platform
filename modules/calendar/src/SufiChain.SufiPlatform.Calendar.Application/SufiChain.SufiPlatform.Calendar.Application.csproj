@@ -19,6 +19,7 @@
     <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.Data/SufiChain.SufiPlatform.Data.csproj" />
     <ProjectReference Include="../../../../modules/localization/src/SufiChain.SufiPlatform.Localization.Application.Contracts/SufiChain.SufiPlatform.Localization.Application.Contracts.csproj" />
     <ProjectReference Include="..\SufiChain.SufiPlatform.Calendar.Domain\SufiChain.SufiPlatform.Calendar.Domain.csproj" />
+    <ProjectReference Include="../../../users/src/SufiChain.SufiPlatform.Users.Abstractions/SufiChain.SufiPlatform.Users.Abstractions.csproj" />
     <ProjectReference Include="..\SufiChain.SufiPlatform.Calendar.Application.Contracts\SufiChain.SufiPlatform.Calendar.Application.Contracts.csproj" />
   </ItemGroup>
 </Project>

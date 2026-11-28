@@ -94,6 +94,7 @@
     "GrantShare": "منح قراءة فقط",
     "RevokeShare": "إلغاء",
     "NoShares": "لا توجد مشاركات للقراءة فقط.",
+    "CalendarShareUserNotInTenant": "هذا المستخدم غير موجود في هذا المستأجر.",
     "UserRequired": "Se requiere un usuario autenticado.",
     "BusinessHours": "ساعات العمل",
     "Scheduler": "Scheduler",

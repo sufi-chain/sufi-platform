@@ -94,6 +94,7 @@
     "GrantShare": "Conceder solo lectura",
     "RevokeShare": "Revocar",
     "NoShares": "Nadie más tiene acceso de solo lectura.",
+    "CalendarShareUserNotInTenant": "Ese usuario no existe en este inquilino.",
     "UserRequired": "Se requiere un usuario autenticado.",
     "BusinessHours": "Horario comercial",
     "Scheduler": "Scheduler",

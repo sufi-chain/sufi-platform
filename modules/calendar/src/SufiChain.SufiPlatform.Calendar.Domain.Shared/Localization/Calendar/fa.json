@@ -104,6 +104,7 @@
     "GrantShare": "دسترسی فقط خواندنی",
     "RevokeShare": "لغو",
     "NoShares": "کسی دسترسی فقط خواندنی ندارد.",
+    "CalendarShareUserNotInTenant": "این کاربر در این مستأجر وجود ندارد.",
     "UserRequired": "یک کاربر احراز هویت‌شده الزامی است.",
     "BusinessHours": "ساعت‌های کسب‌وکار",
     "Scheduler": "زمان‌بندی",

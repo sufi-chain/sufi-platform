@@ -49,9 +49,14 @@ public static class CalendarDbContextModelCreatingExtensions
             b.ToTable(SufiCalendarDbProperties.DbTablePrefix + "CalendarShares", SufiCalendarDbProperties.DbSchema);
             b.ConfigureByConvention();
 
+            b.HasIndex(x => x.TenantId);
             b.HasIndex(x => x.CalendarId);
             b.HasIndex(x => x.UserId);
             b.HasIndex(x => new { x.CalendarId, x.UserId }).IsUnique();
+            b.HasOne<Calendars.Calendar>()
+                .WithMany()
+                .HasForeignKey(x => x.CalendarId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         builder.Entity<WorkingHourRule>(b =>

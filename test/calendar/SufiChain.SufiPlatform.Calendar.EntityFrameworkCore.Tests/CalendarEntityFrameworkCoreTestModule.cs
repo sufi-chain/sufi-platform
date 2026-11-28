@@ -41,5 +41,7 @@ public class CalendarEntityFrameworkCoreTestModule : AbpModule
     {
         // Business visibility tests deliberately bypass policies. The authorization fixture does not.
         context.Services.AddAlwaysAllowAuthorization();
+        context.Services.AddSingleton<CalendarShareTestUserRules>();
+        context.Services.AddTransient<SufiChain.SufiPlatform.Users.IExternalUserLookupServiceProvider, CalendarShareTestUsers>();
     }
 }

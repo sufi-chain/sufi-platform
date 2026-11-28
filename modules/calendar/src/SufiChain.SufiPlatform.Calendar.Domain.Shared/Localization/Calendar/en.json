@@ -104,6 +104,7 @@
     "GrantShare": "Grant read-only access",
     "RevokeShare": "Revoke",
     "NoShares": "No one else has read-only access.",
+    "CalendarShareUserNotInTenant": "That user is not in this tenant.",
     "UserRequired": "An authenticated user is required.",
     "BusinessHours": "Business hours",
     "Scheduler": "Scheduler",

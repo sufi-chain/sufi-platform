@@ -19,6 +19,7 @@ public class AvailabilityCalendarAppService : SufiApplicationService, IAvailabil
     private readonly BusinessCalendarCalculator _businessCalendarCalculator;
     private readonly CalendarBusinessLocalizationService _businessLocalization;
     private readonly CalendarShareGuard _shareGuard;
+    private readonly CalendarShareCleanup _shareCleanup;
 
     public AvailabilityCalendarAppService(
         ICalendarRepository calendarRepository,
@@ -27,7 +28,8 @@ public class AvailabilityCalendarAppService : SufiApplicationService, IAvailabil
         ICalendarSnapshotProvider snapshotProvider,
         BusinessCalendarCalculator businessCalendarCalculator,
         CalendarBusinessLocalizationService businessLocalization,
-        CalendarShareGuard shareGuard)
+        CalendarShareGuard shareGuard,
+        CalendarShareCleanup shareCleanup)
     {
         _calendarRepository = calendarRepository;
         _calendarManager = calendarManager;
@@ -36,6 +38,7 @@ public class AvailabilityCalendarAppService : SufiApplicationService, IAvailabil
         _businessCalendarCalculator = businessCalendarCalculator;
         _businessLocalization = businessLocalization;
         _shareGuard = shareGuard;
+        _shareCleanup = shareCleanup;
     }
 
     public virtual async Task<CalendarDto> GetAsync(Guid id)
@@ -195,6 +198,7 @@ public class AvailabilityCalendarAppService : SufiApplicationService, IAvailabil
         await CheckPolicyAsync(CalendarPermissions.Calendars.Delete);
         var calendar = await _calendarRepository.GetAsync(id, includeDetails: true);
         await _shareGuard.EnsureCanEditAsync(calendar);
+        await _shareCleanup.DeleteForCalendarAsync(calendar.Id);
         calendar.NotifyChanged();
         await _calendarRepository.DeleteAsync(calendar, autoSave: true);
     }
