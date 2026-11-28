@@ -13,6 +13,8 @@ using SufiChain.SufiPlatform.FileManager.Localization;
 using SufiChain.SufiPlatform.FileManager.FileItems;
 using SufiChain.SufiPlatform.FileManager.Permissions;
 using Volo.Abp;
+using Volo.Abp.AspNetCore.ExceptionHandling;
+using Volo.Abp.Http;
 using SufiChain.SufiPlatform.Application.Dtos;
 using SufiChain.SufiPlatform.AspNetCore.Mvc.Controllers;
 
@@ -26,6 +28,8 @@ public class FileItemController : SufiControllerBase, IFileItemAppService
     private readonly IFileItemAppService _fileItemAppService;
     private readonly FileManagerOptions _options;
     private readonly ILogger<FileItemController> _logger;
+    private readonly IExceptionToErrorInfoConverter? _exceptionConverter;
+    private readonly IHttpExceptionStatusCodeFinder? _statusCodeFinder;
 
     // Default threshold: 10MB - files larger than this use streaming to avoid memory pressure
     private const long DefaultStreamingThresholdBytes = 10 * 1024 * 1024;
@@ -33,11 +37,15 @@ public class FileItemController : SufiControllerBase, IFileItemAppService
     public FileItemController(
         IFileItemAppService fileItemAppService,
         IOptions<FileManagerOptions> options,
-        ILogger<FileItemController> logger)
+        ILogger<FileItemController> logger,
+        IExceptionToErrorInfoConverter? exceptionConverter = null,
+        IHttpExceptionStatusCodeFinder? statusCodeFinder = null)
     {
         _fileItemAppService = fileItemAppService;
         _options = options.Value;
         _logger = logger;
+        _exceptionConverter = exceptionConverter;
+        _statusCodeFinder = statusCodeFinder;
         LocalizationResource = typeof(SufiFileManagerResource);
     }
 
@@ -150,6 +158,10 @@ public class FileItemController : SufiControllerBase, IFileItemAppService
         {
             return BadRequest(new { error = new { message = ex.Message } });
         }
+        catch (BusinessException ex)
+        {
+            return CreateBusinessErrorResult(ex, file.FileName, file.Length, request.StructureKey);
+        }
         catch (Exception ex)
         {
             return CreateUploadErrorResult(ex, file.FileName, file.Length, request.StructureKey);
@@ -202,6 +214,10 @@ public class FileItemController : SufiControllerBase, IFileItemAppService
         {
             return BadRequest(new { error = new { message = ex.Message } });
         }
+        catch (BusinessException ex)
+        {
+            return CreateBusinessErrorResult(ex, file.FileName, file.Length, request.StructureKey);
+        }
         catch (Exception ex)
         {
             return CreateUploadErrorResult(ex, file.FileName, file.Length, request.StructureKey);
@@ -228,6 +244,40 @@ public class FileItemController : SufiControllerBase, IFileItemAppService
             : contentType ?? string.Empty;
     }
 
+    private IActionResult CreateBusinessErrorResult(BusinessException exception, string fileName, long fileLength, string? structureKey)
+    {
+        _logger.LogWarning(exception,
+            "File upload refused. FileName: {FileName}, Size: {Size}, StructureKey: {StructureKey}, Code: {Code}",
+            fileName,
+            fileLength,
+            structureKey,
+            exception.Code);
+
+        RemoteServiceErrorInfo? info = null;
+        if (_exceptionConverter != null)
+        {
+            info = _exceptionConverter.Convert(exception, options =>
+            {
+                options.SendExceptionsDetailsToClients = false;
+                options.SendStackTraceToClients = false;
+            });
+        }
+
+        var status = _statusCodeFinder == null
+            ? StatusCodes.Status403Forbidden
+            : (int)_statusCodeFinder.GetStatusCode(HttpContext, exception);
+        var message = string.IsNullOrWhiteSpace(info?.Message) ? exception.Message : info!.Message;
+        return StatusCode(status, new
+        {
+            error = new
+            {
+                message,
+                code = exception.Code ?? info?.Code,
+                details = info?.Details ?? message
+            }
+        });
+    }
+
     private IActionResult CreateUploadErrorResult(Exception exception, string fileName, long fileLength, string? structureKey)
     {
         _logger.LogError(exception,
@@ -236,14 +286,27 @@ public class FileItemController : SufiControllerBase, IFileItemAppService
             fileLength,
             structureKey);
 
+        var message = UploadFailedMessage();
         return StatusCode(500, new
         {
             error = new
             {
-                message = L["UploadFailed"].Value,
-                details = L["UploadFailed"].Value
+                message,
+                details = message
             }
         });
+    }
+
+    private string UploadFailedMessage()
+    {
+        try
+        {
+            return L["UploadFailed"].Value ?? "UploadFailed";
+        }
+        catch (Exception)
+        {
+            return "UploadFailed";
+        }
     }
 
     [HttpPost]
