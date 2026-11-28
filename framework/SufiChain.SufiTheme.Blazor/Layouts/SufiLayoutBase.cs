@@ -252,6 +252,7 @@ public abstract class SufiLayoutBase : LayoutComponentBase, IDisposable
         if (_currentUrl != e.Location)
         {
             _currentUrl = e.Location;
+            PageLayout.BreadcrumbItems.Clear();
             PageLayout.Reset();
             _needsBreadcrumbUpdate = true;
             _ = InvokeAsync(async () =>
