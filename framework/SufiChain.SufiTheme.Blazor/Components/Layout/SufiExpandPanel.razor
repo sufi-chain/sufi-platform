@@ -1,4 +1,7 @@
 @namespace SufiChain.SufiTheme.Blazor.Components.Layout
+@using Microsoft.Extensions.Localization
+@using SufiChain.SufiPlatform.UI.Localization
+@inject IStringLocalizer<SufiFrameworkResource> L
 
 @*
     SufiExpandPanel - The expandable secondary sidebar panel
@@ -17,7 +20,7 @@
         </div>
     }
     
-    <nav class="sufi-expand-panel__nav">
+    <nav class="sufi-expand-panel__nav" aria-label="@EffectiveAriaLabel">
         @ChildContent
     </nav>
     
@@ -53,4 +56,13 @@
     /// </summary>
     [Parameter]
     public string? Class { get; set; }
+
+    /// <summary>
+    /// Accessible name for the section landmark. Hosts can override the localized default.
+    /// </summary>
+    [Parameter]
+    public string? AriaLabel { get; set; }
+
+    private string EffectiveAriaLabel =>
+        string.IsNullOrWhiteSpace(AriaLabel) ? L["Nav:SectionMenu"] : AriaLabel;
 }

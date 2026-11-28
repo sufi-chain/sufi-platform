@@ -9,7 +9,7 @@
     The desktop icon rail is not this bar.
 *@
 
-<nav class="sufi-mobile-bottom-menu @Class" aria-label="@AriaLabel">
+<nav class="sufi-mobile-bottom-menu @Class" aria-label="@(string.IsNullOrWhiteSpace(AriaLabel) ? L["Nav:MobileNavigation"] : AriaLabel)">
     <div class="sufi-mobile-bottom-menu__items">
         @if (Links is { Count: > 0 })
         {
@@ -57,7 +57,7 @@
     /// Accessible label for the mobile navigation landmark.
     /// </summary>
     [Parameter]
-    public string AriaLabel { get; set; } = "Mobile navigation";
+    public string? AriaLabel { get; set; }
 
     /// <summary>
     /// Aria-label for the menu button. Defaults to "Open main menu".
