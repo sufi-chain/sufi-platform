@@ -1,10 +1,12 @@
+using System.Reflection;
 using System.Threading;
 using NSubstitute;
 using SufiChain.SufiPlatform.SufiCMS.Delivery;
 using SufiChain.SufiPlatform.SufiCMS.Pages;
 using Shouldly;
-using Volo.Abp;
+using Volo.Abp.DependencyInjection;
 using Volo.Abp.MultiTenancy;
+using Volo.Abp.Uow;
 using Xunit;
 
 namespace SufiChain.SufiPlatform.SufiCMS;
@@ -127,7 +129,7 @@ public class CmsSectionTemplateEditorTests
 
     private static async Task ShouldRefuse(Task operation)
     {
-        var error = await Should.ThrowAsync<BusinessException>(operation);
+        var error = await Should.ThrowAsync<SufiChain.SufiPlatform.BusinessException>(operation);
         error.Code.ShouldBe(CMSErrorCodes.PageNotFound);
     }
 
@@ -176,11 +178,23 @@ public class CmsSectionTemplateEditorTests
         public int IgnoredTenantLookupCount { get; private set; }
 
         public TenantScopedPageAppService(Guid? tenantId, Page? filtered, Page? unfiltered, CmsPageDraftService? drafts = null)
-            : base(null!, drafts!, null!, null!, null!, null!, null!)
+            : base(null!, drafts!, null!, null!, null!, null!, null!, null!)
         {
             _tenantId = tenantId;
             _filtered = filtered;
             _unfiltered = unfiltered;
+            WireUnitOfWork(this);
+        }
+
+        private static void WireUnitOfWork(object target)
+        {
+            var uow = Substitute.For<IUnitOfWork>();
+            var manager = Substitute.For<IUnitOfWorkManager>();
+            manager.Begin(Arg.Any<AbpUnitOfWorkOptions>(), Arg.Any<bool>()).Returns(uow);
+            var lazy = Substitute.For<IAbpLazyServiceProvider>();
+            lazy.LazyGetRequiredService(typeof(IUnitOfWorkManager)).Returns(manager);
+            target.GetType().GetProperty("LazyServiceProvider", BindingFlags.Instance | BindingFlags.Public)!
+                .SetValue(target, lazy);
         }
 
         protected override Guid? CurrentTenantId => _tenantId;
