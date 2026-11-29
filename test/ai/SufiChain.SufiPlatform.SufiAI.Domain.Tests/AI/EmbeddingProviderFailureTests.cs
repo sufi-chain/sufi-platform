@@ -58,6 +58,7 @@ public class EmbeddingProviderFailureTests
     public void KnownModelWithoutDimensions_UsesTheTable()
     {
         EmbeddingProviderFailures.ResolveDimensions("nvidia/nemotron-3-embed-1b", null).ShouldBe(2048);
+        EmbeddingProviderFailures.ResolveDimensions("nvidia/llama-nemotron-embed-1b-v2", null).ShouldBe(2048);
         EmbeddingProviderFailures.ResolveDimensions("custom-embed", 768).ShouldBe(768);
     }
 

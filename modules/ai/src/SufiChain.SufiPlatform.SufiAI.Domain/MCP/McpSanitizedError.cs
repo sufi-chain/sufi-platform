@@ -20,9 +20,13 @@ public sealed class McpSanitizedError
         @"\b(?<scheme>[a-z][a-z0-9+.-]*)://(?:[^@/\s]+@)?(?<host>[^/?#\s]+)[^\s]*",
         RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-    private static readonly Regex HttpStatus = new(
-        @"HTTP\s+(?<code>\d{3})\s*(?<reason>[A-Za-z][A-Za-z ]{0,40})?",
+    private static readonly Regex UserInfoUrl = new(
+        @"\b(?<scheme>[a-z][a-z0-9+.-]*)://(?<userinfo>[^@/\s]+@)(?<rest>\S+)",
         RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+    private static readonly Regex HttpStatus = new(
+        @"HTTP\s+(?<code>\d{3})(?:\s+(?<reason>[A-Za-z]+(?:\s+(?!from\b)[A-Za-z]+){0,2}))?",
+        RegexOptions.Compiled);
 
     public string RequestId { get; }
 
@@ -50,6 +54,37 @@ public sealed class McpSanitizedError
 
     public string ToClientMessage() =>
         $"MCP request {RequestId} failed. {Summary} Corrective action: {CorrectiveAction}";
+
+    /// <summary>
+    /// Removes secrets and URL userinfo. Keeps the path and query so an operator
+    /// can see which SSE endpoint the server offered.
+    /// </summary>
+    public static string RedactSecrets(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return "The MCP tool call failed.";
+        }
+
+        var lines = value
+            .Replace("\r\n", "\n", StringComparison.Ordinal)
+            .Split('\n')
+            .Where(line =>
+                !line.TrimStart().StartsWith("at ", StringComparison.Ordinal)
+                && !line.Contains("--- End of stack trace", StringComparison.Ordinal))
+            .Select(line => HtmlTags.Replace(line, " "))
+            .Select(line => UserInfoUrl.Replace(line, "${scheme}://${rest}"))
+            .Select(line => SecretPattern.Replace(line, match =>
+            {
+                var text = match.Value;
+                var separator = text.IndexOfAny([' ', '=', ':']);
+                return separator < 0 ? "[redacted]" : text[..(separator + 1)] + "[redacted]";
+            }));
+
+        var sanitized = string.Join(' ', lines);
+        sanitized = Regex.Replace(sanitized, @"\s+", " ").Trim();
+        return string.IsNullOrWhiteSpace(sanitized) ? "The MCP tool call failed." : sanitized;
+    }
 
     public static string Sanitize(string? value)
     {
@@ -120,15 +155,42 @@ public sealed class McpSanitizedError
 
         var code = status.Groups["code"].Value;
         var reason = status.Groups["reason"].Value.Trim();
+        string classified;
         if (code is "401" or "403")
         {
-            return string.IsNullOrEmpty(reason)
+            classified = string.IsNullOrEmpty(reason)
                 ? $"HTTP {code}: authentication was rejected."
                 : $"HTTP {code} {reason}: authentication was rejected.";
         }
+        else
+        {
+            classified = string.IsNullOrEmpty(reason)
+                ? $"HTTP {code}: the URL did not answer as an MCP server."
+                : $"HTTP {code} {reason}: the URL did not answer as an MCP server.";
+        }
 
-        return string.IsNullOrEmpty(reason)
-            ? $"HTTP {code}: the URL did not answer as an MCP server."
-            : $"HTTP {code} {reason}: the URL did not answer as an MCP server.";
+        var body = UsefulRemainder(text, status);
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return classified;
+        }
+
+        var combined = classified + " " + body;
+        return combined.Length <= ConnectionSummaryMaxLength ? combined : classified;
+    }
+
+    private static string? UsefulRemainder(string text, Match status)
+    {
+        var stripped = text.Remove(status.Index, status.Length);
+        stripped = UrlWithSecrets.Replace(stripped, " ");
+        stripped = Regex.Replace(stripped, @"\[redacted\]", " ", RegexOptions.IgnoreCase);
+        stripped = Regex.Replace(stripped, @"\b(?:from|authorization)\b\s*:?", " ", RegexOptions.IgnoreCase);
+        stripped = Regex.Replace(stripped, @"\s+", " ").Trim(' ', ':', '.', ',', '-', '/');
+        if (stripped.Length == 0 || stripped.Contains("://", StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        return stripped;
     }
 }

@@ -25,6 +25,7 @@ using SufiChain.SufiPlatform.SufiForms.Permissions;
 using SufiChain.SufiPlatform.SufiForms.Records;
 using SufiChain.SufiPlatform.SufiForms.Records.Dtos;
 using SufiChain.SufiPlatform.UI.Alerts;
+using SufiChain.SufiPlatform.UI.Blazor.Timing;
 using SufiChain.SufiPlatform.UI.BlockUi;
 using SufiChain.SufiPlatform.UI.Branding;
 using SufiChain.SufiPlatform.UI.ExceptionHandling;
@@ -56,6 +57,9 @@ public class FormRecordsZeroStateTests : BunitContext
         Services.AddSingleton<ICurrentTenant>(new HostTenant());
         Services.AddSingleton<ICurrentUserAccessor>(Substitute.For<ICurrentUserAccessor>());
         Services.AddSingleton(Substitute.For<IUiMessageService>());
+        var zones = Substitute.For<IUserTimeZoneDisplay>();
+        zones.GetAsync().Returns(TimeZoneInfo.Utc);
+        Services.AddSingleton(zones);
         Services.AddSingleton(Substitute.For<IUiNotificationService>());
         Services.AddSingleton(Substitute.For<IAlertManager>());
         Services.AddSingleton(Substitute.For<IBlockUiService>());
