@@ -3,12 +3,20 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using SufiChain.SufiPlatform.Tenants;
+using Volo.Abp;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.UI.Navigation.Urls;
 
 namespace SufiChain.SufiPlatform.ShortLinks;
 
+/// <summary>
+/// The class name does not match <see cref="IShortLinkPublicOriginResolver"/>, so conventional
+/// registration would expose only the concrete type. CRM invitation links resolve the interface.
+/// IncludeSelf keeps the concrete registration <c>ShortUrlAppService</c> already depends on,
+/// and ABP still intercepts the virtual members.
+/// </summary>
+[ExposeServices(typeof(IShortLinkPublicOriginResolver), IncludeSelf = true)]
 public class ShortLinkPublicUrlResolver : IShortLinkPublicOriginResolver, ITransientDependency
 {
     private readonly IOptions<AppUrlOptions> _appUrls;

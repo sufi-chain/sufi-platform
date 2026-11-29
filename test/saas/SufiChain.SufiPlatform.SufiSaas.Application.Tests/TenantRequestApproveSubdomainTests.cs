@@ -34,7 +34,7 @@ public class TenantRequestApproveSubdomainTests
     public async Task Approve_Succeeds_When_The_Subdomain_Is_Held_Only_By_The_Request_Itself()
     {
         var request = NewSubmittedRequest("arian");
-        var harness = NewService();
+        var harness = NewService(ProvisioningConfiguration());
         harness.Requests.GetAsync(request.Id, Arg.Any<bool>(), Arg.Any<CancellationToken>()).Returns(request);
         harness.Requests.IsSubdomainInActiveRequestAsync(
                 Arg.Any<string>(),
@@ -148,7 +148,15 @@ public class TenantRequestApproveSubdomainTests
         return tenant;
     }
 
-    private static Harness NewService()
+    private static IConfiguration ProvisioningConfiguration() =>
+        new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            [TenantDatabaseProvisioningConfiguration.AdminConnectionStringKey] = "Server=127.0.0.1;",
+            [TenantDatabaseProvisioningConfiguration.ApplicationConnectionStringTemplateKey] =
+                "Server=127.0.0.1;Database={databaseName};"
+        }).Build();
+
+    private static Harness NewService(IConfiguration? configuration = null)
     {
         var requests = Substitute.For<ITenantRequestRepository>();
         requests.IsSubdomainInActiveRequestAsync(
@@ -214,7 +222,7 @@ public class TenantRequestApproveSubdomainTests
             encryption,
             Substitute.For<ITenantProvisioningNotificationService>(),
             Substitute.For<ITenantManager>(),
-            new ConfigurationBuilder().Build(),
+            configuration ?? new ConfigurationBuilder().Build(),
             Array.Empty<IPasswordValidator<IdentityUser>>(),
             Options.Create(new IdentityOptions()),
             new TenantDatabaseNameGenerator(Options.Create(new SufiSaasTenantDatabaseOptions())),

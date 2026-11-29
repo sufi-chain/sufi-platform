@@ -166,7 +166,7 @@ public abstract class McpRemoteTransportClient : IMCPTransportClient
 
     protected BusinessException Connection(string message, Exception? inner = null)
     {
-        var text = McpSanitizedError.Sanitize(message);
+        var text = McpSanitizedError.RedactSecrets(message);
         return new BusinessException(AIErrorCodes.MCPServerConnectionFailed, text, innerException: inner)
             .WithData("Endpoint", Endpoint)
             .WithData("Error", text);
