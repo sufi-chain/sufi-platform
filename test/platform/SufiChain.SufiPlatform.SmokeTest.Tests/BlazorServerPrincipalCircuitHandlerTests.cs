@@ -54,6 +54,78 @@ public class BlazorServerPrincipalCircuitHandlerTests
     }
 
     [Fact]
+    public async Task Anonymous_circuit_keeps_the_tenant_resolved_on_the_opening_request()
+    {
+        var tenantId = Guid.Parse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb");
+        var tenant = new RecordingCurrentTenant();
+        var handler = CreateHandler(Anonymous(), new RecordingPrincipalAccessor(), tenant);
+        using (tenant.Change(tenantId))
+        {
+            await handler.OnCircuitOpenedAsync(null!, CancellationToken.None);
+        }
+
+        tenant.Id.ShouldBeNull();
+        Guid? seen = Guid.NewGuid();
+        var dispatch = handler.CreateInboundActivityHandler(_ =>
+        {
+            seen = tenant.Id;
+            return Task.CompletedTask;
+        });
+
+        await dispatch(CreateInboundContext());
+
+        seen.ShouldBe(tenantId);
+        tenant.Id.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Authenticated_circuit_uses_the_user_tenant_not_the_opening_host()
+    {
+        var opening = Guid.Parse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb");
+        var claim = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+        var tenant = new RecordingCurrentTenant();
+        var handler = CreateHandler(AuthenticatedUser(claim), new RecordingPrincipalAccessor(), tenant);
+        using (tenant.Change(opening))
+        {
+            await handler.OnCircuitOpenedAsync(null!, CancellationToken.None);
+        }
+
+        Guid? seen = null;
+        var dispatch = handler.CreateInboundActivityHandler(_ =>
+        {
+            seen = tenant.Id;
+            return Task.CompletedTask;
+        });
+
+        await dispatch(CreateInboundContext());
+
+        seen.ShouldBe(claim);
+    }
+
+    [Fact]
+    public async Task Authenticated_host_user_stays_on_the_host()
+    {
+        var opening = Guid.Parse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb");
+        var tenant = new RecordingCurrentTenant();
+        var handler = CreateHandler(AuthenticatedUser(), new RecordingPrincipalAccessor(), tenant);
+        using (tenant.Change(opening))
+        {
+            await handler.OnCircuitOpenedAsync(null!, CancellationToken.None);
+        }
+
+        Guid? seen = opening;
+        var dispatch = handler.CreateInboundActivityHandler(_ =>
+        {
+            seen = tenant.Id;
+            return Task.CompletedTask;
+        });
+
+        await dispatch(CreateInboundContext());
+
+        seen.ShouldBeNull();
+    }
+
+    [Fact]
     public void Handler_runs_before_other_circuit_handlers()
     {
         var handler = CreateHandler(AuthenticatedUser(), new RecordingPrincipalAccessor(), new RecordingCurrentTenant());
@@ -102,6 +174,8 @@ public class BlazorServerPrincipalCircuitHandlerTests
             modifiers: null);
         return (CircuitInboundActivityContext)constructor!.Invoke([(Func<Task>)(() => Task.CompletedTask), null]);
     }
+
+    private static ClaimsPrincipal Anonymous() => new(new ClaimsIdentity());
 
     private static ClaimsPrincipal AuthenticatedUser(Guid? tenantId = null)
     {

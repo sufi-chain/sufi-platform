@@ -379,30 +379,100 @@ public abstract class SufiAccountController : AbpController
             return Redirect($"/account/login?error=LoginTokenExpired&returnUrl={Uri.EscapeDataString(NormalizeReturnUrl(returnUrl))}");
         }
 
-        var (userId, redirectUrl, rememberMe) = consumed.Value;
-        var user = await _userManager.FindByIdAsync(userId.ToString());
-        if (user == null)
-        {
-            Logger.LogWarning("Complete login rejected. Reason {Reason} UserId {UserId}.", "UserNotFound", userId);
-            return Redirect($"/account/login?error=LoginTokenExpired&returnUrl={Uri.EscapeDataString(NormalizeReturnUrl(returnUrl))}");
-        }
+        var completion = consumed.Value;
+        // The GET that lands here often has no tenant (anonymous circuit used to clear it,
+        // and a full page load does not repeat the circuit's CurrentTenant). The token does.
+        var requestTenantId = CurrentTenant.Id;
+        await SetTenantCookieAsync(completion.TenantId, tenantName: null);
 
-        if (!user.IsActive)
+        IdentityUser user;
+        string? enforceUrl = null;
+        using (CurrentTenant.Change(completion.TenantId))
         {
-            Logger.LogWarning("Complete login rejected. Reason {Reason} UserId {UserId}.", "Inactive", user.Id);
-            return Redirect($"/account/login?error=LoginAccountInactive&returnUrl={Uri.EscapeDataString(NormalizeReturnUrl(returnUrl))}");
-        }
+            var found = await _userManager.FindByIdAsync(completion.UserId.ToString());
+            if (found == null)
+            {
+                Logger.LogWarning(
+                    "Complete login rejected. Reason {Reason} UserId {UserId} TenantId {TenantId}.",
+                    "UserNotFound",
+                    completion.UserId,
+                    completion.TenantId);
+                return Redirect($"/account/login?error=LoginTokenExpired&returnUrl={Uri.EscapeDataString(NormalizeReturnUrl(returnUrl))}");
+            }
 
-        if (!await _signInManager.CanSignInAsync(user))
-        {
-            var emailConfirmed = await _userManager.IsEmailConfirmedAsync(user);
-            var reason = emailConfirmed ? "LoginAccountInactive" : "EmailConfirmationRequired";
+            user = found;
+            if (!user.IsActive)
+            {
+                Logger.LogWarning("Complete login rejected. Reason {Reason} UserId {UserId}.", "Inactive", user.Id);
+                return Redirect($"/account/login?error=LoginAccountInactive&returnUrl={Uri.EscapeDataString(NormalizeReturnUrl(returnUrl))}");
+            }
+
+            if (!await _signInManager.CanSignInAsync(user))
+            {
+                var emailConfirmed = await _userManager.IsEmailConfirmedAsync(user);
+                var reason = emailConfirmed ? "LoginAccountInactive" : "EmailConfirmationRequired";
+                try
+                {
+                    await _securityLogAppService.SaveLoginEventAsync(
+                        IdentitySecurityLogIdentityConsts.Identity,
+                        IdentitySecurityLogActionConsts.LoginNotAllowed,
+                        user.UserName);
+                }
+                catch (Exception ex)
+                {
+                    Logger.LogWarning(
+                        ex,
+                        "Complete login security log was not saved. Reason {Reason} UserId {UserId}.",
+                        ex.GetType().Name,
+                        user.Id);
+                }
+
+                Logger.LogWarning("Complete login rejected. Reason {Reason} UserId {UserId}.", reason, user.Id);
+                return Redirect($"/account/login?error={reason}&returnUrl={Uri.EscapeDataString(NormalizeReturnUrl(returnUrl))}");
+            }
+
+            var settingProvider = HttpContext.RequestServices.GetRequiredService<ISettingProvider>();
+            if (await IdentityPhoneConfirmationRules.IsRequiredForRegistrationAsync(settingProvider) &&
+                !user.PhoneNumberConfirmed)
+            {
+                return await RedirectToPhoneConfirmationAsync(user);
+            }
+
             try
             {
-                await _securityLogAppService.SaveLoginEventAsync(
-                    IdentitySecurityLogIdentityConsts.Identity,
-                    IdentitySecurityLogActionConsts.LoginNotAllowed,
-                    user.UserName);
+                var principal = await _signInManager.CreateUserPrincipalAsync(user);
+                StampTenantClaim(principal, completion.TenantId);
+                var rememberMe = completion.RememberMe;
+                await HttpContext.SignInAsync(
+                    _signInManager.AuthenticationScheme,
+                    principal,
+                    LoginCookiePersistence.Create(rememberMe));
+                var cultureCookie = HttpContext.RequestServices.GetService<ILoginCultureCookieWriter>();
+                if (cultureCookie != null)
+                {
+                    try
+                    {
+                        await cultureCookie.AppendForUserAsync(HttpContext, user.Id);
+                    }
+                    catch (Exception exception)
+                    {
+                        Logger.LogWarning(exception, "Saved language was not written to the culture cookie.");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(
+                    ex,
+                    "Complete login could not issue the cookie. Reason {Reason} UserId {UserId}.",
+                    ex.GetType().Name,
+                    user.Id);
+                return Redirect($"/account/login?error=LoginAccountStoreUnavailable&returnUrl={Uri.EscapeDataString(NormalizeReturnUrl(returnUrl))}");
+            }
+
+            try
+            {
+                await _securityLogAppService.SaveLoginEventAsync(IdentitySecurityLogIdentityConsts.Identity, IdentitySecurityLogActionConsts.LoginSucceeded, user.UserName);
             }
             catch (Exception ex)
             {
@@ -413,68 +483,20 @@ public abstract class SufiAccountController : AbpController
                     user.Id);
             }
 
-            Logger.LogWarning("Complete login rejected. Reason {Reason} UserId {UserId}.", reason, user.Id);
-            return Redirect($"/account/login?error={reason}&returnUrl={Uri.EscapeDataString(NormalizeReturnUrl(returnUrl))}");
-        }
-
-        var settingProvider = HttpContext.RequestServices.GetRequiredService<ISettingProvider>();
-        if (await IdentityPhoneConfirmationRules.IsRequiredForRegistrationAsync(settingProvider) &&
-            !user.PhoneNumberConfirmed)
-        {
-            return await RedirectToPhoneConfirmationAsync(user);
-        }
-
-        try
-        {
-            await _signInManager.SignInAsync(user, LoginCookiePersistence.Create(rememberMe));
-            var cultureCookie = HttpContext.RequestServices.GetService<ILoginCultureCookieWriter>();
-            if (cultureCookie != null)
+            var twoFactorAppService = HttpContext.RequestServices.GetService<IAccountTwoFactorAppService>();
+            if (twoFactorAppService != null)
             {
-                try
-                {
-                    await cultureCookie.AppendForUserAsync(HttpContext, user.Id);
-                }
-                catch (Exception exception)
-                {
-                    Logger.LogWarning(exception, "Saved language was not written to the culture cookie.");
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            Logger.LogError(
-                ex,
-                "Complete login could not issue the cookie. Reason {Reason} UserId {UserId}.",
-                ex.GetType().Name,
-                user.Id);
-            return Redirect($"/account/login?error=LoginAccountStoreUnavailable&returnUrl={Uri.EscapeDataString(NormalizeReturnUrl(returnUrl))}");
-        }
-
-        try
-        {
-            await _securityLogAppService.SaveLoginEventAsync(IdentitySecurityLogIdentityConsts.Identity, IdentitySecurityLogActionConsts.LoginSucceeded, user.UserName);
-        }
-        catch (Exception ex)
-        {
-            Logger.LogWarning(
-                ex,
-                "Complete login security log was not saved. Reason {Reason} UserId {UserId}.",
-                ex.GetType().Name,
-                user.Id);
-        }
-
-        var twoFactorAppService = HttpContext.RequestServices.GetService<IAccountTwoFactorAppService>();
-        if (twoFactorAppService != null)
-        {
-            var enforceUrl = await twoFactorAppService.GetPostLoginRedirectUrlAsync(userId, redirectUrl);
-            if (!string.IsNullOrEmpty(enforceUrl) && Url.IsLocalUrl(enforceUrl))
-            {
-                return Redirect(enforceUrl);
+                enforceUrl = await twoFactorAppService.GetPostLoginRedirectUrlAsync(completion.UserId, completion.ReturnUrl);
             }
         }
 
-        var tokenRedirectUrl = !string.IsNullOrEmpty(redirectUrl) && Url.IsLocalUrl(redirectUrl)
-            ? redirectUrl
+        if (!string.IsNullOrEmpty(enforceUrl) && Url.IsLocalUrl(enforceUrl))
+        {
+            return Redirect(enforceUrl);
+        }
+
+        var tokenRedirectUrl = !string.IsNullOrEmpty(completion.ReturnUrl) && Url.IsLocalUrl(completion.ReturnUrl)
+            ? completion.ReturnUrl
             : DefaultAuthenticatedReturnPath;
         if (IsRootPath(tokenRedirectUrl))
         {
@@ -485,7 +507,56 @@ public abstract class SufiAccountController : AbpController
             tokenRedirectUrl,
             forcePasswordChange: user.ShouldChangePasswordOnNextLogin);
 
+        if (completion.TenantId is Guid tokenTenantId && requestTenantId != tokenTenantId)
+        {
+            var redirector = HttpContext.RequestServices.GetService<ILoginTenantHostRedirect>();
+            if (redirector != null)
+            {
+                var absolute = await redirector.GetAbsoluteRedirectAsync(HttpContext, tokenTenantId, target);
+                if (!string.IsNullOrEmpty(absolute))
+                {
+                    return Redirect(absolute);
+                }
+            }
+        }
+
         return Redirect(target);
+    }
+
+    /// <summary>
+    /// The auth cookie is what the next Blazor circuit reads. Domain resolution can miss
+    /// that request, so the tenant id has to be on the principal as well as the __tenant cookie.
+    /// </summary>
+    private static void StampTenantClaim(ClaimsPrincipal principal, Guid? tenantId)
+    {
+        if (principal.Identity is not ClaimsIdentity identity)
+        {
+            return;
+        }
+
+        var existing = identity.FindFirst(AbpClaimTypes.TenantId);
+        if (tenantId.HasValue)
+        {
+            var value = tenantId.Value.ToString("D");
+            if (existing == null)
+            {
+                identity.AddClaim(new Claim(AbpClaimTypes.TenantId, value));
+                return;
+            }
+
+            if (!string.Equals(existing.Value, value, StringComparison.OrdinalIgnoreCase))
+            {
+                identity.RemoveClaim(existing);
+                identity.AddClaim(new Claim(AbpClaimTypes.TenantId, value));
+            }
+
+            return;
+        }
+
+        if (existing != null)
+        {
+            identity.RemoveClaim(existing);
+        }
     }
 
     /// <summary>

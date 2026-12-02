@@ -14,6 +14,6 @@ public class NullLoginCompletionTokenStore : ILoginCompletionTokenStore
     public Task<string> CreateAsync(Guid userId, string? returnUrl, bool rememberMe = false, CancellationToken cancellationToken = default)
         => Task.FromResult(string.Empty);
 
-    public Task<(Guid userId, string? returnUrl, bool rememberMe)?> ConsumeAsync(string token, CancellationToken cancellationToken = default)
-        => Task.FromResult<(Guid, string?, bool)?>(null);
+    public Task<LoginCompletionToken?> ConsumeAsync(string token, CancellationToken cancellationToken = default)
+        => Task.FromResult<LoginCompletionToken?>(null);
 }
