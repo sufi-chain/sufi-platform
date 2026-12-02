@@ -60,6 +60,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<DefaultPageLayout>();
         services.AddScoped<IPageLayout>(sp => sp.GetRequiredService<DefaultPageLayout>());
         services.AddScoped<IPageLayoutNavigation>(sp => sp.GetRequiredService<DefaultPageLayout>());
+        services.AddScoped<IPageTrail>(sp => sp.GetRequiredService<DefaultPageLayout>());
         services.AddScoped<IBreadcrumbService, DefaultBreadcrumbService>();
 
         // Alerts

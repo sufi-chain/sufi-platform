@@ -9,11 +9,12 @@ namespace SufiChain.SufiPlatform.UI.Services.Layout;
 /// <summary>
 /// Default implementation of IPageLayout.
 /// </summary>
-public class DefaultPageLayout : IPageLayout, IPageLayoutNavigation
+public class DefaultPageLayout : IPageLayout, IPageLayoutNavigation, IPageTrail
 {
     private string? _title;
     private string? _subtitle;
     private object? _toolbarContent;
+    private IReadOnlyList<BreadcrumbItem>? _extraCrumbs;
     private int _navigationGeneration;
     private bool _navigationOpen;
     private bool _suppressStamp;
@@ -21,6 +22,7 @@ public class DefaultPageLayout : IPageLayout, IPageLayoutNavigation
     private int _subtitleGeneration = int.MinValue;
     private int _toolbarGeneration = int.MinValue;
     private int _breadcrumbGeneration = int.MinValue;
+    private int _extraGeneration = int.MinValue;
 
     public DefaultPageLayout()
     {
@@ -98,6 +100,27 @@ public class DefaultPageLayout : IPageLayout, IPageLayoutNavigation
     public ObservableCollection<BreadcrumbItem> BreadcrumbItems { get; } = new();
 
     /// <inheritdoc/>
+    public IReadOnlyList<BreadcrumbItem>? ExtraCrumbs
+    {
+        get => _extraCrumbs;
+        set
+        {
+            if (!_suppressStamp)
+            {
+                _extraGeneration = _navigationGeneration;
+            }
+
+            if (SameTrail(_extraCrumbs, value))
+            {
+                return;
+            }
+
+            _extraCrumbs = value;
+            OnPropertyChanged();
+        }
+    }
+
+    /// <inheritdoc/>
     public ObservableCollection<PageToolbarItem> ToolbarItems { get; } = new();
 
     /// <inheritdoc/>
@@ -168,10 +191,41 @@ public class DefaultPageLayout : IPageLayout, IPageLayoutNavigation
                 BreadcrumbItems.Clear();
                 _breadcrumbGeneration = int.MinValue;
             }
+
+            if (_extraGeneration != keepGeneration)
+            {
+                _extraCrumbs = null;
+                _extraGeneration = int.MinValue;
+                OnPropertyChanged(nameof(ExtraCrumbs));
+            }
         }
         finally
         {
             _suppressStamp = false;
         }
+    }
+
+    private static bool SameTrail(IReadOnlyList<BreadcrumbItem>? left, IReadOnlyList<BreadcrumbItem>? right)
+    {
+        if (ReferenceEquals(left, right))
+        {
+            return true;
+        }
+
+        if (left == null || right == null || left.Count != right.Count)
+        {
+            return left == null && right == null;
+        }
+
+        for (var i = 0; i < left.Count; i++)
+        {
+            if (!string.Equals(left[i].Text, right[i].Text, StringComparison.Ordinal)
+                || !string.Equals(left[i].Url, right[i].Url, StringComparison.Ordinal))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

@@ -8,6 +8,7 @@ using SufiChain.SufiPlatform.Settings.Blazor.Settings;
 using SufiChain.SufiPlatform.Tenants.Localization;
 using SufiChain.SufiPlatform.UI.Blazor;
 using SufiChain.SufiPlatform.UI.Layout;
+using SufiChain.SufiPlatform.Tenants;
 using Volo.Abp.Security.Claims;
 
 namespace SufiChain.SufiPlatform.Tenants.Blazor.Pages;
@@ -35,6 +36,7 @@ public partial class TenantSettings : SettingsComponentBase
     [Inject] protected IStringLocalizer<SufiTenantsResource> TenantLocalizer { get; set; } = default!;
     [Inject] protected AuthenticationStateProvider AuthenticationStateProvider { get; set; } = default!;
     [Inject] protected ICurrentPrincipalAccessor PrincipalAccessor { get; set; } = default!;
+    [Inject] protected ITenantAppService TenantAppService { get; set; } = default!;
 
     private static class LoadingKeys
     {
@@ -67,6 +69,7 @@ public partial class TenantSettings : SettingsComponentBase
 
         if (firstRender && CurrentTenant.Id == null)
         {
+            await ApplyTenantCrumbAsync();
             await LoadGroupsAsync();
         }
     }
@@ -74,6 +77,19 @@ public partial class TenantSettings : SettingsComponentBase
     private void SetupPageLayout()
     {
         PageLayout.Title = L["Settings"];
+    }
+
+    private async Task ApplyTenantCrumbAsync()
+    {
+        try
+        {
+            var tenant = await TenantAppService.GetAsync(TenantId);
+            (PageLayout as IPageTrail).SetEntity(tenant.Name);
+        }
+        catch (Exception exception)
+        {
+            Logger.LogDebug(exception, "Tenant name was not available for the breadcrumb.");
+        }
     }
 
     private Task LoadGroupsAsync()

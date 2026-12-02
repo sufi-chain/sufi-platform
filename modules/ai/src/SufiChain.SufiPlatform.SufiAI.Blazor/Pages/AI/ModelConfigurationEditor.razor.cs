@@ -984,7 +984,14 @@ public partial class ModelConfigurationEditor : AIComponentBase
     protected override void OnAfterRender(bool firstRender)
     {
         base.OnAfterRender(firstRender);
-        (_entityBreadcrumb ??= new EntityBreadcrumbTracker(PageLayout, a => InvokeAsync(a))).Set(string.IsNullOrWhiteSpace(_editing?.DisplayName) ? _editing?.ModelId : _editing.DisplayName);
+        var modelName = string.IsNullOrWhiteSpace(_editing?.DisplayName) ? _editing?.ModelId : _editing.DisplayName;
+        (_entityBreadcrumb ??= new EntityBreadcrumbTracker(PageLayout, a => InvokeAsync(a))).Set(modelName);
+        if (_workspace != null && !string.IsNullOrWhiteSpace(modelName))
+        {
+            (PageLayout as IPageTrail).SetTail(
+                new BreadcrumbItem(_workspace.Name, WorkspaceSettingsUrl),
+                new BreadcrumbItem(modelName));
+        }
     }
 
     protected override void Dispose(bool disposing)

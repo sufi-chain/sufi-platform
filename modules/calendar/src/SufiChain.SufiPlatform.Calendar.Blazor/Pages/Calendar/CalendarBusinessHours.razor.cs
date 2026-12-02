@@ -45,6 +45,7 @@ public partial class CalendarBusinessHoursBase : CalendarComponentBase
             var calendar = await AvailabilityCalendarAppService.GetAsync(CalendarId);
             PageLayout.Title = L["BusinessHours"];
             PageLayout.Subtitle = calendar.Name;
+            (PageLayout as IPageTrail).SetEntity(calendar.Name);
             var hoursResult = await AvailabilityCalendarAppService.GetWorkingHoursAsync(CalendarId);
             var exceptionsResult = await AvailabilityCalendarAppService.GetExceptionsAsync(CalendarId);
             EditingHours = hoursResult.Items.Select(x => new WorkingHourEditorModel(x)).ToList();

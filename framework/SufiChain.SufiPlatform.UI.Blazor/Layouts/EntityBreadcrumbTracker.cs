@@ -31,6 +31,11 @@ public sealed class EntityBreadcrumbTracker : IDisposable
     public void Set(string? entityName)
     {
         _name = string.IsNullOrWhiteSpace(entityName) ? null : entityName.Trim();
+        if (_layout is IPageTrail trail)
+        {
+            trail.SetEntity(_name);
+        }
+
         Apply();
     }
 

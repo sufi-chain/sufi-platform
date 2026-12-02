@@ -9,6 +9,7 @@
 @inject IFileItemUrlProvider FileItemUrlProvider
 @inject NavigationManager NavigationManager
 @inject ILocalStorageService LocalStorage
+@inject SufiChain.SufiPlatform.UI.Layout.IPageTrail PageTrail
 @inherits FileManagerComponentBase
 
 <div class="file-manager @Class">
@@ -344,6 +345,7 @@
             };
 
             _state.Contents = await FolderAppService.GetContentsAsync(input);
+            SyncShellFolderCrumb();
             await PersistFolderAsync(_state.CurrentFolderId);
         }
         catch (BusinessException ex) when (ex.Code == FileManagerErrorCodes.FolderNotFound && _state.CurrentFolderId.HasValue)
@@ -359,6 +361,30 @@
             _state.IsLoading = false;
             StateHasChanged();
         }
+    }
+
+    private void SyncShellFolderCrumb()
+    {
+        var crumbs = _state.Contents?.Breadcrumbs;
+        if (crumbs == null || crumbs.Count == 0)
+        {
+            PageTrail.SetEntity(null);
+            return;
+        }
+
+        var last = crumbs[^1];
+        var path = last.Path ?? string.Empty;
+        if (crumbs.Count <= 1 && (path.Length == 0 || path == "/"))
+        {
+            PageTrail.SetEntity(null);
+            return;
+        }
+
+        var structureKey = last.StructureKey ?? path.Split('/', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+        var name = string.IsNullOrWhiteSpace(structureKey)
+            ? last.Name
+            : ResolveFolderDisplayName(structureKey, last.Name, path.Trim('/') == structureKey, last.LocalizationResourceName);
+        PageTrail.SetEntity(name);
     }
 
     private async Task LoadClipboardState()

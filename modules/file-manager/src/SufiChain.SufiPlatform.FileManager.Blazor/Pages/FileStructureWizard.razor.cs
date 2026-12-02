@@ -137,6 +137,8 @@ public partial class FileStructureWizard : FileManagerComponentBase
                 BaseUrl = structure.BaseUrl,
                 StorageConfig = structure.StorageConfig ?? new FileStructureStorageConfigDto { StorageProvider = FileStructureStorageProvider.Database }
             };
+            (PageLayout as IPageTrail).SetEntity(
+                string.IsNullOrWhiteSpace(structure.DisplayName) ? structure.Key : structure.DisplayName);
             ResetSecretEditors();
             _extensionTags = ParseCsvToList(_editModel.AllowedExtensions);
             _mimeTypeTags = ParseCsvToList(_editModel.AllowedMimeTypes);
