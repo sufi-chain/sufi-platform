@@ -85,34 +85,11 @@ public abstract class SufiLayoutBase : LayoutComponentBase, IDisposable
     protected string CopyrightText => BrandingProvider.CopyrightText ?? BlazorOptions.Value.CopyrightText;
 
     /// <summary>
-    /// Whether the header should show breadcrumbs. A single-item trail that repeats
-    /// the page title is hidden.
+    /// Whether the header should show breadcrumbs. A one-item trail is the page itself
+    /// and stays visible so dashboard, roles, and other list screens are not blank.
     /// </summary>
-    protected bool ShouldShowPageBreadcrumbs
-    {
-        get
-        {
-            if (!BlazorOptions.Value.ShowBreadcrumbs)
-            {
-                return false;
-            }
-
-            var items = PageLayout.BreadcrumbItems;
-            if (items.Count == 0)
-            {
-                return false;
-            }
-
-            if (items.Count == 1
-                && !string.IsNullOrWhiteSpace(PageLayout.Title)
-                && string.Equals(items[0].Text?.Trim(), PageLayout.Title.Trim(), StringComparison.OrdinalIgnoreCase))
-            {
-                return false;
-            }
-
-            return true;
-        }
-    }
+    protected bool ShouldShowPageBreadcrumbs =>
+        BlazorOptions.Value.ShowBreadcrumbs && PageLayout.BreadcrumbItems.Count > 0;
 
     private string? _currentUrl;
     private bool _needsBreadcrumbUpdate;
@@ -157,6 +134,9 @@ public abstract class SufiLayoutBase : LayoutComponentBase, IDisposable
 
         try
         {
+            // The trail uses the cached menu and must paint with the page. The shell
+            // permission sweep can follow it.
+            await UpdateBreadcrumbsAsync();
             await ReloadShellChromeAsync();
         }
         catch (ObjectDisposedException)
@@ -173,9 +153,6 @@ public abstract class SufiLayoutBase : LayoutComponentBase, IDisposable
 
         await SyncThemeFromServiceAsync();
         ThemeSwitchService.ThemeChanged += OnThemeChanged;
-
-        // Generate initial breadcrumbs from menu hierarchy
-        await UpdateBreadcrumbsAsync();
     }
 
     private async Task SyncThemeFromServiceAsync()
@@ -252,14 +229,15 @@ public abstract class SufiLayoutBase : LayoutComponentBase, IDisposable
         if (_currentUrl != e.Location)
         {
             _currentUrl = e.Location;
-            PageLayout.BreadcrumbItems.Clear();
+            // Reset keeps crumbs the incoming page already wrote. Clearing first would
+            // stamp an empty trail as that navigation and the real crumbs would be dropped.
             PageLayout.Reset();
             _needsBreadcrumbUpdate = true;
             _ = InvokeAsync(async () =>
             {
                 try
                 {
-                    await Task.Yield();
+                    await UpdateBreadcrumbsAsync();
                     // Public (DB-driven) menus are URL-contextual (e.g. KB category menu depends on the project slug),
                     // so reload menu items on navigation. Contributor-based menus are static and unaffected.
                     // Keep the visible rail when the reload is an anonymous principal miss.
@@ -371,29 +349,74 @@ public abstract class SufiLayoutBase : LayoutComponentBase, IDisposable
         return menu.Items.ToList();
     }
 
+    private bool _publishingBreadcrumbs;
+
     private async Task UpdateBreadcrumbsAsync()
     {
+        if (_publishingBreadcrumbs)
+        {
+            return;
+        }
+
+        _publishingBreadcrumbs = true;
         try
         {
-            var breadcrumbs = await BreadcrumbService.GetBreadcrumbsForUrlAsync(NavigationManager.Uri);
-            foreach (var item in breadcrumbs)
+            if (!PageLayout.BreadcrumbItems.Any() && !string.IsNullOrWhiteSpace(PageLayout.Title))
             {
-                PageLayout.BreadcrumbItems.Add(item);
+                PageLayout.BreadcrumbItems.Add(new BreadcrumbItem(PageLayout.Title));
             }
 
-            // Auto-set page title from the last breadcrumb (current page's menu DisplayName)
-            // if the page hasn't explicitly set its own title
-            if (string.IsNullOrEmpty(PageLayout.Title) && breadcrumbs.Count > 0)
+            IReadOnlyList<BreadcrumbItem> menu;
+            try
             {
-                PageLayout.Title = breadcrumbs[^1].Text;
+                menu = await BreadcrumbService.GetBreadcrumbsForUrlAsync(NavigationManager.Uri);
+            }
+            catch
+            {
+                menu = Array.Empty<BreadcrumbItem>();
             }
 
-            // Fallback only when menu-based generation produced nothing
-            EnsureMinimumBreadcrumb();
+            var extra = (PageLayout as IPageTrail)?.ExtraCrumbs;
+            var composed = BreadcrumbTrailComposer.Compose(menu, PageLayout.Title, extra);
+            ReplaceBreadcrumbs(composed);
+
+            if (string.IsNullOrEmpty(PageLayout.Title) && composed.Count > 0)
+            {
+                PageLayout.Title = composed[^1].Text;
+            }
         }
-        catch
+        finally
         {
-            EnsureMinimumBreadcrumb();
+            _publishingBreadcrumbs = false;
+        }
+    }
+
+    private void ReplaceBreadcrumbs(IReadOnlyList<BreadcrumbItem> items)
+    {
+        var current = PageLayout.BreadcrumbItems;
+        if (current.Count == items.Count)
+        {
+            var same = true;
+            for (var i = 0; i < items.Count; i++)
+            {
+                if (!string.Equals(current[i].Text, items[i].Text, StringComparison.Ordinal)
+                    || !string.Equals(current[i].Url, items[i].Url, StringComparison.Ordinal))
+                {
+                    same = false;
+                    break;
+                }
+            }
+
+            if (same)
+            {
+                return;
+            }
+        }
+
+        current.Clear();
+        foreach (var item in items)
+        {
+            current.Add(item);
         }
     }
 
@@ -421,7 +444,18 @@ public abstract class SufiLayoutBase : LayoutComponentBase, IDisposable
         // Increment version to force child components (like SufiTopBar) to re-render
         // when their RenderFragment parameters would produce different output
         LayoutContentVersion++;
-        
+
+        if (!_publishingBreadcrumbs
+            && e.PropertyName is nameof(IPageLayout.Title) or nameof(IPageTrail.ExtraCrumbs))
+        {
+            _ = InvokeAsync(async () =>
+            {
+                await UpdateBreadcrumbsAsync();
+                StateHasChanged();
+            });
+            return;
+        }
+
         // Re-render when page layout properties change (title, breadcrumbs, toolbar content)
         InvokeAsync(StateHasChanged);
     }
