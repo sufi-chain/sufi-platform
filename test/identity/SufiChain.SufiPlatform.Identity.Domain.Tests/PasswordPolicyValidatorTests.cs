@@ -79,11 +79,15 @@ public class PasswordPolicyValidatorTests
     public void ResetPassword_RotatesSecurityStamp()
     {
         var manager = Read("SufiChain.SufiPlatform.Identity.Domain", "Managers/IdentityUserManager.cs");
-        var hash = manager.IndexOf("UpdatePasswordHash", StringComparison.Ordinal);
-        var stamp = manager.IndexOf("UpdateSecurityStampAsync", hash, StringComparison.Ordinal);
-        var assign = manager.IndexOf("PasswordHash = PasswordHasher.HashPassword", hash, StringComparison.Ordinal);
-        assign.ShouldBeGreaterThan(hash);
-        stamp.ShouldBeGreaterThan(assign);
+        var hash = manager.IndexOf("protected override async Task<IdentityResult> UpdatePasswordHash", StringComparison.Ordinal);
+        var rotate = manager.IndexOf("protected virtual async Task RotateSecurityStampAsync", hash, StringComparison.Ordinal);
+        var body = manager.Substring(hash, rotate - hash);
+        var assign = body.IndexOf("PasswordHash = PasswordHasher.HashPassword", StringComparison.Ordinal);
+        var call = body.IndexOf("RotateSecurityStampAsync", StringComparison.Ordinal);
+        assign.ShouldBeGreaterThan(0);
+        call.ShouldBeGreaterThan(assign);
+        body.ShouldNotContain("await UpdateSecurityStampAsync");
+        manager.Substring(rotate).IndexOf("SetSecurityStampAsync", StringComparison.Ordinal).ShouldBeGreaterThan(0);
     }
 
     [Fact]

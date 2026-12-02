@@ -360,8 +360,20 @@ public class IdentityUserManager : UserManager<IdentityUser>, IDomainService
         }
 
         user.PasswordHash = PasswordHasher.HashPassword(user, newPassword);
-        var stamp = await UpdateSecurityStampAsync(user);
-        return stamp.Succeeded ? IdentityResult.Success : stamp;
+        // ACC-09: the stamp changes with the hash so a reset token cannot be reused.
+        // The public stamp update saves immediately. Tenant creation hashes the admin
+        // password before that user is inserted, and the save then matches no row
+        // (AbpDbConcurrencyException, QA V280). The caller inserts or updates this instance.
+        await RotateSecurityStampAsync(user);
+        return IdentityResult.Success;
+    }
+
+    protected virtual async Task RotateSecurityStampAsync(IdentityUser user)
+    {
+        if (Store is IUserSecurityStampStore<IdentityUser> securityStore)
+        {
+            await securityStore.SetSecurityStampAsync(user, Guid.NewGuid().ToString("N"), CancellationToken);
+        }
     }
 
     public override async Task<IdentityResult> ConfirmEmailAsync(IdentityUser user, string token)
