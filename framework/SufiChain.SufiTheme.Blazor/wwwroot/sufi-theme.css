@@ -1828,8 +1828,10 @@ body:has(.sufi-app-shell--dual-sidebar) {
 }
 
 /* Breadcrumb Styling */
-.breadcrumb {
+.breadcrumb,
+[dir="rtl"] .breadcrumb {
     display: flex;
+    flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
     list-style: none;

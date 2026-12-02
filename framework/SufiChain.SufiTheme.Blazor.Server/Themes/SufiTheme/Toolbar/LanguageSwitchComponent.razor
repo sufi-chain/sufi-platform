@@ -1,8 +1,6 @@
 @inject IStringLocalizer<SufiFrameworkResource> L
 @inject ILanguageProvider LanguageProvider
 @inject NavigationManager NavigationManager
-@inject ICookieService CookieService
-@inject IJSRuntime JSRuntime
 
 @if (_languages != null && _languages.Count > 1)
 {
@@ -60,17 +58,16 @@
         _menuOpen = !_menuOpen;
     }
 
-    private async Task ChangeLanguageAsync(LanguageInfo language)
+    private void ChangeLanguageAsync(LanguageInfo language)
     {
-        // Set culture cookie for server-side rendering
-        await CookieService.SetAsync(
-            ".AspNetCore.Culture",
-            $"c={language.CultureName}|uic={language.UiCultureName}",
-            new CookieOptions { Path = "/", MaxAge = (int)TimeSpan.FromDays(365).TotalSeconds }
-        );
-
-        // Reload page to apply changes
-        await JSRuntime.InvokeVoidAsync("location.reload");
+        // The server sets the culture cookie and the user language, then returns to this page.
+        // A script cookie is not enough: the next full navigation was reading a content
+        // culture query and the saved user language from the previous sign-in.
+        var relative = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
+        var returnUrl = string.IsNullOrEmpty(relative) ? "/" : "/" + relative;
+        var target = "/account/set-culture?culture=" + Uri.EscapeDataString(language.CultureName ?? "fa")
+            + "&returnUrl=" + Uri.EscapeDataString(returnUrl);
+        NavigationManager.NavigateTo(target, forceLoad: true);
     }
 
     private static string GetLanguageCode(string? cultureName)
