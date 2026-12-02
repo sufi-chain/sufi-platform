@@ -3,6 +3,7 @@ using System.Globalization;
 using Microsoft.Extensions.Localization;
 using Shouldly;
 using SufiChain.SufiPlatform.Validation;
+using SufiChain.SufiPlatform.Validation.Localization;
 using Xunit;
 
 namespace SufiChain.SufiPlatform.Localization;
@@ -61,7 +62,8 @@ public class ValidationMessageLocalizationTests
             localizer,
             new EmailAddressAttribute(),
             ValidationMessageTemplates.LocalizeDisplayName(localizer, "Field:TargetEmailAddress"));
-        email.ShouldContain("نشانی ایمیل گیرنده");
+        email.ShouldBe("فیلد نشانی ایمیل گیرنده یک نشانی ایمیل معتبر نیست.");
+        email.ShouldNotContain("is not a valid e-mail address");
         email.ShouldNotContain("TargetEmailAddress");
     }
 
@@ -147,6 +149,82 @@ public class ValidationMessageLocalizationTests
             message.ShouldNotContain("AdminPassword");
             message.ShouldNotContain("Field:");
         }
+    }
+
+    [Theory]
+    [InlineData("en", "Email", "The {0} field is not a valid e-mail address.", "The Email field is not a valid e-mail address.")]
+    [InlineData("fa", "ایمیل", "فیلد {0} یک آدرس ایمیل معتبر نیست.", "فیلد ایمیل یک آدرس ایمیل معتبر نیست.")]
+    [InlineData("ar", "البريد الإلكتروني", "الحقل {0} لا يمثل عنوان بريد إلكتروني صالح.", "الحقل البريد الإلكتروني لا يمثل عنوان بريد إلكتروني صالح.")]
+    [InlineData("es", "Correo electrónico", "El campo {0} no es una dirección de e-mail valida.", "El campo Correo electrónico no es una dirección de e-mail valida.")]
+    public void PlusAlias_IsAccepted_AndInvalidEmail_IsLocalized(string culture, string label, string template, string expected)
+    {
+        var json = ReadValidation(culture + ".json");
+        json.ShouldContain("\"Field:Email\": \"" + label + "\"");
+        json.ShouldContain("\"" + SufiEmailAddressAttribute.MessageKey + "\": \"" + template + "\"");
+        var probe = new ValidationContext(new EmailField()) { MemberName = nameof(EmailField.Email) };
+        new SufiEmailAddressAttribute().GetValidationResult("name+tag@gmail.com", probe).ShouldBe(ValidationResult.Success);
+        new SufiEmailAddressAttribute().GetValidationResult("a+b+c@example.co.uk", probe).ShouldBe(ValidationResult.Success);
+        new SufiEmailAddressAttribute().GetValidationResult("not-an-email", probe).ShouldNotBe(ValidationResult.Success);
+
+        var localizer = new ResourceLocalizer(new MapLocalizer(
+            (SufiEmailAddressAttribute.MessageKey, template),
+            ("Field:Email", label)));
+        var model = new EmailField { Email = "name+tag@gmail.com" };
+        var results = new List<ValidationResult>();
+        Validator.TryValidateObject(
+            model,
+            new ValidationContext(model, new SingleServiceProvider(localizer), null),
+            results,
+            validateAllProperties: true).ShouldBeTrue();
+
+        model.Email = "not-an-email";
+        results.Clear();
+        Validator.TryValidateObject(
+            model,
+            new ValidationContext(model, new SingleServiceProvider(localizer), null),
+            results,
+            validateAllProperties: true).ShouldBeFalse();
+        results.ShouldContain(result => result.ErrorMessage == expected);
+        results.ShouldNotContain(result => result.ErrorMessage != null && result.ErrorMessage.Contains("Field:"));
+
+        var server = new LocalizedAttributeValidationResultProvider(localizer).GetOrDefault(
+            new EmailAddressAttribute(),
+            "not-an-email",
+            new ValidationContext(model) { MemberName = nameof(EmailField.Email), DisplayName = "Field:Email" });
+        server.ShouldNotBeNull();
+        server!.ErrorMessage.ShouldBe(expected);
+        server.ErrorMessage.ShouldNotContain("Field:");
+    }
+
+    private sealed class EmailField
+    {
+        [SufiEmailAddress]
+        [Display(Name = "Field:Email")]
+        public string Email { get; set; } = string.Empty;
+    }
+
+    private sealed class ResourceLocalizer : IStringLocalizer<SufiValidationResource>
+    {
+        private readonly IStringLocalizer _inner;
+
+        public ResourceLocalizer(IStringLocalizer inner) => _inner = inner;
+
+        public LocalizedString this[string name] => _inner[name];
+
+        public LocalizedString this[string name, params object[] arguments] => _inner[name, arguments];
+
+        public IEnumerable<LocalizedString> GetAllStrings(bool includeParentCultures) =>
+            _inner.GetAllStrings(includeParentCultures);
+    }
+
+    private sealed class SingleServiceProvider : IServiceProvider
+    {
+        private readonly object _service;
+
+        public SingleServiceProvider(object service) => _service = service;
+
+        public object? GetService(Type serviceType) =>
+            serviceType.IsInstanceOfType(_service) ? _service : null;
     }
 
     private static string ReadValidation(string fileName) =>
