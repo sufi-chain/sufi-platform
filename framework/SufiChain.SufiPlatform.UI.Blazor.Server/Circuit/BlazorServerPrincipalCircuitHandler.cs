@@ -22,6 +22,9 @@ public class BlazorServerPrincipalCircuitHandler : CircuitHandler
     private readonly object _gate = new();
     private IDisposable? _circuitPrincipal;
     private IDisposable? _circuitTenant;
+    private bool _openingTenantCaptured;
+    private Guid? _openingTenantId;
+    private string? _openingTenantName;
 
     public BlazorServerPrincipalCircuitHandler(
         AuthenticationStateProvider authenticationStateProvider,
@@ -41,6 +44,9 @@ public class BlazorServerPrincipalCircuitHandler : CircuitHandler
 
     public override Task OnCircuitOpenedAsync(BlazorCircuit circuit, CancellationToken cancellationToken)
     {
+        // Before any await, and before Replace changes the tenant. Anonymous login has no
+        // tenant claim, but the opening HTTP request already resolved one from the host or cookie.
+        CaptureOpeningTenant();
         _authenticationStateProvider.AuthenticationStateChanged += OnAuthenticationStateChanged;
         var pending = _authenticationStateProvider.GetAuthenticationStateAsync();
         if (pending.IsCompletedSuccessfully)
@@ -58,15 +64,24 @@ public class BlazorServerPrincipalCircuitHandler : CircuitHandler
     public override Func<CircuitInboundActivityContext, Task> CreateInboundActivityHandler(
         Func<CircuitInboundActivityContext, Task> next)
     {
-        return async context =>
+        return context =>
         {
-            var state = await _authenticationStateProvider.GetAuthenticationStateAsync();
-            using (_principalAccessor.Change(state.User))
-            using (_currentTenant.Change(ReadTenantId(state.User)))
-            {
-                await next(context);
-            }
+            // Capture before the first await. A later yield does not keep the middleware tenant.
+            CaptureOpeningTenant();
+            return DispatchAsync(context, next);
         };
+    }
+
+    private async Task DispatchAsync(
+        CircuitInboundActivityContext context,
+        Func<CircuitInboundActivityContext, Task> next)
+    {
+        var state = await _authenticationStateProvider.GetAuthenticationStateAsync();
+        using (_principalAccessor.Change(state.User))
+        using (EnterTenant(state.User))
+        {
+            await next(context);
+        }
     }
 
     public override Task OnCircuitClosedAsync(BlazorCircuit circuit, CancellationToken cancellationToken)
@@ -102,12 +117,55 @@ public class BlazorServerPrincipalCircuitHandler : CircuitHandler
 
     private void Replace(ClaimsPrincipal? principal)
     {
+        CaptureOpeningTenant();
         lock (_gate)
         {
             _circuitPrincipal?.Dispose();
             _circuitTenant?.Dispose();
-            _circuitPrincipal = principal == null ? null : _principalAccessor.Change(principal);
-            _circuitTenant = principal == null ? null : _currentTenant.Change(ReadTenantId(principal));
+            if (principal == null)
+            {
+                _circuitPrincipal = null;
+                _circuitTenant = null;
+                return;
+            }
+
+            _circuitPrincipal = _principalAccessor.Change(principal);
+            _circuitTenant = EnterTenant(principal);
+        }
+    }
+
+    /// <summary>
+    /// A signed-in principal carries the tenant. An anonymous account page does not, so it keeps
+    /// the tenant resolved for the opening request. Forcing host here made password sign-in
+    /// load a host user and the later complete-login GET reject that id (V279).
+    /// </summary>
+    private IDisposable EnterTenant(ClaimsPrincipal principal)
+    {
+        if (principal.Identity?.IsAuthenticated == true)
+        {
+            return _currentTenant.Change(ReadTenantId(principal));
+        }
+
+        return _currentTenant.Change(_openingTenantId, _openingTenantName);
+    }
+
+    private void CaptureOpeningTenant()
+    {
+        if (_openingTenantCaptured)
+        {
+            return;
+        }
+
+        lock (_gate)
+        {
+            if (_openingTenantCaptured)
+            {
+                return;
+            }
+
+            _openingTenantCaptured = true;
+            _openingTenantId = _currentTenant.Id;
+            _openingTenantName = _currentTenant.Name;
         }
     }
 
