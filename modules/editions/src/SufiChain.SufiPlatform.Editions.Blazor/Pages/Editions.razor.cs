@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Components;
 using SufiChain.SufiPlatform.Editions;
 using SufiChain.SufiPlatform.Features;
 using SufiChain.SufiPlatform.Features.Blazor.Components;
+using SufiChain.SufiPlatform.UI.Layout;
 
 namespace SufiChain.SufiPlatform.Editions.Blazor.Pages;
 
@@ -13,6 +14,7 @@ public partial class Editions
     [Inject] protected IEditionAppService EditionAppService { get; set; } = default!;
     [Inject] protected new IAuthorizationService AuthorizationService { get; set; } = default!;
     [Inject] protected IEnumerable<IEditionPriceSaver> PriceSavers { get; set; } = Array.Empty<IEditionPriceSaver>();
+    [Inject] protected IPageLayout PageLayout { get; set; } = default!;
 
     private FeaturesModal _featuresModal = default!;
     private List<EditionDto>? _items;
@@ -33,6 +35,7 @@ public partial class Editions
 
     protected override async Task OnInitializedAsync()
     {
+        PageLayout.Title = L["Menu:Editions"];
         HasCreatePermission = await AuthorizationService.IsGrantedAsync(EditionsPermissions.Editions.Create);
         HasUpdatePermission = await AuthorizationService.IsGrantedAsync(EditionsPermissions.Editions.Update);
         HasDeletePermission = await AuthorizationService.IsGrantedAsync(EditionsPermissions.Editions.Delete);

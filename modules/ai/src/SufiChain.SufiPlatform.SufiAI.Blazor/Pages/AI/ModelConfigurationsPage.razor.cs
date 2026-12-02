@@ -165,6 +165,9 @@ public partial class ModelConfigurationsPage : AIComponentBase
             PageLayout.Title = string.IsNullOrWhiteSpace(_workspace.Name)
                 ? L["ModelConfigurations"]
                 : $"{L["ModelConfigurations"]} — {_workspace.Name}";
+            (PageLayout as IPageTrail).SetTail(
+                new BreadcrumbItem(_workspace.Name, $"/panel/admin/ai/workspaces/{_workspace.Id}/edit"),
+                new BreadcrumbItem(L["ModelConfigurations"]));
 
             try
             {

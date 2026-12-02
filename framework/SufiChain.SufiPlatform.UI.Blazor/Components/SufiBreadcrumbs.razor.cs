@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Microsoft.AspNetCore.Components;
 using SufiChain.SufiPlatform.UI.Layout;
 
@@ -6,7 +7,7 @@ namespace SufiChain.SufiPlatform.UI.Blazor.Components;
 /// <summary>
 /// Breadcrumb navigation component that displays the current page hierarchy.
 /// </summary>
-public partial class SufiBreadcrumbs : ComponentBase
+public partial class SufiBreadcrumbs : ComponentBase, IDisposable
 {
     [Inject]
     protected IPageLayout PageLayout { get; set; } = default!;
@@ -28,4 +29,22 @@ public partial class SufiBreadcrumbs : ComponentBase
     /// </summary>
     [Parameter]
     public string? CssClass { get; set; }
+
+    protected override void OnInitialized()
+    {
+        PageLayout.PropertyChanged += OnLayoutChanged;
+    }
+
+    private void OnLayoutChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(IPageLayout.BreadcrumbItems) or null)
+        {
+            _ = InvokeAsync(StateHasChanged);
+        }
+    }
+
+    public void Dispose()
+    {
+        PageLayout.PropertyChanged -= OnLayoutChanged;
+    }
 }

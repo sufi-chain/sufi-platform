@@ -1,18 +1,15 @@
 @namespace SufiChain.SufiPlatform.UI.Blazor.Components.LanguageSwitch
 @using Microsoft.AspNetCore.Components
-@using Microsoft.JSInterop
 @using Microsoft.Extensions.Localization
 @using SufiChain.SufiBlazor.Components
 @using SufiChain.SufiBlazor.Components.Actions
 @using SufiChain.SufiBlazor.Components.Common
 @using SufiChain.SufiBlazor.Components.Overlays
-@using SufiChain.SufiPlatform.UI.Browser
 @using SufiChain.SufiPlatform.UI.Localization
 
 @inject ILanguageProvider LanguageProvider
 @inject IPreferredLanguageService PreferredLanguageService
-@inject ICookieService CookieService
-@inject IJSRuntime JSRuntime
+@inject NavigationManager NavigationManager
 @inject IStringLocalizer<SufiFrameworkResource> L
 
 @* Language/culture switcher for account layout and standalone use. *@
@@ -105,25 +102,22 @@
 
         _currentLanguage = language;
 
-        await CookieService.SetAsync(
-            ".AspNetCore.Culture",
-            $"c={cultureName}|uic={uiCultureName}",
-            new CookieOptions { Path = "/", MaxAge = (int)TimeSpan.FromDays(365).TotalSeconds }
-        );
-
-        // The cookie is the immediate browser-side source of truth. Persisting the
-        // preference is best effort so an unavailable settings endpoint cannot leave
-        // the switcher stuck on the previous culture.
+        // Best effort before the browser leaves the circuit. The set-culture endpoint
+        // writes the same user setting and the culture cookie.
         try
         {
             await PreferredLanguageService.SetAsync(cultureName);
         }
         catch
         {
-            // The culture cookie is still valid and will be applied after reload.
+            // The endpoint still stores the choice for a signed-in user.
         }
 
-        await JSRuntime.InvokeVoidAsync("location.reload");
+        var relative = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
+        var returnUrl = string.IsNullOrEmpty(relative) ? "/" : "/" + relative;
+        var target = "/account/set-culture?culture=" + Uri.EscapeDataString(cultureName)
+            + "&returnUrl=" + Uri.EscapeDataString(returnUrl);
+        NavigationManager.NavigateTo(target, forceLoad: true);
     }
 
     private static string GetLanguageCode(string? cultureName)

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using SufiChain.SufiPlatform.UI.Authorization;
@@ -24,6 +25,7 @@ public class DefaultMenuManager : NavigationIMenuManager
     private readonly ISufiPermissionChecker _permissionChecker;
     private readonly ISufiFeatureChecker _featureChecker;
     private readonly ICurrentUserAccessor _currentUser;
+    private readonly Dictionary<string, NavigationApplicationMenu> _menuCache = new();
 
     public DefaultMenuManager(
         System.IServiceProvider serviceProvider,
@@ -42,6 +44,14 @@ public class DefaultMenuManager : NavigationIMenuManager
     /// <inheritdoc/>
     public async Task<NavigationApplicationMenu> GetAsync(string name)
     {
+        // Permission checks walk every item. The circuit reuses the menu for this user and culture
+        // so a navigation does not wait on that sweep before the breadcrumb can render.
+        var cacheKey = name + "|" + (_currentUser.Id?.ToString("N") ?? "anon") + "|" + CultureInfo.CurrentUICulture.Name;
+        if (_menuCache.TryGetValue(cacheKey, out var cached))
+        {
+            return cached;
+        }
+
         var menu = new NavigationApplicationMenu(name);
         var context = new NavigationMenuConfigurationContext(menu, _serviceProvider);
 
@@ -60,7 +70,7 @@ public class DefaultMenuManager : NavigationIMenuManager
 
         // Normalize menu items (remove empty, sort by order)
         NormalizeMenu(menu);
-
+        _menuCache[cacheKey] = menu;
         return menu;
     }
 

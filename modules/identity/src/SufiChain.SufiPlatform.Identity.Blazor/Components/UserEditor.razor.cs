@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Identity;
 using SufiChain.SufiPlatform.Identity;
+using SufiChain.SufiPlatform.UI.Layout;
 
 namespace SufiChain.SufiPlatform.Identity.Blazor.Components;
 
@@ -22,6 +23,9 @@ public partial class UserEditor : IdentityComponentBase
 
     [Inject]
     private NavigationManager NavigationManager { get; set; } = default!;
+
+    [Inject]
+    private IPageTrail PageTrail { get; set; } = default!;
 
     [Parameter]
     public Guid? UserId { get; set; }
@@ -84,6 +88,7 @@ public partial class UserEditor : IdentityComponentBase
                     LockoutEnabled = user.LockoutEnabled,
                     ConcurrencyStamp = user.ConcurrencyStamp
                 };
+                PageTrail.SetEntity(user.UserName);
 
                 var userRoles = await UserAppService.GetRolesAsync(userId);
                 _selectedRoles = userRoles.Items.Select(r => r.Name).ToHashSet();

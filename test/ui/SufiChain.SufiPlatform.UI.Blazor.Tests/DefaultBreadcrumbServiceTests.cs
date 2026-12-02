@@ -112,8 +112,10 @@ public class DefaultBreadcrumbServiceTests
     {
         var layout = File.ReadAllText(Find("independent-projects/sufi-theme/src/SufiChain.SufiTheme.Blazor/Layouts/SufiLayoutBase.cs"));
         var start = layout.IndexOf("private void OnLocationChanged", StringComparison.Ordinal);
-        var block = layout[start..(start + 500)];
-        block.ShouldContain("BreadcrumbItems.Clear()");
+        var block = layout[start..(start + 1400)];
+        block.ShouldContain("PageLayout.Reset()");
+        block.ShouldContain("UpdateBreadcrumbsAsync()");
+        block.ShouldNotContain("BreadcrumbItems.Clear()");
     }
 
     [Fact]

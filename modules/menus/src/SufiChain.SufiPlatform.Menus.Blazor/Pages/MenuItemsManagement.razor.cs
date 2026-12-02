@@ -52,6 +52,7 @@ public partial class MenuItemsManagement : MenusComponentBase
             var menu = await MenuAppService.GetAsync(MenuId);
             _menuContextType = menu.ContextType;
             _menuDisplayName = ResolveMenuDisplayName(menu);
+            (PageLayout as IPageTrail).SetEntity(_menuDisplayName);
         }
         catch
         {
