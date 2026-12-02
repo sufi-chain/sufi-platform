@@ -51,26 +51,38 @@ public class IdentityUserAppService : SufiApplicationService, IIdentityUserAppSe
     {
         await LazyServiceProvider.LazyGetRequiredService<IOptions<IdentityOptions>>().SetAsync();
 
-       var user = new IdentityUser(GuidGenerator.Create(), input.UserName, input.Email, CurrentTenant.Id)
-       {
-           Name = input.Name,
-           Surname = input.Surname
-       };
-       user.SetIsActive(input.IsActive);
+        var user = new IdentityUser(GuidGenerator.Create(), input.UserName, input.Email, CurrentTenant.Id)
+        {
+            Name = input.Name,
+            Surname = input.Surname
+        };
+        user.SetIsActive(input.IsActive);
 
-        // Persist the user first. UserManager.SetPhoneNumberAsync/SetLockoutEnabledAsync internally
-        // call UpdateAsync (an UPDATE); running them before the INSERT exists in the database throws
-        // DbUpdateConcurrencyException ("expected to affect 1 row(s), but actually affected 0").
+        // Insert first. Password hashing rotates the security stamp in memory and must not
+        // save here: an UPDATE before the row exists is AbpDbConcurrencyException (QA V300,
+        // the same failure as tenant admin seeding). Phone, lockout, and roles each call
+        // UpdateAsync. One save after those writes keeps a single concurrency stamp.
         var result = await UserManager.CreateAsync(user, input.Password, validatePassword: true);
         result.CheckErrors();
 
-        await UserManager.SetPhoneNumberAsync(user, input.PhoneNumber);
-        await UserManager.SetLockoutEnabledAsync(user, input.LockoutEnabled);
-
-        if (input.RoleNames?.Any() == true)
+        var previousAutoSave = UserStore.AutoSaveChanges;
+        UserStore.AutoSaveChanges = false;
+        try
         {
-            result = await UserManager.SetRolesAsync(user, input.RoleNames);
-            result.CheckErrors();
+            (await UserManager.SetPhoneNumberAsync(user, input.PhoneNumber)).CheckErrors();
+            (await UserManager.SetLockoutEnabledAsync(user, input.LockoutEnabled)).CheckErrors();
+
+            if (input.RoleNames?.Any() == true)
+            {
+                (await UserManager.SetRolesAsync(user, input.RoleNames)).CheckErrors();
+            }
+
+            (await UserManager.UpdateAsync(user)).CheckErrors();
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+        finally
+        {
+            UserStore.AutoSaveChanges = previousAutoSave;
         }
 
         return MapToDto(user);
