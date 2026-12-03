@@ -155,6 +155,69 @@ public sealed class LicenseGateTests : IDisposable
     }
 
     [Fact]
+    public async Task Usage_over_licensed_database_limit_denies_writes()
+    {
+        WriteToken(Sign(new LicenseEntitlement
+        {
+            LicenseId = "lic-1",
+            Products = new[] { LicenseProducts.SufiCom },
+            InstanceId = InstanceId,
+            MaxDatabaseBytes = 100,
+            ExpiresAt = DateTimeOffset.UtcNow.AddDays(30)
+        }));
+        var gate = CreateGate(reporter: new FixedReporter(new LicenseHeartbeatSnapshot { DatabaseBytes = 101 }));
+
+        (await gate.GetEntitlementAsync()).BannerReason.ShouldBe("LicenseBanner:OverLimit");
+        (await gate.CanWriteAsync(LicenseProducts.SufiCom)).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Expired_key_blocks_writes_and_names_the_reason()
+    {
+        WriteToken(_tokens.Sign(new LicenseEntitlement
+        {
+            LicenseId = "lic-1",
+            Products = new[] { LicenseProducts.SufiCom },
+            InstanceId = InstanceId,
+            ExpiresAt = DateTimeOffset.UtcNow.AddDays(-1)
+        }, _signingKey.ExportRSAPrivateKeyPem(), DateTimeOffset.UtcNow.AddDays(-2)));
+        var gate = CreateGate();
+
+        var entitlement = await gate.GetEntitlementAsync();
+
+        entitlement.SignatureValid.ShouldBeTrue();
+        entitlement.BannerReason.ShouldBe("LicenseBanner:Expired");
+        (await gate.CanWriteAsync(LicenseProducts.SufiCom)).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Unreachable_console_inside_grace_warns_and_keeps_writes()
+    {
+        WriteToken(Sign(ValidEntitlement()));
+        var gate = CreateGate();
+        gate.NoteConfirmUnreachable();
+
+        var entitlement = await gate.GetEntitlementAsync();
+
+        entitlement.BannerReason.ShouldBe("LicenseBanner:Grace");
+        (await gate.CanWriteAsync(LicenseProducts.SufiCom)).ShouldBeTrue();
+        (await gate.CanWriteAsync(LicenseProducts.SufiFinance)).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Rejected_confirm_blocks_writes_and_names_the_reason()
+    {
+        WriteToken(Sign(ValidEntitlement()));
+        var gate = CreateGate();
+        gate.NoteConfirmRejected();
+
+        var entitlement = await gate.GetEntitlementAsync();
+
+        entitlement.BannerReason.ShouldBe("LicenseBanner:ConfirmRejected");
+        (await gate.CanWriteAsync(LicenseProducts.SufiCom)).ShouldBeFalse();
+    }
+
+    [Fact]
     public async Task Confirmation_older_than_offline_grace_denies_writes()
     {
         WriteToken(Sign(ValidEntitlement()));
@@ -163,7 +226,7 @@ public sealed class LicenseGateTests : IDisposable
 
         gate.RememberConfirm(DateTimeOffset.UtcNow.AddDays(-8));
 
-        (await gate.GetEntitlementAsync()).BannerReason.ShouldBe("LicenseBanner:ReadOnly");
+        (await gate.GetEntitlementAsync()).BannerReason.ShouldBe("LicenseBanner:GraceExpired");
         (await gate.CanWriteAsync(LicenseProducts.SufiCom)).ShouldBeFalse();
     }
 
@@ -220,7 +283,7 @@ public sealed class LicenseGateTests : IDisposable
         var entitlement = await CreateGate().GetEntitlementAsync();
 
         entitlement.SignatureValid.ShouldBeTrue();
-        entitlement.BannerReason.ShouldBe("LicenseBanner:ReadOnly");
+        entitlement.BannerReason.ShouldBe("LicenseBanner:GraceExpired");
     }
 
     [Fact]
