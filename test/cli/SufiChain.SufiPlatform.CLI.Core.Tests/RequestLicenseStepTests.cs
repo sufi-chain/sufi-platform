@@ -49,7 +49,8 @@ public class RequestLicenseStepTests
         store.Write(new CliCredential
         {
             AccessToken = "made-up-access",
-            Authority = "https://console.example"
+            Authority = "https://console.example",
+            ExpiresAt = DateTimeOffset.UtcNow.AddHours(1)
         });
         var handler = new StubHandler("""{"licenseId":"abc","status":"issued","token":"made-up-token","publicKeyPem":"pem","confirmUrl":"https://console.example/confirm","keyType":"free"}""");
         var requester = new HttpLicenseRequester(store, handler);

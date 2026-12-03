@@ -191,7 +191,8 @@ public class NewCommand : AsyncCommand<NewCommand.Settings>
 
         try
         {
-            ConsoleSession.Require(new FileCliCredentialStore());
+            using var http = new HttpClient();
+            await ConsoleSession.RequireFreshAsync(new FileCliCredentialStore(), http);
         }
         catch (CliLoginRequiredException)
         {

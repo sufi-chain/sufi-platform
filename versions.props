@@ -48,6 +48,7 @@
         <MicrosoftAspNetCoreComponentsWebVersion>10.0.9</MicrosoftAspNetCoreComponentsWebVersion>
         <MicrosoftAspNetCoreComponentsWebAssemblyVersion>10.0.9</MicrosoftAspNetCoreComponentsWebAssemblyVersion>
         <MicrosoftExtensionsConfigurationJsonVersion>10.0.9</MicrosoftExtensionsConfigurationJsonVersion>
+        <SystemSecurityCryptographyProtectedDataVersion>10.0.0</SystemSecurityCryptographyProtectedDataVersion>
     </PropertyGroup>
 
     <!-- AI and Semantic Kernel Package Versions -->
