@@ -10,6 +10,7 @@ using SufiChain.SufiPlatform.HelpDesk.Ticketing.Ai;
 using SufiChain.SufiPlatform.HelpDesk.Ticketing.Hooshvare;
 using SufiChain.SufiPlatform.HelpDesk.Ticketing.Repositories;
 using SufiChain.SufiPlatform.HelpDesk.Ticketing.Tickets;
+using SufiChain.SufiPlatform.HelpDesk.Ticketing.Workflows;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
 using Volo.Abp;
 using Volo.Abp.DependencyInjection;
@@ -392,6 +393,7 @@ public class TicketAiAppServiceTests
                 requesterUserId: null,
                 requesterContact: "user@example.com",
                 tenantId: null,
+                workflow: DefaultServiceWorkflowFactory.Create(null, Guid.NewGuid),
                 projectId: ProjectId);
             Tickets.FindAsync(Ticket.Id, true, Arg.Any<CancellationToken>()).Returns(Ticket);
             Tickets.UpdateAsync(Arg.Any<Ticket>(), Arg.Any<bool>(), Arg.Any<CancellationToken>())

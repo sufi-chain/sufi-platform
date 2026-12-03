@@ -4,6 +4,7 @@ using NSubstitute;
 using Shouldly;
 using SufiChain.SufiPlatform.HelpDesk.Features;
 using SufiChain.SufiPlatform.HelpDesk.Ticketing.Tickets;
+using SufiChain.SufiPlatform.HelpDesk.Ticketing.Workflows;
 using SufiChain.SufiPlatform.HelpDesk.Ticketing.Permissions;
 using SufiChain.SufiPlatform.HelpDesk.Ticketing.Relations;
 using SufiChain.SufiPlatform.HelpDesk.Ticketing.Repositories;
@@ -152,7 +153,8 @@ public class TicketRelationEntityResolverTests
         public Ticket AddTicket(Guid? tenantId = null)
         {
             var article = new Ticket(Guid.NewGuid(), Guid.NewGuid().ToString("N"), "Support request", "Private body",
-                TicketPriority.Normal, Guid.NewGuid(), null, tenantId ?? TenantId, Project.Id);
+                TicketPriority.Normal, Guid.NewGuid(), null, tenantId ?? TenantId,
+                DefaultServiceWorkflowFactory.Create(tenantId ?? TenantId, Guid.NewGuid), Project.Id);
             Records.Add(article);
             return article;
         }

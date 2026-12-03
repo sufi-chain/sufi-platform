@@ -6,6 +6,8 @@ using SufiChain.SufiPlatform.HelpDesk.Ticketing.Hooshvare;
 
 using SufiChain.SufiPlatform.HelpDesk.Ticketing.Tickets;
 
+using SufiChain.SufiPlatform.HelpDesk.Ticketing.Workflows;
+
 using Xunit;
 
 
@@ -103,6 +105,8 @@ public class TicketHooshvareContextBuilderTests
             requesterContact: "user@example.com",
 
             tenantId: null,
+
+            workflow: DefaultServiceWorkflowFactory.Create(null, Guid.NewGuid),
 
             projectId: Guid.NewGuid());
 
