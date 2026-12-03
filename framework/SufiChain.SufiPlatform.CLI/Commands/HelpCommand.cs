@@ -24,6 +24,8 @@ public class HelpCommand : Command<HelpCommand.Settings>
         AnsiConsole.MarkupLine("[bold yellow]Commands:[/]");
         AnsiConsole.MarkupLine("  [green]new[/] <name>    Creates a new Sufi Platform solution");
         AnsiConsole.MarkupLine("  [green]help[/]         Shows this help information");
+        AnsiConsole.MarkupLine("  [green]login[/]        Signs in to the Sufi console");
+        AnsiConsole.MarkupLine("  [green]logout[/]       Clears the stored console credential");
         AnsiConsole.WriteLine();
 
         AnsiConsole.MarkupLine("[bold yellow]Options for 'new' command:[/]");
