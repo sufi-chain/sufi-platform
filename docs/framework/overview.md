@@ -61,4 +61,5 @@ Modules extend shared UI without hard-wiring hosts:
 - [Developer Conventions](developer-conventions.md)
 - [Architecture decisions](../architecture/decisions.md)
 - [CLI](cli.md)
+- [Licensing](licensing.md)
 - [Communication overview](communication-overview.md)

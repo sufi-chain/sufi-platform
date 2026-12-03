@@ -165,6 +165,10 @@ When you choose EF Core, you can select from these providers:
 
 `sufi new` asks the console for a licence before it writes the solution. A free key is written to `data/ce-license.json`, and `SufiLicensing` is added to `appsettings.json`, so the first run is licensed. A paid request is written to `data/license-request.json` and no token is written. Setup is not complete until a valid key exists. Without a stored login the command prints `run `sufi login` first`.
 
+Limits come from the SaaS plan. An empty user limit, storage limit, or expiry means unlimited. The free plan is seeded with 100 users, 100 GiB, and no expiry. Renew signs a new file from the plan's current limits.
+
+An offline licence is a signed file. Download it from the licence-keys page, or from **Licence** on a host that already has an offline file (`/panel/admin/licensing`). On a self-hosted install, import that file on the same page. The host checks the signature, the claims, and the offline flag. A changed file or an expired file is refused. An offline file does not need the daily confirm. See [Licensing](licensing.md).
+
 Generated solutions restore packages from nuget.org. The optional `cms-public` image is `sufichain/cms-public` on Docker Hub. Publishing that image, and publishing `SufiChain.SufiPlatform.Licensing.Runtime` to nuget.org, is a DevOps follow-up. The package packs at `0.1.0-alpha.2.0.0`.
 
 ## Troubleshooting
