@@ -15,36 +15,14 @@ dotnet tool install --global SufiChain.SufiPlatform.CLI
 sufi --version
 ```
 
-### From nuget.sufichain.com
-
-If your environment uses the SufiChain package feed:
-
-```bash
-# Add the feed (one-time setup)
-dotnet nuget add source https://nuget.sufichain.com/v3/index.json \
-  --name SufiChain
-
-# Install the CLI
-dotnet tool install --global SufiChain.SufiPlatform.CLI --add-source SufiChain
-sufi --version
-```
-
+beta.12 installs the tool from nuget.org only. The private feed `nuget.sufichain.com` is not part of this version.
 
 ### Update the CLI
 
 To update to the latest version:
 
 ```bash
-# From NuGet.org
 dotnet tool update --global SufiChain.SufiPlatform.CLI
-
-# From nuget.sufichain.com
-dotnet tool update --global SufiChain.SufiPlatform.CLI --add-source SufiChain
-
-# From local build
-cd /path/to/sufi-orchestrator
-dotnet pack framework/SufiChain.SufiPlatform.CLI -o ./nupkg
-dotnet tool update --global --add-source ./nupkg SufiChain.SufiPlatform.CLI
 ```
 
 ### Uninstall
@@ -59,8 +37,11 @@ dotnet tool uninstall --global SufiChain.SufiPlatform.CLI
 
 | Command | Purpose |
 | --- | --- |
-| `sufi new` | Start interactive solution generation |
-| `sufi new <Name>` | Generate a solution non-interactively |
+| `sufi login` | Sign in to the console and store a private credential |
+| `sufi logout` | Delete the stored credential |
+| `sufi new` | Start interactive solution generation. Requires `sufi login` |
+| `sufi new <Name>` | Generate a solution non-interactively. Requires `sufi login` |
+| `sufi new --list-modules` | List modules. Does not require login |
 | `sufi list` | List available templates |
 | `sufi help` | Show command help |
 | `sufi version` or `sufi --version` | Show CLI version |
@@ -78,7 +59,8 @@ dotnet tool uninstall --global SufiChain.SufiPlatform.CLI
 | `--connection-string` | Provide the initial database connection string | Optional |
 | `--modules` | Add optional modules | Core modules are still included |
 | `-o`, `--output` | Choose the output directory | Defaults to the current directory |
-| `--list-modules` | Show available modules and exit | Useful before generation |
+| `--list-modules` | Show available modules and exit | Does not require `sufi login` |
+| `--license` | `free` or `paid` | Default `free`. Requests a licence while creating the host |
 | `--no-interactive` | Force non-interactive mode | Requires a solution name |
 
 
@@ -176,6 +158,14 @@ When you choose EF Core, you can select from these providers:
 - MariaDB
 - SQLite
 
+
+## beta.12 licence and feeds
+
+`sufi login` stores the console credential at `~/.sufi/cli-credential.json`. On Unix the file mode is `0600` and the directory mode is `0700`. The public client id is `SufiPlatform_CLI`. The default authority is `https://console.sufichain.com`.
+
+`sufi new` asks the console for a licence before it writes the solution. A free key is written to `data/ce-license.json`, and `SufiLicensing` is added to `appsettings.json`, so the first run is licensed. A paid request is written to `data/license-request.json` and no token is written. Setup is not complete until a valid key exists. Without a stored login the command prints `run `sufi login` first`.
+
+Generated solutions restore packages from nuget.org. The optional `cms-public` image is `sufichain/cms-public` on Docker Hub. Publishing that image, and publishing `SufiChain.SufiPlatform.Licensing.Runtime` to nuget.org, is a DevOps follow-up. The package packs at `0.1.0-alpha.2.0.0`.
 
 ## Troubleshooting
 
