@@ -14,7 +14,10 @@ using SufiChain.SufiPlatform.SufiForms.Hooshvare;
 
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
 
+using SufiChain.SufiPlatform.SufiCom;
+using SufiChain.SufiPlatform.SufiCom.Chat;
 using SufiChain.SufiPlatform.SufiCom.Chat.Composer;
+using SufiChain.SufiPlatform.SufiCom.Chat.Messages;
 
 using Xunit;
 
@@ -321,6 +324,157 @@ public class FormCreateWizardNavigationTests
         wizard.CurrentStep.ShouldBe(1);
         wizard.IsBusy.ShouldBeFalse();
         await wizard.Errors.Received(1).ErrorAsync(Arg.Any<string>());
+    }
+
+    [Fact]
+    public async Task Review_builds_the_proposal_without_sending_a_user_turn()
+    {
+        var service = Substitute.For<IFormCreatorAppService>();
+        service.ConverseAsync(Arg.Any<FormCreatorConversationInput>()).Returns(new FormCreatorReplyDto
+        {
+            Message = "Ready",
+            Proposal = "# Contact\n- Name"
+        });
+        var wizard = new ReviewWizard(service);
+        wizard.AddUser("a short contact form with three fields: name, email, message");
+
+        await wizard.NextAsync();
+
+        wizard.CurrentStep.ShouldBe(1);
+        wizard.Document.ShouldBe("# Contact\n- Name");
+        wizard.OperatorCount.ShouldBe(1);
+        await service.Received(1).ConverseAsync(Arg.Is<FormCreatorConversationInput>(input =>
+            input.PrepareProposal
+            && input.Message == string.Empty
+            && input.History.Count == 1
+            && !input.History[0].IsAssistant
+            && input.History[0].Content.Contains("name, email, message")));
+        await service.DidNotReceiveWithAnyArgs().BuildAsync(default!);
+    }
+
+    [Fact]
+    public async Task Review_names_the_missing_key_fields_and_stays_off_confirm()
+    {
+        var service = Substitute.For<IFormCreatorAppService>();
+        service.ConverseAsync(Arg.Any<FormCreatorConversationInput>()).Returns(new FormCreatorReplyDto
+        {
+            Missing = new List<string> { FormCreatorKeyFields.Purpose, FormCreatorKeyFields.Fields }
+        });
+        var wizard = new ReviewWizard(service);
+        wizard.AddUser("hello");
+
+        await wizard.NextAsync();
+
+        wizard.CurrentStep.ShouldBe(0);
+        wizard.OperatorCount.ShouldBe(1);
+        await wizard.Errors.Received(1).WarnAsync(Arg.Is<string>(text =>
+            text.Contains("Forms.Creator.Missing.Purpose") && text.Contains("Forms.Creator.Missing.Fields")));
+        await service.Received(1).ConverseAsync(Arg.Any<FormCreatorConversationInput>());
+    }
+
+    private sealed class ReviewWizard : TestWizard
+    {
+        public IUiMessageService Errors { get; } = Substitute.For<IUiMessageService>();
+
+        public ReviewWizard(IFormCreatorAppService service) : base(service)
+        {
+            Proposal = string.Empty;
+            ProposalReady = false;
+            SetPrivate("_messageService", Errors);
+            SetPrivate("_logger", NullLogger<FormCreateWizard>.Instance);
+            SetPrivate("_localizer", FormattingLocalizer.Instance);
+        }
+
+        public void AddUser(string body) => Messenger.Messages.Add(new ChatMessageDto
+        {
+            Id = Guid.NewGuid(),
+            Body = body,
+            SenderKind = ChatMessageSenderKind.Operator,
+            CreationTime = DateTime.UtcNow
+        });
+
+        public int OperatorCount => Messenger.Messages.Count(message => message.SenderKind == ChatMessageSenderKind.Operator);
+
+        protected override Task StartProgressAsync() => Task.CompletedTask;
+
+        private void SetPrivate(string name, object value)
+        {
+            for (var type = GetType(); type != null; type = type.BaseType)
+            {
+                var field = type.GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
+                if (field == null)
+                {
+                    continue;
+                }
+
+                field.SetValue(this, value);
+                return;
+            }
+        }
+    }
+
+    private sealed class FormattingLocalizer : IStringLocalizer
+    {
+        public static readonly FormattingLocalizer Instance = new();
+
+        public LocalizedString this[string name] => new(name, name, resourceNotFound: false);
+
+        public LocalizedString this[string name, params object[] arguments] =>
+            new(name, name + ":" + string.Join("|", arguments), resourceNotFound: false);
+
+        public IEnumerable<LocalizedString> GetAllStrings(bool includeParentCultures) => [];
+    }
+
+    [Fact]
+    public async Task Build_timeout_returns_to_confirm_and_offers_retry()
+    {
+        var service = Substitute.For<IFormCreatorAppService>();
+        service.BuildAsync(Arg.Any<FormCreatorBuildInput>())
+            .Returns<Task<FormDefinitionDto>>(_ => throw new TimeoutException());
+        var wizard = new BuildFailureWizard(service);
+
+        await wizard.InvokeBuildAsync();
+
+        wizard.CurrentStep.ShouldBe(1);
+        wizard.Failed.ShouldBeTrue();
+        wizard.Error.ShouldNotBeNull();
+        wizard.Error.ShouldContain("SufiForms:CreatorResponseTimedOut");
+        await wizard.Errors.Received(1).ErrorAsync(Arg.Is<string>(text => text.Contains("SufiForms:CreatorResponseTimedOut")));
+    }
+
+    private sealed class BuildFailureWizard : TestWizard
+    {
+        public IUiMessageService Errors { get; } = Substitute.For<IUiMessageService>();
+
+        public BuildFailureWizard(IFormCreatorAppService service) : base(service)
+        {
+            SetPrivate("_messageService", Errors);
+            SetPrivate("_logger", NullLogger<FormCreateWizard>.Instance);
+            SetPrivate("_localizer", FormattingLocalizer.Instance);
+        }
+
+        public bool Failed => BuildFailed;
+
+        public string? Error => BuildError;
+
+        public Task InvokeBuildAsync() => base.BuildAsync();
+
+        protected override Task StartProgressAsync() => Task.CompletedTask;
+
+        private void SetPrivate(string name, object value)
+        {
+            for (var type = GetType(); type != null; type = type.BaseType)
+            {
+                var field = type.GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
+                if (field == null)
+                {
+                    continue;
+                }
+
+                field.SetValue(this, value);
+                return;
+            }
+        }
     }
 
     private sealed class TimeoutWizard : TestWizard

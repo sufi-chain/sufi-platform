@@ -312,9 +312,11 @@ public class FormCreatorTests
     }
 
     [Fact]
-    public async Task Provider_failure_after_tool_staging_does_not_save_a_partial_form()
+    public async Task Provider_failure_after_tool_staging_still_saves_the_validated_draft()
     {
         var forms = Substitute.For<IFormDefinitionAppService>();
+        var saved = new FormDefinitionDto { Id = Guid.NewGuid(), Key = "registration" };
+        forms.CreateAsync(Arg.Any<CreateUpdateFormDefinitionDto>()).Returns(saved);
         var runtime = Substitute.For<IHooshvareRuntimeAppService>();
         runtime.SendAsync(Arg.Any<HooshvareRuntimeRequestDto>(), Arg.Any<CancellationToken>())
             .Returns(async _ =>
@@ -322,9 +324,9 @@ public class FormCreatorTests
                 await new FormDesignerMcpAppService(forms).CreateDefinitionAsync(Definition());
                 return await Task.FromException<HooshvareRuntimeResultDto>(new InvalidOperationException("provider failed after tool"));
             });
-        var service = new AuthorizedCreator(runtime, forms);
-        await Should.ThrowAsync<InvalidOperationException>(() => service.BuildAsync(new() { Confirmed = true, Proposal = "Approved requirements" }));
-        await forms.DidNotReceiveWithAnyArgs().CreateAsync(default!);
+        var result = await new AuthorizedCreator(runtime, forms).BuildAsync(new() { Confirmed = true, Proposal = "Approved requirements" });
+        result.ShouldBeSameAs(saved);
+        await forms.Received(1).CreateAsync(Arg.Any<CreateUpdateFormDefinitionDto>());
     }
 
     [Fact]
@@ -375,13 +377,24 @@ public class FormCreatorTests
                 if (stage) await new FormDesignerMcpAppService(forms).CreateDefinitionAsync(Definition());
                 return await Task.FromException<HooshvareRuntimeResultDto>(cause);
             });
-        var error = await Should.ThrowAsync<BusinessException>(() =>
-            new AuthorizedCreator(runtime, forms).BuildAsync(new() { Confirmed = true, Proposal = "Approved" }));
-        error.Code.ShouldBe(failure.Contains("timeout")
-            ? "SufiForms:CreatorResponseTimedOut" : "SufiForms:CreatorResponseInterrupted");
+        if (stage)
+        {
+            var saved = new FormDefinitionDto { Id = Guid.NewGuid(), Key = "registration" };
+            forms.CreateAsync(Arg.Any<CreateUpdateFormDefinitionDto>()).Returns(saved);
+            var result = await new AuthorizedCreator(runtime, forms).BuildAsync(new() { Confirmed = true, Proposal = "Approved" });
+            result.ShouldBeSameAs(saved);
+            await forms.Received(1).CreateAsync(Arg.Any<CreateUpdateFormDefinitionDto>());
+        }
+        else
+        {
+            var error = await Should.ThrowAsync<BusinessException>(() =>
+                new AuthorizedCreator(runtime, forms).BuildAsync(new() { Confirmed = true, Proposal = "Approved" }));
+            error.Code.ShouldBe(failure.Contains("timeout")
+                ? "SufiForms:CreatorResponseTimedOut" : "SufiForms:CreatorResponseInterrupted");
+            await forms.DidNotReceiveWithAnyArgs().CreateAsync(default!);
+            await forms.DidNotReceiveWithAnyArgs().UpdateAsync(default, default!);
+        }
         await runtime.Received(1).SendAsync(Arg.Any<HooshvareRuntimeRequestDto>(), Arg.Any<CancellationToken>());
-        await forms.DidNotReceiveWithAnyArgs().CreateAsync(default!);
-        await forms.DidNotReceiveWithAnyArgs().UpdateAsync(default, default!);
         // The failed request must not leave ambient permission to invoke a build tool.
         await Should.ThrowAsync<BusinessException>(() => new FormDesignerMcpAppService(forms).CreateDefinitionAsync(Definition()));
     }
@@ -438,6 +451,34 @@ public class FormCreatorTests
     }
 
     [Fact]
+    public void Proposal_strips_reasoning_from_the_message_field_and_keeps_a_real_type()
+    {
+        const string proposal = """
+            | Field | Type | Required |
+            | --- | --- | --- |
+            | Full Name | Text | Yes |
+            | Message | I'm not sure whether this should be a long text or a short text field because the user said message and I need to think about which widget is clearer for visitors | Yes |
+            """;
+        var clean = FormCreatorProposalSanitizer.SanitizeProposal(proposal);
+        clean.ShouldNotContain("not sure");
+        clean.ShouldNotContain("I need to think");
+        var fields = FormCreatorProposalSanitizer.Fields(clean);
+        fields.ShouldContain(field => field.Name == "Full Name" && field.Type == "Text");
+        fields.ShouldContain(field => field.Name == "Message" && field.Type == "Long text");
+        fields.ShouldAllBe(field => FormCreatorProposalSanitizer.IsAcceptableType(field.Type));
+    }
+
+    [Fact]
+    public void Raw_reply_drops_a_thinking_block_before_the_proposal_json()
+    {
+        var raw = "<think>The user wants a contact form. I should ask myself whether message is long text.</think>\n{\"message\":\"Ready\",\"proposal\":\"| Field | Type |\\n| --- | --- |\\n| Email | Email |\"}";
+        var unwrapped = FormCreatorProposalSanitizer.SanitizeRaw(raw);
+        unwrapped.ShouldNotContain("<think>");
+        unwrapped.ShouldContain("\"proposal\"");
+        unwrapped.TrimStart().StartsWith("{").ShouldBeTrue();
+    }
+
+    [Fact]
     public void SeedPrompt_DoesNotContainVerbatimConversationalReplyExample()
     {
         foreach (var prompt in FormCreatorHooshvareSeedTexts.Texts.SystemPrompt.Values)
@@ -473,6 +514,83 @@ public class FormCreatorTests
         error.Code.ShouldBe("SufiForms:CreatorNoDefinition");
         await forms.DidNotReceiveWithAnyArgs().CreateAsync(default!);
         await forms.DidNotReceiveWithAnyArgs().UpdateAsync(default, default!);
+    }
+
+    [Fact]
+    public async Task Review_from_history_does_not_call_the_model_when_key_fields_are_missing()
+    {
+        var runtime = Substitute.For<IHooshvareRuntimeAppService>();
+        var reply = await new AuthorizedCreator(runtime, Substitute.For<IFormDefinitionAppService>())
+            .ConverseAsync(new()
+            {
+                PrepareProposal = true,
+                Message = "",
+                History = [new() { Content = "hello" }]
+            });
+
+        reply.Proposal.ShouldBeNull();
+        reply.Missing.ShouldBe(new List<string> { FormCreatorKeyFields.Purpose, FormCreatorKeyFields.Fields });
+        await runtime.DidNotReceiveWithAnyArgs().SendAsync(default!, default);
+    }
+
+    [Fact]
+    public async Task Review_from_history_asks_the_model_with_no_new_user_turn_and_still_returns_a_proposal()
+    {
+        var runtime = Substitute.For<IHooshvareRuntimeAppService>();
+        const string conversation = "a short contact form with three fields: name, email, message";
+        runtime.SendAsync(Arg.Any<HooshvareRuntimeRequestDto>(), Arg.Any<CancellationToken>())
+            .Returns(call =>
+            {
+                var request = call.Arg<HooshvareRuntimeRequestDto>();
+                request.Message.ShouldBe(FormCreatorKeyFields.ReviewInstruction);
+                request.ConversationHistory.Count.ShouldBe(1);
+                request.ConversationHistory[0].Role.ShouldBe("user");
+                request.ConversationHistory[0].Content.ShouldBe(conversation);
+                request.MetadataJson.ShouldContain("\"phase\":\"proposal\"");
+                return new HooshvareRuntimeResultDto { Message = "{\"message\":\"Ready\",\"proposal\":null}" };
+            });
+
+        var reply = await new AuthorizedCreator(runtime, Substitute.For<IFormDefinitionAppService>())
+            .ConverseAsync(new()
+            {
+                PrepareProposal = true,
+                Message = "   ",
+                History = [new() { Content = conversation }]
+            });
+
+        reply.Proposal.ShouldNotBeNull();
+        reply.Proposal.ShouldContain(conversation);
+        reply.Missing.ShouldBeEmpty();
+        await runtime.Received(1).SendAsync(Arg.Any<HooshvareRuntimeRequestDto>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Review_from_history_keeps_the_model_proposal()
+    {
+        var runtime = Substitute.For<IHooshvareRuntimeAppService>();
+        runtime.SendAsync(Arg.Any<HooshvareRuntimeRequestDto>(), Arg.Any<CancellationToken>())
+            .Returns(new HooshvareRuntimeResultDto { Message = "{\"message\":\"Ready\",\"proposal\":\"# Contact\\n- Name\"}" });
+
+        var reply = await new AuthorizedCreator(runtime, Substitute.For<IFormDefinitionAppService>())
+            .ConverseAsync(new()
+            {
+                PrepareProposal = true,
+                History = [new() { Content = "a short contact form with three fields: name, email, message" }]
+            });
+
+        reply.Proposal.ShouldBe("# Contact\n- Name");
+        reply.Missing.ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("hello", true, true)]
+    [InlineData("I need a contact form for new customers", false, true)]
+    [InlineData("a short contact form with three fields: name, email, message", false, false)]
+    public void Key_fields_are_only_purpose_and_fields(string text, bool missingPurpose, bool missingFields)
+    {
+        var missing = FormCreatorKeyFields.Missing([text]);
+        missing.Contains(FormCreatorKeyFields.Purpose).ShouldBe(missingPurpose);
+        missing.Contains(FormCreatorKeyFields.Fields).ShouldBe(missingFields);
     }
 
     [Fact]
