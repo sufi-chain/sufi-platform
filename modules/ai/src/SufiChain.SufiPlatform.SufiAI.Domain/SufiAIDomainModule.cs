@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Volo.Abp;
 using Volo.Abp.Caching;
 using Volo.Abp.Data;
@@ -69,6 +70,12 @@ public class SufiAIDomainModule : AbpModule
         // the catalog here would query a non-existent DB. Skip it in the migration
         // environment; the catalog rebuilds lazily on first runtime read.
         if (context.ServiceProvider.IsDataMigrationEnvironment())
+        {
+            return Task.CompletedTask;
+        }
+
+        var transport = context.ServiceProvider.GetRequiredService<IOptions<AITransportOptions>>().Value;
+        if (transport.SkipExternalDiscovery)
         {
             return Task.CompletedTask;
         }
