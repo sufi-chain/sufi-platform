@@ -178,4 +178,78 @@ public class MessageTemplateAppServiceTests : SufiComTestBase<SufiComApplication
         exception.Data["Line"].ShouldBe(1);
         exception.Data["Column"].ShouldBe(10);
     }
+
+    [Fact]
+    public async Task Second_save_updates_and_a_real_duplicate_key_is_a_business_exception()
+    {
+        var key = "Test.Dup." + Guid.NewGuid().ToString("N");
+        var created = await WithUnitOfWorkAsync(() => _templateAppService.CreateAsync(new CreateMessageTemplateDto
+        {
+            TemplateKey = key,
+            Culture = "en",
+            Channel = MessageChannel.SMS,
+            Content = "Hello {{Name}}",
+            Description = "QA"
+        }));
+
+        var updated = await WithUnitOfWorkAsync(() => _templateAppService.UpdateAsync(created.Id, new UpdateMessageTemplateDto
+        {
+            Content = "Hello again {{Name}}",
+            Description = "QA",
+            Variables = new List<TemplateVariableDto>()
+        }));
+
+        updated.Id.ShouldBe(created.Id);
+        updated.Content.ShouldBe("Hello again {{Name}}");
+
+        var duplicate = await Should.ThrowAsync<BusinessException>(() => WithUnitOfWorkAsync(() =>
+            _templateAppService.CreateAsync(new CreateMessageTemplateDto
+            {
+                TemplateKey = key,
+                Culture = "en",
+                Channel = MessageChannel.SMS,
+                Content = "other"
+            })));
+
+        duplicate.Code.ShouldBe(SufiComDomainErrorCodes.TemplateAlreadyExists);
+        duplicate.Data["TemplateKey"].ShouldBe(key);
+        duplicate.Data["Culture"].ShouldBe("en");
+    }
+
+    [Theory]
+    [InlineData("en", "already exists")]
+    [InlineData("fa", "از قبل وجود دارد")]
+    [InlineData("ar", "موجود بالفعل")]
+    [InlineData("es", "ya existe")]
+    public void Duplicate_template_key_is_localized(string culture, string expected)
+    {
+        var json = File.ReadAllText(FindLocalization(culture));
+        using var document = System.Text.Json.JsonDocument.Parse(json);
+        var text = document.RootElement.GetProperty("Texts").GetProperty("SufiCom:TemplateAlreadyExists").GetString();
+        text.ShouldNotBeNullOrWhiteSpace();
+        text.ShouldContain("{TemplateKey}");
+        text.ShouldContain("{Culture}");
+        text.ShouldContain(expected);
+    }
+
+    private static string FindLocalization(string culture)
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null)
+        {
+            var path = Path.Combine(
+                dir.FullName,
+                "pro-modules", "suficom", "src",
+                "SufiChain.SufiPlatform.SufiCom.Domain.Shared",
+                "Localization", "SufiCom", culture + ".json");
+            if (File.Exists(path))
+            {
+                return path;
+            }
+
+            dir = dir.Parent;
+        }
+
+        throw new FileNotFoundException(culture + ".json");
+    }
 }
