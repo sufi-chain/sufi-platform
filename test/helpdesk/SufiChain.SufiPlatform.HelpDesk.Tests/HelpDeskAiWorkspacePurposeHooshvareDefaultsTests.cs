@@ -62,7 +62,8 @@ public class PlatformHooshvareBusinessLocalizationKeysTests
     [Fact]
     public void AgentReply_Should_Include_Summarize_Shortcut_And_Entity_Version_2()
     {
-        HelpDeskAgentReplyHooshvareKeys.EntityVersion.ShouldBe(1);
+        HelpDeskAgentReplyHooshvareKeys.EntityVersion.ShouldBe(2);
+        HelpDeskTicketTriageHooshvareKeys.EntityVersion.ShouldBe(2);
         HelpDeskAgentReplyHooshvareKeys.ShortcutIds.ShouldContain("Summarize");
     }
 
