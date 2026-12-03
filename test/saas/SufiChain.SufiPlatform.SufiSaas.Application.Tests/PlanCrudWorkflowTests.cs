@@ -190,10 +190,30 @@ public class PlanCrudWorkflowTests
 
         await Should.NotThrowAsync(() => contributor.SeedAsync(new DataSeedContext()));
 
+        // FREE is the community licence plan (100 users, 100 GiB, no expiry). It is unpaid
+        // and stays active without pricing config. STARTER, GROWTH, and SCALE stay inactive.
+        var freePlan = inserted.Single(plan =>
+            string.Equals(plan.Code, SufiSaasConsts.PlanCodes.Free, StringComparison.Ordinal));
+        freePlan.IsActive.ShouldBeTrue();
+        freePlan.AllowUnpaidUse.ShouldBeTrue();
+        freePlan.Price.ShouldBe(0m);
+        freePlan.MaxUsers.ShouldBe(100);
+        freePlan.MaxDatabaseBytes.ShouldBe(107374182400L);
+        freePlan.LicenseValidityDays.ShouldBeNull();
+
         var paidPlans = inserted
-            .Where(plan => !string.Equals(plan.Code, SufiSaasConsts.PlanCodes.Demo, StringComparison.Ordinal))
+            .Where(plan =>
+                !string.Equals(plan.Code, SufiSaasConsts.PlanCodes.Demo, StringComparison.Ordinal) &&
+                !string.Equals(plan.Code, SufiSaasConsts.PlanCodes.Free, StringComparison.Ordinal))
             .ToList();
-        paidPlans.Count.ShouldBe(3);
+        paidPlans.Select(plan => plan.Code).ShouldBe(
+            new[]
+            {
+                SufiSaasConsts.PlanCodes.Starter,
+                SufiSaasConsts.PlanCodes.Growth,
+                SufiSaasConsts.PlanCodes.Scale
+            },
+            ignoreOrder: true);
         paidPlans.ShouldAllBe(plan => !plan.IsActive);
         logger.Messages.Count(message => message.Contains("missing or invalid", StringComparison.Ordinal))
             .ShouldBe(3);
