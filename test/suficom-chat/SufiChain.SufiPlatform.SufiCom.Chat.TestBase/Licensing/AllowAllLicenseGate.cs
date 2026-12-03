@@ -27,4 +27,7 @@ public sealed class AllowAllLicenseGate : ILicenseGate
 
     public Task<bool> CanWriteAsync(string productCode, CancellationToken cancellationToken = default)
         => Task.FromResult(true);
+
+    public Task EnsureCanAddUserAsync(CancellationToken cancellationToken = default)
+        => Task.CompletedTask;
 }

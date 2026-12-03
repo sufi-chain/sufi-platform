@@ -287,6 +287,132 @@ public sealed class LicenseGateTests : IDisposable
     }
 
     [Fact]
+    public async Task At_user_limit_blocks_another_user_and_keeps_other_writes()
+    {
+        WriteToken(Sign(Capped(maxUsers: 5)));
+        var gate = CreateGate(reporter: new FixedReporter(new LicenseHeartbeatSnapshot { UserCount = 5 }));
+
+        (await gate.GetEntitlementAsync()).BannerReason.ShouldBeNull();
+        (await gate.CanWriteAsync(LicenseProducts.SufiCom)).ShouldBeTrue();
+        var exception = await Should.ThrowAsync<BusinessException>(() => gate.EnsureCanAddUserAsync());
+
+        exception.Code.ShouldBe(LicenseErrorCodes.UserLimitReached);
+        exception.Data["MaxUsers"].ShouldBe(5);
+        exception.Data["UserCount"].ShouldBe(5);
+    }
+
+    [Fact]
+    public async Task Over_user_limit_blocks_writes_and_another_user()
+    {
+        WriteToken(Sign(Capped(maxUsers: 5)));
+        var gate = CreateGate(reporter: new FixedReporter(new LicenseHeartbeatSnapshot { UserCount = 6 }));
+
+        (await gate.GetEntitlementAsync()).BannerReason.ShouldBe("LicenseBanner:OverLimit");
+        (await gate.CanWriteAsync(LicenseProducts.SufiCom)).ShouldBeFalse();
+        var exception = await Should.ThrowAsync<BusinessException>(() => gate.EnsureCanAddUserAsync());
+        exception.Code.ShouldBe(LicenseErrorCodes.UserLimitReached);
+    }
+
+    [Fact]
+    public async Task Null_user_and_storage_caps_are_unlimited()
+    {
+        WriteToken(Sign(new LicenseEntitlement
+        {
+            LicenseId = "lic-open",
+            Products = new[] { LicenseProducts.SufiCom },
+            InstanceId = InstanceId
+        }));
+        var gate = CreateGate(
+            reporter: new FixedReporter(new LicenseHeartbeatSnapshot { UserCount = 10000, DatabaseBytes = 900_000_000_000 }),
+            databaseSize: new FixedSize(900_000_000_000));
+
+        await gate.EnsureCanAddUserAsync();
+        var entitlement = await gate.GetEntitlementAsync();
+        entitlement.MaxUsers.ShouldBeNull();
+        entitlement.MaxDatabaseBytes.ShouldBeNull();
+        entitlement.ExpiresAt.ShouldBeNull();
+        entitlement.BannerReason.ShouldBeNull();
+        (await gate.CanWriteAsync(LicenseProducts.SufiCom)).ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Expired_licence_still_blocks_writes()
+    {
+        WriteToken(_tokens.Sign(new LicenseEntitlement
+        {
+            LicenseId = "lic-1",
+            Products = new[] { LicenseProducts.SufiCom },
+            InstanceId = InstanceId,
+            MaxUsers = 100,
+            ExpiresAt = DateTimeOffset.UtcNow.AddDays(-1)
+        }, _signingKey.ExportRSAPrivateKeyPem(), DateTimeOffset.UtcNow.AddDays(-2)));
+        var gate = CreateGate(reporter: new FixedReporter(new LicenseHeartbeatSnapshot { UserCount = 1 }));
+
+        var entitlement = await gate.GetEntitlementAsync();
+
+        entitlement.BannerReason.ShouldBe("LicenseBanner:Expired");
+        (await gate.CanWriteAsync(LicenseProducts.SufiCom)).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Free_plan_allows_100_users_and_blocks_the_next()
+    {
+        WriteToken(Sign(Capped(maxUsers: 100)));
+        var under = CreateGate(reporter: new FixedReporter(new LicenseHeartbeatSnapshot { UserCount = 99 }));
+        await under.EnsureCanAddUserAsync();
+        (await under.CanWriteAsync(LicenseProducts.SufiCom)).ShouldBeTrue();
+
+        var atLimit = CreateGate(reporter: new FixedReporter(new LicenseHeartbeatSnapshot { UserCount = 100 }));
+        var atException = await Should.ThrowAsync<BusinessException>(() => atLimit.EnsureCanAddUserAsync());
+        atException.Code.ShouldBe(LicenseErrorCodes.UserLimitReached);
+        (await atLimit.CanWriteAsync(LicenseProducts.SufiCom)).ShouldBeTrue();
+
+        var over = CreateGate(reporter: new FixedReporter(new LicenseHeartbeatSnapshot { UserCount = 101 }));
+        (await over.GetEntitlementAsync()).BannerReason.ShouldBe("LicenseBanner:OverLimit");
+        (await over.CanWriteAsync(LicenseProducts.SufiCom)).ShouldBeFalse();
+        var overException = await Should.ThrowAsync<BusinessException>(() => over.EnsureCanAddUserAsync());
+        overException.Data["MaxUsers"].ShouldBe(100);
+    }
+
+    [Fact]
+    public async Task Storage_near_the_cap_warns_and_keeps_writes()
+    {
+        WriteToken(Sign(Capped(maxDatabaseBytes: 100)));
+        var gate = CreateGate(databaseSize: new FixedSize(80));
+
+        var entitlement = await gate.GetEntitlementAsync();
+
+        entitlement.BannerReason.ShouldBe("LicenseBanner:StorageNearLimit");
+        entitlement.ObservedDatabaseBytes.ShouldBe(80);
+        (await gate.CanWriteAsync(LicenseProducts.SufiCom)).ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Storage_over_the_cap_blocks_new_writes_without_clearing_data()
+    {
+        WriteToken(Sign(Capped(maxDatabaseBytes: 100)));
+        var gate = CreateGate(databaseSize: new FixedSize(101));
+
+        var entitlement = await gate.GetEntitlementAsync();
+
+        entitlement.BannerReason.ShouldBe("LicenseBanner:OverLimit");
+        entitlement.ObservedDatabaseBytes.ShouldBe(101);
+        entitlement.MaxDatabaseBytes.ShouldBe(100);
+        (await gate.CanWriteAsync(LicenseProducts.SufiCom)).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Issuer_host_does_not_apply_the_user_cap()
+    {
+        var gate = CreateGate(
+            issuer: new IssuerHost(true),
+            reporter: new FixedReporter(new LicenseHeartbeatSnapshot { UserCount = 10000 }));
+
+        await gate.EnsureCanAddUserAsync();
+        (await gate.CanWriteAsync(LicenseProducts.SufiCom)).ShouldBeTrue();
+    }
+
+    [Fact]
     public async Task ReplaceToken_writes_the_file_and_reloads()
     {
         var gate = CreateGate();
@@ -301,7 +427,8 @@ public sealed class LicenseGateTests : IDisposable
     private LicenseGate CreateGate(
         ILicenseIssuerHost? issuer = null,
         ILicenseHeartbeatReporter? reporter = null,
-        bool withPublicKey = true)
+        bool withPublicKey = true,
+        ILicenseDatabaseSizeReader? databaseSize = null)
     {
         var options = new SufiLicensingOptions
         {
@@ -314,8 +441,19 @@ public sealed class LicenseGateTests : IDisposable
             _tokens,
             reporter ?? new FixedReporter(new LicenseHeartbeatSnapshot()),
             issuer ?? new NullLicenseIssuerHost(),
-            Options.Create(options));
+            Options.Create(options),
+            databaseSize);
     }
+
+    private static LicenseEntitlement Capped(int? maxUsers = null, long? maxDatabaseBytes = null) => new()
+    {
+        LicenseId = "lic-1",
+        Products = new[] { LicenseProducts.SufiCom },
+        InstanceId = InstanceId,
+        MaxUsers = maxUsers,
+        MaxDatabaseBytes = maxDatabaseBytes,
+        ExpiresAt = DateTimeOffset.UtcNow.AddDays(30)
+    };
 
     private static LicenseEntitlement ValidEntitlement() => new()
     {
@@ -349,5 +487,11 @@ public sealed class LicenseGateTests : IDisposable
     {
         public Task<LicenseHeartbeatSnapshot> CaptureAsync(CancellationToken cancellationToken = default)
             => Task.FromResult(snapshot);
+    }
+
+    private sealed class FixedSize(long? bytes) : ILicenseDatabaseSizeReader
+    {
+        public Task<long?> ReadBytesAsync(CancellationToken cancellationToken = default)
+            => Task.FromResult(bytes);
     }
 }
