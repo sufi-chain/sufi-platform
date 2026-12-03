@@ -59,7 +59,10 @@ public static class ValidationMessageTemplates
             return Format(localizer, "'{0}' and '{1}' do not match.", displayName, LocalizeDisplayName(localizer, other));
         }
 
-        if (!string.IsNullOrEmpty(attribute.ErrorMessage))
+        // EmailAddressAttribute.ErrorMessage returns its English default even when the
+        // caller did not set one. Treating that as a custom message skips localization
+        // and leaves "The Field:Email field is not a valid e-mail address." (QA V299).
+        if (!string.IsNullOrEmpty(attribute.ErrorMessage) && !IsFrameworkEmailMessage(attribute))
         {
             return attribute.FormatErrorMessage(displayName);
         }
@@ -87,7 +90,7 @@ public static class ValidationMessageTemplates
         var key = attribute switch
         {
             RequiredAttribute => Required,
-            EmailAddressAttribute => "The {0} field is not a valid e-mail address.",
+            EmailAddressAttribute or SufiEmailAddressAttribute => SufiEmailAddressAttribute.MessageKey,
             PhoneAttribute => "The {0} field is not a valid phone number.",
             UrlAttribute => "The {0} field is not a valid fully-qualified http, https, or ftp URL.",
             CreditCardAttribute => "The {0} field is not a valid credit card number.",
@@ -113,4 +116,8 @@ public static class ValidationMessageTemplates
 
     private static bool IsDefaultCompareMessage(string? errorMessage) =>
         string.IsNullOrEmpty(errorMessage) || errorMessage == "'{0}' and '{1}' do not match.";
+
+    private static bool IsFrameworkEmailMessage(ValidationAttribute attribute) =>
+        attribute is EmailAddressAttribute or SufiEmailAddressAttribute
+        && attribute.ErrorMessage == SufiEmailAddressAttribute.MessageKey;
 }
