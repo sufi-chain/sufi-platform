@@ -1,5 +1,6 @@
 using Shouldly;
 using SufiChain.SufiPlatform.HelpDesk.Ticketing.Tickets;
+using SufiChain.SufiPlatform.HelpDesk.Ticketing.Workflows;
 using Volo.Abp;
 using Xunit;
 
@@ -14,7 +15,7 @@ public class TicketAssignmentWorkflowTests
         var agentId = Guid.NewGuid();
         ticket.Assign(agentId, null, DateTime.UtcNow);
 
-        ticket.Status.ShouldBe(TicketStatus.Assigned);
+        ticket.RequireStatus().Key.ShouldBe(TicketWorkflowStatusKeys.Assigned);
         ticket.AssignedAgentId.ShouldBe(agentId);
     }
 
@@ -28,5 +29,5 @@ public class TicketAssignmentWorkflowTests
     }
 
     private static Ticket NewTicket() =>
-        new(Guid.NewGuid(), "T-1", "Subject", "Description", TicketPriority.Normal, null, null, null);
+        new(Guid.NewGuid(), "T-1", "Subject", "Description", TicketPriority.Normal, null, null, null, DefaultServiceWorkflowFactory.Create(null, Guid.NewGuid));
 }
