@@ -17,10 +17,10 @@ public sealed class HttpLicenseRequester : ILicenseRequester
 
     public async Task<LicenseRequestResult> RequestAsync(string keyType, string instanceId, CancellationToken cancellationToken = default)
     {
-        var credential = ConsoleSession.Require(_store);
         var paid = string.Equals(keyType, "paid", StringComparison.OrdinalIgnoreCase);
         var path = paid ? "/api/saas/licenses/paid" : "/api/saas/licenses/free";
         using var http = _handler is null ? new HttpClient() : new HttpClient(_handler, disposeHandler: false);
+        var credential = await ConsoleSession.RequireFreshAsync(_store, http, cancellationToken: cancellationToken);
         using var request = new HttpRequestMessage(HttpMethod.Post, credential.Authority.TrimEnd('/') + path);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", credential.AccessToken);
         request.Content = JsonContent.Create(new InstanceBody(instanceId));

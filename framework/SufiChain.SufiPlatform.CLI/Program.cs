@@ -34,7 +34,7 @@ public class Program
                 .WithDescription("Signs in to the Sufi console.");
 
             config.AddCommand<LogoutCommand>("logout")
-                .WithDescription("Clears the stored console credential.");
+                .WithDescription("Revokes the console tokens and clears the stored credential.");
         });
         
         return await app.RunAsync(args);
