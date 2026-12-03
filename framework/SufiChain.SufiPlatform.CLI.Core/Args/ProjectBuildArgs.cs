@@ -122,6 +122,16 @@ public class ProjectBuildArgs
     /// Logo URL for branding.
     /// </summary>
     public string? LogoUrl { get; init; }
+
+    /// <summary>
+    /// Licence to request while creating the host. <c>free</c> or <c>paid</c>.
+    /// </summary>
+    public string LicenseKeyType { get; init; } = "free";
+
+    /// <summary>
+    /// Install id sent with the licence request. A new id is used when this is empty.
+    /// </summary>
+    public string? LicenseInstanceId { get; init; }
     
     /// <summary>
     /// Returns the published template source name.

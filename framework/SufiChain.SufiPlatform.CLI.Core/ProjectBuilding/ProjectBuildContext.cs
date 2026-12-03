@@ -43,6 +43,11 @@ public class ProjectBuildContext
     /// Port configuration for the generated solution.
     /// </summary>
     public PortConfiguration Ports { get; set; } = PortConfiguration.GenerateRandom();
+
+    /// <summary>
+    /// Message from the licence step, shown after the solution is written.
+    /// </summary>
+    public string? LicenseSummary { get; set; }
     
     /// <summary>
     /// Initialize symbols based on build args.

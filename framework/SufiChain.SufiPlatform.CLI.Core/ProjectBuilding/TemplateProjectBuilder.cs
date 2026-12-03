@@ -1,4 +1,5 @@
 using SufiChain.SufiPlatform.CLI.Args;
+using SufiChain.SufiPlatform.CLI.Auth;
 using SufiChain.SufiPlatform.CLI.ProjectBuilding.Pipeline;
 using SufiChain.SufiPlatform.CLI.ProjectBuilding.Steps;
 using SufiChain.SufiPlatform.CLI.Templates;
@@ -11,10 +12,12 @@ namespace SufiChain.SufiPlatform.CLI.ProjectBuilding;
 public class TemplateProjectBuilder
 {
     private readonly TemplateManager _templateManager;
-    
-    public TemplateProjectBuilder()
+    private readonly ILicenseRequester _licenses;
+
+    public TemplateProjectBuilder(ILicenseRequester? licenses = null)
     {
         _templateManager = new TemplateManager();
+        _licenses = licenses ?? new HttpLicenseRequester();
     }
     
     /// <summary>
@@ -22,7 +25,7 @@ public class TemplateProjectBuilder
     /// </summary>
     /// <param name="args">Build arguments specifying solution name, database, architecture, etc.</param>
     /// <param name="reportProgress">Optional callback invoked before each pipeline step with the step description.</param>
-    public async Task BuildAsync(ProjectBuildArgs args, Action<string>? reportProgress = null)
+    public async Task<string?> BuildAsync(ProjectBuildArgs args, Action<string>? reportProgress = null)
     {
         // Create build context
         var context = new ProjectBuildContext
@@ -40,6 +43,7 @@ public class TemplateProjectBuilder
         
         // Execute pipeline
         await pipeline.ExecuteAsync(context, reportProgress);
+        return context.LicenseSummary;
     }
 
     private ProjectBuildPipeline CreatePipeline(ProjectBuildArgs args, string? templatePath)
@@ -140,6 +144,9 @@ public class TemplateProjectBuilder
         
         // Step 17: Create .gitignore
         pipeline.AddStep(new CreateGitIgnoreStep());
+
+        // Step 17.5: Request a licence and write it into the host before the files are saved.
+        pipeline.AddStep(new RequestLicenseStep(_licenses));
         
         // Step 18: Create output directory and write files.
         // Directory.Build.props and versions.props come from the template unchanged.
