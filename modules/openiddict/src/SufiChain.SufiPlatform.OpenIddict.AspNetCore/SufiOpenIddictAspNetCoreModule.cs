@@ -45,6 +45,7 @@ public class SufiOpenIddictAspNetCoreModule : AbpModule
         var hostingEnvironment = context.Services.GetHostingEnvironment();
 
         AddOpenIddictServer(context.Services, configuration, hostingEnvironment);
+        context.Services.AddOpenIddictTokenRateLimiter(configuration);
 
         Configure<AuthenticationOptions>(options =>
         {
@@ -72,27 +73,7 @@ public class SufiOpenIddictAspNetCoreModule : AbpModule
         var openIddictBuilder = services.AddOpenIddict()
             .AddServer(builder =>
             {
-                builder
-                    .SetAuthorizationEndpointUris("connect/authorize", "connect/authorize/callback")
-                    .SetDeviceAuthorizationEndpointUris("device")
-                    .SetIntrospectionEndpointUris("connect/introspect")
-                    .SetEndSessionEndpointUris("connect/endsession")
-                    .SetPushedAuthorizationEndpointUris("connect/par")
-                    .SetRevocationEndpointUris("connect/revocat")
-                    .SetTokenEndpointUris("connect/token")
-                    .SetUserInfoEndpointUris("connect/userinfo")
-                    .SetEndUserVerificationEndpointUris("connect/verify");
-
-                builder
-                    .AllowAuthorizationCodeFlow()
-                    .AllowHybridFlow()
-                    .AllowImplicitFlow()
-                    .AllowPasswordFlow()
-                    .AllowClientCredentialsFlow()
-                    .AllowRefreshTokenFlow()
-                    .AllowDeviceAuthorizationFlow()
-                    .AllowNoneFlow()
-                    .AllowTokenExchangeFlow();
+                OpenIddictServerConfigurator.ApplyEndpointsAndFlows(builder);
 
                 builder.RegisterScopes(
                     global::OpenIddict.Abstractions.OpenIddictConstants.Scopes.OpenId,
