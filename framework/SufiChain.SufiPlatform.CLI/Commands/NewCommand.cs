@@ -1,4 +1,5 @@
 using SufiChain.SufiPlatform.CLI.Args;
+using SufiChain.SufiPlatform.CLI.Auth;
 using SufiChain.SufiPlatform.CLI.Modules;
 using SufiChain.SufiPlatform.CLI.ProjectBuilding;
 using Spectre.Console;
@@ -76,6 +77,11 @@ public class NewCommand : AsyncCommand<NewCommand.Settings>
         [CommandOption("--logo-url")]
         [Description("Logo URL for branding")]
         public string? LogoUrl { get; set; }
+
+        [CommandOption("--license")]
+        [Description("Licence to request: free or paid (default: free)")]
+        [DefaultValue("free")]
+        public string License { get; set; } = "free";
         
         // ============================================================
         // UTILITY OPTIONS
@@ -115,6 +121,12 @@ public class NewCommand : AsyncCommand<NewCommand.Settings>
             if (string.IsNullOrWhiteSpace(Name))
             {
                 return ValidationResult.Error("Solution name is required in non-interactive mode. Run without arguments for interactive wizard.");
+            }
+
+            if (!string.Equals(License, "free", StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(License, "paid", StringComparison.OrdinalIgnoreCase))
+            {
+                return ValidationResult.Error("Licence must be free or paid.");
             }
 
             var db = Database.ToLowerInvariant();
@@ -176,6 +188,16 @@ public class NewCommand : AsyncCommand<NewCommand.Settings>
             DisplayAvailableModules();
             return 0;
         }
+
+        try
+        {
+            ConsoleSession.Require(new FileCliCredentialStore());
+        }
+        catch (CliLoginRequiredException)
+        {
+            AnsiConsole.WriteLine(CliLoginRequiredException.MessageText);
+            return 1;
+        }
         
         AnsiConsole.Write(new FigletText("Sufi CLI").Color(Color.Blue));
         AnsiConsole.WriteLine();
@@ -195,17 +217,22 @@ public class NewCommand : AsyncCommand<NewCommand.Settings>
 
         // Build the project
         var builder = new TemplateProjectBuilder();
+        string? summary = null;
         
         try
         {
             await AnsiConsole.Status()
                 .StartAsync("Creating solution...", async ctx =>
                 {
-                    await builder.BuildAsync(args, msg => ctx.Status(msg));
+                    summary = await builder.BuildAsync(args, msg => ctx.Status(msg));
                 });
 
             AnsiConsole.WriteLine();
             AnsiConsole.MarkupLine($"[green]Success![/] Solution created at: [blue]{args.OutputDirectory}[/]");
+            if (!string.IsNullOrWhiteSpace(summary))
+            {
+                AnsiConsole.WriteLine(summary);
+            }
             AnsiConsole.WriteLine();
             AnsiConsole.MarkupLine("[yellow]Next steps:[/]");
             AnsiConsole.MarkupLine($"  1. cd {Path.GetFileName(args.OutputDirectory)}");
@@ -560,7 +587,8 @@ public class NewCommand : AsyncCommand<NewCommand.Settings>
             IncludedHosts = includedHosts,
             IncludedModules = includedModules,
             AppName = settings.AppName,
-            LogoUrl = settings.LogoUrl
+            LogoUrl = settings.LogoUrl,
+            LicenseKeyType = string.Equals(settings.License, "paid", StringComparison.OrdinalIgnoreCase) ? "paid" : "free"
         };
     }
     
@@ -615,6 +643,7 @@ public class NewCommand : AsyncCommand<NewCommand.Settings>
             table.AddRow("App Name", args.AppName);
         }
         
+        table.AddRow("Licence", args.LicenseKeyType);
         table.AddRow("Output Directory", args.OutputDirectory);
 
         AnsiConsole.Write(table);

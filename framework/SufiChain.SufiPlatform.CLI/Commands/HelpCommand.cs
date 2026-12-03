@@ -43,6 +43,7 @@ public class HelpCommand : Command<HelpCommand.Settings>
         table.AddRow("--no-default-modules", "Generate the platform foundation only", "false");
         table.AddRow("--include-website", "Include optional Blazor.WebSite host (tiered only)", "false");
         table.AddRow("-o, --output", "Output directory", "current directory");
+        table.AddRow("--license", "Licence to request: free or paid", "free");
 
         AnsiConsole.Write(table);
         AnsiConsole.WriteLine();
