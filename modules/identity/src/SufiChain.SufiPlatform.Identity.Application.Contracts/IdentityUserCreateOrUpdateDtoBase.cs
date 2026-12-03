@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using JetBrains.Annotations;
+using SufiChain.SufiPlatform.Validation;
 using Volo.Abp.ObjectExtending;
 
 namespace SufiChain.SufiPlatform.Identity;
@@ -18,7 +19,7 @@ public abstract class IdentityUserCreateOrUpdateDtoBase : ExtensibleObject
     public string? Surname { get; set; }
 
     [Required]
-    [EmailAddress]
+    [SufiEmailAddress]
     [Display(Name = "Field:Email")]
     [StringLength(256)]
     public string Email { get; set; } = string.Empty;
