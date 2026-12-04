@@ -462,6 +462,10 @@ body:has(.sufi-app-shell--dual-sidebar) {
 .sufi-app-shell--dual-sidebar .sb-settings-rail {
     inset-block-start: 0;
     max-block-size: calc(100dvh - var(--sufi-shell-header-offset, 60px) - (2 * var(--sb-space-2)));
+    /* The cap hides the rest of a long section list unless the rail scrolls.
+       Visible overflow paints those items past the card, beside the footer. */
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
 [dir="ltr"] .sufi-app-shell--dual-sidebar .sufi-app-shell__main > .sufi-app-shell__content > .sufi-content-wrapper {
