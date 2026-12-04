@@ -447,6 +447,9 @@ public abstract class SufiAccountController : AbpController
                     _signInManager.AuthenticationScheme,
                     principal,
                     LoginCookiePersistence.Create(rememberMe));
+                // The cookie is on the response. This request is still anonymous until the
+                // principal is attached, and the two-factor redirect check is [Authorize].
+                HttpContext.User = principal;
                 var cultureCookie = HttpContext.RequestServices.GetService<ILoginCultureCookieWriter>();
                 if (cultureCookie != null)
                 {
