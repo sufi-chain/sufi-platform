@@ -93,6 +93,13 @@
     [Parameter]
     public string? Class { get; set; }
     
+    /// <summary>
+    /// When true, the panel opens with the current section so its links are visible
+    /// without a hover. A later collapse still sticks until the parent asks again.
+    /// </summary>
+    [Parameter]
+    public bool KeepOpen { get; set; }
+
     protected override void OnParametersSet()
     {
         _isPinned = Pinned;
@@ -100,6 +107,12 @@
         {
             _isExpanded = false;
             _isPinned = false;
+            return;
+        }
+
+        if (KeepOpen)
+        {
+            _isExpanded = true;
         }
     }
 
@@ -113,6 +126,13 @@
     
     private void OnMouseLeave()
     {
+        // KeepOpen holds the current section's links open. A mouse leave must not
+        // collapse that panel back to width 0, or the active link stays in the DOM hidden.
+        if (KeepOpen)
+        {
+            return;
+        }
+
         if (RailFlyout.CollapseOnOutsideClick(_isPinned) && CanExpand)
         {
             _isExpanded = false;

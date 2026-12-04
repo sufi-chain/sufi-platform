@@ -54,7 +54,7 @@
         </TopBar>
 
         <DualSidebar>
-            <SufiDualSidebar @ref="_dualSidebar" ExpandOnHover="@BlazorOptions.Value.ExpandOnHover" CanExpand="@(_selectedMenuItem?.Items.Any() == true)" Pinned="@_sidebarPinned" PinnedChanged="OnSidebarPinnedChanged"
+            <SufiDualSidebar @ref="_dualSidebar" ExpandOnHover="@BlazorOptions.Value.ExpandOnHover" CanExpand="@(_selectedMenuItem?.Items.Any() == true)" KeepOpen="@_keepFlyoutOpen" Pinned="@_sidebarPinned" PinnedChanged="OnSidebarPinnedChanged"
                              Open="@_mobileSidebarOpen">
                 <IconRail>
                     <SufiIconRail Dark="@BlazorOptions.Value.IconRailDarkMode">
@@ -237,7 +237,34 @@
     {
         _mobileSidebarOpen = false;
         SyncSelectedMenuItemFromUrl();
+        _keepFlyoutOpen = true;
         _ = InvokeAsync(StateHasChanged);
+    }
+
+    private bool _keepFlyoutOpen = true;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        base.OnAfterRender(firstRender);
+        OpenFlyoutForCurrentMenu();
+    }
+
+    /// <summary>
+    /// The current section's links live in the flyout. A collapsed panel keeps those
+    /// anchors in the DOM at width 0, so the subscription link stays hidden.
+    /// Leave the request set so a later mouse leave cannot collapse the panel.
+    /// </summary>
+    private void OpenFlyoutForCurrentMenu()
+    {
+        if (!_keepFlyoutOpen || _selectedMenuItem?.Items.Any() != true || _dualSidebar is null || !_dualSidebar.CanExpand)
+        {
+            return;
+        }
+
+        if (!_dualSidebar.IsExpanded)
+        {
+            _dualSidebar.Expand();
+        }
     }
 
     /// <summary>

@@ -360,7 +360,8 @@ body:has(.sufi-app-shell--dual-sidebar) {
     transition: margin-left 0.25s ease;
 }
 
-/* Only a pinned panel reserves content width. An unpinned flyout overlays the page. */
+/* A pinned panel reserves content width. An expanded section does the same from 1025px up
+   (see the flyout block). Below that, the unpinned panel still overlays. */
 .sufi-dual-sidebar:not(.sufi-dual-sidebar--disabled).sufi-dual-sidebar--pinned ~ .sufi-app-shell__content-wrapper {
     margin-left: calc(var(--sufi-sidebar-width, 60px) + var(--sufi-expand-panel-width, 260px) + var(--sufi-sidebar-content-gap, var(--sb-space-6)) - var(--sb-space-2));
 }
@@ -1421,7 +1422,7 @@ body:has(.sufi-app-shell--dual-sidebar) {
     visibility: hidden;
 }
 
-/* Unpinned flyout paints over the page. Below 1024px a light backdrop sits under it. */
+/* Unpinned flyout overlays the page at the narrow drawer width. Below 1024px a light backdrop sits under it. */
 .sufi-dual-sidebar:not(.sufi-dual-sidebar--pinned).sufi-dual-sidebar--expanded {
     overflow: visible;
 }
@@ -1439,11 +1440,54 @@ body:has(.sufi-app-shell--dual-sidebar) {
     inset: 0;
     z-index: 0;
     background: transparent;
+    /* The unpinned flyout used to cover the whole page and swallow clicks on the
+       settings content. Dismiss-by-backdrop stays on the narrow drawer only. */
+    pointer-events: none;
 }
 
 @media (max-width: 1024px) {
     .sufi-dual-sidebar__backdrop {
         background: rgba(15, 23, 42, 0.2);
+        pointer-events: auto;
+    }
+}
+
+/* Desktop: the current section stays open, but it sits in the sidebar instead of
+   painting over the main column. Main starts after rail + panel, same as pinned. */
+@media (min-width: 1025px) {
+    .sufi-dual-sidebar:not(.sufi-dual-sidebar--disabled).sufi-dual-sidebar--expanded {
+        width: calc(var(--sufi-sidebar-width, 60px) + var(--sufi-expand-panel-width, 260px));
+        max-width: calc(var(--sufi-sidebar-width, 60px) + var(--sufi-expand-panel-width, 260px));
+        overflow: hidden;
+    }
+
+    .sufi-dual-sidebar:not(.sufi-dual-sidebar--pinned) .sufi-dual-sidebar__panel--visible {
+        position: static;
+        inset-inline-start: auto;
+        top: auto;
+        bottom: auto;
+        z-index: 1;
+        flex: 0 0 var(--sufi-expand-panel-width, 260px);
+        width: var(--sufi-expand-panel-width, 260px);
+        max-width: var(--sufi-expand-panel-width, 260px);
+        min-width: 0;
+    }
+
+    .sufi-dual-sidebar:not(.sufi-dual-sidebar--disabled).sufi-dual-sidebar--expanded ~ .sufi-app-shell__content-wrapper {
+        margin-left: calc(var(--sufi-sidebar-width, 60px) + var(--sufi-expand-panel-width, 260px) + var(--sufi-sidebar-content-gap, var(--sb-space-6)) - var(--sb-space-2));
+    }
+
+    [dir="rtl"] .sufi-dual-sidebar:not(.sufi-dual-sidebar--disabled).sufi-dual-sidebar--expanded ~ .sufi-app-shell__content-wrapper {
+        margin-left: 0;
+        margin-right: calc(var(--sufi-sidebar-width, 60px) + var(--sufi-expand-panel-width, 260px) + var(--sufi-sidebar-content-gap, var(--sb-space-6)) - var(--sb-space-2));
+    }
+
+    [dir="ltr"] .sufi-dual-sidebar:not(.sufi-dual-sidebar--disabled).sufi-dual-sidebar--expanded ~ .sufi-app-shell__content-wrapper .sufi-app-shell__main {
+        left: calc(var(--sufi-sidebar-width, 60px) + var(--sufi-expand-panel-width, 260px) + var(--sb-space-6));
+    }
+
+    [dir="rtl"] .sufi-dual-sidebar:not(.sufi-dual-sidebar--disabled).sufi-dual-sidebar--expanded ~ .sufi-app-shell__content-wrapper .sufi-app-shell__main {
+        right: calc(var(--sufi-sidebar-width, 60px) + var(--sufi-expand-panel-width, 260px) + var(--sb-space-6));
     }
 }
 
@@ -2580,20 +2624,56 @@ body:has(.sufi-app-shell--dual-sidebar) {
 */
 .sufi-error-page {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
-    min-height: 40vh;
-    padding: var(--sb-space-8, 2rem);
+    min-height: 12rem;
+    padding: var(--sb-space-6, 1.5rem) var(--sb-space-8, 2rem) var(--sb-space-8, 2rem);
 }
 
 .sufi-error-page__card {
+    display: block;
+    position: relative;
     max-width: 28rem;
     width: 100%;
+    flex: 0 0 auto;
+    margin-top: 0;
     padding: var(--sb-space-8, 2rem) var(--sb-space-10, 2.5rem);
     background: var(--sb-color-surface);
     border-radius: var(--sb-radius-xl, 1rem);
     box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
     text-align: center;
+}
+
+/* The dual-sidebar main is position:fixed and overflow:hidden. Chromium then
+   has no box model for the card even when it is painted, so the card's top
+   stays in the panel column under the header. */
+[dir="ltr"] .sufi-app-shell--dual-sidebar .sufi-app-shell__main:has(.sufi-error-page),
+[dir="rtl"] .sufi-app-shell--dual-sidebar .sufi-app-shell__main:has(.sufi-error-page),
+[dir="ltr"] .sufi-dual-sidebar:not(.sufi-dual-sidebar--disabled).sufi-dual-sidebar--expanded ~ .sufi-app-shell__content-wrapper .sufi-app-shell__main:has(.sufi-error-page),
+[dir="rtl"] .sufi-dual-sidebar:not(.sufi-dual-sidebar--disabled).sufi-dual-sidebar--expanded ~ .sufi-app-shell__content-wrapper .sufi-app-shell__main:has(.sufi-error-page),
+[dir="ltr"] .sufi-dual-sidebar:not(.sufi-dual-sidebar--disabled).sufi-dual-sidebar--pinned ~ .sufi-app-shell__content-wrapper .sufi-app-shell__main:has(.sufi-error-page),
+[dir="rtl"] .sufi-dual-sidebar:not(.sufi-dual-sidebar--disabled).sufi-dual-sidebar--pinned ~ .sufi-app-shell__content-wrapper .sufi-app-shell__main:has(.sufi-error-page) {
+    position: relative;
+    inset: auto;
+    left: auto;
+    right: auto;
+    top: auto;
+    bottom: auto;
+    overflow: visible;
+    height: auto;
+    min-height: 12rem;
+}
+
+[dir="ltr"] .sufi-app-shell--dual-sidebar .sufi-app-shell__main:has(.sufi-error-page) > .sufi-app-shell__content,
+[dir="rtl"] .sufi-app-shell--dual-sidebar .sufi-app-shell__main:has(.sufi-error-page) > .sufi-app-shell__content,
+[dir="ltr"] .sufi-app-shell--dual-sidebar .sufi-app-shell__main:has(.sufi-error-page) .sufi-content-wrapper,
+[dir="rtl"] .sufi-app-shell--dual-sidebar .sufi-app-shell__main:has(.sufi-error-page) .sufi-content-wrapper,
+[dir="ltr"] .sufi-app-shell--dual-sidebar .sufi-app-shell__main:has(.sufi-error-page) .sufi-content-body,
+[dir="rtl"] .sufi-app-shell--dual-sidebar .sufi-app-shell__main:has(.sufi-error-page) .sufi-content-body {
+    overflow: visible;
+    flex: none;
+    height: auto;
+    min-height: 12rem;
 }
 
 .sufi-error-page__icon {
