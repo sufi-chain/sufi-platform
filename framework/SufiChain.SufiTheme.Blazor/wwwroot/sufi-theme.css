@@ -1380,8 +1380,10 @@ body:has(.sufi-app-shell--dual-sidebar) {
     display: flex;
     gap: 0;
     flex-shrink: 0;
-    /* No fixed width: container spans rail + panel so hover stays active when moving to panel */
-    z-index: var(--sb-z-sticky, 100);
+    /* No fixed width: container spans rail + panel so hover stays active when moving to panel.
+       Above the sticky page header (--sb-z-sticky). Same level lets the later header paint
+       over the open panel, so the breadcrumb and page title cover the menu. */
+    z-index: var(--sb-z-fixed, 1030);
     border-radius: 0.5rem;
     overflow: hidden;
     border: 1px solid var(--sufi-color-panel-border);
