@@ -127,6 +127,14 @@ public partial class SufiEventEditor : CalendarPublicComponentBase
     protected virtual void OnDateRangeChanged(SbDateRange? value)
     {
         _dateRange = value;
+        // A range that does not end on a later day cannot keep a later clock time.
+        if (value?.Start is { } start
+            && value.End is { } end
+            && end <= start
+            && _startTime is { } startTime)
+        {
+            _endTime = startTime;
+        }
     }
 
     protected virtual async Task SaveAsync()
@@ -205,12 +213,12 @@ public partial class SufiEventEditor : CalendarPublicComponentBase
                 await Message.ErrorAsync(L["CalendarNotAccessible"]);
                 return;
             }
-            await Message.SuccessAsync(L["SavedSuccessfully"]);
+            await Message.SuccessAsync(
+                L["SavedSuccessfully"].Value,
+                options: options => options.Blocking = true);
             if (creating)
             {
-                NavigationManager.NavigateTo(CalendarPageRoutes.CreatedEventUrl(
-                    CalendarPageRoutes.CurrentLocation(NavigationManager),
-                    saved.Id));
+                await LeaveAsync();
                 return;
             }
 
