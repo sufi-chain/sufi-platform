@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using SufiChain.SufiPlatform.Settings;
 using Volo.Abp.Features;
 
@@ -74,8 +76,9 @@ public partial class EmailSettingsGroup : SettingsComponentBase, IEditableSettin
     {
         // The feature is already on the client. A locked tenant must not call the email
         // endpoint: that call used to 500 and sat on the loading skeleton until it failed.
-        if (CurrentTenant.IsAvailable &&
-            !await FeatureChecker.IsEnabledAsync(SettingsFeatures.AllowChangingEmailSettings))
+        // The panel host is the tenant workspace. A host session there still cannot edit
+        // SMTP unless AllowChangingEmailSettings is on. Host SMTP stays on the platform host.
+        if (await EmailChangesAreLockedAsync())
         {
             _lockedByHost = true;
             _settings = new EmailSettingsDto { LockedByHost = true };
@@ -127,6 +130,23 @@ public partial class EmailSettingsGroup : SettingsComponentBase, IEditableSettin
         ClearSaveFieldErrors();
         _edits.Restore();
         return InvokeAsync(StateHasChanged);
+    }
+
+    private async Task<bool> EmailChangesAreLockedAsync()
+    {
+        var lockHostSession = string.Equals(
+            ScopedServices.GetService<IConfiguration>()?["PanelHost:LockEmailSettingsUnlessFeature"],
+            "true",
+            StringComparison.OrdinalIgnoreCase);
+
+        // Host SMTP on the platform console stays editable. The feature check runs only
+        // when a tenant is present, or when this process is the panel workspace.
+        if (!CurrentTenant.IsAvailable && !lockHostSession)
+        {
+            return false;
+        }
+
+        return !await FeatureChecker.IsEnabledAsync(SettingsFeatures.AllowChangingEmailSettings);
     }
 
     private Task SendTestEmailAsync() => ExecuteWithLoadingAsync(async () =>

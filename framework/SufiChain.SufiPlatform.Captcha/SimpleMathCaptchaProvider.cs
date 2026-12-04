@@ -1,3 +1,4 @@
+using System.Globalization;
 using SufiChain.SufiPlatform.Identity;
 using SufiChain.SufiPlatform.Identity.Settings;
 using Microsoft.Extensions.Caching.Distributed;
@@ -33,6 +34,9 @@ public class SimpleMathCaptchaProvider : ICaptchaProvider, ITransientDependency
         var left = Random.Shared.Next(1, 20);
         var right = Random.Shared.Next(1, 20);
         var answer = left + right;
+        var leftText = left.ToString(CultureInfo.InvariantCulture);
+        var rightText = right.ToString(CultureInfo.InvariantCulture);
+        var answerText = answer.ToString(CultureInfo.InvariantCulture);
         var challengeId = Guid.NewGuid().ToString("N");
         var expirationMinutes = await GetExpirationMinutesAsync();
 
@@ -40,7 +44,7 @@ public class SimpleMathCaptchaProvider : ICaptchaProvider, ITransientDependency
             GetCacheKey(challengeId),
             new SimpleMathCaptchaCacheItem
             {
-                AnswerHash = CaptchaAnswerHasher.Hash(answer.ToString())
+                AnswerHash = CaptchaAnswerHasher.Hash(answerText)
             },
             new DistributedCacheEntryOptions
             {
@@ -52,7 +56,7 @@ public class SimpleMathCaptchaProvider : ICaptchaProvider, ITransientDependency
         {
             ChallengeId = challengeId,
             ProviderName = Name,
-            Question = $"{left} + {right} = ?"
+            Question = $"{leftText} + {rightText} = ?"
         };
     }
 

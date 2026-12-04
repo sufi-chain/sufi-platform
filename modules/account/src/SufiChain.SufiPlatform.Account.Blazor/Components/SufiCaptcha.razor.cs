@@ -88,10 +88,7 @@ public partial class SufiCaptcha : ComponentBase, IAsyncDisposable
 
     protected string CaptchaAnswerValue { get; set; } = string.Empty;
 
-    protected string ShownQuestion =>
-        string.Equals(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, "fa", StringComparison.OrdinalIgnoreCase)
-            ? SufiChain.SufiPlatform.Captcha.CaptchaDigits.ToPersian(Challenge?.Question)
-            : Challenge?.Question ?? string.Empty;
+    protected string ShownQuestion => Challenge?.Question ?? string.Empty;
 
     protected override async Task OnParametersSetAsync()
     {

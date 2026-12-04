@@ -24,6 +24,12 @@ public class AITransportOptions
 
     public int ChatIdleTimeoutSeconds { get; set; } = DefaultChatIdleTimeoutSeconds;
 
+    /// <summary>
+    /// When true, startup and catalog rebuilds do not dial enabled external MCP servers.
+    /// Offline and test hosts set this so unreachable servers cannot block the process.
+    /// </summary>
+    public bool SkipExternalDiscovery { get; set; }
+
     public TimeSpan GetRequestTimeout()
     {
         if (RequestTimeoutSeconds == 0)
