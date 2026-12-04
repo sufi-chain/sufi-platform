@@ -28,6 +28,7 @@ public partial class ShortLinkManagementBase : ShortLinksComponentBase
     [Inject] protected IJSRuntime JsRuntime { get; set; } = null!;
     [Inject] protected IPageLayout PageLayout { get; set; } = default!;
     [Inject] protected IUserTimeZoneDisplay UserTimeZoneDisplayService { get; set; } = default!;
+    [Inject] protected NavigationManager NavigationManager { get; set; } = default!;
 
     protected TimeZoneInfo UserZone { get; private set; } = UserTimeZoneDisplay.DefaultZone;
 
@@ -219,8 +220,13 @@ public partial class ShortLinkManagementBase : ShortLinksComponentBase
 
             if (!string.IsNullOrWhiteSpace(result.FullShortUrl))
             {
-                await Message.SuccessAsync(L["ShortLinkCreatedSuccessfully"] + Environment.NewLine + result.FullShortUrl);
-                await CopyShortLinkAsync(result.FullShortUrl, false);
+                var link = result.FullShortUrl.StartsWith('/')
+                    ? NavigationManager.ToAbsoluteUri(result.FullShortUrl).AbsoluteUri
+                    : result.FullShortUrl;
+                await Message.SuccessAsync(
+                    L["ShortLinkCreatedSuccessfully"] + Environment.NewLine + link,
+                    options: options => options.Blocking = true);
+                await CopyShortLinkAsync(link, false);
             }
         }
         catch (Exception exception)

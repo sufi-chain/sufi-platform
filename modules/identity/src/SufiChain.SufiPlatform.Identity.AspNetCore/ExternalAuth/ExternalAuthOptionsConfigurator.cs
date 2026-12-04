@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authentication.MicrosoftAccount;
 using Microsoft.AspNetCore.Authentication.OAuth;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using SufiChain.SufiPlatform.Identity.Settings;
 using Volo.Abp.DependencyInjection;
@@ -24,11 +25,19 @@ public class ExternalAuthOptionsConfigurator :
 
     private readonly ISettingProvider _settingProvider;
     private readonly IConfiguration _configuration;
+    private readonly ICancellationTokenProvider _cancellationTokenProvider;
+    private readonly ILogger<ExternalAuthOptionsConfigurator> _logger;
 
-    public ExternalAuthOptionsConfigurator(ISettingProvider settingProvider, IConfiguration configuration)
+    public ExternalAuthOptionsConfigurator(
+        ISettingProvider settingProvider,
+        IConfiguration configuration,
+        ICancellationTokenProvider cancellationTokenProvider,
+        ILogger<ExternalAuthOptionsConfigurator> logger)
     {
         _settingProvider = settingProvider;
         _configuration = configuration;
+        _cancellationTokenProvider = cancellationTokenProvider;
+        _logger = logger;
     }
 
     public void Configure(GoogleOptions options) => Configure(GoogleDefaults.AuthenticationScheme, options);
@@ -108,7 +117,25 @@ public class ExternalAuthOptionsConfigurator :
 
     private string? GetSetting(string name)
     {
-        return AsyncHelper.RunSync(() => _settingProvider.GetOrNullAsync(name));
+        // Options configuration runs on every request, including health checks.
+        // The ambient request-abort token is already canceled inside this synchronous
+        // callback, so the settings read must not observe it. A store failure falls
+        // back to configuration instead of failing the request.
+        using (_cancellationTokenProvider.Use(CancellationToken.None))
+        {
+            try
+            {
+                return AsyncHelper.RunSync(() => _settingProvider.GetOrNullAsync(name));
+            }
+            catch (Exception exception)
+            {
+                _logger.LogWarning(
+                    exception,
+                    "External auth setting {SettingName} could not be read. Configuration is used instead.",
+                    name);
+                return null;
+            }
+        }
     }
 
     private static string? FirstNonEmpty(params string?[] values)

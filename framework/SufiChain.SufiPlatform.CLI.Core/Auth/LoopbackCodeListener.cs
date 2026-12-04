@@ -60,7 +60,10 @@ public static class LoopbackCodeListener
                 : "Signed in. You can close this window.");
             context.Response.StatusCode = failed ? 400 : 200;
             context.Response.ContentType = "text/plain; charset=utf-8";
+            context.Response.KeepAlive = false;
+            context.Response.ContentLength64 = body.Length;
             await context.Response.OutputStream.WriteAsync(body, cancellationToken);
+            context.Response.OutputStream.Close();
             context.Response.Close();
             if (failed)
             {

@@ -15,6 +15,8 @@ namespace SufiChain.SufiPlatform.SufiAI.Data;
 /// A shared host database is also covered by <c>InheritedWorkspaceCredentialBlanking</c> SQL,
 /// because host scope cannot see tenant rows. Separate tenant databases are seeded in tenant scope.
 /// The contributor only writes a count. It never logs key material.
+/// When a data seeder already has a unit of work, clearing stays on that unit of work.
+/// A second transaction cannot see the seeder's uncommitted workspace rows and waits until the command timeout.
 /// </summary>
 public class InheritedWorkspaceCredentialBlankingDataSeedContributor : IDataSeedContributor, ITransientDependency
 {
@@ -45,31 +47,46 @@ public class InheritedWorkspaceCredentialBlankingDataSeedContributor : IDataSeed
     {
         using (_currentTenant.Change(context?.TenantId))
         using (_dataFilter.Disable<ISoftDelete>())
-        using (var unitOfWork = _unitOfWorkManager.Begin(requiresNew: true, isTransactional: true))
         using (_liveView.Suppress())
         {
-            var workspaces = await _workspaceRepository.ListInheritedStoredAsync();
-            var cleared = 0;
-            foreach (var workspace in workspaces)
+            // The data seeder already holds a transactional unit of work. Joining it
+            // avoids a second transaction that waits on the seeder's uncommitted rows.
+            if (_unitOfWorkManager.Current != null)
             {
-                if (string.IsNullOrEmpty(workspace.ApiKey) &&
-                    workspace.ModelConfigurations.All(item => string.IsNullOrEmpty(item.ApiKey)))
-                {
-                    continue;
-                }
-
-                workspace.ClearStoredCredentials();
-                await _workspaceRepository.UpdateAsync(workspace, autoSave: true);
-                cleared++;
+                await ClearCopiedCredentialsAsync();
+                return;
             }
 
-            await unitOfWork.CompleteAsync();
-            if (cleared > 0)
+            using (var unitOfWork = _unitOfWorkManager.Begin(isTransactional: true))
             {
-                _logger.LogInformation(
-                    "Cleared copied credentials on {Count} inherited AI workspaces.",
-                    cleared);
+                await ClearCopiedCredentialsAsync();
+                await unitOfWork.CompleteAsync();
             }
+        }
+    }
+
+    private async Task ClearCopiedCredentialsAsync()
+    {
+        var workspaces = await _workspaceRepository.ListInheritedStoredAsync();
+        var cleared = 0;
+        foreach (var workspace in workspaces)
+        {
+            if (string.IsNullOrEmpty(workspace.ApiKey) &&
+                workspace.ModelConfigurations.All(item => string.IsNullOrEmpty(item.ApiKey)))
+            {
+                continue;
+            }
+
+            workspace.ClearStoredCredentials();
+            await _workspaceRepository.UpdateAsync(workspace, autoSave: true);
+            cleared++;
+        }
+
+        if (cleared > 0)
+        {
+            _logger.LogInformation(
+                "Cleared copied credentials on {Count} inherited AI workspaces.",
+                cleared);
         }
     }
 }

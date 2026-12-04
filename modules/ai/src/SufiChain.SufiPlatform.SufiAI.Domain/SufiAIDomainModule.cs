@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Volo.Abp;
 using Volo.Abp.Caching;
 using Volo.Abp.Data;
@@ -63,31 +64,45 @@ public class SufiAIDomainModule : AbpModule
         // This prevents DI resolution issues in complex module dependency scenarios.
     }
 
-    public override async Task OnApplicationInitializationAsync(ApplicationInitializationContext context)
+    public override Task OnApplicationInitializationAsync(ApplicationInitializationContext context)
     {
         // The DbMigrator runs module initialization before the database exists, so warming
         // the catalog here would query a non-existent DB. Skip it in the migration
         // environment; the catalog rebuilds lazily on first runtime read.
         if (context.ServiceProvider.IsDataMigrationEnvironment())
         {
-            return;
+            return Task.CompletedTask;
         }
 
+        var transport = context.ServiceProvider.GetRequiredService<IOptions<AITransportOptions>>().Value;
+        if (transport.SkipExternalDiscovery)
+        {
+            return Task.CompletedTask;
+        }
+
+        // Do not await rebuild. Unreachable MCP servers each wait the transport timeout and
+        // would keep Kestrel from listening until every server fails.
         var logger = context.ServiceProvider
             .GetRequiredService<ILoggerFactory>()
             .CreateLogger<SufiAIDomainModule>();
+        var scopeFactory = context.ServiceProvider.GetRequiredService<IServiceScopeFactory>();
+        logger.LogInformation("Warming MCP catalog cache at startup in the background");
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await using var scope = scopeFactory.CreateAsyncScope();
+                var cache = scope.ServiceProvider.GetRequiredService<IMCPCatalogCache>();
+                await cache.RebuildAsync(CancellationToken.None);
+                logger.LogInformation("MCP catalog cache warmed successfully");
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to warm MCP catalog cache at startup; it will rebuild on first read");
+            }
+        });
 
-        try
-        {
-            logger.LogInformation("Warming MCP catalog cache at startup");
-           var cache = context.ServiceProvider.GetRequiredService<IMCPCatalogCache>();
-           await cache.RebuildAsync(CancellationToken.None);
-           logger.LogInformation("MCP catalog cache warmed successfully");
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to warm MCP catalog cache at startup; it will rebuild on first read");
-        }
+        return Task.CompletedTask;
     }
 
     private void ConfigureFileStorage(ServiceConfigurationContext context)
