@@ -241,6 +241,11 @@ public class MCPCatalogCache : IMCPCatalogCache, ITransientDependency
     private async Task<(List<MCPToolDescriptor> Tools, List<MCPServerSnapshot> Servers)> DiscoverExternalDescriptorsAsync(
         CancellationToken cancellationToken)
     {
+        if (_transportOptions.SkipExternalDiscovery)
+        {
+            return (new List<MCPToolDescriptor>(), new List<MCPServerSnapshot>());
+        }
+
         var step = Stopwatch.StartNew();
         List<MCPServer> servers;
         try
