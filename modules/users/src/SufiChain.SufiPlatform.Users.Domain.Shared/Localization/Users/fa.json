@@ -3,7 +3,10 @@
   "texts": {
     "Permission:Users": "کاربران",
     "Permission:UserLookup": "جستجوی کاربر",
+    "Select": "انتخاب",
     "SelectUser": "انتخاب کاربر",
+    "PreviousPage": "قبلی",
+    "NextPage": "بعدی",
     "SelectUsers": "انتخاب کاربران",
     "ChangeUser": "تغییر کاربر",
     "ClearUser": "پاک کردن",

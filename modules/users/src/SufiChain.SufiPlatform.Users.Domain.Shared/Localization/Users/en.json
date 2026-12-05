@@ -3,7 +3,10 @@
   "texts": {
     "Permission:Users": "Users",
     "Permission:UserLookup": "User lookup",
+    "Select": "Select",
     "SelectUser": "Select user",
+    "PreviousPage": "Previous",
+    "NextPage": "Next",
     "SelectUsers": "Select users",
     "ChangeUser": "Change user",
     "ClearUser": "Clear",

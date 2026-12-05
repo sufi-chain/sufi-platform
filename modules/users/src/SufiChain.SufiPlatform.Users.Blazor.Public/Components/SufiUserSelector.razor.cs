@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using SufiChain.SufiPlatform.Users;
-using SufiChain.SufiBlazor.Contracts.Data;
 
 namespace SufiChain.SufiPlatform.Users.Blazor.Public.Components;
 
@@ -29,14 +29,16 @@ public partial class SufiUserSelector : UsersPublicComponentBase
     [Parameter]
     public bool AllowClear { get; set; } = true;
 
+    [Parameter]
+    public bool SelectionOnButton { get; set; }
+
     private IUserLookupAppService UserLookupAppService => LazyGetRequiredService(ref _userLookupAppService);
     private IUserLookupAppService? _userLookupAppService;
 
-    private SufiUserSelectorUserGrid? _userGridRef;
     private bool _showDialog;
     private UserLookupDto? _selectedUser;
     private UserLookupDto? _dialogSelection;
-    private HashSet<string> _selectedKeys = new();
+    private IReadOnlyList<UserLookupDto> _dialogUsers = [];
     private string? _filter;
     private int _pageIndex;
     private int _pageSize = 10;
@@ -67,13 +69,10 @@ public partial class SufiUserSelector : UsersPublicComponentBase
     public virtual async Task OpenAsync()
     {
         _dialogSelection = _selectedUser;
-        _selectedKeys = _selectedUser == null
-            ? new HashSet<string>()
-            : new HashSet<string> { _selectedUser.Id.ToString() };
         _filter = null;
         _pageIndex = 0;
         _showDialog = true;
-        await RefreshUsersGridAsync();
+        await LoadDialogUsersAsync();
     }
 
     public virtual Task CloseAsync()
@@ -96,53 +95,61 @@ public partial class SufiUserSelector : UsersPublicComponentBase
         }
     }
 
-    private async Task<SbDataResponse<UserLookupDto>> LoadUsersDataAsync(SbDataRequest request)
+    private Task LoadDialogUsersAsync()
     {
-        var result = await UserLookupAppService.SearchAsync(new UserLookupSearchInput
+        return ExecuteWithLoadingAsync(async () =>
         {
-            Filter = _filter,
-            SkipCount = Math.Max(0, request.PageIndex * request.PageSize),
-            MaxResultCount = request.PageSize
-        });
-
-        _totalCount = result.TotalCount;
-        return new SbDataResponse<UserLookupDto>(result.Items, result.TotalCount);
-    }
-
-    private Task RefreshUsersGridAsync()
-    {
-        return ExecuteWithLoadingAsync(
-            () => _userGridRef?.RefreshDataAsync() ?? Task.CompletedTask,
-            LoadingKeys.LoadUsers);
+            var result = await UserLookupAppService.SearchAsync(new UserLookupSearchInput
+            {
+                Filter = _filter,
+                SkipCount = Math.Max(0, _pageIndex * _pageSize),
+                MaxResultCount = _pageSize
+            });
+            _totalCount = result.TotalCount;
+            _dialogUsers = result.Items;
+        }, LoadingKeys.LoadUsers);
     }
 
     private async Task OnFilterChangedAsync()
     {
         _pageIndex = 0;
-        await RefreshUsersGridAsync();
+        await LoadDialogUsersAsync();
     }
 
-    private async Task OnPageIndexChangedAsync(int pageIndex)
+    private async Task PreviousPageAsync()
     {
-        _pageIndex = pageIndex;
-        await RefreshUsersGridAsync();
+        if (_pageIndex == 0)
+        {
+            return;
+        }
+
+        _pageIndex--;
+        await LoadDialogUsersAsync();
+    }
+
+    private async Task NextPageAsync()
+    {
+        if ((_pageIndex + 1) * _pageSize >= _totalCount)
+        {
+            return;
+        }
+
+        _pageIndex++;
+        await LoadDialogUsersAsync();
     }
 
     private Task OnRowClickedAsync(UserLookupDto item)
     {
         _dialogSelection = item;
-        _selectedKeys = new HashSet<string> { item.Id.ToString() };
         return Task.CompletedTask;
     }
 
-    private Task OnSelectedKeysChangedAsync(IReadOnlySet<string> keys)
+    private async Task OnClearKeyDownAsync(KeyboardEventArgs args)
     {
-        _selectedKeys = keys.ToHashSet();
-        var selectedId = keys.FirstOrDefault();
-        _dialogSelection = string.IsNullOrEmpty(selectedId) || _dialogSelection?.Id.ToString() == selectedId
-            ? _dialogSelection
-            : null;
-        return Task.CompletedTask;
+        if (args.Key is "Enter" or " ")
+        {
+            await ClearAsync();
+        }
     }
 
     private async Task ConfirmAsync()

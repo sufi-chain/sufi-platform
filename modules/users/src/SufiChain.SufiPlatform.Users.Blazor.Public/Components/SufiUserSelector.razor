@@ -2,38 +2,61 @@
 @using SufiChain.SufiPlatform.Users
 @inherits UsersPublicComponentBase
 
-<SbStack Direction="SbStackDirection.Column" Gap="2">
-    @if (!string.IsNullOrWhiteSpace(Label))
-    {
-        <SbText Variant="SbTextVariant.BodySmall" Weight="SbFontWeight.Semibold">@Label</SbText>
-    }
-
-    @if (HasSelectedUser)
-    {
-        <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">
-            @SelectedUserSummary
-        </SbText>
-    }
-
-    <SbStack Direction="SbStackDirection.Row" Gap="2">
-        <SbButton Variant="SbButtonVariant.Outline" OnClick="@OpenAsync" Disabled="@Disabled">
-            <StartIcon><SbIcon Name="user" /></StartIcon>
-            <ChildContent>@( HasSelectedUser ? L["ChangeUser"] : L["SelectUser"] )</ChildContent>
-        </SbButton>
-
-        @if (AllowClear && HasSelectedUser)
+@if (SelectionOnButton)
+{
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@OpenAsync" Disabled="@Disabled">
+        <StartIcon><SbIcon Name="user" /></StartIcon>
+        <ChildContent>
+            @(HasSelectedUser ? SelectedUserSummary : L["SelectUser"])
+            @if (AllowClear && HasSelectedUser)
+            {
+                <span class="sufi-user-selector__clear"
+                      role="button"
+                      tabindex="0"
+                      aria-label="@L["ClearUser"]"
+                      @onclick="ClearAsync"
+                      @onclick:stopPropagation="true"
+                      @onclick:preventDefault="true"
+                      @onkeydown="OnClearKeyDownAsync">×</span>
+            }
+        </ChildContent>
+    </SbButton>
+}
+else
+{
+    <SbStack Direction="SbStackDirection.Column" Gap="2">
+        @if (!string.IsNullOrWhiteSpace(Label))
         {
-            <SbButton Variant="SbButtonVariant.Ghost" Color="SbColor.Danger" OnClick="@ClearAsync" Disabled="@Disabled">
-                <StartIcon><SbIcon Name="x" /></StartIcon>
-                <ChildContent>@L["ClearUser"]</ChildContent>
-            </SbButton>
+            <SbText Variant="SbTextVariant.BodySmall" Weight="SbFontWeight.Semibold">@Label</SbText>
         }
+
+        @if (HasSelectedUser)
+        {
+            <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">
+                @SelectedUserSummary
+            </SbText>
+        }
+
+        <SbStack Direction="SbStackDirection.Row" Gap="2">
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@OpenAsync" Disabled="@Disabled">
+                <StartIcon><SbIcon Name="user" /></StartIcon>
+                <ChildContent>@( HasSelectedUser ? L["ChangeUser"] : L["SelectUser"] )</ChildContent>
+            </SbButton>
+
+            @if (AllowClear && HasSelectedUser)
+            {
+                <SbButton Variant="SbButtonVariant.Ghost" Color="SbColor.Danger" OnClick="@ClearAsync" Disabled="@Disabled">
+                    <StartIcon><SbIcon Name="x" /></StartIcon>
+                    <ChildContent>@L["ClearUser"]</ChildContent>
+                </SbButton>
+            }
+        </SbStack>
     </SbStack>
-</SbStack>
+}
 
 <SbDialog Open="@_showDialog"
           OpenChanged="@OnDialogOpenChangedAsync"
-          Size="SbDialogSize.Lg"
+          Size="SbDialogSize.Md"
           Title="@L["SelectUser"]">
     <ChildContent>
         <SbStack Gap="3">
@@ -48,17 +71,35 @@
                 </StartAdornment>
             </SbTextField>
 
-            <SufiUserSelectorUserGrid @ref="_userGridRef"
-                                      ItemsProvider="LoadUsersDataAsync"
-                                      Loading="@IsOperationLoading(LoadingKeys.LoadUsers)"
-                                      PageIndex="_pageIndex"
-                                      PageSize="_pageSize"
-                                      TotalCount="_totalCount"
-                                      PageIndexChanged="OnPageIndexChangedAsync"
-                                      SelectionMode="SbSelectionMode.SingleRow"
-                                      SelectedKeys="_selectedKeys"
-                                      SelectedKeysChanged="OnSelectedKeysChangedAsync"
-                                      OnRowClicked="OnRowClickedAsync" />
+            @if (_dialogUsers.Count == 0)
+            {
+                <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@L["NoUsersFound"]</SbText>
+            }
+            else
+            {
+                <div class="sufi-user-selector__list" role="listbox" aria-label="@L["SelectUser"]">
+                    @foreach (var user in _dialogUsers)
+                    {
+                        var selected = _dialogSelection?.Id == user.Id;
+                        <button type="button"
+                                class="sufi-user-selector__row @(selected ? "is-selected" : null)"
+                                role="option"
+                                aria-selected="@selected"
+                                @onclick="@(() => OnRowClickedAsync(user))">
+                            <span>@user.DisplayName</span>
+                            <span class="sufi-user-selector__meta">@user.UserName</span>
+                        </button>
+                    }
+                </div>
+            }
+
+            @if (_totalCount > _pageSize)
+            {
+                <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+                    <SbButton Variant="SbButtonVariant.Outline" Disabled="@(_pageIndex == 0)" OnClick="@PreviousPageAsync">@L["PreviousPage"]</SbButton>
+                    <SbButton Variant="SbButtonVariant.Outline" Disabled="@(((_pageIndex + 1) * _pageSize) >= _totalCount)" OnClick="@NextPageAsync">@L["NextPage"]</SbButton>
+                </SbStack>
+            }
         </SbStack>
     </ChildContent>
     <Footer>

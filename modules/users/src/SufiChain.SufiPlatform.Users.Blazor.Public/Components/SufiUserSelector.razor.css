@@ -1,0 +1,37 @@
+.sufi-user-selector__clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-inline-start: 0.35rem;
+    line-height: 1;
+}
+
+.sufi-user-selector__list {
+    display: flex;
+    flex-direction: column;
+    max-height: 18rem;
+    overflow: auto;
+}
+
+.sufi-user-selector__row {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.6rem 0.25rem;
+    border: 0;
+    border-top: 1px solid var(--sb-color-border, #e6edf5);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    cursor: pointer;
+}
+
+.sufi-user-selector__row.is-selected {
+    background: var(--sb-color-primary-subtle, #e8f2fc);
+}
+
+.sufi-user-selector__meta {
+    color: var(--sb-color-text-muted, #5c6b7e);
+}
