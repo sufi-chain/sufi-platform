@@ -218,7 +218,9 @@ public partial class SufiEventEditor : CalendarPublicComponentBase
                 options: options => options.Blocking = true);
             if (creating)
             {
-                await LeaveAsync();
+                NavigationManager.NavigateTo(CalendarPageRoutes.CreatedEventUrl(
+                    CalendarPageRoutes.CurrentLocation(NavigationManager),
+                    saved.Id));
                 return;
             }
 
