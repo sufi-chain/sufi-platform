@@ -1910,6 +1910,24 @@ body:has(.sufi-app-shell--dual-sidebar) {
     transition: color 0.15s ease;
 }
 
+/* Icon sits on the start side of the label. margin-inline-end keeps the same space in LTR and RTL.
+   font-size: 0 collapses the whitespace Razor emits between the icon and the label. */
+.breadcrumb-item__label {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    font-size: 0;
+}
+
+.breadcrumb-item__label > .sb-icon {
+    margin-inline-end: var(--sb-space-2);
+}
+
+.breadcrumb-item__text {
+    font-size: var(--sb-font-size-sm);
+    line-height: var(--sb-line-height-tight);
+}
+
 .breadcrumb-item a:hover {
     color: var(--sb-color-primary-text);
     text-decoration: none;
