@@ -16,21 +16,23 @@
                 <li class="breadcrumb-item @(isLast ? "active" : null)" aria-current="@(isLast ? "page" : null)">
                     @if (!string.IsNullOrEmpty(item.Url) && !isLast)
                     {
-                        <a href="@item.Url">
+                        <a href="@item.Url" class="breadcrumb-item__label">
                             @if (item.Icon != null)
                             {
                                 <SbIcon Name="@item.Icon.ToString()" Size="SbSize.Sm" />
                             }
-                            @item.Text
+                            <span class="breadcrumb-item__text">@item.Text</span>
                         </a>
                     }
                     else
                     {
-                        @if (item.Icon != null)
-                        {
-                            <SbIcon Name="@item.Icon.ToString()" Size="SbSize.Sm" />
-                        }
-                        @item.Text
+                        <span class="breadcrumb-item__label">
+                            @if (item.Icon != null)
+                            {
+                                <SbIcon Name="@item.Icon.ToString()" Size="SbSize.Sm" />
+                            }
+                            <span class="breadcrumb-item__text">@item.Text</span>
+                        </span>
                     }
                 </li>
             }
