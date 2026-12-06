@@ -13,7 +13,7 @@ namespace SufiChain.SufiPlatform.HelpDesk.Ticketing;
 /// <summary>
 /// sufi-chain#490: every Ticketing permission carries the <c>HelpDesk.Ticketing</c> feature state checker.
 /// With the feature off (edition or tenant override) ABP reads each permission as not granted, so the
-/// ticketing menu entries and the «میز پشتیبانی» counter drop, the pages fall to the 403 access-denied page,
+/// ticketing menu entries and the «مدیریت خدمات و گردش کار» counter drop, the pages fall to the 403 access-denied page,
 /// and the <c>[Authorize]</c>-guarded app-service and HTTP API calls are refused.
 /// </summary>
 public class TicketingPermissionFeatureGateTests

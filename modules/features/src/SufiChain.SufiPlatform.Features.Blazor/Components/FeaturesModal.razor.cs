@@ -284,7 +284,7 @@ public partial class FeaturesModal
     }
 
     /// <summary>
-    /// sufi-chain#490: the «میز پشتیبانی» tab lists every feature in the group (toggle
+    /// sufi-chain#490: the «مدیریت خدمات و گردش کار» tab lists every feature in the group (toggle
     /// checkboxes plus the free-text/selection limits), so the counter must be over the same
     /// items rather than only the toggles. It shows how many of the listed features are set.
     /// </summary>

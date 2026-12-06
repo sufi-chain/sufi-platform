@@ -89,10 +89,30 @@ public class LocalizationResourceKeyParityTests
         var saasEnglish = File.ReadAllText(Path.Combine(root, "commercial-modules/sufi-saas/src/SufiChain.SufiPlatform.SufiSaas.Domain.Shared/Localization/SufiSaas/en.json".Replace('/', Path.DirectorySeparatorChar)));
         var roles = File.ReadAllText(Path.Combine(root, "sufi-platform/modules/identity/src/SufiChain.SufiPlatform.Identity.Blazor/Pages/RoleManagement.razor".Replace('/', Path.DirectorySeparatorChar)));
 
-        contacts.ShouldNotContain("میز خدمت");
-        hooshvare.ShouldNotContain("میز خدمت");
-        knowledgeBase.ShouldNotContain("میز خدمت");
-        ticketing.ShouldNotContain("میز کمک");
+        var helpDesk = File.ReadAllText(Path.Combine(root, "pro-modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.Domain.Shared/Localization/HelpDesk/fa.json".Replace('/', Path.DirectorySeparatorChar)));
+        var dashboard = File.ReadAllText(Path.Combine(root, "pro-modules/dashboard/src/SufiChain.SufiPlatform.Dashboard.Domain.Shared/Localization/Dashboard/fa.json".Replace('/', Path.DirectorySeparatorChar)));
+        var platform = File.ReadAllText(Path.Combine(root, "hosts/SufiChane.SufiPlatform/src/SufiChane.SufiPlatform.Domain.Shared/Localization/SufiPlatform/fa.json".Replace('/', Path.DirectorySeparatorChar)));
+
+        foreach (var file in new[] { contacts, hooshvare, knowledgeBase, ticketing, helpDesk, dashboard, platform })
+        {
+            file.ShouldNotContain("میز خدمت");
+            file.ShouldNotContain("میز پشتیبانی");
+            file.ShouldNotContain("میز کمک");
+        }
+
+        helpDesk.ShouldContain("\"Menu:HelpDesk\": \"مدیریت خدمات و گردش کار\"");
+        var helpDeskEnglish = File.ReadAllText(Path.Combine(root, "pro-modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.Domain.Shared/Localization/HelpDesk/en.json".Replace('/', Path.DirectorySeparatorChar)));
+        var helpDeskArabic = File.ReadAllText(Path.Combine(root, "pro-modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.Domain.Shared/Localization/HelpDesk/ar.json".Replace('/', Path.DirectorySeparatorChar)));
+        var helpDeskSpanish = File.ReadAllText(Path.Combine(root, "pro-modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.Domain.Shared/Localization/HelpDesk/es.json".Replace('/', Path.DirectorySeparatorChar)));
+        helpDeskEnglish.ShouldContain("\"Menu:HelpDesk\": \"Service and Workflow Management\"");
+        helpDeskEnglish.ShouldNotContain("Help Desk");
+        helpDeskEnglish.ShouldNotContain("Help desk");
+        helpDeskArabic.ShouldContain("\"Menu:HelpDesk\": \"إدارة الخدمات وسير العمل\"");
+        helpDeskArabic.ShouldNotContain("مكتب الدعم");
+        helpDeskArabic.ShouldNotContain("مكتب المساعدة");
+        helpDeskSpanish.ShouldContain("\"Menu:HelpDesk\": \"Gestión de servicios y flujo de trabajo\"");
+        helpDeskSpanish.ShouldNotContain("Mesa de ayuda");
+        helpDeskSpanish.ShouldNotContain("mesa de ayuda");
         saas.ShouldNotContain("Community Education");
         saasEnglish.ShouldNotContain("Community Education");
         saasEnglish.ShouldContain("Community Edition");
