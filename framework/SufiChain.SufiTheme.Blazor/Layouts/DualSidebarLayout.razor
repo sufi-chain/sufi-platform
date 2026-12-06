@@ -54,7 +54,7 @@
         </TopBar>
 
         <DualSidebar>
-            <SufiDualSidebar @ref="_dualSidebar" ExpandOnHover="@BlazorOptions.Value.ExpandOnHover" CanExpand="@(_selectedMenuItem?.Items.Any() == true)" KeepOpen="@_keepFlyoutOpen" Pinned="@_sidebarPinned" PinnedChanged="OnSidebarPinnedChanged"
+            <SufiDualSidebar @ref="_dualSidebar" ExpandOnHover="@BlazorOptions.Value.ExpandOnHover" CanExpand="@(_selectedMenuItem?.Items.Any() == true)" KeepOpen="@SectionHeldOpen" Pinned="@_sidebarPinned" PinnedChanged="OnSidebarPinnedChanged"
                              Open="@_mobileSidebarOpen">
                 <IconRail>
                     <SufiIconRail Dark="@BlazorOptions.Value.IconRailDarkMode">
@@ -104,7 +104,7 @@
                             <Header>
                                 <div class="sufi-expand-panel__header-content">
                                     <span class="sufi-expand-panel__title">@BrandingProvider.AppName</span>
-                                    <SbButton Variant="SbButtonVariant.Ghost" Size="SbSize.Sm" OnClick="ToggleSidebarPin" title="@(_sidebarPinned ? "Unpin sidebar" : "Pin sidebar")">
+                                    <SbButton Variant="SbButtonVariant.Ghost" Size="SbSize.Sm" OnClick="ToggleSidebarPin" title="@(SectionHeldOpen ? "Collapse sidebar" : "Pin sidebar")" aria-label="@(SectionHeldOpen ? "Collapse sidebar" : "Pin sidebar")">
                                         <SbIcon Name="@(_sidebarPinned ? "unpin" : "thumbtack")" Size="SbSize.Sm" />
                                     </SbButton>
                                 </div>
@@ -196,6 +196,7 @@
     private DotNetObjectReference<DualSidebarLayout>? _dotNetRef;
     private bool _viewportInitialized;
     private bool _pinRestored;
+    private bool _pinTouched;
 
     private RenderFragment? _mobileLogoFragment => builder =>
     {
@@ -237,11 +238,21 @@
     {
         _mobileSidebarOpen = false;
         SyncSelectedMenuItemFromUrl();
-        _keepFlyoutOpen = true;
+        if (!_sectionDismissed)
+        {
+            _keepFlyoutOpen = true;
+        }
         _ = InvokeAsync(StateHasChanged);
     }
 
     private bool _keepFlyoutOpen = true;
+    private bool _sectionDismissed;
+
+    /// <summary>
+    /// The section menu is docked open. The header pin releases it.
+    /// A stored unpinned value means the user collapsed it.
+    /// </summary>
+    private bool SectionHeldOpen => _sidebarPinned || (_keepFlyoutOpen && !_sectionDismissed);
 
     protected override void OnAfterRender(bool firstRender)
     {
@@ -256,7 +267,7 @@
     /// </summary>
     private void OpenFlyoutForCurrentMenu()
     {
-        if (!_keepFlyoutOpen || _selectedMenuItem?.Items.Any() != true || _dualSidebar is null || !_dualSidebar.CanExpand)
+        if (!SectionHeldOpen || _selectedMenuItem?.Items.Any() != true || _dualSidebar is null || !_dualSidebar.CanExpand)
         {
             return;
         }
@@ -480,9 +491,25 @@
             try
             {
                 var stored = await LocalStorage.GetItemAsync(SidebarPinnedStorageKey);
-                if (!string.IsNullOrEmpty(stored) && bool.TryParse(stored, out var pinned) && _sidebarPinned != pinned)
+                if (_pinTouched)
+                {
+                    _pinRestored = true;
+                }
+                else if (!string.IsNullOrEmpty(stored) && bool.TryParse(stored, out var pinned))
                 {
                     _sidebarPinned = pinned;
+                    if (pinned)
+                    {
+                        _sectionDismissed = false;
+                        _keepFlyoutOpen = true;
+                    }
+                    else
+                    {
+                        // The pin was used to collapse. Keep the menu closed on the next load.
+                        _sectionDismissed = true;
+                        _keepFlyoutOpen = false;
+                    }
+
                     StateHasChanged();
                 }
                 _pinRestored = true;
@@ -584,9 +611,22 @@
 
     private async Task ToggleSidebarPin()
     {
-        _sidebarPinned = !_sidebarPinned;
+        _pinTouched = true;
+        if (SectionHeldOpen)
+        {
+            _sidebarPinned = false;
+            _keepFlyoutOpen = false;
+            _sectionDismissed = true;
+        }
+        else
+        {
+            _sidebarPinned = true;
+            _keepFlyoutOpen = true;
+            _sectionDismissed = false;
+        }
+
+        StateHasChanged();
         await PersistSidebarPinnedAsync(_sidebarPinned);
-        await InvokeAsync(StateHasChanged);
     }
 
     private async Task PersistSidebarPinnedAsync(bool pinned)

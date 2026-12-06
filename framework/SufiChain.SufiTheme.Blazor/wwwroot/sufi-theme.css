@@ -360,8 +360,7 @@ body:has(.sufi-app-shell--dual-sidebar) {
     transition: margin-left 0.25s ease;
 }
 
-/* A pinned panel reserves content width. An expanded section does the same from 1025px up
-   (see the flyout block). Below that, the unpinned panel still overlays. */
+/* A pinned (docked) panel reserves content width. An unpinned hover flyout overlays. */
 .sufi-dual-sidebar:not(.sufi-dual-sidebar--disabled).sufi-dual-sidebar--pinned ~ .sufi-app-shell__content-wrapper {
     margin-left: calc(var(--sufi-sidebar-width, 60px) + var(--sufi-expand-panel-width, 260px) + var(--sufi-sidebar-content-gap, var(--sb-space-6)) - var(--sb-space-2));
 }
@@ -1458,57 +1457,16 @@ body:has(.sufi-app-shell--dual-sidebar) {
     }
 }
 
-/* Desktop: the current section stays open, but it sits in the sidebar instead of
-   painting over the main column. Main starts after rail + panel, same as pinned. */
-@media (min-width: 1025px) {
-    .sufi-dual-sidebar:not(.sufi-dual-sidebar--disabled).sufi-dual-sidebar--expanded {
-        width: calc(var(--sufi-sidebar-width, 60px) + var(--sufi-expand-panel-width, 260px));
-        max-width: calc(var(--sufi-sidebar-width, 60px) + var(--sufi-expand-panel-width, 260px));
-        overflow: hidden;
-    }
-
-    .sufi-dual-sidebar:not(.sufi-dual-sidebar--pinned) .sufi-dual-sidebar__panel--visible {
-        position: static;
-        inset-inline-start: auto;
-        top: auto;
-        bottom: auto;
-        z-index: 1;
-        flex: 0 0 var(--sufi-expand-panel-width, 260px);
-        width: var(--sufi-expand-panel-width, 260px);
-        max-width: var(--sufi-expand-panel-width, 260px);
-        min-width: 0;
-    }
-
-    .sufi-dual-sidebar:not(.sufi-dual-sidebar--disabled).sufi-dual-sidebar--expanded ~ .sufi-app-shell__content-wrapper {
-        margin-left: calc(var(--sufi-sidebar-width, 60px) + var(--sufi-expand-panel-width, 260px) + var(--sufi-sidebar-content-gap, var(--sb-space-6)) - var(--sb-space-2));
-    }
-
-    [dir="rtl"] .sufi-dual-sidebar:not(.sufi-dual-sidebar--disabled).sufi-dual-sidebar--expanded ~ .sufi-app-shell__content-wrapper {
-        margin-left: 0;
-        margin-right: calc(var(--sufi-sidebar-width, 60px) + var(--sufi-expand-panel-width, 260px) + var(--sufi-sidebar-content-gap, var(--sb-space-6)) - var(--sb-space-2));
-    }
-
-    [dir="ltr"] .sufi-dual-sidebar:not(.sufi-dual-sidebar--disabled).sufi-dual-sidebar--expanded ~ .sufi-app-shell__content-wrapper .sufi-app-shell__main {
-        left: calc(var(--sufi-sidebar-width, 60px) + var(--sufi-expand-panel-width, 260px) + var(--sb-space-6));
-    }
-
-    [dir="rtl"] .sufi-dual-sidebar:not(.sufi-dual-sidebar--disabled).sufi-dual-sidebar--expanded ~ .sufi-app-shell__content-wrapper .sufi-app-shell__main {
-        right: calc(var(--sufi-sidebar-width, 60px) + var(--sufi-expand-panel-width, 260px) + var(--sb-space-6));
-    }
+/* Docked panel sits in the sidebar and reserves content width.
+   Width follows the pinned/visible classes so the header pin can collapse
+   the menu while the pointer is still on the rail. */
+.sufi-dual-sidebar--pinned {
+    width: calc(var(--sufi-sidebar-width, 60px) + var(--sufi-expand-panel-width, 260px));
+    max-width: calc(var(--sufi-sidebar-width, 60px) + var(--sufi-expand-panel-width, 260px));
 }
 
 .sufi-dual-sidebar--pinned .sufi-dual-sidebar__panel {
     width: var(--sufi-expand-panel-width);
-}
-
-/* Hover expand behavior */
-.sufi-dual-sidebar:hover .sufi-dual-sidebar__panel {
-    width: var(--sufi-expand-panel-width);
-    visibility: visible;
-}
-
-.sufi-dual-sidebar:not(:hover) .sufi-dual-sidebar__panel:not(.sufi-dual-sidebar__panel--visible) {
-    width: 0;
 }
 
 /* ============================================
