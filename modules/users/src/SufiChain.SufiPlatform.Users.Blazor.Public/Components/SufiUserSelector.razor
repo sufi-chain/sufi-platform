@@ -2,57 +2,79 @@
 @using SufiChain.SufiPlatform.Users
 @inherits UsersPublicComponentBase
 
-@if (SelectionOnButton)
-{
-    <SbButton Variant="SbButtonVariant.Outline" OnClick="@OpenAsync" Disabled="@Disabled">
-        <StartIcon><SbIcon Name="user" /></StartIcon>
-        <ChildContent>
-            @(HasSelectedUser ? SelectedUserSummary : L["SelectUser"])
-            @if (AllowClear && HasSelectedUser)
+<div class="sufi-user-selector">
+    @if (!string.IsNullOrWhiteSpace(Label))
+    {
+        <span class="sufi-user-selector__label">@Label</span>
+    }
+
+    @if (Multiple && _selectedUsers.Count > 0)
+    {
+        <div class="sufi-user-selector__chips">
+            @foreach (var user in _selectedUsers)
             {
-                <span class="sufi-user-selector__clear"
-                      role="button"
-                      tabindex="0"
-                      aria-label="@L["ClearUser"]"
-                      @onclick="ClearAsync"
-                      @onclick:stopPropagation="true"
-                      @onclick:preventDefault="true"
-                      @onkeydown="OnClearKeyDownAsync">×</span>
+                <span class="sufi-user-selector__chip">
+                    <span class="sufi-user-selector__name">@user.UserName</span>
+                    @if (AllowClear && !Disabled)
+                    {
+                        <button type="button"
+                                class="sufi-user-selector__chip-remove"
+                                aria-label="@L["ClearUser"]"
+                                @onclick="@(() => RemoveSelectedAsync(user.Id))"
+                                @onclick:stopPropagation="true">×</button>
+                    }
+                </span>
             }
-        </ChildContent>
-    </SbButton>
-}
-else
-{
-    <SbStack Direction="SbStackDirection.Column" Gap="2">
-        @if (!string.IsNullOrWhiteSpace(Label))
-        {
-            <SbText Variant="SbTextVariant.BodySmall" Weight="SbFontWeight.Semibold">@Label</SbText>
-        }
+        </div>
+    }
 
-        @if (HasSelectedUser)
-        {
-            <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">
-                @SelectedUserSummary
-            </SbText>
-        }
-
-        <SbStack Direction="SbStackDirection.Row" Gap="2">
-            <SbButton Variant="SbButtonVariant.Outline" OnClick="@OpenAsync" Disabled="@Disabled">
-                <StartIcon><SbIcon Name="user" /></StartIcon>
-                <ChildContent>@( HasSelectedUser ? L["ChangeUser"] : L["SelectUser"] )</ChildContent>
-            </SbButton>
-
-            @if (AllowClear && HasSelectedUser)
+    @if (UseButton)
+    {
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="@OpenAsync" Disabled="@Disabled" Class="sufi-user-selector__trigger">
+            <StartIcon><SbIcon Name="user" /></StartIcon>
+            <ChildContent>
+                <span class="sufi-user-selector__name">@TriggerText</span>
+                @if (AllowClear && HasSelectedUser && !Multiple)
+                {
+                    <span class="sufi-user-selector__clear"
+                          role="button"
+                          tabindex="0"
+                          aria-label="@L["ClearUser"]"
+                          @onclick="ClearAsync"
+                          @onclick:stopPropagation="true"
+                          @onclick:preventDefault="true"
+                          @onkeydown="OnClearKeyDownAsync">×</span>
+                }
+            </ChildContent>
+        </SbButton>
+    }
+    else
+    {
+        <SbStack Direction="SbStackDirection.Column" Gap="2">
+            @if (HasSelectedUser)
             {
-                <SbButton Variant="SbButtonVariant.Ghost" Color="SbColor.Danger" OnClick="@ClearAsync" Disabled="@Disabled">
-                    <StartIcon><SbIcon Name="x" /></StartIcon>
-                    <ChildContent>@L["ClearUser"]</ChildContent>
+                <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">
+                    @SelectedUserSummary
+                </SbText>
+            }
+
+            <SbStack Direction="SbStackDirection.Row" Gap="2">
+                <SbButton Variant="SbButtonVariant.Outline" OnClick="@OpenAsync" Disabled="@Disabled">
+                    <StartIcon><SbIcon Name="user" /></StartIcon>
+                    <ChildContent>@(HasSelectedUser ? L["ChangeUser"] : L["SelectUser"])</ChildContent>
                 </SbButton>
-            }
+
+                @if (AllowClear && HasSelectedUser)
+                {
+                    <SbButton Variant="SbButtonVariant.Ghost" Color="SbColor.Danger" OnClick="@ClearAsync" Disabled="@Disabled">
+                        <StartIcon><SbIcon Name="x" /></StartIcon>
+                        <ChildContent>@L["ClearUser"]</ChildContent>
+                    </SbButton>
+                }
+            </SbStack>
         </SbStack>
-    </SbStack>
-}
+    }
+</div>
 
 <SbDialog Open="@_showDialog"
           OpenChanged="@OnDialogOpenChangedAsync"
@@ -77,17 +99,16 @@ else
             }
             else
             {
-                <div class="sufi-user-selector__list" role="listbox" aria-label="@L["SelectUser"]">
+                <div class="sufi-user-selector__list" role="listbox" aria-label="@L["SelectUser"]" aria-multiselectable="@Multiple">
                     @foreach (var user in _dialogUsers)
                     {
-                        var selected = _dialogSelection?.Id == user.Id;
+                        var selected = IsDialogSelected(user);
                         <button type="button"
                                 class="sufi-user-selector__row @(selected ? "is-selected" : null)"
                                 role="option"
                                 aria-selected="@selected"
                                 @onclick="@(() => OnRowClickedAsync(user))">
-                            <span>@user.DisplayName</span>
-                            <span class="sufi-user-selector__meta">@user.UserName</span>
+                            <span class="sufi-user-selector__name">@user.UserName</span>
                         </button>
                     }
                 </div>
@@ -105,7 +126,7 @@ else
     <Footer>
         <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
             <SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseAsync">@L["Cancel"]</SbButton>
-            <SbButton Color="SbColor.Primary" OnClick="@ConfirmAsync" Disabled="@(!HasDialogSelection)">@L["Select"]</SbButton>
+            <SbButton Color="SbColor.Primary" OnClick="@ConfirmAsync" Disabled="@(!CanConfirm)">@L["Select"]</SbButton>
         </SbStack>
     </Footer>
 </SbDialog>
