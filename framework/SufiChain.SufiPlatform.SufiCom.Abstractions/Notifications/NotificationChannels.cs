@@ -10,5 +10,11 @@ public enum NotificationChannels
     InApp = 1,
     Email = 2,
     Sms = 4,
-    Voice = 8
+    Voice = 8,
+
+    /// <summary>
+    /// Existing Telegram chat thread. The composer publishes this on its own event.
+    /// The notification envelope publisher does not fan it out.
+    /// </summary>
+    Telegram = 16
 }

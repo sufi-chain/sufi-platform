@@ -23,4 +23,14 @@ public class NotificationRecipient
     public string? PhoneNumber { get; set; }
 
     public string? DisplayName { get; set; }
+
+    /// <summary>CRM contact id when the row was filled from a contact.</summary>
+    public Guid? ContactId { get; set; }
+
+    /// <summary>Linked Telegram user id. Not a phone number and not a chat id by itself.</summary>
+    public string? TelegramUserId { get; set; }
+
+    public string? FirstName { get; set; }
+
+    public string? Surname { get; set; }
 }
