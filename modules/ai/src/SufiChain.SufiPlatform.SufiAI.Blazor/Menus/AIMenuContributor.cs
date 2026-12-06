@@ -2,8 +2,6 @@ using Microsoft.Extensions.DependencyInjection;
 using SufiChain.SufiPlatform.SufiAI.Features;
 using Volo.Abp.MultiTenancy;
 using SufiChain.SufiPlatform.SufiAI.Localization;
-using SufiChain.SufiPlatform.Settings.Blazor.Settings;
-using SufiChain.SufiPlatform.SufiAI.Blazor.Settings;
 using SufiChain.SufiPlatform.SufiAI.Permissions;
 using SufiChain.SufiPlatform.UI.Navigation;
 using SufiChain.SufiPlatform.Features;
@@ -48,15 +46,6 @@ public class AIMenuContributor : IMenuContributor
         }
 
         aiMenu.RequireFeatures(SufiAIFeatures.Enable);
-
-        // SET-35: Web research settings are host-only (endpoint + bearer).
-        if (context.ServiceProvider.GetService<ICurrentTenant>()?.IsAvailable != true)
-        {
-            aiMenu.AddItem(new ApplicationMenuItem("SufiAI.WebResearch", l["WebResearchSettings"],
-                url: SettingsSectionLink.For(WebResearchSettingsSection.Id), icon: "search", order: 8)
-                .RequirePermissions(AIPermissions.WebSearchSettings.Default)
-                .RequireFeatures(SufiAIFeatures.Enable, SufiAIFeatures.WebSearch));
-        }
 
         if (await featureChecker.IsEnabledAsync(SufiAIFeatures.Workspaces))
         {
