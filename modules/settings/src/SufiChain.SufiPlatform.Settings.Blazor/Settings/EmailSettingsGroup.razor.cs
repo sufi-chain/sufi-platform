@@ -19,6 +19,8 @@ public partial class EmailSettingsGroup : SettingsComponentBase, IEditableSettin
         _edits = new SettingGroupEditor<EmailSettingsDto>(() => _settings, value => _settings = value ?? new EmailSettingsDto());
     }
 
+    private string _section = "server";
+
     private static class LoadingKeys
     {
         public const string Load = "load";
@@ -76,8 +78,6 @@ public partial class EmailSettingsGroup : SettingsComponentBase, IEditableSettin
     {
         // The feature is already on the client. A locked tenant must not call the email
         // endpoint: that call used to 500 and sat on the loading skeleton until it failed.
-        // The panel host is the tenant workspace. A host session there still cannot edit
-        // SMTP unless AllowChangingEmailSettings is on. Host SMTP stays on the platform host.
         if (await EmailChangesAreLockedAsync())
         {
             _lockedByHost = true;

@@ -26,14 +26,15 @@ public class FileManagerSettingsGroupContributor : ISettingComponentContributor
     }
 
     /// <summary>
-    /// Visibility is the OR of general settings and storage settings.
+    /// Visibility is the OR of general, storage, and archive settings.
     /// The section therefore has no single <see cref="SettingComponentGroup.Policy"/>.
-    /// Each H3 still checks its own permission and is omitted when that check fails.
+    /// Each group still checks its own permission and is omitted when that check fails.
     /// </summary>
     public async Task<bool> CheckPermissionsAsync(SettingComponentCreationContext context)
     {
         var authorizationService = context.GetRequiredService<IAuthorizationService>();
         return await authorizationService.IsGrantedAsync(FileManagerPermissions.Settings.Default) ||
-               await authorizationService.IsGrantedAsync(FileManagerPermissions.StorageSettings.Manage);
+               await authorizationService.IsGrantedAsync(FileManagerPermissions.StorageSettings.Manage) ||
+               await authorizationService.IsGrantedAsync(FileManagerPermissions.ArchivingSettings.Manage);
     }
 }

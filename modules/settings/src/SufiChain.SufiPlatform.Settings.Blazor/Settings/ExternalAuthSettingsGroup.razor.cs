@@ -11,6 +11,8 @@ public partial class ExternalAuthSettingsGroup : SettingsComponentBase, IEditabl
         _edits = new SettingGroupEditor<ExternalAuthSettingsDto>(() => _settings, value => _settings = value ?? new ExternalAuthSettingsDto());
     }
 
+    private string _provider = "google";
+
     private static class LoadingKeys
     {
         public const string Load = "load";

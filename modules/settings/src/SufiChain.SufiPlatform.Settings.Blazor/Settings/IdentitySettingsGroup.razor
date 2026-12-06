@@ -11,12 +11,24 @@
     }
     else
     {
-        <section>
-            <SbHeading Level="3" Size="6">@L["IdentityTabSignup"]</SbHeading>
-            <SbStack Gap="3" class="pt-3">
-                <div><SbCheckbox @bind-Value="_settings.EnableSelfRegistration" Label="@IdentityL["Setting:EnableSelfRegistration"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:EnableSelfRegistration"]</SbText></div>
-                <div><SbCheckbox @bind-Value="_settings.RequireEmailConfirmation" Disabled="@_settings.RequireConfirmedEmail" Label="@IdentityL["Setting:RequireEmailConfirmation"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:RequireEmailConfirmation"]</SbText></div>
-                <div><SbCheckbox @bind-Value="RequireConfirmedEmail" Label="@IdentityL["Setting:RequireConfirmedEmail"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:RequireConfirmedEmail"]</SbText></div>
+        <div class="sb-settings-switch">
+            <SbToggleGroup TValue="string" @bind-Value="_section" Size="SbSize.Sm" Class="sb-toggle-group--track" AriaLabel="@L["IdentitySettings"]">
+                <SbToggleItem Value="@("signup")" Text="@L["IdentityTabSignup"]" />
+                <SbToggleItem Value="@("password")" Text="@L["IdentityTabPassword"]" />
+                <SbToggleItem Value="@("lockout")" Text="@L["IdentityTabLockout"]" />
+                <SbToggleItem Value="@("tokens")" Text="@L["IdentityTabTokens"]" />
+                <SbToggleItem Value="@("twofactor")" Text="@L["IdentityTabTwoFactor"]" />
+                <SbToggleItem Value="@("otp")" Text="@L["IdentityTabOtp"]" />
+                <SbToggleItem Value="@("captcha")" Text="@L["IdentityTabCaptcha"]" />
+            </SbToggleGroup>
+        </div>
+
+        @if (_section == "signup")
+        {
+            <SbStack Gap="3">
+                <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.EnableSelfRegistration" Label="@IdentityL["Setting:EnableSelfRegistration"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:EnableSelfRegistration"]</SbText></div>
+                <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.RequireEmailConfirmation" Disabled="@_settings.RequireConfirmedEmail" Label="@IdentityL["Setting:RequireEmailConfirmation"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:RequireEmailConfirmation"]</SbText></div>
+                <div class="sb-settings-choice"><SbCheckbox @bind-Value="RequireConfirmedEmail" Label="@IdentityL["Setting:RequireConfirmedEmail"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:RequireConfirmedEmail"]</SbText></div>
                 @if (RequireConfirmedEmail && !_settings.IsEmailChannelAvailable)
                 {
                     <SbAlert Severity="SbAlertSeverity.Warning">@IdentityL["SettingWarning:RequireConfirmedEmailWithoutSmtp"]</SbAlert>
@@ -29,51 +41,55 @@
                 {
                     <SbAlert Severity="SbAlertSeverity.Warning">@IdentityL["SettingWarning:RequireConfirmedEmailCurrentAdmin"]</SbAlert>
                 }
-                <div><SbCheckbox @bind-Value="_settings.RequireConfirmedPhoneNumber" Disabled="@(!IsChannelAvailable(VerificationDeliveryChannel.Sms))" Label="@IdentityL["Setting:RequireConfirmedPhoneNumber"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:RequireConfirmedPhoneNumber"]</SbText></div>
-                <div><SbCheckbox @bind-Value="_settings.RequireUniqueEmail" Label="@IdentityL["Setting:RequireUniqueEmail"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:RequireUniqueEmail"]</SbText></div>
+                <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.RequireConfirmedPhoneNumber" Disabled="@(!IsChannelAvailable(VerificationDeliveryChannel.Sms))" Label="@IdentityL["Setting:RequireConfirmedPhoneNumber"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:RequireConfirmedPhoneNumber"]</SbText></div>
+                <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.RequireUniqueEmail" Label="@IdentityL["Setting:RequireUniqueEmail"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:RequireUniqueEmail"]</SbText></div>
             </SbStack>
-        </section>
-        <section>
-            <SbHeading Level="3" Size="6">@L["IdentityTabPassword"]</SbHeading>
-            <SbStack Gap="3" class="pt-3">
-                <SbNumberField TValue="int" @bind-Value="_settings.PasswordRequiredLength" Min="6" Max="128" Label="@IdentityL["Setting:PasswordRequiredLength"]" HelperText="@IdentityL["SettingHint:PasswordRequiredLength"]" />
-                <SbNumberField TValue="int" @bind-Value="_settings.PasswordRequiredUniqueChars" Min="1" Max="128" Label="@IdentityL["Setting:PasswordRequiredUniqueChars"]" HelperText="@IdentityL["SettingHint:PasswordRequiredUniqueChars"]" />
-                <div><SbCheckbox @bind-Value="_settings.PasswordRequireDigit" Label="@IdentityL["Setting:PasswordRequireDigit"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:PasswordRequireDigit"]</SbText></div>
-                <div><SbCheckbox @bind-Value="_settings.PasswordRequireLowercase" Label="@IdentityL["Setting:PasswordRequireLowercase"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:PasswordRequireLowercase"]</SbText></div>
-                <div><SbCheckbox @bind-Value="_settings.PasswordRequireUppercase" Label="@IdentityL["Setting:PasswordRequireUppercase"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:PasswordRequireUppercase"]</SbText></div>
-                <div><SbCheckbox @bind-Value="_settings.PasswordRequireNonAlphanumeric" Label="@IdentityL["Setting:PasswordRequireNonAlphanumeric"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:PasswordRequireNonAlphanumeric"]</SbText></div>
-                <div><SbCheckbox @bind-Value="_settings.PasswordDisallowUsername" Label="@IdentityL["Setting:PasswordDisallowUsername"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:PasswordDisallowUsername"]</SbText></div>
-                <div><SbCheckbox @bind-Value="_settings.PasswordDisallowEmail" Label="@IdentityL["Setting:PasswordDisallowEmail"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:PasswordDisallowEmail"]</SbText></div>
-                <SbNumberField TValue="int" @bind-Value="_settings.PasswordMinimumAgeMinutes" Min="0" Max="525600" Label="@IdentityL["Setting:PasswordMinimumAgeMinutes"]" HelperText="@IdentityL["SettingHint:PasswordMinimumAgeMinutes"]" />
+        }
+        else if (_section == "password")
+        {
+            <div class="sb-settings-fields sb-settings-fields--halves">
+                <SbNumberField TValue="int" @bind-Value="_settings.PasswordRequiredLength" Min="6" Max="128" ShowSpinButtons="false" Label="@IdentityL["Setting:PasswordRequiredLength"]" HelperText="@IdentityL["SettingHint:PasswordRequiredLength"]" />
+                <SbNumberField TValue="int" @bind-Value="_settings.PasswordRequiredUniqueChars" Min="1" Max="128" ShowSpinButtons="false" Label="@IdentityL["Setting:PasswordRequiredUniqueChars"]" HelperText="@IdentityL["SettingHint:PasswordRequiredUniqueChars"]" />
+                <div class="sb-settings-fields__full sb-settings-choice"><SbCheckbox @bind-Value="_settings.PasswordRequireDigit" Label="@IdentityL["Setting:PasswordRequireDigit"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:PasswordRequireDigit"]</SbText></div>
+                <div class="sb-settings-fields__full sb-settings-choice"><SbCheckbox @bind-Value="_settings.PasswordRequireLowercase" Label="@IdentityL["Setting:PasswordRequireLowercase"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:PasswordRequireLowercase"]</SbText></div>
+                <div class="sb-settings-fields__full sb-settings-choice"><SbCheckbox @bind-Value="_settings.PasswordRequireUppercase" Label="@IdentityL["Setting:PasswordRequireUppercase"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:PasswordRequireUppercase"]</SbText></div>
+                <div class="sb-settings-fields__full sb-settings-choice"><SbCheckbox @bind-Value="_settings.PasswordRequireNonAlphanumeric" Label="@IdentityL["Setting:PasswordRequireNonAlphanumeric"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:PasswordRequireNonAlphanumeric"]</SbText></div>
+                <div class="sb-settings-fields__full sb-settings-choice"><SbCheckbox @bind-Value="_settings.PasswordDisallowUsername" Label="@IdentityL["Setting:PasswordDisallowUsername"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:PasswordDisallowUsername"]</SbText></div>
+                <div class="sb-settings-fields__full sb-settings-choice"><SbCheckbox @bind-Value="_settings.PasswordDisallowEmail" Label="@IdentityL["Setting:PasswordDisallowEmail"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:PasswordDisallowEmail"]</SbText></div>
+                <div class="sb-settings-fields__full">
+                    <SbNumberField TValue="int" @bind-Value="_settings.PasswordMinimumAgeMinutes" Min="0" Max="525600" ShowSpinButtons="false" Label="@IdentityL["Setting:PasswordMinimumAgeMinutes"]" HelperText="@IdentityL["SettingHint:PasswordMinimumAgeMinutes"]" />
+                </div>
+            </div>
+        }
+        else if (_section == "lockout")
+        {
+            <SbStack Gap="3">
+                <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.LockoutAllowedForNewUsers" Label="@IdentityL["Setting:LockoutAllowedForNewUsers"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:LockoutAllowedForNewUsers"]</SbText></div>
+                <div class="sb-settings-fields sb-settings-fields--halves">
+                    <SbNumberField TValue="int" @bind-Value="_settings.LockoutMaxFailedAccessAttempts" Min="1" Max="100" ShowSpinButtons="false" Label="@IdentityL["Setting:LockoutMaxFailedAccessAttempts"]" HelperText="@IdentityL["SettingHint:LockoutMaxFailedAccessAttempts"]" />
+                    <SbNumberField TValue="int" @bind-Value="_settings.LockoutDefaultLockoutTimeSpanMinutes" Min="1" Max="1440" ShowSpinButtons="false" Label="@IdentityL["Setting:LockoutDefaultLockoutTimeSpanMinutes"]" HelperText="@IdentityL["SettingHint:LockoutDefaultLockoutTimeSpanMinutes"]" />
+                </div>
             </SbStack>
-        </section>
-        <section>
-            <SbHeading Level="3" Size="6">@L["IdentityTabLockout"]</SbHeading>
-            <SbStack Gap="3" class="pt-3">
-                <div><SbCheckbox @bind-Value="_settings.LockoutAllowedForNewUsers" Label="@IdentityL["Setting:LockoutAllowedForNewUsers"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:LockoutAllowedForNewUsers"]</SbText></div>
-                <SbNumberField TValue="int" @bind-Value="_settings.LockoutMaxFailedAccessAttempts" Min="1" Max="100" Label="@IdentityL["Setting:LockoutMaxFailedAccessAttempts"]" HelperText="@IdentityL["SettingHint:LockoutMaxFailedAccessAttempts"]" />
-                <SbNumberField TValue="int" @bind-Value="_settings.LockoutDefaultLockoutTimeSpanMinutes" Min="1" Max="1440" Label="@IdentityL["Setting:LockoutDefaultLockoutTimeSpanMinutes"]" HelperText="@IdentityL["SettingHint:LockoutDefaultLockoutTimeSpanMinutes"]" />
-            </SbStack>
-        </section>
-        <section>
-            <SbHeading Level="3" Size="6">@L["IdentityTabTokens"]</SbHeading>
-            <SbStack Gap="3" class="pt-3">
-                <SbNumberField TValue="int" @bind-Value="_settings.EmailConfirmationTokenLifespanHours" Label="@IdentityL["Setting:EmailConfirmationTokenLifespanHours"]" HelperText="@IdentityL["SettingHint:EmailConfirmationTokenLifespanHours"]" />
-                <SbNumberField TValue="int" @bind-Value="_settings.PasswordResetTokenLifespanHours" Label="@IdentityL["Setting:PasswordResetTokenLifespanHours"]" HelperText="@IdentityL["SettingHint:PasswordResetTokenLifespanHours"]" />
-                <SbNumberField TValue="int" @bind-Value="_settings.OtpTokenLifespanMinutes" Label="@IdentityL["Setting:OtpTokenLifespanMinutes"]" HelperText="@IdentityL["SettingHint:OtpTokenLifespanMinutes"]" />
-                <SbNumberField TValue="int" @bind-Value="_settings.OtpLength" Min="4" Max="10" Label="@IdentityL["Setting:OtpLength"]" HelperText="@IdentityL["SettingHint:OtpLength"]" />
-            </SbStack>
-        </section>
-        <section>
-            <SbHeading Level="3" Size="6">@L["IdentityTabTwoFactor"]</SbHeading>
-            <SbStack Gap="3" class="pt-3">
-                <div><SbCheckbox @bind-Value="_settings.TwoFactorEnabled" Label="@IdentityL["Setting:TwoFactorEnabled"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:TwoFactorEnabled"]</SbText></div>
-                <div><SbCheckbox @bind-Value="_settings.TwoFactorIsRequired" Label="@IdentityL["Setting:TwoFactorIsRequired"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:TwoFactorIsRequired"]</SbText></div>
-                <div><SbCheckbox @bind-Value="_settings.TwoFactorUsersCanChange" Label="@IdentityL["Setting:TwoFactorUsersCanChange"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:TwoFactorUsersCanChange"]</SbText></div>
-                <div><SbCheckbox @bind-Value="_settings.TwoFactorEnforceForNewUsers" Label="@IdentityL["Setting:TwoFactorEnforceForNewUsers"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:TwoFactorEnforceForNewUsers"]</SbText></div>
-                <div><SbCheckbox @bind-Value="_settings.TwoFactorEnforceForAdministrators" Label="@IdentityL["Setting:TwoFactorEnforceForAdministrators"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:TwoFactorEnforceForAdministrators"]</SbText></div>
-                <div><SbCheckbox @bind-Value="_settings.TwoFactorAllowAuthenticatorApp" Label="@IdentityL["Setting:TwoFactorAllowAuthenticatorApp"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:TwoFactorAllowAuthenticatorApp"]</SbText></div>
-                <div><SbCheckbox @bind-Value="_settings.TwoFactorAllowCodeDelivery" Label="@IdentityL["Setting:TwoFactorAllowCodeDelivery"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:TwoFactorAllowCodeDelivery"]</SbText></div>
+        }
+        else if (_section == "tokens")
+        {
+            <div class="sb-settings-fields sb-settings-fields--halves">
+                <SbNumberField TValue="int" @bind-Value="_settings.EmailConfirmationTokenLifespanHours" ShowSpinButtons="false" Label="@IdentityL["Setting:EmailConfirmationTokenLifespanHours"]" HelperText="@IdentityL["SettingHint:EmailConfirmationTokenLifespanHours"]" />
+                <SbNumberField TValue="int" @bind-Value="_settings.PasswordResetTokenLifespanHours" ShowSpinButtons="false" Label="@IdentityL["Setting:PasswordResetTokenLifespanHours"]" HelperText="@IdentityL["SettingHint:PasswordResetTokenLifespanHours"]" />
+                <SbNumberField TValue="int" @bind-Value="_settings.OtpTokenLifespanMinutes" ShowSpinButtons="false" Label="@IdentityL["Setting:OtpTokenLifespanMinutes"]" HelperText="@IdentityL["SettingHint:OtpTokenLifespanMinutes"]" />
+                <SbNumberField TValue="int" @bind-Value="_settings.OtpLength" Min="4" Max="10" ShowSpinButtons="false" Label="@IdentityL["Setting:OtpLength"]" HelperText="@IdentityL["SettingHint:OtpLength"]" />
+            </div>
+        }
+        else if (_section == "twofactor")
+        {
+            <SbStack Gap="3">
+                <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.TwoFactorEnabled" Label="@IdentityL["Setting:TwoFactorEnabled"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:TwoFactorEnabled"]</SbText></div>
+                <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.TwoFactorIsRequired" Label="@IdentityL["Setting:TwoFactorIsRequired"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:TwoFactorIsRequired"]</SbText></div>
+                <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.TwoFactorUsersCanChange" Label="@IdentityL["Setting:TwoFactorUsersCanChange"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:TwoFactorUsersCanChange"]</SbText></div>
+                <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.TwoFactorEnforceForNewUsers" Label="@IdentityL["Setting:TwoFactorEnforceForNewUsers"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:TwoFactorEnforceForNewUsers"]</SbText></div>
+                <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.TwoFactorEnforceForAdministrators" Label="@IdentityL["Setting:TwoFactorEnforceForAdministrators"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:TwoFactorEnforceForAdministrators"]</SbText></div>
+                <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.TwoFactorAllowAuthenticatorApp" Label="@IdentityL["Setting:TwoFactorAllowAuthenticatorApp"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:TwoFactorAllowAuthenticatorApp"]</SbText></div>
+                <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.TwoFactorAllowCodeDelivery" Label="@IdentityL["Setting:TwoFactorAllowCodeDelivery"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:TwoFactorAllowCodeDelivery"]</SbText></div>
                 <SbSimpleSelect TValue="VerificationDeliveryChannel"
                                 @bind-Value="TwoFactorDefaultChannel"
                                 Label="@IdentityL["Setting:TwoFactorCodeDeliveryChannel"]">
@@ -88,17 +104,17 @@
                 </SbSimpleSelect>
                 <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:TwoFactorCodeDeliveryChannel"]</SbText>
                 <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@L["IdentityAllowedChannels"]</SbText>
-                <div><SbCheckbox @bind-Value="_settings.TwoFactorAllowEmailChannel" Label="@GetChannelLabel(VerificationDeliveryChannel.Email)" Disabled="@(!IsChannelAvailable(VerificationDeliveryChannel.Email))" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:TwoFactorAllowEmailChannel"]</SbText></div>
-                <div><SbCheckbox @bind-Value="_settings.TwoFactorAllowSmsChannel" Label="@GetChannelLabel(VerificationDeliveryChannel.Sms)" Disabled="@(!IsChannelAvailable(VerificationDeliveryChannel.Sms))" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:TwoFactorAllowSmsChannel"]</SbText></div>
-                <div><SbCheckbox @bind-Value="_settings.TwoFactorAllowVoiceChannel" Label="@GetChannelLabel(VerificationDeliveryChannel.Voice)" Disabled="@(!IsChannelAvailable(VerificationDeliveryChannel.Voice))" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:TwoFactorAllowVoiceChannel"]</SbText></div>
+                <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.TwoFactorAllowEmailChannel" Label="@GetChannelLabel(VerificationDeliveryChannel.Email)" Disabled="@(!IsChannelAvailable(VerificationDeliveryChannel.Email))" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:TwoFactorAllowEmailChannel"]</SbText></div>
+                <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.TwoFactorAllowSmsChannel" Label="@GetChannelLabel(VerificationDeliveryChannel.Sms)" Disabled="@(!IsChannelAvailable(VerificationDeliveryChannel.Sms))" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:TwoFactorAllowSmsChannel"]</SbText></div>
+                <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.TwoFactorAllowVoiceChannel" Label="@GetChannelLabel(VerificationDeliveryChannel.Voice)" Disabled="@(!IsChannelAvailable(VerificationDeliveryChannel.Voice))" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:TwoFactorAllowVoiceChannel"]</SbText></div>
             </SbStack>
-        </section>
-        <section>
-            <SbHeading Level="3" Size="6">@L["IdentityTabOtp"]</SbHeading>
-            <SbStack Gap="3" class="pt-3">
-                <div><SbCheckbox @bind-Value="_settings.OtpIsEnabled" Label="@IdentityL["Setting:OtpIsEnabled"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:OtpIsEnabled"]</SbText></div>
-                <div><SbCheckbox @bind-Value="_settings.OtpAllowLogin" Label="@IdentityL["Setting:OtpAllowLogin"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:OtpAllowLogin"]</SbText></div>
-                <div><SbCheckbox @bind-Value="_settings.OtpAllowRegistration" Label="@IdentityL["Setting:OtpAllowRegistration"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:OtpAllowRegistration"]</SbText></div>
+        }
+        else if (_section == "otp")
+        {
+            <SbStack Gap="3">
+                <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.OtpIsEnabled" Label="@IdentityL["Setting:OtpIsEnabled"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:OtpIsEnabled"]</SbText></div>
+                <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.OtpAllowLogin" Label="@IdentityL["Setting:OtpAllowLogin"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:OtpAllowLogin"]</SbText></div>
+                <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.OtpAllowRegistration" Label="@IdentityL["Setting:OtpAllowRegistration"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:OtpAllowRegistration"]</SbText></div>
                 <SbSimpleSelect TValue="VerificationDeliveryChannel"
                                 @bind-Value="OtpDefaultChannelValue"
                                 Label="@IdentityL["Setting:OtpDefaultChannel"]">
@@ -117,22 +133,24 @@
                     <SbAlert Severity="SbAlertSeverity.Warning">@IdentityL["SettingWarning:OtpLoginDefaultSmsWithoutSms"]</SbAlert>
                 }
                 <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@L["IdentityAllowedChannels"]</SbText>
-                <div><SbCheckbox @bind-Value="_settings.OtpAllowEmailChannel" Label="@GetChannelLabel(VerificationDeliveryChannel.Email)" Disabled="@(!IsChannelAvailable(VerificationDeliveryChannel.Email))" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:OtpAllowEmailChannel"]</SbText></div>
-                <div><SbCheckbox @bind-Value="_settings.OtpAllowSmsChannel" Label="@GetChannelLabel(VerificationDeliveryChannel.Sms)" Disabled="@(!IsChannelAvailable(VerificationDeliveryChannel.Sms))" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:OtpAllowSmsChannel"]</SbText></div>
-                <div><SbCheckbox @bind-Value="_settings.OtpAllowVoiceChannel" Label="@GetChannelLabel(VerificationDeliveryChannel.Voice)" Disabled="@(!IsChannelAvailable(VerificationDeliveryChannel.Voice))" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:OtpAllowVoiceChannel"]</SbText></div>
-                <SbNumberField TValue="int" @bind-Value="_settings.OtpMaxAttemptsPerCode" Label="@IdentityL["Setting:OtpMaxAttemptsPerCode"]" HelperText="@IdentityL["SettingHint:OtpMaxAttemptsPerCode"]" />
-                <SbNumberField TValue="int" @bind-Value="_settings.OtpRateLimitPerIdentifierPerHour" Label="@IdentityL["Setting:OtpRateLimitPerIdentifierPerHour"]" HelperText="@IdentityL["SettingHint:OtpRateLimitPerIdentifierPerHour"]" />
-                <SbNumberField TValue="int" @bind-Value="_settings.OtpResendCooldownSeconds" Label="@IdentityL["Setting:OtpResendCooldownSeconds"]" HelperText="@IdentityL["SettingHint:OtpResendCooldownSeconds"]" />
-                <SbNumberField TValue="int" @bind-Value="_settings.OtpResendBackoffAfterAttempts" Label="@IdentityL["Setting:OtpResendBackoffAfterAttempts"]" HelperText="@IdentityL["SettingHint:OtpResendBackoffAfterAttempts"]" />
-                <SbNumberField TValue="int" @bind-Value="_settings.OtpResendBackoffMultiplier" Label="@IdentityL["Setting:OtpResendBackoffMultiplier"]" HelperText="@IdentityL["SettingHint:OtpResendBackoffMultiplier"]" />
-                <SbNumberField TValue="int" @bind-Value="_settings.OtpResendMaxCooldownSeconds" Label="@IdentityL["Setting:OtpResendMaxCooldownSeconds"]" HelperText="@IdentityL["SettingHint:OtpResendMaxCooldownSeconds"]" />
-                <SbNumberField TValue="int" @bind-Value="_settings.OtpResendCounterResetHours" Label="@IdentityL["Setting:OtpResendCounterResetHours"]" HelperText="@IdentityL["SettingHint:OtpResendCounterResetHours"]" />
+                <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.OtpAllowEmailChannel" Label="@GetChannelLabel(VerificationDeliveryChannel.Email)" Disabled="@(!IsChannelAvailable(VerificationDeliveryChannel.Email))" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:OtpAllowEmailChannel"]</SbText></div>
+                <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.OtpAllowSmsChannel" Label="@GetChannelLabel(VerificationDeliveryChannel.Sms)" Disabled="@(!IsChannelAvailable(VerificationDeliveryChannel.Sms))" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:OtpAllowSmsChannel"]</SbText></div>
+                <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.OtpAllowVoiceChannel" Label="@GetChannelLabel(VerificationDeliveryChannel.Voice)" Disabled="@(!IsChannelAvailable(VerificationDeliveryChannel.Voice))" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:OtpAllowVoiceChannel"]</SbText></div>
+                <div class="sb-settings-fields sb-settings-fields--halves">
+                    <SbNumberField TValue="int" @bind-Value="_settings.OtpMaxAttemptsPerCode" ShowSpinButtons="false" Label="@IdentityL["Setting:OtpMaxAttemptsPerCode"]" HelperText="@IdentityL["SettingHint:OtpMaxAttemptsPerCode"]" />
+                    <SbNumberField TValue="int" @bind-Value="_settings.OtpRateLimitPerIdentifierPerHour" ShowSpinButtons="false" Label="@IdentityL["Setting:OtpRateLimitPerIdentifierPerHour"]" HelperText="@IdentityL["SettingHint:OtpRateLimitPerIdentifierPerHour"]" />
+                    <SbNumberField TValue="int" @bind-Value="_settings.OtpResendCooldownSeconds" ShowSpinButtons="false" Label="@IdentityL["Setting:OtpResendCooldownSeconds"]" HelperText="@IdentityL["SettingHint:OtpResendCooldownSeconds"]" />
+                    <SbNumberField TValue="int" @bind-Value="_settings.OtpResendBackoffAfterAttempts" ShowSpinButtons="false" Label="@IdentityL["Setting:OtpResendBackoffAfterAttempts"]" HelperText="@IdentityL["SettingHint:OtpResendBackoffAfterAttempts"]" />
+                    <SbNumberField TValue="int" @bind-Value="_settings.OtpResendBackoffMultiplier" ShowSpinButtons="false" Label="@IdentityL["Setting:OtpResendBackoffMultiplier"]" HelperText="@IdentityL["SettingHint:OtpResendBackoffMultiplier"]" />
+                    <SbNumberField TValue="int" @bind-Value="_settings.OtpResendMaxCooldownSeconds" ShowSpinButtons="false" Label="@IdentityL["Setting:OtpResendMaxCooldownSeconds"]" HelperText="@IdentityL["SettingHint:OtpResendMaxCooldownSeconds"]" />
+                    <SbNumberField TValue="int" @bind-Value="_settings.OtpResendCounterResetHours" ShowSpinButtons="false" Label="@IdentityL["Setting:OtpResendCounterResetHours"]" HelperText="@IdentityL["SettingHint:OtpResendCounterResetHours"]" />
+                </div>
             </SbStack>
-        </section>
-        <section>
-            <SbHeading Level="3" Size="6">@L["IdentityTabCaptcha"]</SbHeading>
-            <SbStack Gap="3" class="pt-3">
-                <div><SbCheckbox @bind-Value="_settings.CaptchaIsEnabled" Label="@IdentityL["Setting:CaptchaIsEnabled"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:CaptchaIsEnabled"]</SbText></div>
+        }
+        else if (_section == "captcha")
+        {
+            <SbStack Gap="3">
+                <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.CaptchaIsEnabled" Label="@IdentityL["Setting:CaptchaIsEnabled"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:CaptchaIsEnabled"]</SbText></div>
                 <SbSimpleSelect TValue="string"
                                 @bind-Value="_settings.CaptchaProvider"
                                 Label="@IdentityL["Setting:CaptchaProvider"]">
@@ -147,12 +165,12 @@
                     </SbSelectOption>
                 </SbSimpleSelect>
                 <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:CaptchaProvider"]</SbText>
-                <div><SbCheckbox @bind-Value="_settings.CaptchaRequiredOnRegister" Label="@IdentityL["Setting:CaptchaRequiredOnRegister"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:CaptchaRequiredOnRegister"]</SbText></div>
-                <div><SbCheckbox @bind-Value="_settings.CaptchaRequiredOnForgotPassword" Label="@IdentityL["Setting:CaptchaRequiredOnForgotPassword"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:CaptchaRequiredOnForgotPassword"]</SbText></div>
-                <div><SbCheckbox @bind-Value="_settings.CaptchaRequiredOnOtpSend" Label="@IdentityL["Setting:CaptchaRequiredOnOtpSend"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:CaptchaRequiredOnOtpSend"]</SbText></div>
-                <div><SbCheckbox @bind-Value="_settings.CaptchaRequiredOnLogin" Label="@IdentityL["Setting:CaptchaRequiredOnLogin"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:CaptchaRequiredOnLogin"]</SbText></div>
-                <div><SbCheckbox @bind-Value="_settings.CaptchaRequiredOnEmailConfirmationResend" Label="@IdentityL["Setting:CaptchaRequiredOnEmailConfirmationResend"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:CaptchaRequiredOnEmailConfirmationResend"]</SbText></div>
-                <SbNumberField TValue="int" @bind-Value="_settings.CaptchaChallengeExpirationMinutes" Label="@IdentityL["Setting:CaptchaChallengeExpirationMinutes"]" HelperText="@IdentityL["SettingHint:CaptchaChallengeExpirationMinutes"]" />
+                <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.CaptchaRequiredOnRegister" Label="@IdentityL["Setting:CaptchaRequiredOnRegister"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:CaptchaRequiredOnRegister"]</SbText></div>
+                <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.CaptchaRequiredOnForgotPassword" Label="@IdentityL["Setting:CaptchaRequiredOnForgotPassword"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:CaptchaRequiredOnForgotPassword"]</SbText></div>
+                <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.CaptchaRequiredOnOtpSend" Label="@IdentityL["Setting:CaptchaRequiredOnOtpSend"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:CaptchaRequiredOnOtpSend"]</SbText></div>
+                <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.CaptchaRequiredOnLogin" Label="@IdentityL["Setting:CaptchaRequiredOnLogin"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:CaptchaRequiredOnLogin"]</SbText></div>
+                <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.CaptchaRequiredOnEmailConfirmationResend" Label="@IdentityL["Setting:CaptchaRequiredOnEmailConfirmationResend"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:CaptchaRequiredOnEmailConfirmationResend"]</SbText></div>
+                <SbNumberField TValue="int" @bind-Value="_settings.CaptchaChallengeExpirationMinutes" ShowSpinButtons="false" Label="@IdentityL["Setting:CaptchaChallengeExpirationMinutes"]" HelperText="@IdentityL["SettingHint:CaptchaChallengeExpirationMinutes"]" />
                 @if (IsTurnstileCaptchaProvider)
                 {
                     <SbTextField @bind-Value="_settings.CaptchaTurnstileSiteKey"
@@ -187,7 +205,7 @@
                     <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:CaptchaRecaptchaVersion"]</SbText>
                 }
             </SbStack>
-        </section>
+        }
     }
 </SbStack>
 </CascadingValue>

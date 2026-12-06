@@ -429,6 +429,8 @@
     "FileStorageSettingsHint": "Default storage configuration for file structures. When a structure has no custom provider override, these settings are used.",
     "FileManagerGeneralSettings": "File Manager",
     "FileManagerGeneralSettingsHint": "Tenant-wide defaults for upload limits and image processing. File structures can override these values.",
+    "FileManager:GroupUploads": "Uploads",
+    "FileManager:GroupImages": "Images",
     "FileManagerArchivingSettings": "File Archiving",
     "FileManagerArchivingSettingsHint": "Automatic archiving schedule and retention policy.",
     "StorageQuotaMB": "Storage quota (MB)",

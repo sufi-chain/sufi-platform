@@ -15,6 +15,8 @@ public partial class IdentitySettingsGroup : SettingsComponentBase, IEditableSet
     {
         _edits = new SettingGroupEditor<IdentitySettingsDto>(() => _settings, value => _settings = value ?? new IdentitySettingsDto());
     }
+    private string _section = "signup";
+
     private const string SimpleCaptchaProvider = "Simple";
     private const string TurnstileCaptchaProvider = "Turnstile";
     private const string RecaptchaCaptchaProvider = "Recaptcha";

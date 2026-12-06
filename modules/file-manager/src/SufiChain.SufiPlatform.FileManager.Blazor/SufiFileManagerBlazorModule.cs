@@ -52,11 +52,10 @@ public class SufiFileManagerBlazorModule : AbpModule
             options.MenuContributors.Add(new FileManagerMenuContributor());
         });
 
-        // Register File Manager settings contributor (single tab with all File Manager settings)
+        // File manager, storage, and archive share one settings section.
         Configure<SettingsComponentOptions>(options =>
         {
             options.Contributors.Add(new FileManagerSettingsGroupContributor());
-            options.Contributors.Add(new FileArchivingSettingsGroupContributor());
         });
     }
 }

@@ -31,5 +31,9 @@ public class SettingsSectionLinkTests
         RetiredSettingsSections.Redirect(
                 "https://localhost/panel/admin/settings?section=suficom&culture=fa&returnUrl=%2Fpanel")
             .ShouldBe("/panel/admin/settings?section=communications&tab=retention&culture=fa&returnUrl=%2Fpanel");
+
+        RetiredSettingsSections.Redirect(
+                "https://localhost/panel/admin/settings?section=file-archiving&culture=fa")
+            .ShouldBe("/panel/admin/settings?section=file-manager&tab=archive&culture=fa");
     }
 }

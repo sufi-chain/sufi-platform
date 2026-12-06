@@ -17,11 +17,18 @@
     }
     else
     {
-        <SbStack Gap="4">
-            <!-- SMTP Server Settings -->
-            <div>
-                <SbHeading Level="3" Size="6" Class="mb-3">@L["SmtpServerSettings"]</SbHeading>
-                <SbStack Gap="3">
+        <div class="sb-settings-switch">
+            <SbToggleGroup TValue="string" @bind-Value="_section" Size="SbSize.Sm" Class="sb-toggle-group--track" AriaLabel="@L["EmailSettings"]">
+                <SbToggleItem Value="@("server")" Text="@L["SmtpServerSettings"]" />
+                <SbToggleItem Value="@("sender")" Text="@L["DefaultSender"]" />
+                <SbToggleItem Value="@("test")" Text="@L["SendTestEmail"]" />
+            </SbToggleGroup>
+        </div>
+
+        @if (_section == "server")
+        {
+            <SbStack Gap="4">
+                <div class="sb-settings-fields sb-settings-fields--pair">
                     <SbTextField @bind-Value="_settings.SmtpHost"
                                  dir="ltr"
                                  Label="@L["SmtpHost"]"
@@ -30,72 +37,70 @@
                                    @bind-Value="_settings.SmtpPort"
                                    Label="@L["SmtpPort"]"
                                    Min="1"
-                                   Max="65535" />
-                    
-                    <SbCheckbox @bind-Value="_settings.SmtpEnableSsl" 
-                                Label="@L["EnableSsl"]" />
-                    
-                    <SbCheckbox @bind-Value="_settings.SmtpUseDefaultCredentials" 
-                                Label="@L["UseDefaultCredentials"]" />
-                </SbStack>
-            </div>
+                                   Max="65535"
+                                   ShowSpinButtons="false" />
+                    <div class="sb-settings-fields__full">
+                        <SbCheckbox @bind-Value="_settings.SmtpEnableSsl"
+                                    Label="@L["EnableSsl"]" />
+                    </div>
+                    <div class="sb-settings-fields__full">
+                        <SbCheckbox @bind-Value="_settings.SmtpUseDefaultCredentials"
+                                    Label="@L["UseDefaultCredentials"]" />
+                    </div>
+                </div>
 
-            <!-- SMTP Credentials -->
-            @if (!_settings.SmtpUseDefaultCredentials)
-            {
-                <div>
-                    <SbHeading Level="3" Size="6" Class="mb-3">@L["SmtpCredentials"]</SbHeading>
-                    <SbStack Gap="3">
-                        <SbTextField @bind-Value="_settings.SmtpUserName" 
+                @if (!_settings.SmtpUseDefaultCredentials)
+                {
+                    <div class="sb-settings-fields sb-settings-fields--halves">
+                        <SbTextField @bind-Value="_settings.SmtpUserName"
                                      Label="@L["SmtpUserName"]" />
-                        <SbTextField @bind-Value="_settings.SmtpPassword" 
+                        <SbTextField @bind-Value="_settings.SmtpPassword"
                                      Label="@L["SmtpPassword"]"
                                      Type="password"
                                      AutoComplete="new-password" />
-                        <SbTextField @bind-Value="_settings.SmtpDomain"
-                                     dir="ltr"
-                                     Label="@L["SmtpDomain"]" />
-                    </SbStack>
-                </div>
-            }
-
-            <!-- Default Sender -->
-            <div>
-                <SbHeading Level="3" Size="6" Class="mb-3">@L["DefaultSender"]</SbHeading>
-                <SbStack Gap="3">
-                    <SbTextField @bind-Value="_settings.DefaultFromAddress"
-                                 dir="ltr"
-                                 Label="@L["DefaultFromAddress"]"
-                                 Type="email"
-                                 Placeholder="@L["Placeholder:DefaultFromAddress"]" />
-                    <SbTextField @bind-Value="_settings.DefaultFromDisplayName" 
-                                 Label="@L["DefaultFromDisplayName"]"
-                                 HelperText="@L["DefaultFromDisplayName:Hint"]"
-                                 Placeholder="@L["Placeholder:DefaultFromDisplayName"]" />
+                        <div class="sb-settings-fields__full">
+                            <SbTextField @bind-Value="_settings.SmtpDomain"
+                                         dir="ltr"
+                                         Label="@L["SmtpDomain"]" />
+                        </div>
+                    </div>
+                }
+            </SbStack>
+        }
+        else if (_section == "sender")
+        {
+            <div class="sb-settings-fields">
+                <SbTextField @bind-Value="_settings.DefaultFromAddress"
+                             dir="ltr"
+                             Label="@L["DefaultFromAddress"]"
+                             Type="email"
+                             Placeholder="@L["Placeholder:DefaultFromAddress"]" />
+                <SbTextField @bind-Value="_settings.DefaultFromDisplayName"
+                             Label="@L["DefaultFromDisplayName"]"
+                             HelperText="@L["DefaultFromDisplayName:Hint"]"
+                             Placeholder="@L["Placeholder:DefaultFromDisplayName"]" />
+            </div>
+        }
+        else if (_section == "test")
+        {
+            <div class="sb-settings-fields">
+                <SbTextField @bind-Value="_testEmailAddress"
+                             dir="ltr"
+                             Label="@L["TargetEmailAddress"]"
+                             Type="email"
+                             Placeholder="@L["Placeholder:TargetEmailAddress"]"
+                             Required="true" />
+                <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.Start">
+                    <SbButton Color="SbColor.Primary"
+                              OnClick="SendTestEmailAsync"
+                              Loading="IsOperationLoading(LoadingKeys.SendTest)"
+                              Disabled="@string.IsNullOrEmpty(_testEmailAddress)">
+                        <StartIcon><SbIcon Name="mail" /></StartIcon>
+                        <ChildContent>@L["Send"]</ChildContent>
+                    </SbButton>
                 </SbStack>
             </div>
-
-            <div>
-                <SbHeading Level="3" Size="6" Class="mb-3">@L["SendTestEmail"]</SbHeading>
-                <SbStack Gap="3">
-                    <SbTextField @bind-Value="_testEmailAddress"
-                                 dir="ltr"
-                                 Label="@L["TargetEmailAddress"]"
-                                 Type="email"
-                                 Placeholder="@L["Placeholder:TargetEmailAddress"]"
-                                 Required="true" />
-                    <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
-                        <SbButton Color="SbColor.Primary"
-                                  OnClick="SendTestEmailAsync"
-                                  Loading="IsOperationLoading(LoadingKeys.SendTest)"
-                                  Disabled="@string.IsNullOrEmpty(_testEmailAddress)">
-                            <StartIcon><SbIcon Name="mail" /></StartIcon>
-                            <ChildContent>@L["Send"]</ChildContent>
-                        </SbButton>
-                    </SbStack>
-                </SbStack>
-            </div>
-        </SbStack>
+        }
     }
 </SbStack>
 </CascadingValue>

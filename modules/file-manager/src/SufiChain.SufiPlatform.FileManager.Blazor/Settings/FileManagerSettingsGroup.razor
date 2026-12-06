@@ -3,21 +3,43 @@
 @inherits FileManagerComponentBase
 @implements IEditableSettingGroup
 
-<SbStack Gap="5">
-    @if (_hasGeneralSettingsPermission)
-    {
-        <section>
-            <SbHeading Level="3" Size="6" Class="mb-3">@L["FileManagerGeneralSettings"]</SbHeading>
-            <FileManagerGeneralSettingsGroup @ref="_generalSettingsGroup" />
-        </section>
+@if (ShowSwitch)
+{
+    <div class="sb-settings-switch">
+        <SbToggleGroup TValue="string" @bind-Value="Section" Size="SbSize.Sm" Class="sb-toggle-group--track" AriaLabel="@L["Menu:SufiFileManager"]">
+            @if (_hasGeneralSettingsPermission)
+            {
+                <SbToggleItem Value="@("general")" Text="@L["FileManagerGeneralSettings"]" />
+            }
+            @if (_hasStorageSettingsPermission)
+            {
+                <SbToggleItem Value="@("storage")" Text="@L["FileStorageSettings"]" />
+            }
+            @if (_hasArchivingPermission)
+            {
+                <SbToggleItem Value="@("archive")" Text="@L["FileManagerArchivingSettings"]" />
+            }
+        </SbToggleGroup>
+    </div>
+}
 
-    }
+@if (_hasGeneralSettingsPermission)
+{
+    <div hidden="@(ShowSwitch && Section != "general")">
+        <FileManagerGeneralSettingsGroup @ref="_generalSettingsGroup" />
+    </div>
+}
 
-    @if (_hasStorageSettingsPermission)
-    {
-        <section>
-            <SbHeading Level="3" Size="6" Class="mb-3">@L["FileStorageSettings"]</SbHeading>
-            <FileManagerStorageSettingsGroup @ref="_storageSettingsGroup" />
-        </section>
-    }
-</SbStack>
+@if (_hasStorageSettingsPermission)
+{
+    <div hidden="@(ShowSwitch && Section != "storage")">
+        <FileManagerStorageSettingsGroup @ref="_storageSettingsGroup" />
+    </div>
+}
+
+@if (_hasArchivingPermission)
+{
+    <div hidden="@(ShowSwitch && Section != "archive")">
+        <FileManagerArchivingSettingsGroup @ref="_archivingSettingsGroup" />
+    </div>
+}

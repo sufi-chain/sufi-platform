@@ -14,54 +14,60 @@
     else
     {
         <p class="text-muted">@L["FileManagerGeneralSettingsHint"]</p>
-
-        <SbFormField Label="@L["MaxFileSizeMegabytes"]" HelperText="@L["MaxFileSizeMegabytesHint"]">
-            <SbNumberField TNumber="long" Value="@_maxFileSizeMegabytes" ValueChanged="OnMaxFileSizeChanged" Min="1" />
-        </SbFormField>
-
-        <SbFormField Label="@L["AllowedImageExtensions"]">
-            <SbTagInput Tags="_imageExtensions" TagsChanged="OnImageExtensionsChanged" Placeholder="@L["AddExtension"]" />
-        </SbFormField>
-
-        <SbFormField Label="@L["AllowedVideoExtensions"]">
-            <SbTagInput Tags="_videoExtensions" TagsChanged="OnVideoExtensionsChanged" Placeholder="@L["AddExtension"]" />
-        </SbFormField>
-
-        <SbFormField Label="@L["AllowedDocumentExtensions"]">
-            <SbTagInput Tags="_documentExtensions" TagsChanged="OnDocumentExtensionsChanged" Placeholder="@L["AddExtension"]" />
-        </SbFormField>
-
-        <SbFormField Label="@L["EnableWebPConversion"]">
-            <SbSwitch @bind-Value="@_settings.EnableWebPConversion" />
-        </SbFormField>
-
-        <SbFormField Label="@L["WebPQuality"]">
-            <SbNumberField TNumber="int" @bind-Value="@_settings.WebPQuality" Min="1" Max="100" />
-        </SbFormField>
-
-        <SbFormField Label="@L["ThumbnailWidth"]">
-            <SbNumberField TNumber="int" @bind-Value="@_settings.ThumbnailWidth" Min="1" />
-        </SbFormField>
-
-        <SbFormField Label="@L["ThumbnailHeight"]">
-            <SbNumberField TNumber="int" @bind-Value="@_settings.ThumbnailHeight" Min="1" />
-        </SbFormField>
-
-        <SbFormField Label="@L["MaxImageWidth"]">
-            <SbNumberField TNumber="int" @bind-Value="@_settings.MaxImageWidth" Min="1" />
-        </SbFormField>
-
-        <SbFormField Label="@L["MaxImageHeight"]">
-            <SbNumberField TNumber="int" @bind-Value="@_settings.MaxImageHeight" Min="1" />
-        </SbFormField>
-
-        <SbFormField Label="@L["AutoDeleteTempMediaAfterDays"]">
-            <SbNumberField TNumber="int" @bind-Value="@_settings.AutoDeleteTempMediaAfterDays" Min="1" />
-        </SbFormField>
-
-        <SbFormField Label="@L["EnableDuplicateDetection"]">
-            <SbSwitch @bind-Value="@_settings.EnableDuplicateDetection" />
-        </SbFormField>
+        <div class="sb-settings-switch">
+            <SbToggleGroup TValue="string" @bind-Value="_section" Size="SbSize.Sm" Class="sb-toggle-group--track" AriaLabel="@L["FileManagerGeneralSettings"]">
+                <SbToggleItem Value="@("uploads")" Text="@L["FileManager:GroupUploads"]" />
+                <SbToggleItem Value="@("images")" Text="@L["FileManager:GroupImages"]" />
+            </SbToggleGroup>
+        </div>
+        @if (_section == "uploads")
+        {
+            <div class="sb-settings-fields">
+                <SbFormField Label="@L["MaxFileSizeMegabytes"]" HelperText="@L["MaxFileSizeMegabytesHint"]">
+                    <SbNumberField TNumber="long" Value="@_maxFileSizeMegabytes" ValueChanged="OnMaxFileSizeChanged" Min="1" />
+                </SbFormField>
+                <SbFormField Label="@L["AllowedImageExtensions"]">
+                    <SbTagInput Tags="_imageExtensions" TagsChanged="OnImageExtensionsChanged" Placeholder="@L["AddExtension"]" />
+                </SbFormField>
+                <SbFormField Label="@L["AllowedVideoExtensions"]">
+                    <SbTagInput Tags="_videoExtensions" TagsChanged="OnVideoExtensionsChanged" Placeholder="@L["AddExtension"]" />
+                </SbFormField>
+                <SbFormField Label="@L["AllowedDocumentExtensions"]">
+                    <SbTagInput Tags="_documentExtensions" TagsChanged="OnDocumentExtensionsChanged" Placeholder="@L["AddExtension"]" />
+                </SbFormField>
+                <div class="sb-settings-fields sb-settings-fields--halves">
+                    <SbFormField Label="@L["AutoDeleteTempMediaAfterDays"]">
+                        <SbNumberField TNumber="int" @bind-Value="@_settings.AutoDeleteTempMediaAfterDays" Min="1" />
+                    </SbFormField>
+                    <SbFormField Label="@L["EnableDuplicateDetection"]">
+                        <SbSwitch @bind-Value="@_settings.EnableDuplicateDetection" />
+                    </SbFormField>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="sb-settings-fields sb-settings-fields--halves">
+                <SbFormField Label="@L["EnableWebPConversion"]">
+                    <SbSwitch @bind-Value="@_settings.EnableWebPConversion" />
+                </SbFormField>
+                <SbFormField Label="@L["WebPQuality"]">
+                    <SbNumberField TNumber="int" @bind-Value="@_settings.WebPQuality" Min="1" Max="100" />
+                </SbFormField>
+                <SbFormField Label="@L["ThumbnailWidth"]">
+                    <SbNumberField TNumber="int" @bind-Value="@_settings.ThumbnailWidth" Min="1" />
+                </SbFormField>
+                <SbFormField Label="@L["ThumbnailHeight"]">
+                    <SbNumberField TNumber="int" @bind-Value="@_settings.ThumbnailHeight" Min="1" />
+                </SbFormField>
+                <SbFormField Label="@L["MaxImageWidth"]">
+                    <SbNumberField TNumber="int" @bind-Value="@_settings.MaxImageWidth" Min="1" />
+                </SbFormField>
+                <SbFormField Label="@L["MaxImageHeight"]">
+                    <SbNumberField TNumber="int" @bind-Value="@_settings.MaxImageHeight" Min="1" />
+                </SbFormField>
+            </div>
+        }
     }
 </SbStack>
 </CascadingValue>

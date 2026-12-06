@@ -13,59 +13,59 @@
             @L["ExternalAuthSettingsHint"]
         </SbAlert>
 
-        <SbCard>
-            <ChildContent>
-                <SbStack Gap="3">
-                    <SbHeading Level="3" Size="6">@L["ExternalAuth:Google"]</SbHeading>
-                    <SbSwitch @bind-Value="_settings.Google.Enabled" Label="@L["ExternalAuth:Enabled"]" />
-                    <SbTextField @bind-Value="_settings.Google.ClientId"
-                                 dir="ltr"
-                                 Label="@L["ExternalAuth:ClientId"]"
-                                 AutoComplete="off" />
-                    <SbTextField @bind-Value="_settings.Google.ClientSecret"
-                                 dir="ltr"
-                                 Label="@(_settings.Google.HasClientSecret ? L["ExternalAuth:ClientSecretKeep"] : L["ExternalAuth:ClientSecret"])"
-                                 Type="password"
-                                 AutoComplete="new-password" />
-                </SbStack>
-            </ChildContent>
-        </SbCard>
+        <div class="sb-settings-switch">
+            <SbToggleGroup TValue="string" @bind-Value="_provider" Size="SbSize.Sm" Class="sb-toggle-group--track" AriaLabel="@L["ExternalAuthSettings"]">
+                <SbToggleItem Value="@("google")" Text="@L["ExternalAuth:Google"]" />
+                <SbToggleItem Value="@("microsoft")" Text="@L["ExternalAuth:Microsoft"]" />
+                <SbToggleItem Value="@("github")" Text="@L["ExternalAuth:GitHub"]" />
+            </SbToggleGroup>
+        </div>
 
-        <SbCard>
-            <ChildContent>
-                <SbStack Gap="3">
-                    <SbHeading Level="3" Size="6">@L["ExternalAuth:Microsoft"]</SbHeading>
-                    <SbSwitch @bind-Value="_settings.Microsoft.Enabled" Label="@L["ExternalAuth:Enabled"]" />
-                    <SbTextField @bind-Value="_settings.Microsoft.ClientId"
-                                 dir="ltr"
-                                 Label="@L["ExternalAuth:ClientId"]"
-                                 AutoComplete="off" />
-                    <SbTextField @bind-Value="_settings.Microsoft.ClientSecret"
-                                 dir="ltr"
-                                 Label="@(_settings.Microsoft.HasClientSecret ? L["ExternalAuth:ClientSecretKeep"] : L["ExternalAuth:ClientSecret"])"
-                                 Type="password"
-                                 AutoComplete="new-password" />
-                </SbStack>
-            </ChildContent>
-        </SbCard>
-
-        <SbCard>
-            <ChildContent>
-                <SbStack Gap="3">
-                    <SbHeading Level="3" Size="6">@L["ExternalAuth:GitHub"]</SbHeading>
-                    <SbSwitch @bind-Value="_settings.GitHub.Enabled" Label="@L["ExternalAuth:Enabled"]" />
-                    <SbTextField @bind-Value="_settings.GitHub.ClientId"
-                                 dir="ltr"
-                                 Label="@L["ExternalAuth:ClientId"]"
-                                 AutoComplete="off" />
-                    <SbTextField @bind-Value="_settings.GitHub.ClientSecret"
-                                 dir="ltr"
-                                 Label="@(_settings.GitHub.HasClientSecret ? L["ExternalAuth:ClientSecretKeep"] : L["ExternalAuth:ClientSecret"])"
-                                 Type="password"
-                                 AutoComplete="new-password" />
-                </SbStack>
-            </ChildContent>
-        </SbCard>
+        @if (_provider == "google")
+        {
+            <div class="sb-settings-fields">
+                <SbSwitch @bind-Value="_settings.Google.Enabled" Label="@L["ExternalAuth:Enabled"]" />
+                <SbTextField @bind-Value="_settings.Google.ClientId"
+                             dir="ltr"
+                             Label="@L["ExternalAuth:ClientId"]"
+                             AutoComplete="off" />
+                <SbTextField @bind-Value="_settings.Google.ClientSecret"
+                             dir="ltr"
+                             Label="@(_settings.Google.HasClientSecret ? L["ExternalAuth:ClientSecretKeep"] : L["ExternalAuth:ClientSecret"])"
+                             Type="password"
+                             AutoComplete="new-password" />
+            </div>
+        }
+        else if (_provider == "microsoft")
+        {
+            <div class="sb-settings-fields">
+                <SbSwitch @bind-Value="_settings.Microsoft.Enabled" Label="@L["ExternalAuth:Enabled"]" />
+                <SbTextField @bind-Value="_settings.Microsoft.ClientId"
+                             dir="ltr"
+                             Label="@L["ExternalAuth:ClientId"]"
+                             AutoComplete="off" />
+                <SbTextField @bind-Value="_settings.Microsoft.ClientSecret"
+                             dir="ltr"
+                             Label="@(_settings.Microsoft.HasClientSecret ? L["ExternalAuth:ClientSecretKeep"] : L["ExternalAuth:ClientSecret"])"
+                             Type="password"
+                             AutoComplete="new-password" />
+            </div>
+        }
+        else if (_provider == "github")
+        {
+            <div class="sb-settings-fields">
+                <SbSwitch @bind-Value="_settings.GitHub.Enabled" Label="@L["ExternalAuth:Enabled"]" />
+                <SbTextField @bind-Value="_settings.GitHub.ClientId"
+                             dir="ltr"
+                             Label="@L["ExternalAuth:ClientId"]"
+                             AutoComplete="off" />
+                <SbTextField @bind-Value="_settings.GitHub.ClientSecret"
+                             dir="ltr"
+                             Label="@(_settings.GitHub.HasClientSecret ? L["ExternalAuth:ClientSecretKeep"] : L["ExternalAuth:ClientSecret"])"
+                             Type="password"
+                             AutoComplete="new-password" />
+            </div>
+        }
     }
 </SbStack>
 </CascadingValue>

@@ -86,14 +86,26 @@ public static class RetiredSettingsSections
 
     public const string RetentionTab = "retention";
 
+    public const string FileArchiving = "file-archiving";
+
+    public const string FileManager = "file-manager";
+
+    public const string ArchiveTab = "archive";
+
     public static string? Redirect(string absoluteUri)
     {
-        if (!string.Equals(ReadSection(absoluteUri), SufiCom, StringComparison.OrdinalIgnoreCase))
+        var section = ReadSection(absoluteUri);
+        if (string.Equals(section, SufiCom, StringComparison.OrdinalIgnoreCase))
         {
-            return null;
+            return SettingsSectionLink.Redirect(absoluteUri, Communications, RetentionTab);
         }
 
-        return SettingsSectionLink.Redirect(absoluteUri, Communications, RetentionTab);
+        if (string.Equals(section, FileArchiving, StringComparison.OrdinalIgnoreCase))
+        {
+            return SettingsSectionLink.Redirect(absoluteUri, FileManager, ArchiveTab);
+        }
+
+        return null;
     }
 
     private static string? ReadSection(string absoluteUri)

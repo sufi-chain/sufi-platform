@@ -17,8 +17,10 @@
         }
         else
         {
-            <SbNumberField TNumber="int" @bind-Value="_settings.MaxTagsPerEntity" Label="@L["Settings:Tags:MaxPerEntity"]" />
-            <SbNumberField TNumber="int" @bind-Value="_settings.MaxTagNameLength" Label="@L["Settings:Tags:MaxNameLength"]" HelperText="@L["Settings:Tags:MaxNameLength:Hint"]" />
+            <div class="sb-settings-fields sb-settings-fields--halves">
+                <SbNumberField TNumber="int" @bind-Value="_settings.MaxTagsPerEntity" ShowSpinButtons="false" Label="@L["Settings:Tags:MaxPerEntity"]" />
+                <SbNumberField TNumber="int" @bind-Value="_settings.MaxTagNameLength" ShowSpinButtons="false" Label="@L["Settings:Tags:MaxNameLength"]" HelperText="@L["Settings:Tags:MaxNameLength:Hint"]" />
+            </div>
         }
     </SbStack>
 </CascadingValue>

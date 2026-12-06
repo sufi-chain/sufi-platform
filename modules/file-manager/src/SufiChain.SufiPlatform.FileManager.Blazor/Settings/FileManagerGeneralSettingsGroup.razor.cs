@@ -8,6 +8,7 @@ namespace SufiChain.SufiPlatform.FileManager.Blazor.Settings;
 public partial class FileManagerGeneralSettingsGroup : FileManagerComponentBase, IEditableSettingGroup
 {
     private readonly SettingGroupEditor<GeneralEdit> _edits;
+    private string _section = "uploads";
 
     public FileManagerGeneralSettingsGroup()
     {
