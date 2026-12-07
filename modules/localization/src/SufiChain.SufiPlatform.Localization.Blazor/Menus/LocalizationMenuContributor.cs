@@ -26,7 +26,8 @@ public class LocalizationMenuContributor : IMenuContributor
         var localizationMenu = new ApplicationMenuItem(
             LocalizationMenus.GroupName,
             l["Menu:Localization"],
-            icon: "globe"
+            icon: "globe",
+            order: 16
         ).RequirePermissions(LocalizationPermissions.Texts.Default);
 
         administrationMenu.AddItem(localizationMenu);

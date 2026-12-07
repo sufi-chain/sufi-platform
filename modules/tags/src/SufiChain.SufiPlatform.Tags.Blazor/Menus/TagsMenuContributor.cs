@@ -29,7 +29,7 @@ public class TagsMenuContributor : IMenuContributor
             l["Menu:SufiTags"],
             url: "/panel/admin/tags",
             icon: "tag",
-            order: 20
+            order: 13
         ).RequirePermissions(TagsPermissions.Tags.Default));
 
         return Task.CompletedTask;

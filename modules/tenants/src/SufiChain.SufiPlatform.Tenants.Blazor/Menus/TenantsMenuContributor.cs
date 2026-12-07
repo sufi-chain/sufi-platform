@@ -29,13 +29,22 @@ public class TenantsMenuContributor : IMenuContributor
 
         var l = context.GetLocalizer<SufiTenantsResource>();
         var administration = context.Menu.GetAdministration();
+        var saas = administration.Items.FirstOrDefault(item => item.Name == "SufiSaas")
+            ?? new ApplicationMenuItem("SufiSaas", "SaaS", icon: "cloud", order: 3)
+            {
+                IsCollapsed = false
+            };
+        if (!administration.Items.Contains(saas))
+        {
+            administration.AddItem(saas);
+        }
 
-        administration.AddItem(new ApplicationMenuItem(
+        saas.AddItem(new ApplicationMenuItem(
             TenantsMenuNames.GroupName,
             l["Menu:Tenants"],
             url: "/panel/admin/tenant-management/tenants",
             icon: "building",
-            order: 10
+            order: 1
         ).RequirePermissions(TenantsPermissions.Tenants.Default));
 
         return Task.CompletedTask;

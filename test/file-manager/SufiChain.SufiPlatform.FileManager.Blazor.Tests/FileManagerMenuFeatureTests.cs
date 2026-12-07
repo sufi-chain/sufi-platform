@@ -6,7 +6,6 @@ using Shouldly;
 using SufiChain.SufiPlatform.FileManager.Blazor.Menus;
 using SufiChain.SufiPlatform.FileManager.Features;
 using SufiChain.SufiPlatform.UI.Authorization;
-using SufiChain.SufiPlatform.UI.Features;
 using SufiChain.SufiPlatform.UI.Navigation;
 using SufiChain.SufiPlatform.UI.Services.Navigation;
 using SufiChain.SufiPlatform.UI.Users;
@@ -26,19 +25,19 @@ public class FileManagerMenuFeatureTests
     };
 
     [Fact]
-    public async Task File_manager_menu_is_absent_when_its_features_are_off()
+    public async Task File_manager_menu_stays_visible_when_its_features_are_off()
     {
         var menu = await BuildMenuAsync(enabled: false);
 
-        Find(menu, FileManagerMenus.GroupName).ShouldBeNull();
+        Find(menu, FileManagerMenus.GroupName).ShouldNotBeNull();
         foreach (var child in ChildNames)
         {
-            Find(menu, child).ShouldBeNull();
+            Find(menu, child).ShouldNotBeNull();
         }
     }
 
     [Fact]
-    public async Task File_manager_menu_is_absent_when_every_boolean_feature_is_off()
+    public async Task File_manager_menu_stays_visible_when_every_boolean_feature_is_off()
     {
         var menu = await BuildMenuAsync(new Dictionary<string, bool>
         {
@@ -49,10 +48,10 @@ public class FileManagerMenuFeatureTests
             [SufiFileManagerFeatures.Archiving] = false
         });
 
-        Find(menu, FileManagerMenus.GroupName).ShouldBeNull();
+        Find(menu, FileManagerMenus.GroupName).ShouldNotBeNull();
         foreach (var child in ChildNames)
         {
-            Find(menu, child).ShouldBeNull();
+            Find(menu, child).ShouldNotBeNull();
         }
     }
 
@@ -82,8 +81,11 @@ public class FileManagerMenuFeatureTests
         Find(menu, FileManagerMenus.FileStats).ShouldNotBeNull();
         Find(menu, FileManagerMenus.AssetManager).ShouldNotBeNull();
         Find(menu, FileManagerMenus.FolderAccess).ShouldNotBeNull();
-        Find(menu, FileManagerMenus.FileStructures).ShouldBeNull();
-        Find(menu, FileManagerMenus.ArchivedFiles).ShouldBeNull();
+        Find(menu, FileManagerMenus.FileStructures).ShouldNotBeNull();
+        Find(menu, FileManagerMenus.ArchivedFiles).ShouldNotBeNull();
+        Find(menu, FileManagerMenus.FileStructures)!
+            .GetRequiredFeatures()
+            .ShouldContain(SufiFileManagerFeatures.FileStructures);
     }
 
     private static Task<ApplicationMenu> BuildMenuAsync(bool enabled)
@@ -106,12 +108,12 @@ public class FileManagerMenuFeatureTests
         var services = new ServiceCollection();
         services.AddSingleton<IStringLocalizerFactory, EchoLocalizerFactory>();
 
+        _ = features;
         var permissions = new GrantAllPermissionChecker();
         var manager = new DefaultMenuManager(
             services.BuildServiceProvider(),
             Options.Create(options),
             permissions,
-            new MapFeatureChecker(features),
             new AuthenticatedUser());
 
         return await manager.GetMainMenuAsync();
@@ -139,29 +141,6 @@ public class FileManagerMenuFeatureTests
         }
 
         return null;
-    }
-
-    private sealed class MapFeatureChecker : ISufiFeatureChecker
-    {
-        private readonly IReadOnlyDictionary<string, bool> _features;
-
-        public MapFeatureChecker(IReadOnlyDictionary<string, bool> features)
-        {
-            _features = features;
-        }
-
-        public Task<bool> IsEnabledAsync(string featureName)
-        {
-            return Task.FromResult(_features.TryGetValue(featureName, out var enabled) && enabled);
-        }
-
-        public Task<Dictionary<string, bool>> IsEnabledAsync(IEnumerable<string> featureNames)
-        {
-            var result = featureNames
-                .Distinct(StringComparer.Ordinal)
-                .ToDictionary(name => name, name => _features.TryGetValue(name, out var enabled) && enabled);
-            return Task.FromResult(result);
-        }
     }
 
     private sealed class GrantAllPermissionChecker : ISufiPermissionChecker

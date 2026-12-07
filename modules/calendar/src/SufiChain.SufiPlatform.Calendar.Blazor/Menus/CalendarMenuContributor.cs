@@ -20,6 +20,7 @@ public class CalendarMenuContributor : IMenuContributor
             l["Menu:SufiCalendar"],
             url: "/panel/admin/calendar",
             icon: "calendar",
+            order: 14,
             requiredPermissionName: CalendarPermissions.Calendars.Default));
 
         context.Menu.GetPortal().AddItem(new ApplicationMenuItem(

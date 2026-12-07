@@ -29,7 +29,7 @@ public class MenusMenuContributor : IMenuContributor
             l["Menu:SufiMenus"],
             url: "/panel/admin/menu-management/menus",
             icon: "menu",
-            order: 21
+            order: 12
         ).RequirePermissions(MenusPermissions.Menus.Default));
 
         return Task.CompletedTask;

@@ -1,5 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
-using SufiChain.SufiPlatform.Features;
 using SufiChain.SufiPlatform.ShortLinks.Features;
 using SufiChain.SufiPlatform.ShortLinks.Localization;
 using SufiChain.SufiPlatform.ShortLinks.Permissions;
@@ -9,24 +7,18 @@ namespace SufiChain.SufiPlatform.ShortLinks.Blazor.Menus;
 
 public class ShortLinksMenuContributor : IMenuContributor
 {
-    public async Task ConfigureMenuAsync(MenuConfigurationContext context)
+    public Task ConfigureMenuAsync(MenuConfigurationContext context)
     {
         if (context.Menu.Name == StandardMenus.Main)
         {
-            await ConfigureMainMenuAsync(context);
+            ConfigureMainMenu(context);
         }
+
+        return Task.CompletedTask;
     }
 
-    private async Task ConfigureMainMenuAsync(MenuConfigurationContext context)
+    private static void ConfigureMainMenu(MenuConfigurationContext context)
     {
-        var featureChecker = context.ServiceProvider.GetRequiredService<IFeatureChecker>();
-
-        if (!await featureChecker.IsEnabledAsync(SufiShortLinksFeatures.Enable) ||
-            !await featureChecker.IsEnabledAsync(SufiShortLinksFeatures.ShortLinks))
-        {
-            return;
-        }
-
         var administrationMenu = context.Menu.GetAdministration();
         var l = context.GetLocalizer<SufiShortLinksResource>();
         
@@ -35,9 +27,8 @@ public class ShortLinksMenuContributor : IMenuContributor
             l["Menu:SufiShortLinks"],
             url: "/panel/admin/short-links",
             icon: "link",
+            order: 15,
             requiredPermissionName: ShortLinksPermissions.ShortLinks.Default
         ).RequireFeatures(SufiShortLinksFeatures.Enable, SufiShortLinksFeatures.ShortLinks));
-
-        return;
     }
 }

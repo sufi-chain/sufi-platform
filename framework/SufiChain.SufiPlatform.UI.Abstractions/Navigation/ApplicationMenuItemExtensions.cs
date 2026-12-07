@@ -100,9 +100,8 @@ public static class ApplicationMenuItemExtensions
     }
 
     /// <summary>
-    /// Marks this menu item as requiring specific features to be enabled.
-    /// The menu item is only shown when every named feature is enabled in the
-    /// current provider scope (host edition, tenant override, ...).
+    /// Records the features this page needs.
+    /// The item stays on the menu when a feature is off. Opening the page shows that the feature is off.
     /// </summary>
     public static ApplicationMenuItem RequireFeatures(this ApplicationMenuItem item, params string[] features)
     {

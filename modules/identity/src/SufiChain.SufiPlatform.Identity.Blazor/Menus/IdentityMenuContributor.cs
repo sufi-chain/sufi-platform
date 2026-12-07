@@ -24,7 +24,8 @@ public class IdentityMenuContributor : IMenuContributor
         var identityMenu = new ApplicationMenuItem(
             IdentityMenuNames.GroupName,
             l["Menu:Identity"],
-            icon: "users"
+            icon: "users",
+            order: 1
         );
 
         administration.AddItem(identityMenu);

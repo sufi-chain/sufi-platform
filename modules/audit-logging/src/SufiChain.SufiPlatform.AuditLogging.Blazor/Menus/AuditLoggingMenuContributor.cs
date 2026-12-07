@@ -27,7 +27,7 @@ public class AuditLoggingMenuContributor : IMenuContributor
             l["AuditLogs"],
             url: "/panel/admin/audit-logs",
             icon: "clipboard-list",
-            order: 20
+            order: 17
         ).RequirePermissions(AuditLoggingPermissions.AuditLogs.Default));
 
         return Task.CompletedTask;

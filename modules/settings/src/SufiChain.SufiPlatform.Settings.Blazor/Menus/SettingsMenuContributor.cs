@@ -26,7 +26,7 @@ public class SettingsMenuContributor : IMenuContributor
             l["Settings"],
             url: "/panel/admin/settings",
             icon: "settings",
-            order: 100
+            order: 2
         ).RequirePermissions(SettingsPermissions.Settings));
 
         return Task.CompletedTask;

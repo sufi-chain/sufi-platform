@@ -4,7 +4,6 @@ using Volo.Abp.MultiTenancy;
 using SufiChain.SufiPlatform.SufiAI.Localization;
 using SufiChain.SufiPlatform.SufiAI.Permissions;
 using SufiChain.SufiPlatform.UI.Navigation;
-using SufiChain.SufiPlatform.Features;
 
 namespace SufiChain.SufiPlatform.SufiAI.Blazor.Menus;
 
@@ -13,43 +12,39 @@ namespace SufiChain.SufiPlatform.SufiAI.Blazor.Menus;
 /// </summary>
 public class AIMenuContributor : IMenuContributor
 {
-    public async Task ConfigureMenuAsync(MenuConfigurationContext context)
+    public Task ConfigureMenuAsync(MenuConfigurationContext context)
     {
         if (context.Menu.Name == StandardMenus.Main)
         {
-            await ConfigureMainMenuAsync(context);
+            ConfigureMainMenu(context);
         }
+
+        return Task.CompletedTask;
     }
 
-    private async Task ConfigureMainMenuAsync(MenuConfigurationContext context)
+    private static void ConfigureMainMenu(MenuConfigurationContext context)
     {
         var l = context.GetLocalizer<AIResource>();
-        var featureChecker = context.ServiceProvider.GetRequiredService<IFeatureChecker>();
-
-        if (!await featureChecker.IsEnabledAsync(SufiAIFeatures.Enable))
-        {
-            return;
-        }
-
-        var aiMenu = context.Menu.Items.FirstOrDefault(item => item.Name == AIMenus.GroupName);
+        var administration = context.Menu.GetAdministration();
+        var aiMenu = administration.Items.FirstOrDefault(item => item.Name == AIMenus.GroupName);
         if (aiMenu == null)
         {
             aiMenu = new ApplicationMenuItem(
                 AIMenus.GroupName,
                 l["Menu:SufiAI"],
                 icon: "sparkles",
-                order: 20)
+                order: 9)
             {
                 IsCollapsed = false
             };
-            context.Menu.AddItem(aiMenu);
+            administration.AddItem(aiMenu);
         }
+
+        aiMenu.Order = 9;
 
         aiMenu.RequireFeatures(SufiAIFeatures.Enable);
 
-        if (await featureChecker.IsEnabledAsync(SufiAIFeatures.Workspaces))
-        {
-            aiMenu.AddItem(new ApplicationMenuItem(
+        aiMenu.AddItem(new ApplicationMenuItem(
                 AIMenus.Workspaces,
                 l["Menu:Workspaces"],
                 url: "/panel/admin/ai/workspaces",
@@ -57,11 +52,8 @@ public class AIMenuContributor : IMenuContributor
                 order: -1
             ).RequirePermissions(AIPermissions.Workspaces.Default)
             .RequireFeatures(SufiAIFeatures.Enable, SufiAIFeatures.Workspaces));
-        }
 
-        if (await featureChecker.IsEnabledAsync(SufiAIFeatures.Chat))
-        {
-            aiMenu.AddItem(new ApplicationMenuItem(
+        aiMenu.AddItem(new ApplicationMenuItem(
                 AIMenus.WorkspaceChat,
                 l["Menu:WorkspaceChat"],
                 url: "/panel/admin/ai/chat",
@@ -69,11 +61,8 @@ public class AIMenuContributor : IMenuContributor
                 order: 0
             ).RequirePermissions(AIPermissions.WorkspaceChat.Default)
             .RequireFeatures(SufiAIFeatures.Enable, SufiAIFeatures.Chat));
-        }
 
-        if (await featureChecker.IsEnabledAsync(SufiAIFeatures.UsageAnalytics))
-        {
-            aiMenu.AddItem(new ApplicationMenuItem(
+        aiMenu.AddItem(new ApplicationMenuItem(
                 AIMenus.UsageAnalytics,
                 l["Menu:UsageAnalytics"],
                 url: "/panel/admin/ai/usage-analytics",
@@ -81,11 +70,8 @@ public class AIMenuContributor : IMenuContributor
                 order: 4
             ).RequirePermissions(AIPermissions.AI.Default)
             .RequireFeatures(SufiAIFeatures.Enable, SufiAIFeatures.UsageAnalytics));
-        }
 
-        if (await featureChecker.IsEnabledAsync(SufiAIFeatures.RAG))
-        {
-            var ragMenu = new ApplicationMenuItem(
+        var ragMenu = new ApplicationMenuItem(
                 AIMenus.RAGGroup,
                 l["Menu:RAG"],
                 icon: "rag",
@@ -111,13 +97,11 @@ public class AIMenuContributor : IMenuContributor
             ).RequirePermissions(AIPermissions.RAG.Default)
             .RequireFeatures(SufiAIFeatures.Enable, SufiAIFeatures.RAG));
 
-            aiMenu.AddItem(ragMenu);
-        }
+        aiMenu.AddItem(ragMenu);
 
-        // Host administration only. A tenant circuit must not see MCP servers or tools,
-        // even when SufiAI.MCP is enabled for that edition.
+        // Host administration only. A tenant circuit must not see MCP servers or tools.
         var currentTenant = context.ServiceProvider.GetService<ICurrentTenant>();
-        if (currentTenant?.IsAvailable != true && await featureChecker.IsEnabledAsync(SufiAIFeatures.MCP))
+        if (currentTenant?.IsAvailable != true)
         {
             var mcpMenu = new ApplicationMenuItem(
                 AIMenus.MCPGroup,
@@ -147,8 +131,6 @@ public class AIMenuContributor : IMenuContributor
 
             aiMenu.AddItem(mcpMenu);
         }
-
-        return;
     }
 }
 

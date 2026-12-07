@@ -26,7 +26,7 @@ public class BackgroundJobsMenuContributor : IMenuContributor
             l["BackgroundJobs"],
             url: "/panel/admin/background-jobs",
             icon: "clock",
-            order: 30
+            order: 18
         ).RequirePermissions(BackgroundJobsPermissions.BackgroundJobs.Default));
 
         return Task.CompletedTask;

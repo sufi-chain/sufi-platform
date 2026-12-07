@@ -5,7 +5,6 @@ using Shouldly;
 using SufiChain.SufiPlatform.Features;
 using SufiChain.SufiPlatform.SufiAI.Blazor.Menus;
 using SufiChain.SufiPlatform.SufiAI.Features;
-using SufiChain.SufiPlatform.UI.Features;
 using SufiChain.SufiPlatform.UI.Navigation;
 using SufiChain.SufiPlatform.UI.Services.Navigation;
 using SufiChain.SufiPlatform.UI.Users;
@@ -38,14 +37,14 @@ public class McpAdminMenuTests
     }
 
     [Fact]
-    public async Task Host_admin_does_not_see_mcp_when_the_feature_is_off()
+    public async Task Host_admin_still_sees_mcp_when_the_feature_is_off()
     {
         var menu = await BuildMenuAsync(tenantId: null, mcpEnabled: false);
 
         Find(menu, AIMenus.WorkspaceChat).ShouldNotBeNull();
-        Find(menu, AIMenus.MCPGroup).ShouldBeNull();
-        Find(menu, AIMenus.MCPServers).ShouldBeNull();
-        Find(menu, AIMenus.MCPTools).ShouldBeNull();
+        Find(menu, AIMenus.MCPGroup).ShouldNotBeNull();
+        Find(menu, AIMenus.MCPServers).ShouldNotBeNull();
+        Find(menu, AIMenus.MCPTools).ShouldNotBeNull();
     }
 
     [Fact]
@@ -78,7 +77,6 @@ public class McpAdminMenuTests
             services.BuildServiceProvider(),
             Options.Create(options),
             new GrantAllPermissionChecker(),
-            new MapSufiFeatureChecker(features),
             new AuthenticatedUser(tenantId));
 
         return manager.GetMainMenuAsync();
@@ -132,20 +130,6 @@ public class McpAdminMenuTests
 
         public Task<bool> IsEnabledAsync(string name) =>
             Task.FromResult(_features.TryGetValue(name, out var enabled) && enabled);
-    }
-
-    private sealed class MapSufiFeatureChecker : ISufiFeatureChecker
-    {
-        private readonly IReadOnlyDictionary<string, bool> _features;
-
-        public MapSufiFeatureChecker(IReadOnlyDictionary<string, bool> features) => _features = features;
-
-        public Task<bool> IsEnabledAsync(string featureName) =>
-            Task.FromResult(_features.TryGetValue(featureName, out var enabled) && enabled);
-
-        public Task<Dictionary<string, bool>> IsEnabledAsync(IEnumerable<string> featureNames) =>
-            Task.FromResult(featureNames.Distinct(StringComparer.Ordinal)
-                .ToDictionary(name => name, name => _features.TryGetValue(name, out var enabled) && enabled));
     }
 
     private sealed class GrantAllPermissionChecker : SufiChain.SufiPlatform.UI.Authorization.ISufiPermissionChecker
