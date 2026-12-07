@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using SufiChain.SufiPlatform.AspNetCore.Authentication;
@@ -33,6 +34,7 @@ public class SufiAuthenticationServerModule : AbpModule
         context.Services.AddSingleton<ILoginCompletionTokenStore, LoginCompletionTokenStore>();
         context.Services.AddSingleton<ITwoFactorPendingLoginStore, TwoFactorPendingLoginStore>();
         context.Services.TryAddSingleton<IPhoneConfirmationSessionStore, NullPhoneConfirmationSessionStore>();
+        context.Services.AddSingleton<IStartupFilter, OidcAuthorizeReturnStartupFilter>();
 
         // SufiAccountController is automatically discovered by MVC
         // Account/{action} routes are available before Blazor fallback

@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -363,6 +364,7 @@ public abstract class SufiAccountController : AbpController
     /// Used by hosts that run Blazor account UI with Interactive Server.
     /// </summary>
     [HttpGet]
+    [AllowAnonymous]
     [Route("/account/complete-login")]
     public async Task<IActionResult> CompleteLogin([FromQuery] string? token, [FromQuery] string? returnUrl, CancellationToken cancellationToken = default)
     {
@@ -491,6 +493,13 @@ public abstract class SufiAccountController : AbpController
             {
                 enforceUrl = await twoFactorAppService.GetPostLoginRedirectUrlAsync(completion.UserId, completion.ReturnUrl);
             }
+        }
+
+        if (OidcAuthorizeReturn.TryRead(completion.ReturnUrl, out var authorizeReturn)
+            || OidcAuthorizeReturn.TryRead(OidcAuthorizeReturn.ReadCookie(Request), out authorizeReturn))
+        {
+            OidcAuthorizeReturn.ClearCookie(HttpContext);
+            return Redirect(authorizeReturn);
         }
 
         if (!string.IsNullOrEmpty(enforceUrl) && Url.IsLocalUrl(enforceUrl))
