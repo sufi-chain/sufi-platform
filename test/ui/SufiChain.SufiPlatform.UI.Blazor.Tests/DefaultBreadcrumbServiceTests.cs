@@ -101,10 +101,10 @@ public class DefaultBreadcrumbServiceTests
     public async Task DefaultBreadcrumbService_DetailUrl_ListCrumbIsLinked()
     {
         var menu = new ApplicationMenu("Main");
-        menu.AddItem(new ApplicationMenuItem("Tickets", "تیکت‌ها", url: "/panel/admin/helpdesk/tickets"));
+        menu.AddItem(new ApplicationMenuItem("Tickets", "تیکت‌ها", url: "/panel/helpdesk/tickets"));
         var service = new DefaultBreadcrumbService(Menu(menu));
-        var crumbs = await service.GetBreadcrumbsForUrlAsync("/panel/admin/helpdesk/tickets/hd-1");
-        crumbs.ShouldHaveSingleItem().Url.ShouldBe("/panel/admin/helpdesk/tickets");
+        var crumbs = await service.GetBreadcrumbsForUrlAsync("/panel/helpdesk/tickets/hd-1");
+        crumbs.ShouldHaveSingleItem().Url.ShouldBe("/panel/helpdesk/tickets");
     }
 
     [Fact]

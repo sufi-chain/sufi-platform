@@ -7,8 +7,8 @@ namespace SufiChain.SufiPlatform.FileManager.Blazor.Menus;
 
 /// <summary>
 /// Menu contributor for FileManager module.
-/// Items declare RequireFeatures so the menu manager re-checks the tenant
-/// feature on every menu build.
+/// Items declare RequireFeatures so the open page can say the feature is off.
+/// The menu stays visible either way.
 /// </summary>
 public class FileManagerMenuContributor : IMenuContributor
 {
@@ -31,14 +31,27 @@ public class FileManagerMenuContributor : IMenuContributor
             FileManagerMenus.GroupName,
             l["Menu:SufiFileManager"],
             icon: "folder-open",
-            order: 40
-        ).RequireFeatures(SufiFileManagerFeatures.Enable);
+            order: 55)
+        {
+            IsCollapsed = false
+        }.RequireFeatures(SufiFileManagerFeatures.Enable);
+        context.Menu.AddItem(fileManagerMenu);
+
+        var setup = new ApplicationMenuItem(
+            FileManagerMenus.GroupName + ".Setup",
+            l["Menu:SufiFileManager"],
+            icon: "folder-open",
+            order: 10)
+        {
+            IsCollapsed = false
+        }.RequireFeatures(SufiFileManagerFeatures.Enable);
+        administration.AddItem(setup);
 
         fileManagerMenu.AddItem(
             new ApplicationMenuItem(
                 FileManagerMenus.FileStats,
                 l["Menu:FileStats"],
-                url: "/panel/admin/file-manager/stats",
+                url: "/panel/file-manager/stats",
                 icon: "chart-bar",
                 order: 1
             ).RequirePermissions(FileManagerPermissions.FileItems.Default)
@@ -48,19 +61,19 @@ public class FileManagerMenuContributor : IMenuContributor
             new ApplicationMenuItem(
                 FileManagerMenus.AssetManager,
                 l["Menu:AssetManager"],
-                url: "/panel/admin/file-manager/assets",
+                url: "/panel/file-manager/assets",
                 icon: "folder-tree",
                 order: 2
             ).RequirePermissions(FileManagerPermissions.FileItems.Default)
              .RequireFeatures(SufiFileManagerFeatures.Enable, SufiFileManagerFeatures.FileItems));
 
-        fileManagerMenu.AddItem(
+        setup.AddItem(
             new ApplicationMenuItem(
                 FileManagerMenus.FileStructures,
                 l["Menu:FileStructures"],
                 url: "/panel/admin/file-manager/structures",
                 icon: "layers",
-                order: 3
+                order: 1
             ).RequirePermissions(FileManagerPermissions.FileStructures.Default)
              .RequireFeatures(SufiFileManagerFeatures.Enable, SufiFileManagerFeatures.FileStructures));
 
@@ -68,7 +81,7 @@ public class FileManagerMenuContributor : IMenuContributor
             new ApplicationMenuItem(
                 FileManagerMenus.ArchivedFiles,
                 l["Menu:ArchivedFiles"],
-                url: "/panel/admin/file-manager/archived",
+                url: "/panel/file-manager/archived",
                 icon: "archive",
                 order: 4
             ).RequirePermissions(FileManagerPermissions.FileItems.Default)
@@ -77,16 +90,14 @@ public class FileManagerMenuContributor : IMenuContributor
                  SufiFileManagerFeatures.FileItems,
                  SufiFileManagerFeatures.Archiving));
 
-        fileManagerMenu.AddItem(
+        setup.AddItem(
             new ApplicationMenuItem(
                 FileManagerMenus.FolderAccess,
                 l["Menu:FolderAccess"],
                 url: "/panel/admin/file-manager/access",
                 icon: "shield",
-                order: 5
+                order: 2
             ).RequirePermissions(FileManagerPermissions.FileItems.Update)
              .RequireFeatures(SufiFileManagerFeatures.Enable, SufiFileManagerFeatures.FileItems));
-
-        administration.AddItem(fileManagerMenu);
     }
 }

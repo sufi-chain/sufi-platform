@@ -13,7 +13,7 @@ public class IntakeSessionLinkTests
         var code = Read("pro-modules/forms/src/SufiChain.SufiPlatform.SufiForms.Blazor/Pages/DynamicFormRecordsPage.razor.cs");
         page.ShouldContain("HasLiveChatSessionView");
         page.ShouldContain("ChatSessionId");
-        page.ShouldContain("/panel/admin/helpdesk/livechat/console?session=");
+        page.ShouldContain("/panel/helpdesk/livechat/console?session=");
         code.ShouldContain("SufiHelpDesk.LiveChat.Sessions.View");
     }
 
@@ -22,7 +22,7 @@ public class IntakeSessionLinkTests
     {
         var page = Read("pro-modules/forms/src/SufiChain.SufiPlatform.SufiForms.Blazor/Pages/DynamicFormRecordsPage.razor");
         var granted = page.IndexOf("HasLiveChatSessionView", System.StringComparison.Ordinal);
-        var link = page.IndexOf("/panel/admin/helpdesk/livechat/console?session=", System.StringComparison.Ordinal);
+        var link = page.IndexOf("/panel/helpdesk/livechat/console?session=", System.StringComparison.Ordinal);
         granted.ShouldBeGreaterThanOrEqualTo(0);
         link.ShouldBeGreaterThan(granted);
     }
@@ -34,7 +34,7 @@ public class IntakeSessionLinkTests
         var code = Read("pro-modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.LiveChat.Blazor/Pages/Admin/Console/OperatorConsole.razor.cs");
         page.ShouldContain("_canViewFormRecords");
         page.ShouldContain("FormRecordId");
-        page.ShouldContain("/panel/admin/forms/records?record=");
+        page.ShouldContain("/panel/forms/records?record=");
         code.ShouldContain("SufiForms.Records");
     }
 
@@ -43,7 +43,7 @@ public class IntakeSessionLinkTests
     {
         var page = Read("pro-modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.LiveChat.Blazor/Pages/Admin/Console/OperatorConsole.razor");
         var granted = page.IndexOf("_canViewFormRecords", System.StringComparison.Ordinal);
-        var link = page.IndexOf("/panel/admin/forms/records?record=", System.StringComparison.Ordinal);
+        var link = page.IndexOf("/panel/forms/records?record=", System.StringComparison.Ordinal);
         granted.ShouldBeGreaterThanOrEqualTo(0);
         link.ShouldBeGreaterThan(granted);
     }

@@ -12,7 +12,7 @@ namespace SufiChain.SufiPlatform.FileManager.Blazor.Pages;
 
 public partial class ImageEditor : FileManagerComponentBase
 {
-    public const string AssetsRoute = "/panel/admin/file-manager/assets";
+    public const string AssetsRoute = "/panel/file-manager/assets";
 
     public static string GetRoute(Guid assetId) => $"{AssetsRoute}/{assetId}/edit";
 
