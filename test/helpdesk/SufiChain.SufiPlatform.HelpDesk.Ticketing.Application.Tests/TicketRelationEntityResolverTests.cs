@@ -147,7 +147,7 @@ public class TicketRelationEntityResolverTests
                 .Returns(call => Records.Where(call.Arg<Expression<Func<Ticket, bool>>>().Compile()).ToList());
             Projects.GetListAsync(Arg.Any<Expression<Func<HelpDeskProject, bool>>>(), false, Arg.Any<CancellationToken>())
                 .Returns(call => new[] { Project }.Where(call.Arg<Expression<Func<HelpDeskProject, bool>>>().Compile()).ToList());
-            Resolver = new TicketRelationEntityResolver(Tickets, Projects, tenant, User, Permissions, Features);
+            Resolver = new TicketRelationEntityResolver(Tickets, Projects, tenant, User, Permissions, Features, null!);
         }
 
         public Ticket AddTicket(Guid? tenantId = null)
