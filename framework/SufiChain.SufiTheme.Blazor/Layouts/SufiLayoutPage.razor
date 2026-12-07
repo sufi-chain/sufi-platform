@@ -1,0 +1,22 @@
+@using Microsoft.Extensions.Localization
+@using SufiChain.SufiPlatform.UI.Localization
+
+@if (FeatureOff)
+{
+    <SbEmptyState Title="@L["Error"]" Description="@L["Feature:Disabled"]" IconText="!" />
+}
+else
+{
+    @Body
+}
+
+@code {
+    [Parameter]
+    public bool FeatureOff { get; set; }
+
+    [Parameter]
+    public RenderFragment? Body { get; set; }
+
+    [Inject]
+    private IStringLocalizer<SufiFrameworkResource> L { get; set; } = default!;
+}

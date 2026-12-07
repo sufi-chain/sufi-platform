@@ -34,7 +34,7 @@
             <SufiPageToolbar />
 
             <main class="sufi-mobile-layout__content">
-                @Body
+                <SufiLayoutPage FeatureOff="@FeatureOff" Body="@Body" />
             </main>
 
             <SufiLayoutHook Name="@LayoutHooks.Body.Last" />

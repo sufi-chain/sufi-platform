@@ -15,7 +15,7 @@ public class RailMenuPaintTests
         Assert.Contains("overflow: visible", drawer);
         Assert.DoesNotContain("translateX", drawer);
 
-        Assert.Contains(".sufi-icon-rail .language-menu.sb-menu", css);
+        Assert.Contains(".sufi-icon-rail__toolbar:not(.sufi-icon-rail__toolbar--folded) .language-menu.sb-menu", css);
         Assert.Contains(".sufi-icon-rail .sufi-sidebar-user-avatar__menu.sb-menu", css);
         Assert.Contains("position: fixed", css);
     }

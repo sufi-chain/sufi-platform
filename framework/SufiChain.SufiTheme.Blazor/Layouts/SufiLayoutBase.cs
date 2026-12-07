@@ -6,6 +6,7 @@ using Microsoft.Extensions.Options;
 using SufiChain.SufiTheme.Blazor.Menus;
 using SufiChain.SufiBlazor.Components;
 using SufiChain.SufiBlazor.Theming;
+using SufiChain.SufiPlatform.UI.Features;
 using SufiChain.SufiPlatform.UI.Branding;
 using SufiChain.SufiPlatform.UI.Layout;
 using SufiChain.SufiPlatform.UI.Localization;
@@ -64,6 +65,15 @@ public abstract class SufiLayoutBase : LayoutComponentBase, IDisposable
 
     [Inject]
     protected ICurrentUserAccessor MenuUser { get; set; } = default!;
+
+    [Inject]
+    protected ISufiFeatureChecker FeatureChecker { get; set; } = default!;
+
+    /// <summary>
+    /// True when the current address belongs to a menu item whose feature is off.
+    /// The menu link stays visible. The page shows the feature-off message instead of its body.
+    /// </summary>
+    protected bool FeatureOff { get; private set; }
 
     // Common state fields
     protected SbTheme CurrentTheme { get; set; } = SbTheme.Light;
@@ -300,12 +310,14 @@ public abstract class SufiLayoutBase : LayoutComponentBase, IDisposable
         var loaded = await LoadMenuItemsAsync();
         if (await ShouldKeepVisibleMenuAsync(loaded.Count))
         {
+            await RefreshFeatureGateAsync();
             return;
         }
 
         MenuItems = loaded;
         var toolbar = await ToolbarManager.GetAsync(SufiToolbars.Main);
         ToolbarItems = toolbar.Items.ToList();
+        await RefreshFeatureGateAsync();
     }
 
     private async Task<bool> ShouldKeepVisibleMenuAsync(int loadedCount)
@@ -350,11 +362,14 @@ public abstract class SufiLayoutBase : LayoutComponentBase, IDisposable
     }
 
     private bool _publishingBreadcrumbs;
+    private readonly SemaphoreSlim _breadcrumbGate = new(1, 1);
 
     private async Task UpdateBreadcrumbsAsync()
     {
+        await _breadcrumbGate.WaitAsync();
         if (_publishingBreadcrumbs)
         {
+            _breadcrumbGate.Release();
             return;
         }
 
@@ -388,6 +403,7 @@ public abstract class SufiLayoutBase : LayoutComponentBase, IDisposable
         finally
         {
             _publishingBreadcrumbs = false;
+            _breadcrumbGate.Release();
         }
     }
 
@@ -458,6 +474,117 @@ public abstract class SufiLayoutBase : LayoutComponentBase, IDisposable
 
         // Re-render when page layout properties change (title, breadcrumbs, toolbar content)
         InvokeAsync(StateHasChanged);
+    }
+
+    private async Task RefreshFeatureGateAsync()
+    {
+        try
+        {
+            var features = FeaturesForPath(MenuItems, CurrentPath());
+            if (features.Count == 0)
+            {
+                FeatureOff = false;
+                return;
+            }
+
+            var results = await FeatureChecker.IsEnabledAsync(features);
+            FeatureOff = features.Any(name => !results.TryGetValue(name, out var enabled) || !enabled);
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception)
+        {
+            FeatureOff = false;
+        }
+    }
+
+    private string CurrentPath()
+    {
+        var relative = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
+        var path = relative.Split('?', '#')[0];
+        if (!path.StartsWith('/'))
+        {
+            path = "/" + path;
+        }
+
+        path = path.TrimEnd('/');
+        return path.Length == 0 ? "/" : path;
+    }
+
+    private static List<string> FeaturesForPath(IEnumerable<ApplicationMenuItem> items, string path)
+    {
+        List<string>? best = null;
+        var bestLength = -1;
+        Walk(items, path, [], ref best, ref bestLength);
+        return best ?? [];
+    }
+
+    private static void Walk(
+        IEnumerable<ApplicationMenuItem> items,
+        string path,
+        List<string> inherited,
+        ref List<string>? best,
+        ref int bestLength)
+    {
+        foreach (var item in items)
+        {
+            var chain = new List<string>(inherited);
+            foreach (var feature in item.GetRequiredFeatures())
+            {
+                if (!chain.Contains(feature, StringComparer.Ordinal))
+                {
+                    chain.Add(feature);
+                }
+            }
+
+            var url = NormalizeMenuUrl(item.Url);
+            if (url.Length > 0 && PathCovers(url, path) && url.Length >= bestLength)
+            {
+                bestLength = url.Length;
+                best = chain;
+            }
+
+            if (item.Items.Count > 0)
+            {
+                Walk(item.Items, path, chain, ref best, ref bestLength);
+            }
+        }
+    }
+
+    private static string NormalizeMenuUrl(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            return string.Empty;
+        }
+
+        if (Uri.TryCreate(url, UriKind.Absolute, out var absolute))
+        {
+            url = absolute.AbsolutePath;
+        }
+
+        url = url.Split('?', '#')[0];
+        if (!url.StartsWith('/'))
+        {
+            url = "/" + url;
+        }
+
+        url = url.TrimEnd('/');
+        return url.Length == 0 ? "/" : url;
+    }
+
+    private static bool PathCovers(string itemUrl, string path)
+    {
+        if (string.Equals(itemUrl, path, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        return path.StartsWith(itemUrl + "/", StringComparison.OrdinalIgnoreCase);
     }
 
     public virtual void Dispose()

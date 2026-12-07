@@ -17,7 +17,7 @@
             <SufiPageAlert />
             <SufiLayoutHook Name="@LayoutHooks.Body.First" />
             <SufiPageToolbar />
-            @Body
+            <SufiLayoutPage FeatureOff="@FeatureOff" Body="@Body" />
             <SufiLayoutHook Name="@LayoutHooks.Body.Last" />
             <SufiDynamicLayoutComponent />
         </main>

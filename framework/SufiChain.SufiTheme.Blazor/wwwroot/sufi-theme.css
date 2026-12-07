@@ -961,6 +961,18 @@ body:has(.sufi-app-shell--dual-sidebar) {
        defined per-theme in :root / .sb-theme-dark. Kept for markup compatibility. */
 }
 
+/* Short windows tighten the rail before any module icon is dropped. */
+.sufi-icon-rail--compact .sufi-icon-rail-item,
+.sufi-icon-rail--compact .sufi-icon-rail__toolbar .sb-button,
+.sufi-icon-rail--compact .sufi-icon-rail__toolbar button[class*="sb-button"],
+.sufi-icon-rail--compact .sufi-icon-rail__toolbar .theme-switch-btn {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+    max-width: 32px !important;
+}
+
 .sufi-icon-rail__header {
     display: flex;
     align-items: center;
@@ -1131,19 +1143,19 @@ body:has(.sufi-app-shell--dual-sidebar) {
     text-indent: 0 !important;
 }
 
-/* Also handle the SbMenu wrapper */
-.sufi-icon-rail__toolbar .sb-menu {
+/* Also handle the SbMenu wrapper. Folded utilities keep their own panel. */
+.sufi-icon-rail__toolbar:not(.sufi-icon-rail__toolbar--folded) .sb-menu {
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
 /* Allow menu dropdowns to overflow the icon rail */
-.sufi-icon-rail__toolbar .sb-menu-anchor {
+.sufi-icon-rail__toolbar:not(.sufi-icon-rail__toolbar--folded) .sb-menu-anchor {
     position: static;
 }
 
-.sufi-icon-rail__toolbar .sb-menu {
+.sufi-icon-rail__toolbar:not(.sufi-icon-rail__toolbar--folded) .sb-menu {
     position: fixed;
     bottom: 80px;
     left: 70px;
@@ -1153,9 +1165,94 @@ body:has(.sufi-app-shell--dual-sidebar) {
     z-index: var(--sb-z-dropdown, 1400);
 }
 
-[dir="rtl"] .sufi-icon-rail__toolbar .sb-menu {
+[dir="rtl"] .sufi-icon-rail__toolbar:not(.sufi-icon-rail__toolbar--folded) .sb-menu {
     left: auto;
     right: 70px;
+}
+
+/* Folded utilities stay mounted so the inbox badge can sit on the trigger. */
+.sufi-icon-rail__toolbar--folded {
+    position: relative;
+}
+
+.sufi-icon-rail__utilities-trigger {
+    position: relative;
+    z-index: 1;
+}
+
+.sufi-icon-rail__utilities-panel:not(.sufi-icon-rail__utilities-panel--open) {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.sufi-icon-rail__utilities-panel:not(.sufi-icon-rail__utilities-panel--open) .inbox-bell-anchor {
+    position: static;
+}
+
+.sufi-icon-rail__utilities-panel:not(.sufi-icon-rail__utilities-panel--open) > * {
+    visibility: hidden;
+}
+
+.sufi-icon-rail__utilities-panel:not(.sufi-icon-rail__utilities-panel--open) .inbox-bell-badge {
+    visibility: visible;
+    position: absolute;
+    top: 2px;
+    inset-inline-end: 4px;
+    z-index: 2;
+}
+
+.sufi-icon-rail__utilities-panel--open {
+    position: fixed;
+    bottom: 80px;
+    left: 70px;
+    top: auto;
+    right: auto;
+    z-index: var(--sb-z-dropdown, 1400);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sb-space-1);
+    padding: var(--sb-space-2);
+    background-color: var(--sb-color-surface);
+    border: 1px solid var(--sb-color-border);
+    border-radius: var(--sb-radius-lg);
+    box-shadow: var(--sb-shadow-lg);
+    pointer-events: auto;
+}
+
+[dir="rtl"] .sufi-icon-rail__utilities-panel--open {
+    left: auto;
+    right: 70px;
+}
+
+.sufi-icon-rail__utilities-panel--open .sb-button,
+.sufi-icon-rail__utilities-panel--open .theme-switch-btn {
+    color: var(--sb-color-text) !important;
+}
+
+.sufi-icon-rail__utilities-panel--open .sb-menu-anchor {
+    position: relative;
+}
+
+.sufi-icon-rail__nav .sufi-icon-rail__more-menu.sb-menu {
+    position: fixed;
+    bottom: 80px;
+    left: 70px;
+    top: auto;
+    right: auto;
+    z-index: var(--sb-z-dropdown, 1400);
+    min-width: 200px;
+}
+
+[dir="rtl"] .sufi-icon-rail__nav .sufi-icon-rail__more-menu.sb-menu {
+    left: auto;
+    right: 70px;
+}
+
+.sufi-icon-rail__more-item--active {
+    background-color: var(--sb-color-primary-50);
 }
 
 .sufi-icon-rail__toolbar .theme-switch-btn {
@@ -1184,7 +1281,7 @@ body:has(.sufi-app-shell--dual-sidebar) {
 }
 
 /* Rail language menu opens upward, outside the clipped 60px rail. */
-.sufi-icon-rail .language-menu.sb-menu {
+.sufi-icon-rail__toolbar:not(.sufi-icon-rail__toolbar--folded) .language-menu.sb-menu {
     position: fixed;
     bottom: 80px;
     left: 70px;
@@ -1193,7 +1290,7 @@ body:has(.sufi-app-shell--dual-sidebar) {
     z-index: var(--sb-z-dropdown, 1400);
 }
 
-[dir="rtl"] .sufi-icon-rail .language-menu.sb-menu {
+[dir="rtl"] .sufi-icon-rail__toolbar:not(.sufi-icon-rail__toolbar--folded) .language-menu.sb-menu {
     left: auto;
     right: 70px;
 }

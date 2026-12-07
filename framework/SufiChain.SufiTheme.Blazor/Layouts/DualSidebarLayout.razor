@@ -54,10 +54,10 @@
         </TopBar>
 
         <DualSidebar>
-            <SufiDualSidebar @ref="_dualSidebar" ExpandOnHover="@BlazorOptions.Value.ExpandOnHover" CanExpand="@(_selectedMenuItem?.Items.Any() == true)" KeepOpen="@SectionHeldOpen" Pinned="@_sidebarPinned" PinnedChanged="OnSidebarPinnedChanged"
+            <SufiDualSidebar @ref="_dualSidebar" ExpandOnHover="@BlazorOptions.Value.ExpandOnHover" CanExpand="@HasSection(_selectedMenuItem)" KeepOpen="@SectionHeldOpen" Pinned="@_sidebarPinned" PinnedChanged="OnSidebarPinnedChanged"
                              Open="@_mobileSidebarOpen">
                 <IconRail>
-                    <SufiIconRail Dark="@BlazorOptions.Value.IconRailDarkMode">
+                    <SufiIconRail Dark="@BlazorOptions.Value.IconRailDarkMode" Class="@IconRailClass">
                         <Header>
                             <a href="@BlazorOptions.Value.IconRailHomeUrl"
                                data-enhance-nav="false"
@@ -77,19 +77,68 @@
                             </a>
                         </Header>
                         <ChildContent>
-                            @foreach (var menuItem in MenuItems)
+                            @foreach (var menuItem in VisibleRailItems)
                             {
                                 <IconRailNavItem MenuItem="@menuItem" OnClick="() => SelectMenuItem(menuItem)" IsSelected="@IsMenuItemSelected(menuItem)" />
+                            }
+                            @if (OverflowRailItems.Count > 0)
+                            {
+                                <SbMenu Open="_moreOpen" OpenChanged="OnMoreOpenChanged" Placement="SbPlacement.TopEnd" Class="sufi-icon-rail__more-menu">
+                                    <AnchorContent>
+                                        <button type="button"
+                                                class="sufi-icon-rail-item @(MoreIsActive ? "sufi-icon-rail-item--active" : "")"
+                                                title="@L["More"]"
+                                                aria-label="@L["More"]"
+                                                aria-haspopup="menu"
+                                                aria-expanded="@(_moreOpen ? "true" : "false")"
+                                                @onclick="ToggleMore">
+                                            <SbIcon Name="more-horizontal" Size="SbSize.Md" />
+                                        </button>
+                                    </AnchorContent>
+                                    <ChildContent>
+                                        @foreach (var menuItem in OverflowRailItems)
+                                        {
+                                            <SbMenuItem Class="@(IsMenuItemSelected(menuItem) ? "sufi-icon-rail__more-item--active" : null)"
+                                                        OnClick="() => SelectOverflowItem(menuItem)">
+                                                <Icon>
+                                                    <SbIcon Name="@(string.IsNullOrEmpty(menuItem.Icon) ? "circle" : menuItem.Icon)" Size="SbSize.Sm" />
+                                                </Icon>
+                                                <ChildContent>@menuItem.DisplayName</ChildContent>
+                                            </SbMenuItem>
+                                        }
+                                    </ChildContent>
+                                </SbMenu>
                             }
                         </ChildContent>
                         <Footer>
                             @* System Toolbar items (theme switch, language, user menu, etc.) *@
-                            @if (ToolbarItems.Any())
+                            @if (FoldToolbar)
+                            {
+                                <div class="sufi-icon-rail__toolbar sufi-icon-rail__toolbar--folded">
+                                    <button type="button"
+                                            class="sufi-icon-rail-item sufi-icon-rail__utilities-trigger"
+                                            title="@L["IconRail:Utilities"]"
+                                            aria-label="@L["IconRail:Utilities"]"
+                                            aria-haspopup="menu"
+                                            aria-expanded="@(_utilitiesOpen ? "true" : "false")"
+                                            @onclick="ToggleUtilities">
+                                        <SbIcon Name="sliders" Size="SbSize.Md" />
+                                    </button>
+                                    <div class="sufi-icon-rail__utilities-panel @(_utilitiesOpen ? "sufi-icon-rail__utilities-panel--open" : "")"
+                                         @onkeydown="OnUtilitiesKeyDown">
+                                        @foreach (var item in ToolbarItems)
+                                        {
+                                            <DynamicComponent Type="@item.ComponentType" @key="item.ComponentType" />
+                                        }
+                                    </div>
+                                </div>
+                            }
+                            else if (ToolbarItems.Any())
                             {
                                 <div class="sufi-icon-rail__toolbar">
                                     @foreach (var item in ToolbarItems)
                                     {
-                                        <DynamicComponent Type="@item.ComponentType" />
+                                        <DynamicComponent Type="@item.ComponentType" @key="item.ComponentType" />
                                     }
                                 </div>
                             }
@@ -98,7 +147,7 @@
                     </SufiIconRail>
                 </IconRail>
                 <ExpandPanel>
-                    @if (_selectedMenuItem?.Items.Any() == true)
+                    @if (HasSection(_selectedMenuItem))
                     {
                         <SufiExpandPanel>
                             <Header>
@@ -143,7 +192,7 @@
                 <SufiPageToolbar />
                 
                 <div class="sufi-content-body">
-                    @Body
+                    <SufiLayoutPage FeatureOff="@FeatureOff" Body="@Body" />
                 </div>
                 
                 <SufiLayoutHook Name="@LayoutHooks.Body.Last" />
@@ -238,7 +287,11 @@
     {
         _mobileSidebarOpen = false;
         SyncSelectedMenuItemFromUrl();
-        if (!_sectionDismissed)
+        if (!HasSection(_selectedMenuItem))
+        {
+            _dualSidebar?.Collapse();
+        }
+        else if (!_sectionDismissed)
         {
             _keepFlyoutOpen = true;
         }
@@ -267,7 +320,7 @@
     /// </summary>
     private void OpenFlyoutForCurrentMenu()
     {
-        if (!SectionHeldOpen || _selectedMenuItem?.Items.Any() != true || _dualSidebar is null || !_dualSidebar.CanExpand)
+        if (!SectionHeldOpen || !HasSection(_selectedMenuItem) || _dualSidebar is null || !_dualSidebar.CanExpand)
         {
             return;
         }
@@ -527,6 +580,7 @@
             {
                 _dotNetRef = DotNetObjectReference.Create(this);
                 var isMobile = await JSRuntime.InvokeAsync<bool>("SufiThemeViewportInit", _dotNetRef, MobileBreakpointPx, _viewportListenerId);
+                await JSRuntime.InvokeVoidAsync("SufiThemeIconRailFitInit", _dotNetRef, _viewportListenerId);
                 _viewportInitialized = true;
                 _isMobile = isMobile;
                 StateHasChanged();
@@ -550,6 +604,7 @@
             // Only call JS when we actually initialized in the browser (skip during prerender dispose)
             if (_viewportInitialized && _viewportListenerId != null)
             {
+                await JSRuntime.InvokeVoidAsync("SufiThemeIconRailFitDispose", _viewportListenerId);
                 await JSRuntime.InvokeVoidAsync("SufiThemeViewportDispose", _viewportListenerId);
             }
         }
@@ -647,27 +702,195 @@
     private void SelectMenuItem(ApplicationMenuItem menuItem)
     {
         var alreadySelected = _selectedMenuItem?.Name == menuItem.Name;
-        if (RailFlyout.CollapseOnReClick(alreadySelected, _dualSidebar?.IsPinned == true, _dualSidebar?.IsExpanded == true))
+        if (HasSection(menuItem)
+            && RailFlyout.CollapseOnReClick(alreadySelected, _dualSidebar?.IsPinned == true, _dualSidebar?.IsExpanded == true))
         {
             _dualSidebar?.Collapse();
             return;
         }
 
         _selectedMenuItem = menuItem;
-        if (menuItem.Items.Any())
+        if (HasSection(menuItem))
         {
             _dualSidebar?.Expand();
             _focusFlyoutLinks = true;
         }
-        else if (!string.IsNullOrWhiteSpace(menuItem.Url))
+        else
         {
-            NavigationManager.NavigateTo(menuItem.Url);
+            var url = FirstPageUrl(menuItem);
+            if (!string.IsNullOrWhiteSpace(url))
+            {
+                NavigationManager.NavigateTo(url);
+            }
+
+            _dualSidebar?.Collapse();
         }
         StateHasChanged();
+    }
+
+    /// <summary>
+    /// A rail icon with two or more pages opens the section. One page opens that page full width.
+    /// </summary>
+    private static bool HasSection(ApplicationMenuItem? item) =>
+        item != null && CountPageUrls(item) > 1;
+
+    private static int CountPageUrls(ApplicationMenuItem item)
+    {
+        var count = string.IsNullOrWhiteSpace(item.Url) ? 0 : 1;
+        foreach (var child in item.Items)
+        {
+            count += CountPageUrls(child);
+        }
+
+        return count;
+    }
+
+    private static string? FirstPageUrl(ApplicationMenuItem item)
+    {
+        if (!string.IsNullOrWhiteSpace(item.Url))
+        {
+            return item.Url;
+        }
+
+        foreach (var child in item.Items)
+        {
+            var url = FirstPageUrl(child);
+            if (!string.IsNullOrWhiteSpace(url))
+            {
+                return url;
+            }
+        }
+
+        return null;
     }
 
     private bool IsMenuItemSelected(ApplicationMenuItem menuItem)
     {
         return _selectedMenuItem?.Name == menuItem.Name;
+    }
+
+    private bool _railMeasured;
+    private int _railHeight;
+    private int _railHeaderHeight;
+    private int _railFooterChrome;
+    private int _railAvatarHeight;
+    private int _railNavChrome;
+    private int _railGap;
+    private bool _moreOpen;
+    private bool _utilitiesOpen;
+
+    private IconRailFitResult RailFit =>
+        _railMeasured
+            ? IconRailFit.Resolve(
+                _railHeight,
+                _railHeaderHeight,
+                _railFooterChrome,
+                _railAvatarHeight,
+                _railNavChrome,
+                ToolbarItems.Count,
+                MenuItems.Count,
+                _railGap)
+            : new IconRailFitResult(IconRailFitMode.Normal, MenuItems.Count);
+
+    private string? IconRailClass =>
+        RailFit.Mode == IconRailFitMode.Normal ? null : "sufi-icon-rail--compact";
+
+    private bool FoldToolbar => RailFit.FoldsToolbar(ToolbarItems.Count);
+
+    private IReadOnlyList<ApplicationMenuItem> VisibleRailItems =>
+        MenuItems.Take(Math.Max(0, RailFit.VisibleModuleCount)).ToList();
+
+    private IReadOnlyList<ApplicationMenuItem> OverflowRailItems =>
+        RailFit.Mode == IconRailFitMode.CompactFoldedOverflow
+            ? MenuItems.Skip(Math.Max(0, RailFit.VisibleModuleCount)).ToList()
+            : Array.Empty<ApplicationMenuItem>();
+
+    private bool MoreIsActive => OverflowRailItems.Any(IsMenuItemSelected);
+
+    [JSInvokable]
+    public void OnIconRailMeasured(int railHeight, int headerHeight, int footerChrome, int avatarHeight, int navChrome, int gap)
+    {
+        if (_railMeasured
+            && _railHeight == railHeight
+            && _railHeaderHeight == headerHeight
+            && _railFooterChrome == footerChrome
+            && _railAvatarHeight == avatarHeight
+            && _railNavChrome == navChrome
+            && _railGap == gap)
+        {
+            return;
+        }
+
+        _railMeasured = true;
+        _railHeight = railHeight;
+        _railHeaderHeight = headerHeight;
+        _railFooterChrome = footerChrome;
+        _railAvatarHeight = avatarHeight;
+        _railNavChrome = navChrome;
+        _railGap = gap;
+        if (RailFit.Mode != IconRailFitMode.CompactFoldedOverflow)
+        {
+            _moreOpen = false;
+        }
+
+        if (!FoldToolbar)
+        {
+            _utilitiesOpen = false;
+        }
+
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public void OnIconRailUtilitiesDismiss()
+    {
+        if (!_utilitiesOpen)
+        {
+            return;
+        }
+
+        _utilitiesOpen = false;
+        StateHasChanged();
+    }
+
+    private void OnMoreOpenChanged(bool open)
+    {
+        _moreOpen = open;
+        if (open)
+        {
+            _utilitiesOpen = false;
+        }
+    }
+
+    private void ToggleMore()
+    {
+        _moreOpen = !_moreOpen;
+        if (_moreOpen)
+        {
+            _utilitiesOpen = false;
+        }
+    }
+
+    private void ToggleUtilities()
+    {
+        _utilitiesOpen = !_utilitiesOpen;
+        if (_utilitiesOpen)
+        {
+            _moreOpen = false;
+        }
+    }
+
+    private void OnUtilitiesKeyDown(KeyboardEventArgs args)
+    {
+        if (args.Key == "Escape")
+        {
+            _utilitiesOpen = false;
+        }
+    }
+
+    private void SelectOverflowItem(ApplicationMenuItem menuItem)
+    {
+        _moreOpen = false;
+        SelectMenuItem(menuItem);
     }
 }
