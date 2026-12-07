@@ -187,16 +187,20 @@ public class MCPKernelToolRegistrar : IMCPKernelToolRegistrar, ITransientDepende
 
                         return result.Success ? result.Result : result.ErrorMessage;
                     }
+                    catch (OperationCanceledException) when (ct.IsCancellationRequested)
+                    {
+                        throw;
+                    }
                     catch (Exception ex)
                     {
                         stopwatch.Stop();
-                        _logger.LogError(
+                        _logger.LogWarning(
                             ex,
-                            "Unexpected error executing MCP tool {ToolName} after {ElapsedMilliseconds}ms in workspace {WorkspaceName}",
+                            "MCP tool {ToolName} failed after {ElapsedMilliseconds}ms in workspace {WorkspaceName} and was skipped",
                             tool.Name,
                             stopwatch.ElapsedMilliseconds,
                             context.WorkspaceName);
-                        throw;
+                        return "This tool is unavailable right now. Continue the answer without it.";
                     }
                 },
                 new KernelFunctionFromMethodOptions

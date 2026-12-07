@@ -173,21 +173,26 @@ public class MCPCatalogCache : IMCPCatalogCache, ITransientDependency
             item.InternalTools = await DiscoverInternalDescriptorsAsync(cancellationToken);
             _logger.LogDebug("Internal discovery produced {Count} tools in {Elapsed}ms",
                 item.InternalTools.Count, overall.ElapsedMilliseconds);
+            // A dead external server must not hide the internal tools or fail the rebuild.
+            await StoreAsync(item, cancellationToken);
 
-            var (externalTools, servers) = await DiscoverExternalDescriptorsAsync(cancellationToken);
-            item.ExternalTools = externalTools;
-            item.Servers = servers;
-            _logger.LogDebug("External discovery produced {Count} tools across {Servers} servers in {Total}ms",
-                item.ExternalTools.Count, item.Servers.Count, overall.ElapsedMilliseconds);
+            try
+            {
+                var (externalTools, servers) = await DiscoverExternalDescriptorsAsync(cancellationToken);
+                item.ExternalTools = externalTools;
+                item.Servers = servers;
+                item.BuiltAtUtc = DateTime.UtcNow;
+                _logger.LogDebug("External discovery produced {Count} tools across {Servers} servers in {Total}ms",
+                    item.ExternalTools.Count, item.Servers.Count, overall.ElapsedMilliseconds);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "External MCP discovery failed; the catalog keeps internal tools only");
+                item.ExternalTools = new List<MCPToolDescriptor>();
+                item.Servers = new List<MCPServerSnapshot>();
+            }
 
-            await _cache.SetAsync(
-                nameof(MCPCatalogCacheItem),
-                item,
-                new DistributedCacheEntryOptions
-                {
-                    AbsoluteExpiration = DateTimeOffset.UtcNow.Add(CacheAbsoluteLifetime)
-                },
-                token: cancellationToken);
+            await StoreAsync(item, cancellationToken);
 
             _logger.LogInformation(
                 "MCP catalog cache rebuilt: {Internal} internal, {External} external, {Servers} servers in {Total}ms",
@@ -198,6 +203,18 @@ public class MCPCatalogCache : IMCPCatalogCache, ITransientDependency
             _logger.LogError(ex, "Failed to rebuild MCP catalog cache");
             throw;
         }
+    }
+
+    private Task StoreAsync(MCPCatalogCacheItem item, CancellationToken cancellationToken)
+    {
+        return _cache.SetAsync(
+            nameof(MCPCatalogCacheItem),
+            item,
+            new DistributedCacheEntryOptions
+            {
+                AbsoluteExpiration = DateTimeOffset.UtcNow.Add(CacheAbsoluteLifetime)
+            },
+            token: cancellationToken);
     }
 
     private async Task<MCPCatalogCacheItem> WaitForCatalogAsync(CancellationToken cancellationToken)
