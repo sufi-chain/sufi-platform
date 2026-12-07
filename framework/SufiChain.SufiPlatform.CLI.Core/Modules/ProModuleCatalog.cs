@@ -289,7 +289,7 @@ internal static class ProModuleCatalog
             PackageId = packageId,
             ModuleType = moduleType,
             DatabaseProvider = databaseProvider,
-            VersionProperty = "SufiProVersion"
+            VersionProperty = "SufiVersion"
         };
     }
 }

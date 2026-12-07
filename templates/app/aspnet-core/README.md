@@ -84,8 +84,7 @@ sufi new MyCompany.MyProject --no-default-modules --modules cms,forms
 
 Use `sufi new --list-modules` to see all keys.
 
-Published feature packs use `SufiProVersion` from `versions.props`. It defaults to
-`SufiVersion` and can be changed independently when pro packages use another release line.
+Published feature packs use `SufiVersion` from `versions.props`.
 
 ## Version
 

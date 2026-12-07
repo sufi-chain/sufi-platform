@@ -160,12 +160,11 @@ public class ProjectBuildContext
         // in case loading from hosts directly (development mode)
         // ============================================================
         Replacements["Sufi.DemoApp"] = Args.SolutionName;
-        Replacements["Sufi"] = Args.CompanyName;
         Replacements["DemoApp"] = Args.ProjectName;
-        
-        // Lowercase legacy versions
+
+        // Keep the Sufi package prefix and SufiVersion property. A bare "Sufi"
+        // replacement rewrites SufiChain.SufiPlatform package ids.
         Replacements["sufiplatform.demoapp"] = Args.SolutionName.ToLowerInvariant();
-        Replacements["sufiplatform"] = Args.CompanyName.ToLowerInvariant();
         Replacements["demoapp"] = Args.ProjectName.ToLowerInvariant();
         
         // Legacy connection string database name
