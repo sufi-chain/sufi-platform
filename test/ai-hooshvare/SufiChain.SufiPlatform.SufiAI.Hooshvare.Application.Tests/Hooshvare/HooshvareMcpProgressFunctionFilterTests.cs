@@ -104,11 +104,12 @@ public class HooshvareMcpProgressFunctionFilterTests
     {
         var (kernel, function, progress) = await RegisterToolAsync("calendar.search_events", fails: true);
 
-        await Should.ThrowAsync<InvalidOperationException>(() => kernel.InvokeAsync(function));
+        var result = await kernel.InvokeAsync(function);
 
+        result.ToString().ShouldBe("This tool is unavailable right now. Continue the answer without it.");
         progress.Count.ShouldBe(2);
         progress[1].Stage.ShouldBe(HooshvareTurnProgressStages.ToolResult);
-        progress[1].Status.ShouldBe(HooshvareTurnProgressStatuses.Failed);
+        progress[1].Status.ShouldBe(HooshvareTurnProgressStatuses.Succeeded);
         progress.ShouldAllBe(step => step.ToolName == "calendar.search_events");
     }
 
