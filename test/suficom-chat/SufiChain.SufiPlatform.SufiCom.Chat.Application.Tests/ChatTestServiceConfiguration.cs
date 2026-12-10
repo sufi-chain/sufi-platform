@@ -31,6 +31,8 @@ using SufiChain.SufiPlatform.SufiCom.Chat.Usage;
 using SufiChain.SufiPlatform.SufiAI;
 
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Agents;
+using SufiChain.SufiPlatform.SufiAI.MCP.Abstractions;
+using SufiChain.SufiPlatform.SufiCom.Chat.Messages;
 
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
 
@@ -71,7 +73,12 @@ public static class ChatTestServiceConfiguration
         // Assistant turns activate the hooshvare orchestrator. The chat fixtures do not host its database.
         context.Services.Replace(ServiceDescriptor.Singleton(EmptyRepository<AgentRun>()));
         context.Services.Replace(ServiceDescriptor.Singleton(EmptyRepository<AgentHooshvareAddition>()));
+        context.Services.Replace(ServiceDescriptor.Singleton(EmptyRepository<ChatAgentProfile>()));
+        context.Services.Replace(ServiceDescriptor.Singleton(EmptyRepository<ChatAgentSkill>()));
+        context.Services.Replace(ServiceDescriptor.Singleton(EmptyRepository<ChatAgentRoutine>()));
         context.Services.Replace(ServiceDescriptor.Singleton(Substitute.For<IHooshvareDefinitionRepository>()));
+        context.Services.Replace(ServiceDescriptor.Singleton(EmptyQuestionCards()));
+        context.Services.Replace(ServiceDescriptor.Singleton(EmptyToolRegistry()));
         context.Services.Replace(ServiceDescriptor.Transient<ChatAttachmentStructureEnsurer, SkippingChatAttachmentStructureEnsurer>());
 
         context.Services.AddSingleton<RecordingChatRealtimeNotifier>();
@@ -188,6 +195,23 @@ public static class ChatTestServiceConfiguration
 
             sp.GetRequiredService<ConfigurableAiService>()));
 
+    }
+
+    private static IChatQuestionCardRepository EmptyQuestionCards()
+    {
+        var cards = Substitute.For<IChatQuestionCardRepository>();
+        cards.GetListBySessionAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns([]);
+        return cards;
+    }
+
+    private static IMCPToolRegistry EmptyToolRegistry()
+    {
+        var tools = Substitute.For<IMCPToolRegistry>();
+        tools.GetInternalToolsAsync(Arg.Any<CancellationToken>()).Returns([]);
+        tools.GetCatalogAsync(Arg.Any<CancellationToken>()).Returns([]);
+        tools.ResolveAsync(Arg.Any<IReadOnlyCollection<string>>(), Arg.Any<CancellationToken>())
+            .Returns(new MCPToolResolutionResult());
+        return tools;
     }
 
     private static IRepository<TEntity, Guid> EmptyRepository<TEntity>()
