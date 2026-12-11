@@ -90,6 +90,17 @@ public class TestHooshvareRuntimeAppService : IHooshvareRuntimeAppService
         };
     }
 
+    public Task<HooshvareRuntimeResultDto> CompleteAgentTurnAsync(
+        ChatAgentDirectTurnRequestDto input,
+        CancellationToken cancellationToken = default)
+    {
+        return SendAsync(new HooshvareRuntimeRequestDto
+        {
+            Message = input.Message,
+            SessionId = input.SessionId
+        }, cancellationToken);
+    }
+
     public async IAsyncEnumerable<HooshvareRuntimeResultDto> StreamAsync(
         HooshvareRuntimeRequestDto input,
         [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken = default)
