@@ -44,7 +44,7 @@ public sealed class StreamableHttpTransportClient : McpRemoteTransportClient
         catch (Exception ex) when (ex is not BusinessException and not OperationCanceledException)
         {
             await DisconnectAsync(CancellationToken.None);
-            Logger.LogError(ex, "Failed to connect to MCP server: {Endpoint}", Endpoint);
+            Logger.LogDebug(ex, "Failed to connect to MCP server: {Endpoint}", Endpoint);
             throw Connection(ex.Message, ex);
         }
         catch

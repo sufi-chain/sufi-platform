@@ -320,9 +320,19 @@ public class MCPCatalogCache : IMCPCatalogCache, ITransientDependency
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex,
-                    "Failed to discover tools from MCP server {Key} ({Transport}) after {Elapsed}ms",
-                    server.Key, server.TransportType, perServer.ElapsedMilliseconds);
+                var root = ex.GetBaseException();
+                if (root is System.Net.Sockets.SocketException or System.Net.Http.HttpRequestException)
+                {
+                    _logger.LogWarning(
+                        "Failed to discover tools from MCP server {Key} ({Transport}) after {Elapsed}ms: {Message}",
+                        server.Key, server.TransportType, perServer.ElapsedMilliseconds, root.Message);
+                }
+                else
+                {
+                    _logger.LogWarning(ex,
+                        "Failed to discover tools from MCP server {Key} ({Transport}) after {Elapsed}ms",
+                        server.Key, server.TransportType, perServer.ElapsedMilliseconds);
+                }
             }
         }
 
