@@ -1,6 +1,8 @@
+using System.Text.Json;
 using NSubstitute;
 using Shouldly;
 using SufiChain.SufiPlatform.SufiAI.MCP.Abstractions;
+using SufiChain.SufiPlatform.SufiAI.MCP.Execution;
 using SufiChain.SufiPlatform.SufiAI.Provider.OpenRouter;
 using SufiChain.SufiPlatform.SufiAI.Workspaces;
 using Xunit;
@@ -92,6 +94,46 @@ public class OpenRouterMcpToolDecisionGateTests
         var reason = await gate.GetBlockReasonAsync(Context(), "read", new Dictionary<string, object?>());
 
         reason.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Gate_sends_the_user_sentence_and_the_bound_desk()
+    {
+        SystemOneDecisionRequest? captured = null;
+        var workspaces = Substitute.For<IWorkspaceRepository>();
+        workspaces.FindByNameAsync("demo", Arg.Any<CancellationToken>())
+            .Returns(new Workspace(Guid.NewGuid(), "demo", AIProviderType.OpenRouter, "model"));
+        var client = Substitute.For<ISystemOneDecisionClient>();
+        client.TryDecideAsync(
+                Arg.Do<SystemOneDecisionRequest>(request => captured = request),
+                Arg.Any<CancellationToken>())
+            .Returns(new SystemOneDecisionResult
+            {
+                Answers = Answers(("off_task", 0.05), ("destructive", 0.02), ("untrusted_input", 0.01))
+            });
+        var gate = new OpenRouterMcpToolDecisionGate(client, workspaces);
+        var agentId = Guid.NewGuid();
+        var projectId = Guid.NewGuid();
+
+        var reason = await gate.GetBlockReasonAsync(
+            new WorkspaceContext
+            {
+                WorkspaceName = "demo",
+                Metadata = new Dictionary<string, object?>
+                {
+                    [McpDecisionContext.UserTextKey] = "هر روز ساعت ۹ خلاصه را بفرست",
+                    [McpDecisionContext.AgentProfileIdKey] = agentId.ToString("D"),
+                    [McpDecisionContext.ProjectIdKey] = projectId.ToString("D")
+                }
+            },
+            "agent.save_routine",
+            new Dictionary<string, object?>());
+
+        reason.ShouldBeNull();
+        var state = JsonSerializer.Serialize(captured!.State);
+        state.ShouldContain("هر روز ساعت ۹");
+        state.ShouldContain(agentId.ToString("D"));
+        state.ShouldContain(projectId.ToString("D"));
     }
 
     [Fact]
