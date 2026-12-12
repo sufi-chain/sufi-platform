@@ -59,8 +59,27 @@ public class ToolLoopLimitTests
         result.Response.Role.ShouldBe(AuthorRole.Assistant);
         result.Response.Content.ShouldBe(Fallback);
         calls().ShouldBe(3);
-        handler.Requests.ShouldBeLessThanOrEqualTo(4);
+        // Three tool rounds, the refused round, and one answer-only attempt that this model leaves empty.
+        handler.Requests.ShouldBeLessThanOrEqualTo(5);
         result.FinishReason.ShouldBe(AIToolLoopFinishReasons.ToolRoundLimit); // logged as a tool limit, not Success
+    }
+
+    [Fact]
+    public async Task Round_limit_keeps_the_reply_when_a_tool_already_finished()
+    {
+        using var handler = new AnswerAfterToolsModel();
+        var (kernel, calls) = CreateKernel(handler);
+        var recorder = Substitute.For<IAIUsageRecorder>();
+
+        var result = await Executor(recorder, new AIToolLoopOptions { MaxToolRounds = 2 })
+            .ExecuteAsync(Request(kernel));
+
+        result.Response.Content.ShouldBe("The page was saved. Review: /panel/cms/pages/d02e1338-1ce2-a489-7457-3a2578890b7d");
+        AIToolLoopFinishReasons.IsLimit(result.FinishReason).ShouldBeFalse();
+        calls().ShouldBe(2);
+        await recorder.Received(1).RecordAsync(
+            Arg.Is<AIUsageRecord>(record => record.IsSuccess),
+            Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -213,6 +232,52 @@ public class ToolLoopLimitTests
                 },
                 usage = new { prompt_tokens = 10, completion_tokens = 5, total_tokens = 15 }
             });
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
+        }
+    }
+
+    /// <summary>Keeps calling tools until the history asks for the finished-work reply, then writes that reply.</summary>
+    private sealed class AnswerAfterToolsModel : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var payload = request.Content == null
+                ? string.Empty
+                : await request.Content.ReadAsStringAsync(cancellationToken);
+            var content = payload.Contains("tool budget", StringComparison.OrdinalIgnoreCase)
+                ? "The page was saved. Review: /panel/cms/pages/d02e1338-1ce2-a489-7457-3a2578890b7d"
+                : null;
+            var body = content == null
+                ? JsonSerializer.Serialize(new
+                {
+                    id = "tool", @object = "chat.completion", created = 1, model = "test-model",
+                    choices = new[]
+                    {
+                        new
+                        {
+                            index = 0, finish_reason = "tool_calls",
+                            message = new
+                            {
+                                role = "assistant", content = (string?)null,
+                                tool_calls = new[] { new { id = "call_page", type = "function", function = new { name = "cms-get_section", arguments = "{}" } } }
+                            }
+                        }
+                    },
+                    usage = new { prompt_tokens = 10, completion_tokens = 5, total_tokens = 15 }
+                })
+                : JsonSerializer.Serialize(new
+                {
+                    id = "answer", @object = "chat.completion", created = 1, model = "test-model",
+                    choices = new[]
+                    {
+                        new
+                        {
+                            index = 0, finish_reason = "stop",
+                            message = new { role = "assistant", content }
+                        }
+                    },
+                    usage = new { prompt_tokens = 12, completion_tokens = 9, total_tokens = 21 }
+                });
             return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
         }
     }

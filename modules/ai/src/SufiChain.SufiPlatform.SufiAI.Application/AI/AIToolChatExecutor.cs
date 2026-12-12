@@ -158,6 +158,27 @@ public class AIToolChatExecutor : IAIToolChatExecutor, ITransientDependency
                 Logger.LogWarning(
                     "AI tool turn hit the tool-round limit. MaxToolRounds={MaxToolRounds}, ElapsedMs={ElapsedMs}",
                     maxRounds, stopwatch.ElapsedMilliseconds);
+                var summarized = await TryWriteResultFromCompletedToolsAsync(
+                    request, chatService, kernel, executionSettings, cancellationToken);
+                if (summarized != null)
+                {
+                    var summarizedUsage = SemanticKernelChatTokenUsageExtractor.Extract(summarized);
+                    await TryRecordAsync(
+                        request.Configuration,
+                        summarized.ModelId,
+                        summarizedUsage,
+                        stopwatch.ElapsedMilliseconds,
+                        isSuccess: true,
+                        cancellationToken: cancellationToken);
+                    return new AIToolChatExecutionResult
+                    {
+                        Response = summarized,
+                        Usage = summarizedUsage,
+                        LatencyMs = stopwatch.ElapsedMilliseconds,
+                        Configuration = request.Configuration
+                    };
+                }
+
                 return await LimitReachedAsync(request, stopwatch.ElapsedMilliseconds, AIToolLoopFinishReasons.ToolRoundLimit, cancellationToken);
             }
 
@@ -227,6 +248,63 @@ public class AIToolChatExecutor : IAIToolChatExecutor, ITransientDependency
         {
             turnTimeout?.Dispose();
         }
+    }
+
+    /// <summary>
+    /// The round guard stops further tool calls. When a tool already returned a result, one answer-only
+    /// call writes that result into the chat instead of replacing it with the canned stop sentence.
+    /// </summary>
+    private async Task<Microsoft.SemanticKernel.ChatMessageContent?> TryWriteResultFromCompletedToolsAsync(
+        AIToolChatExecutionRequest request,
+        IChatCompletionService chatService,
+        Kernel kernel,
+        PromptExecutionSettings? executionSettings,
+        CancellationToken cancellationToken)
+    {
+        if (!HasCompletedToolWork(request.History))
+        {
+            return null;
+        }
+
+        var settings = executionSettings is OpenAIPromptExecutionSettings openAi
+            ? (OpenAIPromptExecutionSettings)OpenAIPromptExecutionSettings.FromExecutionSettings(openAi).Clone()
+            : new OpenAIPromptExecutionSettings();
+        settings.ToolCallBehavior = null;
+        request.History.AddUserMessage(
+            "The tool budget for this turn is spent. Do not call another tool. Reply to the person from the work already done.");
+
+        try
+        {
+            var answer = await chatService.GetChatMessageContentAsync(
+                request.History, settings, kernel, cancellationToken);
+            return string.IsNullOrWhiteSpace(answer.Content) ? null : answer;
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            Logger.LogWarning(exception, "The tool-round limit stopped further calls, and the result reply was not written.");
+            return null;
+        }
+    }
+
+    private static bool HasCompletedToolWork(ChatHistory history)
+    {
+        foreach (var message in history)
+        {
+            foreach (var result in message.Items.OfType<FunctionResultContent>())
+            {
+                var text = result.Result?.ToString() ?? string.Empty;
+                if (!text.Contains("Tool call limit reached", StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /// <summary>
