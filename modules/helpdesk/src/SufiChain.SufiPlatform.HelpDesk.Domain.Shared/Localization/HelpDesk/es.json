@@ -1,0 +1,473 @@
+{
+
+  "culture": "es",
+
+  "texts": {
+
+    "HelpDesk": "Gestión de servicios y flujo de trabajo",
+
+    "Menu:HelpDesk": "Gestión de servicios y flujo de trabajo",
+
+    "HelpDeskProjects": "Proyectos de gestión de servicios y flujo de trabajo",
+
+    "Menu:HelpDeskProjects": "Proyectos",
+
+    "Tags": "Etiquetas",
+
+    "Tag": "Etiqueta",
+
+    "TagName": "Nombre",
+
+    "TagColor": "Color",
+
+    "TagModule": "Módulo",
+
+    "Permission:SufiHelpDesk": "Gestión de servicios y flujo de trabajo",
+
+    "Permission:SufiHelpDesk.Tags": "Gestión de etiquetas",
+
+    "Permission:SufiHelpDesk.Tags.Create": "Crear etiquetas",
+
+    "Permission:SufiHelpDesk.Tags.Edit": "Editar etiquetas",
+
+    "Permission:SufiHelpDesk.Tags.Delete": "Eliminar etiquetas",
+
+    "Permission:SufiHelpDesk.Projects": "Gestión de proyectos",
+
+    "Permission:SufiHelpDesk.Projects.Create": "Crear proyectos",
+
+    "Permission:SufiHelpDesk.Projects.Edit": "Editar proyectos",
+
+    "Permission:SufiHelpDesk.Projects.Delete": "Eliminar proyectos",
+
+    "Permission:SufiHelpDesk.Projects.ManageLanguages": "Gestionar idiomas del proyecto",
+
+    "Permission:SufiHelpDesk.Projects.ManageAIWorkspaces": "Gestionar espacios de trabajo de IA del proyecto",
+
+    "Permission:SufiHelpDesk.Projects.ViewAll": "Ver todos los proyectos",
+
+    "Menu:HelpDeskBudgets": "Presupuestos",
+
+    "Permission:SufiHelpDesk.Budgets": "Ver presupuestos",
+
+    "Permission:SufiHelpDesk.Budgets.Manage": "Administrar presupuestos",
+
+    "Permission:SufiHelpDesk.Budgets.ManageRates": "Administrar tarifas por hora",
+
+    "HelpDesk:TagNameRequired": "El nombre de la etiqueta es obligatorio.",
+
+    "HelpDesk:TagNameTooLong": "El nombre de la etiqueta es demasiado largo.",
+
+    "HelpDesk:TagColorTooLong": "El color de la etiqueta es demasiado largo.",
+
+    "HelpDesk:InvalidLanguageCode": "El código de idioma debe ser un código BCP-47 corto válido como en, fa, ar o en-US.",
+
+    "HelpDesk:DuplicateProjectLanguage": "Este idioma del proyecto ya existe.",
+
+    "HelpDesk:ProjectLanguageNotFound": "No se encontró el idioma del proyecto.",
+
+    "HelpDesk:DefaultLanguageRequired": "No se puede eliminar el idioma predeterminado del proyecto.",
+
+    "HelpDesk:ProjectAccessDenied": "No tiene acceso a este proyecto.",
+
+    "HelpDesk:DuplicateProjectAccessGrant": "Este usuario, rol o unidad organizativa ya tiene acceso al proyecto.",
+
+    "HelpDesk:ProjectAccessPrincipalNotFound": "No se encontró el usuario, rol o unidad organizativa seleccionado.",
+
+    "SufiChain.SufiPlatform.HelpDesk:ProjectAccessDenied": "No tiene acceso a este proyecto.",
+
+    "SufiChain.SufiPlatform.HelpDesk:DuplicateProjectAccessGrant": "Este usuario, rol o unidad organizativa ya tiene acceso al proyecto.",
+
+    "SufiChain.SufiPlatform.HelpDesk:ProjectAccessPrincipalNotFound": "No se encontró el usuario, rol o unidad organizativa seleccionado.",
+
+    "HelpDesk:ProjectSlugAlreadyExists": "Este slug ya está en uso.",
+
+    "SufiChain.SufiPlatform.HelpDesk:ProjectSlugAlreadyExists": "Este slug ya está en uso.",
+
+    "HelpDesk:CreateProject": "Crear proyecto",
+    "HelpDesk:DiscardUnsavedChanges": "Los cambios no están guardados. ¿Cerrar sin guardar?",
+    "HelpDesk:ActiveChangeUnsaved": "El cambio de activo aún no está guardado",
+
+    "HelpDesk:EditProject": "Editar proyecto",
+
+    "HelpDesk:SearchProjects": "Buscar proyectos",
+
+    "HelpDesk:KBSettings": "Configuración de KB",
+
+    "HelpDesk:EnableKnowledgeBase": "Habilitar base de conocimiento",
+
+    "HelpDesk:DefaultLanguage": "Idioma predeterminado",
+
+    "HelpDesk:LanguageDisplayName": "Nombre visible del idioma",
+
+    "HelpDesk:Direction": "Dirección",
+
+    "HelpDesk:Storage": "Almacenamiento",
+
+    "HelpDesk:KnowledgeBasePublic": "Base de conocimiento pública",
+
+    "HelpDesk:KnowledgeBasePublicBadge": "Público",
+
+    "HelpDesk:KnowledgeBaseNotPublic": "No público",
+
+    "HelpDesk:OpenKnowledgeBase": "Abrir",
+
+    "KnowledgeBase": "Base de conocimiento",
+
+    "KnowledgeBase:ProjectSettings": "Configuración del proyecto",
+
+    "KnowledgeBase:RagConsumers": "Quién puede buscar en esta base de conocimiento",
+
+    "KnowledgeBase:RagConsumersDescription": "Hooshvares que pueden buscar en la base de conocimiento de este proyecto.",
+
+    "KnowledgeBase:NoRagConsumers": "No hay consumidores RAG",
+
+    "KnowledgeBase:NoRagConsumersDescription": "Ningún hooshvare está vinculado actualmente a la base de conocimiento de este proyecto.",
+
+    "KnowledgeBase:RagConsumerSource": "Origen: {0}",
+
+    "KnowledgeBase:CategoryNavigation": "Menú",
+
+    "KnowledgeBase:ProjectNotFound": "No se encontró el proyecto de base de conocimiento.",
+
+    "KnowledgeBase:DefaultLanguage": "Idioma predeterminado",
+
+    "KnowledgeBase:Storage": "Almacenamiento",
+
+    "KnowledgeBase:Languages": "Idiomas",
+
+    "KnowledgeBase:SetDefault": "Establecer como predeterminado",
+
+    "KnowledgeBase:RemoveLanguageWarning": "La eliminación de un idioma se bloquea cuando existen artículos en ese idioma. ¿Continuar?",
+
+    "KnowledgeBase:AddLanguage": "Agregar idioma",
+
+    "KnowledgeBase:LanguageDisplayName": "Nombre visible del idioma",
+
+    "KnowledgeBase:Direction": "Dirección",
+
+    "KnowledgeBase:AIWorkspaces": "Espacios de trabajo de IA",
+
+    "KnowledgeBase:AiWorkspaceNotConfigured": "No hay un espacio de trabajo de IA de edición de contenido configurado para este proyecto de base de conocimiento.",
+
+    "KnowledgeBase:WorkspaceIdRequired": "El ID del espacio de trabajo es obligatorio.",
+
+    "KnowledgeBase:WorkspaceName": "Nombre del espacio de trabajo",
+
+    "KnowledgeBase:WorkspacePurpose": "Propósito del espacio de trabajo",
+
+    "KnowledgeBase:AiHooshvare": "Hooshvare de IA",
+
+    "HelpDeskAiWorkspacePurpose:Default": "Predeterminado",
+
+    "HelpDeskAiWorkspacePurpose:RagIndexing": "Búsqueda de conocimiento",
+
+    "HelpDeskAiWorkspacePurpose:LiveChat": "Chat en vivo",
+
+    "HelpDeskAiWorkspacePurpose:Ticketing": "Tickets",
+
+    "HelpDeskAiWorkspacePurpose:ContentEditing": "Edición de contenido",
+
+    "HelpDeskAiWorkspacePurpose:Default:Description": "Hooshvare de respaldo cuando no hay un espacio de trabajo específico para la función.",
+
+    "HelpDeskAiWorkspacePurpose:RagIndexing:Description": "Indexa artículos de la base de conocimiento para búsqueda semántica y respuestas fundamentadas.",
+
+    "HelpDeskAiWorkspacePurpose:LiveChat:Description": "Impulsa las respuestas de IA en conversaciones de chat en vivo con visitantes.",
+
+    "HelpDeskAiWorkspacePurpose:Ticketing:Description": "Ayuda a los operadores con sugerencias de respuesta para tickets.",
+
+    "HelpDeskAiWorkspacePurpose:ContentEditing:Description": "Ayuda a los autores a redactar, refinar y moderar artículos de la base de conocimiento.",
+
+    "KnowledgeBase:AIWorkspacesDescription": "Asigna un hooshvare a cada función. El chat en vivo, los tickets y la edición de artículos los usan.",
+
+    "KnowledgeBase:AssignedAiWorkspaces": "Asignaciones de espacios de trabajo",
+
+    "KnowledgeBase:AssignAiWorkspace": "Asignar",
+
+    "KnowledgeBase:AssignAiWorkspaceHint": "Elige un propósito y un hooshvare, luego guarda la asignación para este proyecto.",
+
+    "KnowledgeBase:AiHooshvareRequired": "Selecciona un hooshvare antes de guardar la asignación.",
+
+    "KnowledgeBase:UnmapWorkspaceConfirm": "¿Eliminar esta asignación de espacio de trabajo de IA del proyecto?",
+
+    "KnowledgeBase:Configured": "Configurado",
+
+    "KnowledgeBase:NotConfigured": "No configurado",
+
+    "KnowledgeBase:ChangeAssignment": "Cambiar",
+
+    "KnowledgeBase:GeneralLanguageCount": "{0} idioma(s) configurado(s)",
+
+    "KnowledgeBase:GeneralAiAssignmentCount": "{0} de {1} propósitos configurados",
+
+    "KnowledgeBase:SelectedHooshvarePreview": "Hooshvare seleccionado: {0}",
+
+    "KnowledgeBase:NoLanguagesConfigured": "Aún no se han agregado idiomas a este proyecto.",
+
+    "KnowledgeBase:NoCategoriesConfigured": "Aún no hay categorías disponibles para la vista previa de navegación.",
+
+    "KnowledgeBase:RepositoryPath": "Ruta del repositorio",
+
+    "KnowledgeBase:MapWorkspace": "Mapear espacio de trabajo",
+
+    "KnowledgeBase:Routes": "Rutas",
+
+    "KnowledgeBase:StorageStatusUnavailable": "El estado de almacenamiento no está disponible para este usuario o configuración del host.",
+
+    "KnowledgeBase:CurrentBranch": "Rama actual",
+
+    "KnowledgeBase:IncludeMediaInGit": "Incluir medios en Git",
+
+    "KnowledgeBase:GitConflictWarning": "Se detectaron conflictos de Git. Resuelve los conflictos del repositorio manualmente antes de guardar.",
+
+    "KnowledgeBase:GitDirtyWarning": "El árbol de trabajo de Git tiene cambios sin confirmar. Confirma o limpia los cambios externos antes de guardar.",
+
+    "KnowledgeBase:Ready": "Listo",
+
+    "KnowledgeBase:RefreshStorageStatus": "Actualizar estado de almacenamiento",
+
+    "KnowledgeBase:Navigation": "Menú",
+
+    "KnowledgeBase:Menu": "Menú",
+
+    "KnowledgeBase:NavigationPreview": "Vista previa de navegación",
+
+    "KnowledgeBase:ProjectMenu": "Menú",
+
+    "KnowledgeBase:ManageProjectMenu": "Gestionar el menú del proyecto",
+
+    "KnowledgeBase:EditCategories": "Editar categorías",
+
+    "LanguageDirection:LTR": "Izquierda a derecha",
+
+    "LanguageDirection:RTL": "Derecha a izquierda",
+
+    "StorageType:None": "Solo base de datos",
+
+    "StorageType:LocalOnly": "Solo local",
+
+    "StorageType:GitBacked": "Respaldado por Git",
+
+    "Enabled": "Habilitado",
+
+    "Disabled": "Deshabilitado",
+
+    "Slug": "Código",
+
+    "Feature:SufiHelpDesk.KnowledgeBase": "Base de conocimiento",
+
+    "Feature:SufiHelpDesk.KnowledgeBase.Description": "Habilita el módulo de base de conocimiento de la gestión de servicios y flujo de trabajo.",
+
+    "Feature:SufiHelpDesk.KnowledgeBase.ArticleHooshvare": "Hooshvare de artículos",
+
+    "Feature:SufiHelpDesk.KnowledgeBase.ArticleHooshvare.Description": "Habilita la edición de artículos asistida por IA.",
+
+    "Feature:SufiHelpDesk.KnowledgeBase.Storage.LocalOnly": "Almacenamiento local de KB",
+
+    "Feature:SufiHelpDesk.KnowledgeBase.Storage.LocalOnly.Description": "Permite que los proyectos de la base de conocimiento reflejen markdown en archivos App_Data.",
+
+    "Feature:SufiHelpDesk.KnowledgeBase.Storage.GitBacked": "Almacenamiento Git de KB",
+
+    "Feature:SufiHelpDesk.KnowledgeBase.Storage.GitBacked.Description": "Permite que los proyectos de la base de conocimiento confirmen markdown en un repositorio Git.",
+
+    "HelpDesk:StorageTypeNotAllowed": "El tipo de almacenamiento seleccionado no está habilitado para este inquilino.",
+
+    "Feature:SufiHelpDesk.LiveChat": "Chat en vivo",
+
+    "Feature:SufiHelpDesk.LiveChat.Description": "Habilita el chat en vivo de la gestión de servicios y flujo de trabajo.",
+
+    "Feature:SufiHelpDesk.LiveChat.AiHandoff": "Transferencia de chat en vivo a IA",
+
+    "Feature:SufiHelpDesk.LiveChat.AiHandoff.Description": "Permite la transferencia a IA en sesiones de chat en vivo.",
+
+    "Feature:SufiHelpDesk.LiveChat.Widget": "Widget de chat en vivo",
+
+    "Feature:SufiHelpDesk.LiveChat.Widget.Description": "Habilita el widget público de chat en vivo.",
+
+    "Feature:SufiHelpDesk.LiveChat.InteractiveIntake": "Recepción interactiva de formularios",
+
+    "Feature:SufiHelpDesk.LiveChat.InteractiveIntake.Description": "Habilita la recepción interactiva de formularios y el paso de idioma en el chat en vivo. Es un indicador de función, no un plan de pago.",
+
+    "Feature:SufiHelpDesk.Ticketing": "Tickets",
+
+    "Feature:SufiHelpDesk.Ticketing.Description": "Habilita tickets de gestión de servicios y flujo de trabajo.",
+
+    "Feature:SufiHelpDesk.Ticketing.AiSuggestions": "Sugerencias de IA para tickets",
+
+    "Feature:SufiHelpDesk.Ticketing.AiSuggestions.Description": "Habilita sugerencias de respuesta de IA para tickets.",
+
+    "Feature:SufiHelpDesk.Ticketing.DynamicIntake": "Recepción dinámica de tickets",
+
+    "Feature:SufiHelpDesk.Ticketing.DynamicIntake.Description": "Permite que cada proyecto de gestión de servicios y flujo de trabajo pida una unidad organizativa, una categoría y un formulario al iniciar un ticket. Permanece desactivado hasta que un plan lo active. Un proyecto sin pasos mantiene el flujo actual.",
+
+    "Feature:SufiHelpDesk.Ticketing.InvoicePayment": "Pago de factura del ticket",
+
+    "Feature:SufiHelpDesk.Ticketing.InvoicePayment.Description": "Si está activo, una factura de ticket pagada por completo marca el ticket como pagado, y un reembolso completo lo marca como reembolsado. Permanece desactivado hasta que un plan lo active.",
+
+    "HelpDesk:AiGroundedReplyUnavailable": "La asistencia de IA no está disponible ahora.",
+
+    "HelpDesk:AiGroundedReplyNoKnowledge": "No pude encontrar artículos relevantes de la base de conocimiento para responder esa pregunta.",
+
+    "HelpDesk:PublicAccess": "Acceso público",
+
+    "HelpDesk:KnowledgeBasePublicSwitch": "La base de conocimiento es pública",
+
+    "HelpDesk:KnowledgeBasePublicHelp": "Cuando está activado, los artículos publicados con acceso Público son visibles para todos en internet. Los artículos internos y privados nunca se hacen públicos.",
+
+    "HelpDesk:KnowledgeBasePublicInactive": "Público (inactivo)",
+
+    "HelpDesk:KnowledgeBaseNotPublicTooltip": "Los visitantes no ven esta base de conocimiento.",
+
+    "HelpDesk:KnowledgeBasePublicLiveTooltip": "Los visitantes ven los artículos públicos.",
+
+    "HelpDesk:KnowledgeBasePublicInactiveTooltip": "La base de conocimiento es pública, pero el proyecto está inactivo.",
+
+    "HelpDesk:SlugRequiredForPublicUrl": "Para tener una dirección pública, primero escribe el slug del proyecto en {0}.",
+
+    "HelpDesk:OpenOnSite": "Abrir en el sitio",
+
+    "HelpDesk:CopyAddress": "Copiar dirección",
+    "HelpDesk:ActionsColumn": "Acciones",
+    "HelpDesk:OpenOnSiteForLanguage": "Abrir {0} en el sitio",
+    "HelpDesk:CopyAddressForLanguage": "Copiar la dirección de {0}",
+
+    "HelpDesk:OpenAfterPublic": "Disponible cuando la base de conocimiento sea pública.",
+
+    "HelpDesk:AddressColumn": "Dirección",
+
+    "HelpDesk:PublicPublishedColumn": "Artículos públicos publicados",
+
+    "HelpDesk:NoPublicArticleYet": "Aún no tiene un artículo público",
+
+    "HelpDesk:PublicArticleSummary": "{0} artículos públicos publicados de {1} artículos",
+
+    "HelpDesk:WarningNotPublicWithArticles": "{0} artículos están marcados como Públicos, pero los visitantes no los verán hasta que la base de conocimiento sea pública.",
+
+    "HelpDesk:WarningPublicEmpty": "La base de conocimiento es pública pero aún no tiene un artículo público publicado; el visitante ve una página vacía.",
+
+    "HelpDesk:WriteArticle": "Escribir un artículo",
+
+    "HelpDesk:WarningInactive": "El proyecto está inactivo; la base de conocimiento pública no está disponible hasta que se active.",
+
+    "HelpDesk:WarningNeverInternal": "Los artículos internos y privados nunca se muestran en el sitio.",
+
+    "HelpDesk:ConfirmMakePublicTitle": "¿Hacer pública la base de conocimiento?",
+
+    "HelpDesk:ConfirmMakePublicBody": "Esto hace visibles para todos en internet {0} artículos públicos publicados en {1}.",
+
+    "HelpDesk:ConfirmMakePublicAction": "Hacer pública",
+
+    "HelpDesk:ConfirmMakePrivateTitle": "¿Dejar de hacer pública la base de conocimiento?",
+
+    "HelpDesk:ConfirmMakePrivateBody": "Los visitantes ya no podrán abrir estas direcciones y los enlaces anteriores mostrarán una página de no encontrado.",
+
+    "HelpDesk:ConfirmMakePrivateAction": "Dejar de ser pública",
+
+    "HelpDesk:KnowledgeBaseNowPublic": "La base de conocimiento ahora es pública",
+
+    "HelpDesk:KnowledgeBaseNowPrivate": "La base de conocimiento ya no es pública",
+
+    "HelpDesk:KnowledgeBasePublicSaveFailed": "No se pudo guardar. El interruptor volvió al valor del servidor.",
+
+    "HelpDesk:AddressCopied": "Dirección copiada",
+
+    "HelpDesk:KnowledgeBaseColumn": "Base de conocimiento",
+
+    "HelpDesk:PublicAccessListHint": "Para mostrar la base de conocimiento en el sitio, active el Acceso público del proyecto.",
+
+    "HelpDesk:Dismiss": "Cerrar",
+
+    "HelpDesk:Cancel": "Cancelar",
+    "HelpDesk:Section.General": "General",
+    "HelpDesk:ProjectNameRequired": "El nombre del proyecto es obligatorio.",
+    "HelpDesk:Section.Ticketing": "Tickets",
+    "HelpDesk:Tab.LiveChatInboxes": "Bandejas de entrada del chat en vivo",
+    "HelpDesk:GoToGeneralSection": "Ir a {0}",
+    "HelpDesk:Section.PublicAccess": "Acceso público",
+    "HelpDesk:Section.Access": "Acceso",
+    "HelpDesk:ProjectAccess": "Acceso al proyecto",
+    "HelpDesk:ProjectAccessHelp": "Cuando este proyecto tiene filas de acceso, solo puede abrirlo un usuario o un rol con acceso, o un miembro directo de una unidad organizativa con acceso. Quien tenga el permiso Ver todos los proyectos puede abrir todos los proyectos. Este acceso no añade los permisos habituales de cada acción. El acceso por unidad organizativa usa solo la membresía directa.",
+    "HelpDesk:AccessPrincipalKind": "Quién",
+    "HelpDesk:AccessPrincipalKind.User": "Usuario",
+    "HelpDesk:AccessPrincipalKind.Role": "Rol",
+    "HelpDesk:AccessPrincipalKind.OrganizationUnit": "Unidad organizativa",
+    "HelpDesk:AccessPrincipalMissing.User": "Usuario eliminado",
+    "HelpDesk:AccessPrincipalMissing.Role": "Rol eliminado",
+    "HelpDesk:AccessPrincipalMissing.OrganizationUnit": "Unidad organizativa eliminada",
+    "HelpDesk:AccessEmpty": "Nadie más tiene este proyecto. Solo quien tenga el permiso Ver todos los proyectos puede abrirlo hasta que agregue una concesión.",
+    "HelpDesk:AccessAdd": "Conceder acceso",
+    "HelpDesk:AccessRemove": "Quitar",
+    "HelpDesk:AccessGrantAdded": "Acceso al proyecto concedido",
+    "HelpDesk:AccessGrantRemoved": "Acceso al proyecto quitado",
+    "HelpDesk:Section.Languages": "Idiomas",
+    "HelpDesk:Section.AiWorkspaces": "IA",
+    "HelpDesk:Section.Menu": "Menú",
+    "HelpDesk:Section.LiveChatInboxes": "En vivo",
+    "HelpDesk:InboxesMovedNotice": "Las bandejas del chat en vivo ahora están en la configuración de cada proyecto. Abra un proyecto y elija Chat en vivo.",
+    "HelpDesk:SectionDisabledByEdition": "La edición de tu espacio de trabajo no incluye este módulo.",
+    "CreationTime": "Fecha de creación",
+    "Setting:SufiHelpDesk.Ticketing.CannedResponsesChunk": "Catálogo de respuestas predefinidas",
+    "Setting:SufiHelpDesk.Ticketing.CannedResponsesChunk.Description": "Almacenamiento interno para respuestas preparadas de la gestión de servicios y flujo de trabajo. Oculto de la interfaz de usuario de configuración.",
+    "Feature:SufiHelpDesk.Usage.MaxProjects": "Máximo de proyectos",
+    "Feature:SufiHelpDesk.Usage.MaxTicketsPerMonth": "Tickets al mes",
+    "Feature:SufiHelpDesk.Usage.MaxAgents": "Máximo de agentes",
+    "Feature:SufiHelpDesk.Usage.MaxKbArticles": "Máximo de artículos",
+    "Feature:SufiHelpDesk.Usage.MaxKbStorageMb": "Almacenamiento de conocimiento (MB)",
+    "Permission:SufiHelpDesk.Settings": "Ajustes de gestión de servicios y flujo de trabajo",
+    "Settings:HelpDesk": "Gestión de servicios y flujo de trabajo",
+    "Settings:HelpDesk:Hint": "Valores de tickets y chat en vivo. Las respuestas preparadas siguen en su página.",
+    "Settings:HelpDesk:GroupTickets": "Tickets",
+    "Settings:HelpDesk:GroupLiveChat": "Chat en vivo",
+    "Settings:HelpDesk:GroupKnowledge": "Base de conocimiento",
+    "Settings:HelpDesk:DefaultAiHooshvare": "Id del Hooshvare predeterminado",
+    "Settings:HelpDesk:TicketPrefix": "Prefijo del número de ticket",
+    "Settings:HelpDesk:SequenceStart": "Inicio de la secuencia",
+    "Settings:HelpDesk:LiveChatInbox": "Bandeja predeterminada del chat",
+    "Settings:HelpDesk:LiveChatInbox:None": "Ninguna",
+    "Settings:HelpDesk:LiveChatInbox:AnonymousHint": "Los visitantes anónimos solo verán al equipo y la nota sin conexión hasta que esta bandeja empiece con IA.",
+    "Settings:HelpDesk:HandoffMinutes": "Minutos antes del traspaso a la IA",
+    "Settings:HelpDesk:HandoffMinutes:Hint": "Cero significa sin traspaso automático.",
+    "Settings:HelpDesk:OperatorDuringAi": "El operador puede enviar en modo IA",
+    "Settings:HelpDesk:QueueWarnMinutes": "Aviso de espera en cola (minutos)",
+    "Settings:HelpDesk:HeartbeatSeconds": "Latido de presencia (segundos)",
+    "Settings:HelpDesk:HeartbeatSeconds:Hint": "Cero sigue el valor configurado.",
+    "Settings:HelpDesk:RetentionDays": "Retención de tickets cerrados (días)",
+    "Settings:HelpDesk:PostReplyToChat": "Publicar respuestas del ticket en el chat vinculado",
+  
+    "HelpDesk:ProjectSettings": "Configuración del proyecto",
+    "HelpDesk:DeactivateConfirm": "¿Desactivar {0}?",
+    "HelpDesk:ActivateConfirm": "¿Activar {0}?",
+    "HelpDesk:Tab.TicketingNotifications": "Notificaciones",
+    "HelpDesk:Tab.TicketingOperations": "Operaciones de billetes",
+    "HelpDesk:Tab.TicketingPriority": "Prioridad del billete",
+    "HelpDesk:Tab.TicketingRouting": "Enrutamiento de boletos",
+    "HelpDesk:Tab.TicketingSla": "Políticas de SLA",
+    "HelpDesk:Tab.TicketingWorkQueues": "Colas de trabajo",
+    "Setting:SufiHelpDesk.DefaultAiHooshvareId": "IA predeterminada hooshvare",
+    "Setting:SufiHelpDesk.DefaultAiHooshvareId.Description": "ID de reserva de inquilino hooshvare cuando falta una asignación de proyecto.",
+    "Setting:SufiHelpDesk.KnowledgeBase.Publishing.RequireApproval": "Requerir aprobación antes de que un artículo publicado cambie",
+    "Setting:SufiHelpDesk.KnowledgeBase.Publishing.RequireApproval.Description": "Cuando está activado, el guardado de un artículo publicado por parte de un editor permanece como borrador hasta que alguien con permiso de publicación lo publique.",
+    "Setting:SufiHelpDesk.LiveChat.AllowOperatorSendDuringAiMode": "Permitir el envío del operador durante el modo AI",
+    "Setting:SufiHelpDesk.LiveChat.AllowOperatorSendDuringAiMode.Description": "Cuando es falso, los operadores deben asumir explícitamente el control antes de enviar mensajes durante el modo AI.",
+    "Setting:SufiHelpDesk.LiveChat.AutoHandoffToAiAfterMinutes": "Transferencia automática a IA (minutos)",
+    "Setting:SufiHelpDesk.LiveChat.AutoHandoffToAiAfterMinutes.Description": "Minutos antes de que los chats en cola se transfieran automáticamente a la IA. Zero desactiva la automatización en v1.",
+    "Setting:SufiHelpDesk.LiveChat.DefaultInboxId": "Bandeja de entrada predeterminada",
+    "Setting:SufiHelpDesk.LiveChat.DefaultInboxId.Description": "Bandeja de entrada de LiveChat predeterminada para el widget.",
+    "Setting:SufiHelpDesk.LiveChat.Presence.HeartbeatSeconds": "Latido de presencia (segundos)",
+    "Setting:SufiHelpDesk.LiveChat.Presence.HeartbeatSeconds.Description": "Intervalo de latidos de presencia del operador en segundos.",
+    "Setting:SufiHelpDesk.LiveChat.QueueWaitWarnMinutes": "Aviso de espera en cola (minutos)",
+    "Setting:SufiHelpDesk.LiveChat.QueueWaitWarnMinutes.Description": "Minutos que espera una sesión antes de que se marque que se acerca al umbral de advertencia.",
+    "Setting:SufiHelpDesk.TicketNumberPrefix": "Prefijo del número de ticket",
+    "Setting:SufiHelpDesk.TicketNumberPrefix.Description": "Prefijo utilizado al generar números de ticket.",
+    "Setting:SufiHelpDesk.TicketNumberSequenceStart": "Inicio de la secuencia",
+    "Setting:SufiHelpDesk.TicketNumberSequenceStart.Description": "Valor inicial para la secuencia de tickets por inquilino.",
+    "Setting:SufiHelpDesk.Ticketing.PostReplyToLinkedChat": "Publicar respuestas a tickets en el chat vinculado",
+    "Setting:SufiHelpDesk.Ticketing.PostReplyToLinkedChat.Description": "Cuando está habilitado, las respuestas manuales a los tickets se reflejan en las sesiones de chat vinculadas.",
+    "Setting:SufiHelpDesk.Ticketing.Retention.ClosedTicketDays": "Retención de tickets cerrados (días)",
+    "Setting:SufiHelpDesk.Ticketing.Retention.ClosedTicketDays.Description": "Los tickets cerrados se conservan hasta que se borre. Este número no es un programa de eliminación.",
+    "Settings:HelpDesk:KbRequireApproval": "Requerir aprobación antes de que un artículo publicado cambie",
+    "Settings:HelpDesk:KbRequireApproval:Hint": "Cuando está activado, el guardado de un artículo publicado por parte de un editor permanece como borrador hasta que alguien con permiso de publicación lo publique."
+  }
+
+}
+

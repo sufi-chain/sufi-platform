@@ -1,0 +1,44 @@
+@inherits ChatPublicComponentBase
+
+<div class="chat-message-attachment">
+    @if (_isLoading)
+    {
+        <div class="chat-message-attachment__loading" aria-hidden="true"></div>
+    }
+    else if (!string.IsNullOrEmpty(_contentUrl) && _kind == ChatMessageAttachmentKind.Audio)
+    {
+        <audio class="chat-message-timeline__voice" controls src="@_contentUrl"></audio>
+    }
+    else if (!string.IsNullOrEmpty(_contentUrl) && _kind == ChatMessageAttachmentKind.Image)
+    {
+        <FileImage FileId="@FileId" DirectUrl="@_contentUrl" />
+        <FileDownloadLink FileId="@FileId" DirectUrl="@_contentUrl" AsButton="false" />
+    }
+    else if (!string.IsNullOrEmpty(_contentUrl) && _kind == ChatMessageAttachmentKind.Video)
+    {
+        <video controls src="@_contentUrl"></video>
+    }
+    else if (!string.IsNullOrEmpty(_contentUrl))
+    {
+        <FileDownloadLink FileId="@FileId" DirectUrl="@_contentUrl" />
+    }
+    else if (_kind == ChatMessageAttachmentKind.Audio)
+    {
+        <div class="chat-message-timeline__voice">
+            <FileAudio FileId="@FileId" ForceAudio="true" />
+        </div>
+    }
+    else if (_kind == ChatMessageAttachmentKind.Image)
+    {
+        <FileImage FileId="@FileId" />
+        <FileDownloadLink FileId="@FileId" AsButton="false" />
+    }
+    else if (_kind == ChatMessageAttachmentKind.Video)
+    {
+        <FileVideo FileId="@FileId" />
+    }
+    else
+    {
+        <FileDownloadLink FileId="@FileId" />
+    }
+</div>

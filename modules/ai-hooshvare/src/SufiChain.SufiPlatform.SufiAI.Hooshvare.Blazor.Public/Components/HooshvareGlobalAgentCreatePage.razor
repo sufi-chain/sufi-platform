@@ -1,0 +1,105 @@
+@namespace SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Components
+@inherits AIHooshvarePublicComponentBase
+@using SufiChain.SufiPlatform.SufiAI.Hooshvare.Agents
+@using SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Launchers
+@using SufiChain.SufiPlatform.SufiCom
+@using SufiChain.SufiPlatform.SufiCom.Chat.Messages
+@using SufiChain.SufiPlatform.SufiCom.Chat.Sessions
+@using Volo.Abp.Data
+@using SufiChain.SufiPlatform.UI.Layout
+@inject IChatAgentDeskAppService Desk
+@inject IChatSessionAppService Sessions
+@inject NavigationManager Navigation
+@inject IPageLayout PageLayout
+@inject IPageTrail PageTrail
+
+<div class="hooshvare-agent-form">
+<SbCard>
+<ChildContent>
+    <SbStepper ActiveIndex="_step" ActiveIndexChanged="ChangeStepAsync" Linear="true" OnFinish="CreateAsync">
+        <SbStep Label="@L["Hooshvare:AgentName"]">
+            <SbTextField @bind-Value="_name" Label="@L["Hooshvare:AgentName"]" Required="true" />
+            @if (!string.IsNullOrWhiteSpace(_nameError))
+            {
+                <p class="hooshvare-agent-form__error" role="alert">@_nameError</p>
+            }
+            <SbTextArea @bind-Value="_instructions" Label="@L["Hooshvare:AgentInstructions"]" Rows="3" />
+        </SbStep>
+        <SbStep Label="@L["Hooshvare:AgentWizardProject"]">
+            <p>@L["Hooshvare:AgentProjectOnlyOne"]</p>
+            <SbAutocomplete TItem="ChatAgentChoiceDto"
+                            SearchFunc="SearchProjectsAsync"
+                            TextField="@(item => item.Name)"
+                            @bind-Value="_project"
+                            MinLength="0"
+                            Label="@L["Hooshvare:AgentProject"]">
+                <ItemTemplate Context="item">
+                    <span>@item.Name</span>
+                    @if (!string.IsNullOrWhiteSpace(item.Detail))
+                    {
+                        <span> · @item.Detail</span>
+                    }
+                </ItemTemplate>
+            </SbAutocomplete>
+            @if (_projectsEmpty)
+            {
+                <p>@L["Hooshvare:AgentProjectEmpty"]</p>
+            }
+        </SbStep>
+        <SbStep Label="@L["Hooshvare:AgentWizardCalendar"]" Optional="true">
+            <p>@L["Hooshvare:AgentDefaultCalendar"]</p>
+            <SbAutocomplete TItem="ChatAgentChoiceDto"
+                            SearchFunc="SearchCalendarsAsync"
+                            TextField="@(item => item.Name)"
+                            Value="_extraCalendar"
+                            ValueChanged="AddCalendarAsync"
+                            MinLength="0"
+                            Label="@L["Hooshvare:AgentCalendar"]" />
+            @if (_calendarsEmpty)
+            {
+                <p>@L["Hooshvare:AgentCalendarEmpty"]</p>
+            }
+            <ul>
+                @foreach (var calendar in _extraCalendars)
+                {
+                    <li>@calendar.Name</li>
+                }
+            </ul>
+            <div class="hooshvare-agent-form__row hooshvare-agent-form__row--clock">
+                <SbTimePicker @bind-Value="_routineTime" Label="@L["Hooshvare:AgentTimeRequired"]" Clearable="false" />
+                @if (_repeat is ChatAgentRepeatKind.Minutes or ChatAgentRepeatKind.Hours)
+                {
+                    <SbTextField @bind-Value="_repeatEvery" Label="@(_repeat == ChatAgentRepeatKind.Minutes ? L["Hooshvare:AgentRepeatEveryMinutes"] : L["Hooshvare:AgentRepeatEveryHours"])" />
+                }
+            </div>
+            <SbTextField @bind-Value="_routineInstruction" Label="@L["Hooshvare:AgentRoutineInstruction"]" />
+            <SbToggleGroup TValue="ChatAgentRepeatKind" @bind-Value="_repeat" Size="SbSize.Sm" Class="sb-toggle-group--track">
+                <SbToggleItem Value="ChatAgentRepeatKind.None" Text="@L["Hooshvare:AgentRepeatNone"]" />
+                <SbToggleItem Value="ChatAgentRepeatKind.Minutes" Text="@L["Hooshvare:AgentRepeatMinutes"]" />
+                <SbToggleItem Value="ChatAgentRepeatKind.Hours" Text="@L["Hooshvare:AgentRepeatHours"]" />
+                <SbToggleItem Value="ChatAgentRepeatKind.Daily" Text="@L["Hooshvare:AgentRepeatDaily"]" />
+                <SbToggleItem Value="ChatAgentRepeatKind.Weekly" Text="@L["Hooshvare:AgentRepeatWeekly"]" />
+                <SbToggleItem Value="ChatAgentRepeatKind.Monthly" Text="@L["Hooshvare:AgentRepeatMonthly"]" />
+                <SbToggleItem Value="ChatAgentRepeatKind.Yearly" Text="@L["Hooshvare:AgentRepeatYearly"]" />
+            </SbToggleGroup>
+        </SbStep>
+        <SbStep Label="@L["Hooshvare:AgentWizardReview"]">
+            <p>@_name</p>
+            <p>@(_project?.Name ?? L["Hooshvare:AgentProjectEmpty"].Value)</p>
+            @foreach (var calendar in _extraCalendars)
+            {
+                <p>@calendar.Name</p>
+            }
+            @if (!string.IsNullOrWhiteSpace(_routineInstruction) && _routineTime is TimeOnly time)
+            {
+                <p>@_routineInstruction · @time.ToString("HH:mm")</p>
+            }
+        </SbStep>
+    </SbStepper>
+    @if (!string.IsNullOrWhiteSpace(_createError))
+    {
+        <p class="hooshvare-agent-index__error" role="alert">@_createError</p>
+    }
+</ChildContent>
+</SbCard>
+</div>

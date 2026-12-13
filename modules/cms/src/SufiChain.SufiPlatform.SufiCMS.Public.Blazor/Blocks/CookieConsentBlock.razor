@@ -1,0 +1,17 @@
+@inherits CmsBlockComponentBase
+
+@if (Context.Site.CookieConsentEnabled || BoolAttr("always", false))
+{
+    <div class="cms-cookie-consent" data-cms-cookie-consent role="region" aria-label="@L["Block:CookieConsent:Label"]" hidden>
+        <p class="cms-cookie-consent__message">@(Attr("message") ?? L["Block:CookieConsent:Message"].Value)</p>
+        @if (PolicyUrl != null)
+        {
+            <a class="cms-cookie-consent__policy" href="@PolicyUrl">@L["Block:CookieConsent:Policy"]</a>
+        }
+        <div class="cms-cookie-consent__actions">
+            <SbButton Type="button" data-cms-consent="granted">@L["Block:CookieConsent:Accept"]</SbButton>
+            <SbButton Type="button" data-cms-consent="denied">@L["Block:CookieConsent:Decline"]</SbButton>
+        </div>
+    </div>
+    @((MarkupString)ScriptTag)
+}

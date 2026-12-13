@@ -1,0 +1,16 @@
+@namespace SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Components
+@inherits AIHooshvarePublicComponentBase
+@using SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Launchers
+@using Volo.Abp.Features
+@inject IFeatureChecker FeatureChecker
+
+@if (_visible)
+{
+    <SbButton Variant="SbButtonVariant.Ghost"
+              Size="SbSize.Sm"
+              OnClick="OpenAsync"
+              title="@L["Hooshvare:ChatAgent"]"
+              Class="@(_here ? "chat-agent-rail-button chat-agent-rail-button--here" : "chat-agent-rail-button")">
+        <SbIcon Name="bot" Size="SbSize.Md" />
+    </SbButton>
+}

@@ -1,0 +1,393 @@
+@namespace SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Pages.AI.Hooshvare
+@page "/panel/admin/ai/hooshvare/new"
+@page "/panel/admin/ai/hooshvare/{HooshvareId:guid}/edit"
+@inherits AIHooshvareComponentBase
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(SufiChain.SufiPlatform.SufiAI.Hooshvare.Permissions.AIHooshvarePermissions.Default)]
+
+<SufiPageToolbar>
+    <SbButton Color="SbColor.Primary" OnClick="@SaveAsync" Loading="@_saving" Disabled="@(!_formReady || _loading)">
+        @L["Save"]
+    </SbButton>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@Cancel">@L["Hooshvare:Leave"]</SbButton>
+</SufiPageToolbar>
+
+<div class="hooshvare-editor-page">
+    <div class="hooshvare-editor-page__body">
+        @if (_loading)
+        {
+            <SbCard>
+                <SbStack Direction="SbStackDirection.Row" Gap="3" Align="SbAlign.Center">
+                    <SbProgress Indeterminate="true" aria-label="@L["Loading"]" Type="SbProgressType.Circular" />
+                    <SbText>@L["Loading"]</SbText>
+                </SbStack>
+            </SbCard>
+        }
+        else if (_formReady)
+        {
+            <div class="hooshvare-editor" @key="_capabilityValidationVersion">
+                @if (_defaultsLoaded)
+                {
+                    <SbAlert Severity="SbAlertSeverity.Info">@L["Hooshvare:DefaultsLoaded"]</SbAlert>
+                }
+                @if (!string.IsNullOrEmpty(_formError))
+                {
+                    <SbAlert Severity="SbAlertSeverity.Danger" role="alert">@_formError</SbAlert>
+                }
+                <SbTabs @bind-ActiveIndex="_editorTabIndex">
+                    <SbTab Label="@L["Hooshvare:CreateStepBasics"]">
+                        <SbStack Gap="3">
+                            @if (IsCreate)
+                            {
+                                <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@L["Hooshvare:Etymology"]</SbText>
+                            }
+                            <SbGrid Columns="1" ColumnsMd="2" Gap="3">
+                                <SbTextField @bind-Value="DisplayName"
+                                             Label="@L["Hooshvare:DisplayName"]"
+                                             Placeholder="@NamePlaceholder"
+                                             Required="true" />
+                                <div class="hooshvare-readonly-field" data-field="source-module">
+                                    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Hooshvare:SourceModule"]</SbText>
+                                    @if (ResolveCodeName("Hooshvare:SourceModule", DisplaySourceModule) is { } sourcemoduleName)
+                                    {
+                                        <SbText>@sourcemoduleName</SbText>
+                                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted"><bdi dir="ltr">@DisplaySourceModule</bdi></SbText>
+                                    }
+                                    else
+                                    {
+                                        <SbText><bdi dir="ltr">@DisplaySourceModule</bdi></SbText>
+                                    }
+                                </div>
+                                <SbSimpleSelect TValue="HooshvareKind" Value="@_editKind" ValueChanged="@OnEditKindChangedAsync" Label="@L["Hooshvare:Kind"]" Disabled="@_editIsStatic">
+                                    <SbSelectOption TValue="HooshvareKind" Value="HooshvareKind.Assistant">@ResolveKind(HooshvareKind.Assistant)</SbSelectOption>
+                                    <SbSelectOption TValue="HooshvareKind" Value="HooshvareKind.Copilot" Disabled="true">@ResolveKind(HooshvareKind.Copilot)</SbSelectOption>
+                                    <SbSelectOption TValue="HooshvareKind" Value="HooshvareKind.Agent" Disabled="true">@ResolveKind(HooshvareKind.Agent)</SbSelectOption>
+                                </SbSimpleSelect>
+                                @if (_editIsStatic)
+                                {
+                                    <div class="hooshvare-readonly-field" data-field="purpose">
+                                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Hooshvare:Purpose"]</SbText>
+                                        @if (ResolveCodeName("Hooshvare:Purpose", _editPurpose) is { } purposeName)
+                                        {
+                                            <SbText>@purposeName</SbText>
+                                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted"><bdi dir="ltr">@_editPurpose</bdi></SbText>
+                                        }
+                                        else
+                                        {
+                                            <SbText><bdi dir="ltr">@_editPurpose</bdi></SbText>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <SbTextField @bind-Value="_editPurpose" Label="@L["Hooshvare:Purpose"]" Required="true" />
+                                }
+                            </SbGrid>
+                            @if (!string.IsNullOrWhiteSpace(_nameError))
+                            {
+                                <SbAlert Color="SbColor.Danger">@_nameError</SbAlert>
+                            }
+                            @if (IsCreate)
+                            {
+                                <SbText Color="SbColor.Muted">@L["Hooshvare:CreateNameHelp"]</SbText>
+                                <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">
+                                    @ResolveCreateKindHelp(_editKind)
+                                </SbText>
+                            }
+                            @if (_editIsStatic)
+                            {
+                                <SbAlert Color="SbColor.Info">@L["Hooshvare:SeedIdentityHelp"]</SbAlert>
+                            }
+                            @if (_editWorkspaceMissing && !IsCreate)
+                            {
+                                <SbAlert Color="SbColor.Warning">@L["Hooshvare:WorkspaceMissingSelectNew"]</SbAlert>
+                            }
+                            @if (IsCreate && _activeWorkspaces.Count == 0)
+                            {
+                                <SbAlert Color="SbColor.Warning">@L["Hooshvare:CreateNoActiveWorkspace"]</SbAlert>
+                            }
+                            else
+                            {
+                                <SbSimpleSelect TValue="Guid" Value="@_editWorkspaceId" ValueChanged="@OnWorkspaceSelectedAsync" Label="@L["Hooshvare:WorkspaceName"]" Searchable="true">
+                                    @if (!IsCreate)
+                                    {
+                                        <SbSelectOption TValue="Guid" Value="@Guid.Empty">@L["Hooshvare:SelectWorkspace"]</SbSelectOption>
+                                    }
+                                    @foreach (var workspace in WorkspaceChoices)
+                                    {
+                                        <SbSelectOption TValue="Guid" Value="@workspace.Id">
+                                            @FormatWorkspaceLabel(workspace)
+                                        </SbSelectOption>
+                                    }
+                                </SbSimpleSelect>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(_workspaceError))
+                            {
+                                <SbAlert Color="SbColor.Danger">@_workspaceError</SbAlert>
+                            }
+                            @if (_selectedWorkspace != null)
+                            {
+                                var summary = SplitWorkspaceSummaryTemplate();
+                                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted" Class="hooshvare-workspace-summary" data-testid="workspace-summary">
+                                    @summary.Before<bdi dir="ltr">@_selectedWorkspace.Provider</bdi>@summary.Between<bdi dir="ltr">@_selectedWorkspace.Model</bdi>@summary.After
+                                </SbText>
+                                @if (!_selectedWorkspace.IsActive)
+                                {
+                                    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Warning" role="alert">@L["Hooshvare:WorkspaceInactive"]</SbText>
+                                }
+                            }
+                            <SbTextArea Value="@_editDescription" ValueChanged="@((string? value) => _editDescription = value)" Label="@L["Description"]" Rows="2" />
+                            <SbStack Direction="SbStackDirection.Row" Gap="3" Wrap="true" Class="align-items-center">
+                                <SbSwitch @bind-Value="_editIsEnabled" Label="@L["Hooshvare:IsEnabled"]" />
+                                <SbBadge Color="@(_editIsEnabled ? SbColor.Success : SbColor.Muted)">
+                                    @(_editIsEnabled ? L["Enabled"] : L["Disabled"])
+                                </SbBadge>
+                                <SbSwitch @bind-Value="_editIsPublic" Label="@L["Hooshvare:IsPublic"]" HelperText="@L["Hooshvare:CreatePublicHelp"]" />
+                                <SbBadge Color="@(_editIsPublic ? SbColor.Info : SbColor.Muted)">
+                                    @(_editIsPublic ? L["Hooshvare:IsPublic"] : L["Hooshvare:Private"])
+                                </SbBadge>
+                            </SbStack>
+                        </SbStack>
+                    </SbTab>
+                    <SbTab Label="@L["Hooshvare:CreateStepInstructions"]">
+                        <SbStack Gap="3">
+                            @if (!IsCreate)
+                            {
+                                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted" Class="hooshvare-prompt-version" data-testid="prompt-version">
+                                    @L["Hooshvare:PromptVersionLabel", HooshvareDigits.ToUiDigits(_editPromptVersion)]
+                                </SbText>
+                            }
+                            <SbTextArea Value="@_editSystemPrompt"
+                                        ValueChanged="@OnSystemPromptChangedAsync"
+                                        Label="@L["Hooshvare:SystemPrompt"]"
+                                        Placeholder="@InstructionsPlaceholder"
+                                        Rows="12"
+                                        dir="auto" />
+                            @if (!string.IsNullOrWhiteSpace(_instructionsError))
+                            {
+                                <SbAlert Color="SbColor.Danger">@_instructionsError</SbAlert>
+                            }
+                            @if (IsCreate)
+                            {
+                                <SbText Color="SbColor.Muted">@L["Hooshvare:CreateInstructionsHelp"]</SbText>
+                            }
+                            <HooshvareShortcutPromptsEditor Value="@_editShortcutPromptsJson"
+                                                            ValueChanged="@OnShortcutPromptsChangedAsync"
+                                                            ReadOnly="@_editIsStatic" />
+                        </SbStack>
+                    </SbTab>
+                    <SbTab Label="@L["Hooshvare:Capabilities"]">
+                        <div class="hooshvare-settings-groups">
+                            <SbText Color="SbColor.Muted">@L["Hooshvare:CapabilitiesHint"]</SbText>
+                            <details class="hooshvare-settings-section" open>
+                                <summary>@L["Hooshvare:ConversationSettings"]</summary>
+                                <div class="hooshvare-settings-section__body">
+                                    <SbSwitch @bind-Value="_editPersistChatSession" Label="@L["Hooshvare:PersistChatSession"]" />
+                                    <SbText Weight="SbFontWeight.Semibold">@L["Hooshvare:ComposerTools"]</SbText>
+                                    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Hooshvare:ComposerToolsHint"]</SbText>
+                                    <SbSwitch @bind-Value="_editAllowComposerEmoji" Label="@L["Hooshvare:AllowComposerEmoji"]" />
+                                    <SbSwitch @bind-Value="_editAllowComposerAudio" Label="@L["Hooshvare:AllowComposerAudio"]" />
+                                    <SbSwitch @bind-Value="_editAllowComposerAttachment" Label="@L["Hooshvare:AllowComposerAttachment"]" />
+                                    <SbSwitch @bind-Value="_editAllowComposerContext" Label="@L["Hooshvare:AllowComposerContext"]" />
+                                </div>
+                            </details>
+                            <details class="hooshvare-settings-section" open="@(_capabilityValidationVersion > 0)">
+                                <summary>@L["Hooshvare:WebResearchSection"] <SbChip Size="SbSize.Sm" Color="@(_webOptions.UseWebSearch ? SbColor.Success : SbColor.Default)" Class="hooshvare-settings-status">@(_webOptions.UseWebSearch ? L["Hooshvare:SectionOn"] : L["Hooshvare:SectionOff"])</SbChip></summary>
+                                <div class="hooshvare-settings-section__body">
+                                    <HooshvareWebResearchFields Options="_webOptions" UnparseableChanged="@OnWebLimitsUnparseableChanged" />
+                                </div>
+                            </details>
+                            <details class="hooshvare-settings-section" open="@(_capabilityValidationVersion > 0)">
+                                <summary>@L["Hooshvare:KnowledgeSection"] <SbChip Size="SbSize.Sm" Color="@(_editUseRag ? SbColor.Success : SbColor.Default)" Class="hooshvare-settings-status">@(_editUseRag ? L["Hooshvare:SectionOn"] : L["Hooshvare:SectionOff"])</SbChip></summary>
+                                <div class="hooshvare-settings-section__body">
+                                    <SbSwitch @bind-Value="_editUseRag" Label="@L["Hooshvare:UseRag"]" />
+                                    @if (_editUseRag)
+                                    {
+                                        <HooshvareRagSourceSelect Value="@_editRagSourceName"
+                                                                  ValueChanged="@OnRagSourceNameChangedAsync" />
+                                        @if (IsEditHooshvareKnowledgeSource)
+                                        {
+                                            @if (_editingId != Guid.Empty)
+                                            {
+                                                <HooshvareKnowledgeLibrary HooshvareId="@_editingId" />
+                                            }
+                                            else
+                                            {
+                                                <SbAlert Severity="SbAlertSeverity.Info">@L["Hooshvare:KnowledgeLibrarySaveFirst"]</SbAlert>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            @if (!string.IsNullOrWhiteSpace(_ragProjectsLoadError))
+                                            {
+                                                <SbAlert Severity="SbAlertSeverity.Warning">@L["Hooshvare:RagProjectsLoadFailed", _ragProjectsLoadError]</SbAlert>
+                                            }
+                                            <SbMultiSelect TItem="HooshvarePlaygroundRagProjectDto"
+                                                           TValue="Guid"
+                                                           Values="@_editRagProjectIds"
+                                                           ValuesChanged="@OnRagProjectsChangedAsync"
+                                                           Label="@L["Hooshvare:RagProjects"]"
+                                                           Placeholder="@L["Hooshvare:SelectRagProjectsPlaceholder"]"
+                                                           Items="@_availableRagProjects"
+                                                           TextField="@(project => FormatRagProjectLabel(project))"
+                                                           ValueField="@(project => project.Id)"
+                                                           Searchable="true"
+                                                           Disabled="@(_availableRagProjects.Count == 0)" />
+                                            @if (string.IsNullOrWhiteSpace(_ragProjectsLoadError) && _availableRagProjects.Count == 0)
+                                            {
+                                                <SbEmptyState Title="@L["Hooshvare:NoRagProjects"]"
+                                                              Description="@L["Hooshvare:NoRagProjectsDescription"]" />
+                                            }
+                                        }
+                                        <details class="hooshvare-settings-section" open="@(_capabilityValidationVersion > 0)">
+                                            <summary>@L["Hooshvare:RetrievalTuning"]</summary>
+                                            <div class="hooshvare-settings-section__body">
+                                                <HooshvareRagRuntimeOptionsFields @bind-RagTopKText="_editRagTopKText"
+                                                                                    @bind-RagMinSimilarityText="_editRagMinSimilarityText"
+                                                                                    @bind-RagArticleExpandMinSimilarityText="_editRagArticleExpandMinSimilarityText"
+                                                                                    @bind-RagArticleExpandMaxResultsText="_editRagArticleExpandMaxResultsText"
+                                                                                    RagSourceName="@_editRagSourceName"
+                                                                                    @bind-RagFilterByProjectId="_editRagFilterByProjectId"
+                                                                                    @bind-RagMetadataFiltersJson="_editRagMetadataFiltersJson" />
+                                            </div>
+                                        </details>
+                                    }
+                                </div>
+                            </details>
+                            <details class="hooshvare-settings-section" open="@(_capabilityValidationVersion > 0)">
+                                <summary>@L["Hooshvare:ToolsSection"] <SbChip Size="SbSize.Sm" Color="@(_editUseMcpTools ? SbColor.Success : SbColor.Default)" Class="hooshvare-settings-status">@(_editUseMcpTools ? L["Hooshvare:SectionOn"] : L["Hooshvare:SectionOff"])</SbChip></summary>
+                                <div class="hooshvare-settings-section__body">
+                                    <SbSwitch @bind-Value="_editUseMcpTools" Label="@L["Hooshvare:UseMcpTools"]" />
+                                    @if (ShowsMcpResponsesWarning)
+                                    {
+                                        <SbAlert Color="SbColor.Warning">@L["Hooshvare:McpRequiresChatCompletionsHint"]</SbAlert>
+                                    }
+                                    @if (_editUseMcpTools)
+                                    {
+                                        <SbMultiSelect TItem="HooshvarePlaygroundMcpToolDto"
+                                                       TValue="string"
+                                                       Values="@_editAllowedMcpToolNames"
+                                                       ValuesChanged="@OnAllowedMcpToolsChangedAsync"
+                                                       Label="@L["Hooshvare:AllowedMcpToolNames"]"
+                                                       Placeholder="@L["Hooshvare:SelectMcpToolsPlaceholder"]"
+                                                       Items="@McpToolChoices"
+                                                       TextField="@(tool => FormatMcpToolLabel(tool))"
+                                                       ValueField="@(tool => tool.Name)"
+                                                       Searchable="true"
+                                                       Disabled="@(_mcpToolsLoadFailed && McpToolChoices.Count == 0)" />
+                                        @if (_mcpToolsLoadFailed)
+                                        {
+                                            <SbAlert Color="SbColor.Warning">@L["Hooshvare:McpToolsLoadFailed"]</SbAlert>
+                                        }
+                                        else if (McpToolChoices.Count == 0)
+                                        {
+                                            <SbEmptyState Title="@L["Hooshvare:NoMcpTools"]"
+                                                          Description="@L["Hooshvare:NoMcpToolsDescription"]" />
+                                        }
+                                        else
+                                        {
+                                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+                                                @L["Hooshvare:AvailableMcpTools", McpToolChoices.Count]
+                                            </SbText>
+                                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+                                                @L["Hooshvare:McpAllowlistHelp"]
+                                            </SbText>
+                                        }
+                                    }
+                                    @* AGT-13 / #384: Agent tool-scope and approval binding stay hidden while Agents is off. *@
+                                    @if (_agentsFeatureEnabled)
+                                    {
+                                        <SbSimpleSelect TValue="string" @bind-Value="_editAgentToolScope"
+                                                        Label="@L["Hooshvare:AgentToolScope"]">
+                                            <SbSelectOption TValue="string" Value="@HooshvareAgentToolScopes.Inherit">@L["Hooshvare:AgentToolScope:Inherit"]</SbSelectOption>
+                                            <SbSelectOption TValue="string" Value="@HooshvareAgentToolScopeValues.ReadOnly">@L["Hooshvare:AgentToolScope:ReadOnly"]</SbSelectOption>
+                                            <SbSelectOption TValue="string" Value="@HooshvareAgentToolScopeValues.Limited">@L["Hooshvare:AgentToolScope:Limited"]</SbSelectOption>
+                                            <SbSelectOption TValue="string" Value="@HooshvareAgentToolScopeValues.Full">@L["Hooshvare:AgentToolScope:Full"]</SbSelectOption>
+                                        </SbSimpleSelect>
+                                        <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">
+                                            @L["Hooshvare:AgentToolScopeHint"]
+                                        </SbText>
+                                        <HooshvareApprovalRulesPanel />
+                                    }
+                                </div>
+                            </details>
+                            <details class="hooshvare-settings-section" open="@(_capabilityValidationVersion > 0)">
+                                <summary>@L["Hooshvare:ModelSettings"] <SbChip Size="SbSize.Sm" Color="@(_editAllowUserModelSelection ? SbColor.Success : SbColor.Default)" Class="hooshvare-model-selection-status">@(_editAllowUserModelSelection ? L["Hooshvare:ModelSelectionStatusOn"] : L["Hooshvare:ModelSelectionStatusOff"])</SbChip></summary>
+                                <div class="hooshvare-settings-section__body">
+                                    <SbSwitch @bind-Value="_editAllowUserModelSelection" Label="@L["Hooshvare:AllowUserModelSelection"]" />
+                                    <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">
+                                        @(IsCreate ? L["Hooshvare:CreateModelPolicyHelp"] : L["Hooshvare:AllowUserModelSelectionHelp"])
+                                    </SbText>
+                                    @if (_workspaceRoutesLoadFailed)
+                                    {
+                                        <SbAlert Color="SbColor.Warning">@L["Hooshvare:ModelRoutesLoadFailed"]</SbAlert>
+                                    }
+                                    else
+                                    {
+                                        <SbText Variant="SbTextVariant.BodySmall" Class="hooshvare-model-selection-line" data-testid="model-selection-line">
+                                            @if (SelectableChatRoutes.Count < MinSelectableChatRoutes)
+                                            {
+                                                @L["Hooshvare:SelectableRoutesCount", ToLocalDigits(SelectableChatRoutes.Count)]
+                                                @(" ")
+                                                <a href="@ModelConfigurationsUrl">@L["Hooshvare:OpenModelConfigurations"]</a>
+                                            }
+                                            else if (_editAllowUserModelSelection)
+                                            {
+                                                @L["Hooshvare:SelectorVisible"]
+                                            }
+                                        </SbText>
+                                    }
+                                    @if (!_workspaceRoutesLoadFailed && _editAllowUserModelSelection && SelectableChatRoutes.Count > 0)
+                                    {
+                                        <SbMultiSelect TItem="AIModelConfigurationDto"
+                                                       TValue="Guid"
+                                                       Values="@_editAllowedModelConfigurationIds"
+                                                       ValuesChanged="@OnAllowedModelRoutesChangedAsync"
+                                                       Label="@L["Hooshvare:AllowedModelRoutes"]"
+                                                       Placeholder="@L["Hooshvare:AllowedModelRoutesPlaceholder"]"
+                                                       Items="@AllowlistRouteChoices"
+                                                       TextField="@(route => FormatModelRouteLabel(route))"
+                                                       ValueField="@(route => route.Id)"
+                                                       Searchable="true" />
+                                        @if (!IsCreate)
+                                        {
+                                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+                                                @L["Hooshvare:AllowedModelRoutesHelp"]
+                                            </SbText>
+                                        }
+                                    }
+                                    <div class="hooshvare-temperature" data-field="temperature">
+                                        <SbTextField TValue="string?"
+                                                     Value="@_editTemperatureText"
+                                                     ValueChanged="@OnTemperatureTextChanged"
+                                                     ValueExpression="@(() => _editTemperatureText)"
+                                                     Label="@L["Hooshvare:Temperature"]"
+                                                     Placeholder="@L["Hooshvare:TemperatureProviderDefault"]"
+                                                     HelperText="@L["Hooshvare:TemperatureHelp"]"
+                                                     InputMode="decimal"
+                                                     Clearable="true" />
+                                        @if (_temperatureInvalid)
+                                        {
+                                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Danger" role="alert">@L["Hooshvare:TemperatureOutOfRange"]</SbText>
+                                        }
+                                    </div>
+                                </div>
+                            </details>
+                        </div>
+                    </SbTab>
+                </SbTabs>
+            </div>
+        }
+    </div>
+    <div class="hooshvare-editor-page__footer">
+        @if (_editIsStatic)
+        {
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@ConfirmResetToDefaultAsync" Disabled="@_saving">
+                @L["Hooshvare:BackToDefault"]
+            </SbButton>
+        }
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="@Cancel">@L["Hooshvare:Leave"]</SbButton>
+        <SbButton Color="SbColor.Primary" OnClick="@SaveAsync" Loading="@_saving" Disabled="@(!_formReady || _loading)">
+            @L["Save"]
+        </SbButton>
+    </div>
+</div>

@@ -31,7 +31,7 @@
   <!-- <TEMPLATE-REMOVE> -->
   <ItemGroup>
     <!-- Sufi Platform Theme using SufiBlazor (replaces ABP Blazor UI packages) -->
-    <ProjectReference Include="..\..\..\..\..\independent-projects\sufi-theme\src\SufiChain.SufiTheme.Blazor.WebAssembly\SufiChain.SufiTheme.Blazor.WebAssembly.csproj" />
+    <ProjectReference Include="../../../../../../independent-projects/sufi-theme/src/SufiChain.SufiTheme.Blazor.WebAssembly/SufiChain.SufiTheme.Blazor.WebAssembly.csproj" />
     <!-- Sufi Platform UI Modules (replacing ABP UI packages) -->
     <ProjectReference Include="..\..\..\..\..\modules\identity\src\SufiChain.SufiPlatform.Identity.Blazor\SufiChain.SufiPlatform.Identity.Blazor.csproj" />
     <ProjectReference Include="..\..\..\..\..\modules\tenants\src\SufiChain.SufiPlatform.Tenants.Blazor\SufiChain.SufiPlatform.Tenants.Blazor.csproj" />

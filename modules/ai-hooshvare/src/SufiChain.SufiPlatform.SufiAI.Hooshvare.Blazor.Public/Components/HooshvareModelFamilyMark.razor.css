@@ -1,0 +1,35 @@
+.hooshvare-model-family-mark {
+    --hooshvare-family-accent: var(--sb-color-primary);
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 1.375rem;
+    height: 1.375rem;
+    border-radius: 0.4rem;
+    background: color-mix(in srgb, var(--hooshvare-family-accent) 16%, transparent);
+    color: var(--hooshvare-family-accent);
+}
+
+.hooshvare-model-family-mark svg,
+.hooshvare-model-family-mark ::deep .sb-icon {
+    width: 0.95rem;
+    height: 0.95rem;
+    display: block;
+}
+
+.hooshvare-model-family-mark--openai { --hooshvare-family-accent: #10a37f; }
+.hooshvare-model-family-mark--google { --hooshvare-family-accent: #4285f4; }
+.hooshvare-model-family-mark--anthropic { --hooshvare-family-accent: #d97757; }
+.hooshvare-model-family-mark--meta { --hooshvare-family-accent: #0082fb; }
+.hooshvare-model-family-mark--microsoft { --hooshvare-family-accent: #00a4ef; }
+.hooshvare-model-family-mark--amazon { --hooshvare-family-accent: #ff9900; }
+.hooshvare-model-family-mark--nvidia { --hooshvare-family-accent: #76b900; }
+.hooshvare-model-family-mark--qwen { --hooshvare-family-accent: #615ced; }
+.hooshvare-model-family-mark--deepseek { --hooshvare-family-accent: #4d6bfe; }
+.hooshvare-model-family-mark--mistral { --hooshvare-family-accent: #fa520f; }
+.hooshvare-model-family-mark--xai { --hooshvare-family-accent: var(--sb-color-text); }
+.hooshvare-model-family-mark--perplexity { --hooshvare-family-accent: #20808d; }
+.hooshvare-model-family-mark--sufi { --hooshvare-family-accent: var(--sb-color-primary); }
+.hooshvare-model-family-mark--other { --hooshvare-family-accent: var(--sb-color-text-muted, var(--sb-color-muted)); }

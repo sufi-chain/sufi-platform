@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+
+    <TargetFramework>net10.0</TargetFramework>
+
+    <Nullable>enable</Nullable>
+
+    <RootNamespace>SufiChain.SufiPlatform.SufiForms.Blazor</RootNamespace>
+
+  </PropertyGroup>
+
+  <ItemGroup>
+
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+
+      <ProjectReference Include="..\..\..\settings\src\SufiChain.SufiPlatform.Settings.Blazor\SufiChain.SufiPlatform.Settings.Blazor.csproj" />
+</ItemGroup>
+
+  <ItemGroup>
+
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Data\SufiChain.SufiPlatform.Data.csproj" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Features\SufiChain.SufiPlatform.Features.csproj" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.UI.Blazor\SufiChain.SufiPlatform.UI.Blazor.csproj" />
+    <ProjectReference Include="..\SufiChain.SufiPlatform.SufiForms.Domain.Shared\SufiChain.SufiPlatform.SufiForms.Domain.Shared.csproj" />
+
+    <ProjectReference Include="..\SufiChain.SufiPlatform.SufiForms.Application.Contracts\SufiChain.SufiPlatform.SufiForms.Application.Contracts.csproj" />
+
+    <ProjectReference Include="..\..\..\tags\src\SufiChain.SufiPlatform.Tags.Blazor\SufiChain.SufiPlatform.Tags.Blazor.csproj" />
+    <ProjectReference Include="..\..\..\file-manager\src\SufiChain.SufiPlatform.FileManager.Blazor\SufiChain.SufiPlatform.FileManager.Blazor.csproj" />
+    <ProjectReference Include="..\..\..\users\src\SufiChain.SufiPlatform.Users.Blazor.Public\SufiChain.SufiPlatform.Users.Blazor.Public.csproj" />
+    <ProjectReference Include="..\..\..\identity\src\SufiChain.SufiPlatform.Identity.Blazor.Public\SufiChain.SufiPlatform.Identity.Blazor.Public.csproj" />
+    <ProjectReference Include="..\..\..\ai-hooshvare\src\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts.csproj" />
+
+    <ProjectReference Include="..\..\..\ai-hooshvare\src\SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public\SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.csproj" />
+
+  </ItemGroup>
+
+</Project>
+

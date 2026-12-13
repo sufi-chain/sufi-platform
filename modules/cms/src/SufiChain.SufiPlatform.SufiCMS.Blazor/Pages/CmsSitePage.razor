@@ -1,0 +1,518 @@
+@page "/panel/admin/cms/site"
+@attribute [Authorize(CMSPermissions.SiteSettings.Default)]
+@inherits CMSComponentBase
+
+<SufiPageToolbar>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@LoadAsync" Disabled="@IsLoading" Loading="@IsLoading">
+        <StartIcon><SbIcon Name="refresh" /></StartIcon>
+        <ChildContent>@L["Refresh"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+<CmsChangeReviewHost />
+
+@if (Site == null)
+{
+    @if (IsLoading)
+    {
+        <SbText Color="SbColor.Muted">@L["Loading"]</SbText>
+    }
+}
+else
+{
+    <SbCard>
+        <ChildContent>
+            <SbTabs @bind-ActiveTab="ActiveTab">
+                <SbTab Id="design" Label="@L["CmsSite:Design"]">
+                    <SbStack Gap="3" Class="cms-site__tab">
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsSite:DesignHint"]</SbText>
+                        <SbGrid Columns="12" Gap="3">
+                            <SbGridItem Span="12" SpanLg="7">
+                                <SbCodeEditor Value="@_tokens"
+                                              ValueChanged="@OnTokensChanged"
+                                              Language="SbCodeLanguage.Json"
+                                              ReadOnly="@(!CanEditDesign)"
+                                              MinHeight="22rem"
+                                              EditorAriaLabel="@L["CmsSite:Tokens"]" />
+                                @if (_tokensError != null)
+                                {
+                                    <SbAlert Severity="SbAlertSeverity.Danger" Dense="true">@_tokensError</SbAlert>
+                                }
+                            </SbGridItem>
+                            <SbGridItem Span="12" SpanLg="5">
+                                <SbStack Gap="2">
+                                    <SbHeading Level="6">@L["CmsSite:Tokens"]</SbHeading>
+                                    @if (_swatches.Count == 0)
+                                    {
+                                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsSite:NoTokens"]</SbText>
+                                    }
+                                    <div class="cms-site__swatches">
+                                        @foreach (var swatch in _swatches)
+                                        {
+                                            <div class="cms-site__swatch" title="@swatch.Value">
+                                                @if (swatch.IsColor)
+                                                {
+                                                    <span class="cms-site__chip" style="background: @swatch.Value"></span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="cms-site__chip cms-site__chip--text">Aa</span>
+                                                }
+                                                <span class="cms-site__token">
+                                                    <bdi>@swatch.Name</bdi>
+                                                    <small><bdi>@CmsUi.Truncate(swatch.Value, 40)</bdi></small>
+                                                </span>
+                                            </div>
+                                        }
+                                    </div>
+                                </SbStack>
+                            </SbGridItem>
+                        </SbGrid>
+                        <SbTextArea @bind-Value="_notes" Label="@L["CmsSite:DesignNotes"]" HelperText="@L["CmsSite:DesignNotesHelp"]" Rows="4" MaxLength="@CMSConsts.MaxDesignNotesLength" Disabled="@(!CanEditDesign)" />
+                        <SbCheckbox @bind-Value="_allowPageStyles" Label="@L["CmsSite:AllowPageStyles"]" Disabled="@(!CanEditDesign)" />
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsSite:AllowPageStylesHelp"]</SbText>
+                        <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End" Wrap="true">
+                            <SbButton Variant="SbButtonVariant.Outline" OnClick="@AskDesignSystemAsync">
+                                <StartIcon><SbIcon Name="sparkles" /></StartIcon>
+                                <ChildContent>@L["CmsSite:AskDesignSystem"]</ChildContent>
+                            </SbButton>
+                            @if (CanEditDesign)
+                            {
+                                <SbButton Color="SbColor.Primary" OnClick="@SaveDesignAsync" Loading="@_busy">@L["Save"]</SbButton>
+                            }
+                        </SbStack>
+                    </SbStack>
+                </SbTab>
+
+                <SbTab Id="code" Label="@L["CmsSite:Code"]">
+                    <SbStack Gap="3" Class="cms-site__tab">
+                        <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Wrap="true">
+                            @if (Site.HasUnpublishedAssets)
+                            {
+                                <SbBadge Color="SbColor.Warning">@L["CmsPages:UnpublishedChanges"]</SbBadge>
+                            }
+                            @if (Site.PublishedAt is { } publishedAt)
+                            {
+                                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@string.Format(L["CmsSite:PublishedAt"], publishedAt.ToLocalTime().ToString("g"))</SbText>
+                            }
+                        </SbStack>
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsSite:CodeHint"]</SbText>
+                        @if (_offerRestore)
+                        {
+                            <SbAlert Severity="SbAlertSeverity.Info" Dense="true">
+                                <ChildContent>
+                                    <span>@L["CmsSite:RestoreUnsavedCode"]</span>
+                                    <SbButton Variant="SbButtonVariant.Outline" OnClick="RestoreUnsavedCode">@L["CmsSite:RestoreUnsavedCodeAction"]</SbButton>
+                                    <SbButton Variant="SbButtonVariant.Ghost" OnClick="DiscardUnsavedCode">@L["CmsSite:DiscardUnsavedCode"]</SbButton>
+                                </ChildContent>
+                            </SbAlert>
+                        }
+                        <SbHeading Level="6">@L["CmsCode:Css"]</SbHeading>
+                        <SbCodeEditor @ref="_cssEditor" @bind-Value="_css" DirtyChanged="OnCssDirtyAsync" Language="SbCodeLanguage.Css" ReadOnly="@(!CanEditDesign)" MinHeight="18rem" EditorAriaLabel="@L["CmsCode:Css"]" />
+                        <SbHeading Level="6">@L["CmsCode:Js"]</SbHeading>
+                        @if (!CanEditScripts)
+                        {
+                            <SbAlert Severity="SbAlertSeverity.Info" Dense="true">@L["CmsCode:ScriptsReadOnly"]</SbAlert>
+                        }
+                        <SbCodeEditor @ref="_jsEditor" @bind-Value="_js" DirtyChanged="OnJsDirtyAsync" Language="SbCodeLanguage.JavaScript" ReadOnly="@(!CanEditDesign || !CanEditScripts)" MinHeight="12rem" EditorAriaLabel="@L["CmsCode:Js"]" />
+                        <SbGrid Columns="12" Gap="3">
+                            <SbGridItem Span="12" SpanMd="6">
+                                <SbFormField Label="@L["CmsSite:ExternalStylesheets"]" HelperText="@L["CmsSite:OnePerLine"]">
+                                    <SbTagInput @bind-Tags="_stylesheets" Disabled="@(!CanEditDesign)" Placeholder="@L["CmsSite:ExternalStylesheets"]" />
+                                </SbFormField>
+                            </SbGridItem>
+                            <SbGridItem Span="12" SpanMd="6">
+                                <SbFormField Label="@L["CmsSite:ExternalScripts"]" HelperText="@L["CmsSite:ExternalScriptsHelp"]">
+                                    <SbTagInput @bind-Tags="_scripts" Disabled="@(!CanEditDesign || !CanEditScripts)" Placeholder="@L["CmsSite:ExternalScripts"]" />
+                                </SbFormField>
+                            </SbGridItem>
+                        </SbGrid>
+                        <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End" Wrap="true">
+                            <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => _revisionsOpen = true)">
+                                <StartIcon><SbIcon Name="history" /></StartIcon>
+                                <ChildContent>@L["CmsRevisions:Title"]</ChildContent>
+                            </SbButton>
+                            @if (CanEditDesign)
+                            {
+                                <SbButton Variant="SbButtonVariant.Outline" OnClick="@SaveCodeAsync" Loading="@_busy" Disabled="@(!HasUnsavedCode)">@L["CmsCode:SaveDraft"]</SbButton>
+                                <SbButton Variant="SbButtonVariant.Outline" OnClick="@DiscardCodeAsync" Loading="@_busy" Disabled="@(!CanDiscardCode)">@L["CmsSite:DiscardDraft"]</SbButton>
+                            }
+                            @if (CanPublish)
+                            {
+                                <SbButton Color="SbColor.Primary" OnClick="@PublishCodeAsync" Loading="@_busy" Disabled="@(!Site.HasUnpublishedAssets && !HasUnsavedCode)">
+                                    <StartIcon><SbIcon Name="send" /></StartIcon>
+                                    <ChildContent>@L["CmsEditor:Publish"]</ChildContent>
+                                </SbButton>
+                            }
+                        </SbStack>
+                    </SbStack>
+                </SbTab>
+
+                <SbTab Id="layout" Label="@L["CmsSite:Layout"]">
+                    <SbStack Gap="3" Class="cms-site__tab">
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsSite:LayoutHint"]</SbText>
+                        <SbGrid Columns="12" Gap="3">
+                            <SbGridItem Span="12" SpanMd="6">
+                                <SbSimpleSelect TValue="Guid?" @bind-Value="_headerId" Label="@L["CmsSite:Header"]" Clearable="true">
+                                    @foreach (var partial in Partials)
+                                    {
+                                        <SbSelectOption TValue="Guid?" Value="@partial.Id" Text="@partial.Title" />
+                                    }
+                                </SbSimpleSelect>
+                            </SbGridItem>
+                            <SbGridItem Span="12" SpanMd="6">
+                                <SbSimpleSelect TValue="Guid?" @bind-Value="_footerId" Label="@L["CmsSite:Footer"]" Clearable="true">
+                                    @foreach (var partial in Partials)
+                                    {
+                                        <SbSelectOption TValue="Guid?" Value="@partial.Id" Text="@partial.Title" />
+                                    }
+                                </SbSimpleSelect>
+                            </SbGridItem>
+                        </SbGrid>
+                        <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End" Wrap="true">
+                            @if (_headerId is { } headerId)
+                            {
+                                <SbButton Variant="SbButtonVariant.Outline" Href="@CmsUi.PageEditor(headerId)">@L["CmsSite:EditHeader"]</SbButton>
+                            }
+                            @if (_footerId is { } footerId)
+                            {
+                                <SbButton Variant="SbButtonVariant.Outline" Href="@CmsUi.PageEditor(footerId)">@L["CmsSite:EditFooter"]</SbButton>
+                            }
+                            <SbButton Color="SbColor.Primary" OnClick="@SaveLayoutAsync" Loading="@_busy">@L["Save"]</SbButton>
+                        </SbStack>
+                    </SbStack>
+                </SbTab>
+
+                <SbTab Id="cultures" Label="@L["CmsSite:Cultures"]">
+                    <SbStack Gap="3" Class="cms-site__tab">
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsSite:CulturesHint"]</SbText>
+                        <SbSimpleSelect TValue="string" Value="@_defaultCulture" ValueChanged="@OnDefaultCultureChanged" Label="@L["CmsSite:DefaultCulture"]">
+                            @foreach (var culture in AvailableCultures)
+                            {
+                                <SbSelectOption TValue="string" Value="@culture.Name" Text="@($"{culture.DisplayName} ({culture.Name})")" />
+                            }
+                        </SbSimpleSelect>
+                        <div class="cms-site__cultures">
+                            @foreach (var culture in AvailableCultures)
+                            {
+                                var name = culture.Name;
+                                <SbCheckbox Value="@_enabledCultures.Contains(name)"
+                                            ValueChanged="@((bool enabled) => ToggleCulture(name, enabled))"
+                                            Disabled="@string.Equals(name, _defaultCulture, StringComparison.OrdinalIgnoreCase)"
+                                            Label="@($"{culture.DisplayName} ({name}){(culture.IsRightToLeft ? " · RTL" : string.Empty)}")" />
+                            }
+                        </div>
+                        <SbStack Direction="SbStackDirection.Row" Justify="SbJustify.End">
+                            <SbButton Color="SbColor.Primary" OnClick="@SaveCulturesAsync" Loading="@_busy" Disabled="@string.IsNullOrWhiteSpace(_defaultCulture)">@L["Save"]</SbButton>
+                        </SbStack>
+                        <SbText>@L["CmsSite:BlogIndex"]</SbText>
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsSite:BlogIndexHint"]</SbText>
+                        @foreach (var row in _blogIndex)
+                        {
+                            var editor = row;
+                            <div dir="@(editor.IsRightToLeft ? "rtl" : "ltr")">
+                                <SbStack Gap="2">
+                                    <SbText Variant="SbTextVariant.Caption">@editor.DisplayName</SbText>
+                                    <SbTextField @bind-Value="editor.Title" Label="@L["CmsSite:BlogIndexTitle"]" MaxLength="@CMSConsts.MaxTitleLength" Required="true" />
+                                    <SbTextArea @bind-Value="editor.Description" Label="@L["CmsSite:BlogIndexDescription"]" Rows="3" MaxLength="@CMSConsts.MaxMetaDescriptionLength" Required="true" />
+                                </SbStack>
+                            </div>
+                        }
+                        <SbStack Direction="SbStackDirection.Row" Justify="SbJustify.End">
+                            <SbButton Color="SbColor.Primary" OnClick="@SaveBlogIndexAsync" Loading="@_busy" Disabled="@(_blogIndex.Count == 0)">@L["Save"]</SbButton>
+                        </SbStack>
+                    </SbStack>
+                </SbTab>
+
+                <SbTab Id="general" Label="@L["CmsSite:General"]">
+                    <SbStack Gap="3" Class="cms-site__tab">
+                        <SbStack Gap="1">
+                            <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.End" Wrap="true" Class="cms-site__menu-row">
+                                <SbButton Variant="SbButtonVariant.Outline"
+                                          Href="@MenuItemsHref"
+                                          Target="_blank"
+                                          Disabled="@(_navigationMenuId == null)">
+                                    <StartIcon><SbIcon Name="external-link" /></StartIcon>
+                                    <ChildContent>@L["CmsSite:OpenMenu"]</ChildContent>
+                                </SbButton>
+                                <div class="cms-site__menu-field">
+                                    <SbSimpleSelect TValue="Guid?" @bind-Value="_navigationMenuId" Label="@L["CmsSite:NavigationMenu"]">
+                                        @foreach (var menu in Menus)
+                                        {
+                                            <SbSelectOption TValue="Guid?" Value="@menu.Id" Text="@MenuOptionText(menu)" />
+                                        }
+                                    </SbSimpleSelect>
+                                </div>
+                            </SbStack>
+                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsSite:NavigationMenuHelp"]</SbText>
+                        </SbStack>
+                        <SbGrid Columns="12" Gap="3">
+                            <SbGridItem Span="12" SpanMd="6">
+                                <SbSimpleSelect TValue="Guid?" @bind-Value="_notFoundId" Label="@L["CmsSite:NotFoundPage"]" Clearable="true">
+                                    @foreach (var statusPage in StatusPages)
+                                    {
+                                        <SbSelectOption TValue="Guid?" Value="@statusPage.Id" Text="@statusPage.Title" />
+                                    }
+                                </SbSimpleSelect>
+                            </SbGridItem>
+                            <SbGridItem Span="12" SpanMd="6">
+                                <SbSimpleSelect TValue="Guid?" @bind-Value="_errorId" Label="@L["CmsSite:ErrorPage"]" Clearable="true">
+                                    @foreach (var statusPage in StatusPages)
+                                    {
+                                        <SbSelectOption TValue="Guid?" Value="@statusPage.Id" Text="@statusPage.Title" />
+                                    }
+                                </SbSimpleSelect>
+                            </SbGridItem>
+                            <SbGridItem Span="12" SpanMd="6">
+                                <SbFormField Label="@L["CmsSite:CorsOrigins"]" HelperText="@L["CmsSite:CorsOriginsHelp"]">
+                                    <SbTagInput @bind-Tags="_corsOrigins" Placeholder="@L["CmsSite:CorsOrigins"]" />
+                                </SbFormField>
+                            </SbGridItem>
+                            <SbGridItem Span="12" SpanMd="6">
+                                <SbFormField Label="@L["CmsSite:PublicHosts"]" HelperText="@L["CmsSite:PublicHostsHelp"]">
+                                    <SbTagInput @bind-Tags="_publicHosts" Placeholder="@L["CmsSite:PublicHosts"]" />
+                                </SbFormField>
+                            </SbGridItem>
+                            <SbGridItem Span="12" SpanMd="6">
+                                <SbStack Gap="2">
+                                    <SbNumberField TNumber="int" @bind-Value="_shareTtlHours" Min="1" Max="720" Label="@L["CmsSite:ShareTtl"]" HelperText="@L["CmsSite:ShareTtlHelp"]" />
+                                    <SbCheckbox @bind-Value="_cookieConsent" Label="@L["CmsSite:CookieConsent"]" />
+                                </SbStack>
+                            </SbGridItem>
+                        </SbGrid>
+                        <SbStack Direction="SbStackDirection.Row" Justify="SbJustify.End">
+                            <SbButton Color="SbColor.Primary" OnClick="@SaveGeneralAsync" Loading="@_busy">@L["Save"]</SbButton>
+                        </SbStack>
+                        <CmsCustomDomainsPanel />
+                    </SbStack>
+                </SbTab>
+
+                @if (CanManageWebhooks)
+                {
+                    <SbTab Id="webhooks" Label="@L["CmsWebhooks:Title"]">
+                        <SbStack Gap="3" Class="cms-site__tab">
+                            <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Justify="SbJustify.SpaceBetween" Wrap="true">
+                                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsWebhooks:Hint"]</SbText>
+                                <SbButton Color="SbColor.Primary" OnClick="@OpenCreateWebhook">
+                                    <StartIcon><SbIcon Name="plus" /></StartIcon>
+                                    <ChildContent>@L["CmsWebhooks:New"]</ChildContent>
+                                </SbButton>
+                            </SbStack>
+                            <SbDataGrid TItem="CmsWebhookSubscriptionDto"
+                                        Items="@Webhooks"
+                                        KeySelector="@(item => item.Id.ToString())"
+                                        EmptyText="@L["CmsWebhooks:Empty"]">
+                                <ChildContent>
+                                    <SbColumn TItem="CmsWebhookSubscriptionDto" Title="@L["CmsWebhooks:Name"]">
+                                        <CellTemplate Context="cell">
+                                            <SbStack Gap="0">
+                                                <SbText Weight="SbFontWeight.Semibold">@cell.Item.Name</SbText>
+                                                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted"><bdi>@cell.Item.Url</bdi></SbText>
+                                            </SbStack>
+                                        </CellTemplate>
+                                    </SbColumn>
+                                    <SbColumn TItem="CmsWebhookSubscriptionDto" Title="@L["CmsWebhooks:Events"]" MinWidth="220px">
+                                        <CellTemplate Context="cell">
+                                            <SbStack Direction="SbStackDirection.Row" Gap="1" Wrap="true">
+                                                @foreach (var eventName in cell.Item.Events)
+                                                {
+                                                    <SbBadge Color="SbColor.Secondary"><bdi>@eventName</bdi></SbBadge>
+                                                }
+                                            </SbStack>
+                                        </CellTemplate>
+                                    </SbColumn>
+                                    <SbColumn TItem="CmsWebhookSubscriptionDto" Title="@L["CmsWebhooks:Status"]" MinWidth="200px">
+                                        <CellTemplate Context="cell">
+                                            <SbStack Gap="0">
+                                                <SbBadge Color="@(cell.Item.IsActive ? (cell.Item.FailureCount > 0 ? SbColor.Warning : SbColor.Success) : SbColor.Muted)">
+                                                    @(cell.Item.IsActive ? L["CmsWebhooks:Active"] : L["CmsWebhooks:Inactive"])
+                                                </SbBadge>
+                                                @if (cell.Item.LastDeliveredAt is { } delivered)
+                                                {
+                                                    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@string.Format(L["CmsWebhooks:LastDelivery"], delivered.ToLocalTime().ToString("g"), cell.Item.LastStatus)</SbText>
+                                                }
+                                            </SbStack>
+                                        </CellTemplate>
+                                    </SbColumn>
+                                    <SbColumn TItem="CmsWebhookSubscriptionDto" Title="@L["Actions"]" MinWidth="220px" Sortable="false">
+                                        <CellTemplate Context="cell">
+                                            <SbStack Direction="SbStackDirection.Row" Gap="1">
+                                                <SbTooltip Text="@L["Edit"]">
+                                                    <SbIconButton Size="SbSize.Sm" AriaLabel="@L["Edit"]" OnClick="@(() => OpenEditWebhook(cell.Item))">
+                                                        <Icon><SbIcon Name="edit" /></Icon>
+                                                    </SbIconButton>
+                                                </SbTooltip>
+                                                <SbTooltip Text="@L["CmsWebhooks:SendTest"]">
+                                                    <SbIconButton Size="SbSize.Sm" AriaLabel="@L["CmsWebhooks:SendTest"]" OnClick="@(() => SendTestAsync(cell.Item))">
+                                                        <Icon><SbIcon Name="send" /></Icon>
+                                                    </SbIconButton>
+                                                </SbTooltip>
+                                                <SbTooltip Text="@L["CmsWebhooks:Deliveries"]">
+                                                    <SbIconButton Size="SbSize.Sm" AriaLabel="@L["CmsWebhooks:Deliveries"]" OnClick="@(() => OpenDeliveriesAsync(cell.Item))">
+                                                        <Icon><SbIcon Name="history" /></Icon>
+                                                    </SbIconButton>
+                                                </SbTooltip>
+                                                <SbTooltip Text="@L["CmsWebhooks:RotateSecret"]">
+                                                    <SbIconButton Size="SbSize.Sm" AriaLabel="@L["CmsWebhooks:RotateSecret"]" OnClick="@(() => RotateSecretAsync(cell.Item))">
+                                                        <Icon><SbIcon Name="refresh" /></Icon>
+                                                    </SbIconButton>
+                                                </SbTooltip>
+                                                <SbTooltip Text="@L["Delete"]">
+                                                    <SbIconButton Size="SbSize.Sm" Color="SbColor.Danger" AriaLabel="@L["Delete"]" OnClick="@(() => DeleteWebhookAsync(cell.Item))">
+                                                        <Icon><SbIcon Name="trash" /></Icon>
+                                                    </SbIconButton>
+                                                </SbTooltip>
+                                            </SbStack>
+                                        </CellTemplate>
+                                    </SbColumn>
+                                </ChildContent>
+                            </SbDataGrid>
+                        </SbStack>
+                    </SbTab>
+                }
+
+                @if (CanTransfer)
+                {
+                    <SbTab Id="transfer" Label="@L["Transfer:Export"]">
+                        <SbStack Gap="3" Class="cms-site__tab">
+                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Transfer:ImportHint"]</SbText>
+                            <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true">
+                                <SbButton Variant="SbButtonVariant.Outline" OnClick="@ExportAsync" Loading="@_busy">@L["Transfer:Export"]</SbButton>
+                            </SbStack>
+                            <SbText Weight="SbFontWeight.Semibold">@L["Transfer:Import"]</SbText>
+                            <InputFile OnChange="@ImportAsync" accept=".zip,application/zip" />
+                        </SbStack>
+                    </SbTab>
+                }
+
+                <SbTab Id="usage" Label="@L["CmsSite:AiUsage"]">
+                    <SbStack Gap="3" Class="cms-site__tab">
+                        @if (Usage == null)
+                        {
+                            <SbText Color="SbColor.Muted">@L["Loading"]</SbText>
+                        }
+                        else
+                        {
+                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsSite:AiUsageHint"]</SbText>
+                            <SbGrid Columns="12" Gap="3">
+                                <SbGridItem Span="12" SpanMd="4">
+                                    <SbStack Gap="1">
+                                        <SbText Weight="SbFontWeight.Semibold">@L["CmsSite:ImageGenerations"]</SbText>
+                                        <SbProgress Value="@Percent(Usage.ImageGenerationsThisMonth, Usage.MaxImageGenerationsPerMonth)" />
+                                        <SbText Variant="SbTextVariant.Caption">@string.Format(L["CmsSite:UsageOf"], Usage.ImageGenerationsThisMonth, Usage.MaxImageGenerationsPerMonth)</SbText>
+                                    </SbStack>
+                                </SbGridItem>
+                                <SbGridItem Span="12" SpanMd="4">
+                                    <SbStack Gap="1">
+                                        <SbText Weight="SbFontWeight.Semibold">@L["CmsSite:PageGenerations"]</SbText>
+                                        <SbProgress Value="@Percent(Usage.PageGenerationsToday, Usage.MaxPageGenerationsPerDay)" />
+                                        <SbText Variant="SbTextVariant.Caption">@string.Format(L["CmsSite:UsageOf"], Usage.PageGenerationsToday, Usage.MaxPageGenerationsPerDay)</SbText>
+                                    </SbStack>
+                                </SbGridItem>
+                                <SbGridItem Span="12" SpanMd="4">
+                                    <SbStack Gap="1">
+                                        <SbText Weight="SbFontWeight.Semibold">@L["CmsSite:PageCount"]</SbText>
+                                        <SbProgress Value="@Percent(Usage.PageCount, Usage.MaxPages)" />
+                                        <SbText Variant="SbTextVariant.Caption">@string.Format(L["CmsSite:UsageOf"], Usage.PageCount, Usage.MaxPages)</SbText>
+                                    </SbStack>
+                                </SbGridItem>
+                            </SbGrid>
+                        }
+                    </SbStack>
+                </SbTab>
+            </SbTabs>
+        </ChildContent>
+    </SbCard>
+
+    <CmsRevisionsPanel @bind-Open="_revisionsOpen"
+                       PageId="@null"
+                       Culture="@string.Empty"
+                       CurrentHtml="@string.Empty"
+                       CurrentCss="@Site.DraftCss"
+                       CurrentJs="@Site.DraftJs"
+                       CanRestore="@CanEditDesign"
+                       OnRestored="@OnRevisionRestoredAsync" />
+
+    <SbDialog @bind-Open="_webhookOpen" Size="SbDialogSize.Md" Title="@(_webhookEditId == null ? L["CmsWebhooks:New"] : L["CmsWebhooks:Edit"])">
+        <ChildContent>
+            <SbStack Gap="3">
+                <SbTextField @bind-Value="_webhookInput.Name" Label="@L["CmsWebhooks:Name"]" Required="true" />
+                <SbTextField @bind-Value="_webhookInput.Url" Label="@L["CmsWebhooks:Url"]" HelperText="@L["CmsWebhooks:UrlHelp"]" Required="true" />
+                <SbText Weight="SbFontWeight.Semibold">@L["CmsWebhooks:Events"]</SbText>
+                @foreach (var eventName in WebhookEvents)
+                {
+                    var current = eventName;
+                    <SbCheckbox Value="@_webhookInput.Events.Contains(current)"
+                                ValueChanged="@((bool enabled) => ToggleWebhookEvent(current, enabled))"
+                                Label="@L[$"CmsWebhooks:Event:{current}"]" />
+                }
+                <SbCheckbox @bind-Value="_webhookInput.IsActive" Label="@L["CmsWebhooks:Active"]" />
+            </SbStack>
+        </ChildContent>
+        <Footer>
+            <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+                <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => _webhookOpen = false)">@L["Cancel"]</SbButton>
+                <SbButton Color="SbColor.Primary" OnClick="@SaveWebhookAsync" Loading="@_busy">@L["Save"]</SbButton>
+            </SbStack>
+        </Footer>
+    </SbDialog>
+
+    <SbDialog Open="@_secretOpen" OpenChanged="@CloseSecret" Size="SbDialogSize.Md" Title="@L["CmsWebhooks:SecretTitle"]">
+        <ChildContent>
+            <SbStack Gap="3">
+                <SbAlert Severity="SbAlertSeverity.Warning" Dense="true">@L["CmsWebhooks:SecretOnce"]</SbAlert>
+                <SbTextField @bind-Value="_webhookSecret" ReadOnly="true" Label="@L["CmsWebhooks:Secret"]" />
+                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@string.Format(L["CmsWebhooks:SignatureHint"], CmsWebhookEvents.SignatureHeader)</SbText>
+            </SbStack>
+        </ChildContent>
+        <Footer>
+            <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+                <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => CloseSecret(false))">@L["Close"]</SbButton>
+                <SbButton Color="SbColor.Primary" OnClick="@CopySecretAsync">
+                    <StartIcon><SbIcon Name="copy" /></StartIcon>
+                    <ChildContent>@L["CmsWebhooks:CopySecret"]</ChildContent>
+                </SbButton>
+            </SbStack>
+        </Footer>
+    </SbDialog>
+
+    <SbDialog @bind-Open="_deliveriesOpen" Size="SbDialogSize.Lg" Title="@string.Format(L["CmsWebhooks:DeliveriesFor"], _deliveriesFor?.Name)">
+        <ChildContent>
+            <SbDataGrid TItem="CmsWebhookDeliveryDto"
+                        Items="@_deliveries"
+                        KeySelector="@(item => item.Id.ToString())"
+                        EmptyText="@L["CmsWebhooks:NoDeliveries"]">
+                <ChildContent>
+                    <SbColumn TItem="CmsWebhookDeliveryDto" Title="@L["CmsWebhooks:When"]" MinWidth="170px">
+                        <CellTemplate Context="cell">@cell.Item.CreationTime.ToLocalTime().ToString("g")</CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="CmsWebhookDeliveryDto" Title="@L["CmsWebhooks:Event"]" MinWidth="160px">
+                        <CellTemplate Context="cell"><bdi>@cell.Item.Event</bdi></CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="CmsWebhookDeliveryDto" Title="@L["CmsWebhooks:Result"]">
+                        <CellTemplate Context="cell">
+                            <SbStack Direction="SbStackDirection.Row" Gap="1" Align="SbAlign.Center" Wrap="true">
+                                <SbBadge Color="@(cell.Item.Succeeded ? SbColor.Success : SbColor.Danger)">@(cell.Item.StatusCode?.ToString() ?? "—")</SbBadge>
+                                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@string.Format(L["CmsWebhooks:AttemptDuration"], cell.Item.Attempt, cell.Item.DurationMs)</SbText>
+                                @if (!string.IsNullOrEmpty(cell.Item.Error))
+                                {
+                                    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Danger"><bdi>@CmsUi.Truncate(cell.Item.Error, 160)</bdi></SbText>
+                                }
+                            </SbStack>
+                        </CellTemplate>
+                    </SbColumn>
+                </ChildContent>
+            </SbDataGrid>
+        </ChildContent>
+    </SbDialog>
+}
+
+<CmsAssistantWidget @ref="_assistant"
+                    @bind-Open="_assistantOpen"
+                    HooshvareKey="@SufiCMSHooshvareKeys.SiteBuilder"
+                    Surface="@SufiCMSHooshvareKeys.Context.Surfaces.SiteSettings"
+                    Title="@L["CmsHooshvare:SiteBuilder"]"
+                    EmptyText="@L["CmsSite:AssistantEmpty"]"
+                    ShortcutIds="@(new[] { SufiCMSHooshvareKeys.Shortcuts.SiteBuilder.ProposeDesignSystem })"
+                    ContextProvider="@BuildAssistantContext"
+                    OnActionResolved="@OnAssistantActionResolvedAsync" />

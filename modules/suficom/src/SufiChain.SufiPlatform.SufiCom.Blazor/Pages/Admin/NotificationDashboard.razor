@@ -1,0 +1,211 @@
+@page "/panel/communications/providers/notifications/dashboard"
+@using SufiChain.SufiPlatform.SufiCom.Permissions
+@attribute [Authorize(SufiComPermissions.Admin.Notifications.View)]
+@using SufiChain.SufiPlatform.SufiCom.Notifications
+@using SufiChain.SufiPlatform.SufiCom.Blazor.Public.Components.Shared
+@using Microsoft.AspNetCore.Authorization
+@inherits SufiComComponentBase
+
+<SufiPageToolbar>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@LoadDashboardAsync">
+        <StartIcon><SbIcon Name="refresh" /></StartIcon>
+        <ChildContent>@L["Refresh"]</ChildContent>
+    </SbButton>
+    <SbButton Color="SbColor.Primary" OnClick="@NavigateToComposeAsync">
+        <StartIcon><SbIcon Name="send" /></StartIcon>
+        <ChildContent>@L["ComposeNotification"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+<SbStack Direction="SbStackDirection.Column" Gap="4">
+    <SbCard>
+        <ChildContent>
+            <SbGrid Columns="12" Gap="3">
+                <SbGridItem Span="12" SpanMd="4">
+                    <SbDatePicker
+                                  @bind-Value="_startDate"
+                                  Label="@L["StartDate"]" />
+                </SbGridItem>
+                <SbGridItem Span="12" SpanMd="4">
+                    <SbDatePicker
+                                  @bind-Value="_endDate"
+                                  Label="@L["EndDate"]" />
+                </SbGridItem>
+                <SbGridItem Span="12" SpanMd="4">
+                    <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.Start">
+                        <SbButton Color="SbColor.Primary" OnClick="@ApplyRangeAsync">
+                            <StartIcon><SbIcon Name="search" /></StartIcon>
+                            <ChildContent>@L["ApplyFilters"]</ChildContent>
+                        </SbButton>
+                        <SbButton Variant="SbButtonVariant.Outline" OnClick="@ClearRangeAsync">@L["ClearFilters"]</SbButton>
+                    </SbStack>
+                </SbGridItem>
+            </SbGrid>
+        </ChildContent>
+    </SbCard>
+
+    @if (_dashboardFailed)
+    {
+        <SbAlert Severity="SbAlertSeverity.Danger">
+            <SbStack Direction="SbStackDirection.Row" Gap="3" Align="SbAlign.Center" Wrap="true">
+                <span>@L["DataLoadFailedGeneric"]</span>
+                <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@LoadDashboardAsync">@L["Retry"]</SbButton>
+            </SbStack>
+        </SbAlert>
+    }
+    <SbLoadingSkeleton Preset="SbLoadingSkeletonPreset.Kpi" Count="6" Busy="@(!_dashboardResolved)">
+        <ChildContent>
+            @if (_dashboardLoaded)
+            {
+                <SbGrid Columns="12" Gap="4">
+                    <SbGridItem Span="12" SpanMd="6" SpanLg="4">
+                        <SbStatCard Label="@L["InAppReceived"]"
+                                    Value="@(_dashboard.TotalInAppReceived.ToString("N0"))"
+                                    Description="@L["InAppReceivedDescription"]"
+                                    ShowTrend="false"
+                                    Class="sb-stat-card--info">
+                            <Icon><SbIcon Name="inbox" /></Icon>
+                        </SbStatCard>
+                    </SbGridItem>
+                    <SbGridItem Span="12" SpanMd="6" SpanLg="4">
+                        <SbStatCard Label="@L["UnreadNotifications"]"
+                                    Value="@(_dashboard.TotalInAppUnread.ToString("N0"))"
+                                    Description="@L["UnreadDescription"]"
+                                    ShowTrend="false"
+                                    Class="sb-stat-card--warning">
+                            <Icon><SbIcon Name="bell" /></Icon>
+                        </SbStatCard>
+                    </SbGridItem>
+                    <SbGridItem Span="12" SpanMd="6" SpanLg="4">
+                        <SbStatCard Label="@L["SmsSent"]"
+                                    Value="@(_dashboard.TotalSmsSent.ToString("N0"))"
+                                    Description="@string.Format(L["DeliveredOf"], _dashboard.TotalSmsDelivered, _dashboard.TotalSmsSent)"
+                                    ShowTrend="false"
+                                    Class="sb-stat-card--success">
+                            <Icon><SbIcon Name="message-square" /></Icon>
+                        </SbStatCard>
+                    </SbGridItem>
+                    <SbGridItem Span="12" SpanMd="6" SpanLg="4">
+                        <SbStatCard Label="@L["SmsFailed"]"
+                                    Value="@(_dashboard.TotalSmsFailed.ToString("N0"))"
+                                    Description="@L["FailedDescription"]"
+                                    ShowTrend="false"
+                                    Class="sb-stat-card--danger">
+                            <Icon><SbIcon Name="alert-triangle" /></Icon>
+                        </SbStatCard>
+                    </SbGridItem>
+                    <SbGridItem Span="12" SpanMd="6" SpanLg="4">
+                        <SbStatCard Label="@L["VoiceSent"]"
+                                    Value="@(_dashboard.TotalVoiceSent.ToString("N0"))"
+                                    Description="@string.Format(L["DeliveredOf"], _dashboard.TotalVoiceDelivered, _dashboard.TotalVoiceSent)"
+                                    ShowTrend="false"
+                                    Class="sb-stat-card--info">
+                            <Icon><SbIcon Name="phone" /></Icon>
+                        </SbStatCard>
+                    </SbGridItem>
+                    <SbGridItem Span="12" SpanMd="6" SpanLg="4">
+                        <SbStatCard Label="@L["VoiceFailed"]"
+                                    Value="@(_dashboard.TotalVoiceFailed.ToString("N0"))"
+                                    Description="@L["FailedDescription"]"
+                                    ShowTrend="false"
+                                    Class="sb-stat-card--danger">
+                            <Icon><SbIcon Name="phone-off" /></Icon>
+                        </SbStatCard>
+                    </SbGridItem>
+                </SbGrid>
+            }
+        </ChildContent>
+    </SbLoadingSkeleton>
+
+    <SbLoadingSkeleton Preset="SbLoadingSkeletonPreset.Table" Count="4" Announce="false" Busy="@(!_dashboardResolved)">
+        <ChildContent>
+            @if (_dashboardLoaded)
+            {
+                <SbCard>
+                    <ChildContent>
+                        <SbStack Direction="SbStackDirection.Column" Gap="3">
+                            <SbHeading Level="6">@L["ChannelBreakdown"]</SbHeading>
+                            <SbDataGrid TItem="NotificationChannelStatDto"
+                                        Items="_channelStats"
+                                        Striped="true"
+                                        Hoverable="true"
+                                        ShowFilterRow="true"
+                                        ShowColumnChooser="true">
+                                <ChildContent>
+                                    <SbColumn TItem="NotificationChannelStatDto" Title="@L["Channel"]">
+                                        <CellTemplate Context="ctx">
+                                            <SbStatusPill Status="SbStatusType.Neutral"
+                                                          Label="@L[$"Channel.{ctx.Item.Channel}"]"
+                                                          ShowDot="true" />
+                                        </CellTemplate>
+                                    </SbColumn>
+                                    <SbColumn TItem="NotificationChannelStatDto" Field="Sent" Title="@L["TotalSent"]" Filterable="true" Sortable="true" />
+                                    <SbColumn TItem="NotificationChannelStatDto" Field="Received" Title="@L["TotalReceived"]" Filterable="true" Sortable="true" />
+                                    <SbColumn TItem="NotificationChannelStatDto" Field="Failed" Title="@L["TotalFailed"]" Filterable="true" Sortable="true">
+                                        <CellTemplate Context="ctx">
+                                            <SbText Color="@(ctx.Item.Failed > 0 ? SbColor.Danger : SbColor.Muted)">@ctx.Item.Failed.ToString("N0")</SbText>
+                                        </CellTemplate>
+                                    </SbColumn>
+                                </ChildContent>
+                            </SbDataGrid>
+                        </SbStack>
+                    </ChildContent>
+                </SbCard>
+
+                <SbCard>
+                    <ChildContent>
+                        <SbStack Direction="SbStackDirection.Column" Gap="3">
+                            <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.SpaceBetween">
+                                <SbHeading Level="6">@L["RecentActivity"]</SbHeading>
+                                <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@L["RecentActivityDescription"]</SbText>
+                            </SbStack>
+                            @if (_dashboard.RecentActivity.Count == 0)
+                            {
+                                <SbText Color="SbColor.Muted">@L["NoNotifications"]</SbText>
+                            }
+                            else
+                            {
+                                <SbDataGrid TItem="NotificationActivityDto"
+                                            Items="_dashboard.RecentActivity"
+                                            Striped="true"
+                                            Hoverable="true"
+                                            ShowFilterRow="true"
+                                            ShowColumnChooser="true">
+                                    <ChildContent>
+                                        <SbColumn TItem="NotificationActivityDto" Field="Title" Title="@L["Title"]" Filterable="true" Sortable="true" />
+                                        <SbColumn TItem="NotificationActivityDto" Field="Category" Title="@L["Category"]" Filterable="true" Sortable="true" />
+                                        <SbColumn TItem="NotificationActivityDto" Field="Source" Title="@L["Source"]" Filterable="true" Sortable="true" />
+                                        <SbColumn TItem="NotificationActivityDto" Title="@L["Severity"]">
+                                            <CellTemplate Context="ctx">
+                                                <SbStatusPill Status="@SeverityPillStatus(ctx.Item.Severity)"
+                                                              Label="@L[$"Severity.{ctx.Item.Severity}"]"
+                                                              ShowDot="true" />
+                                            </CellTemplate>
+                                        </SbColumn>
+                                        <SbColumn TItem="NotificationActivityDto" Title="@L["ReadState"]">
+                                            <CellTemplate Context="ctx">
+                                                @if (ctx.Item.IsRead)
+                                                {
+                                                    <SbStatusPill Status="SbStatusType.Success" Label="@L["Read"]" ShowDot="true" />
+                                                }
+                                                else
+                                                {
+                                                    <SbStatusPill Status="SbStatusType.Warning" Label="@L["Unread"]" ShowDot="true" />
+                                                }
+                                            </CellTemplate>
+                                        </SbColumn>
+                                        <SbColumn TItem="NotificationActivityDto" Field="CreationTime" Title="@L["ReceivedAt"]" Filterable="true" Sortable="true">
+                                            <CellTemplate Context="ctx">
+                                                @FormatDateTime(ctx.Item.CreationTime)
+                                            </CellTemplate>
+                                        </SbColumn>
+                                    </ChildContent>
+                                </SbDataGrid>
+                            }
+                        </SbStack>
+                    </ChildContent>
+                </SbCard>
+            }
+        </ChildContent>
+    </SbLoadingSkeleton>
+</SbStack>

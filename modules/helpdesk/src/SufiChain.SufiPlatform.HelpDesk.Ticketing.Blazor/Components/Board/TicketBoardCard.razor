@@ -1,0 +1,40 @@
+@inherits TicketingComponentBase
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Boards
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Tickets
+
+<article class="hd-card" @onclick="OpenAsync">
+    <span class="hd-card-handle"
+          title="@L["Ticketing:BoardDragHandle"]"
+          aria-label="@L["Ticketing:BoardDragHandle"]"
+          @onclick:stopPropagation="true">
+        <span class="hd-card-handle__grip" aria-hidden="true"></span>
+    </span>
+    <div class="hd-card__main">
+        <h3 class="hd-card__title">@Card.Title</h3>
+        @if (Card.Labels.Count > 0)
+        {
+            <div class="hd-card__labels">
+                @foreach (var label in Card.Labels.Take(4))
+                {
+                    <span class="hd-card__label">@label</span>
+                }
+            </div>
+        }
+        <div class="hd-card__foot">
+            <span class="hd-card__key">
+                <span class="hd-card__dot hd-card__dot--@Card.Priority.ToString().ToLowerInvariant()" title="@L[$"TicketPriority:{Card.Priority}"]"></span>
+                @Card.Key
+            </span>
+            @if (!string.IsNullOrWhiteSpace(Card.AssigneeName))
+            {
+                <span class="hd-card__initials" title="@Card.AssigneeName">@PersonInitials(Card.AssigneeName)</span>
+            }
+        </div>
+    </div>
+</article>
+
+@code {
+    [Parameter] public EventCallback OnOpen { get; set; }
+
+    private Task OpenAsync() => OnOpen.InvokeAsync();
+}

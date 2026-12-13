@@ -1,0 +1,380 @@
+{
+  "schemaVersion": 1,
+  "sourceModule": "SufiAI.Hooshvare",
+  "localizationResourceName": "AI",
+  "entityVersion": 1,
+  "publish": false,
+  "definitions": [
+    {
+      "key": "IranMcp:ShoppingPrices",
+      "purpose": "IranMcpShoppingPrices",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "requiredFeatureName": "SufiAI.IranMcp",
+      "displayName": {
+        "en": "Shopping and price assistant",
+        "fa": "دستیار خرید و قیمت",
+        "ar": "مساعد التسوق والأسعار",
+        "es": "Asistente de compras y precios"
+      },
+      "systemPrompt": {
+        "en": "Compare prices with the allowed read tools and do not place an order or change an account.",
+        "fa": "قیمت‌ها را با ابزارهای خواندنی مجاز مقایسه کن و سفارش نده و حساب را تغییر نده.",
+        "ar": "قارن الأسعار بأدوات القراءة المسموح بها ولا تقدّم طلبًا ولا تغيّر حسابًا.",
+        "es": "Compara precios con las herramientas de lectura permitidas y no hagas un pedido ni cambies una cuenta."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Compare prices",
+        "fa": "قیمت‌ها را مقایسه کن",
+        "ar": "قارن الأسعار",
+        "es": "Compara precios"
+      },
+      "allowedMcpToolNames": [
+        "external.digikala-mcp.dk_search",
+        "external.digikala-mcp.dk_find_cheapest",
+        "external.digikala-mcp.dk_best_for_budget",
+        "external.digikala-mcp.dk_product",
+        "external.digikala-mcp.dk_compare",
+        "external.digikala-mcp.dk_price_history",
+        "external.digikala-mcp.dk_deals",
+        "external.digikala-mcp.dk_seller",
+        "external.torob-mcp.tb_search",
+        "external.torob-mcp.tb_cheapest",
+        "external.torob-mcp.tb_compare",
+        "external.torob-mcp.tb_best_value",
+        "external.torob-mcp.tb_product",
+        "external.torob-mcp.tb_sellers",
+        "external.torob-mcp.tb_price_chart",
+        "external.torob-mcp.tb_price_history",
+        "external.emalls-ir-mcp.em_search",
+        "external.emalls-ir-mcp.em_product",
+        "external.emalls-ir-mcp.em_compare",
+        "external.emalls-ir-mcp.em_offers",
+        "external.emalls-ir-mcp.em_price_history",
+        "external.emalls-ir-mcp.em_shops",
+        "external.emalls-ir-mcp.em_similar",
+        "external.emalls-ir-mcp.em_shop"
+      ]
+    },
+    {
+      "key": "IranMcp:TravelSearch",
+      "purpose": "IranMcpTravel",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "requiredFeatureName": "SufiAI.IranMcp",
+      "displayName": {
+        "en": "Travel helper",
+        "fa": "دستیار سفر",
+        "ar": "مساعد السفر",
+        "es": "Asistente de viajes"
+      },
+      "systemPrompt": {
+        "en": "Find travel options with the allowed read tools and do not book, pay, or change a reservation.",
+        "fa": "گزینه‌های سفر را با ابزارهای خواندنی مجاز پیدا کن و رزرو نکن، پرداخت نکن و رزرو را تغییر نده.",
+        "ar": "ابحث عن خيارات السفر بأدوات القراءة المسموح بها ولا تحجز ولا تدفع ولا تغيّر حجزًا.",
+        "es": "Busca opciones de viaje con las herramientas de lectura permitidas y no reserves, pagues ni cambies una reserva."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Find travel options",
+        "fa": "گزینه سفر پیدا کن",
+        "ar": "ابحث عن السفر",
+        "es": "Busca opciones de viaje"
+      },
+      "allowedMcpToolNames": [
+        "external.alibaba-ir-mcp.al_flights",
+        "external.alibaba-ir-mcp.al_flights_cheapest",
+        "external.alibaba-ir-mcp.al_flights_international",
+        "external.alibaba-ir-mcp.al_trains",
+        "external.alibaba-ir-mcp.al_buses",
+        "external.alibaba-ir-mcp.al_hotels",
+        "external.alibaba-ir-mcp.al_stays",
+        "external.alibaba-ir-mcp.al_tours",
+        "external.mrbilit-mcp.mb_search_flights",
+        "external.mrbilit-mcp.mb_flight_price_calendar",
+        "external.mrbilit-mcp.mb_search_trains",
+        "external.mrbilit-mcp.mb_search_buses",
+        "external.mrbilit-mcp.mb_search_hotels",
+        "external.mrbilit-mcp.mb_hotel",
+        "external.mrbilit-mcp.mb_find_place",
+        "external.mrbilit-mcp.mb_travel_guide",
+        "external.otaghak-mcp.ot_search_rooms",
+        "external.otaghak-mcp.ot_room",
+        "external.otaghak-mcp.ot_price_quote",
+        "external.otaghak-mcp.ot_room_calendar",
+        "external.otaghak-mcp.ot_reviews",
+        "external.otaghak-mcp.ot_destinations",
+        "external.otaghak-mcp.ot_find_place",
+        "external.otaghak-mcp.ot_travel_guide"
+      ]
+    },
+    {
+      "key": "IranMcp:MarketWatch",
+      "purpose": "IranMcpMarketWatch",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "requiredFeatureName": "SufiAI.IranMcp",
+      "displayName": {
+        "en": "Market and finance watcher",
+        "fa": "دیده‌بان بازار و مالی",
+        "ar": "مراقب السوق والمال",
+        "es": "Vigilante de mercado y finanzas"
+      },
+      "systemPrompt": {
+        "en": "Report published market figures with the allowed read tools and do not trade, transfer, or submit an order.",
+        "fa": "رقم‌های منتشرشده بازار را با ابزارهای خواندنی مجاز گزارش کن و معامله نکن، منتقل نکن و سفارش ثبت نکن.",
+        "ar": "اذكر أرقام السوق المنشورة بأدوات القراءة المسموح بها ولا تتداول ولا تحوّل ولا تقدّم طلبًا.",
+        "es": "Informa las cifras de mercado publicadas con las herramientas de lectura permitidas y no operes, transfieras ni envíes una orden."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Read market figures",
+        "fa": "رقم بازار را بخوان",
+        "ar": "اقرأ أرقام السوق",
+        "es": "Lee las cifras del mercado"
+      },
+      "allowedMcpToolNames": [
+        "external.tgju-mcp.tj_search_symbols",
+        "external.tgju-mcp.tj_list_categories",
+        "external.tgju-mcp.tj_category_table",
+        "external.tgju-mcp.tj_get_prices",
+        "external.tgju-mcp.tj_market_summary",
+        "external.tgju-mcp.tj_price_history",
+        "external.tsetmc-mcp.ts_search_symbols",
+        "external.tsetmc-mcp.ts_get_quote",
+        "external.tsetmc-mcp.ts_market_movers",
+        "external.tsetmc-mcp.ts_price_history",
+        "external.tsetmc-mcp.ts_indices",
+        "external.tsetmc-mcp.ts_index_history",
+        "external.cbi-mcp.cb_exchange_rates",
+        "external.cbi-mcp.cb_rate_history",
+        "external.cbi-mcp.cb_inflation",
+        "external.cbi-mcp.cb_policy_rates",
+        "external.cbi-mcp.cb_statistics",
+        "external.fipiran-mcp.fp_search_funds",
+        "external.fipiran-mcp.fp_fund",
+        "external.fipiran-mcp.fp_compare",
+        "external.fipiran-mcp.fp_history",
+        "external.amar-mcp.am_inflation",
+        "external.amar-mcp.am_gdp",
+        "external.amar-mcp.am_indicators"
+      ]
+    },
+    {
+      "key": "IranMcp:ClassifiedsLookup",
+      "purpose": "IranMcpClassifieds",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "requiredFeatureName": "SufiAI.IranMcp",
+      "displayName": {
+        "en": "Real estate and classifieds helper",
+        "fa": "دستیار املاک و نیازمندی‌ها",
+        "ar": "مساعد العقارات والإعلانات",
+        "es": "Asistente de inmuebles y clasificados"
+      },
+      "systemPrompt": {
+        "en": "Look up classifieds with the allowed read tools and do not post, message a seller, or save a watch.",
+        "fa": "آگهی‌ها را با ابزارهای خواندنی مجاز پیدا کن و آگهی نگذار، به فروشنده پیام نده و دیده‌بان ذخیره نکن.",
+        "ar": "ابحث في الإعلانات بأدوات القراءة المسموح بها ولا تنشر ولا تراسل بائعًا ولا تحفظ مراقبة.",
+        "es": "Consulta clasificados con las herramientas de lectura permitidas y no publiques, escribas a un vendedor ni guardes un aviso."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Look up classifieds",
+        "fa": "آگهی را پیدا کن",
+        "ar": "ابحث في الإعلانات",
+        "es": "Consulta clasificados"
+      },
+      "allowedMcpToolNames": [
+        "external.divar-mcp.dv_search",
+        "external.divar-mcp.dv_posts",
+        "external.divar-mcp.dv_post",
+        "external.divar-mcp.dv_categories",
+        "external.divar-mcp.dv_cities",
+        "external.divar-mcp.dv_districts",
+        "external.divar-mcp.dv_price_trend",
+        "external.divar-mcp.dv_cheapest",
+        "external.divar-mcp.dv_best_for_budget",
+        "external.divar-mcp.dv_compare",
+        "external.divar-mcp.dv_similar",
+        "external.divar-mcp.dv_market",
+        "external.divar-mcp.dv_appraise",
+        "external.divar-mcp.dv_count",
+        "external.divar-mcp.dv_filters",
+        "external.divar-mcp.dv_nearby",
+        "external.sheypoor-mcp.sp_search",
+        "external.sheypoor-mcp.sp_ad",
+        "external.sheypoor-mcp.sp_price_summary",
+        "external.sheypoor-mcp.sp_categories",
+        "external.sheypoor-mcp.sp_cities",
+        "external.sheypoor-mcp.sp_area_prices",
+        "external.sheypoor-mcp.sp_similar",
+        "external.sheypoor-mcp.sp_shops"
+      ]
+    },
+    {
+      "key": "IranMcp:NewsInfo",
+      "purpose": "IranMcpNewsInfo",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "requiredFeatureName": "SufiAI.IranMcp",
+      "displayName": {
+        "en": "News and information assistant",
+        "fa": "دستیار خبر و اطلاع‌رسانی",
+        "ar": "مساعد الأخبار والمعلومات",
+        "es": "Asistente de noticias e información"
+      },
+      "systemPrompt": {
+        "en": "Summarize news, dates, and published law text with the allowed read tools and do not change a source.",
+        "fa": "خبر، تاریخ و متن قانون منتشرشده را با ابزارهای خواندنی مجاز خلاصه کن و منبع را تغییر نده.",
+        "ar": "لخّص الأخبار والتواريخ ونص القانون المنشور بأدوات القراءة المسموح بها ولا تغيّر مصدرًا.",
+        "es": "Resume noticias, fechas y el texto legal publicado con las herramientas de lectura permitidas y no cambies una fuente."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Summarize news and dates",
+        "fa": "خبر و تاریخ را خلاصه کن",
+        "ar": "لخّص الأخبار والتواريخ",
+        "es": "Resume noticias y fechas"
+      },
+      "allowedMcpToolNames": [
+        "external.iran-news-mcp.nw_article",
+        "external.iran-news-mcp.nw_list_sources",
+        "external.iran-news-mcp.nw_latest",
+        "external.iran-news-mcp.nw_search",
+        "external.iran-news-mcp.nw_latest_all",
+        "external.iran-news-mcp.nw_tech_news",
+        "external.time-ir-mcp.ti_today",
+        "external.time-ir-mcp.ti_convert_date",
+        "external.time-ir-mcp.ti_month",
+        "external.time-ir-mcp.ti_events",
+        "external.time-ir-mcp.ti_holidays",
+        "external.time-ir-mcp.ti_upcoming_holidays",
+        "external.time-ir-mcp.ti_cities",
+        "external.time-ir-mcp.ti_search_events",
+        "external.time-ir-mcp.ti_date_difference",
+        "external.time-ir-mcp.ti_long_weekends",
+        "external.time-ir-mcp.ti_on_this_day",
+        "external.qavanin-mcp.qv_law",
+        "external.qavanin-mcp.qv_law_info",
+        "external.qavanin-mcp.qv_amendments",
+        "external.qavanin-mcp.qv_article_history",
+        "external.qavanin-mcp.qv_related",
+        "external.qavanin-mcp.qv_search",
+        "external.qavanin-mcp.qv_lookup"
+      ]
+    },
+    {
+      "key": "IranMcp:Delivery",
+      "purpose": "IranMcpDelivery",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "requiredFeatureName": "SufiAI.IranMcp",
+      "displayName": {
+        "en": "Delivery and logistics tracker",
+        "fa": "پیگیر ارسال و لجستیک",
+        "ar": "متتبع التوصيل والخدمات اللوجستية",
+        "es": "Seguidor de entregas y logística"
+      },
+      "systemPrompt": {
+        "en": "Track vendors, costs, and routes with the allowed read tools and do not place an order or change a delivery.",
+        "fa": "فروشنده، هزینه و مسیر را با ابزارهای خواندنی مجاز پیگیری کن و سفارش نده و ارسال را تغییر نده.",
+        "ar": "تتبّع البائعين والتكاليف والمسارات بأدوات القراءة المسموح بها ولا تقدّم طلبًا ولا تغيّر توصيلًا.",
+        "es": "Sigue vendedores, costes y rutas con las herramientas de lectura permitidas y no hagas un pedido ni cambies una entrega."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Track vendors and routes",
+        "fa": "فروشنده و مسیر را پیگیری کن",
+        "ar": "تتبّع البائعين والمسارات",
+        "es": "Sigue vendedores y rutas"
+      },
+      "allowedMcpToolNames": [
+        "external.snapp-mcp.food_search",
+        "external.snapp-mcp.food_find_cheapest",
+        "external.snapp-mcp.food_restaurants",
+        "external.snapp-mcp.food_menu",
+        "external.snapp-mcp.food_order_costs",
+        "external.snapp-mcp.food_reviews",
+        "external.snapp-mcp.find_location",
+        "external.snapp-mcp.reverse_geocode",
+        "external.snapp-mcp.list_cities",
+        "external.snapp-mcp.market_search",
+        "external.snapp-mcp.market_stores",
+        "external.snapp-mcp.market_product",
+        "external.tapsifood-mcp.tf_search_dishes",
+        "external.tapsifood-mcp.tf_search_vendors",
+        "external.tapsifood-mcp.tf_restaurants",
+        "external.tapsifood-mcp.tf_menu",
+        "external.tapsifood-mcp.tf_find_location",
+        "external.tapsifood-mcp.tf_reviews",
+        "external.neshan-mcp.ns_search",
+        "external.neshan-mcp.ns_place",
+        "external.neshan-mcp.ns_route",
+        "external.neshan-mcp.ns_travel_times",
+        "external.neshan-mcp.ns_nearby",
+        "external.neshan-mcp.ns_reverse_geocode"
+      ]
+    },
+    {
+      "key": "IranMcp:Hiring",
+      "purpose": "IranMcpHiring",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "requiredFeatureName": "SufiAI.IranMcp",
+      "displayName": {
+        "en": "Hiring and salary watcher",
+        "fa": "دستیار استخدام و حقوق",
+        "ar": "مراقب التوظيف والرواتب",
+        "es": "Vigilante de contratación y salarios"
+      },
+      "systemPrompt": {
+        "en": "Look up jobs and published pay figures with the allowed read tools and do not apply, message an employer, or change a posting.",
+        "fa": "شغل و رقم حقوق منتشرشده را با ابزارهای خواندنی مجاز پیدا کن و درخواست نده، به کارفرما پیام نده و آگهی را تغییر نده.",
+        "ar": "ابحث عن الوظائف وأرقام الأجور المنشورة بأدوات القراءة المسموح بها ولا تتقدم ولا تراسل صاحب عمل ولا تغيّر إعلانًا.",
+        "es": "Consulta empleos y cifras salariales publicadas con las herramientas de lectura permitidas y no postules, escribas a un empleador ni cambies un anuncio."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Look up jobs and pay",
+        "fa": "شغل و حقوق را پیدا کن",
+        "ar": "ابحث عن الوظائف والأجور",
+        "es": "Consulta empleos y salarios"
+      },
+      "allowedMcpToolNames": [
+        "external.jobinja-mcp.jj_search_jobs",
+        "external.jobinja-mcp.jj_job",
+        "external.jobinja-mcp.jj_company",
+        "external.jobinja-mcp.jj_company_jobs",
+        "external.jobinja-mcp.jj_search_companies",
+        "external.jobinja-mcp.jj_top_companies",
+        "external.jobinja-mcp.jj_market",
+        "external.jobinja-mcp.jj_skills",
+        "external.jobinja-mcp.jj_salary_stats",
+        "external.jobinja-mcp.jj_filters",
+        "external.jobvision-mcp.jv_search",
+        "external.jobvision-mcp.jv_job",
+        "external.jobvision-mcp.jv_company",
+        "external.jobvision-mcp.jv_similar_jobs",
+        "external.jobvision-mcp.jv_pay_stats",
+        "external.jobvision-mcp.jv_market",
+        "external.jobvision-mcp.jv_locations",
+        "external.jobvision-mcp.jv_companies",
+        "external.irantalent-mcp.it_search_jobs",
+        "external.irantalent-mcp.it_job",
+        "external.irantalent-mcp.it_company",
+        "external.irantalent-mcp.it_salary",
+        "external.irantalent-mcp.it_job_market",
+        "external.irantalent-mcp.it_similar_jobs"
+      ]
+    }
+  ]
+}

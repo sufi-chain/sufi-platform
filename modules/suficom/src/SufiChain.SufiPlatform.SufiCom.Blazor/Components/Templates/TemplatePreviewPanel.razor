@@ -1,0 +1,42 @@
+@inherits SufiComComponentBase
+
+<SbStack Direction="SbStackDirection.Column" Gap="3">
+    <SbStack Direction="SbStackDirection.Row" Justify="SbJustify.SpaceBetween" Align="SbAlign.Center">
+        <SbHeading Level="6">@L["RenderedContent"]</SbHeading>
+        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="OnRefresh" Loading="@Loading">
+            @L["Refresh"]
+        </SbButton>
+    </SbStack>
+
+    @if (PreviewResult != null && PreviewResult.HasMissingVariables)
+    {
+        <SbAlert Color="SbColor.Warning">@L["TemplateEditor:MissingPreviewVariables", string.Join(", ", PreviewResult.MissingVariables ?? [])]</SbAlert>
+    }
+
+    <SbHeading Level="6">@L["TestData"]</SbHeading>
+    @foreach (var row in _rows)
+    {
+        <TemplatePreviewValueField Row="row" RowChanged="OnRowChanged" />
+    }
+
+    @if (PreviewResult == null)
+    {
+        <SbText Color="SbColor.Muted">@L["TemplateEditor:PreviewEmptyState"]</SbText>
+    }
+    else if (!string.IsNullOrEmpty(PreviewDocument))
+    {
+        <div class="communication-template-preview-html" dir="ltr">
+            <iframe class="@GetPreviewFrameClass()"
+                    sandbox=""
+                    srcdoc="@PreviewDocument"
+                    title="@L["TemplatePreview"]"></iframe>
+        </div>
+
+        @if (PreviewResult.ContentFormat != TemplateContentFormat.Html)
+        {
+            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+                @L["CharacterCount"]: @PreviewResult.CharacterCount
+            </SbText>
+        }
+    }
+</SbStack>

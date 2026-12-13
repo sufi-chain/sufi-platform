@@ -1,0 +1,43 @@
+@namespace SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Components
+@inherits AIHooshvarePublicComponentBase
+@using SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Launchers
+@using SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public.Components
+
+@if (!string.IsNullOrWhiteSpace(_sendError))
+{
+    <p class="hooshvare-agent-chat__error">@_sendError</p>
+}
+<HooshvareChatPane State="@_transcript"
+                   ComposerSessionId="@_sessionId"
+                   HasActiveConversation="@(_transcript.Messages.Count > 0)"
+                   ConversationTitle="@ConversationTitle"
+                   OnSendMessage="OnSendMessageAsync"
+                   HooshvareKey="@Agent.Key"
+                   OnShortcutSelected="OnShortcutSelectedAsync"
+                   ShowSessionHeader="true"
+                   HooshvareId="@Agent.Id"
+                   WorkspaceId="@DeskWorkspaceId"
+                   AllowUserModelSelection="true"
+                   ModelConfigurationId="@_modelConfigurationId"
+                   ModelConfigurationIdChanged="OnModelConfigurationChangedAsync"
+                   ReasoningEffortChanged="OnReasoningEffortChangedAsync"
+                   AllowComposerEmoji="@Agent.AllowComposerEmoji"
+                   AllowComposerAudio="@Agent.AllowComposerAudio"
+                   AllowComposerAttachment="@Agent.AllowComposerAttachment"
+                   ShowContextUsage="true"
+                   EmptyText="@(OwnPage ? null : L["Hooshvare:NoMessages"].Value)"
+                   TimelineLayout="ChatTimelineLayoutKind.Assistant"
+                   OnAnswerQuestion="OnAnswerQuestionAsync">
+    <EmptyConversation>
+        @if (OwnPage)
+        {
+            <div class="hooshvare-agent-starters">
+                <p class="hooshvare-agent-starters__welcome">@L["Hooshvare:AgentWelcome"]</p>
+                @foreach (var starter in Starters)
+                {
+                    <button type="button" class="hooshvare-agent-starters__item" @onclick="() => SendStarterAsync(starter)">@starter</button>
+                }
+            </div>
+        }
+    </EmptyConversation>
+</HooshvareChatPane>

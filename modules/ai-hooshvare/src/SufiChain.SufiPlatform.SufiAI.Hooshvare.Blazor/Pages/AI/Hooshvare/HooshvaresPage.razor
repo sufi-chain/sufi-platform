@@ -1,0 +1,324 @@
+@page "/panel/admin/ai/hooshvare"
+@using SufiChain.SufiPlatform.UI.Blazor.Components
+@using SufiChain.SufiBlazor.Components.Actions
+@using SufiChain.SufiBlazor.Components.Common
+@inherits AIHooshvareComponentBase
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(SufiChain.SufiPlatform.SufiAI.Hooshvare.Permissions.AIHooshvarePermissions.Default)]
+
+<SufiPageToolbar>
+    <SbButton Color="SbColor.Primary" OnClick="@OpenCreate">
+        <StartIcon><SbIcon Name="plus" /></StartIcon>
+        <ChildContent>@L["Create"]</ChildContent>
+    </SbButton>
+    <AuthorizeView Policy="@SufiChain.SufiPlatform.SufiAI.Hooshvare.Permissions.AIHooshvarePermissions.Edit">
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="@OpenReassignDialogAsync">
+            <StartIcon><SbIcon Name="repeat" /></StartIcon>
+            <ChildContent>@L["Hooshvare:ChangeWorkspace"]</ChildContent>
+        </SbButton>
+    </AuthorizeView>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@LoadAsync" Loading="@_loading">
+        <StartIcon><SbIcon Name="refresh" /></StartIcon>
+        <ChildContent>@L["Refresh"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+<SbStack Direction="SbStackDirection.Column" Gap="4">
+    @if (_loadFailed && !_loading)
+    {
+        <SbAlert Color="SbColor.Danger">
+            <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Wrap="true">
+                <span>@L["Hooshvare:ListLoadFailed"]</span>
+                <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@LoadAsync">
+                    @L["Refresh"]
+                </SbButton>
+            </SbStack>
+        </SbAlert>
+    }
+    else if (!_loading && UnboundWorkspaceCount > 0)
+    {
+        <SbAlert Color="SbColor.Warning">
+            <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Wrap="true">
+                <span>@L["Hooshvare:UnboundWorkspaceBanner", UnboundWorkspaceCount]</span>
+                <AuthorizeView Policy="@SufiChain.SufiPlatform.SufiAI.Hooshvare.Permissions.AIHooshvarePermissions.Edit">
+                    <SbButton Size="SbSize.Sm" Color="SbColor.Primary" OnClick="@OpenReassignDialogAsync">
+                        @L["Hooshvare:ChangeWorkspace"]
+                    </SbButton>
+                </AuthorizeView>
+            </SbStack>
+        </SbAlert>
+    }
+
+    @if (_pinnedItems.Count > 0)
+    {
+        <section class="hooshvare-pinned" aria-labelledby="hooshvare-pinned-title">
+                <div class="hooshvare-pinned__heading">
+                    <span class="hooshvare-pinned__heading-icon" aria-hidden="true">
+                        <SbIcon Name="bookmark" Size="SbSize.Sm" />
+                    </span>
+                    <div>
+                        <SbText id="hooshvare-pinned-title" Weight="SbFontWeight.Semibold">
+                            @L["Hooshvare:Pinned"]
+                        </SbText>
+                        <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">
+                            @L["Hooshvare:PinnedHint"]
+                        </SbText>
+                    </div>
+                </div>
+
+                <div class="hooshvare-pinned__list" role="list" aria-label="@L["Hooshvare:Pinned"]">
+                    @foreach (var hooshvare in _pinnedItems)
+                    {
+                        <div class="hooshvare-pinned__item" role="listitem">
+                            <span class="hooshvare-pinned__item-icon" aria-hidden="true">
+                                <SbIcon Name="sparkles" Size="SbSize.Sm" />
+                            </span>
+                            <span class="hooshvare-pinned__item-label">@ResolveGridDisplayName(hooshvare)</span>
+                            <span class="hooshvare-pinned__actions">
+                                <AuthorizeView Policy="@SufiChain.SufiPlatform.SufiAI.Hooshvare.Permissions.AIHooshvarePermissions.Use">
+                                    <SbTooltip Text="@L["Hooshvare:Playground"]">
+                                        <SbIconButton Size="SbSize.Sm"
+                                                      Color="SbColor.Primary"
+                                                      Disabled="@IsPlaygroundDisabled(hooshvare.Kind)"
+                                                      AriaLabel="@L["Hooshvare:Playground"]"
+                                                      OnClick="@(() => OpenPlayground(hooshvare.Id))">
+                                            <Icon><SbIcon Name="play" Size="SbSize.Sm" /></Icon>
+                                        </SbIconButton>
+                                    </SbTooltip>
+                                </AuthorizeView>
+                                <SbTooltip Text="@L["Hooshvare:Edit"]">
+                                    <SbIconButton Size="SbSize.Sm"
+                                                  AriaLabel="@L["Hooshvare:Edit"]"
+                                                  OnClick="@(() => OpenEdit(hooshvare.Id))">
+                                        <Icon><SbIcon Name="settings" Size="SbSize.Sm" /></Icon>
+                                    </SbIconButton>
+                                </SbTooltip>
+                                <SbTooltip Text="@L["Hooshvare:Unpin"]">
+                                    <SbIconButton Size="SbSize.Sm"
+                                                  Color="SbColor.Primary"
+                                                  Loading="@_pinBusyIds.Contains(hooshvare.Id)"
+                                                  AriaLabel="@L["Hooshvare:Unpin"]"
+                                                  OnClick="@(() => TogglePinAsync(hooshvare.Id))">
+                                        <Icon><SbIcon Name="bookmark" Size="SbSize.Sm" /></Icon>
+                                    </SbIconButton>
+                                </SbTooltip>
+                            </span>
+                        </div>
+                    }
+                </div>
+        </section>
+    }
+
+    <SbCard NoPadding="true">
+        <ChildContent>
+            <SbDataGrid TItem="HooshvareDefinitionListDto"
+                        Items="@_items"
+                        Loading="@_loading"
+                        LoadFailed="@_loadFailed"
+                        KeySelector="@(item => item.Id.ToString())"
+                        ShowFilterRow="true"
+                        ShowColumnChooser="true"
+                        SelectionMode="SbSelectionMode.MultipleRows"
+                        CardTitleField="DisplayName"
+                        OnLoadRetry="LoadAsync">
+                <EmptyTemplate>
+                    @if (!_loading && !_loadFailed)
+                    {
+                        <span>@L["Hooshvare:ListEmpty"]</span>
+                    }
+                </EmptyTemplate>
+                <ChildContent>
+                    <SbColumn TItem="HooshvareDefinitionListDto" Title="@L["Actions"]" MinWidth="190px" Sortable="false">
+                        <CellTemplate Context="cellContext">
+                            <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="1">
+                                <SbTooltip Text="@(IsPinned(cellContext.Item) ? L["Hooshvare:Unpin"] : L["Hooshvare:Pin"])">
+                                    <SbIconButton Size="SbSize.Sm"
+                                                  Color="@(IsPinned(cellContext.Item) ? SbColor.Primary : SbColor.Default)"
+                                                  Loading="@_pinBusyIds.Contains(cellContext.Item.Id)"
+                                                  AriaLabel="@(IsPinned(cellContext.Item) ? L["Hooshvare:Unpin"] : L["Hooshvare:Pin"])"
+                                                  OnClick="@(() => TogglePinAsync(cellContext.Item.Id))">
+                                        <Icon><SbIcon Name="bookmark" Size="SbSize.Sm" /></Icon>
+                                    </SbIconButton>
+                                </SbTooltip>
+                                <AuthorizeView Policy="@SufiChain.SufiPlatform.SufiAI.Hooshvare.Permissions.AIHooshvarePermissions.Use">
+                                    <SbTooltip Text="@L["Hooshvare:Playground"]">
+                                        <SbIconButton Size="SbSize.Sm"
+                                                      Color="SbColor.Primary"
+                                                      Disabled="@IsPlaygroundDisabled(cellContext.Item.Kind)"
+                                                      AriaLabel="@L["Hooshvare:Playground"]"
+                                                      OnClick="@(() => OpenPlayground(cellContext.Item.Id))">
+                                            <Icon><SbIcon Name="play" Size="SbSize.Sm" /></Icon>
+                                        </SbIconButton>
+                                    </SbTooltip>
+                                </AuthorizeView>
+                                <SbTooltip Text="@L["Configure"]">
+                                    <SbIconButton Size="SbSize.Sm"
+                                                  AriaLabel="@L["Configure"]"
+                                                  OnClick="@(() => OpenEdit(cellContext.Item.Id))">
+                                        <Icon><SbIcon Name="settings" Size="SbSize.Sm" /></Icon>
+                                    </SbIconButton>
+                                </SbTooltip>
+                                @if (!cellContext.Item.IsStatic)
+                                {
+                                    <SbTooltip Text="@L["Delete"]">
+                                        <SbIconButton Size="SbSize.Sm"
+                                                      Color="SbColor.Danger"
+                                                      AriaLabel="@L["Delete"]"
+                                                      OnClick="@(() => DeleteAsync(cellContext.Item))">
+                                            <Icon><SbIcon Name="trash" Size="SbSize.Sm" /></Icon>
+                                        </SbIconButton>
+                                    </SbTooltip>
+                                }
+                            </SbStack>
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="HooshvareDefinitionListDto" Field="DisplayName" Title="@L["Hooshvare:DisplayName"]" Sortable="true" Filterable="true" ValueFunc="@(item => ResolveGridDisplayName(item))">
+                        <CellTemplate Context="cellContext">
+                            <div class="hooshvare-identity">
+                                <span class="hooshvare-identity__icon" aria-hidden="true">
+                                    <SbIcon Name="sparkles" Size="SbSize.Sm" />
+                                </span>
+                                <span class="hooshvare-identity__copy">
+                                    <SbText Weight="SbFontWeight.Semibold">@ResolveGridDisplayName(cellContext.Item)</SbText>
+                                    <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">
+                                        @ResolveKind(cellContext.Item.Kind)
+                                    </SbText>
+                                </span>
+                            </div>
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="HooshvareDefinitionListDto"
+                               Field="SourceModule"
+                               Title="@L["Hooshvare:SourceModule"]"
+                               Sortable="true"
+                               Filterable="true"
+                               FilterKind="SbColumnFilterKind.Select"
+                               FilterItems="@_sourceModuleFilterItems">
+                        <CellTemplate Context="cellContext">@ResolveSourceModule(cellContext.Item.SourceModule)</CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="HooshvareDefinitionListDto"
+                               Field="WorkspaceName"
+                               Title="@L["Hooshvare:WorkspaceName"]"
+                               Sortable="true"
+                               Filterable="true"
+                               FilterKind="SbColumnFilterKind.Select"
+                               FilterItems="@_workspaceFilterItems">
+                        <CellTemplate Context="cellContext">
+                            @if (cellContext.Item.IsWorkspaceAvailable)
+                            {
+                                <span class="hooshvare-workspace" title="@cellContext.Item.WorkspaceName">
+                                    <bdi dir="auto">@WorkspaceCellName(cellContext.Item)</bdi>
+                                    @if (WorkspaceCellProvider(cellContext.Item) is { Length: > 0 } provider)
+                                    {
+                                        <bdi dir="ltr">(@provider)</bdi>
+                                    }
+                                </span>
+                            }
+                            else
+                            {
+                                <SbBadge Color="SbColor.Danger">@L["Hooshvare:WorkspaceUnavailable"]</SbBadge>
+                            }
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="HooshvareDefinitionListDto"
+                               Field="McpCount"
+                               Title="@L["Hooshvare:McpCount"]"
+                               MinWidth="120px"
+                               Sortable="true">
+                        <CellTemplate Context="cellContext">@cellContext.Item.McpCount</CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="HooshvareDefinitionListDto"
+                               Field="Temperature"
+                               Title="@L["Hooshvare:Temperature"]"
+                               MinWidth="120px"
+                               Sortable="true">
+                        <CellTemplate Context="cellContext">
+                            @(cellContext.Item.Temperature?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) ?? "—")
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="HooshvareDefinitionListDto"
+                               Field="IsEnabled"
+                               Title="@L["Status"]"
+                               MinWidth="220px"
+                               Sortable="true"
+                               Filterable="true"
+                               FilterKind="SbColumnFilterKind.Boolean">
+                        <CellTemplate Context="cellContext">
+                            <SbStack Direction="SbStackDirection.Row" Gap="1" Wrap="true">
+                                <SbBadge Color="@(cellContext.Item.IsEnabled ? SbColor.Success : SbColor.Muted)">
+                                    @(cellContext.Item.IsEnabled ? L["Enabled"] : L["Disabled"])
+                                </SbBadge>
+                                <SbBadge Color="@(cellContext.Item.IsPublic ? SbColor.Info : SbColor.Muted)">
+                                    @(cellContext.Item.IsPublic ? L["Hooshvare:IsPublic"] : L["Hooshvare:Private"])
+                                </SbBadge>
+                                @if (cellContext.Item.HasActiveOverride)
+                                {
+                                    <SbBadge Color="SbColor.Warning">@L["Hooshvare:OverrideActive"]</SbBadge>
+                                }
+                                @if (cellContext.Item.AllowUserModelSelection)
+                                {
+                                    <SbBadge Color="SbColor.Primary">@L["Hooshvare:ModelSelectionEnabled"]</SbBadge>
+                                }
+                            </SbStack>
+                        </CellTemplate>
+                    </SbColumn>
+                </ChildContent>
+            </SbDataGrid>
+        </ChildContent>
+    </SbCard>
+</SbStack>
+
+
+<SbDialog Open="@_reassignDialogOpen"
+          OpenChanged="@OnReassignDialogOpenChangedAsync"
+          Size="SbDialogSize.Md"
+          Title="@L["Hooshvare:ChangeWorkspace"]">
+    <ChildContent>
+        <SbStack Gap="3">
+            <SbText Color="SbColor.Muted">@L["Hooshvare:ChangeWorkspaceHelp"]</SbText>
+            <SbAlert Color="SbColor.Info">@L["Hooshvare:ChangeWorkspaceClearsModels"]</SbAlert>
+            @if (_activeWorkspaces.Count == 0)
+            {
+                <SbAlert Color="SbColor.Warning">@L["Hooshvare:CreateNoActiveWorkspace"]</SbAlert>
+            }
+            else
+            {
+                <SbSimpleSelect TValue="Guid"
+                                Value="@_reassignSourceWorkspaceId"
+                                ValueChanged="@OnReassignSourceChangedAsync"
+                                Label="@L["Hooshvare:ChangeWorkspaceSource"]"
+                                Searchable="true">
+                    <SbSelectOption TValue="Guid" Value="@Guid.Empty">@L["Hooshvare:ChangeWorkspaceAll"]</SbSelectOption>
+                    @foreach (var source in ReassignSourceOptions)
+                    {
+                        <SbSelectOption TValue="Guid" Value="@source.Id">@source.Label</SbSelectOption>
+                    }
+                </SbSimpleSelect>
+                <SbSimpleSelect TValue="Guid"
+                                Value="@_reassignTargetWorkspaceId"
+                                ValueChanged="@OnReassignTargetChangedAsync"
+                                Label="@L["Hooshvare:ChangeWorkspaceTarget"]"
+                                Searchable="true">
+                    <SbSelectOption TValue="Guid" Value="@Guid.Empty">@L["Hooshvare:SelectWorkspace"]</SbSelectOption>
+                    @foreach (var workspace in _activeWorkspaces)
+                    {
+                        <SbSelectOption TValue="Guid" Value="@workspace.Id">
+                            @FormatWorkspaceLabel(workspace)
+                        </SbSelectOption>
+                    }
+                </SbSimpleSelect>
+            }
+        </SbStack>
+    </ChildContent>
+    <Footer>
+        <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseReassignDialogAsync">@L["Cancel"]</SbButton>
+            <SbButton Color="SbColor.Primary"
+                      OnClick="@ReassignWorkspaceAsync"
+                      Loading="@_reassigning"
+                      Disabled="@(_activeWorkspaces.Count == 0)">
+                @L["Hooshvare:ChangeWorkspace"]
+            </SbButton>
+        </SbStack>
+    </Footer>
+</SbDialog>
+

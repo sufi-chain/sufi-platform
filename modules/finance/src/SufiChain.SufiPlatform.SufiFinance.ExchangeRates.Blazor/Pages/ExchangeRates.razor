@@ -1,0 +1,49 @@
+@page "/panel/portal/finance/exchange-rates"
+@attribute [Authorize(Policy = SufiFinanceExchangeRatesPermissions.Default)]
+@inherits SufiFinanceExchangeRatesComponentBase
+
+<SufiPageToolbar>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@RefreshAsync"><StartIcon><SbIcon Name="refresh" /></StartIcon><ChildContent>@L["Refresh"]</ChildContent></SbButton>
+</SufiPageToolbar>
+
+<SbStack Direction="SbStackDirection.Column" Gap="4">
+    <SbCard><Header><SbHeading Level="5">@L["ExchangeRates:QuotePreview"]</SbHeading></Header><ChildContent>
+        <SbStack Direction="SbStackDirection.Row" Gap="3" Align="SbAlign.End" Wrap="true">
+            <SufiFinanceCurrencySelect Value="@_quoteInput.FromCurrency" ValueChanged="@OnQuoteFromChangedAsync" Label="@L["ExchangeRates:FromCurrency"]" />
+            <SufiFinanceCurrencySelect Value="@_quoteInput.ToCurrency" ValueChanged="@OnQuoteToChangedAsync" Label="@L["ExchangeRates:ToCurrency"]" />
+            <SbNumberField TValue="decimal" @bind-Value="_quoteInput.Amount" @bind-Value:after="ClearQuote" Label="@L["ExchangeRates:Amount"]" />
+            <SbNumberField TValue="int" @bind-Value="_quoteInput.Precision" @bind-Value:after="ClearQuote" Label="@L["ExchangeRates:Precision"]" />
+            <SbButton Color="SbColor.Primary" Loading="@IsOperationLoading(LoadingKeys.Quote)" OnClick="@CreateQuoteAsync">@L["ExchangeRates:CreateQuote"]</SbButton>
+        </SbStack>
+        @if (!string.IsNullOrEmpty(_quoteError))
+        {
+            <SbAlert Severity="SbAlertSeverity.Danger">@_quoteError</SbAlert>
+        }
+        @if (_quote is not null)
+        {
+            <SbAlert Severity="SbAlertSeverity.Success">@_quote.SourceAmount @_quote.FromCurrency = @_quote.ResultAmount @_quote.ToCurrency</SbAlert>
+            <SbGrid Columns="1" ColumnsMd="3" Gap="3">
+                <SbText>@L["ExchangeRates:Rate"]: @_quote.Rate</SbText><SbText>@L["ExchangeRates:Provider"]: @_quote.ProviderKey</SbText><SbText>@L["ExchangeRates:Precision"]: @_quote.Precision</SbText>
+                <SbText>@L["ExchangeRates:ObservedAt"]: <SufiUserTime Value="@_quote.ObservedAt" /></SbText><SbText>@L["ExchangeRates:ExpiresAt"]: <SufiUserTime Value="@_quote.ExpiresAt" /></SbText><SbText>@L["ExchangeRates:Path"]: @string.Join(" → ", _quote.Path)</SbText>
+            </SbGrid>
+        }
+    </ChildContent></SbCard>
+    <SbCard><ChildContent><SbStack Direction="SbStackDirection.Row" Gap="3" Align="SbAlign.End" Wrap="true">
+        <SufiFinanceCurrencySelect Value="@_fromCurrency" ValueChanged="@OnFromChangedAsync" Label="@L["ExchangeRates:FromCurrency"]" AllowEmpty="true" /><SufiFinanceCurrencySelect Value="@_toCurrency" ValueChanged="@OnToChangedAsync" Label="@L["ExchangeRates:ToCurrency"]" AllowEmpty="true" /><SbTextField @bind-Value="_providerKey" Label="@L["ExchangeRates:Provider"]" />
+        <SbSimpleSelect TValue="string" Value="@_freshness" ValueChanged="@OnFreshnessChangedAsync" Label="@L["ExchangeRates:Freshness"]"><SbSelectOption TValue="string" Value="@string.Empty">@L["All"]</SbSelectOption><SbSelectOption TValue="string" Value="@bool.TrueString">@L["ExchangeRates:Fresh"]</SbSelectOption><SbSelectOption TValue="string" Value="@bool.FalseString">@L["ExchangeRates:Stale"]</SbSelectOption></SbSimpleSelect>
+        <SbButton Color="SbColor.Primary" OnClick="@ApplyFiltersAsync">@L["Filter"]</SbButton>
+    </SbStack></ChildContent></SbCard>
+    <SbCard><ChildContent>
+        <SbDataGrid TItem="ExchangeRateDto" @ref="_grid" ItemsProvider="@LoadAsync" Loading="@IsOperationLoading(LoadingKeys.Load)" PageIndex="@_pageIndex" PageSize="@_pageSize" TotalCount="@_totalCount" PageIndexChanged="@OnPageChangedAsync" PageSizeChanged="@OnPageSizeChangedAsync" KeySelector="@(item => item.Id.ToString())"
+                        ShowFilterRow="false"
+                        ShowColumnChooser="true"
+                        SelectionMode="SbSelectionMode.None"
+                        EmptyText="@L["ExchangeRates:NoRates"]">
+            <ChildContent>
+                <SbColumn TItem="ExchangeRateDto" Field="FromCurrency" Title="@L["ExchangeRates:FromCurrency"]" Filterable="true" Sortable="true"/><SbColumn TItem="ExchangeRateDto" Field="ToCurrency" Title="@L["ExchangeRates:ToCurrency"]" Filterable="true" Sortable="true"/><SbColumn TItem="ExchangeRateDto" Field="Rate" Title="@L["ExchangeRates:Rate"]" Filterable="true" Sortable="true"><CellTemplate Context="cell"><bdi>@SufiChain.SufiPlatform.SufiFinance.ExchangeRates.Blazor.ExchangeRateDisplay.FormatRate(cell.Item.Rate)</bdi></CellTemplate></SbColumn><SbColumn TItem="ExchangeRateDto" Field="ProviderKey" Title="@L["ExchangeRates:Provider"]" Filterable="true" Sortable="true"><CellTemplate Context="cell">@(SufiChain.SufiPlatform.SufiFinance.ExchangeRates.Blazor.ExchangeRateDisplay.IsManualProvider(cell.Item.ProviderKey) ? L["ExchangeRates:Manual"].Value : cell.Item.ProviderKey)</CellTemplate></SbColumn>
+                <SbColumn TItem="ExchangeRateDto" Title="@L["ExchangeRates:Freshness"]"><CellTemplate Context="cell"><SbBadge Color="@(cell.Item.IsFresh ? SbColor.Success : SbColor.Warning)">@(cell.Item.IsFresh ? L["ExchangeRates:Fresh"] : L["ExchangeRates:Stale"])</SbBadge></CellTemplate></SbColumn>
+                <SbColumn TItem="ExchangeRateDto" Field="ObservedAt" Title="@L["ExchangeRates:ObservedAt"]" Filterable="true" Sortable="true"><CellTemplate Context="cell"><SufiUserTime Value="@cell.Item.ObservedAt" /></CellTemplate></SbColumn><SbColumn TItem="ExchangeRateDto" Field="ExpiresAt" Title="@L["ExchangeRates:ExpiresAt"]" Filterable="true" Sortable="true"><CellTemplate Context="cell"><SufiUserTime Value="@cell.Item.ExpiresAt" /></CellTemplate></SbColumn>
+            </ChildContent>
+        </SbDataGrid>
+    </ChildContent></SbCard>
+</SbStack>

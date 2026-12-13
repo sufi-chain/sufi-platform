@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>SufiChain.SufiPlatform.Dashboard.Blazor</RootNamespace>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PackageId>SufiChain.SufiPlatform.Dashboard.Blazor</PackageId>
+    <Description>Main panel BI dashboard UI for Sufi Platform: per-module authorized stats, BI catalog, and per-user shortcut widgets.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="$(MicrosoftAspNetCoreComponentsWebVersion)" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Authorization" Version="$(AspNetCoreVersion)" />
+      <ProjectReference Include="../../../settings/src/SufiChain.SufiPlatform.Settings.Blazor/SufiChain.SufiPlatform.Settings.Blazor.csproj" />
+</ItemGroup>
+
+  <ItemGroup>
+    <!-- SufiBlazor component library (Sb* components, design tokens) -->
+    <ProjectReference Include="../../../../../independent-projects/sufi-blazor/src/SufiChain.SufiBlazor/SufiChain.SufiBlazor.csproj" />
+    <!-- Platform UI Blazor base (SufiComponentBase: L, loading, auth, messages) -->
+    <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.UI.Blazor/SufiChain.SufiPlatform.UI.Blazor.csproj" />
+    <!-- Platform navigation abstractions (IMenuContributor, StandardMenus, ApplicationMenuItem) -->
+    <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.UI.Abstractions/SufiChain.SufiPlatform.UI.Abstractions.csproj" />
+    <!-- Dashboard contracts (IDashboardAppService, DTOs) -->
+    <ProjectReference Include="../SufiChain.SufiPlatform.Dashboard.Application.Contracts/SufiChain.SufiPlatform.Dashboard.Application.Contracts.csproj" />
+    <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.Features/SufiChain.SufiPlatform.Features.csproj" />
+    <ProjectReference Include="../../../suficom/chat/src/SufiChain.SufiPlatform.SufiCom.Chat.Domain.Shared/SufiChain.SufiPlatform.SufiCom.Chat.Domain.Shared.csproj" />
+    <ProjectReference Include="../../../ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.Shared/SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.Shared.csproj" />
+  </ItemGroup>
+
+</Project>

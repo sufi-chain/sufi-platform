@@ -1,0 +1,11 @@
+@inherits ChatComponentBase
+
+<SbDialog Open="@Open" OpenChanged="@OnOpenChangedAsync" Size="SbDialogSize.Md" Title="@L["Menu:NewDirectMessage"]">
+    <ChildContent>
+        <ChatContactPicker Active="@Open"
+                           OnContactActivated="SelectContactAsync" />
+    </ChildContent>
+    <Footer>
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="CloseAsync">@L["Cancel"]</SbButton>
+    </Footer>
+</SbDialog>

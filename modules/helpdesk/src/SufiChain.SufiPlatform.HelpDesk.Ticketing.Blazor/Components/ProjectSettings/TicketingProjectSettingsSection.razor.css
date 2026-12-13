@@ -1,0 +1,58 @@
+.hd-settings {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.hd-settings__card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+    padding: 0.9rem;
+    border-radius: var(--sb-radius-md, 0.75rem);
+    background: var(--sb-color-surface, transparent);
+    border: 1px solid var(--sb-color-border, transparent);
+    text-align: start;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.hd-settings__card h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.hd-settings__card p {
+    margin: 0;
+    flex: 1 1 auto;
+    color: var(--sb-color-text-muted, inherit);
+    font-size: 0.85rem;
+}
+
+.hd-settings__rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-top: 1rem;
+}
+
+.hd-settings__row {
+    appearance: none;
+    width: 100%;
+    text-align: start;
+    font: inherit;
+    color: inherit;
+    padding: 0.75rem 0.9rem;
+    border-radius: var(--sb-radius-sm, 0.55rem);
+    border: 1px solid var(--sb-color-border, transparent);
+    background: var(--sb-color-surface, transparent);
+    cursor: pointer;
+}
+
+@media (max-width: 960px) {
+    .hd-settings {
+        grid-template-columns: 1fr 1fr;
+    }
+}

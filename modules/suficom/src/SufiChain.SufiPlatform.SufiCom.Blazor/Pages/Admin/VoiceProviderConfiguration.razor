@@ -1,0 +1,96 @@
+@using SufiChain.SufiPlatform.SufiCom.Permissions
+@attribute [Authorize(SufiComPermissions.Admin.Configuration.Manage)]
+@using SufiChain.SufiPlatform.SufiCom.Configuration
+@using Microsoft.AspNetCore.Authorization
+@inherits SufiComComponentBase
+
+<SbStack Direction="SbStackDirection.Column" Gap="4">
+    <SbCard>
+        <ChildContent>
+            <SbHeading Level="6">@L["SelectVoiceProvider"]</SbHeading>
+            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["SelectProviderHelp"]</SbText>
+            <div class="provider-grid mt-3">
+                @foreach (var provider in AvailableProviders.OrderByDescending(p => p.Priority))
+                {
+                    <ProviderSelectionCard ProviderCode="@provider.ProviderCode"
+                                           DisplayName="@L[provider.DisplayName]"
+                                           Description="@L[provider.Description]"
+                                           LogoUrl="@provider.LogoUrl"
+                                           Capabilities="@GetVisibleCapabilities(provider)"
+                                           IsSelected="@(SelectedProviderCode == provider.ProviderCode)"
+                                           CapabilitiesAriaLabel="@L["SupportedFeatures"]"
+                                           OnSelected="@OnProviderSelected" />
+                }
+            </div>
+
+            <SbSwitch @bind-Value="IsEnabled" Label="@L["EnableVoiceProvider"]" Class="mt-4" />
+        </ChildContent>
+    </SbCard>
+
+    @if (!string.IsNullOrEmpty(SelectedProviderCode) && SelectedProviderInfo != null)
+    {
+        <div class="provider-config-grid">
+            <SbCard>
+                <ChildContent>
+                    <SbHeading Level="6">@L["ProviderSettings"]</SbHeading>
+                    <SbStack Gap="3" Class="mt-3">
+                        @foreach (var field in SelectedProviderInfo.RequiredSettings)
+                        {
+                            @if (field.FieldType == "password")
+                            {
+                                <SbTextField TValue="string"
+                                             Value="@GetSettingValue(field.Key)"
+                                             ValueChanged="@(v => SetSettingValue(field.Key, v))"
+                                             ValueExpression="@GetSettingValueExpression(field.Key)"
+                                             Label="@L[field.Label]"
+                                             Type="password"
+                                             Placeholder="@GetLocalizedText(field.Placeholder)"
+                                             HelperText="@GetLocalizedText(field.HelpText)"
+                                             Required="@field.IsRequired" />
+                            }
+                            else
+                            {
+                                <SbTextField TValue="string"
+                                             Value="@GetSettingValue(field.Key)"
+                                             ValueChanged="@(v => SetSettingValue(field.Key, v))"
+                                             ValueExpression="@GetSettingValueExpression(field.Key)"
+                                             Label="@L[field.Label]"
+                                             Type="@GetInputType(field.FieldType)"
+                                             Placeholder="@GetLocalizedText(field.Placeholder)"
+                                             HelperText="@GetLocalizedText(field.HelpText)"
+                                             Required="@field.IsRequired" />
+                            }
+                        }
+                    </SbStack>
+                </ChildContent>
+            </SbCard>
+
+            <SbCard>
+                <ChildContent>
+                    <SbHeading Level="6">@L["TestVoiceProvider"]</SbHeading>
+                    <SbAlert Color="SbColor.Warning" Class="mt-2">@L["TestVoiceHelp"]</SbAlert>
+                    <SbStack Gap="3" Class="mt-3">
+                        <SbTextField Type="tel" InputMode="tel" TValue="string" @bind-Value="TestPhoneNumber" Label="@L["TestPhoneNumber"]" Placeholder="09123456789" />
+                        <SbTextArea @bind-Value="TestMessage" Label="@L["TestVoiceMessage"]" Rows="3" />
+                        @if (LastTestResult != null)
+                        {
+                            <SbAlert Color="@(LastTestResult.Success ? SbColor.Success : SbColor.Danger)">
+                                @LastTestResult.Message
+                                @if (!string.IsNullOrWhiteSpace(LastTestResult.ErrorDetails))
+                                {
+                                    <SbText Variant="SbTextVariant.BodySmall">
+                                        @LastTestResult.ErrorDetails
+                                    </SbText>
+                                }
+                            </SbAlert>
+                        }
+                        <SbButton Loading="@IsOperationLoading(LoadingKeys.Test)" Color="SbColor.Warning" OnClick="@TestProviderAsync" Disabled="@(!CanTest || IsOperationLoading(LoadingKeys.Test))">
+                            <StartIcon><SbIcon Name="zap" /></StartIcon>
+                            <ChildContent>@L["SendTestVoice"]</ChildContent>
+                        </SbButton>
+                    </SbStack>
+                </ChildContent>
+            </SbCard>
+        </div>
+    }
+</SbStack>

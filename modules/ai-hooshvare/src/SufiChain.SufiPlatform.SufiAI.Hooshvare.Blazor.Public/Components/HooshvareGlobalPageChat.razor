@@ -1,0 +1,20 @@
+@namespace SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Components
+@inherits AIHooshvarePublicComponentBase
+@using SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Launchers
+
+<HooshvareChatPane State="@_transcript"
+                   ComposerSessionId="@_sessionId"
+                   HasActiveConversation="@(_transcript.Messages.Count > 0)"
+                   ConversationTitle="@Hooshvare.DisplayName"
+                   OnSendMessage="OnSendMessageAsync"
+                   HooshvareKey="@Hooshvare.Key"
+                   ShowSessionHeader="false"
+                   HooshvareId="@Hooshvare.Id"
+                   WorkspaceId="@Hooshvare.WorkspaceId"
+                   AllowUserModelSelection="@Hooshvare.AllowUserModelSelection"
+                   AllowComposerEmoji="@Hooshvare.AllowComposerEmoji"
+                   AllowComposerAudio="@Hooshvare.AllowComposerAudio"
+                   AllowComposerAttachment="@Hooshvare.AllowComposerAttachment"
+                   ShowContextUsage="false"
+                   EmptyText="@L["Hooshvare:NoMessages"]"
+                   OnAnswerQuestion="OnAnswerQuestionAsync" />

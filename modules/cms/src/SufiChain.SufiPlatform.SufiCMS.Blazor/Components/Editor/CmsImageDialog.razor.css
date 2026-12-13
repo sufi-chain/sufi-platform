@@ -1,0 +1,7 @@
+.cms-image-dialog__current {
+    display: block;
+    max-width: 100%;
+    max-height: 14rem;
+    object-fit: contain;
+    border-radius: var(--sb-radius-sm, 0.25rem);
+}

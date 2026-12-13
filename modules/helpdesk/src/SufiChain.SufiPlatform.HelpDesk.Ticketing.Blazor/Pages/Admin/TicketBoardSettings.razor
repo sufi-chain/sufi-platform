@@ -1,0 +1,101 @@
+@attribute [Authorize(Policy = TicketingPermissions.ManageBoards)]
+@inherits TicketingComponentBase
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Boards
+
+@if (HelpDeskEmbeddedBack.HasDelegate)
+{
+    <SufiPageToolbar>
+        <HelpDeskToolbarBack />
+    </SufiPageToolbar>
+}
+
+<SbStack Direction="SbStackDirection.Column" Gap="3">
+    @if (_canListProjects && HelpDeskProjectId is null)
+    {
+        <SbSimpleSelect TValue="string" @bind-Value="ProjectId" Label="@L["Ticketing:BoardProject"]">
+            @foreach (var project in _projects)
+            {
+                <SbSelectOption TValue="string" Value="@project.Id.ToString()" Text="@project.Name">@project.Name</SbSelectOption>
+            }
+        </SbSimpleSelect>
+    }
+    else if (_projectId == Guid.Empty)
+    {
+        <SbText>@L["Ticketing:BoardNoProjects"]</SbText>
+    }
+
+    @if (_projectId != Guid.Empty)
+    {
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true" Align="SbAlign.End">
+            <SbSimpleSelect TValue="string" @bind-Value="BoardId" Label="@L["Ticketing:BoardSwitcher"]">
+                @foreach (var board in _boards)
+                {
+                    <SbSelectOption TValue="string" Value="@board.Id.ToString()" Text="@board.Name">@board.Name</SbSelectOption>
+                }
+            </SbSimpleSelect>
+            <SbButton Color="SbColor.Primary" OnClick="@CreateAsync">@L["Ticketing:BoardAdd"]</SbButton>
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@OpenBoardAsync">@L["Menu:TicketingBoard"]</SbButton>
+        </SbStack>
+
+        @if (_editing)
+        {
+            <SbCard>
+                <ChildContent>
+                    <SbStack Direction="SbStackDirection.Column" Gap="2">
+                        <SbTextField @bind-Value="_name" Label="@L["Ticketing:BoardName"]" />
+                        <SbSimpleSelect TValue="string" @bind-Value="_kind" Label="@L["Ticketing:BoardKind"]">
+                            <SbSelectOption TValue="string" Value="@nameof(TicketBoardKind.Kanban)" Text="@L["Ticketing:BoardKind:Kanban"]">@L["Ticketing:BoardKind:Kanban"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@nameof(TicketBoardKind.Scrum)" Text="@L["Ticketing:BoardKind:Scrum"]">@L["Ticketing:BoardKind:Scrum"]</SbSelectOption>
+                        </SbSimpleSelect>
+                        <SbTextField @bind-Value="_query" Label="@L["Ticketing:BoardQuery"]" />
+                        <SbCheckbox @bind-Value="_isDefault" Label="@L["Ticketing:BoardDefault"]" />
+                        <SbHeading Level="6">@L["Ticketing:BoardColumn"]</SbHeading>
+                        @foreach (var row in _rows)
+                        {
+                            <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true" Align="SbAlign.End">
+                                <SbSimpleSelect TValue="string" @bind-Value="row.StatusId" Label="@L["Ticketing:BoardColumn"]">
+                                    @foreach (var status in _statuses)
+                                    {
+                                        <SbSelectOption TValue="string" Value="@status.Id.ToString()" Text="@LocalizeStoredName(status.Name)">@LocalizeStoredName(status.Name)</SbSelectOption>
+                                    }
+                                </SbSimpleSelect>
+                                <SbTextField @bind-Value="row.Wip" Label="@L["Ticketing:BoardWipLimit"]" />
+                                <SbSimpleSelect TValue="string" @bind-Value="row.WipMode" Label="@L["Ticketing:BoardWipMode"]">
+                                    <SbSelectOption TValue="string" Value="@nameof(TicketBoardWipMode.Warn)" Text="@L["Ticketing:BoardWipModeWarn"]">@L["Ticketing:BoardWipModeWarn"]</SbSelectOption>
+                                    <SbSelectOption TValue="string" Value="@nameof(TicketBoardWipMode.Block)" Text="@L["Ticketing:BoardWipModeBlock"]">@L["Ticketing:BoardWipModeBlock"]</SbSelectOption>
+                                </SbSimpleSelect>
+                                <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Ghost" OnClick="@(() => _rows.Remove(row))">@L["Ticketing:BoardDelete"]</SbButton>
+                            </SbStack>
+                        }
+                        <SbButton Variant="SbButtonVariant.Outline" OnClick="@AddColumn">@L["Ticketing:BoardAddColumn"]</SbButton>
+                        <SbStack Direction="SbStackDirection.Row" Gap="2">
+                            <SbButton Color="SbColor.Primary" OnClick="@SaveAsync">@L["Ticketing:BoardSave"]</SbButton>
+                            @if (_boardId != Guid.Empty)
+                            {
+                                <SbButton Color="SbColor.Danger" Variant="SbButtonVariant.Outline" OnClick="@DeleteAsync">@L["Ticketing:BoardDelete"]</SbButton>
+                            }
+                        </SbStack>
+                    </SbStack>
+                </ChildContent>
+            </SbCard>
+        }
+
+        @if (_canListProjects && _boardId != Guid.Empty)
+        {
+            <SbCard>
+                <Header><SbHeading Level="6">@L["Ticketing:BoardCopy"]</SbHeading></Header>
+                <ChildContent>
+                    <SbStack Direction="SbStackDirection.Column" Gap="2">
+                        <SbSimpleSelect TValue="string" @bind-Value="_copyProjectId" Label="@L["Ticketing:BoardCopyTarget"]">
+                            @foreach (var project in _projects)
+                            {
+                                <SbSelectOption TValue="string" Value="@project.Id.ToString()" Text="@project.Name">@project.Name</SbSelectOption>
+                            }
+                        </SbSimpleSelect>
+                        <SbButton OnClick="@CopyAsync">@L["Ticketing:BoardCopy"]</SbButton>
+                    </SbStack>
+                </ChildContent>
+            </SbCard>
+        }
+    }
+</SbStack>

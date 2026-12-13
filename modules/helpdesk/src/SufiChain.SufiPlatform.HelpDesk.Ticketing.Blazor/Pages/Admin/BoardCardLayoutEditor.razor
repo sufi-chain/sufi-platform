@@ -1,0 +1,58 @@
+@attribute [Authorize(Policy = TicketingPermissions.ManageBoards)]
+@inherits TicketingComponentBase
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Boards
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Blazor.Components.Board
+
+@if (_layout != null)
+{
+    <SbCard>
+        <ChildContent>
+            <SbStack Direction="SbStackDirection.Column" Gap="3">
+                <SbTextField @bind-Value="_layout.DisplayName" Label="@L["Ticketing:CardLayoutName"]" />
+                <SbText Variant="SbTextVariant.Caption">@L["Ticketing:CardLayoutBoardId"]: @_layout.BoardId</SbText>
+                <SbSimpleSelect TValue="string" @bind-Value="_mode" Label="@L["Ticketing:CardLayoutMode"]">
+                    <SbSelectOption TValue="string" Value="@nameof(TicketBoardCardLayoutMode.Compact)" Text="@L["Ticketing:CardLayoutCompact"]">@L["Ticketing:CardLayoutCompact"]</SbSelectOption>
+                    <SbSelectOption TValue="string" Value="@nameof(TicketBoardCardLayoutMode.Detailed)" Text="@L["Ticketing:CardLayoutDetailed"]">@L["Ticketing:CardLayoutDetailed"]</SbSelectOption>
+                </SbSimpleSelect>
+                <SbButton Color="SbColor.Primary" OnClick="@SaveAsync">@L["Ticketing:CardLayoutSaved"]</SbButton>
+            </SbStack>
+        </ChildContent>
+    </SbCard>
+
+    <SbCard Class="mt-3">
+        <Header><SbHeading Level="6">@L["Menu:TicketingBoardCardLayout"]</SbHeading></Header>
+        <ChildContent>
+            <SbStack Direction="SbStackDirection.Column" Gap="2">
+                @foreach (var row in _rows)
+                {
+                    <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Wrap="true">
+                        <SbCheckbox @bind-Value="row.IsVisible" Label="@row.Label" />
+                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Ghost" OnClick="@(() => Move(row, -1))">@L["Ticketing:CardLayoutMoveUp"]</SbButton>
+                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Ghost" OnClick="@(() => Move(row, 1))">@L["Ticketing:CardLayoutMoveDown"]</SbButton>
+                    </SbStack>
+                }
+                @if (_customOptions.Count == 0)
+                {
+                    <SbText Variant="SbTextVariant.Caption">@L["Ticketing:CardLayoutNoCustomFields"]</SbText>
+                }
+                else
+                {
+                    <SbSimpleSelect TValue="string" @bind-Value="_customKey" Label="@L["Ticketing:CardLayoutCustomFields"]">
+                        @foreach (var option in _customOptions)
+                        {
+                            <SbSelectOption TValue="string" Value="@option.Key" Text="@option.DisplayName">@option.DisplayName</SbSelectOption>
+                        }
+                    </SbSimpleSelect>
+                    <SbButton OnClick="@AddCustomAsync">@L["Ticketing:CardLayoutAdd"]</SbButton>
+                }
+            </SbStack>
+        </ChildContent>
+    </SbCard>
+
+    <SbCard Class="mt-3">
+        <Header><SbHeading Level="6">@L["Ticketing:CardLayoutPreview"]</SbHeading></Header>
+        <ChildContent>
+            <TicketBoardCard Card="@_preview" Layout="@PreviewLayout()" />
+        </ChildContent>
+    </SbCard>
+}

@@ -1,0 +1,13 @@
+@inherits AIHooshvareComponentBase
+
+@if (RequiresDiffReview && !string.IsNullOrWhiteSpace(SuggestedContent))
+{
+    <SbAlert Color="SbColor.Warning">
+        <SbStack Direction="SbStackDirection.Column" Gap="2">
+            <SbText>@L["Hooshvare:DiffReviewRequired"]</SbText>
+            <SbButton Size="SbSize.Sm" Color="SbColor.Primary" OnClick="@OnOpenReview">
+                @L["Hooshvare:OpenDiffReview"]
+            </SbButton>
+        </SbStack>
+    </SbAlert>
+}

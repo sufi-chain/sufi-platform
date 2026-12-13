@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+    <DisableFody>true</DisableFody>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.SufiFinance.Domain.Shared/SufiChain.SufiPlatform.SufiFinance.Domain.Shared.csproj" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.SufiFinance.ExchangeRates.Blazor/SufiChain.SufiPlatform.SufiFinance.ExchangeRates.Blazor.csproj" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.SufiFinance.Payments.Blazor/SufiChain.SufiPlatform.SufiFinance.Payments.Blazor.csproj" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.SufiFinance.Invoicing.Blazor/SufiChain.SufiPlatform.SufiFinance.Invoicing.Blazor.csproj" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.SufiFinance.Invoicing.Domain/SufiChain.SufiPlatform.SufiFinance.Invoicing.Domain.csproj" />
+    <PackageReference Include="bunit" Version="$(BunitVersion)" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNetTestSdkVersion)" />
+    <PackageReference Include="NSubstitute" Version="$(NSubstituteVersion)" />
+    <PackageReference Include="xunit" Version="$(XunitVersion)" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="$(XunitRunnerVisualStudioVersion)" PrivateAssets="All" />
+    <PackageReference Include="Shouldly" Version="$(ShouldlyVersion)" />
+  </ItemGroup>
+</Project>

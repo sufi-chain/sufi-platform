@@ -1,0 +1,56 @@
+/* The menu is a sibling of the toggle. A closed details element does not paint or
+   hit-test its children, so the desktop rule cannot live inside that element. */
+
+.cms-header .cms-header__tools {
+  position: relative;
+}
+
+@media (min-width: 52.0625rem) {
+  .cms-header .cms-nav-toggle > summary {
+    display: none;
+  }
+
+  .cms-header .cms-nav-toggle + .cms-nav,
+  .cms-header .cms-nav-toggle > .cms-nav {
+    display: block;
+    position: static;
+    content-visibility: visible;
+  }
+}
+
+@media (max-width: 52rem) {
+  .cms-header .cms-nav-toggle:not([open]) + .cms-nav {
+    display: none;
+  }
+
+  .cms-header .cms-nav-toggle[open] + .cms-nav {
+    display: block;
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 100%;
+    z-index: 3;
+  }
+}
+
+.cms-footer-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cms-space-3, 0.75rem);
+  margin: var(--cms-space-3, 0.75rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cms-footer-pages a {
+  color: inherit;
+}
+
+h2.cms-blog-list__title,
+h3.cms-blog-list__title {
+  font-size: var(--cms-font-size-h2, 1.5rem);
+  letter-spacing: 0;
+}
+
+.cms-footer {
+  padding-block-end: 5rem;
+}

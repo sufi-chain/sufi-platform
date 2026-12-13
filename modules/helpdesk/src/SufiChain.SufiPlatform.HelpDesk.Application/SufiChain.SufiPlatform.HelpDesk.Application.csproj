@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.HelpDesk</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.HelpDesk.Application</PackageId>
+    <Description>HelpDesk common application layer.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SufiChain.SufiPlatform.HelpDesk.TestBase" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Core\SufiChain.SufiPlatform.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Ddd.Application\SufiChain.SufiPlatform.Ddd.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.SufiAI.Abstractions\SufiChain.SufiPlatform.SufiAI.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Data\SufiChain.SufiPlatform.Data.csproj" />
+    <ProjectReference Include="..\..\..\file-manager\src\SufiChain.SufiPlatform.FileManager.Application\SufiChain.SufiPlatform.FileManager.Application.csproj" />
+    <ProjectReference Include="..\..\..\localization\src\SufiChain.SufiPlatform.Localization.Application.Contracts\SufiChain.SufiPlatform.Localization.Application.Contracts.csproj" />
+      <ProjectReference Include="..\..\..\settings\src\SufiChain.SufiPlatform.Settings.Domain\SufiChain.SufiPlatform.Settings.Domain.csproj" />
+</ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\suficom\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.Application\SufiChain.SufiPlatform.SufiCom.Chat.Application.csproj" />
+    <ProjectReference Include="..\..\..\ai-hooshvare\src\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\ai-hooshvare\src\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.csproj" />
+    <ProjectReference Include="..\..\..\ai-hooshvare\src\SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.Shared\SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.Shared.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.HelpDesk.Application.Contracts/SufiChain.SufiPlatform.HelpDesk.Application.Contracts.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.HelpDesk.Domain/SufiChain.SufiPlatform.HelpDesk.Domain.csproj" />
+    <ProjectReference Include="..\..\..\identity\src\SufiChain.SufiPlatform.Identity.Domain\SufiChain.SufiPlatform.Identity.Domain.csproj" />
+  </ItemGroup>
+</Project>

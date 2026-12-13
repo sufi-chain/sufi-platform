@@ -1,0 +1,117 @@
+@inherits SufiFormsComponentBase
+
+@if (LoadingCatalog)
+{
+    <SbText Color="SbColor.Muted">@L["Loading"]</SbText>
+}
+else if (Hooshvare == null)
+{
+    <FormManualCreateWizard Created="@Created" />
+}
+else
+{
+<SbButton Variant="SbButtonVariant.Outline" OnClick="@UseManualCreate" Class="mb-3">
+    @L["Forms.Creator.CreateManually"]
+</SbButton>
+<SbCard>
+    <ChildContent>
+        <div class="form-create-wizard" aria-busy="@(Busy ? "true" : "false")"
+             tabindex="-1" @ref="StepContent">
+            <fieldset class="form-create-wizard__steps-shell" disabled="@(Busy || Step == 2)">
+            <SbStepper ActiveIndex="Step" ActiveIndexChanged="@OnStepChangedAsync" Linear="true" ShowNavigation="false">
+            <SbStep Label="@L["Forms.Creator.Describe"]">
+                <p>@L["Forms.Creator.Intro"]</p>
+                <div class="form-create-wizard__conversation">
+                    <HooshvareChatPane State="@Messenger" HasActiveConversation="@(Messenger.Messages.Count > 0)"
+                                     ShowSessionHeader="false" ShowContextUsage="@(Hooshvare?.AllowComposerContext == true)" AllowComposerEmoji="@(Hooshvare?.AllowComposerEmoji == true)"
+                                     ComposerSessionId="@ComposerSessionId"
+                                     AllowComposerAudio="@(Hooshvare?.AllowComposerAudio == true)"
+                                     AllowComposerAttachment="@(Hooshvare?.AllowComposerAttachment == true)"
+                                     HooshvareId="@(Hooshvare?.Id ?? Guid.Empty)" WorkspaceId="@(Hooshvare?.WorkspaceId ?? Guid.Empty)"
+                                     AllowUserModelSelection="@(Hooshvare?.AllowUserModelSelection == true)"
+                                     ModelConfigurationId="@ModelConfigurationId" ModelConfigurationIdChanged="@OnModelChanged"
+                                     ShortcutPrompts="@ShortcutPrompts" OnShortcutSelected="@SelectShortcut"
+                                     HooshvareKey="@Hooshvare?.Key"
+                                     RequireSessionForRichActions="false"
+                                     OnSendMessage="@SendAsync" />
+                </div>
+            </SbStep>
+            <SbStep Label="@L["Forms.Creator.Review"]">
+                <p>@L["Forms.Creator.ReviewHint"]</p>
+                @if (!string.IsNullOrWhiteSpace(BuildError))
+                {
+                    <p role="alert">@BuildError</p>
+                }
+                <div class="form-create-wizard__review">
+                    <div class="form-create-wizard__document">
+                        <fieldset disabled="@Busy" class="form-create-wizard__editor">
+                            <SbRichTextEditor Value="@Proposal" ValueChanged="@OnProposalChanged"
+                                              ReadOnly="@Busy" Disabled="@Busy"
+                                              Mode="SbEditorMode.Wysiwyg" ContentFormat="SbContentFormat.Markdown"
+                                              EditorAriaLabel="@L["Forms.Creator.Proposal"]"
+                                              RightToLeft="@System.Globalization.CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft" />
+                        </fieldset>
+                        <HooshvareEditorBubble Title="@L["Forms.Creator.Title"]" State="@Messenger"
+                                             ShowContextUsage="@(Hooshvare?.AllowComposerContext == true)" AllowComposerEmoji="@(Hooshvare?.AllowComposerEmoji == true)"
+                                             ComposerSessionId="@ComposerSessionId"
+                                             AllowComposerAudio="@(Hooshvare?.AllowComposerAudio == true)"
+                                             AllowComposerAttachment="@(Hooshvare?.AllowComposerAttachment == true)"
+                                             HooshvareId="@(Hooshvare?.Id ?? Guid.Empty)" WorkspaceId="@(Hooshvare?.WorkspaceId ?? Guid.Empty)"
+                                             AllowUserModelSelection="@(Hooshvare?.AllowUserModelSelection == true)"
+                                             ModelConfigurationId="@ModelConfigurationId" ModelConfigurationIdChanged="@OnModelChanged"
+                                             ShortcutPrompts="@ShortcutPrompts" OnShortcutSelected="@SelectShortcut"
+                                             HooshvareKey="@Hooshvare?.Key"
+                                             RequireSessionForRichActions="false"
+                                             Placeholder="@L["Forms.Creator.RevisePlaceholder"]"
+                                             ReplyPreview="@ReplyPreview" ReplyPreviewDismissed="@DismissReply"
+                                             OnOpenConversation="@OpenConversation" OnSendMessage="@SendAsync" />
+                    </div>
+                    <HooshvareEditorRail Title="@L["Forms.Creator.Title"]" State="@Messenger"
+                                       @bind-Pinned="RailPinned" ShowContextUsage="@(Hooshvare?.AllowComposerContext == true)"
+                                       ComposerSessionId="@ComposerSessionId"
+                                       PinStorageKey="form-creator-rail" PanelWidth="22rem" />
+                </div>
+            </SbStep>
+            <SbStep Label="@L["Forms.Creator.Build"]">
+                <div class="form-create-wizard__result" role="status" aria-live="polite">
+                    <SbIcon Name="@(CreatedForm == null ? "sparkles" : "check-circle")" />
+                    <SbHeading Level="3">@L[CreatedForm == null ? "Forms.Creator.Building" : "Forms.Creator.Created"]</SbHeading>
+                    <p>@(CreatedForm == null ? L["Forms.Creator.BuildingHint"] : CreatedForm.DisplayName)</p>
+                    @if (Busy)
+                    {
+                        <ChatAssistantThinkingBubble AiProgressSteps="@Messenger.AiProgressSteps" />
+                    }
+                    @if (CreatedForm != null)
+                    {
+                        <p>@L["Forms.Creator.DraftHint"]</p>
+                    }
+                </div>
+            </SbStep>
+            </SbStepper>
+            </fieldset>
+        </div>
+    </ChildContent>
+    <Footer>
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End" Wrap="true">
+            @if (Step == 0)
+            {
+                <SbButton Color="SbColor.Primary" OnClick="@ReviewAsync" Loading="@Busy"
+                          Disabled="@(Busy || !HasUserMessages)">@L["Forms.Creator.Review"]</SbButton>
+            }
+            else if (Step == 1)
+            {
+                <SbButton Variant="SbButtonVariant.Outline" OnClick="@Back" Disabled="@Busy">@L["Back"]</SbButton>
+                <SbButton Color="SbColor.Primary" OnClick="@BuildAsync" Disabled="@(Busy || !ProposalReady || string.IsNullOrWhiteSpace(Proposal))">
+                    @(BuildFailed ? L["Forms.Creator.RetryBuild"] : L["Forms.Creator.ConfirmBuild"])
+                </SbButton>
+            }
+            else if (CreatedForm != null)
+            {
+                <AuthorizeView Policy="@SufiFormsPermissions.Forms.Edit">
+                    <SbButton Color="SbColor.Primary" OnClick="@OpenDesigner">@L["Forms.Creator.OpenDesigner"]</SbButton>
+                </AuthorizeView>
+            }
+        </SbStack>
+    </Footer>
+</SbCard>
+}

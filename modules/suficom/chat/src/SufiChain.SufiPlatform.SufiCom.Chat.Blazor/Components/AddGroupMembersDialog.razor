@@ -1,0 +1,19 @@
+@inherits ChatComponentBase
+
+<SbDialog Open="@Open" OpenChanged="@OnOpenChangedAsync" Size="SbDialogSize.Md" Title="@L["AddGroupMembers"]">
+    <ChildContent>
+        <ChatContactPicker Active="@Open"
+                           AllowMultiple="true"
+                           ExcludeUserIds="ExistingMemberUserIds"
+                           SelectedContacts="SelectedContacts"
+                           SelectedContactsChanged="OnSelectedContactsChangedAsync" />
+    </ChildContent>
+    <Footer>
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="CloseAsync">@L["Cancel"]</SbButton>
+            <SbButton Color="SbColor.Primary" OnClick="AddMembersAsync" Disabled="@(SelectedContacts.Count == 0)">
+                @L["AddGroupMembers"]
+            </SbButton>
+        </SbStack>
+    </Footer>
+</SbDialog>

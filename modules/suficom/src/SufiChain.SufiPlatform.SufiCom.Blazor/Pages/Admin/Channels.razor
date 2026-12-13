@@ -1,0 +1,217 @@
+@page "/panel/admin/communications/channels"
+@using SufiChain.SufiPlatform.SufiCom.BusinessChannels
+@using SufiChain.SufiPlatform.SufiCom.Permissions
+@attribute [Authorize(SufiComPermissions.Admin.Channels.Default)]
+@inherits SufiComComponentBase
+
+<SufiPageToolbar>
+    @if (_canCreate)
+    {
+        <SbButton Color="SbColor.Primary" OnClick="OpenCreateAsync">
+            <StartIcon><SbIcon Name="plus" /></StartIcon>
+            <ChildContent>@L["Channels:Create"]</ChildContent>
+        </SbButton>
+    }
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="LoadAsync">
+        <StartIcon><SbIcon Name="refresh" /></StartIcon>
+        <ChildContent>@L["Refresh"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+@if (_loadFailed)
+{
+    <SbAlert Severity="SbAlertSeverity.Warning" Class="channels-load-failed mb-4">
+        <SbStack Direction="SbStackDirection.Row" Gap="3" Align="SbAlign.Center" Wrap="true">
+            <SbText>@L["Channels:LoadFailed"]</SbText>
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="RetryLoadAsync">@L["Refresh"]</SbButton>
+        </SbStack>
+    </SbAlert>
+}
+
+@if (_telegramChannelEnabled && _canEdit)
+{
+    <SbCard Class="mb-4">
+        <ChildContent>
+            <SbStack Direction="SbStackDirection.Column" Gap="3">
+                <SbHeading Level="6">@L["Channels:BotConnect"]</SbHeading>
+                @if (_botConnections.Any())
+                {
+                    @foreach (var bot in _botConnections)
+                    {
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+                            @bot.DisplayName
+                            @if (!string.IsNullOrWhiteSpace(bot.BotUsername))
+                            {
+                                <text> · @L["Channels:BotUsername"]: @bot.BotUsername</text>
+                            }
+                            @if (bot.HasToken)
+                            {
+                                <text> · @L["Channels:BotHasToken"]</text>
+                            }
+                        </SbText>
+                    }
+                }
+                <SbTextField TValue="string" @bind-Value="_botDisplayName" Label="@L["Channels:BotDisplayName"]" />
+                <SbTextField TValue="string" @bind-Value="_botToken" Label="@L["Channels:BotToken"]" Type="password" />
+                <SbSwitch Value="@_botEnabled" ValueChanged="OnBotEnabledChanged" Label="@L["Channels:Enabled"]" />
+                <SbButton Color="SbColor.Primary" OnClick="ConnectBotAsync" Disabled="@_busy">@L["Channels:BotConnect"]</SbButton>
+            </SbStack>
+        </ChildContent>
+    </SbCard>
+}
+
+<SbStack Direction="SbStackDirection.Column" Gap="4">
+    @if (!_channels.Any())
+    {
+        <SbCard>
+            <ChildContent>
+                <SbText Color="SbColor.Muted">@L["Channels:Empty"]</SbText>
+            </ChildContent>
+        </SbCard>
+    }
+    else
+    {
+        @foreach (var channel in _channels)
+        {
+            <SbCard>
+                <ChildContent>
+                    <SbStack Direction="SbStackDirection.Row" Gap="3" Wrap="true" Align="SbAlign.Center">
+                        <SbStack Direction="SbStackDirection.Column" Gap="1" Class="flex-grow-1">
+                            <SbHeading Level="6">@channel.Name</SbHeading>
+                            @if (!string.IsNullOrWhiteSpace(channel.DisplayName))
+                            {
+                                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@channel.DisplayName</SbText>
+                            }
+                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+                                @L["Channels:OwningTeam"]: @(channel.OwningTeamName ?? L["Channels:None"].Value)
+                                · @L["Channels:DefaultQueue"]: @(channel.DefaultQueueName ?? L["Channels:None"].Value)
+                                @if (!string.IsNullOrWhiteSpace(channel.BotName))
+                                {
+                                    <text> · @L["Channels:Bot"]: @channel.BotName</text>
+                                }
+                            </SbText>
+                            @if (channel.Connectors.Count > 0)
+                            {
+                                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+                                    @L["Channels:Connectors"]:
+                                    @string.Join(", ", channel.Connectors.Select(connector => $"{ConnectorTypeLabel(connector.ConnectorType)} ({AccountLabel(connector)})"))
+                                </SbText>
+                            }
+                        </SbStack>
+                        @if (_canEdit)
+                        {
+                            <SbSwitch Value="@channel.IsEnabled"
+                                      ValueChanged="@(value => SetEnabledAsync(channel, value))"
+                                      Label="@L["Channels:Enabled"]" />
+                            <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => OpenEditAsync(channel))">
+                                @L["Channels:Edit"]
+                            </SbButton>
+                        }
+                        @if (_canDelete)
+                        {
+                            <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" Color="SbColor.Danger" OnClick="@(() => ConfirmDelete(channel))">
+                                @L["Channels:Delete"]
+                            </SbButton>
+                        }
+                    </SbStack>
+                </ChildContent>
+            </SbCard>
+        }
+    }
+</SbStack>
+
+<SbDialog Open="@_showEditor" OpenChanged="@(open => { if (!open) CloseEditor(); })" Title="@EditorTitle">
+    <ChildContent>
+        <SbStack Direction="SbStackDirection.Column" Gap="3">
+            <SbTextField TValue="string" @bind-Value="_input.Name" Label="@L["Channels:Name"]" />
+            <SbTextField TValue="string" @bind-Value="_input.DisplayName" Label="@L["Channels:DisplayName"]" />
+            <SbTextField TValue="string" @bind-Value="_input.Signature" Label="@L["Channels:Signature"]" />
+            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Channels:TeamHint"]</SbText>
+            <SbSimpleSelect TValue="Guid?"
+                            Value="@_input.OwningTeamId"
+                            ValueChanged="OnTeamChanged"
+                            Label="@L["Channels:OwningTeam"]"
+                            Placeholder="@L["Channels:None"]">
+                <SbSelectOption TValue="Guid?" Value="@((Guid?)null)">@L["Channels:None"]</SbSelectOption>
+                @foreach (var team in _options.Teams)
+                {
+                    <SbSelectOption TValue="Guid?" Value="@team.Id">@team.Name</SbSelectOption>
+                }
+            </SbSimpleSelect>
+            <SbSimpleSelect TValue="Guid?"
+                            Value="@_input.DefaultQueueId"
+                            ValueChanged="OnQueueChanged"
+                            Label="@L["Channels:DefaultQueue"]"
+                            Placeholder="@L["Channels:None"]">
+                <SbSelectOption TValue="Guid?" Value="@((Guid?)null)">@L["Channels:None"]</SbSelectOption>
+                @foreach (var queue in _options.Queues)
+                {
+                    <SbSelectOption TValue="Guid?" Value="@queue.Id">@queue.Name</SbSelectOption>
+                }
+            </SbSimpleSelect>
+            <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.End" Wrap="true" Class="channels-add-queue-row">
+                <SbTextField TValue="string" @bind-Value="_newQueueName" Label="@L["Channels:NewQueue"]" Class="channels-new-queue" />
+                <SbButton Variant="SbButtonVariant.Outline" OnClick="AddQueueAsync" Disabled="@_busy" Class="channels-add-queue">@L["Channels:AddQueue"]</SbButton>
+                <SbButton Variant="SbButtonVariant.Outline" Color="SbColor.Danger" OnClick="DeleteSelectedQueueAsync" Disabled="@(_busy || _input.DefaultQueueId == null)" Class="channels-delete-queue">@L["Channels:DeleteQueue"]</SbButton>
+            </SbStack>
+            <SbSimpleSelect TValue="Guid?"
+                            Value="@_input.BotId"
+                            ValueChanged="OnBotChanged"
+                            Label="@L["Channels:Bot"]"
+                            Placeholder="@L["Channels:None"]">
+                <SbSelectOption TValue="Guid?" Value="@((Guid?)null)">@L["Channels:None"]</SbSelectOption>
+                @foreach (var bot in _options.Bots)
+                {
+                    <SbSelectOption TValue="Guid?" Value="@bot.Id">@bot.Name</SbSelectOption>
+                }
+            </SbSimpleSelect>
+            <SbSwitch Value="@_input.IsEnabled" ValueChanged="OnEnabledChanged" Label="@L["Channels:Enabled"]" />
+            @if (_editingId is Guid editingId)
+            {
+                <SbHeading Level="6">@L["Channels:Connectors"]</SbHeading>
+                @foreach (var connector in ConnectorsFor(editingId))
+                {
+                    <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center">
+                        <SbText>@ConnectorTypeLabel(connector.ConnectorType): @AccountLabel(connector)</SbText>
+                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => UnbindAsync(editingId, connector.Id))" Disabled="@_busy">@L["Channels:Unbind"]</SbButton>
+                    </SbStack>
+                }
+                <SbSimpleSelect TValue="ChannelConnectorType"
+                                Value="@_bindType"
+                                ValueChanged="OnBindTypeChanged"
+                                Label="@L["Channels:ConnectorType"]">
+                    <SbSelectOption TValue="ChannelConnectorType" Value="ChannelConnectorType.TelegramUser">@L["Channels:TelegramUser"]</SbSelectOption>
+                    <SbSelectOption TValue="ChannelConnectorType" Value="ChannelConnectorType.TelegramBot">@L["Channels:TelegramBot"]</SbSelectOption>
+                    <SbSelectOption TValue="ChannelConnectorType" Value="ChannelConnectorType.LiveChatInbox">@L["Channels:LiveChatInbox"]</SbSelectOption>
+                    <SbSelectOption TValue="ChannelConnectorType" Value="ChannelConnectorType.EmailMailbox">@L["Channels:EmailMailbox"]</SbSelectOption>
+                </SbSimpleSelect>
+                <SbSimpleSelect TValue="Guid?"
+                                Value="@_bindAccountId"
+                                ValueChanged="OnBindAccountChanged"
+                                Label="@L["Channels:ExternalAccount"]"
+                                Placeholder="@L["Channels:None"]">
+                    <SbSelectOption TValue="Guid?" Value="@((Guid?)null)">@L["Channels:None"]</SbSelectOption>
+                    @foreach (var account in AccountsFor(_bindType))
+                    {
+                        <SbSelectOption TValue="Guid?" Value="@account.Id">@account.Name</SbSelectOption>
+                    }
+                </SbSimpleSelect>
+                <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => BindAsync(editingId))" Disabled="@(_busy || _bindAccountId == null)">@L["Channels:BindAccount"]</SbButton>
+            }
+        </SbStack>
+    </ChildContent>
+    <Footer>
+        <SbButton OnClick="CloseEditor">@L["Cancel"]</SbButton>
+        <SbButton Color="SbColor.Primary" OnClick="SaveAsync" Disabled="@_busy">@L["Save"]</SbButton>
+    </Footer>
+</SbDialog>
+
+<SbDialog Open="@_showDelete" OpenChanged="@(open => { if (!open) CloseDelete(); })" Title="@L["Channels:Delete"]">
+    <ChildContent>
+        <SbText>@L["Channels:DeleteConfirm"]</SbText>
+    </ChildContent>
+    <Footer>
+        <SbButton OnClick="CloseDelete">@L["Cancel"]</SbButton>
+        <SbButton Color="SbColor.Danger" OnClick="DeleteAsync" Disabled="@_busy">@L["Channels:Delete"]</SbButton>
+    </Footer>
+</SbDialog>

@@ -1,0 +1,19 @@
+.chat-inbox-quick-actions {
+    display: inline-flex;
+    flex: 0 0 auto;
+}
+
+.chat-inbox-quick-actions ::deep .sb-menu-anchor {
+    display: inline-flex;
+}
+
+.chat-inbox-quick-actions ::deep .sb-menu {
+    min-width: 14rem;
+}
+
+.chat-inbox-quick-actions ::deep .chat-inbox-quick-actions__compose.sb-icon-button {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--sb-color-primary);
+}

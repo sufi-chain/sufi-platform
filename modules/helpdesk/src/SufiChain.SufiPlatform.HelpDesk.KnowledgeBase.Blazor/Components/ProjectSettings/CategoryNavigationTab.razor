@@ -1,0 +1,120 @@
+@inherits KnowledgeBaseComponentBase
+
+@if (IsOperationLoading(LoadingKeys.Load) && _items.Count == 0 && _menu == null)
+{
+    <SbLoadingSkeleton Preset="SbLoadingSkeletonPreset.Table" Count="4" Label="@L["Loading"]" />
+}
+else
+{
+    <SbStack Direction="SbStackDirection.Column" Gap="3" Class="kb-project-menu">
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.SpaceBetween" Align="SbAlign.Center" Wrap="true">
+            <SbStack Direction="SbStackDirection.Column" Gap="1">
+                <SbHeading Level="3">@L["KnowledgeBase:ProjectMenu"]</SbHeading>
+                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["KnowledgeBase:MenuDragHint"]</SbText>
+            </SbStack>
+            <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="2">
+                @if (SectionActions == null && _canManageMenuItems)
+                {
+                    <SbButton Color="SbColor.Primary" OnClick="@OpenCreateRootAsync">
+                        <StartIcon><SbIcon Name="plus" Size="SbSize.Sm" /></StartIcon>
+                        <ChildContent>@L["KnowledgeBase:CreateMenuItem"]</ChildContent>
+                    </SbButton>
+                }
+                <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@RefreshAsync" Loading="@IsOperationLoading(LoadingKeys.Load)">
+                    <StartIcon><SbIcon Name="refresh" Size="SbSize.Sm" /></StartIcon>
+                    <ChildContent>@L["Refresh"]</ChildContent>
+                </SbButton>
+            </SbStack>
+        </SbStack>
+
+        @if (_items.Count == 0)
+        {
+            <SbEmptyState Title="@L["KnowledgeBase:ProjectMenu"]" Description="@L["KnowledgeBase:MenuEmpty"]">
+                <Icon>
+                    <SbIcon Name="list" Size="SbSize.Xl" />
+                </Icon>
+                <Actions>
+                    @* UI-14: when the save-bar Add exists, empty state is text-only. *@
+                    @if (SectionActions == null && _canManageMenuItems)
+                    {
+                        <SbButton Color="SbColor.Primary" OnClick="@OpenCreateRootAsync">
+                            <StartIcon><SbIcon Name="plus" Size="SbSize.Sm" /></StartIcon>
+                            <ChildContent>@L["KnowledgeBase:CreateMenuItem"]</ChildContent>
+                        </SbButton>
+                    }
+                </Actions>
+            </SbEmptyState>
+        }
+        else
+        {
+            <div class="kb-menu-tree" role="tree" aria-label="@L["KnowledgeBase:ProjectMenu"]" aria-busy="@IsOperationLoading(LoadingKeys.Move)">
+                @if (_draggingItem != null)
+                {
+                    <div class="kb-menu-drop kb-menu-drop--root"
+                         @ondragenter:preventDefault="true"
+                         @ondragover:preventDefault="true"
+                         @ondrop:preventDefault="true"
+                         @ondrop="@DropOnRootAsync">
+                        @L["KnowledgeBase:DropAtRoot"]
+                    </div>
+                }
+                @foreach (var item in _items)
+                {
+                    <CategoryTreeNode Item="@item"
+                                      DraggingId="@_draggingItem?.Id"
+                                      ForbiddenDropIds="@_forbiddenDropIds"
+                                      OnDragStart="@(EventCallback.Factory.Create<MenuItemTreeDto>(this, BeginDrag))"
+                                      OnDragEnd="@(EventCallback.Factory.Create(this, EndDrag))"
+                                      OnDrop="@(EventCallback.Factory.Create<MenuDropRequest>(this, DropOnItemAsync))"
+                                      OnAdd="@(EventCallback.Factory.Create<Guid>(this, OpenCreateChildAsync))"
+                                      OnEdit="@(EventCallback.Factory.Create<MenuItemTreeDto>(this, EditAsync))"
+                                      OnMoveUp="@(EventCallback.Factory.Create<MenuItemTreeDto>(this, MoveUpAsync))"
+                                      OnMoveDown="@(EventCallback.Factory.Create<MenuItemTreeDto>(this, MoveDownAsync))"
+                                      OnDelete="@(EventCallback.Factory.Create<Guid>(this, DeleteAsync))" />
+                }
+            </div>
+        }
+    </SbStack>
+}
+
+<SbDialog Open="_dialogOpen" OpenChanged="OnDialogOpenChangedAsync" Size="SbDialogSize.Md">
+    <Header>@(IsEditing ? L["Edit"] : L["KnowledgeBase:CreateMenuItem"])</Header>
+    <ChildContent>
+        <div @ref="_dialogFocusHost" class="kb-menu-dialog-fields">
+            @if (IsOperationLoading(LoadingKeys.EditLoad))
+            {
+                <SbLoadingSkeleton Preset="SbLoadingSkeletonPreset.Text" Count="3" Label="@L["Loading"]" />
+            }
+            else
+            {
+                <SbStack @key="_dialogSession" Direction="SbStackDirection.Column" Gap="3">
+                    @if (!string.IsNullOrWhiteSpace(_lengthError))
+                    {
+                        <SbAlert Color="SbColor.Danger">@_lengthError</SbAlert>
+                    }
+                    <SbTextField @bind-Value="_model.DisplayName"
+                                 Label="@L["DisplayName"]"
+                                 Required="true"
+                                 HelperText="@L["KnowledgeBase:CategoryNameLimit", KnowledgeBaseConsts.MaxCategoryNameLength]" />
+                    <SbTextField @bind-Value="_model.Slug"
+                                 Label="@L["Slug"]"
+                                 HelperText="@CategorySlugHelper" />
+                    <SbTextArea Value="@_model.Description" ValueChanged="@((string? value) => _model.Description = value)" Label="@L["Description"]" Rows="3" />
+                    <SbSimpleSelect TValue="string" Value="@_parentId" ValueChanged="@((string? value) => _parentId = value ?? string.Empty)" Label="@L["Parent"]" Searchable="true">
+                        <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["None"]">@L["None"]</SbSelectOption>
+                        @foreach (var item in ParentOptions)
+                        {
+                            <SbSelectOption TValue="string" Value="@item.Id.ToString()" Text="@item.DisplayName">@item.DisplayName</SbSelectOption>
+                        }
+                    </SbSimpleSelect>
+                </SbStack>
+            }
+        </div>
+    </ChildContent>
+    <Footer>
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="@ResetFormAsync">@L["Cancel"]</SbButton>
+        <SbButton Color="SbColor.Primary" OnClick="@SaveAsync" Loading="@IsOperationLoading(LoadingKeys.Save)" Disabled="@IsOperationLoading(LoadingKeys.EditLoad)">
+            @(IsEditing ? L["Save"] : L["KnowledgeBase:CreateMenuItem"])
+        </SbButton>
+    </Footer>
+</SbDialog>

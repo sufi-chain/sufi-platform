@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.SufiFinance.Invoicing</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.SufiFinance.Invoicing.EntityFrameworkCore</PackageId>
+    <Description>SufiFinance Invoicing EntityFrameworkCore layer.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.Core/SufiChain.SufiPlatform.Core.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.EntityFrameworkCore/SufiChain.SufiPlatform.SufiFinance.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Invoicing.Domain/SufiChain.SufiPlatform.SufiFinance.Invoicing.Domain.csproj" />
+    <PackageReference Include="Volo.Abp.EntityFrameworkCore" Version="$(AbpVersion)" />
+  </ItemGroup>
+</Project>

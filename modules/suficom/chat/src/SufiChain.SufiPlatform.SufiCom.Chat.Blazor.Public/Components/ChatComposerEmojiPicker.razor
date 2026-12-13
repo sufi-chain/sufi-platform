@@ -1,0 +1,36 @@
+@inherits ChatPublicComponentBase
+
+<div @ref="_anchorRef" class="chat-composer-popover-anchor">
+    <SbIconButton Size="SbSize.Sm"
+                  Color="SbColor.Default"
+                  Class="chat-composer-emoji__trigger"
+                  Title="@L["Composer:Emoji"]"
+                  AriaLabel="@L["Composer:Emoji"]"
+                  OnClick="ToggleAsync">
+        <Icon>
+            <svg class="chat-composer-emoji__trigger-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.75"/>
+                <circle cx="9" cy="10" r="1.15" fill="currentColor"/>
+                <circle cx="15" cy="10" r="1.15" fill="currentColor"/>
+                <path d="M8.4 14.2c.9 1.4 2.2 2.1 3.6 2.1s2.7-.7 3.6-2.1" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+            </svg>
+        </Icon>
+    </SbIconButton>
+
+    @if (_isOpen)
+    {
+        <div @ref="_popoverRef" class="chat-composer-popover chat-composer-popover--emoji chat-composer-popover--overlay">
+            @foreach (var emoji in _emojis)
+            {
+                <SbButton Variant="SbButtonVariant.Ghost"
+                          Color="SbColor.Default"
+                          Size="SbSize.Sm"
+                          OnClick="@(() => SelectAsync(emoji))"
+                          Class="chat-composer-emoji__item"
+                          AriaLabel="@emoji">
+                    @emoji
+                </SbButton>
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,20 @@
+@inherits AIHooshvareComponentBase
+
+@if (_loaded)
+{
+    <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@L["Hooshvare:ApprovalRulesHint"]</SbText>
+    @foreach (var rule in _rules)
+    {
+        <SbStack Direction="SbStackDirection.Row" Gap="1" Align="SbAlign.Center" Wrap="true">
+            <SbText>@Describe(rule)</SbText>
+            @if (!rule.IsHostMinimum)
+            {
+                <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Ghost" OnClick="@(() => RemoveAsync(rule.Id))">@L["Hooshvare:ApprovalRuleRemove"]</SbButton>
+            }
+        </SbStack>
+    }
+    <SbStack Direction="SbStackDirection.Row" Gap="1" Align="SbAlign.Center" Wrap="true">
+        <SbTextField @bind-Value="_toolName" Label="@L["Hooshvare:ApprovalRuleTool"]" />
+        <SbButton Size="SbSize.Sm" Color="SbColor.Primary" OnClick="@AddAsync">@L["Hooshvare:ApprovalRuleAdd"]</SbButton>
+    </SbStack>
+}

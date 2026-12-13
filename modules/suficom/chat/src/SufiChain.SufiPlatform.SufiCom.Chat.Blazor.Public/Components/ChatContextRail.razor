@@ -1,0 +1,355 @@
+@inherits ChatPublicComponentBase
+@inject IJSRuntime JsRuntime
+
+@*
+    Chat context dual-rail — mirrors SufiDualSidebar:
+    narrow icon rail always visible; expand panel on hover; pin keeps it open.
+*@
+
+<div class="chat-context-rail @GetRailClass()"
+     style="@GetRailStyle()"
+     @onmouseenter="OnMouseEnter"
+     @onmouseleave="OnMouseLeave">
+    <div class="chat-context-rail__panel @(_isExpanded || _isPinned || !ShowIcons ? "chat-context-rail__panel--visible" : null)">
+        <div class="chat-context-rail__panel-header">
+            <span class="chat-context-rail__panel-title">@EffectivePanelTitle</span>
+            @HeaderActions
+            @if (AllowUnpin)
+            {
+                <SbButton Variant="SbButtonVariant.Ghost"
+                          Size="SbSize.Sm"
+                          Color="SbColor.Primary"
+                          OnClick="TogglePinAsync"
+                          title="@(_isPinned ? L["Messenger:UnpinContextPanel"].Value : L["Messenger:PinContextPanel"].Value)"
+                          AriaLabel="@(_isPinned ? L["Messenger:UnpinContextPanel"].Value : L["Messenger:PinContextPanel"].Value)">
+                    <SbIcon Name="@(_isPinned ? "unpin" : "thumbtack")" Size="SbSize.Sm" />
+                </SbButton>
+            }
+        </div>
+        <div class="chat-context-rail__panel-body">
+            @ChildContent
+        </div>
+    </div>
+
+    @if (ShowIcons)
+    {
+    <div class="chat-context-rail__icons">
+        <nav class="chat-context-rail__nav" aria-label="@EffectivePanelTitle">
+            @if (RailActions != null)
+            {
+                @RailActions
+            }
+            else if (Items is { Count: > 0 })
+            {
+                @foreach (var item in Items)
+                {
+                    var isActive = (_isExpanded || _isPinned) && string.Equals(item.Key, EffectiveActiveItemKey, StringComparison.Ordinal);
+                    <SbIconButton @key="item.Key"
+                                  Type="button"
+                                  Class="@($"chat-context-rail__item {(isActive ? "chat-context-rail__item--active" : null)}")"
+                                  Title="@item.Label"
+                                  AriaLabel="@item.Label"
+                                  aria-pressed="@(isActive ? "true" : "false")"
+                                  OnClick="@(() => SelectItemAsync(item.Key))">
+                        <SbIcon Name="@item.Icon" Size="SbSize.Md" />
+                    </SbIconButton>
+                }
+            }
+            else
+            {
+                <SbIconButton Type="button"
+                              Class="@($"chat-context-rail__item {(_isExpanded || _isPinned ? "chat-context-rail__item--active" : null)}")"
+                              Title="@EffectiveRailAriaLabel"
+                              AriaLabel="@EffectiveRailAriaLabel"
+                              OnClick="ToggleExpandedAsync">
+                    <SbIcon Name="@EffectiveRailIcon" Size="SbSize.Md" />
+                </SbIconButton>
+            }
+        </nav>
+        @if (AllowUnpin)
+        {
+            <div class="chat-context-rail__footer">
+                <SbIconButton Type="button"
+                              Class="@($"chat-context-rail__item {(_isPinned ? "chat-context-rail__item--active" : null)}")"
+                              Title="@(_isPinned ? L["Messenger:UnpinContextPanel"].Value : L["Messenger:PinContextPanel"].Value)"
+                              AriaLabel="@(_isPinned ? L["Messenger:UnpinContextPanel"].Value : L["Messenger:PinContextPanel"].Value)"
+                              OnClick="TogglePinAsync">
+                    <SbIcon Name="@(_isPinned ? "unpin" : "thumbtack")" Size="SbSize.Sm" />
+                </SbIconButton>
+            </div>
+        }
+    </div>
+    }
+</div>
+
+@code {
+    private const string DefaultPinStorageKey = "sufi-chat-context-rail-pinned";
+
+    private bool _isExpanded;
+    private bool _isPinned;
+    private bool _pinRestored;
+
+    /// <summary>Full panel body (session details, context usage, etc.).</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Optional actions beside the panel title, such as edit.</summary>
+    [Parameter]
+    public RenderFragment? HeaderActions { get; set; }
+
+    /// <summary>Optional icon-only actions for the collapsed rail.</summary>
+    [Parameter]
+    public RenderFragment? RailActions { get; set; }
+
+    /// <summary>
+    /// Selectable rail entries. When set, one button renders per item and the host
+    /// swaps <see cref="ChildContent"/> based on <see cref="ActiveItemKey"/>.
+    /// Ignored when <see cref="RailActions"/> is provided.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyList<ChatContextRailItem>? Items { get; set; }
+
+    /// <summary>Key of the selected item. Defaults to the first item.</summary>
+    [Parameter]
+    public string? ActiveItemKey { get; set; }
+
+    [Parameter]
+    public EventCallback<string> ActiveItemKeyChanged { get; set; }
+
+    /// <summary>Whether the panel is pinned open.</summary>
+    [Parameter]
+    public bool Pinned { get; set; }
+
+    /// <summary>Raised when pin state changes (parent can adjust layout).</summary>
+    [Parameter]
+    public EventCallback<bool> PinnedChanged { get; set; }
+
+    /// <summary>When false, the panel stays pinned and pin controls are hidden.</summary>
+    [Parameter]
+    public bool AllowUnpin { get; set; } = true;
+
+    /// <summary>Expand the panel on hover (desktop dual-sidebar behavior).</summary>
+    [Parameter]
+    public bool ExpandOnHover { get; set; } = true;
+
+    /// <summary>When false, the icon strip is omitted and the panel fills the parent.</summary>
+    [Parameter]
+    public bool ShowIcons { get; set; } = true;
+
+    /// <summary>localStorage key for pin. Empty disables persist/restore.</summary>
+    [Parameter]
+    public string? PinStorageKey { get; set; } = DefaultPinStorageKey;
+
+    /// <summary>Icon on the default selectable rail button.</summary>
+    [Parameter]
+    public string? RailIcon { get; set; }
+
+    /// <summary>Accessible name for the default rail button.</summary>
+    [Parameter]
+    public string? RailAriaLabel { get; set; }
+
+    /// <summary>Panel header title. Defaults to the session-details label.</summary>
+    [Parameter]
+    public string? PanelTitle { get; set; }
+
+    /// <summary>Expanded panel width (CSS length). Overrides the default 17.5rem.</summary>
+    [Parameter]
+    public string? PanelWidth { get; set; }
+
+    /// <summary>
+    /// Start places icons on the inline-start edge (LiveChat queues).
+    /// End places icons on the inline-end edge (messenger / LiveChat profile).
+    /// </summary>
+    [Parameter]
+    public ChatContextRailSide Side { get; set; } = ChatContextRailSide.End;
+
+    [Parameter]
+    public string? Class { get; set; }
+
+    /// <summary>Whether the expand panel is currently showing.</summary>
+    public bool IsExpanded => _isExpanded || _isPinned;
+
+    /// <summary>Whether the panel is pinned open.</summary>
+    public bool IsPinned => _isPinned;
+
+    private string EffectivePinStorageKey =>
+        PinStorageKey is null ? DefaultPinStorageKey : PinStorageKey.Trim();
+
+    private string EffectiveRailIcon =>
+        string.IsNullOrWhiteSpace(RailIcon) ? "layout-sidebar-right" : RailIcon.Trim();
+
+    private string EffectivePanelTitle =>
+        string.IsNullOrWhiteSpace(PanelTitle) ? L["Messenger:SessionDetails"] : PanelTitle;
+
+    private string EffectiveRailAriaLabel =>
+        string.IsNullOrWhiteSpace(RailAriaLabel) ? EffectivePanelTitle : RailAriaLabel;
+
+    private string? EffectiveActiveItemKey =>
+        !string.IsNullOrEmpty(ActiveItemKey)
+            ? ActiveItemKey
+            : Items is { Count: > 0 } ? Items[0].Key : null;
+
+    private string? GetRailStyle() =>
+        string.IsNullOrWhiteSpace(PanelWidth)
+            ? null
+            : $"--chat-context-panel-width: {PanelWidth.Trim()};";
+
+    protected override void OnParametersSet()
+    {
+        _isPinned = !AllowUnpin || Pinned;
+        if (_isPinned)
+        {
+            _isExpanded = true;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_pinRestored || !IsInteractive || string.IsNullOrEmpty(EffectivePinStorageKey))
+        {
+            _pinRestored = true;
+            return;
+        }
+
+        try
+        {
+            var stored = await JsRuntime.InvokeAsync<string?>("localStorage.getItem", EffectivePinStorageKey);
+            _pinRestored = true;
+            if (!string.IsNullOrEmpty(stored) &&
+                bool.TryParse(stored, out var pinned) &&
+                pinned != _isPinned)
+            {
+                _isPinned = pinned;
+                _isExpanded = pinned;
+                await PinnedChanged.InvokeAsync(_isPinned);
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (ObjectDisposedException)
+        {
+            // Circuit or JS runtime already torn down.
+        }
+        catch (InvalidOperationException)
+        {
+            // Prerender — retry next interactive render.
+        }
+    }
+
+    private string GetRailClass()
+    {
+        var classes = new List<string>
+        {
+            Side == ChatContextRailSide.Start
+                ? "chat-context-rail--start"
+                : "chat-context-rail--end"
+        };
+
+        if (!string.IsNullOrWhiteSpace(Class))
+        {
+            classes.Add(Class!);
+        }
+
+        if (ExpandOnHover)
+        {
+            classes.Add("chat-context-rail--hover-expand");
+        }
+
+        if (_isExpanded || _isPinned)
+        {
+            classes.Add("chat-context-rail--expanded");
+        }
+
+        if (_isPinned)
+        {
+            classes.Add("chat-context-rail--pinned");
+        }
+
+        if (!ShowIcons)
+        {
+            classes.Add("chat-context-rail--no-icons");
+        }
+
+        return string.Join(' ', classes);
+    }
+
+    private void OnMouseEnter()
+    {
+        if (ExpandOnHover && !_isPinned)
+        {
+            _isExpanded = true;
+        }
+    }
+
+    private void OnMouseLeave()
+    {
+        if (ExpandOnHover && !_isPinned)
+        {
+            _isExpanded = false;
+        }
+    }
+
+    private Task ToggleExpandedAsync()
+    {
+        if (_isPinned)
+        {
+            return Task.CompletedTask;
+        }
+
+        _isExpanded = !_isExpanded;
+        return Task.CompletedTask;
+    }
+
+    private async Task SelectItemAsync(string key)
+    {
+        var alreadyActive = string.Equals(key, EffectiveActiveItemKey, StringComparison.Ordinal);
+
+        // Re-clicking the active item collapses an unpinned rail; anything else opens it.
+        if (alreadyActive && _isExpanded && !_isPinned)
+        {
+            _isExpanded = false;
+            return;
+        }
+
+        _isExpanded = true;
+        if (!alreadyActive)
+        {
+            ActiveItemKey = key;
+            await ActiveItemKeyChanged.InvokeAsync(key);
+        }
+    }
+
+    private async Task TogglePinAsync()
+    {
+        if (!AllowUnpin)
+        {
+            return;
+        }
+
+        _isPinned = !_isPinned;
+        _isExpanded = _isPinned;
+        await PersistPinAsync(_isPinned);
+        await PinnedChanged.InvokeAsync(_isPinned);
+    }
+
+    private async Task PersistPinAsync(bool pinned)
+    {
+        if (string.IsNullOrEmpty(EffectivePinStorageKey))
+        {
+            return;
+        }
+
+        try
+        {
+            await JsRuntime.InvokeVoidAsync("localStorage.setItem", EffectivePinStorageKey, pinned.ToString());
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (InvalidOperationException)
+        {
+        }
+    }
+}

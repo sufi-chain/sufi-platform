@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <RootNamespace>SufiChain.SufiPlatform.Dashboard</RootNamespace>
+        <PackageId>SufiChain.SufiPlatform.Dashboard.Domain</PackageId>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Volo.Abp.Ddd.Domain" Version="$(AbpVersion)" />
+        <ProjectReference Include="../SufiChain.SufiPlatform.Dashboard.Domain.Shared/SufiChain.SufiPlatform.Dashboard.Domain.Shared.csproj" />
+    </ItemGroup>
+</Project>

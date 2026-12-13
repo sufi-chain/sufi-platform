@@ -1,0 +1,24 @@
+.cms-meta__serp {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    padding: 0.75rem;
+    border: 1px solid var(--sb-color-border-subtle, rgba(0, 0, 0, 0.12));
+    border-radius: var(--sb-radius-md, 0.5rem);
+    background: var(--sb-color-surface-raised, transparent);
+}
+
+.cms-meta__serp-title {
+    font-size: 1.05rem;
+    color: var(--sb-color-primary, #1a0dab);
+}
+
+.cms-meta__serp-url {
+    font-size: 0.8rem;
+    color: var(--sb-color-success, #006621);
+}
+
+.cms-meta__serp-description {
+    font-size: 0.85rem;
+    color: var(--sb-color-text-muted, #545454);
+}

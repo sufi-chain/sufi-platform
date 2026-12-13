@@ -1,0 +1,178 @@
+@page "/panel/admin/forms/definitions"
+@attribute [Authorize(SufiFormsPermissions.Forms.Default)]
+@inherits SufiFormsComponentBase
+@using SufiChain.SufiPlatform.SufiForms.Permissions
+@using SufiChain.SufiPlatform.SufiForms.Enums
+@using SufiChain.SufiPlatform.SufiForms.Forms.Dtos
+@using Microsoft.AspNetCore.Authorization
+
+<SufiPageToolbar>
+    @if (HasCreatePermission)
+    {
+        <SbButton Color="SbColor.Primary" OnClick="@NavigateToCreate">
+            <StartIcon><SbIcon Name="plus" /></StartIcon>
+            <ChildContent>@L["Forms.CreateFormDefinition"]</ChildContent>
+        </SbButton>
+    }
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@LoadAsync" Disabled="@IsLoading" Loading="@IsLoading">
+        <StartIcon><SbIcon Name="refresh" /></StartIcon>
+        <ChildContent>@L["Refresh"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+<SbCard>
+    <ChildContent>
+        <SbDataGrid TItem="FormDefinitionListItemDto"
+                    Items="@Items"
+                    Loading="@IsLoading"
+                    PageIndex="@PageIndex"
+                    PageSize="@PageSize"
+                    TotalCount="@TotalCount"
+                    PageIndexChanged="@OnPageIndexChangedAsync"
+                    PageSizeChanged="@OnPageSizeChangedAsync"
+                    KeySelector="@(item => item.Id.ToString())"
+                        ShowFilterRow="true"
+                        ShowColumnChooser="true"
+                        SelectionMode="SbSelectionMode.MultipleRows">
+            <ChildContent>
+                <SbColumn TItem="FormDefinitionListItemDto" Title="@L["Actions"]" MinWidth="200px" Sortable="false">
+                    <CellTemplate Context="cellContext">
+                        <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="1">
+                            <SbTooltip Text="@L["Forms.Designer"]">
+                                <SbIconButton Size="SbSize.Sm" AriaLabel="@L["Forms.Designer"]" OnClick="@(() => NavigateToDesigner(cellContext.Item))">
+                                    <Icon><SbIcon Name="pen-tool" /></Icon>
+                                </SbIconButton>
+                            </SbTooltip>
+                            <SbTooltip Text="@L["Forms.Records"]">
+                                <SbIconButton Size="SbSize.Sm" AriaLabel="@L["Forms.Records"]" OnClick="@(() => NavigateToRecords(cellContext.Item))">
+                                    <Icon><SbIcon Name="table" /></Icon>
+                                </SbIconButton>
+                            </SbTooltip>
+                            @if (HasEditPermission)
+                            {
+                                <SbTooltip Text="@L["Edit"]">
+                                    <SbIconButton Size="SbSize.Sm" AriaLabel="@L["Edit"]" OnClick="@(() => OpenEditDialogAsync(cellContext.Item))">
+                                        <Icon><SbIcon Name="edit" /></Icon>
+                                    </SbIconButton>
+                                </SbTooltip>
+                            }
+                            @if (HasPublishPermission && cellContext.Item.PublishState == FormPublishState.Draft)
+                            {
+                                <SbTooltip Text="@L["Forms.Publish"]">
+                                    <SbIconButton Size="SbSize.Sm" Color="SbColor.Success" AriaLabel="@L["Forms.Publish"]" OnClick="@(() => PublishAsync(cellContext.Item))">
+                                        <Icon><SbIcon Name="send" /></Icon>
+                                    </SbIconButton>
+                                </SbTooltip>
+                            }
+                            @if (HasPublishPermission && cellContext.Item.PublishState == FormPublishState.Published)
+                            {
+                                <SbTooltip Text="@L["Forms.Unpublish"]">
+                                    <SbIconButton Size="SbSize.Sm" Color="SbColor.Warning" AriaLabel="@L["Forms.Unpublish"]" OnClick="@(() => UnpublishAsync(cellContext.Item))">
+                                        <Icon><SbIcon Name="eye-off" /></Icon>
+                                    </SbIconButton>
+                                </SbTooltip>
+                            }
+                            @if (HasPublishPermission && cellContext.Item.PublishState != FormPublishState.Archived)
+                            {
+                                <SbTooltip Text="@L["Forms.Archive"]">
+                                    <SbIconButton Size="SbSize.Sm" Color="SbColor.Secondary" AriaLabel="@L["Forms.Archive"]" OnClick="@(() => ArchiveAsync(cellContext.Item))">
+                                        <Icon><SbIcon Name="archive" /></Icon>
+                                    </SbIconButton>
+                                </SbTooltip>
+                            }
+                            @if (HasDeletePermission)
+                            {
+                                <SbTooltip Text="@L["Delete"]">
+                                    <SbIconButton Size="SbSize.Sm" Color="SbColor.Danger" AriaLabel="@L["Delete"]" OnClick="@(() => PromptDeleteAsync(cellContext.Item))">
+                                        <Icon><SbIcon Name="trash" /></Icon>
+                                    </SbIconButton>
+                                </SbTooltip>
+                            }
+                        </SbStack>
+                    </CellTemplate>
+                </SbColumn>
+                <SbColumn TItem="FormDefinitionListItemDto" Title="@L["Forms.FormDefinition"]">
+                    <CellTemplate Context="cellContext">
+                        <SbStack Direction="SbStackDirection.Column" Gap="1">
+                            <SbText Weight="SbFontWeight.Semibold">@cellContext.Item.DisplayName</SbText>
+                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@cellContext.Item.Key</SbText>
+                        </SbStack>
+                    </CellTemplate>
+                </SbColumn>
+                <SbColumn TItem="FormDefinitionListItemDto" Title="@L["Name"]" Field="Name" Filterable="true" Sortable="true"/>
+                <SbColumn TItem="FormDefinitionListItemDto" Title="@L["Forms.PublishState"]" MinWidth="130px">
+                    <CellTemplate Context="cellContext">
+                        @{
+                            var color = cellContext.Item.PublishState switch
+                            {
+                                FormPublishState.Published => SbColor.Success,
+                                FormPublishState.Draft => SbColor.Warning,
+                                FormPublishState.Archived => SbColor.Secondary,
+                                _ => SbColor.Default
+                            };
+                        }
+                        <SbBadge Color="@color">@L[$"Forms.PublishState.{cellContext.Item.PublishState}"]</SbBadge>
+                    </CellTemplate>
+                </SbColumn>
+                <SbColumn TItem="FormDefinitionListItemDto" Title="@L["Forms.FieldCount"]" MinWidth="110px">
+                    <CellTemplate Context="cellContext">
+                        @cellContext.Item.FieldCount
+                    </CellTemplate>
+                </SbColumn>
+                <SbColumn TItem="FormDefinitionListItemDto" Title="@L["Forms.SchemaVersion"]" MinWidth="110px">
+                    <CellTemplate Context="cellContext">
+                        v@(cellContext.Item.SchemaVersion)
+                    </CellTemplate>
+                </SbColumn>
+                <SbColumn TItem="FormDefinitionListItemDto" Title="@L["Status"]" MinWidth="100px">
+                    <CellTemplate Context="cellContext">
+                        @(cellContext.Item.IsActive ? L["Active"] : L["Inactive"])
+                    </CellTemplate>
+                </SbColumn>
+            </ChildContent>
+        </SbDataGrid>
+    </ChildContent>
+</SbCard>
+
+<SbDialog @bind-Open="IsEditDialogOpen" OnCloseButtonClick="@CloseEditDialogAsync" Size="SbDialogSize.Lg" Title="@L["Forms.EditFormDefinition"]">
+    <ChildContent>
+        <SbForm Model="@EditingEntity">
+            <SbStack Gap="3">
+                <SbTextField @bind-Value="EditingItemKey" Label="@L["Forms.Key"]" ReadOnly="true" />
+                <SbTextField @bind-Value="EditingEntity.Name" Label="@L["Name"]" Required="true" />
+                <SbTextField @bind-Value="EditingEntity.DisplayName" Label="@L["Forms.DisplayName"]" Required="true" />
+                <SbTextArea @bind-Value="EditingEntity.Description" Label="@L["Description"]" Rows="3" />
+                <SbFormField Label="@L["Forms.TagScope"]" InputId="form-definition-tag-scope">
+                    <SbTagInput @bind-Tags="EditingTagScopes"
+                                Id="form-definition-tag-scope"
+                                Placeholder="@L["Forms.TagScope"]"
+                                Delimiters="@(new[] { "Enter", "Tab", "," })" />
+                </SbFormField>
+                <SbCheckbox @bind-Value="EditingEntity.IsActive" Label="@L["Active"]" />
+                <SbCheckbox @bind-Value="EditingEntity.AllowAnonymousPublic" Label="@L["Forms.AllowAnonymousPublic"]" />
+            </SbStack>
+        </SbForm>
+    </ChildContent>
+    <Footer>
+        <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseEditDialogAsync">@L["Cancel"]</SbButton>
+            <SbButton Color="SbColor.Primary" OnClick="@UpdateAsync" Loading="@IsSaving">@L["Save"]</SbButton>
+        </SbStack>
+    </Footer>
+</SbDialog>
+
+<SbConfirmDialog @ref="DeleteConfirmDialog"
+                 Title="@L["Delete"]"
+                 Message="@L["DeleteConfirmation"]"
+                 Variant="SbConfirmDialogVariant.Danger"
+                 ConfirmText="@L["Delete"]"
+                 CancelText="@L["Cancel"]"
+                 OnConfirm="DeleteConfirmedAsync"
+                 OnCancel="CancelDeleteAsync">
+    <ChildContent>
+        @if (PendingDeleteItem != null)
+        {
+            <SbText Color="SbColor.Muted">@PendingDeleteItem.DisplayName</SbText>
+        }
+    </ChildContent>
+</SbConfirmDialog>

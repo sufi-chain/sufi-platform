@@ -31,9 +31,9 @@
 <!-- Framework Sufi Platform Account controller (complete-login, OIDC Login/Logout) -->
     <ProjectReference Include="..\..\..\..\..\framework\SufiChain.SufiPlatform.AspNetCore.Authentication.Server\SufiChain.SufiPlatform.AspNetCore.Authentication.Server.csproj" />
     <!-- Blazor Server theme for rendering auth UI pages -->
-    <ProjectReference Include="..\..\..\..\..\independent-projects\sufi-theme\src\SufiChain.SufiTheme.Blazor.Server\SufiChain.SufiTheme.Blazor.Server.csproj" />
+    <ProjectReference Include="../../../../../../independent-projects/sufi-theme/src/SufiChain.SufiTheme.Blazor.Server/SufiChain.SufiTheme.Blazor.Server.csproj" />
     <!-- SufiBlazor: required for Account Blazor (Login, Register, AccountLayout) -->
-    <ProjectReference Include="..\..\..\..\..\independent-projects\sufi-blazor\src\SufiChain.SufiBlazor\SufiChain.SufiBlazor.csproj" />
+    <ProjectReference Include="../../../../../../independent-projects/sufi-blazor/src/SufiChain.SufiBlazor/SufiChain.SufiBlazor.csproj" />
     <ProjectReference Include="..\..\..\..\..\modules\account\src\SufiChain.SufiPlatform.Account.Blazor\SufiChain.SufiPlatform.Account.Blazor.csproj" />
     <!-- Identity Module (Application services for credential validation) -->
     <ProjectReference Include="..\..\..\..\..\modules\identity\src\SufiChain.SufiPlatform.Identity.Application\SufiChain.SufiPlatform.Identity.Application.csproj" />

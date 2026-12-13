@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.SufiAI.Hooshvare</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.SufiAI.Hooshvare.EntityFrameworkCore</PackageId>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Volo.Abp.EntityFrameworkCore" Version="$(AbpVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain\SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.csproj" />
+  </ItemGroup>
+</Project>

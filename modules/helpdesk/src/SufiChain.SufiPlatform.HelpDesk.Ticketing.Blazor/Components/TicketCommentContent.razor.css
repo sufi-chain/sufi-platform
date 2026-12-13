@@ -1,0 +1,91 @@
+.ticket-comment-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sb-space-2, 0.5rem);
+    min-width: 0;
+    max-width: 100%;
+}
+
+.ticket-comment-content ::deep .ticket-comment-content__body {
+    word-break: break-word;
+    text-align: start;
+}
+
+.ticket-comment-content__location {
+    width: 100%;
+    min-width: 0;
+    max-width: min(22rem, 100%);
+    border-radius: var(--sb-radius-md, 8px);
+    overflow: hidden;
+    border: 1px solid var(--sb-color-border-subtle, var(--sb-color-border));
+    background: var(--sb-color-surface, transparent);
+}
+
+.ticket-comment-content__location ::deep .sb-map-preview {
+    border: none;
+    background: transparent;
+}
+
+.ticket-comment-content__attachments {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sb-space-2, 0.5rem);
+    min-width: 0;
+}
+
+.ticket-comment-content__attachment {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sb-space-1, 0.25rem);
+    min-width: 0;
+}
+
+.ticket-comment-content__attachment--image {
+    max-width: min(20rem, 100%);
+}
+
+.ticket-comment-content__image-frame {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--sb-radius-md, 8px);
+    border: 1px solid var(--sb-color-border-subtle, var(--sb-color-border));
+    background: var(--sb-color-surface-variant, var(--sb-color-surface-muted, var(--sb-color-surface)));
+}
+
+.ticket-comment-content__image-frame ::deep .file-image {
+    display: block;
+    width: 100%;
+    max-height: 16rem;
+    object-fit: cover;
+}
+
+.ticket-comment-content__file-meta,
+.ticket-comment-content__file-card-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sb-space-1, 0.25rem);
+    min-width: 0;
+}
+
+.ticket-comment-content__file-btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+    max-width: min(22rem, 100%);
+}
+
+.ticket-comment-content__file-btn ::deep .file-download-link__text {
+    max-width: none;
+}
+
+.ticket-comment-content__file-link {
+    min-width: 0;
+}
+
+.ticket-comment-content__actions {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sb-space-1, 0.25rem);
+    flex-shrink: 0;
+}

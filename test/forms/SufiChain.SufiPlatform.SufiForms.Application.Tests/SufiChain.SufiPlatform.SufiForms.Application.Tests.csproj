@@ -6,9 +6,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../../pro-modules/forms/src/SufiChain.SufiPlatform.SufiForms.Blazor/SufiChain.SufiPlatform.SufiForms.Blazor.csproj" />
-    <ProjectReference Include="../../../../pro-modules/forms/src/SufiChain.SufiPlatform.SufiForms.Blazor.Public/SufiChain.SufiPlatform.SufiForms.Blazor.Public.csproj" />
-    <ProjectReference Include="../../../../pro-modules/forms/src/SufiChain.SufiPlatform.SufiForms.Application/SufiChain.SufiPlatform.SufiForms.Application.csproj" />
+    <ProjectReference Include="../../../modules/forms/src/SufiChain.SufiPlatform.SufiForms.Blazor/SufiChain.SufiPlatform.SufiForms.Blazor.csproj" />
+    <ProjectReference Include="../../../modules/forms/src/SufiChain.SufiPlatform.SufiForms.Blazor.Public/SufiChain.SufiPlatform.SufiForms.Blazor.Public.csproj" />
+    <ProjectReference Include="../../../modules/forms/src/SufiChain.SufiPlatform.SufiForms.Application/SufiChain.SufiPlatform.SufiForms.Application.csproj" />
     <PackageReference Include="bunit" Version="$(BunitVersion)" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNetTestSdkVersion)" />
     <PackageReference Include="NSubstitute" Version="$(NSubstituteVersion)" />

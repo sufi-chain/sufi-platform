@@ -1,0 +1,96 @@
+@page "/panel/finance/wallets"
+@attribute [Authorize(Policy = SufiFinanceWalletsPermissions.Admin)]
+@inherits SufiFinanceWalletsComponentBase
+
+<SufiPageToolbar>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@RefreshAsync"><StartIcon><SbIcon Name="refresh" /></StartIcon><ChildContent>@L["Refresh"]</ChildContent></SbButton>
+</SufiPageToolbar>
+
+<SbStack Direction="SbStackDirection.Column" Gap="4">
+    <SbCard><ChildContent>
+        <SbStack Direction="SbStackDirection.Row" Gap="3" Align="SbAlign.End" Wrap="true">
+            <SbTextField @bind-Value="_filter" Label="@L["Wallets:OwnerSearch"]" />
+            <SbTextField @bind-Value="_ownerType" Label="@L["Wallets:OwnerType"]" />
+            <SufiFinanceCurrencySelect Value="@_currencyCode" ValueChanged="@OnCurrencyChangedAsync" Label="@L["Wallets:Currency"]" AllowEmpty="true" />
+            <SbSimpleSelect TValue="string" Value="@_status" ValueChanged="@OnStatusChangedAsync" Label="@L["Status"]">
+                <SbSelectOption TValue="string" Value="@string.Empty">@L["All"]</SbSelectOption>
+                @foreach (var status in Enum.GetValues<WalletStatus>()) { <SbSelectOption TValue="string" Value="@status.ToString()">@L[$"WalletStatus:{status}"]</SbSelectOption> }
+            </SbSimpleSelect>
+            <SbButton Color="SbColor.Primary" OnClick="@ApplyFiltersAsync">@L["Filter"]</SbButton>
+        </SbStack>
+    </ChildContent></SbCard>
+    <SbCard><ChildContent>
+        <SbDataGrid TItem="WalletDto" @ref="_grid" ItemsProvider="@LoadAsync" Loading="@IsOperationLoading(LoadingKeys.Load)"
+                    PageIndex="@_pageIndex" PageSize="@_pageSize" TotalCount="@_totalCount"
+                    PageIndexChanged="@OnPageChangedAsync" PageSizeChanged="@OnPageSizeChangedAsync"
+                    KeySelector="@(item => item.Id.ToString())"
+                        ShowFilterRow="false"
+                        ShowColumnChooser="true"
+                        SelectionMode="SbSelectionMode.None"
+                        EmptyText="@L["Wallets:NoWalletsAdmin"]">
+            <ChildContent>
+                <SbColumn TItem="WalletDto" Title="@L["Actions"]" MinWidth="110px" Sortable="false"><CellTemplate Context="cell">
+                    <SbStack Direction="SbStackDirection.Row" Gap="1">
+                        <SbTooltip Text="@L["Details"]"><SbIconButton Size="SbSize.Sm" Color="SbColor.Primary" AriaLabel="@L["Details"]" OnClick="@(() => ShowDetailsAsync(cell.Item.Id))"><Icon><SbIcon Name="eye" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip>
+                        <AuthorizeView Policy="@SufiFinanceWalletsPermissions.ManualCredit"><SbTooltip Text="@L["Wallets:Credit"]"><SbIconButton Size="SbSize.Sm" Color="SbColor.Primary" AriaLabel="@L["Wallets:Credit"]" OnClick="@(() => OpenAdjustmentAsync(cell.Item, true))"><Icon><SbIcon Name="plus" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip></AuthorizeView>
+                        <AuthorizeView Policy="@SufiFinanceWalletsPermissions.ManualDebit"><SbTooltip Text="@L["Wallets:Debit"]"><SbIconButton Size="SbSize.Sm" Color="SbColor.Warning" AriaLabel="@L["Wallets:Debit"]" OnClick="@(() => OpenAdjustmentAsync(cell.Item, false))"><Icon><SbIcon Name="minus" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip></AuthorizeView>
+                    </SbStack>
+                </CellTemplate></SbColumn>
+                <SbColumn TItem="WalletDto" Field="OwnerType" Title="@L["Wallets:OwnerType"]" Filterable="true" Sortable="true"/>
+                <SbColumn TItem="WalletDto" Title="@L["Wallets:OwnerId"]" Sortable="false"><CellTemplate Context="cell">@(string.IsNullOrWhiteSpace(cell.Item.OwnerDisplayName) ? cell.Item.OwnerId : cell.Item.OwnerDisplayName)</CellTemplate></SbColumn>
+                <SbColumn TItem="WalletDto" Field="CurrencyCode" Title="@L["Wallets:Currency"]" Filterable="true" Sortable="true"/>
+                <SbColumn TItem="WalletDto" Field="Balance" Title="@L["Wallets:Balance"]" Filterable="true" Sortable="true"><CellTemplate Context="cell">@FormatAmount(cell.Item.Balance)</CellTemplate></SbColumn>
+                <SbColumn TItem="WalletDto" Field="ReservedAmount" Title="@L["Wallets:Reserved"]" Filterable="true" Sortable="true"><CellTemplate Context="cell">@FormatAmount(cell.Item.ReservedAmount)</CellTemplate></SbColumn>
+                <SbColumn TItem="WalletDto" Field="AvailableBalance" Title="@L["Wallets:Available"]" Filterable="true" Sortable="true"><CellTemplate Context="cell">@FormatAmount(cell.Item.AvailableBalance)</CellTemplate></SbColumn>
+                <SbColumn TItem="WalletDto" Title="@L["Status"]"><CellTemplate Context="cell"><SbBadge Color="@GetWalletStatusColor(cell.Item.Status)">@L[$"WalletStatus:{cell.Item.Status}"]</SbBadge></CellTemplate></SbColumn>
+            </ChildContent>
+        </SbDataGrid>
+    </ChildContent></SbCard>
+</SbStack>
+
+<SbDialog Open="@_detailsOpen" OpenChanged="@OnDetailsOpenChangedAsync" Size="SbDialogSize.Lg" Title="@L["Wallets:Details"]">
+    <ChildContent>
+        @if (_selected is not null)
+        {
+            <SbStack Direction="SbStackDirection.Column" Gap="3">
+                <SbText Weight="SbFontWeight.Medium">@_selected.OwnerType / @(string.IsNullOrWhiteSpace(_selected.OwnerDisplayName) ? _selected.OwnerId : _selected.OwnerDisplayName) · @_selected.OwnerId · @_selected.CurrencyCode</SbText>
+                <SbText>@L["Wallets:Balance"]: @FormatAmount(_selected.Balance) @_selected.CurrencyCode · @L["Wallets:Reserved"]: @FormatAmount(_selected.ReservedAmount) · @L["Wallets:Available"]: @FormatAmount(_selected.AvailableBalance)</SbText>
+                <AuthorizeView Policy="@SufiFinanceWalletsPermissions.Admin"><SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@OpenReserveAsync">@L["Wallets:Reserve"]</SbButton></AuthorizeView>
+                <SbHeading Level="5">@L["Wallets:Entries"]</SbHeading>
+                @foreach (var entry in _selected.Entries.OrderByDescending(item => item.OccurredAt))
+                {
+                    <SbCard Outlined="true"><SbStack Direction="SbStackDirection.Row" Justify="SbJustify.SpaceBetween" Align="SbAlign.Center"><SbText>@L[$"WalletEntryType:{entry.EntryType}"] · @FormatAmount(entry.Amount) · @L["Wallets:BalanceAfter"] @FormatAmount(entry.BalanceAfter)</SbText>@if (entry.EntryType is WalletEntryType.Credit or WalletEntryType.Debit or WalletEntryType.ReservationSettlement){<SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Ghost" OnClick="@(() => OpenReverseAsync(entry.Id))">@L["Wallets:Reverse"]</SbButton>}</SbStack><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@FormatWhen(entry.OccurredAt) · @entry.SourceType @entry.SourceId · @entry.Description</SbText></SbCard>
+                }
+                <SbHeading Level="5">@L["Wallets:Reservations"]</SbHeading>
+                @foreach (var reservation in _selected.Reservations.OrderByDescending(item => item.CreatedAt))
+                {
+                    <SbCard Outlined="true"><SbStack Direction="SbStackDirection.Row" Justify="SbJustify.SpaceBetween" Align="SbAlign.Center"><SbText>@FormatAmount(reservation.Amount) · @L[$"FundReservationStatus:{reservation.Status}"] · @L["Wallets:Remaining"] @FormatAmount(reservation.RemainingAmount)</SbText>@if (reservation.Status == FundReservationStatus.Active){<SbStack Direction="SbStackDirection.Row" Gap="1"><SbButton Size="SbSize.Sm" OnClick="@(() => OpenSettleAsync(reservation))">@L["Wallets:Settle"]</SbButton><SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => OpenReleaseAsync(reservation.Id))">@L["Wallets:Release"]</SbButton></SbStack>}</SbStack><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@FormatWhen(reservation.CreatedAt) · @reservation.SourceType @reservation.SourceId · @reservation.Reason</SbText></SbCard>
+                }
+            </SbStack>
+        }
+    </ChildContent>
+    <Footer><SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseDetailsAsync">@L["Close"]</SbButton></Footer>
+</SbDialog>
+
+<SbDialog Open="@_adjustmentOpen" OpenChanged="@OnAdjustmentOpenChangedAsync" Title="@AdjustmentTitle">
+    <ChildContent>
+        <SbStack Direction="SbStackDirection.Column" Gap="3">
+            @if (_adjustmentKind is WalletAdjustmentKind.Credit or WalletAdjustmentKind.Debit or WalletAdjustmentKind.Reserve or WalletAdjustmentKind.Settle)
+            {
+                <SbNumberField TValue="decimal" @bind-Value="_adjustment.Amount" Label="@L["Wallets:Amount"]" />
+            }
+            <SbTextField @bind-Value="_adjustment.Reason" Label="@L["Wallets:Reason"]" Required="true" />
+            @if (_lastResult is not null)
+            {
+                <SbAlert Severity="SbAlertSeverity.Success">@L["Wallets:PersistedResult"]: @FormatAmount(_lastResult.Balance) @_lastResult.CurrencyCode (@L["Wallets:Available"] @FormatAmount(_lastResult.AvailableBalance))</SbAlert>
+            }
+        </SbStack>
+    </ChildContent>
+    <Footer>
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseAdjustmentAsync">@L["Cancel"]</SbButton>
+        <SbButton Color="@(_adjustmentKind == WalletAdjustmentKind.Credit ? SbColor.Success : SbColor.Warning)" Loading="@IsOperationLoading(LoadingKeys.Adjust)" OnClick="@SaveAdjustmentAsync">@L["Confirm"]</SbButton>
+    </Footer>
+</SbDialog>
+<ReadOnlyHooshvareDrawer HooshvareKey="@WalletOpsHooshvareKeys.Key"
+                         Title="@L["Hooshvare:SufiFinance:WalletOps:DisplayName"]"
+                         ContextProvider="BuildHooshvareContext" />

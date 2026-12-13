@@ -1,0 +1,9 @@
+.tenant-branding-settings__loading {
+    display: flex;
+    justify-content: center;
+    padding-block: var(--sb-space-6);
+}
+
+.tenant-branding-settings__logo-grid > .brand-asset-field {
+    height: 100%;
+}

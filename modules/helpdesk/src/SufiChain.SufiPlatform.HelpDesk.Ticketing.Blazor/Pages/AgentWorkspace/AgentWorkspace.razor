@@ -1,0 +1,69 @@
+@attribute [Authorize(Policy = TicketingPermissions.Tickets.Default)]
+@inherits TicketingComponentBase
+@implements IAsyncDisposable
+
+<div class="hd-queue-bar">
+    <AuthorizeView Policy="@TicketingPermissions.ManageAgentPresence">
+        <div class="hd-queue-bar__presence">
+        <SbSimpleSelect TValue="string"
+                        Value="@_presenceStatus"
+                        ValueChanged="@OnPresenceStatusChangedAsync">
+            <SbSelectOption TValue="string" Value="@nameof(AgentPresenceStatus.Online)">@L["Ticketing:Online"]</SbSelectOption>
+            <SbSelectOption TValue="string" Value="@nameof(AgentPresenceStatus.Away)">@L["Ticketing:Away"]</SbSelectOption>
+            <SbSelectOption TValue="string" Value="@nameof(AgentPresenceStatus.Busy)">@L["Ticketing:Busy"]</SbSelectOption>
+            <SbSelectOption TValue="string" Value="@nameof(AgentPresenceStatus.Offline)">@L["Ticketing:Offline"]</SbSelectOption>
+        </SbSimpleSelect>
+        </div>
+    </AuthorizeView>
+    <span class="hd-queue-pill">@_openTickets / @_maxOpenTickets</span>
+    <SbButton Variant="SbButtonVariant.Ghost" Size="SbSize.Sm" OnClick="@RefreshAsync">@L["Refresh"]</SbButton>
+</div>
+
+<div class="hd-queue">
+    <section class="hd-queue__col">
+        <header class="hd-queue__head">
+            <h3>@L["Ticketing:MyTickets"]</h3>
+            <span>@_mine.Count</span>
+        </header>
+        @foreach (var ticket in _mine)
+        {
+            <button type="button" class="hd-queue__row" @onclick="() => OpenTicketAsync(ticket.Id)">
+                <span class="hd-queue__key">@ticket.Number</span>
+                <span class="hd-queue__subject">@ticket.Subject</span>
+                <span class="hd-queue__date">@FormatDisplayTime(ticket.CreationTime, "yyyy-MM-dd")</span>
+                <SbBadge Color="@TicketWorkflowStatusLook.Color(ticket)">@LocalizeStoredName(ticket.WorkflowStatusName)</SbBadge>
+            </button>
+        }
+        @if (_mine.Count == 0)
+        {
+            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Ticketing:BoardColumnEmpty"]</SbText>
+        }
+    </section>
+    <section class="hd-queue__col">
+        <header class="hd-queue__head">
+            <h3>@L["Ticketing:TeamQueue"]</h3>
+            <span>@_team.Count</span>
+        </header>
+        @foreach (var ticket in _team)
+        {
+            <div class="hd-queue__row">
+                <button type="button" class="hd-queue__open" @onclick="() => OpenTicketAsync(ticket.Id)">
+                    <span class="hd-queue__key">@ticket.Number</span>
+                    <span class="hd-queue__subject">@ticket.Subject</span>
+                    <span class="hd-queue__date">@FormatDisplayTime(ticket.CreationTime, "yyyy-MM-dd")</span>
+                </button>
+                <SbBadge Color="@TicketWorkflowStatusLook.Color(ticket)">@LocalizeStoredName(ticket.WorkflowStatusName)</SbBadge>
+                <SbButton Size="SbSize.Sm"
+                          Variant="SbButtonVariant.Outline"
+                          Loading="@IsOperationLoading($"{LoadingKeys.Claim}:{ticket.Id}")"
+                          OnClick="@(() => ClaimTicketAsync(ticket.Id))">
+                    @L["Ticketing:Claim"]
+                </SbButton>
+            </div>
+        }
+        @if (_team.Count == 0)
+        {
+            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Ticketing:BoardColumnEmpty"]</SbText>
+        }
+    </section>
+</div>

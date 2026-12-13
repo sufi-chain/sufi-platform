@@ -6,7 +6,7 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../../pro-modules/dashboard/src/SufiChain.SufiPlatform.Dashboard.Application/SufiChain.SufiPlatform.Dashboard.Application.csproj" />
+    <ProjectReference Include="../../../modules/dashboard/src/SufiChain.SufiPlatform.Dashboard.Application/SufiChain.SufiPlatform.Dashboard.Application.csproj" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNetTestSdkVersion)" />
     <PackageReference Include="xunit" Version="$(XunitVersion)" />
     <PackageReference Include="xunit.runner.visualstudio" Version="$(XunitRunnerVisualStudioVersion)" PrivateAssets="All" />

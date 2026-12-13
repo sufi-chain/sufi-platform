@@ -1,0 +1,93 @@
+.hooshvare-editor-rail {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+}
+
+.hooshvare-editor-rail > ::deep .chat-context-rail {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+/* The outer rail panel must be a flex column so the timeline can fill it.
+   Child combinators keep these rules off a nested context rail. */
+.hooshvare-editor-rail > ::deep .chat-context-rail > .chat-context-rail__panel > .chat-context-rail__panel-body {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.hooshvare-editor-rail__unavailable {
+    padding: 0.75rem;
+}
+
+.hooshvare-editor-rail__body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+}
+
+.hooshvare-editor-rail__header {
+    flex-shrink: 0;
+    min-width: 0;
+    padding: 0.5rem 0.75rem 0;
+}
+
+.hooshvare-editor-rail__conversation {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+}
+
+.hooshvare-editor-rail__details {
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    overflow: auto;
+}
+
+.hooshvare-editor-rail__workspace {
+    flex-shrink: 0;
+    padding: 0.5rem 0.75rem 0;
+}
+
+.hooshvare-editor-rail__views {
+    display: flex;
+    flex-shrink: 0;
+    gap: 0.25rem;
+    padding: 0.5rem 0.75rem 0;
+}
+
+/*
+ * SbButton is a child component: scoped rules need ::deep or the ghost
+ * segment styles never override sb-button--md height/padding.
+ */
+::deep .hooshvare-editor-rail__view.sb-button {
+    height: auto;
+    min-height: 0;
+    border: none;
+    border-radius: 0.375rem;
+    background: transparent;
+    color: var(--sb-color-text-muted, inherit);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    padding: 0.35rem 0.6rem;
+    white-space: nowrap;
+}
+
+::deep .hooshvare-editor-rail__view--active.sb-button {
+    background: color-mix(in srgb, var(--sb-color-primary) 16%, transparent);
+    color: var(--sb-color-primary-text, var(--sb-color-primary));
+}
+
+.hooshvare-editor-rail__conversation ::deep .chat-message-timeline {
+    flex: 1 1 auto;
+    min-height: 0;
+}

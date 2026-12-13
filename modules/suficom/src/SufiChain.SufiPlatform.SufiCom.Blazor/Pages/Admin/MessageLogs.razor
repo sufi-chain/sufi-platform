@@ -1,0 +1,196 @@
+@page "/panel/admin/communications/providers/logs"
+@using SufiChain.SufiPlatform.SufiCom.Permissions
+@attribute [Authorize(SufiComPermissions.Admin.Logs.View)]
+@using SufiChain.SufiPlatform.SufiCom.Communication
+@using SufiChain.SufiPlatform.SufiCom.Blazor.Public.Components.Shared
+@using Microsoft.AspNetCore.Authorization
+@inherits SufiComComponentBase
+
+<SufiPageToolbar>
+    <SbButton Color="SbColor.Primary" Variant="SbButtonVariant.Outline" OnClick="@LoadLogsAsync">
+        <StartIcon><SbIcon Name="refresh" /></StartIcon>
+        <ChildContent>@L["Refresh"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+<SbStack Direction="SbStackDirection.Column" Gap="4">
+    <SbCard>
+        <ChildContent>
+            <SbStack Direction="SbStackDirection.Column" Gap="3">
+                <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true">
+                    <SbButton Size="SbSize.Sm"
+                              Variant="@(_selectedTab == "all" ? SbButtonVariant.Solid : SbButtonVariant.Outline)"
+                              OnClick="@(() => OnTabChangedAsync("all"))">
+                        @L["AllMessages"]
+                    </SbButton>
+                    <SbButton Size="SbSize.Sm"
+                              Variant="@(_selectedTab == "sms" ? SbButtonVariant.Solid : SbButtonVariant.Outline)"
+                              OnClick="@(() => OnTabChangedAsync("sms"))">
+                        @L["SmsMessages"]
+                    </SbButton>
+                    <SbButton Size="SbSize.Sm"
+                              Variant="@(_selectedTab == "voice" ? SbButtonVariant.Solid : SbButtonVariant.Outline)"
+                              OnClick="@(() => OnTabChangedAsync("voice"))">
+                        @L["VoiceMessages"]
+                    </SbButton>
+                    <SbButton Size="SbSize.Sm"
+                              Variant="@(_selectedTab == "email" ? SbButtonVariant.Solid : SbButtonVariant.Outline)"
+                              OnClick="@(() => OnTabChangedAsync("email"))">
+                        @L["Channel.Email"]
+                    </SbButton>
+                    <SbButton Size="SbSize.Sm"
+                              Variant="@(_selectedTab == "inapp" ? SbButtonVariant.Solid : SbButtonVariant.Outline)"
+                              OnClick="@(() => OnTabChangedAsync("inapp"))">
+                        @L["Channel.InApp"]
+                    </SbButton>
+                </SbStack>
+                <SbStack Direction="SbStackDirection.Column" Gap="3" @onkeydown="HandleFilterKeyDown">
+                    <SbGrid Columns="12" Gap="4">
+                        @if (_canViewAllTenants)
+                        {
+                            <SbGridItem Span="12" SpanMd="3">
+                                <SbTextField TValue="string"
+                                             @bind-Value="TenantIdFilter"
+                                             Label="@L["TenantFilter"]"
+                                             Placeholder="@L["AllTenants"]" />
+                            </SbGridItem>
+                        }
+                        <SbGridItem Span="12" SpanMd="@(_canViewAllTenants ? 3 : 4)">
+                            <SbSimpleSelect TValue="DeliveryState?"
+                                            Value="@_filter.State"
+                                            ValueChanged="@(v => _filter.State = v)"
+                                            Label="@L["DeliveryStatus"]"
+                                            Placeholder="@L["AllTypes"]">
+                                <SbSelectOption TValue="DeliveryState?" Value="@((DeliveryState?)null)">@L["AllTypes"]</SbSelectOption>
+                                @foreach (var state in Enum.GetValues<DeliveryState>())
+                                {
+                                    <SbSelectOption TValue="DeliveryState?" Value="@state">@L[$"DeliveryState.{state}"]</SbSelectOption>
+                                }
+                            </SbSimpleSelect>
+                        </SbGridItem>
+                        <SbGridItem Span="12" SpanMd="@(_canViewAllTenants ? 3 : 4)">
+                            <SbTextField TValue="string"
+                                         @bind-Value="_filter.Phone"
+                                         Label="@L["PhoneNumber"]"
+                                         Placeholder="@L["PhoneNumber"]" />
+                        </SbGridItem>
+                        <SbGridItem Span="12" SpanMd="@(_canViewAllTenants ? 3 : 4)">
+                            <SbTextField TValue="string"
+                                         @bind-Value="_filter.ContentSearch"
+                                         Label="@L["ContentSearch"]"
+                                         Placeholder="@L["ContentSearch"]" />
+                        </SbGridItem>
+                    </SbGrid>
+                    <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+                        <SbButton Variant="SbButtonVariant.Outline" OnClick="@ClearFiltersAsync">@L["ClearFilters"]</SbButton>
+                        <SbButton Color="SbColor.Primary" OnClick="@ApplyFiltersAsync">
+                            <StartIcon><SbIcon Name="search" /></StartIcon>
+                            <ChildContent>@L["ApplyFilters"]</ChildContent>
+                        </SbButton>
+                    </SbStack>
+                </SbStack>
+            </SbStack>
+        </ChildContent>
+    </SbCard>
+
+    <SbCard>
+        <ChildContent>
+            <SbDataGrid TItem="MessageLogDto"
+                        @ref="_gridRef"
+                        ItemsProvider="LoadLogsDataAsync"
+                        Loading="IsOperationLoading(LoadingKeys.LoadLogs)"
+                        Striped="true"
+                        Hoverable="true"
+                        PageIndex="_pageIndex"
+                        PageSize="_pageSize"
+                        TotalCount="_totalCount"
+                        PageIndexChanged="OnPageIndexChangedAsync"
+                        KeySelector="@(item => item.Id.ToString())"
+                        ShowFilterRow="true"
+                        ShowColumnChooser="true"
+                        SelectionMode="SbSelectionMode.MultipleRows">
+                <EmptyTemplate>
+                    <SbEmptyState Class="text-center p-5"
+                                  Title="@L["MessageLogs"]"
+                                  Description="@L["NoLogsFound"]">
+                        <Icon><SbIcon Name="inbox" Size="SbSize.Xl" /></Icon>
+                    </SbEmptyState>
+                </EmptyTemplate>
+                <ChildContent>
+                    <SbColumn TItem="MessageLogDto" Title="@L["Actions"]" MinWidth="80px" Sortable="false">
+                        <CellTemplate Context="cellContext">
+                            @if (_canViewDetails)
+                            {
+                                <SbIconButton Size="SbSize.Sm" AriaLabel="@L["ViewDetails"]"
+                                              OnClick="@(() => ViewDetailsAsync(cellContext.Item))">
+                                    <Icon><SbIcon Name="eye" /></Icon>
+                                </SbIconButton>
+                            }
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="MessageLogDto" Title="@L["MessageType"]" MinWidth="100px">
+                        <CellTemplate Context="cellContext">
+                            @L[$"MessageType.{cellContext.Item.MessageType}"]
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="MessageLogDto" Field="Phone" Title="@L["PhoneNumber"]" MinWidth="140px" Filterable="true" Sortable="true"/>
+                    <SbColumn TItem="MessageLogDto" Title="@L["Content"]">
+                        <CellTemplate Context="cellContext">
+                            @TruncateContent(cellContext.Item.Content)
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="MessageLogDto" Title="@L["DeliveryStatus"]" MinWidth="120px">
+                        <CellTemplate Context="cellContext">
+                            <DeliveryStateBadge State="cellContext.Item.State" />
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="MessageLogDto" Title="@L["Priority"]" MinWidth="100px">
+                        <CellTemplate Context="cellContext">
+                            <MessagePriorityBadge Priority="cellContext.Item.Priority" />
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="MessageLogDto" Field="ProviderCode" Title="@L["ProviderCode"]" MinWidth="120px" Filterable="true" Sortable="true"/>
+                    <SbColumn TItem="MessageLogDto" Title="@L["CreatedAt"]" MinWidth="160px">
+                        <CellTemplate Context="cellContext">
+                            @cellContext.Item.CreationTime.ToString("yyyy-MM-dd HH:mm")
+                        </CellTemplate>
+                    </SbColumn>
+                </ChildContent>
+            </SbDataGrid>
+        </ChildContent>
+    </SbCard>
+</SbStack>
+
+<SbDialog Open="@_showDetailsDialog" OpenChanged="@(v => { if (!v) CloseDetailsDialog(); })" Size="SbDialogSize.Lg" Title="@L["MessageLogDetails"]">
+    <ChildContent>
+        @if (_selectedLog != null)
+        {
+            <SbStack Gap="3">
+                <SbText Variant="SbTextVariant.Body"><strong>@L["PhoneNumber"]:</strong> @_selectedLog.Phone</SbText>
+                <SbText Variant="SbTextVariant.Body"><strong>@L["MessageType"]:</strong> @L[$"MessageType.{_selectedLog.MessageType}"]</SbText>
+                <SbText Variant="SbTextVariant.Body"><strong>@L["ProviderCode"]:</strong> @_selectedLog.ProviderCode</SbText>
+                <SbText Variant="SbTextVariant.Body"><strong>@L["DeliveryStatus"]:</strong> <DeliveryStateBadge State="_selectedLog.State" /></SbText>
+                <SbText Variant="SbTextVariant.Body"><strong>@L["Priority"]:</strong> <MessagePriorityBadge Priority="_selectedLog.Priority" /></SbText>
+                @if (!string.IsNullOrEmpty(_selectedLog.TemplateKey))
+                {
+                    <SbText Variant="SbTextVariant.Body"><strong>@L["TemplateKey"]:</strong> @_selectedLog.TemplateKey</SbText>
+                }
+                @if (!string.IsNullOrEmpty(_selectedLog.ExternalId))
+                {
+                    <SbText Variant="SbTextVariant.Body"><strong>@L["ExternalId"]:</strong> @_selectedLog.ExternalId</SbText>
+                }
+                <SbText Variant="SbTextVariant.Body"><strong>@L["Content"]:</strong></SbText>
+                <SbTextArea Value="@_selectedLog.Content" ReadOnly="true" Rows="4" />
+                @if (!string.IsNullOrEmpty(_selectedLog.FailureReason))
+                {
+                    <SbAlert Color="SbColor.Danger">@MessageLogFailureText.Display(_selectedLog.FailureCode, _selectedLog.FailureReason, key => L[key].Value)</SbAlert>
+                }
+            </SbStack>
+        }
+    </ChildContent>
+    <Footer>
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseDetailsDialog">@L["Cancel"]</SbButton>
+        </SbStack>
+    </Footer>
+</SbDialog>

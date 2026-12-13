@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework><RootNamespace>SufiChain.SufiPlatform.SufiFinance.Payments.Shaparak.Saman</RootNamespace><PackageId>SufiChain.SufiPlatform.SufiFinance.Payments.Shaparak.Saman</PackageId><Description>SufiFinance payment provider: Shaparak.Saman.</Description></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Payments.Domain/SufiChain.SufiPlatform.SufiFinance.Payments.Domain.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="$(AspNetCoreVersion)" />
+  </ItemGroup>
+</Project>

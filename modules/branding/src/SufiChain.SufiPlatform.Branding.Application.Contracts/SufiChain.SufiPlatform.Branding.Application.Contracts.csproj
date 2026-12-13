@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+            <TargetFrameworks>netstandard2.1;net10.0</TargetFrameworks>
+        <Nullable>enable</Nullable>
+        <RootNamespace>SufiChain.SufiPlatform.Branding</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+    <PackageReference Include="Volo.Abp.Localization" Version="$(AbpVersion)" />
+    <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.UI.Domain.Shared/SufiChain.SufiPlatform.UI.Domain.Shared.csproj" />
+        <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.Authorization/SufiChain.SufiPlatform.Authorization.csproj" />
+        <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.Ddd.Application.Contracts/SufiChain.SufiPlatform.Ddd.Application.Contracts.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.Branding.Domain.Shared/SufiChain.SufiPlatform.Branding.Domain.Shared.csproj" />
+    </ItemGroup>
+</Project>

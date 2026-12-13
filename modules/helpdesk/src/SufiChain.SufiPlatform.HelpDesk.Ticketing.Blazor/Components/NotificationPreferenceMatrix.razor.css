@@ -1,0 +1,18 @@
+.hd-notes {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.hd-notes__head,
+.hd-notes__row {
+    display: grid;
+    grid-template-columns: minmax(8rem, 1.6fr) repeat(4, minmax(4rem, 0.6fr));
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0.45rem 0.2rem;
+}
+
+.hd-notes__row {
+    border-top: 1px solid var(--sb-color-border, transparent);
+}

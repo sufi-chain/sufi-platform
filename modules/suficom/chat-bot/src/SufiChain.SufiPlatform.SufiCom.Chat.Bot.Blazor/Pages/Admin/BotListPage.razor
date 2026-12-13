@@ -1,0 +1,57 @@
+@page "/panel/admin/communications/chat-bot/bots"
+@attribute [Authorize(ChatBotPermissions.Bots.Default)]
+@inherits ChatBotComponentBase
+
+<div dir="@LayoutDir">
+    <SufiPageToolbar>
+        <SbButton Size="SbSize.Sm" Color="SbColor.Primary" OnClick="OpenCreate">@L["Action:Create"]</SbButton>
+        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="RefreshAsync">@L["Action:Refresh"]</SbButton>
+    </SufiPageToolbar>
+    <SbHeading Level="4">@L["Page:Bots"]</SbHeading>
+    <SbDataGrid TItem="BotDefinitionDto"
+                @ref="_grid"
+                ItemsProvider="LoadAsync"
+                PageIndex="PageIndex"
+                PageSize="PageSize"
+                TotalCount="TotalCount"
+                KeySelector="@(item => item.Id.ToString())">
+        <EmptyTemplate>
+            <SbEmptyState Title="@L["Page:Bots"]" Description="@(_featureDisabled ? L["ChatBot:FeatureDisabled"] : L["Empty:Bots"])" />
+        </EmptyTemplate>
+        <ChildContent>
+            <SbColumn TItem="BotDefinitionDto" Title="@L["Field:Name"]" Field="Name">
+                <CellTemplate Context="cell">@cell.Item.Name</CellTemplate>
+            </SbColumn>
+            <SbColumn TItem="BotDefinitionDto" Title="@L["Field:Slug"]" Field="Slug">
+                <CellTemplate Context="cell">@cell.Item.Slug</CellTemplate>
+            </SbColumn>
+            <SbColumn TItem="BotDefinitionDto" Title="@L["Field:Enabled"]">
+                <CellTemplate Context="cell">
+                    <SbBadge Color="@(cell.Item.IsEnabled ? SbColor.Success : SbColor.Muted)">@(cell.Item.IsEnabled ? L["Status:Enabled"] : L["Status:Disabled"])</SbBadge>
+                </CellTemplate>
+            </SbColumn>
+            <SbColumn TItem="BotDefinitionDto" Title="@L["Action:Open"]" Sortable="false">
+                <CellTemplate Context="cell">
+                    <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true">
+                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => Go($"/panel/admin/communications/chat-bot/bots/{cell.Item.Id}"))">@L["Page:BotEdit"]</SbButton>
+                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => Go($"/panel/admin/communications/chat-bot/bots/{cell.Item.Id}/flow"))">@L["Page:Flow"]</SbButton>
+                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => Go($"/panel/admin/communications/chat-bot/bots/{cell.Item.Id}/channels"))">@L["Page:Channels"]</SbButton>
+                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => Go($"/panel/admin/communications/chat-bot/bots/{cell.Item.Id}/sessions"))">@L["Page:Sessions"]</SbButton>
+                    </SbStack>
+                </CellTemplate>
+            </SbColumn>
+        </ChildContent>
+    </SbDataGrid>
+    <SbDialog Open="@_createOpen" OpenChanged="OnCreateOpenChanged" Title="@L["Action:Create"]">
+        <ChildContent>
+            <SbStack Gap="3">
+                <SbTextField @bind-Value="_name" Label="@L["Field:Name"]" />
+                <SbTextField @bind-Value="_slug" Label="@L["Field:Slug"]" />
+            </SbStack>
+        </ChildContent>
+        <Footer>
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="CloseCreate">@L["Action:Back"]</SbButton>
+            <SbButton Color="SbColor.Primary" OnClick="CreateAsync">@L["Action:Save"]</SbButton>
+        </Footer>
+    </SbDialog>
+</div>

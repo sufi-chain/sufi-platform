@@ -1,0 +1,57 @@
+@inherits SufiFormsPublicComponentBase
+@using SufiChain.SufiPlatform.SufiForms.Enums
+@using SufiChain.SufiPlatform.SufiForms.Forms.Dtos
+@using SufiChain.SufiPlatform.SufiForms.Records.Dtos
+
+@if (_isLoading)
+{
+    <SbStack Align="SbAlign.Center">
+        <SbText Color="SbColor.Muted">@L["Loading"]</SbText>
+    </SbStack>
+}
+else if (_definition == null)
+{
+    <SbText Color="SbColor.Danger">@L["Forms.FormNotFound"]</SbText>
+}
+else if (_submitted)
+{
+    <SbStack Align="SbAlign.Center" Gap="3">
+        <SbIcon Name="check-circle" />
+        <SbText>@(SuccessMessage ?? L["Forms.SubmittedSuccessfully"])</SbText>
+        @if (ShowResetAfterSubmit)
+        {
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@ResetAsync">@L["Forms.SubmitAnother"]</SbButton>
+        }
+    </SbStack>
+}
+else
+{
+    <SbStack Gap="4">
+        @if (ShowTitle)
+        {
+            <SbHeading Level="4">@_definition.DisplayName</SbHeading>
+        }
+        @if (ShowDescription && !string.IsNullOrWhiteSpace(_definition.Description))
+        {
+            <SbText Color="SbColor.Muted">@_definition.Description</SbText>
+        }
+
+        <SbForm Model="@_values">
+            <SbStack Gap="3">
+                @foreach (var field in _definition.Fields.OrderBy(f => f.DisplayOrder))
+                {
+                    <PublicDynamicFieldEditor Field="@field"
+                                             Values="@_values"
+                                             ValuesChanged="@((v) => _values = v)"
+                                             TagScope="@(_definition.TagScope ?? SufiFormsConsts.DefaultTagScope)" />
+                }
+            </SbStack>
+        </SbForm>
+
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+            <SbButton Color="SbColor.Primary" OnClick="@SubmitAsync" Loading="@_isSubmitting">
+                @(SubmitLabel ?? L["Forms.Submit"])
+            </SbButton>
+        </SbStack>
+    </SbStack>
+}

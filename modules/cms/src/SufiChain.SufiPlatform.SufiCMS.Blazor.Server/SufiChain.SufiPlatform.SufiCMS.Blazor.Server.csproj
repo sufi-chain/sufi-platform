@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <RootNamespace>SufiChain.SufiPlatform.SufiCMS.Blazor.Server</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SufiChain.SufiPlatform.SufiCMS.Blazor\SufiChain.SufiPlatform.SufiCMS.Blazor.csproj" />
+  </ItemGroup>
+</Project>

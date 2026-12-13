@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.SufiFinance.Wallets</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.SufiFinance.Wallets.Domain</PackageId>
+    <Description>SufiFinance Wallets Domain layer.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.Core/SufiChain.SufiPlatform.Core.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Domain/SufiChain.SufiPlatform.SufiFinance.Domain.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Wallets.Domain.Shared/SufiChain.SufiPlatform.SufiFinance.Wallets.Domain.Shared.csproj" />
+    <PackageReference Include="Volo.Abp.Ddd.Domain" Version="$(AbpVersion)" />
+  </ItemGroup>
+</Project>

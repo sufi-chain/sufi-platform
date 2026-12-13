@@ -1,0 +1,40 @@
+@page "/panel/admin/finance/payments/gateways"
+@attribute [Authorize(Policy = SufiFinancePaymentsPermissions.ManageGateways)]
+@inherits SufiFinancePaymentsComponentBase
+
+<SufiPageToolbar><SbButton Color="SbColor.Primary" OnClick="@OpenCreateAsync"><StartIcon><SbIcon Name="plus" /></StartIcon><ChildContent>@L["Payments:AddGateway"]</ChildContent></SbButton><SbButton Variant="SbButtonVariant.Outline" OnClick="@RefreshAsync">@L["Refresh"]</SbButton></SufiPageToolbar>
+@if (_callbackOrigin is not null)
+{
+    <SbAlert Severity="SbAlertSeverity.Info">
+        <SbText>@L["Payments:CallbackUrl", _callbackOrigin.SampleCallbackUrl]</SbText>
+        @if (!_callbackOrigin.UsesVerifiedDomain)
+        {
+            <SbText>@L["Payments:CallbackOriginHint"]</SbText>
+        }
+    </SbAlert>
+}
+<SbCard><ChildContent>
+<SbDataGrid TItem="GatewayConfigDto" @ref="_grid" ItemsProvider="@LoadAsync" Loading="@IsOperationLoading(LoadingKeys.Load)" PageIndex="@_pageIndex" PageSize="@_pageSize" PageSizeOptions="@(new[] { 5, 10, 20, 25, 50, 100 })" TotalCount="@_totalCount" PageIndexChanged="@OnPageChangedAsync" PageSizeChanged="@OnPageSizeChangedAsync" KeySelector="@(x => x.Id.ToString())"
+                        ShowFilterRow="true"
+                        ShowColumnChooser="true"
+                        SelectionMode="SbSelectionMode.None"
+                        EmptyText="@L["Payments:NoGateways"]">
+<ChildContent>
+<SbColumn TItem="GatewayConfigDto" Title="@L["Actions"]" MinWidth="110px" Sortable="false"><CellTemplate Context="cell"><SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="1"><SbTooltip Text="@L["Edit"]"><SbIconButton Size="SbSize.Sm" AriaLabel="@L["Edit"]" OnClick="@(() => OpenEditAsync(cell.Item.Id))"><Icon><SbIcon Name="edit" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip><SbTooltip Text="@L["Payments:Test"]"><SbIconButton Size="SbSize.Sm" Color="SbColor.Warning" AriaLabel="@L["Payments:Test"]" OnClick="@(() => TestAsync(cell.Item.Id))"><Icon><SbIcon Name="play" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip><SbTooltip Text="@(cell.Item.IsActive ? L["Deactivate"] : L["Activate"])"><SbIconButton Size="SbSize.Sm" Color="SbColor.Warning" AriaLabel="@(cell.Item.IsActive ? L["Deactivate"] : L["Activate"])" OnClick="@(() => ToggleAsync(cell.Item))"><Icon><SbIcon Name="power" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip></SbStack></CellTemplate></SbColumn>
+<SbColumn TItem="GatewayConfigDto" Field="Name" Title="@L["Name"]" Filterable="true" Sortable="true"/><SbColumn TItem="GatewayConfigDto" Title="@L["Payments:Provider"]" Sortable="false"><CellTemplate Context="cell">@ProviderLabel(cell.Item)</CellTemplate></SbColumn><SbColumn TItem="GatewayConfigDto" Title="@L["Payments:Environment"]" Sortable="false"><CellTemplate Context="cell">@L[$"GatewayEnvironment:{cell.Item.Environment}"]</CellTemplate></SbColumn><SbColumn TItem="GatewayConfigDto" Title="@L["Payments:Health"]"><CellTemplate Context="cell"><SbBadge Color="@(cell.Item.IsHealthy == true ? SbColor.Success : cell.Item.IsHealthy == false ? SbColor.Danger : SbColor.Muted)">@(cell.Item.IsHealthy == true ? L["Healthy"] : cell.Item.IsHealthy == false ? L["Unhealthy"] : L["Unknown"])</SbBadge></CellTemplate></SbColumn>
+</ChildContent></SbDataGrid></ChildContent></SbCard>
+<SbDialog Open="@_open" OpenChanged="@OnOpenChangedAsync" Size="SbDialogSize.Lg" Title="@L["Payments:Gateway"]"><ChildContent><SbStack Direction="SbStackDirection.Column" Gap="3">
+<SbTextField @bind-Value="_edit.Name" Label="@L["Name"]" Required="true" />
+<SbSimpleSelect TValue="string" Value="@_edit.ProviderKey" ValueChanged="@ProviderChangedAsync" Label="@L["Payments:Provider"]">@foreach(var provider in _providers){<SbSelectOption TValue="string" Value="@provider.Key">@provider.DisplayName</SbSelectOption>}</SbSimpleSelect>
+<SbSimpleSelect TValue="string" Value="@_edit.Environment.ToString()" ValueChanged="@EnvironmentChangedAsync" Label="@L["Payments:Environment"]">@foreach(var environment in Enum.GetValues<GatewayEnvironment>()){<SbSelectOption TValue="string" Value="@environment.ToString()">@L[$"GatewayEnvironment:{environment}"]</SbSelectOption>}</SbSimpleSelect>
+<SbFormField Label="@L["Payments:SupportedCurrencies"]"><SbTagInput Tags="_currencyTags" TagsChanged="OnCurrenciesChangedAsync" Placeholder="@L["Payments:AddCurrency"]" /></SbFormField><SbNumberField TValue="int" @bind-Value="_edit.SortOrder" Label="@L["Payments:SortOrder"]" /><SbNumberField TValue="int" @bind-Value="_edit.TimeoutMinutes" Label="@L["Payments:TimeoutMinutes"]" /><SbCheckbox @bind-Value="_edit.IsActive" Label="@L["Active"]" />
+@foreach(var parameter in _parameterRows){<SbStack Direction="SbStackDirection.Row" Gap="2"><SbTextField @bind-Value="parameter.Value" Label="@parameter.DisplayName" Required="@parameter.IsRequired" Type="@(parameter.IsSecret ? "password" : "text")" Placeholder="@(ShowsSavedSecret(parameter) ? L["Payments:SecretSaved"] : null)" />@if(ShowsSavedSecret(parameter)){<SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => ClearSecretAsync(parameter))">@L["Payments:RemoveSecret"]</SbButton>}</SbStack>}
+@if (_editCallbackUrl is not null)
+{
+    <SbText>@L["Payments:CallbackUrl", _editCallbackUrl]</SbText>
+    @if (_callbackOrigin is not null && !_callbackOrigin.UsesVerifiedDomain)
+    {
+        <SbText>@L["Payments:CallbackOriginHint"]</SbText>
+    }
+}
+</SbStack></ChildContent><Footer><SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseAsync">@L["Cancel"]</SbButton><SbButton Color="SbColor.Primary" Loading="@IsOperationLoading(LoadingKeys.Save)" OnClick="@SaveAsync">@L["Save"]</SbButton></Footer></SbDialog>

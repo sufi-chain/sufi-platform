@@ -1,0 +1,13 @@
+.channels-add-queue-row {
+    flex-wrap: wrap;
+}
+
+.channels-new-queue {
+    flex: 1 1 12rem;
+    min-width: 8rem;
+}
+
+.channels-add-queue {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}

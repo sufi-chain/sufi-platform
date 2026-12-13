@@ -1,0 +1,189 @@
+@inherits AIHooshvarePublicComponentBase
+
+
+
+<div class="hooshvare-editor-rail @Class" role="complementary" aria-label="@EffectiveTitle">
+
+    <ChatContextRail Pinned="@(ShowIconRail ? Pinned : true)"
+
+                     PinnedChanged="@OnPinnedChangedAsync"
+
+                     AllowUnpin="@ShowIconRail"
+
+                     ExpandOnHover="@(ShowIconRail && ExpandOnHover)"
+
+                     ShowIcons="@ShowIconRail"
+
+                     PinStorageKey="@(ShowIconRail ? PinStorageKey : string.Empty)"
+
+                     Items="@RailItems"
+
+                     ActiveItemKey="@_activeView"
+
+                     ActiveItemKeyChanged="@OnActiveViewChanged"
+
+                     PanelTitle="@ActivePanelTitle"
+
+                     PanelWidth="@PanelWidth">
+
+        @if (!ShowIconRail)
+
+        {
+
+            <div class="hooshvare-editor-rail__views" role="group" aria-label="@EffectiveTitle">
+
+                <SbButton Type="button"
+                          Variant="SbButtonVariant.Ghost"
+                          Color="SbColor.Default"
+                          Class="@("hooshvare-editor-rail__view" + (!IsDetailsView ? " hooshvare-editor-rail__view--active" : string.Empty))"
+                          aria-pressed="@(!IsDetailsView ? "true" : "false")"
+                          OnClick="@(() => OnActiveViewChanged(ConversationView))">
+                    @EffectiveTitle
+                </SbButton>
+                <SbButton Type="button"
+                          Variant="SbButtonVariant.Ghost"
+                          Color="SbColor.Default"
+                          Class="@("hooshvare-editor-rail__view" + (IsDetailsView ? " hooshvare-editor-rail__view--active" : string.Empty))"
+                          aria-pressed="@(IsDetailsView ? "true" : "false")"
+                          OnClick="@(() => OnActiveViewChanged(DetailsView))">
+                    @DetailsLabel
+                </SbButton>
+
+            </div>
+
+        }
+
+        @if (!IsAvailable)
+
+        {
+
+            <div class="hooshvare-editor-rail__unavailable">
+
+                <SbAlert Color="SbColor.Info">@(UnavailableMessage ?? L["Hooshvare:NoMessages"])</SbAlert>
+
+            </div>
+
+        }
+
+        else if (IsDetailsView)
+
+        {
+
+            <div class="hooshvare-editor-rail__details">
+
+                @if (!string.IsNullOrWhiteSpace(ConfiguredWorkspaceName))
+
+                {
+
+                    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted" Class="hooshvare-editor-rail__workspace">
+
+                        @L["Hooshvare:Workspace"] @ConfiguredWorkspaceName
+
+                    </SbText>
+
+                }
+
+
+
+                <ChatSessionContextPanel Session="@State.SelectedSession"
+
+                                         ContextPanel="@EffectiveContextPanel" />
+
+            </div>
+
+        }
+
+        else
+
+        {
+
+            <div class="hooshvare-editor-rail__body">
+
+                <div class="hooshvare-editor-rail__header">
+
+                    @if (State.SelectedSession != null)
+
+                    {
+
+                        <ChatSessionHeader Session="@State.SelectedSession"
+
+                                           HeaderActions="@TimelineHeaderActions" />
+
+                    }
+
+                    else
+
+                    {
+
+                        <SbStack Direction="SbStackDirection.Row"
+
+                                 Justify="SbJustify.SpaceBetween"
+
+                                 Align="SbAlign.Center"
+
+                                 Wrap="true">
+
+                            <SbHeading Level="6">@EffectiveTitle</SbHeading>
+
+                            @if (TimelineHeaderActions != null)
+
+                            {
+
+                                @TimelineHeaderActions
+
+                            }
+
+                        </SbStack>
+
+                    }
+
+                </div>
+
+
+
+                <div class="hooshvare-editor-rail__conversation">
+
+                    @if (!HasConversation && EmptyConversation != null)
+
+                    {
+
+                        @EmptyConversation
+
+                    }
+
+
+
+                    <ChatMessageTimeline Messages="@State.Messages"
+
+                                         MessengerState="@State"
+
+                                         TranscriptVersion="@State.TranscriptVersion"
+
+                                         Session="@State.SelectedSession"
+
+                                         IsLoading="@State.IsLoadingMessages"
+
+                                         IsWaitingForAiResponse="@State.IsWaitingForAiResponse"
+
+                                         AiProgressSteps="@State.AiProgressSteps"
+
+                                         MessageContentTypeResolver="@MessageContentTypeResolver"
+
+                                         MessageContentParametersResolver="@MessageContentParametersResolver"
+
+                                         HideDefaultBodyResolver="@HideDefaultMessageBodyResolver"
+
+                                         FullWidthMessageResolver="@FullWidthMessageResolver"
+
+                                         MessageActions="@MessageActions" />
+
+                </div>
+
+            </div>
+
+        }
+
+    </ChatContextRail>
+
+</div>
+

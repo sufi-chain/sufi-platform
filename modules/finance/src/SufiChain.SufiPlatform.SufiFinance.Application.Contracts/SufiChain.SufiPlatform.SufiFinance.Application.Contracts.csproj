@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Scaffolded by build/scaffold-sufifinance.sh — refine references per SUFIFINANCE-SUITE-OVERVIEW.md -->
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.1;net10.0</TargetFrameworks>
+    <RootNamespace>SufiChain.SufiPlatform.SufiFinance</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.SufiFinance.Application.Contracts</PackageId>
+    <Description>SufiFinance suite common Application.Contracts layer.</Description>
+    <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Authorization\SufiChain.SufiPlatform.Authorization.csproj" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Ddd.Application.Contracts\SufiChain.SufiPlatform.Ddd.Application.Contracts.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Domain.Shared/SufiChain.SufiPlatform.SufiFinance.Domain.Shared.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,303 @@
+@page "/panel/cms/seo"
+@attribute [Authorize(CMSPermissions.Seo.Default)]
+@inherits CMSComponentBase
+
+<SufiPageToolbar>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@LoadAsync" Disabled="@IsLoading" Loading="@IsLoading">
+        <StartIcon><SbIcon Name="refresh" /></StartIcon>
+        <ChildContent>@L["Refresh"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+<CmsChangeReviewHost />
+
+<SbCard>
+    <ChildContent>
+        <SbTabs @bind-ActiveTab="ActiveTab">
+            <SbTab Id="pages" Label="@L["CmsSeo:Pages"]">
+                <SbStack Gap="3">
+                    <SbGrid Columns="12" Gap="3">
+                        <SbGridItem Span="12" SpanMd="5">
+                            <SbTextField @bind-Value="Search" Label="@L["CmsPages:Search"]" Clearable="true" />
+                        </SbGridItem>
+                        <SbGridItem Span="6" SpanMd="3">
+                            <SbSimpleSelect TValue="string" @bind-Value="CultureFilter" Label="@L["CmsPages:Culture"]" Clearable="true">
+                                @foreach (var culture in Cultures)
+                                {
+                                    <SbSelectOption TValue="string" Value="@culture" Text="@culture" />
+                                }
+                            </SbSimpleSelect>
+                        </SbGridItem>
+                        <SbGridItem Span="6" SpanMd="4">
+                            <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center">
+                                <SbCheckbox @bind-Value="IssuesOnly" Label="@L["CmsSeo:IssuesOnlyLabel"]" />
+                                <SbBadge Color="SbColor.Secondary">@IssueCount</SbBadge>
+                            </SbStack>
+                        </SbGridItem>
+                    </SbGrid>
+
+                    <SbDataGrid TItem="SeoPageRow"
+                                Items="@FilteredRows"
+                                Loading="@IsLoading"
+                                KeySelector="@(row => row.PageId.ToString("D") + ":" + string.Join(",", row.Variants.Select(variant => variant.Culture)))"
+                                OnRowClicked="@OpenRow"
+                                EmptyText="@L["CmsSeo:Empty"]">
+                        <ChildContent>
+                            <SbColumn TItem="SeoPageRow" Title="@L["CmsPages:Title"]">
+                                <CellTemplate Context="cell">
+                                    <SbStack Gap="0">
+                                        @if (cell.Item.IsSingleVariant)
+                                        {
+                                            <SbText Weight="SbFontWeight.Semibold">@cell.Item.Primary.Title</SbText>
+                                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted"><bdi dir="ltr">@cell.Item.Slug · @cell.Item.Primary.Culture</bdi></SbText>
+                                        }
+                                        else
+                                        {
+                                            <SbText Weight="SbFontWeight.Semibold"><bdi dir="ltr">@cell.Item.Slug</bdi></SbText>
+                                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@cell.Item.Titles</SbText>
+                                        }
+                                    </SbStack>
+                                </CellTemplate>
+                            </SbColumn>
+                            <SbColumn TItem="SeoPageRow" Title="@L["CmsMeta:MetaTitle"]">
+                                <CellTemplate Context="cell">
+                                    @if (cell.Item.IsSingleVariant)
+                                    {
+                                        <SbText Variant="SbTextVariant.Caption">@CmsUi.Truncate(cell.Item.Primary.MetaTitle, 70)</SbText>
+                                    }
+                                </CellTemplate>
+                            </SbColumn>
+                            <SbColumn TItem="SeoPageRow" Title="@L["CmsSeo:Checks"]" MinWidth="280px">
+                                <CellTemplate Context="cell">
+                                    @if (cell.Item.IsSingleVariant)
+                                    {
+                                        <SbStack Direction="SbStackDirection.Row" Gap="1" Wrap="true">
+                                            @if (!cell.Item.Primary.IsPublished)
+                                            {
+                                                <SbBadge Color="SbColor.Muted">@L["CmsSeo:NotPublished"]</SbBadge>
+                                            }
+                                            @if (cell.Item.Primary.NoIndex)
+                                            {
+                                                <SbBadge Color="SbColor.Info">@L["CmsMeta:NoIndex"]</SbBadge>
+                                            }
+                                            @{ var issues = Issues(cell.Item.Primary); }
+                                            @if (issues.Count == 0)
+                                            {
+                                                <SbBadge Color="SbColor.Success">@L["CmsSeo:Ok"]</SbBadge>
+                                            }
+                                            @foreach (var issue in issues)
+                                            {
+                                                <SbBadge Color="SbColor.Warning">@L[issue]</SbBadge>
+                                            }
+                                        </SbStack>
+                                    }
+                                    else
+                                    {
+                                        <SbStack Direction="SbStackDirection.Row" Gap="1" Wrap="true">
+                                            @foreach (var variant in cell.Item.Variants)
+                                            {
+                                                <SbTooltip Text="@VariantStatusText(variant)">
+                                                    <SbBadge Color="@VariantBadgeColor(variant)"><bdi dir="ltr">@variant.Culture</bdi></SbBadge>
+                                                </SbTooltip>
+                                            }
+                                        </SbStack>
+                                    }
+                                </CellTemplate>
+                            </SbColumn>
+                            <SbColumn TItem="SeoPageRow" Title="@L["Actions"]" MinWidth="100px" Sortable="false">
+                                <CellTemplate Context="cell">
+                                    <div @onclick:stopPropagation="true">
+                                        <SbStack Direction="SbStackDirection.Row" Gap="1">
+                                            <SbTooltip Text="@L["Edit"]">
+                                                <SbIconButton Size="SbSize.Sm" AriaLabel="@L["Edit"]" OnClick="@(() => OpenRow(cell.Item))">
+                                                    <Icon><SbIcon Name="edit" /></Icon>
+                                                </SbIconButton>
+                                            </SbTooltip>
+                                            <SbTooltip Text="@L["CmsSeo:AskAboutPage"]">
+                                                <SbIconButton Size="SbSize.Sm" AriaLabel="@L["CmsSeo:AskAboutPage"]" OnClick="@(() => AskAboutRowAsync(cell.Item))">
+                                                    <Icon><SbIcon Name="sparkles" /></Icon>
+                                                </SbIconButton>
+                                            </SbTooltip>
+                                        </SbStack>
+                                    </div>
+                                </CellTemplate>
+                            </SbColumn>
+                        </ChildContent>
+                    </SbDataGrid>
+                </SbStack>
+            </SbTab>
+
+            <SbTab Id="redirects" Label="@L["Seo.Redirects"]">
+                <SbStack Gap="3">
+                    @if (HasManageRedirectsPermission)
+                    {
+                        <SbStack Direction="SbStackDirection.Row" Justify="SbJustify.End">
+                            <SbButton Color="SbColor.Primary" OnClick="@OpenCreateRedirectDialog">
+                                <StartIcon><SbIcon Name="plus" /></StartIcon>
+                                <ChildContent>@L["Seo.CreateRedirect"]</ChildContent>
+                            </SbButton>
+                        </SbStack>
+                    }
+                    <SbDataGrid TItem="RedirectRuleDto"
+                                Items="@Redirects"
+                                Loading="@IsLoading"
+                                KeySelector="@(item => item.Id.ToString())"
+                                EmptyText="@L["CmsSeo:NoRedirects"]">
+                        <ChildContent>
+                            <SbColumn TItem="RedirectRuleDto" Title="@L["Seo.FromPath"]">
+                                <CellTemplate Context="cell"><bdi>@cell.Item.FromPath</bdi></CellTemplate>
+                            </SbColumn>
+                            <SbColumn TItem="RedirectRuleDto" Title="@L["Seo.ToPath"]">
+                                <CellTemplate Context="cell"><bdi>@cell.Item.ToPath</bdi></CellTemplate>
+                            </SbColumn>
+                            <SbColumn TItem="RedirectRuleDto" Title="@L["Seo.RedirectType"]" MinWidth="160px">
+                                <CellTemplate Context="cell">@L[$"RedirectType:{cell.Item.Type}"]</CellTemplate>
+                            </SbColumn>
+                            <SbColumn TItem="RedirectRuleDto" Title="@L["CmsWebhooks:Status"]" MinWidth="120px">
+                                <CellTemplate Context="cell">
+                                    <SbBadge Color="@(cell.Item.IsActive ? SbColor.Success : SbColor.Muted)">
+                                        @(cell.Item.IsActive ? L["CmsWebhooks:Active"] : L["CmsWebhooks:Inactive"])
+                                    </SbBadge>
+                                </CellTemplate>
+                            </SbColumn>
+                            @if (HasManageRedirectsPermission)
+                            {
+                                <SbColumn TItem="RedirectRuleDto" Title="@L["Actions"]" MinWidth="110px" Sortable="false">
+                                    <CellTemplate Context="cell">
+                                        <SbStack Direction="SbStackDirection.Row" Gap="1">
+                                            <SbTooltip Text="@L["Edit"]">
+                                                <SbIconButton Size="SbSize.Sm" AriaLabel="@L["Edit"]" OnClick="@(() => OpenEditRedirectDialog(cell.Item))">
+                                                    <Icon><SbIcon Name="edit" /></Icon>
+                                                </SbIconButton>
+                                            </SbTooltip>
+                                            <SbTooltip Text="@L["Delete"]">
+                                                <SbIconButton Size="SbSize.Sm" Color="SbColor.Danger" AriaLabel="@L["Delete"]" OnClick="@(() => DeleteRedirectAsync(cell.Item))">
+                                                    <Icon><SbIcon Name="trash" /></Icon>
+                                                </SbIconButton>
+                                            </SbTooltip>
+                                        </SbStack>
+                                    </CellTemplate>
+                                </SbColumn>
+                            }
+                        </ChildContent>
+                    </SbDataGrid>
+                </SbStack>
+            </SbTab>
+
+            @if (HasManageRobotsPermission)
+            {
+                <SbTab Id="robots" Label="@L["Seo.RobotsTxt"]">
+                    <SbStack Gap="3">
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsSeo:RobotsHint"]</SbText>
+                        <SbCodeEditor @ref="_robotsEditor" @bind-Value="RobotsBody" Language="SbCodeLanguage.PlainText" MinHeight="16rem" EditorAriaLabel="@L["Seo.RobotsTxt"]" />
+                        @if (!string.IsNullOrEmpty(RobotsStatusKey))
+                        {
+                            <SbText Role="status" Color="@(RobotsStatusIsError ? SbColor.Danger : SbColor.Success)">@L[RobotsStatusKey]</SbText>
+                        }
+                        <SbStack Direction="SbStackDirection.Row" Justify="SbJustify.End">
+                            <SbButton Color="SbColor.Primary" OnClick="@SaveRobotsAsync" Loading="@IsSaving">@L["Save"]</SbButton>
+                        </SbStack>
+                    </SbStack>
+                </SbTab>
+            }
+        </SbTabs>
+    </ChildContent>
+</SbCard>
+
+<SbDialog @bind-Open="IsEditLanguageDialogOpen" Size="SbDialogSize.Md" Title="@EditLanguageTitle">
+    <ChildContent>
+        @if (EditingRow != null)
+        {
+            <SbStack Gap="3">
+                @foreach (var variant in EditingRow.Variants)
+                {
+                    <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Justify="SbJustify.SpaceBetween">
+                        <SbStack Gap="1">
+                            <SbText Weight="SbFontWeight.Semibold">
+                                <bdi dir="ltr">@variant.Culture</bdi>
+                                · @variant.Title
+                            </SbText>
+                            @if (!string.IsNullOrWhiteSpace(variant.MetaTitle))
+                            {
+                                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@CmsUi.Truncate(variant.MetaTitle, 70)</SbText>
+                            }
+                            <SbStack Direction="SbStackDirection.Row" Gap="1" Wrap="true">
+                                @if (!variant.IsPublished)
+                                {
+                                    <SbBadge Color="SbColor.Muted">@L["CmsSeo:NotPublished"]</SbBadge>
+                                }
+                                @if (variant.NoIndex)
+                                {
+                                    <SbBadge Color="SbColor.Info">@L["CmsMeta:NoIndex"]</SbBadge>
+                                }
+                                @{ var variantIssues = Issues(variant); }
+                                @if (variantIssues.Count == 0)
+                                {
+                                    <SbBadge Color="SbColor.Success">@L["CmsSeo:Ok"]</SbBadge>
+                                }
+                                @foreach (var issue in variantIssues)
+                                {
+                                    <SbBadge Color="SbColor.Warning">@L[issue]</SbBadge>
+                                }
+                            </SbStack>
+                        </SbStack>
+                        <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => OpenVariant(variant))">@L["Edit"]</SbButton>
+                    </SbStack>
+                }
+            </SbStack>
+        }
+    </ChildContent>
+</SbDialog>
+
+<SbDialog @bind-Open="IsCreateRedirectDialogOpen" Size="SbDialogSize.Md" Title="@L["Seo.CreateRedirect"]">
+    <ChildContent>
+        <SbStack Gap="3">
+            <SbTextField @bind-Value="NewRedirect.FromPath" Label="@L["Seo.FromPath"]" HelperText="@L["CmsSeo:PathHelp"]" Required="true" />
+            <SbTextField @bind-Value="NewRedirect.ToPath" Label="@L["Seo.ToPath"]" Required="true" />
+            <SbSimpleSelect TValue="RedirectType" @bind-Value="NewRedirect.Type" Label="@L["Seo.RedirectType"]">
+                @foreach (var redirectType in RedirectTypes)
+                {
+                    <SbSelectOption TValue="RedirectType" Value="@redirectType" Text="@L[$"RedirectType:{redirectType}"]" />
+                }
+            </SbSimpleSelect>
+        </SbStack>
+    </ChildContent>
+    <Footer>
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => IsCreateRedirectDialogOpen = false)">@L["Cancel"]</SbButton>
+            <SbButton Color="SbColor.Primary" OnClick="@CreateRedirectAsync" Loading="@IsSaving">@L["Save"]</SbButton>
+        </SbStack>
+    </Footer>
+</SbDialog>
+
+<SbDialog @bind-Open="IsEditRedirectDialogOpen" Size="SbDialogSize.Md" Title="@L["Seo.EditRedirect"]">
+    <ChildContent>
+        <SbStack Gap="3">
+            <SbTextField @bind-Value="EditingRedirectFromPath" Label="@L["Seo.FromPath"]" ReadOnly="true" />
+            <SbTextField @bind-Value="EditingRedirect.ToPath" Label="@L["Seo.ToPath"]" Required="true" />
+            <SbSimpleSelect TValue="RedirectType" @bind-Value="EditingRedirect.Type" Label="@L["Seo.RedirectType"]">
+                @foreach (var redirectType in RedirectTypes)
+                {
+                    <SbSelectOption TValue="RedirectType" Value="@redirectType" Text="@L[$"RedirectType:{redirectType}"]" />
+                }
+            </SbSimpleSelect>
+            <SbCheckbox @bind-Value="EditingRedirect.IsActive" Label="@L["CmsWebhooks:Active"]" />
+        </SbStack>
+    </ChildContent>
+    <Footer>
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => IsEditRedirectDialogOpen = false)">@L["Cancel"]</SbButton>
+            <SbButton Color="SbColor.Primary" OnClick="@UpdateRedirectAsync" Loading="@IsSaving">@L["Save"]</SbButton>
+        </SbStack>
+    </Footer>
+</SbDialog>
+
+<CmsAssistantWidget @ref="_assistant"
+                    @bind-Open="_assistantOpen"
+                    HooshvareKey="@SufiCMSHooshvareKeys.SiteOps"
+                    Surface="@SufiCMSHooshvareKeys.Context.Surfaces.Seo"
+                    Title="@L["CmsHooshvare:SiteOps"]"
+                    EmptyText="@L["CmsSeo:AssistantEmpty"]"
+                    ShortcutIds="@AssistantShortcuts"
+                    ContextProvider="@BuildAssistantContext"
+                    OnActionResolved="@OnAssistantActionResolvedAsync" />

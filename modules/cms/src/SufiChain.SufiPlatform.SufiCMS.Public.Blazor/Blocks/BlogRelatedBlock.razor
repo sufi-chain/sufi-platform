@@ -1,0 +1,16 @@
+@inherits CmsBlockComponentBase
+
+@if (Posts.Count > 0)
+{
+    <section class="cms-blog-related" aria-labelledby="@HeadingId">
+        <HeadingTag Level="HeadingLevel" Class="cms-blog-related__title">
+            <span id="@HeadingId">@(Attr("title") ?? L["Block:BlogRelated:Title"].Value)</span>
+        </HeadingTag>
+        <div class="cms-blog-related__items">
+            @foreach (var post in Posts)
+            {
+                <CmsPostCard Post="post" BlogUrl="@LocalUrl(CmsUrls.BlogPath)" HeadingLevel="HeadingLevel + 1" ShowTags="false" FormattedDate="@FormatDate(post.PublishedAt)" />
+            }
+        </div>
+    </section>
+}

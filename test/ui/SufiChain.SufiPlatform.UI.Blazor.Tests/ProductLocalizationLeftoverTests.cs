@@ -18,13 +18,13 @@ public class ProductLocalizationLeftoverTests
         portal["ar"]["Menu:Portal"].ShouldBe("البوابة");
         portal["ar"]["Menu:Portal"].ShouldNotBe("پورتال");
 
-        var tickets = Load("pro-modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.Ticketing.Domain.Shared/Localization/Ticketing");
+        var tickets = Load("modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.Ticketing.Domain.Shared/Localization/Ticketing");
         AssertTranslated(tickets, "Ticketing:CreateTicket");
         AssertTranslated(tickets, "Ticketing:TicketNumber");
         tickets["ar"]["Ticketing:CreateTicket"].ShouldBe("إنشاء تذكرة");
         tickets["ar"]["Ticketing:TicketNumber"].ShouldBe("رقم التذكرة");
 
-        var posts = Load("pro-modules/cms/src/SufiChain.SufiPlatform.SufiCMS.Domain.Shared/Localization/Cms");
+        var posts = Load("modules/cms/src/SufiChain.SufiPlatform.SufiCMS.Domain.Shared/Localization/Cms");
         AssertTranslated(posts, "Block:BlogList:Label");
         AssertTranslated(posts, "Block:BlogList:Empty");
         posts["fa"]["Block:BlogList:Label"].ShouldNotBe(posts["en"]["Block:BlogList:Label"]);

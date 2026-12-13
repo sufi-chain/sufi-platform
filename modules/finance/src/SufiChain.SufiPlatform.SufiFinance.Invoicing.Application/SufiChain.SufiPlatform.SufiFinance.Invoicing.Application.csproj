@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.SufiFinance.Invoicing</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.SufiFinance.Invoicing.Application</PackageId>
+    <Description>SufiFinance Invoicing Application layer.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SufiChain.SufiPlatform.SufiFinance.Payments.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Volo.Abp.DistributedLocking.Abstractions" Version="$(AbpVersion)" />
+    <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.Core/SufiChain.SufiPlatform.Core.csproj" />
+    <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.Ddd.Application/SufiChain.SufiPlatform.Ddd.Application.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Application/SufiChain.SufiPlatform.SufiFinance.Application.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Invoicing.Domain/SufiChain.SufiPlatform.SufiFinance.Invoicing.Domain.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Invoicing.Application.Contracts/SufiChain.SufiPlatform.SufiFinance.Invoicing.Application.Contracts.csproj" />
+    <ProjectReference Include="../../../ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Payments.Application.Contracts/SufiChain.SufiPlatform.SufiFinance.Payments.Application.Contracts.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Payments.Domain.Shared/SufiChain.SufiPlatform.SufiFinance.Payments.Domain.Shared.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Wallets.Application.Contracts/SufiChain.SufiPlatform.SufiFinance.Wallets.Application.Contracts.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.ExchangeRates.Application.Contracts/SufiChain.SufiPlatform.SufiFinance.ExchangeRates.Application.Contracts.csproj" />
+    <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.SufiCom.Abstractions/SufiChain.SufiPlatform.SufiCom.Abstractions.csproj" />
+    <ProjectReference Include="../../../identity/src/SufiChain.SufiPlatform.Identity.Domain/SufiChain.SufiPlatform.Identity.Domain.csproj" />
+  </ItemGroup>
+</Project>

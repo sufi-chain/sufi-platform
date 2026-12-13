@@ -1,0 +1,140 @@
+<PageTitle>@PageTitleText</PageTitle>
+<HeadContent>
+    <meta name="description" content="@MetaDescription" />
+    <link rel="canonical" href="@CanonicalUrl" />
+</HeadContent>
+
+@page "/kb/{ProjectKey}/{LanguageCode}/articles/{Slug}"
+@page "/kb/{ProjectKey}/{LanguageCode}/articles/{Slug}/v/{VersionNumber:int}"
+@inherits KnowledgeBasePublicComponentBase
+
+<div class="kb-public kb-public-article" dir="@TextDirection">
+    @if (_project == null)
+    {
+        <section class="kb-public-not-found">
+            <SbHeading Level="2">@L["KnowledgeBase"]</SbHeading>
+            <SbAlert Color="SbColor.Warning">@L["KnowledgeBase:PublicPageNotFound"]</SbAlert>
+        </section>
+    }
+    else if (_article == null)
+    {
+        <section class="kb-public-not-found">
+            <SbHeading Level="2">@L["KnowledgeBase"]</SbHeading>
+            <SbAlert Color="SbColor.Warning">@(_versionNotFound ? L["KnowledgeBase:PublicVersionNotFound"] : L["KnowledgeBase:PublicPageNotFound"])</SbAlert>
+        </section>
+    }
+    else
+    {
+        <div class="kb-public-article-frame">
+        <article class="kb-public-article-body" lang="@EffectiveLanguageCode">
+            <nav class="kb-public-breadcrumb" aria-label="@L["Breadcrumb"]">
+                <a href="/kb/@_project.Slug/@LanguageCode">@L["KnowledgeBase"]</a>
+                @if (_category != null)
+                {
+                    <span class="kb-public-breadcrumb__sep" aria-hidden="true">/</span>
+                    <a href="/kb/@_project.Slug/@LanguageCode/categories/@_category.Slug">@_category.DisplayName</a>
+                }
+                <span class="kb-public-breadcrumb__sep" aria-hidden="true">/</span>
+                <span aria-current="page">@_article.Title</span>
+            </nav>
+
+            <header class="kb-public-article-header">
+                <SbHeading Level="1">@_article.Title</SbHeading>
+                <div class="kb-public-article-meta">
+                    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+                        @L["Updated"] @KbPublicArticleText.FormatDate(_article.LastModificationTime, EffectiveLanguageCode)
+                        <span aria-hidden="true"> · </span>
+                        @KbPublicArticleText.FormatNumber(ReadingMinutes, EffectiveLanguageCode) @L["KnowledgeBase:MinRead"]
+                    </SbText>
+                </div>
+            </header>
+
+            @if (_article.VersionNumber.HasValue)
+            {
+                <SbAlert Color="SbColor.Info">
+                    @L["KnowledgeBase:ViewingVersion", _article.VersionNumber]
+                    <a href="@CanonicalUrl">@L["KnowledgeBase:ViewCurrentVersion"]</a>
+                </SbAlert>
+            }
+
+            @if (_isFallbackLanguage)
+            {
+                <SbAlert Color="SbColor.Info">@L["KnowledgeBase:MissingTranslationFallback"]</SbAlert>
+            }
+
+            <PublicMarkdownViewer Content="@_article.Content" LanguageCode="@EffectiveLanguageCode" />
+
+            <footer class="kb-public-article-footer">
+                @if (!_article.VersionNumber.HasValue)
+                {
+                <section class="kb-public-feedback" aria-labelledby="kb-feedback-heading">
+                    <h2 id="kb-feedback-heading" class="kb-public-feedback__title">@L["KnowledgeBase:WasThisHelpful"]</h2>
+                    <div class="kb-public-feedback__actions">
+                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" Disabled="@VoteLocked" OnClick="@(() => SetFeedbackAsync(true))">@L["KnowledgeBase:Helpful"]</SbButton>
+                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" Disabled="@VoteLocked" OnClick="@(() => SetFeedbackAsync(false))">@L["KnowledgeBase:NotHelpful"]</SbButton>
+                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Ghost" OnClick="@CopyLinkAsync">@L["KnowledgeBase:CopyLink"]</SbButton>
+                    </div>
+                    @if (_feedback.HasValue)
+                    {
+                        <SbAlert Color="SbColor.Success">@L["KnowledgeBase:FeedbackThanks"]</SbAlert>
+                    }
+                </section>
+                }
+
+                @if (_previousArticle != null || _nextArticle != null)
+                {
+                    <nav class="kb-public-pager" aria-label="@L["KnowledgeBase:ArticlePager"]">
+                        @if (_previousArticle != null)
+                        {
+                            <a class="kb-public-pager__link kb-public-pager__link--prev" href="@BuildArticleUrl(_previousArticle)">
+                                <span class="kb-public-pager__label">@L["KnowledgeBase:PreviousArticle"]</span>
+                                <span class="kb-public-pager__title">@_previousArticle.Title</span>
+                            </a>
+                        }
+                        else
+                        {
+                            <span></span>
+                        }
+                        @if (_nextArticle != null)
+                        {
+                            <a class="kb-public-pager__link kb-public-pager__link--next" href="@BuildArticleUrl(_nextArticle)">
+                                <span class="kb-public-pager__label">@L["KnowledgeBase:NextArticle"]</span>
+                                <span class="kb-public-pager__title">@_nextArticle.Title</span>
+                            </a>
+                        }
+                    </nav>
+                }
+
+                @if (_relatedArticles.Any())
+                {
+                    <section class="kb-public-related" aria-labelledby="kb-related-heading">
+                        <h2 id="kb-related-heading" class="kb-public-section-title">@L["KnowledgeBase:RelatedArticles"]</h2>
+                        <ul class="kb-public-related__list">
+                            @foreach (var article in _relatedArticles)
+                            {
+                                <li>
+                                    <a href="@BuildArticleUrl(article)">@article.Title</a>
+                                </li>
+                            }
+                        </ul>
+                    </section>
+                }
+            </footer>
+        </article>
+        @if (_headings.Count > 0)
+        {
+            <nav class="kb-public-toc" aria-label="@L["KnowledgeBase:OnThisPage"]">
+                <h2 class="kb-public-toc__title">@L["KnowledgeBase:OnThisPage"]</h2>
+                <ol class="kb-public-toc__list">
+                    @foreach (var heading in _headings)
+                    {
+                        <li class="kb-public-toc__item kb-public-toc__item--h@(heading.Level)">
+                            <a href="#@heading.Id">@heading.Text</a>
+                        </li>
+                    }
+                </ol>
+            </nav>
+        }
+        </div>
+    }
+</div>

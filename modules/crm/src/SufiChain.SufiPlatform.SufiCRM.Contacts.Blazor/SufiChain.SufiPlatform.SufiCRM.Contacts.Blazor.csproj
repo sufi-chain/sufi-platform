@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.SufiCRM.Contacts</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.SufiCRM.Contacts.Blazor</PackageId>
+    <Description>SufiCRM Contacts Blazor UI.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Core\SufiChain.SufiPlatform.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.UI.Blazor\SufiChain.SufiPlatform.UI.Blazor.csproj" />
+    <ProjectReference Include="..\..\..\settings\src\SufiChain.SufiPlatform.Settings.Blazor\SufiChain.SufiPlatform.Settings.Blazor.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiCRM.Contacts.Application.Contracts/SufiChain.SufiPlatform.SufiCRM.Contacts.Application.Contracts.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiCRM.Contacts.Domain.Shared/SufiChain.SufiPlatform.SufiCRM.Contacts.Domain.Shared.csproj" />
+    <ProjectReference Include="..\..\..\suficom\src\SufiChain.SufiPlatform.SufiCom.Blazor.Public\SufiChain.SufiPlatform.SufiCom.Blazor.Public.csproj" />
+    <ProjectReference Include="..\..\..\helpdesk\src\SufiChain.SufiPlatform.HelpDesk.Application.Contracts\SufiChain.SufiPlatform.HelpDesk.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\helpdesk\src\SufiChain.SufiPlatform.HelpDesk.LiveChat.Application.Contracts\SufiChain.SufiPlatform.HelpDesk.LiveChat.Application.Contracts.csproj" />
+  </ItemGroup>
+</Project>

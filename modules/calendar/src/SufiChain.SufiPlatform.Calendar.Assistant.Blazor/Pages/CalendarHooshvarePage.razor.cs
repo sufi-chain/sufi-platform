@@ -49,7 +49,6 @@ using SufiChain.SufiPlatform.SufiCom;
 using Microsoft.Extensions.DependencyInjection;
 using SufiChain.SufiPlatform.Calendar.Features;
 using SufiChain.SufiPlatform.Calendar.Hooshvare.Hooshvare;
-using SufiChain.SufiPlatform.Licensing;
 using Volo.Abp.Features;
 
 using SufiChain.SufiPlatform.SufiCom.Chat;
@@ -469,12 +468,6 @@ public partial class CalendarHooshvarePageBase : CalendarHooshvareComponentBase,
 
         var features = ScopedServices.GetRequiredService<IFeatureChecker>();
         if (!CalendarAssistantChrome.ShowsChrome(await features.IsEnabledAsync(CalendarFeatures.Assistant)))
-        {
-            return false;
-        }
-
-        var license = ScopedServices.GetService<ILicenseGate>();
-        if (license != null && !await license.CanWriteAsync(LicenseProducts.Calendar))
         {
             return false;
         }

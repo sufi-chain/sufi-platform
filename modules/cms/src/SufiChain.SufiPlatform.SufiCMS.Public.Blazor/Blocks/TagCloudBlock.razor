@@ -1,0 +1,19 @@
+@inherits CmsBlockComponentBase
+
+@if (Tags.Count > 0)
+{
+    <nav class="cms-tag-cloud" aria-label="@L["Block:TagCloud:Label"]">
+        <ul>
+            @foreach (var tag in Tags)
+            {
+                <li data-weight="@Weight(tag.LinkCount)">
+                    <a href="@TagUrl(tag.Name)" rel="tag" aria-current="@(IsActive(tag.Name) ? "true" : null)">@tag.Name</a>
+                    @if (ShowCounts)
+                    {
+                        <span class="cms-tag-cloud__count">@tag.LinkCount</span>
+                    }
+                </li>
+            }
+        </ul>
+    </nav>
+}

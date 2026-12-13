@@ -1,0 +1,130 @@
+@inherits TicketingComponentBase
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Blazor.Pages.Admin
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Blazor.Pages.AgentCapacity
+
+@if (!_resolved)
+{
+    <SbLoadingSkeleton Preset="SbLoadingSkeletonPreset.Text" Count="3" Label="@L["Loading"]" />
+}
+else
+{
+    <CascadingValue Name="HelpDeskEmbedded" Value="true">
+        <CascadingValue Name="HelpDeskProjectId" Value="ProjectId">
+            <CascadingValue Name="HelpDeskEmbeddedBack" Value="EmbeddedBack">
+            @if (_open == null)
+            {
+            <div class="hd-settings">
+                @if (_canWorkflows)
+                {
+                    <button type="button" class="hd-settings__card" @onclick='() => Toggle("workflows")'>
+                        <SbIcon Name="git-branch" />
+                        <h3>@L["Menu:TicketingWorkflows"]</h3>
+                        <p>@L["Ticketing:WorkflowStatuses"]</p>
+                    </button>
+                }
+                @if (_canIssueTypes)
+                {
+                    <button type="button" class="hd-settings__card" @onclick='() => Toggle("issue-types")'>
+                        <SbIcon Name="list" />
+                        <h3>@L["Menu:TicketingIssueTypes"]</h3>
+                        <p>@L["Ticketing:IssueTypesHint"]</p>
+                    </button>
+                }
+                @if (_canBoards)
+                {
+                    <button type="button" class="hd-settings__card" @onclick='() => Toggle("boards")'>
+                        <SbIcon Name="columns" />
+                        <h3>@L["Menu:TicketingBoardSettings"]</h3>
+                        <p>@L["Ticketing:BoardsHint"]</p>
+                    </button>
+                }
+                <button type="button" class="hd-settings__card" @onclick='() => Toggle("canned")'>
+                    <SbIcon Name="message-square" />
+                    <h3>@L["Menu:TicketingCannedResponses"]</h3>
+                    <p>@L["Ticketing:CannedResponsesDescription"]</p>
+                </button>
+                @if (_canSla)
+                {
+                    <button type="button" class="hd-settings__card" @onclick='() => Toggle("sla")'>
+                        <SbIcon Name="clock" />
+                        <h3>@L["Menu:TicketingSlaPolicies"]</h3>
+                        <p>@L["Ticketing:SlaHint"]</p>
+                    </button>
+                }
+                @if (_canRouting)
+                {
+                    <button type="button" class="hd-settings__card" @onclick='() => Toggle("routing")'>
+                        <SbIcon Name="route" />
+                        <h3>@L["Menu:TicketingRoutingRules"]</h3>
+                        <p>@L["Ticketing:RoutingHint"]</p>
+                    </button>
+                    <button type="button" class="hd-settings__card" @onclick='() => Toggle("priority")'>
+                        <SbIcon Name="flag" />
+                        <h3>@L["Menu:TicketingPriorityRules"]</h3>
+                        <p>@L["Ticketing:PriorityHint"]</p>
+                    </button>
+                }
+                @if (_canNotifications)
+                {
+                    <button type="button" class="hd-settings__card" @onclick='() => Toggle("notifications")'>
+                        <SbIcon Name="bell" />
+                        <h3>@L["Menu:TicketingNotifications"]</h3>
+                        <p>@L["Ticketing:NotificationsHint"]</p>
+                    </button>
+                }
+                @if (_canPresence)
+                {
+                    <button type="button" class="hd-settings__card" @onclick='() => Toggle("capacity")'>
+                        <SbIcon Name="users" />
+                        <h3>@L["Menu:TicketingAgentCapacity"]</h3>
+                        <p>@L["Ticketing:CapacityHint"]</p>
+                    </button>
+                }
+            </div>
+            }
+            else
+            {
+            @if (_open == "workflows" && _canWorkflows)
+            {
+                <Workflows />
+            }
+            else if (_open == "issue-types" && _canIssueTypes)
+            {
+                <IssueTypes />
+            }
+            else if (_open == "boards" && _canBoards)
+            {
+                <TicketBoardSettings />
+                <BoardCardLayouts />
+            }
+            else if (_open == "canned")
+            {
+                <CannedResponses />
+            }
+            else if (_open == "sla" && _canSla)
+            {
+                <TicketingSlaPoliciesTab ProjectId="ProjectId" />
+            }
+            else if (_open == "routing" && _canRouting)
+            {
+                <TicketingRoutingRulesTab ProjectId="ProjectId" />
+                <TicketingWorkQueuesTab ProjectId="ProjectId" />
+                <TicketingIntakeTab ProjectId="ProjectId" />
+            }
+            else if (_open == "priority" && _canRouting)
+            {
+                <TicketingPriorityRulesTab ProjectId="ProjectId" />
+            }
+            else if (_open == "notifications" && _canNotifications)
+            {
+                <TicketingNotificationsTab ProjectId="ProjectId" />
+            }
+            else if (_open == "capacity" && _canPresence)
+            {
+                <AgentCapacityPage />
+            }
+            }
+            </CascadingValue>
+        </CascadingValue>
+    </CascadingValue>
+}

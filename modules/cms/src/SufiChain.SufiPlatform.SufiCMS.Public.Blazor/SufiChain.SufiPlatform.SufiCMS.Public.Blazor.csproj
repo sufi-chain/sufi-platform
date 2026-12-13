@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <RootNamespace>SufiChain.SufiPlatform.SufiCMS.Public.Blazor</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <EmbeddedResource Include="wwwroot\fonts\vazirmatn-arabic-400.woff2" LogicalName="SufiCMS.PublicFonts.vazirmatn-arabic-400.woff2" />
+    <EmbeddedResource Include="wwwroot\fonts\vazirmatn-arabic-700.woff2" LogicalName="SufiCMS.PublicFonts.vazirmatn-arabic-700.woff2" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Volo.Abp.Security" Version="$(AbpVersion)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../../../independent-projects/sufi-theme/src/SufiChain.SufiTheme.Blazor/SufiChain.SufiTheme.Blazor.csproj" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.UI.Blazor\SufiChain.SufiPlatform.UI.Blazor.csproj" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Content.Rendering\SufiChain.SufiPlatform.Content.Rendering.csproj" />
+    <ProjectReference Include="..\..\..\menus\src\SufiChain.SufiPlatform.Menus.Application.Contracts\SufiChain.SufiPlatform.Menus.Application.Contracts.csproj" />
+    <ProjectReference Include="..\SufiChain.SufiPlatform.SufiCMS.Domain.Shared\SufiChain.SufiPlatform.SufiCMS.Domain.Shared.csproj" />
+    <ProjectReference Include="..\SufiChain.SufiPlatform.SufiCMS.Application.Contracts\SufiChain.SufiPlatform.SufiCMS.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\forms\src\SufiChain.SufiPlatform.SufiForms.Blazor.Public\SufiChain.SufiPlatform.SufiForms.Blazor.Public.csproj" />
+    <ProjectReference Include="..\..\..\suficom\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public\SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public.csproj" />
+  </ItemGroup>
+</Project>

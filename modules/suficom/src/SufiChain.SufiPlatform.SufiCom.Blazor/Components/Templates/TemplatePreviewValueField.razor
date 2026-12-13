@@ -1,0 +1,7 @@
+@inherits SufiComComponentBase
+
+<SbTextField TValue="string"
+             Label="@Row.Key"
+             Value="@Row.Value"
+             ValueChanged="OnChanged"
+             ValueExpression="@(() => Row.Value)" />

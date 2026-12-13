@@ -1,0 +1,333 @@
+/* Fills LiveChatEmbedLayout (no site footer, #464). */
+.livechat-visitor-shell {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+    background: var(--sb-color-background, var(--sb-color-surface));
+    color: var(--sb-color-text, inherit);
+}
+
+.livechat-visitor-shell__header {
+    flex: 0 0 auto;
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--sb-color-border-subtle, var(--sb-color-border));
+    background: var(--sb-color-surface);
+}
+
+.livechat-visitor-shell__agent-avatar {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    flex: 0 0 auto;
+    user-select: none;
+}
+
+.livechat-visitor-shell__agent-avatar--human {
+    background: var(--sb-color-primary-subtle, color-mix(in srgb, var(--sb-color-primary) 16%, transparent));
+    color: var(--sb-color-primary-text, #2563eb);
+}
+
+.livechat-visitor-shell__agent-avatar--ai {
+    background: var(--sb-color-info-subtle, color-mix(in srgb, var(--sb-color-info, #0ea5e9) 16%, transparent));
+    color: var(--sb-color-info-text, #0ea5e9);
+}
+
+.livechat-visitor-shell__presence-dot {
+    position: absolute;
+    inset-inline-end: -1px;
+    bottom: -1px;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 999px;
+    border: 2px solid var(--sb-color-surface, #fff);
+    box-sizing: border-box;
+}
+
+.livechat-visitor-shell__presence-dot--online {
+    background: var(--sb-color-success, #16a34a);
+}
+
+.livechat-visitor-shell__presence-dot--away {
+    background: var(--sb-color-warning, #d97706);
+}
+
+.livechat-visitor-shell__presence-dot--busy {
+    background: var(--sb-color-danger, #dc2626);
+}
+
+.livechat-visitor-shell__presence-dot--offline {
+    background: var(--sb-color-muted, #94a3b8);
+}
+
+.livechat-visitor-shell__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.livechat-visitor-shell__start {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    text-align: center;
+    overscroll-behavior: contain;
+}
+
+.livechat-visitor-shell__scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: var(--sb-color-background, var(--sb-color-surface-muted, var(--sb-color-surface-variant)));
+}
+
+.livechat-visitor-shell__scroll ::deep .chat-message-timeline {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+/* Composer stays pinned to the bottom of the embed layout. */
+.livechat-visitor-shell__dock {
+    flex: 0 0 auto;
+    z-index: 5;
+    margin-top: auto;
+    background: var(--sb-color-surface);
+    box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.08);
+}
+
+.livechat-visitor-shell__typing {
+    padding: 0.35rem 1rem 0;
+    color: var(--sb-color-muted, var(--sb-color-text-muted));
+    font-size: 0.8125rem;
+}
+
+.livechat-visitor-shell__composer-host {
+    flex: 0 0 auto;
+}
+
+::deep .livechat-visitor-shell__composer-host .chat-composer {
+    border-top: none;
+}
+
+@media (max-width: 767px) {
+    .livechat-visitor-shell__header {
+        padding: 0.75rem 0.875rem;
+    }
+}
+
+@media (max-height: 500px) {
+    .livechat-visitor-shell__scroll {
+        min-height: 0;
+        height: auto;
+    }
+
+    .livechat-visitor-shell__header {
+        padding-top: calc(0.35rem + env(safe-area-inset-top, 0px));
+        padding-bottom: 0.35rem;
+    }
+}
+
+/* #464: single header with the close button that tells the host widget to close. */
+.livechat-visitor-shell__header {
+    padding-top: calc(0.875rem + env(safe-area-inset-top, 0px));
+}
+
+.livechat-visitor-shell__close {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    min-width: 44px;
+    min-height: 44px;
+    margin-inline-start: auto;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    flex: 0 0 auto;
+}
+
+.livechat-visitor-shell__close:hover,
+.livechat-visitor-shell__close:focus-visible {
+    background: var(--sb-color-surface-hover, color-mix(in srgb, currentColor 10%, transparent));
+}
+
+.livechat-visitor-shell__dock {
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--sufi-keyboard-inset, 0px));
+}
+
+/* #464 scope 6: inbox brand colours inside the frame. --lc-brand/--lc-brand-text come from the
+   inbox widget options (validated hex) on the shell root; the theme primary is the fallback. */
+.livechat-visitor-shell--branded {
+    --sb-color-primary: var(--lc-brand);
+    --sb-color-primary-hover: var(--lc-accent, color-mix(in srgb, var(--lc-brand) 88%, #000));
+    --sb-color-primary-active: color-mix(in srgb, var(--lc-brand) 78%, #000);
+    --sb-color-on-primary: var(--lc-brand-text);
+    background: var(--lc-bg, var(--sb-color-background, var(--sb-color-surface)));
+}
+
+.livechat-visitor-shell--branded .livechat-visitor-shell__header {
+    background: var(--lc-surface, var(--lc-brand));
+    color: var(--lc-brand-text);
+    border-bottom-color: transparent;
+    --sb-color-text: var(--lc-brand-text);
+    --sb-color-text-muted: color-mix(in srgb, var(--lc-brand-text) 78%, transparent);
+}
+
+.livechat-visitor-shell--branded .livechat-visitor-shell__agent-avatar--human,
+.livechat-visitor-shell--branded .livechat-visitor-shell__agent-avatar--ai {
+    background: color-mix(in srgb, var(--lc-brand-text) 18%, transparent);
+    color: var(--lc-brand-text);
+}
+
+.livechat-visitor-shell--branded .livechat-visitor-shell__presence-dot {
+    border-color: var(--lc-accent, var(--lc-brand));
+}
+
+.livechat-visitor-shell--branded :focus-visible {
+    outline-color: var(--lc-accent, var(--lc-brand));
+}
+
+.livechat-visitor-shell--branded .livechat-visitor-shell__close:hover,
+.livechat-visitor-shell--branded .livechat-visitor-shell__close:focus-visible {
+    background: color-mix(in srgb, var(--lc-brand-text) 16%, transparent);
+}
+
+/* #464 scope 7: inner layout. 16px padding, 14px base text, 44px inputs, 46px primary button. */
+.livechat-visitor-shell {
+    font-size: 0.875rem;
+}
+
+.livechat-visitor-shell__header {
+    padding-inline: 1rem;
+}
+
+.livechat-visitor-shell__start {
+    padding: 1rem;
+    align-items: flex-start;
+    overflow-y: auto;
+}
+
+.livechat-visitor-shell__name-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    width: 100%;
+}
+
+@media (max-width: 300px) {
+    .livechat-visitor-shell__name-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+.livechat-visitor-shell__start ::deep .sb-text-field__input {
+    min-height: 44px;
+    font-size: 0.875rem;
+}
+
+@media (pointer: coarse) {
+    .livechat-visitor-shell__start ::deep .sb-text-field__input,
+    .livechat-visitor-shell ::deep textarea,
+    .livechat-visitor-shell ::deep .chat-composer textarea {
+        font-size: 16px;
+    }
+}
+
+.livechat-visitor-shell__start ::deep .sb-button,
+.livechat-visitor-shell__captcha ::deep .sb-button {
+    min-height: 46px;
+    width: 100%;
+}
+
+.livechat-visitor-shell__captcha {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1rem;
+}
+
+.livechat-visitor-shell__scroll ::deep .chat-message-timeline__messages {
+    padding: 1rem;
+}
+
+.livechat-visitor-shell__scroll ::deep .livechat-static-welcome {
+    flex-shrink: 0;
+    min-width: 0;
+    padding: 1rem;
+    overflow-wrap: anywhere;
+}
+
+/* The visitor is the viewer here: own bubbles sit at the inline end (left in RTL, right in LTR)
+   in the brand colour; support and AI replies stay at the inline start. Operator view is unchanged. */
+.livechat-visitor-shell__scroll ::deep .chat-message-timeline {
+    --chat-bubble-max-width: 85%;
+}
+
+.livechat-visitor-shell__scroll ::deep .chat-message-timeline .chat-message-timeline__message--visitor {
+    margin-inline-start: auto;
+    margin-inline-end: 0;
+    align-items: flex-end;
+}
+
+.livechat-visitor-shell__scroll ::deep .chat-message-timeline[dir="rtl"] .chat-message-timeline__message--visitor {
+    margin-left: 0;
+    margin-right: auto;
+}
+
+.livechat-visitor-shell__scroll ::deep .chat-message-timeline[dir="ltr"] .chat-message-timeline__message--visitor {
+    margin-left: auto;
+    margin-right: 0;
+}
+
+.livechat-visitor-shell__scroll ::deep .chat-message-timeline[dir="rtl"] .chat-message-timeline__message--operator {
+    margin-left: auto;
+    margin-right: 0;
+    align-items: flex-start;
+}
+
+.livechat-visitor-shell__scroll ::deep .chat-message-timeline[dir="ltr"] .chat-message-timeline__message--operator {
+    margin-left: 0;
+    margin-right: auto;
+    align-items: flex-start;
+}
+
+.livechat-visitor-shell__scroll ::deep .chat-message-timeline__message--visitor .chat-message-timeline__bubble {
+    background: var(--lc-brand, var(--sb-color-primary)) !important;
+    color: var(--lc-brand-text, var(--sb-color-on-primary, #fff)) !important;
+    border-color: transparent !important;
+    border-radius: 1rem 1rem 1rem 0.25rem;
+}
+
+.livechat-visitor-shell__scroll ::deep .chat-message-timeline[dir="ltr"] .chat-message-timeline__message--visitor .chat-message-timeline__bubble {
+    border-radius: 1rem 1rem 0.25rem 1rem;
+}
+
+.livechat-visitor-shell__scroll ::deep .chat-message-timeline__message--visitor .chat-message-timeline__bubble * {
+    color: inherit;
+}
+
+.livechat-visitor-shell__scroll ::deep .chat-message-timeline__message--operator .chat-message-timeline__meta {
+    flex-direction: row;
+}

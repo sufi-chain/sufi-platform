@@ -46,7 +46,7 @@ Iranian mobiles are normalized before send (`09…` → national / `+98…`). Se
 
 ## Commercial SMS OTP module
 
-A private commercial SMS OTP provider lives under `commercial-modules` (separate package id and install). OSS hosts should configure login OTP to **Kavenegar** or **IdehPardazan**. If a saved setting still names an uninstalled commercial provider, OTP send fails softly with an admin warning (no exception to the login caller).
+OSS hosts should configure login OTP to **Kavenegar** or **IdehPardazan**. If a saved setting still names an uninstalled provider, OTP send fails softly with an admin warning (no exception to the login caller).
 
 ## Validation
 

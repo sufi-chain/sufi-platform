@@ -1,0 +1,81 @@
+@page "/panel/finance/invoices/new"
+@page "/panel/finance/invoices/{InvoiceId:guid}/edit"
+@attribute [Authorize(Policy = SufiFinanceInvoicingPermissions.Create)]
+@inherits SufiFinanceInvoicingComponentBase
+
+@if (_ready)
+{
+    <div class="invoice-editor">
+        <SbCard>
+            <ChildContent>
+                <SbStack Direction="SbStackDirection.Column" Gap="4">
+                    <SbStack Direction="SbStackDirection.Column" Gap="3">
+                        <SbHeading Level="2" Size="5">@L["Invoicing:Details"]</SbHeading>
+                        <div class="invoice-editor__grid">
+                            <SufiUserSelect UserId="@_customerUserId" UserIdChanged="@OnCustomerChangedAsync" Label="@L["Invoicing:Customer"]" AllowClear="false" />
+                            <SufiFinanceCurrencySelect Value="@_edit.CurrencyCode" ValueChanged="@OnCurrencyChangedAsync" Label="@L["Invoicing:Currency"]" />
+                            <div class="invoice-editor__wide">
+                                <SbTextField @bind-Value="_edit.Description" Label="@L["Description"]" Required="true" />
+                            </div>
+                            <div class="invoice-editor__wide">
+                                <SbTextArea @bind-Value="_edit.Notes" Label="@L["Invoicing:Notes"]" />
+                            </div>
+                            <SbTextField @bind-Value="_edit.ExternalReference" Label="@L["Invoicing:ExternalReference"]" />
+                            <SbDatePicker @bind-Value="_dueDate" Label="@L["Invoicing:DueDate"]" />
+                        </div>
+                    </SbStack>
+
+                    <SbStack Direction="SbStackDirection.Column" Gap="3">
+                        <SbStack Direction="SbStackDirection.Row" Justify="SbJustify.SpaceBetween" Align="SbAlign.Center">
+                            <SbHeading Level="2" Size="5">@L["Invoicing:Lines"]</SbHeading>
+                            <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" Disabled="@(!_linesEditable)" OnClick="@AddLineAsync">@L["Invoicing:AddLine"]</SbButton>
+                        </SbStack>
+                        <SbAlert Severity="SbAlertSeverity.Info" data-testid="invoice-vat-preview">@DraftVatPreview</SbAlert>
+                        @for (var index = 0; index < _edit.LineItems.Count; index++)
+                        {
+                            var lineIndex = index;
+                            var line = _edit.LineItems[index];
+                            <SbCard @key="line" Outlined="true">
+                                <ChildContent>
+                                    <SbStack Direction="SbStackDirection.Column" Gap="2">
+                                        <SbGrid Columns="1" ColumnsMd="3" Gap="2">
+                                            <SbTextField @bind-Value="line.Description" Label="@L["Description"]" Required="true" Disabled="@(!_linesEditable)" />
+                                            <SbNumberField TNumber="decimal" @bind-Value="line.Quantity" Label="@L["Invoicing:Quantity"]" Disabled="@(!_linesEditable)" />
+                                            <SbNumberField TNumber="decimal" @bind-Value="line.UnitPrice" Label="@L["Invoicing:UnitPrice"]" Disabled="@(!_linesEditable)" />
+                                            <SbTextField @bind-Value="line.ProductCode" Label="@L["Invoicing:ProductCode"]" Disabled="@(!_linesEditable)" />
+                                            <SbTextField @bind-Value="line.Unit" Label="@L["Invoicing:Unit"]" Disabled="@(!_linesEditable)" />
+                                        </SbGrid>
+                                        <SbButton Size="SbSize.Sm" Color="SbColor.Danger" Variant="SbButtonVariant.Ghost" Disabled="@(!_linesEditable)" OnClick="@(() => RemoveLineAsync(lineIndex))">@L["Invoicing:RemoveLine"]</SbButton>
+                                    </SbStack>
+                                </ChildContent>
+                            </SbCard>
+                        }
+                    </SbStack>
+
+                    <SbAlert Severity="SbAlertSeverity.Info">@L["Invoicing:TotalsAuthoritative"]</SbAlert>
+                    @if (_saved is not null)
+                    {
+                        <SbAlert Severity="SbAlertSeverity.Success">@L["Invoicing:PersistedTotals"]: @_saved.Subtotal + @_saved.TaxAmount = @_saved.TotalAmount @_saved.CurrencyCode · @FormatVatSummary(_saved)</SbAlert>
+                    }
+                </SbStack>
+            </ChildContent>
+        </SbCard>
+
+        <div class="invoice-editor__footer">
+            <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+                <SbButton Variant="SbButtonVariant.Outline" OnClick="@ReturnToList">@L["Cancel"]</SbButton>
+                <SbButton Color="SbColor.Primary" Loading="@IsOperationLoading(LoadingKeys.Save)" OnClick="@SaveAsync">@L["Save"]</SbButton>
+            </SbStack>
+        </div>
+    </div>
+}
+else if (_loadFailed)
+{
+    <div class="invoice-editor">
+        <div class="invoice-editor__footer">
+            <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+                <SbButton Variant="SbButtonVariant.Outline" OnClick="@ReturnToList">@L["Cancel"]</SbButton>
+            </SbStack>
+        </div>
+    </div>
+}

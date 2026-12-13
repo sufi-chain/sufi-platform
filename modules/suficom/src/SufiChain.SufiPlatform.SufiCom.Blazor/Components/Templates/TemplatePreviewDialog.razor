@@ -1,0 +1,20 @@
+@inherits SufiComComponentBase
+
+<SbDialog Open="@Open"
+          OpenChanged="@OpenChanged"
+          Size="SbDialogSize.Lg"
+          Title="@L["TemplatePreview"]">
+    <ChildContent>
+        <TemplatePreviewPanel PreviewResult="@PreviewResult"
+                              TestData="@TestData"
+                              TestDataChanged="@TestDataChanged"
+                              Loading="@Loading"
+                              OnRefresh="@OnRefresh"
+                              PreviewFrameClass="communication-template-preview-dialog-frame" />
+    </ChildContent>
+    <Footer>
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseAsync">@L["Cancel"]</SbButton>
+        </SbStack>
+    </Footer>
+</SbDialog>

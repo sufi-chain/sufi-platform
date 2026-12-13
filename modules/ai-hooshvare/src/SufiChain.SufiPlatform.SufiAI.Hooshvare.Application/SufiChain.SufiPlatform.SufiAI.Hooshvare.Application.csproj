@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.SufiAI.Hooshvare</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.SufiAI.Hooshvare.Application</PackageId>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Data\iran-mcp-hooshvares.json">
+      <LogicalName>SufiChain.SufiPlatform.SufiAI.Hooshvare.Data.iran-mcp-hooshvares.json</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Data\iran-mcp-job-hooshvares.json">
+      <LogicalName>SufiChain.SufiPlatform.SufiAI.Hooshvare.Data.iran-mcp-job-hooshvares.json</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Data\iran-mcp-group-hooshvares.json">
+      <LogicalName>SufiChain.SufiPlatform.SufiAI.Hooshvare.Data.iran-mcp-group-hooshvares.json</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Volo.Abp.BackgroundWorkers" Version="$(AbpVersion)" />
+    <PackageReference Include="Volo.Abp.DistributedLocking.Abstractions" Version="$(AbpVersion)" />
+    <PackageReference Include="PdfPig" Version="$(PdfPigVersion)" />
+    <PackageReference Include="PDFtoImage" Version="$(PDFtoImageVersion)" />
+    <PackageReference Include="DocumentFormat.OpenXml" Version="$(DocumentFormatOpenXmlVersion)" />
+    <PackageReference Include="ExcelDataReader" Version="$(ExcelDataReaderVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Ddd.Application\SufiChain.SufiPlatform.Ddd.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Data\SufiChain.SufiPlatform.Data.csproj" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.SufiAI.Hooshvare.Abstractions\SufiChain.SufiPlatform.SufiAI.Hooshvare.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.SufiAI.Abstractions\SufiChain.SufiPlatform.SufiAI.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\ai\src\SufiChain.SufiPlatform.SufiAI.Application.Contracts\SufiChain.SufiPlatform.SufiAI.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\ai\src\SufiChain.SufiPlatform.SufiAI.Application\SufiChain.SufiPlatform.SufiAI.Application.csproj" />
+    <ProjectReference Include="..\..\..\ai\src\SufiChain.SufiPlatform.SufiAI.Domain\SufiChain.SufiPlatform.SufiAI.Domain.csproj" />
+    <ProjectReference Include="..\..\..\ai\src\SufiChain.SufiPlatform.SufiAI.Domain.Shared\SufiChain.SufiPlatform.SufiAI.Domain.Shared.csproj" />
+    <ProjectReference Include="..\..\..\localization\src\SufiChain.SufiPlatform.Localization.Application.Contracts\SufiChain.SufiPlatform.Localization.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\settings\src\SufiChain.SufiPlatform.Settings.Domain\SufiChain.SufiPlatform.Settings.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts.csproj" />
+    <ProjectReference Include="..\SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain\SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.csproj" />
+    <ProjectReference Include="..\..\..\helpdesk\src\SufiChain.SufiPlatform.HelpDesk.Application.Contracts\SufiChain.SufiPlatform.HelpDesk.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\helpdesk\src\SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Application.Contracts\SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\helpdesk\src\SufiChain.SufiPlatform.HelpDesk.Ticketing.Application.Contracts\SufiChain.SufiPlatform.HelpDesk.Ticketing.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\helpdesk\src\SufiChain.SufiPlatform.HelpDesk.LiveChat.Application.Contracts\SufiChain.SufiPlatform.HelpDesk.LiveChat.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\forms\src\SufiChain.SufiPlatform.SufiForms.Application.Contracts\SufiChain.SufiPlatform.SufiForms.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\suficom\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts\SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\suficom\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.Domain\SufiChain.SufiPlatform.SufiCom.Chat.Domain.csproj" />
+    <ProjectReference Include="..\..\..\calendar\src\SufiChain.SufiPlatform.Calendar.Application.Contracts\SufiChain.SufiPlatform.Calendar.Application.Contracts.csproj" />
+  </ItemGroup>
+</Project>

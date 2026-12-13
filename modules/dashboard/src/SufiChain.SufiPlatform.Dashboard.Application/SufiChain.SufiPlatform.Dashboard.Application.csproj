@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <RootNamespace>SufiChain.SufiPlatform.Dashboard</RootNamespace>
+        <PackageId>SufiChain.SufiPlatform.Dashboard.Application</PackageId>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Volo.Abp.Caching" Version="$(AbpVersion)" />
+        <PackageReference Include="Volo.Abp.Settings" Version="$(AbpVersion)" />
+        <PackageReference Include="Volo.Abp.Authorization" Version="$(AbpVersion)" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.Ddd.Application/SufiChain.SufiPlatform.Ddd.Application.csproj" />
+        <ProjectReference Include="../SufiChain.SufiPlatform.Dashboard.Domain/SufiChain.SufiPlatform.Dashboard.Domain.csproj" />
+        <ProjectReference Include="../SufiChain.SufiPlatform.Dashboard.Application.Contracts/SufiChain.SufiPlatform.Dashboard.Application.Contracts.csproj" />
+        <!-- Platform navigation abstractions: IMenuManager, ApplicationMenuItem, StandardMenus -->
+        <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.UI.Abstractions/SufiChain.SufiPlatform.UI.Abstractions.csproj" />
+        <!-- Settings module: ISettingManager for shortcut persistence -->
+        <ProjectReference Include="../../../settings/src/SufiChain.SufiPlatform.Settings.Domain/SufiChain.SufiPlatform.Settings.Domain.csproj" />
+    </ItemGroup>
+
+    <!-- Module Application.Contracts referenced by the per-module stats providers -->
+    <ItemGroup>
+        <!-- sufi-platform modules -->
+        <ProjectReference Include="../../../ai/src/SufiChain.SufiPlatform.SufiAI.Application.Contracts/SufiChain.SufiPlatform.SufiAI.Application.Contracts.csproj" />
+        <ProjectReference Include="../../../file-manager/src/SufiChain.SufiPlatform.FileManager.Application.Contracts/SufiChain.SufiPlatform.FileManager.Application.Contracts.csproj" />
+        <ProjectReference Include="../../../identity/src/SufiChain.SufiPlatform.Identity.Application.Contracts/SufiChain.SufiPlatform.Identity.Application.Contracts.csproj" />
+        <ProjectReference Include="../../../short-links/src/SufiChain.SufiPlatform.ShortLinks.Application.Contracts/SufiChain.SufiPlatform.ShortLinks.Application.Contracts.csproj" />
+        <ProjectReference Include="../../../calendar/src/SufiChain.SufiPlatform.Calendar.Application.Contracts/SufiChain.SufiPlatform.Calendar.Application.Contracts.csproj" />
+        <ProjectReference Include="../../../tags/src/SufiChain.SufiPlatform.Tags.Application.Contracts/SufiChain.SufiPlatform.Tags.Application.Contracts.csproj" />
+        <!-- product modules -->
+        <ProjectReference Include="../../../cms/src/SufiChain.SufiPlatform.SufiCMS.Application.Contracts/SufiChain.SufiPlatform.SufiCMS.Application.Contracts.csproj" />
+        <ProjectReference Include="../../../suficom/src/SufiChain.SufiPlatform.SufiCom.Application.Contracts/SufiChain.SufiPlatform.SufiCom.Application.Contracts.csproj" />
+        <ProjectReference Include="../../../suficom/chat/src/SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts/SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts.csproj" />
+        <ProjectReference Include="../../../helpdesk/src/SufiChain.SufiPlatform.HelpDesk.Ticketing.Application.Contracts/SufiChain.SufiPlatform.HelpDesk.Ticketing.Application.Contracts.csproj" />
+        <ProjectReference Include="../../../helpdesk/src/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Application.Contracts/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Application.Contracts.csproj" />
+        <ProjectReference Include="../../../helpdesk/src/SufiChain.SufiPlatform.HelpDesk.LiveChat.Application.Contracts/SufiChain.SufiPlatform.HelpDesk.LiveChat.Application.Contracts.csproj" />
+        <ProjectReference Include="../../../forms/src/SufiChain.SufiPlatform.SufiForms.Application.Contracts/SufiChain.SufiPlatform.SufiForms.Application.Contracts.csproj" />
+        <ProjectReference Include="../../../crm/src/SufiChain.SufiPlatform.SufiCRM.Contacts.Application.Contracts/SufiChain.SufiPlatform.SufiCRM.Contacts.Application.Contracts.csproj" />
+        <ProjectReference Include="../../../finance/src/SufiChain.SufiPlatform.SufiFinance.Application.Contracts/SufiChain.SufiPlatform.SufiFinance.Application.Contracts.csproj" />
+        <ProjectReference Include="../../../finance/src/SufiChain.SufiPlatform.SufiFinance.Payments.Application.Contracts/SufiChain.SufiPlatform.SufiFinance.Payments.Application.Contracts.csproj" />
+        <ProjectReference Include="../../../finance/src/SufiChain.SufiPlatform.SufiFinance.Invoicing.Application.Contracts/SufiChain.SufiPlatform.SufiFinance.Invoicing.Application.Contracts.csproj" />
+        <ProjectReference Include="../../../finance/src/SufiChain.SufiPlatform.SufiFinance.Wallets.Application.Contracts/SufiChain.SufiPlatform.SufiFinance.Wallets.Application.Contracts.csproj" />
+        <ProjectReference Include="../../../ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts.csproj" />
+    </ItemGroup>
+</Project>

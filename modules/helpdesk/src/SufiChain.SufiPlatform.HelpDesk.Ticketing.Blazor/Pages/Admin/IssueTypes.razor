@@ -1,0 +1,46 @@
+@attribute [Authorize(Policy = TicketingPermissions.ManageIssueTypes)]
+@inherits TicketingComponentBase
+@using SufiChain.SufiPlatform.HelpDesk.Projects
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.IssueTypes
+
+<SufiPageToolbar>
+    <HelpDeskToolbarBack />
+    <SbButton Color="SbColor.Primary" OnClick="@CreateAsync" Disabled="@(_projectId == Guid.Empty)">
+        <StartIcon><SbIcon Name="plus" /></StartIcon>
+        <ChildContent>@L["Ticketing:IssueTypeAdd"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+<SbCard>
+    <ChildContent>
+        <SbStack Direction="SbStackDirection.Column" Gap="3">
+            @if (HelpDeskProjectId is null)
+            {
+            <SbSimpleSelect TValue="string"
+                            Value="@_projectValue"
+                            ValueChanged="@OnProjectChanged"
+                            Label="@L["Ticketing:Project"]">
+                <SbSelectOption TValue="string" Value="@string.Empty">@L["Ticketing:IntakeChooseProject"]</SbSelectOption>
+                @foreach (var project in _projects)
+                {
+                    <SbSelectOption TValue="string" Value="@project.Id.ToString("D")">@project.Name</SbSelectOption>
+                }
+            </SbSimpleSelect>
+            }
+
+            @foreach (var type in _items)
+            {
+                <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Justify="SbJustify.SpaceBetween">
+                    <SbButton Variant="SbButtonVariant.Ghost" OnClick="@(() => OpenAsync(type.Id))">
+                        @IssueTypeLabels.Name(type, L)
+                    </SbButton>
+                    <SbBadge Color="SbColor.Info">@IssueTypeLabels.Level(type.Level, L)</SbBadge>
+                </SbStack>
+            }
+        </SbStack>
+    </ChildContent>
+</SbCard>
+@if (_editorId is Guid editorId)
+{
+    <IssueTypeEditor IssueTypeId="editorId" />
+}

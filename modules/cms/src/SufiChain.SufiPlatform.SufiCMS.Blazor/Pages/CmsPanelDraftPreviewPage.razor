@@ -1,0 +1,13 @@
+@page "/panel/cms/preview/{PageId:guid}"
+@using SufiChain.SufiPlatform.SufiCMS.Public.Blazor.Pages
+
+@*
+  PanelHost (and the all-in-one panel zone) keep SufiCMSPublicBlazorModule off the router so
+  @page "/" never competes with the console. This shell is the same-origin draft preview the
+  editor iframe loads; CmsPublicPage still owns /cms/preview on hosts that register the public module.
+*@
+<CmsPublicPage PageId="PageId" />
+
+@code {
+    [Parameter] public Guid PageId { get; set; }
+}

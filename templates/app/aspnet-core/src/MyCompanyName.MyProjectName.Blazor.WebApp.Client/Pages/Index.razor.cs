@@ -37,12 +37,6 @@ public partial class IndexBase : SufiComponentBase
             },
             new FeatureItem
             {
-                Icon = "building",
-                Title = L["Index:ModuleTenantManagement"].Value.Split('—')[0].Trim(),
-                Description = L["Index:ModuleTenantManagement"].Value.Split('—')[1].Trim()
-            },
-            new FeatureItem
-            {
                 Icon = "file-text",
                 Title = L["Index:ModuleAuditLogging"].Value.Split('—')[0].Trim(),
                 Description = L["Index:ModuleAuditLogging"].Value.Split('—')[1].Trim()
@@ -150,7 +144,6 @@ public partial class IndexBase : SufiComponentBase
         QuickLinks = new List<QuickLinkItem>
         {
             new QuickLinkItem { Label = L["Index:QuickLinkIdentity"], Url = "/identity/users" },
-            new QuickLinkItem { Label = L["Index:QuickLinkTenants"], Url = "/saas/tenants" },
             new QuickLinkItem { Label = L["Index:QuickLinkSettings"], Url = "/setting-management" },
             new QuickLinkItem { Label = L["Index:QuickLinkAuditLogs"], Url = "/audit-logs" },
             new QuickLinkItem { Label = L["Index:QuickLinkBackgroundJobs"], Url = "/background-jobs" },

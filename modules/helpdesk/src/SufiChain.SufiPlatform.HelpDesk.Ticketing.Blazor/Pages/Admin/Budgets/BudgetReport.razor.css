@@ -1,0 +1,25 @@
+.hd-meter {
+    height: 0.35rem;
+    margin-top: 0.45rem;
+    border-radius: 999px;
+    background: var(--sb-color-surface-muted, rgba(255, 255, 255, 0.08));
+    overflow: hidden;
+}
+
+.hd-meter > span {
+    display: block;
+    height: 100%;
+    background: var(--sb-color-primary, #3b82f6);
+}
+
+.hd-budget-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.hd-budget-table th,
+.hd-budget-table td {
+    padding: 0.55rem 0.4rem;
+    text-align: start;
+    border-bottom: 1px solid var(--sb-color-border, transparent);
+}

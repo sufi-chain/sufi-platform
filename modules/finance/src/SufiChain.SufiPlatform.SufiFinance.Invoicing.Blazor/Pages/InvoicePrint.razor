@@ -1,0 +1,13 @@
+@page "/panel/portal/finance/invoices/{InvoiceId:guid}/print"
+@layout SufiNullLayout
+@attribute [Authorize(Policy = SufiFinanceInvoicingPermissions.Default)]
+@inherits SufiFinanceInvoicingComponentBase
+
+@if (_ready && !_enabled)
+{
+    <p class="invoice-print-disabled" dir="@Direction">@L["Invoicing:PrintDisabled"]</p>
+}
+else if (_invoice is not null)
+{
+    <InvoicePrintView Invoice="_invoice" SellerName="@_sellerName" TimeZone="_timeZone" BackHref="/panel/portal/finance/invoices" />
+}

@@ -1,0 +1,120 @@
+@page "/panel/cms/onboarding"
+@attribute [Authorize(CMSPermissions.SiteSettings.Default)]
+@inherits CMSComponentBase
+@using SufiChain.SufiPlatform.FileManager.Blazor.Components.Upload
+
+<SufiPageToolbar>
+    <SbButton Variant="SbButtonVariant.Ghost" OnClick="@SkipAsync">@L["CmsOnboarding:Skip"]</SbButton>
+</SufiPageToolbar>
+
+<CmsChangeReviewHost />
+
+<SbCard>
+    <ChildContent>
+        <SbStack Gap="3">
+            <SbHeading Level="4">@L["CmsOnboarding:Title"]</SbHeading>
+            <SbText Color="SbColor.Muted">@L["CmsOnboarding:Intro"]</SbText>
+
+            <SbStepper ActiveIndex="@Step" Linear="true" ShowNavigation="false">
+                <SbStep Label="@L["CmsOnboarding:StepIdentity"]">
+                    <SbStack Gap="3">
+                        <SbTextField @bind-Value="BusinessName" Label="@L["CmsOnboarding:BusinessName"]" Required="true" />
+                        <SbTextField @bind-Value="BusinessType" Label="@L["CmsOnboarding:BusinessType"]" HelperText="@L["CmsOnboarding:BusinessTypeHelp"]" />
+                    </SbStack>
+                </SbStep>
+                <SbStep Label="@L["CmsOnboarding:StepBrand"]">
+                    <SbStack Gap="3">
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsOnboarding:LogoHelp"]</SbText>
+                        @if (LogoUrl != null)
+                        {
+                            <img class="cms-onboarding__logo" src="@LogoUrl" alt="" />
+                        }
+                        <FileUploader StructureKey="@CMSConsts.MediaStructureKey"
+                                      FolderPath="@CMSConsts.MediaUploadsFolder"
+                                      AllowMultiple="false"
+                                      AutoConfirm="true"
+                                      ShowStorageQuota="false"
+                                      OnUploadCompleted="@OnLogoUploaded"
+                                      OnUploadError="@(error => Message.ErrorAsync(error))" />
+                        <SbColorPicker @bind-Value="PrimaryColor" Label="@L["CmsOnboarding:PrimaryColor"]" />
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsOnboarding:PrimaryColorHelp"]</SbText>
+                    </SbStack>
+                </SbStep>
+                <SbStep Label="@L["CmsOnboarding:StepStart"]">
+                    <SbStack Gap="3">
+                        <SbSimpleSelect TValue="string" @bind-Value="StartMode" Label="@L["CmsOnboarding:StepStart"]">
+                            <SbSelectOption TValue="string" Value="@("starter")" Text="@L["CmsOnboarding:StartStarter"]" />
+                            <SbSelectOption TValue="string" Value="@("ai")" Text="@L["CmsOnboarding:StartAi"]" />
+                            <SbSelectOption TValue="string" Value="@("import")" Text="@L["CmsOnboarding:StartImport"]" />
+                        </SbSimpleSelect>
+
+                        @if (StartMode == "starter")
+                        {
+                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsOnboarding:StarterHelp"]</SbText>
+                            <SbRadioGroup TValue="string"
+                                          Value="@SelectedStarter"
+                                          ValueChanged="@OnSelectedStarterChanged"
+                                          AriaLabel="@L["CmsOnboarding:StartStarter"]"
+                                          Name="starter">
+                                @foreach (var starter in Starters)
+                                {
+                                    var key = starter.Key;
+                                    <SbRadio TValue="string" Value="@key" Class="cms-onboarding__choice">
+                                        <strong>@starter.Name</strong>
+                                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@starter.Description</SbText>
+                                        <SbText Variant="SbTextVariant.Caption">@string.Join(" · ", starter.PageTitles)</SbText>
+                                    </SbRadio>
+                                }
+                            </SbRadioGroup>
+                            <SbButton Color="SbColor.Primary" OnClick="@InstallStarterAsync" Loading="@Busy" Disabled="@(!CanCreate || string.IsNullOrWhiteSpace(SelectedStarter))">
+                                @L["CmsOnboarding:InstallStarter"]
+                            </SbButton>
+                        }
+                        else if (StartMode == "ai")
+                        {
+                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsOnboarding:AiHelp"]</SbText>
+                            <SbButton Color="SbColor.Primary" OnClick="@AskBuildAsync">
+                                <StartIcon><SbIcon Name="sparkles" /></StartIcon>
+                                <ChildContent>@L["CmsOnboarding:StartAi"]</ChildContent>
+                            </SbButton>
+                        }
+                        else
+                        {
+                            <SbTextField @bind-Value="ImportUrl" Label="@L["CmsOnboarding:ImportUrl"]" HelperText="@L["CmsOnboarding:ImportUrlHelp"]" />
+                            <SbButton Color="SbColor.Primary" OnClick="@AskImportAsync" Disabled="@string.IsNullOrWhiteSpace(ImportUrl)">
+                                @L["CmsOnboarding:AskImport"]
+                            </SbButton>
+                        }
+                    </SbStack>
+                </SbStep>
+                <SbStep Label="@L["CmsOnboarding:StepConfirm"]">
+                    <SbStack Gap="3">
+                        <SbText>@L["CmsOnboarding:FinishHint"]</SbText>
+                        <SbButton Color="SbColor.Primary" OnClick="@FinishAsync">@L["CmsOnboarding:Finish"]</SbButton>
+                    </SbStack>
+                </SbStep>
+            </SbStepper>
+
+            <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+                @if (Step > 0)
+                {
+                    <SbButton Variant="SbButtonVariant.Outline" OnClick="@Back">@L["CmsOnboarding:Back"]</SbButton>
+                }
+                @if (Step < 3)
+                {
+                    <SbButton Color="SbColor.Primary" OnClick="@NextAsync">@L["CmsOnboarding:Next"]</SbButton>
+                }
+            </SbStack>
+        </SbStack>
+    </ChildContent>
+</SbCard>
+
+<CmsAssistantWidget @ref="_assistant"
+                    @bind-Open="_assistantOpen"
+                    HooshvareKey="@SufiCMSHooshvareKeys.SiteBuilder"
+                    Surface="@SufiCMSHooshvareKeys.Context.Surfaces.Onboarding"
+                    Title="@L["CmsHooshvare:SiteBuilder"]"
+                    EmptyText="@L["CmsOnboarding:AssistantEmpty"]"
+                    ShortcutIds="@(new[] { SufiCMSHooshvareKeys.Shortcuts.SiteBuilder.ProposeDesignSystem })"
+                    ContextProvider="@BuildAssistantContext"
+                    OnActionResolved="@OnAssistantActionResolvedAsync" />

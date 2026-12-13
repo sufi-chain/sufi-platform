@@ -1,0 +1,147 @@
+@inherits DashboardComponentBase
+
+@{
+    var metrics = Module.Metrics.Take(4).ToList();
+    var breakdown = Module.Breakdowns.FirstOrDefault();
+    var hasBreakdown = breakdown != null && breakdown.Slices.Count > 0;
+    var hasTopItems = Module.TopItems.Count > 0;
+}
+
+<article class="sb-dashboard-tile" aria-labelledby="@TitleId">
+    <SbCard Outlined="true" Class="sb-dashboard-tile__card">
+        <header class="sb-dashboard-tile__header">
+            <span class="sb-dashboard-tile__icon" aria-hidden="true">
+                <SbIcon Name="@(string.IsNullOrEmpty(Module.Icon) ? "grid" : Module.Icon)" Size="SbSize.Sm" />
+            </span>
+            <SbHeading Level="3" Size="6" id="@TitleId" Class="sb-dashboard-tile__title">
+                @LocalizeName(Module.DisplayNameKey)
+            </SbHeading>
+        </header>
+
+        @if (metrics.Count > 0)
+        {
+            <div class="sb-dashboard-tile__metrics" role="list">
+                @foreach (var metric in metrics)
+                {
+                    <div class="sb-dashboard-tile__metric" role="listitem">
+                        <span class="sb-dashboard-tile__metric-label">@LocalizeName(metric.LabelKey)</span>
+                        <span class="sb-dashboard-tile__metric-value">
+                            @FormatMetric(metric)
+                            @if (metric.TrendPercent.HasValue)
+                            {
+                                <span class="sb-dashboard-tile__trend sb-dashboard-tile__trend--@TrendModifier(metric.TrendDirection)"
+                                      title="@TrendTitle(metric)">
+                                    <SbIcon Name="@TrendIcon(metric.TrendDirection)" Size="SbSize.Xs" />
+                                    <span>@($"{metric.TrendPercent.Value:+0;-0;0}%")</span>
+                                </span>
+                            }
+                        </span>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@L["Dashboard:NoData"]</SbText>
+        }
+
+        @if (hasBreakdown)
+        {
+            <section class="sb-dashboard-tile__section" aria-label="@LocalizeName(breakdown!.LabelKey)">
+                <span class="sb-dashboard-tile__section-label">@LocalizeName(breakdown.LabelKey)</span>
+                <ul class="sb-dashboard-tile__slices">
+                    @foreach (var slice in breakdown.Slices.Take(4))
+                    {
+                        <li class="sb-dashboard-tile__slice">
+                            <span class="sb-dashboard-tile__slice-label" title="@SliceLabel(slice)">@SliceLabel(slice)</span>
+                            <span class="sb-dashboard-tile__slice-value">@slice.Value.ToString("N0")</span>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+
+        @if (hasTopItems)
+        {
+            <section class="sb-dashboard-tile__section" aria-label="@L["Dashboard:TopItems"]">
+                <span class="sb-dashboard-tile__section-label">@L["Dashboard:TopItems"]</span>
+                <ol class="sb-dashboard-tile__top-items">
+                    @foreach (var (item, index) in Module.TopItems.Take(4).Select((item, i) => (item, i)))
+                    {
+                        <li class="sb-dashboard-tile__top-item">
+                            <span class="sb-dashboard-tile__top-rank" aria-hidden="true">@(index + 1)</span>
+                            @if (!string.IsNullOrEmpty(item.Url))
+                            {
+                                <a class="sb-dashboard-tile__top-label" href="@item.Url" title="@item.Label" aria-label="@(string.IsNullOrWhiteSpace(item.Label) ? item.Url : item.Label)">@item.Label</a>
+                            }
+                            else
+                            {
+                                <span class="sb-dashboard-tile__top-label" title="@item.Label">@item.Label</span>
+                            }
+                            <span class="sb-dashboard-tile__top-value">@item.Value.ToString("N0")</span>
+                        </li>
+                    }
+                </ol>
+            </section>
+        }
+    </SbCard>
+</article>
+
+@code {
+    [Parameter] public ModuleStatsDto Module { get; set; } = default!;
+
+    private string TitleId => $"sb-dashboard-tile-{Module.Module}";
+
+    private string LocalizeName(string key) =>
+        string.IsNullOrEmpty(key) ? string.Empty : L[key];
+
+    private string SliceLabel(BreakdownSliceDto slice)
+    {
+        if (!string.IsNullOrEmpty(slice.LabelKey))
+        {
+            var localized = L[slice.LabelKey];
+            if (!string.IsNullOrEmpty(localized?.Value) &&
+                !string.Equals(localized.Value, slice.LabelKey, StringComparison.Ordinal) &&
+                !localized.Value.Contains(slice.LabelKey, StringComparison.Ordinal))
+            {
+                return localized.Value;
+            }
+        }
+
+        return slice.Label;
+    }
+
+    private static string FormatMetric(MetricValueDto metric)
+    {
+        if (!string.IsNullOrEmpty(metric.DisplayValue))
+        {
+            return metric.DisplayValue;
+        }
+
+        return metric.Value.ToString(metric.Format ?? "N0");
+    }
+
+    private static string TrendModifier(int? direction) => direction switch
+    {
+        1 => "up",
+        -1 => "down",
+        _ => "flat"
+    };
+
+    private static string TrendIcon(int? direction) => direction switch
+    {
+        1 => "trend-up",
+        -1 => "trend-down",
+        _ => "minus"
+    };
+
+    private string TrendTitle(MetricValueDto metric)
+    {
+        if (!metric.TrendPercent.HasValue)
+        {
+            return string.Empty;
+        }
+
+        return $"{LocalizeName(metric.LabelKey)}: {metric.TrendPercent.Value:+0.0;-0.0;0.0}%";
+    }
+}

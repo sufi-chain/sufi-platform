@@ -1,0 +1,99 @@
+using SufiChain.SufiPlatform.HelpDesk.Features;
+using SufiChain.SufiPlatform.HelpDesk.LiveChat.Hooshvare;
+using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
+using SufiChain.SufiPlatform.Data;
+using SufiChain.SufiPlatform.Localization;
+using Volo.Abp.Data;
+using Volo.Abp.DependencyInjection;
+
+namespace SufiChain.SufiPlatform.HelpDesk.LiveChat.Data;
+
+public class HelpDeskLiveChatHooshvareDataSeedContributor : IDataSeedContributor, ITransientDependency, IPlatformHooshvareSeedSource
+{
+    protected IPlatformHooshvareDefinitionSeeder Seeder { get; }
+    protected HooshvareLocalizedShortcutPromptsBuilder ShortcutPromptsBuilder { get; }
+    protected ILocalizationTextSeeder LocalizationTextSeeder { get; }
+
+    public HelpDeskLiveChatHooshvareDataSeedContributor(
+        IPlatformHooshvareDefinitionSeeder seeder,
+        HooshvareLocalizedShortcutPromptsBuilder shortcutPromptsBuilder,
+        ILocalizationTextSeeder localizationTextSeeder)
+    {
+        Seeder = seeder;
+        ShortcutPromptsBuilder = shortcutPromptsBuilder;
+        LocalizationTextSeeder = localizationTextSeeder;
+    }
+
+    public virtual IReadOnlyList<PlatformHooshvareSeedSnapshot> GetSnapshots()
+    {
+        return [CreateVisitorSupport()];
+    }
+
+    public virtual async Task SeedAsync(DataSeedContext context)
+    {
+        foreach (var snapshot in GetSnapshots())
+        {
+            await PlatformHooshvareLocalizationSeeder.SeedAsync(
+                LocalizationTextSeeder,
+                snapshot.Definition.LocalizationResourceName!,
+                snapshot.Key,
+                snapshot.Texts!,
+                context.TenantId);
+            await Seeder.SeedAsync(snapshot.Definition, context);
+        }
+    }
+
+    protected virtual PlatformHooshvareSeedSnapshot CreateVisitorSupport()
+    {
+        var hooshvareKey = HelpDeskVisitorSupportHooshvareKeys.Key;
+        var shortcutKeys = HelpDeskVisitorSupportHooshvareKeys.ShortcutIds
+            .Select(id => BusinessLocalizationKeys.HooshvareShortcut(hooshvareKey, id))
+            .ToList();
+
+        return new PlatformHooshvareSeedSnapshot
+        {
+            Key = hooshvareKey,
+            Texts = HelpDeskVisitorSupportHooshvareSeedTexts.Texts,
+            Definition = new PlatformHooshvareSeedDefinition
+        {
+            Key = hooshvareKey,
+            SourceModule = "HelpDesk.LiveChat",
+            RequiredFeatureName = HelpDeskFeatures.Names.LiveChatAiHandoff,
+            DefaultEnabled = true,
+            LocalizationResourceName = HelpDeskVisitorSupportHooshvareKeys.LocalizationResourceName,
+            DisplayName = BusinessLocalizationKeys.HooshvareDisplayName(hooshvareKey),
+            Kind = HooshvareKind.Copilot,
+            Purpose = "VisitorSupport",
+            // LiveChatAiReplyHandler posts the AI reply; runtime must not also persist chat messages.
+            PersistChatSession = false,
+            IsPublic = true,
+            HasPublicSafetyPolicy = true,
+            EntityVersion = HelpDeskVisitorSupportHooshvareKeys.EntityVersion,
+            SystemPrompt = BusinessLocalizationKeys.HooshvareSystemPrompt(hooshvareKey),
+            RuntimeOptions = new HooshvareRuntimeOptions
+            {
+                UseRag = true,
+                RagTopK = 5,
+                RagSourceName = HooshvareRagSourceNames.HelpDeskKnowledgeBase,
+                RagFilterByProjectId = true,
+                UseMcpTools = false,
+                AllowComposerEmoji = true
+            },
+            ShortcutPromptsJson = ShortcutPromptsBuilder.BuildKeysJson(
+                HelpDeskVisitorSupportHooshvareKeys.LocalizationResourceName,
+                shortcutKeys,
+                defaultCulture: "fa"),
+            ShortcutCapabilities = shortcutKeys.ToDictionary(
+                key => key,
+                _ => HooshvareShortcutCapability.Rag,
+                StringComparer.Ordinal),
+            RequiredContextKeys =
+            [
+                HelpDeskVisitorSupportHooshvareKeys.Context.ProjectId,
+                HelpDeskVisitorSupportHooshvareKeys.Context.SessionId,
+                HelpDeskVisitorSupportHooshvareKeys.Context.Conversation
+            ]
+            }
+        };
+    }
+}

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.HelpDesk</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.HelpDesk.Blazor</PackageId>
+    <Description>HelpDesk Blazor admin UI.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Core\SufiChain.SufiPlatform.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.UI.Blazor\SufiChain.SufiPlatform.UI.Blazor.csproj" />
+    <ProjectReference Include="..\..\..\menus\src\SufiChain.SufiPlatform.Menus.Blazor\SufiChain.SufiPlatform.Menus.Blazor.csproj" />
+      <ProjectReference Include="..\..\..\settings\src\SufiChain.SufiPlatform.Settings.Blazor\SufiChain.SufiPlatform.Settings.Blazor.csproj" />
+</ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SufiChain.SufiPlatform.HelpDesk.Application.Contracts/SufiChain.SufiPlatform.HelpDesk.Application.Contracts.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.HelpDesk.Ticketing.Application.Contracts/SufiChain.SufiPlatform.HelpDesk.Ticketing.Application.Contracts.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.HelpDesk.LiveChat.Application.Contracts/SufiChain.SufiPlatform.HelpDesk.LiveChat.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\users\src\SufiChain.SufiPlatform.Users.Blazor.Public\SufiChain.SufiPlatform.Users.Blazor.Public.csproj" />
+    <ProjectReference Include="..\..\..\identity\src\SufiChain.SufiPlatform.Identity.Blazor.Public\SufiChain.SufiPlatform.Identity.Blazor.Public.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Application.Contracts/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\ai-hooshvare\src\SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public\SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.csproj" />
+    <ProjectReference Include="..\..\..\ai-hooshvare\src\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts.csproj" />
+  </ItemGroup>
+</Project>

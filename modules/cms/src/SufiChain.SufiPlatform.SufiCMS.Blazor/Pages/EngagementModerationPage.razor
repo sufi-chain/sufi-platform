@@ -1,0 +1,83 @@
+@page "/panel/cms/engagement"
+@attribute [Authorize(CMSPermissions.Engagement.Moderate)]
+@inherits CMSComponentBase
+
+@if (!_engagementEnabled)
+{
+    <SbAlert Severity="SbAlertSeverity.Warning">@L["CMS:EngagementDisabled"]</SbAlert>
+}
+else
+{
+<SufiPageToolbar>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@LoadAsync" Disabled="@IsLoading" Loading="@IsLoading">
+        <StartIcon><SbIcon Name="refresh" /></StartIcon>
+        <ChildContent>@L["Refresh"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+<CmsChangeReviewHost />
+
+<SbCard>
+    <ChildContent>
+        <SbStack Direction="SbStackDirection.Column" Gap="3">
+            <SbHeading Level="4">@L["Engagement.Moderation"]</SbHeading>
+            <SbSimpleSelect TValue="string" Value="@StatusFilter" ValueChanged="@OnStatusChangedAsync" Label="@L["Engagement.Status"]">
+                <SbSelectOption TValue="string" Value="@("Pending")" Text="@L["Engagement.StatusPending"]" />
+                <SbSelectOption TValue="string" Value="@("Approved")" Text="@L["Engagement.StatusApproved"]" />
+                <SbSelectOption TValue="string" Value="@("Rejected")" Text="@L["Engagement.StatusRejected"]" />
+                <SbSelectOption TValue="string" Value="@("All")" Text="@L["Engagement.StatusAll"]" />
+            </SbSimpleSelect>
+
+            @if (IsLoading)
+            {
+                <SbText Color="SbColor.Muted">@L["Loading"]</SbText>
+            }
+            else if (Comments.Count == 0)
+            {
+                <SbText Color="SbColor.Muted">@(StatusFilter == "Pending" ? L["Engagement.NoPendingComments"] : L["Engagement.NoMatchingComments"])</SbText>
+            }
+            else
+            {
+                <ChatMessageTimeline Items="@ConversationMessages"
+                                     Layout="ChatTimelineLayoutKind.Comment"
+                                     EmptyText="@L["Engagement.NoPendingComments"]"
+                                     Class="cms-moderation__timeline">
+                    <ItemActions Context="item">
+                        @{
+                            var comment = item.Payload as CommentDto;
+                        }
+                        @if (comment != null)
+                        {
+                            <SbStack Direction="SbStackDirection.Row" Gap="2">
+                                <SbButton Variant="SbButtonVariant.Solid" OnClick="@(() => ModerateAsync(comment.Id, CommentStatus.Approved))">
+                                    @L["Engagement.Approve"]
+                                </SbButton>
+                                <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => ModerateAsync(comment.Id, CommentStatus.Rejected))">
+                                    @L["Engagement.Reject"]
+                                </SbButton>
+                                <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => DeleteAsync(comment))">
+                                    @L["Engagement.Delete"]
+                                </SbButton>
+                                <SbButton Variant="SbButtonVariant.Ghost" OnClick="@(() => AskDraftReplyAsync(comment))">
+                                    <StartIcon><SbIcon Name="sparkles" /></StartIcon>
+                                    <ChildContent>@L["CmsEngagement:DraftReply"]</ChildContent>
+                                </SbButton>
+                            </SbStack>
+                        }
+                    </ItemActions>
+                </ChatMessageTimeline>
+            }
+        </SbStack>
+    </ChildContent>
+</SbCard>
+
+<CmsAssistantWidget @ref="_assistant"
+                    @bind-Open="_assistantOpen"
+                    HooshvareKey="@SufiCMSHooshvareKeys.SiteOps"
+                    Surface="@SufiCMSHooshvareKeys.Context.Surfaces.Engagement"
+                    Title="@L["CmsHooshvare:SiteOps"]"
+                    EmptyText="@L["CmsEngagement:AssistantEmpty"]"
+                    ShortcutIds="@(new[] { SufiCMSHooshvareKeys.Shortcuts.SiteOps.DraftReply })"
+                    ContextProvider="@BuildAssistantContext"
+                    OnActionResolved="@OnAssistantActionResolvedAsync" />
+}

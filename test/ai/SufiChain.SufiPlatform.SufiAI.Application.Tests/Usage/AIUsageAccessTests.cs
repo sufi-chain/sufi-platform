@@ -104,15 +104,15 @@ public class AIUsageAccessTests
 
         foreach (var hooshvarePage in new[]
         {
-            "pro-modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor/Pages/AI/Hooshvare/HooshvaresPage.razor",
-            "pro-modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor/Pages/AI/Hooshvare/HooshvareEditorPage.razor",
-            "pro-modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor/Pages/AI/Hooshvare/HooshvarePlaygroundPage.razor"
+            "modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor/Pages/AI/Hooshvare/HooshvaresPage.razor",
+            "modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor/Pages/AI/Hooshvare/HooshvareEditorPage.razor",
+            "modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor/Pages/AI/Hooshvare/HooshvarePlaygroundPage.razor"
         })
         {
             Read(hooshvarePage).ShouldContain("AIHooshvarePermissions.Default");
         }
 
-        Read("pro-modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor/Menus/AIHooshvareMenuContributor.cs")
+        Read("modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor/Menus/AIHooshvareMenuContributor.cs")
             .ShouldContain("RequirePermissions(AIHooshvarePermissions.Default)");
     }
 

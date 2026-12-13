@@ -1,0 +1,93 @@
+.notification-composer__channels {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--sb-space-3);
+}
+
+.notification-composer__channel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sb-space-1);
+    min-height: 5.5rem;
+    padding: var(--sb-space-4);
+    border: 1px solid var(--sb-color-border);
+    border-radius: var(--sb-radius-md);
+    background: var(--sb-color-surface);
+    color: var(--sb-color-text);
+    text-align: start;
+    cursor: pointer;
+}
+
+.notification-composer__channel--selected {
+    border-color: var(--sb-color-primary);
+    background: var(--sb-color-surface-variant);
+}
+
+.notification-composer__channel:focus-visible {
+    outline: var(--sb-focus-ring-width) solid var(--sb-focus-ring-color);
+    outline-offset: var(--sb-focus-ring-offset);
+}
+
+.notification-composer__channel-title {
+    font-weight: var(--sb-font-weight-semibold);
+}
+
+.notification-composer__channel-hint {
+    color: var(--sb-color-text-muted);
+    font-size: var(--sb-font-size-sm);
+}
+
+.notification-composer__recipient {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sb-space-3);
+    padding: var(--sb-space-4);
+    border: 1px solid var(--sb-color-border);
+    border-radius: var(--sb-radius-md);
+}
+
+.notification-composer__recipient-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--sb-space-3);
+    align-items: end;
+}
+
+.notification-composer__summary {
+    display: grid;
+    gap: var(--sb-space-3);
+    margin: 0;
+}
+
+.notification-composer__summary div {
+    display: grid;
+    gap: var(--sb-space-1);
+}
+
+.notification-composer__summary dt {
+    color: var(--sb-color-text-muted);
+    font-size: var(--sb-font-size-sm);
+}
+
+.notification-composer__summary dd {
+    margin: 0;
+    font-weight: var(--sb-font-weight-medium);
+}
+
+.notification-composer__footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    background: var(--sb-color-surface);
+}
+
+@media (max-width: 640px) {
+    .notification-composer ::deep .sb-stepper__step-button {
+        padding: var(--sb-space-1);
+    }
+
+    .notification-composer ::deep .sb-stepper__step-label {
+        font-size: var(--sb-font-size-xs);
+    }
+}

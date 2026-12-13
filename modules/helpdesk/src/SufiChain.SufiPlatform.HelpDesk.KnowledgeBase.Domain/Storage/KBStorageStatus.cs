@@ -1,0 +1,34 @@
+using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Projects;
+
+namespace SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Storage;
+
+public class KBStorageStatus
+{
+    public StorageType StorageType { get; set; }
+
+    public string? RepositoryPath { get; set; }
+
+    public string? RemoteUrl { get; set; }
+
+    public string? CurrentBranch { get; set; }
+
+    public bool AutoPush { get; set; }
+
+    public bool IncludeMediaInGit { get; set; }
+
+    public bool IsRepositoryAvailable { get; set; }
+
+    public bool IsDirty { get; set; }
+
+    public bool HasConflicts { get; set; }
+
+    public string? HeadCommitHash { get; set; }
+
+    public DateTime? LastCheckedTime { get; set; }
+
+    public IReadOnlyList<string> Branches { get; set; } = Array.Empty<string>();
+
+    public IReadOnlyList<string> Tags { get; set; } = Array.Empty<string>();
+
+    public IReadOnlyList<string> Warnings { get; set; } = Array.Empty<string>();
+}

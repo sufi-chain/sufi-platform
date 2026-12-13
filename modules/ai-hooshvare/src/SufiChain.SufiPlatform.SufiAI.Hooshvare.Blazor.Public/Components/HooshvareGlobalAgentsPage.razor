@@ -1,0 +1,39 @@
+@namespace SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Components
+@inherits AIHooshvarePublicComponentBase
+@using SufiChain.SufiPlatform.SufiAI.Hooshvare.Agents
+@using SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Launchers
+@using SufiChain.SufiPlatform.SufiAI.Hooshvare.Features
+@using SufiChain.SufiPlatform.SufiCom.Chat.Permissions
+@using SufiChain.SufiPlatform.UI.Layout
+@using Volo.Abp.Features
+@inject IChatAgentDeskAppService Desk
+@inject IFeatureChecker FeatureChecker
+@inject IPageLayout PageLayout
+
+<SbStack Gap="3">
+    @if (_loading)
+    {
+        <p class="hooshvare-global-agents__empty">@L["Hooshvare:GlobalAgentsLoading"]</p>
+    }
+    else if (!_allowed)
+    {
+        <p class="hooshvare-global-agents__empty">@L["Hooshvare:GlobalAgentsEmpty"]</p>
+    }
+    else
+    {
+        <ul class="hooshvare-agent-index">
+            @foreach (var agent in _agents)
+            {
+                <li>
+                    <a class="hooshvare-agent-index__card" href="@($"{GlobalAiLauncherPolicy.FullPageRoute}/{agent.Key}")">
+                        <span class="hooshvare-global-agents__name">@agent.Name</span>
+                        @if (agent.IsDefault)
+                        {
+                            <span class="hooshvare-agent-index__hint">@L["Hooshvare:AgentDefaultHint"]</span>
+                        }
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+</SbStack>

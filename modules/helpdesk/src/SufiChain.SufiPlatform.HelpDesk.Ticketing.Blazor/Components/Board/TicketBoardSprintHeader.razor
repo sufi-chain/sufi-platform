@@ -1,0 +1,76 @@
+@inherits TicketingComponentBase
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Blazor.Menus
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Sprints
+
+@if (Header is { Applies: true })
+{
+    <SbCard>
+        <Header>
+            <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true" Align="SbAlign.Center">
+                <SbSimpleSelect TValue="string" Value="@Header.Selection" ValueChanged="OnSelectionChanged" Label="@L["Ticketing:ChooseSprint"]">
+                    @foreach (var option in Header.Options)
+                    {
+                        <SbSelectOption TValue="string" Value="@option.Key" Text="@OptionText(option)">@OptionText(option)</SbSelectOption>
+                    }
+                </SbSimpleSelect>
+                <SbHeading Level="6">@Title</SbHeading>
+                @if (Header.State is TicketSprintState state)
+                {
+                    <SbBadge Color="SbColor.Secondary">@L[$"Ticketing:SprintState:{state}"]</SbBadge>
+                }
+                @if (!Header.Backlog && !string.IsNullOrWhiteSpace(Dates))
+                {
+                    <SbText Variant="SbTextVariant.Caption">@Dates</SbText>
+                }
+                @if (!Header.Backlog)
+                {
+                    <SbText>@($"{L["Ticketing:BoardSprintProgress"].Value} {Header.ProgressPercent:0}%")</SbText>
+                    <a href="@BurndownHref">@L["Ticketing:Burndown"]</a>
+                }
+                <AuthorizeView Policy="@TicketingPermissions.ManageSprints">
+                    @if (Header.CanStart && Header.SprintId is Guid startId)
+                    {
+                        <SbButton Size="SbSize.Sm" OnClick="@(() => StartAsync(startId))" Loading="@IsOperationLoading("sprint-start")">@L["Ticketing:StartSprint"]</SbButton>
+                    }
+                    @if (Header.CanComplete)
+                    {
+                        <SbButton Size="SbSize.Sm" OnClick="@OpenComplete" Loading="@IsOperationLoading("sprint-complete")">@L["Ticketing:CompleteSprint"]</SbButton>
+                    }
+                </AuthorizeView>
+            </SbStack>
+        </Header>
+        <ChildContent>
+            <SbStack Direction="SbStackDirection.Column" Gap="1">
+                @if (!Header.Backlog && !string.IsNullOrWhiteSpace(Header.Goal))
+                {
+                    <SbText>@($"{L["Ticketing:SprintGoal"].Value}: {Header.Goal}")</SbText>
+                }
+                @if (Header.Backlog && Header.Options.Count <= 1)
+                {
+                    <SbText Variant="SbTextVariant.Caption">@L["Ticketing:NoSprints"]</SbText>
+                }
+            </SbStack>
+        </ChildContent>
+    </SbCard>
+    <AuthorizeView Policy="@TicketingPermissions.ManageSprints">
+        <SbDialog Open="_completeOpen" OpenChanged="OnCompleteOpenChanged" Size="SbDialogSize.Md">
+            <Header>@L["Ticketing:CompleteSprint"]</Header>
+            <ChildContent>
+                <SbStack Direction="SbStackDirection.Column" Gap="3">
+                    <SbAlert Severity="SbAlertSeverity.Info">@L["Ticketing:UnfinishedStay"]</SbAlert>
+                    <SbSimpleSelect TValue="string" @bind-Value="_moveKey" Label="@L["Ticketing:MoveUnfinishedTo"]">
+                        <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["Ticketing:Backlog"]">@L["Ticketing:Backlog"]</SbSelectOption>
+                        @foreach (var sprint in MoveTargets)
+                        {
+                            <SbSelectOption TValue="string" Value="@sprint.Key" Text="@sprint.Name">@sprint.Name</SbSelectOption>
+                        }
+                    </SbSimpleSelect>
+                </SbStack>
+            </ChildContent>
+            <Footer>
+                <SbButton Variant="SbButtonVariant.Outline" OnClick="CloseComplete">@L["Cancel"]</SbButton>
+                <SbButton Color="SbColor.Primary" OnClick="CompleteAsync" Loading="@IsOperationLoading("sprint-complete")">@L["Ticketing:CompleteSprint"]</SbButton>
+            </Footer>
+        </SbDialog>
+    </AuthorizeView>
+}

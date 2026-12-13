@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.SufiCom.Chat.Bot</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Volo.Abp.EntityFrameworkCore" Version="$(AbpVersion)" />
+    <ProjectReference Include="..\SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain\SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain.csproj" />
+  </ItemGroup>
+</Project>

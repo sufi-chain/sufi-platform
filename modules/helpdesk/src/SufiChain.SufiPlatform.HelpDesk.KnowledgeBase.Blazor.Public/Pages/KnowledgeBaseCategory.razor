@@ -1,0 +1,55 @@
+@page "/kb/{ProjectKey}/{LanguageCode}/categories/{CategorySlug}"
+@inherits KnowledgeBasePublicComponentBase
+
+<PageTitle>@CategoryTitle</PageTitle>
+
+<div class="kb-public kb-public-category" dir="@TextDirection">
+    @if (_project == null)
+    {
+        <section class="kb-public-not-found">
+            <SbHeading Level="2">@L["KnowledgeBase"]</SbHeading>
+            <SbAlert Color="SbColor.Warning">@L["KnowledgeBase:PublicPageNotFound"]</SbAlert>
+        </section>
+    }
+    else if (_category == null)
+    {
+        <section class="kb-public-not-found">
+            <SbHeading Level="2">@L["KnowledgeBase"]</SbHeading>
+            <SbAlert Color="SbColor.Warning">@L["KnowledgeBase:PublicPageNotFound"]</SbAlert>
+        </section>
+    }
+    else
+    {
+        <section class="kb-public-article-body">
+            <nav class="kb-public-breadcrumb" aria-label="@L["Breadcrumb"]">
+                <a href="/kb/@_project.Slug/@LanguageCode">@L["KnowledgeBase"]</a>
+                <span class="kb-public-breadcrumb__sep" aria-hidden="true">/</span>
+                <span>@_category.DisplayName</span>
+            </nav>
+
+            <header class="kb-public-article-header">
+                <SbHeading Level="1">@_category.DisplayName</SbHeading>
+                @if (!string.IsNullOrWhiteSpace(_category.Description))
+                {
+                    <SbText Color="SbColor.Muted">@_category.Description</SbText>
+                }
+            </header>
+
+            @if (!_articles.Any())
+            {
+                <SbAlert Color="SbColor.Info">@L["KnowledgeBase:NoArticlesInCategory"]</SbAlert>
+            }
+            else
+            {
+                <ul class="kb-public-article-list">
+                    @foreach (var article in _articles)
+                    {
+                        <li class="kb-public-list-item">
+                            <a class="kb-public-list-item__title" href="@BuildArticleUrl(article)">@article.Title</a>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    }
+</div>

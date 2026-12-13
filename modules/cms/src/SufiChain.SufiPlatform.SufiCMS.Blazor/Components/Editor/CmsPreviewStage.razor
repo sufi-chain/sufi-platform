@@ -1,0 +1,24 @@
+@inherits CMSComponentBase
+
+<div class="@StageClass">
+    <div class="cms-preview-stage__frame">
+        @if (PageId == Guid.Empty)
+        {
+            <SbEmptyState Title="@L["CmsEditor:PreviewUnavailable"]">
+                <Icon>
+                    <SbIcon Name="monitor" Size="SbSize.Lg" />
+                </Icon>
+            </SbEmptyState>
+        }
+        else
+        {
+            <iframe @ref="_frame"
+                    class="cms-preview-stage__iframe"
+                    src="@PreviewUrl"
+                    title="@L["CmsEditor:PreviewFrameTitle"]"
+                    loading="@(Compact ? "lazy" : "eager")"
+                    tabindex="@(Compact ? "-1" : null)"
+                    @onload="OnFrameLoadAsync"></iframe>
+        }
+    </div>
+</div>

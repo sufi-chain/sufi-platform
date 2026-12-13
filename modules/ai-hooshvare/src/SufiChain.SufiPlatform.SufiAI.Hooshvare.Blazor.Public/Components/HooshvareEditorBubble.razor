@@ -1,0 +1,99 @@
+@using SufiChain.SufiBlazor.Components.Conversation
+@inherits AIHooshvarePublicComponentBase
+
+<div class="hooshvare-editor-bubble @(IsThinking ? "hooshvare-editor-bubble--thinking" : null) @Class" role="region" aria-label="@EffectiveTitle">
+    @if (IsThinking)
+    {
+        <div class="hooshvare-editor-bubble__veil">
+            <div class="hooshvare-editor-bubble__veil-stage">
+                <ChatAssistantThinkingBubble AiProgressSteps="@State.AiProgressSteps" />
+            </div>
+        </div>
+    }
+
+    <div class="hooshvare-editor-bubble__panel">
+        @if (!IsAvailable)
+        {
+            <SbAlert Color="SbColor.Info" Class="hooshvare-editor-bubble__unavailable">
+                @(UnavailableMessage ?? L["Hooshvare:NoMessages"])
+            </SbAlert>
+        }
+        else
+        {
+            @if (HeaderContent != null)
+            {
+                @* Host markup does not receive this component's scope attribute, so it
+                   would paint under the ::before backdrop. This wrapper is the bubble's
+                   own element and stays above that layer. *@
+                <div class="hooshvare-editor-bubble__header">
+                    @HeaderContent
+                </div>
+            }
+
+            @if (HasReplyPreview && !State.IsWaitingForAiResponse)
+            {
+                <div class="hooshvare-editor-bubble__reply" role="status" aria-live="polite">
+                    <div class="hooshvare-editor-bubble__reply-body">
+                        @if (ReplyPreviewIsNotice)
+                        {
+                            <SbAlert Severity="SbAlertSeverity.Warning" Dense="true">@ReplyPreview</SbAlert>
+                        }
+                        else
+                        {
+                            <SbDocumentViewer Content="@ReplyPreview" Format="SbContentFormat.Markdown" />
+                        }
+                    </div>
+                    <div class="hooshvare-editor-bubble__reply-actions">
+                        @if (OnOpenConversation.HasDelegate)
+                        {
+                            <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Ghost" OnClick="@(() => OnOpenConversation.InvokeAsync())">
+                                @L["Hooshvare:OpenConversation"]
+                            </SbButton>
+                        }
+                        <SbIconButton Size="SbSize.Sm"
+                                      Variant="SbButtonVariant.Ghost"
+                                      Title="@L["Hooshvare:DismissReply"]"
+                                      AriaLabel="@L["Hooshvare:DismissReply"]"
+                                      OnClick="@(() => ReplyPreviewDismissed.InvokeAsync())">
+                            <Icon><SbIcon Name="x" Size="SbSize.Sm" /></Icon>
+                        </SbIconButton>
+                    </div>
+                </div>
+            }
+
+            <div class="hooshvare-editor-bubble__row">
+                <ChatComposer SessionId="@ComposerSessionId"
+                              Profile="ChatComposerProfile.Hooshvare"
+                              Capabilities="@State.ComposerCapabilities"
+                              IsAssistantConversation="true"
+                              DraftMessage="@State.DraftMessage"
+                              DraftMessageChanged="@OnDraftChangedAsync"
+                              DraftAttachmentFileIds="@State.DraftAttachmentFileIds"
+                              DraftAttachmentFileIdsChanged="@OnDraftAttachmentsChangedAsync"
+                              DraftMetadata="@State.DraftMetadata"
+                              DraftMetadataChanged="@OnDraftMetadataChangedAsync"
+                              Placeholder="@EffectivePlaceholder"
+                              OnSend="@OnSendAsync"
+                              OnStop="@OnStop"
+                              IsDisabled="@IsComposerDisabled"
+                              IsSending="@(State.IsSendingMessage || State.IsWaitingForAiResponse)"
+                              SignInUrl="@SignInUrl"
+                              ComposerToolbar="@EffectiveComposerToolbar"
+                              RequireSessionForRichActions="@RequireSessionForRichActions"
+                              HideEmoji="@(!AllowComposerEmoji)"
+                              HideVoice="@(!AllowComposerAudio)"
+                              HideAttachments="@(!AllowComposerAttachment)"
+                              ModelAcceptsImageInput="@RouteAcceptsImage"
+                              ModelAcceptsFileInput="@RouteAcceptsFile"
+                              Class="hooshvare-editor-bubble__composer">
+                    <TrailingActions>
+                        <HooshvareComposerShortcutMenu Shortcuts="@EffectiveShortcutPrompts"
+                                                     HooshvareKey="@HooshvareKey"
+                                                     Disabled="@IsComposerDisabled"
+                                                     OnSelected="OnShortcutSelected" />
+                    </TrailingActions>
+                </ChatComposer>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,11 @@
+.chat-message-attachment {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.chat-message-attachment__loading {
+    min-height: 2.25rem;
+}

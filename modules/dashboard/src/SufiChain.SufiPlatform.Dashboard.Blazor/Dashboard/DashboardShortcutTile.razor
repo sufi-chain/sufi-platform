@@ -1,0 +1,22 @@
+@inherits DashboardComponentBase
+
+<a class="sb-dashboard-shortcut" href="@Shortcut.Url" aria-label="@LinkName">
+    <span class="sb-dashboard-shortcut__icon" aria-hidden="true">
+        @if (!string.IsNullOrEmpty(Shortcut.Icon))
+        {
+            <SbIcon Name="@Shortcut.Icon" Size="SbSize.Sm" />
+        }
+        else
+        {
+            <SbIcon Name="link" Size="SbSize.Sm" />
+        }
+    </span>
+    <span class="sb-dashboard-shortcut__label">@Shortcut.DisplayName</span>
+</a>
+
+@code {
+    [Parameter] public DashboardShortcutDto Shortcut { get; set; } = default!;
+
+    private string LinkName =>
+        string.IsNullOrWhiteSpace(Shortcut.DisplayName) ? Shortcut.Url : Shortcut.DisplayName.Trim();
+}

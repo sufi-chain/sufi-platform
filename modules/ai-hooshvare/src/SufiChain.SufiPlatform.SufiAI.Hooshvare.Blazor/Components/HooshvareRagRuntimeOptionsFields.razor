@@ -1,0 +1,75 @@
+@namespace SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Components
+@inherits AIHooshvareComponentBase
+
+<SbStack Gap="3">
+    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+        @L["Hooshvare:RagDefaultsHint"]
+    </SbText>
+    <SbGrid Columns="1" ColumnsMd="2" Gap="3">
+        <SbNumberField TNumber="int"
+                       Value="@TopKValue"
+                       ValueChanged="@OnTopKChanged"
+                       Label="@L["Hooshvare:RagTopK"]"
+                       Disabled="@Disabled"
+                       Min="1"
+                       Max="100"
+                       Step="1" />
+        <SbTextField TValue="string?"
+                     Value="@RagMinSimilarityText"
+                     ValueChanged="@RagMinSimilarityTextChanged"
+                     ValueExpression="@(() => RagMinSimilarityText)"
+                     Label="@L["Hooshvare:RagMinSimilarity"]"
+                     Disabled="@Disabled"
+                     Placeholder="@HooshvareRagRuntimeOptionsDefaults.SearchMinSimilarity.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+        <SbTextField TValue="string?"
+                     Value="@RagArticleExpandMinSimilarityText"
+                     ValueChanged="@RagArticleExpandMinSimilarityTextChanged"
+                     ValueExpression="@(() => RagArticleExpandMinSimilarityText)"
+                     Label="@L["Hooshvare:RagArticleExpandMinSimilarity"]"
+                     Disabled="@Disabled"
+                     Placeholder="@HooshvareRagRuntimeOptionsDefaults.ArticleExpandMinSimilarity.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+        <SbNumberField TNumber="int"
+                       Value="@ArticleExpandMaxResultsValue"
+                       ValueChanged="@OnArticleExpandMaxResultsChanged"
+                       Label="@L["Hooshvare:RagArticleExpandMaxResults"]"
+                       Disabled="@Disabled"
+                       Min="1"
+                       Max="50"
+                       Step="1" />
+    </SbGrid>
+    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+        @L["Hooshvare:RagMinSimilarityHint"]
+    </SbText>
+    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+        @L["Hooshvare:RagArticleExpandMinSimilarityHint"]
+    </SbText>
+    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+        @L["Hooshvare:RagArticleExpandMaxResultsHint"]
+    </SbText>
+    @if (HooshvareRagSourceNames.IsHooshvareKnowledgeBase(RagSourceName))
+    {
+        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+            @L["Hooshvare:RagHooshvareSourceHint"]
+        </SbText>
+    }
+    else
+    {
+        <SbCheckbox Value="@RagFilterByProjectId"
+                    ValueChanged="@RagFilterByProjectIdChanged"
+                    Label="@L["Hooshvare:RagFilterByProjectId"]"
+                    Disabled="@Disabled" />
+        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+            @L["Hooshvare:RagFilterByProjectIdHint"]
+        </SbText>
+    }
+    <SbTextArea Value="@RagMetadataFiltersJson"
+                ValueChanged="@((string value) => RagMetadataFiltersJsonChanged.InvokeAsync(value))"
+                Label="@L["Hooshvare:RagMetadataFilters"]"
+                Disabled="@Disabled"
+                Rows="4"
+                MaxLength="@HooshvareConsts.MaxRagMetadataFiltersJsonLength"
+                dir="ltr" />
+    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+        @L["Hooshvare:RagMetadataFiltersHint"]
+    </SbText>
+</SbStack>

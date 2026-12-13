@@ -1,0 +1,58 @@
+.cms-site__swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: var(--sb-space-2, 0.5rem);
+    max-height: 24rem;
+    overflow: auto;
+}
+
+.cms-site__swatch {
+    display: flex;
+    align-items: center;
+    gap: var(--sb-space-2, 0.5rem);
+    min-width: 0;
+}
+
+.cms-site__chip {
+    flex: 0 0 auto;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: var(--sb-radius-sm, 0.25rem);
+    border: 1px solid var(--sb-color-border, rgba(0, 0, 0, 0.15));
+}
+
+.cms-site__chip--text {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+}
+
+.cms-site__token {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    font-size: 0.8125rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cms-site__token small {
+    opacity: 0.7;
+}
+
+.cms-site__menu-row {
+    width: 100%;
+}
+
+.cms-site__menu-field {
+    flex: 1 1 16rem;
+    min-width: min(100%, 16rem);
+}
+
+.cms-site__cultures {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: var(--sb-space-1, 0.25rem) var(--sb-space-3, 0.75rem);
+}

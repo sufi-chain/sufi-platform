@@ -1,0 +1,67 @@
+@namespace SufiChain.SufiPlatform.HelpDesk.Settings
+@using SufiChain.SufiPlatform.Settings.Blazor.Settings
+@using SufiChain.SufiBlazor.Components.Feedback
+@using SufiChain.SufiBlazor.Components.Forms
+@using SufiChain.SufiBlazor.Components.Layout
+@using SufiChain.SufiPlatform.HelpDesk
+@inherits HelpDeskComponentBase
+@implements IEditableSettingGroup
+
+<CascadingValue Value="SaveFieldErrors" IsFixed="false">
+    <SbStack Gap="4">
+        @if (IsOperationLoading(LoadingKeys.Load))
+        {
+            <div class="text-center py-4">
+                <SbProgress Indeterminate="true" aria-label="@L["Loading"]" Type="SbProgressType.Circular" />
+            </div>
+        }
+        else
+        {
+            <div class="sb-settings-switch">
+                <SbToggleGroup TValue="string" @bind-Value="_section" Size="SbSize.Sm" Class="sb-toggle-group--track" AriaLabel="@L["Settings:HelpDesk:Hint"]">
+                    <SbToggleItem Value="@("tickets")" Text="@L["Settings:HelpDesk:GroupTickets"]" />
+                    <SbToggleItem Value="@("chat")" Text="@L["Settings:HelpDesk:GroupLiveChat"]" />
+                    <SbToggleItem Value="@("knowledge")" Text="@L["Settings:HelpDesk:GroupKnowledge"]" />
+                </SbToggleGroup>
+            </div>
+            @if (_section == "tickets")
+            {
+                <div class="sb-settings-fields sb-settings-fields--halves">
+                    <SbTextField @bind-Value="_settings.DefaultAiHooshvareId" Label="@L["Settings:HelpDesk:DefaultAiHooshvare"]" dir="ltr" />
+                    <SbTextField @bind-Value="_settings.TicketNumberPrefix" Label="@L["Settings:HelpDesk:TicketPrefix"]" dir="ltr" />
+                    <SbNumberField TNumber="int" @bind-Value="_settings.TicketNumberSequenceStart" Label="@L["Settings:HelpDesk:SequenceStart"]" />
+                    <SbNumberField TNumber="int" @bind-Value="_settings.TicketingRetentionClosedTicketDays" Label="@L["Settings:HelpDesk:RetentionDays"]" />
+                    <div class="sb-settings-fields__full">
+                        <SbSwitch @bind-Value="_settings.TicketingPostReplyToLinkedChat" Label="@L["Settings:HelpDesk:PostReplyToChat"]" />
+                    </div>
+                </div>
+            }
+            else if (_section == "chat")
+            {
+                <div class="sb-settings-fields">
+                    <SbSimpleSelect TValue="string" @bind-Value="_settings.LiveChatDefaultInboxId" Label="@L["Settings:HelpDesk:LiveChatInbox"]">
+                        <SbSelectOption TValue="string" Value="@string.Empty">@L["Settings:HelpDesk:LiveChatInbox:None"]</SbSelectOption>
+                        @foreach (var choice in _inboxChoices)
+                        {
+                            <SbSelectOption TValue="string" Value="@choice.Id.ToString("D")">@choice.Label</SbSelectOption>
+                        }
+                    </SbSimpleSelect>
+                    @if (SelectedInboxWarns)
+                    {
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Settings:HelpDesk:LiveChatInbox:AnonymousHint"]</SbText>
+                    }
+                    <div class="sb-settings-fields sb-settings-fields--halves">
+                        <SbNumberField TNumber="int" @bind-Value="_settings.LiveChatAutoHandoffToAiAfterMinutes" Label="@L["Settings:HelpDesk:HandoffMinutes"]" HelperText="@L["Settings:HelpDesk:HandoffMinutes:Hint"]" />
+                        <SbNumberField TNumber="int" @bind-Value="_settings.LiveChatQueueWaitWarnMinutes" Label="@L["Settings:HelpDesk:QueueWarnMinutes"]" />
+                        <SbNumberField TNumber="int" @bind-Value="_settings.LiveChatPresenceHeartbeatSeconds" Label="@L["Settings:HelpDesk:HeartbeatSeconds"]" HelperText="@L["Settings:HelpDesk:HeartbeatSeconds:Hint"]" />
+                    </div>
+                    <SbSwitch @bind-Value="_settings.LiveChatAllowOperatorSendDuringAiMode" Label="@L["Settings:HelpDesk:OperatorDuringAi"]" />
+                </div>
+            }
+            else if (_section == "knowledge")
+            {
+                <SbSwitch @bind-Value="_settings.KnowledgeBasePublishingRequireApproval" Label="@L["Settings:HelpDesk:KbRequireApproval"]" HelperText="@L["Settings:HelpDesk:KbRequireApproval:Hint"]" />
+            }
+        }
+    </SbStack>
+</CascadingValue>

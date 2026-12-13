@@ -1,0 +1,80 @@
+@using SufiChain.SufiBlazor.Components.Forms
+@using SufiChain.SufiBlazor.Components.Layout
+@using SufiChain.SufiBlazor.Components.Overlays
+@namespace SufiChain.SufiPlatform.SufiCRM.Contacts.Components
+@inherits ContactsComponentBase
+
+<SbDialog Open="@Open"
+          OpenChanged="@OnOpenChangedAsync"
+          Size="SbDialogSize.Md"
+          Title="@L["InvitationDialog"]"
+          AllowDropdownOverflow="true">
+    <ChildContent>
+        @if (_contact != null)
+        {
+            <SbStack Direction="SbStackDirection.Column" Gap="4">
+                <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center">
+                    <SbText Weight="SbFontWeight.Medium">@_contact.DisplayName</SbText>
+                    @if (_contact.OnboardedAt.HasValue)
+                    {
+                        <SbBadge Color="SbColor.Success">@L["Onboarded"]</SbBadge>
+                    }
+                    else if (_contact.InvitationToken != null)
+                    {
+                        <SbBadge Color="SbColor.Warning">@L["Invited"]</SbBadge>
+                    }
+                </SbStack>
+
+                @if (!string.IsNullOrWhiteSpace(_contact.InvitationShortUrl))
+                {
+                    <SbTextField @bind-Value="_contact.InvitationShortUrl"
+                                 Label="@L["InvitationLink"]"
+                                 Type="url"
+                                 ReadOnly="true"
+                                 EndAdornment="@CopyAdornment" />
+
+                    @if (_contact.InvitationExpiresAt.HasValue)
+                    {
+                        <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">
+                            @L["InvitationExpiresAt"]: @_contact.InvitationExpiresAt.Value.ToString("g")
+                        </SbText>
+                    }
+
+                    <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">
+                        @L["InvitationChannel"]: @ResolveChannel(_contact)
+                    </SbText>
+                }
+                else
+                {
+                    <SbText Color="SbColor.Muted">@L["NotInvited"]</SbText>
+                    <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">
+                        @L["InvitationRecipient"]: @InvitationRecipient(_contact)
+                    </SbText>
+                    <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">
+                        @L["InvitationChannel"]: @_channelLabel
+                    </SbText>
+                }
+            </SbStack>
+        }
+    </ChildContent>
+    <Footer>
+        <SbButton Variant="SbButtonVariant.Ghost" OnClick="CloseAsync">@L["Close"]</SbButton>
+        <AuthorizeView Policy="@ContactsPermissions.Contacts.SendInvitation">
+            @if (_contact != null && !string.IsNullOrWhiteSpace(_contact.InvitationShortUrl))
+            {
+                <SbButton Variant="SbButtonVariant.Outline" OnClick="ResendAsync" Disabled="@IsOperationLoading(LoadingKeys.Invite)">
+                    @L["ResendInvitation"]
+                </SbButton>
+                <SbButton Color="SbColor.Danger" Variant="SbButtonVariant.Outline" OnClick="RevokeAsync" Disabled="@IsOperationLoading(LoadingKeys.Invite)">
+                    @L["RevokeInvitation"]
+                </SbButton>
+            }
+            else if (_contact != null)
+            {
+                <SbButton Color="SbColor.Primary" OnClick="SendAsync" Disabled="@IsOperationLoading(LoadingKeys.Invite)">
+                    @L["SendInvitation"]
+                </SbButton>
+            }
+        </AuthorizeView>
+    </Footer>
+</SbDialog>

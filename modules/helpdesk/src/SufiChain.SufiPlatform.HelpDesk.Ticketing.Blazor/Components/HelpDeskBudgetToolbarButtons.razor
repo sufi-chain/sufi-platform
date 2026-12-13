@@ -1,0 +1,63 @@
+@namespace SufiChain.SufiPlatform.HelpDesk.Ticketing.Blazor.Components
+@inherits TicketingComponentBase
+@using SufiChain.SufiPlatform.HelpDesk.Permissions
+@inject HelpDeskBudgetToolbarState Actions
+@implements IDisposable
+
+@if (Visible && Actions.Export != null)
+{
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => Actions.Export())">@L["Ticketing:BudgetExport"]</SbButton>
+    @if (!string.IsNullOrEmpty(Actions.ExportHref))
+    {
+        <a href="@Actions.ExportHref" download="@Actions.ExportName">@Actions.ExportName</a>
+    }
+}
+<AuthorizeView Policy="@HelpDeskPermissions.Budgets.Manage">
+    @if (Visible && Actions.AddBudget != null)
+    {
+        <SbButton Color="SbColor.Primary" OnClick="@(() => Actions.AddBudget())">
+            <StartIcon><SbIcon Name="plus" /></StartIcon>
+            <ChildContent>@L["Ticketing:BudgetAdd"]</ChildContent>
+        </SbButton>
+    }
+    @if (Visible && Actions.AddManual != null)
+    {
+        <SbButton Color="SbColor.Primary" OnClick="@(() => Actions.AddManual())">
+            <StartIcon><SbIcon Name="plus" /></StartIcon>
+            <ChildContent>@L["Ticketing:BudgetAddManual"]</ChildContent>
+        </SbButton>
+    }
+    @if (Visible && Actions.SaveBlock != null)
+    {
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => Actions.SaveBlock())">@L["Ticketing:BudgetSaveBlock"]</SbButton>
+    }
+</AuthorizeView>
+<AuthorizeView Policy="@HelpDeskPermissions.Budgets.ManageRates">
+    @if (Visible && Actions.AddRoleRate != null)
+    {
+        <SbButton Color="SbColor.Primary" OnClick="@(() => Actions.AddRoleRate())">
+            <StartIcon><SbIcon Name="plus" /></StartIcon>
+            <ChildContent>@L["Ticketing:BudgetRoleRate"]</ChildContent>
+        </SbButton>
+    }
+    @if (Visible && Actions.AddPersonRate != null)
+    {
+        <SbButton Color="SbColor.Primary" OnClick="@(() => Actions.AddPersonRate())">
+            <StartIcon><SbIcon Name="plus" /></StartIcon>
+            <ChildContent>@L["Ticketing:BudgetPersonRate"]</ChildContent>
+        </SbButton>
+    }
+</AuthorizeView>
+
+@code {
+    [Parameter] public bool Visible { get; set; } = true;
+
+    protected override void OnInitialized()
+    {
+        Actions.Changed += OnChanged;
+    }
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Actions.Changed -= OnChanged;
+}

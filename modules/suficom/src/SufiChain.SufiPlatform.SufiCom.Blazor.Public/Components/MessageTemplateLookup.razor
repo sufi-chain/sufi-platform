@@ -1,0 +1,65 @@
+@using SufiChain.SufiPlatform.SufiCom.Templates
+@using SufiChain.SufiBlazor.Contracts.Data
+@inherits SufiComPublicComponentBase
+
+@if (!string.IsNullOrEmpty(CurrentTemplateKey))
+{
+    <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">
+        @L["SelectedTemplate"]: @ResolveTemplateDisplayName(CurrentTemplateKey)
+    </SbText>
+}
+
+<SbButton Variant="SbButtonVariant.Outline" OnClick="@OpenAsync">
+    <StartIcon><SbIcon Name="file-text" /></StartIcon>
+    <ChildContent>@L["SelectMessageTemplate"]</ChildContent>
+</SbButton>
+
+<SbDialog Open="@_showDialog" OpenChanged="@(v => _showDialog = v)" Size="SbDialogSize.Lg" Title="@L["SelectMessageTemplate"]">
+    <ChildContent>
+        <SbStack Gap="3">
+            <SbTextField TValue="string" @bind-Value="_filterSearch" Label="@L["SearchTemplates"]" Placeholder="@L["SearchTemplates"]" />
+            <SbDataGrid TItem="MessageTemplateLookupDto"
+                        @ref="_gridRef"
+                        ItemsProvider="LoadTemplatesDataAsync"
+                        Striped="true"
+                        Hoverable="true"
+                        PageIndex="_pageIndex"
+                        PageSize="_pageSize"
+                        TotalCount="_totalCount"
+                        PageIndexChanged="OnPageIndexChangedAsync"
+                        SelectionMode="SbSelectionMode.SingleRow"
+                        KeySelector="@(item => item.Id.ToString())"
+                        ShowFilterRow="true"
+                        ShowColumnChooser="true"
+                        SelectedKeys="_selectedKeys"
+                        SelectedKeysChanged="OnSelectedKeysChangedAsync"
+                        OnRowClicked="OnRowClickedAsync">
+                <ChildContent>
+                    <SbColumn TItem="MessageTemplateLookupDto" Title="@L["TemplateKey"]">
+                        <CellTemplate Context="cellContext">
+                            <SbStack Direction="SbStackDirection.Column" Gap="0">
+                                <SbText Variant="SbTextVariant.BodySmall" Weight="SbFontWeight.Medium">
+                                    @ResolveTemplateDisplayName(cellContext.Item.TemplateKey)
+                                </SbText>
+                                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@cellContext.Item.TemplateKey</SbText>
+                            </SbStack>
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="MessageTemplateLookupDto" Field="Culture" Title="@L["Culture"]" MinWidth="80px" Filterable="true" Sortable="true"/>
+                    <SbColumn TItem="MessageTemplateLookupDto" Title="@L["Channel"]" MinWidth="100px">
+                        <CellTemplate Context="cellContext">
+                            @L[$"Channel.{cellContext.Item.Channel}"]
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="MessageTemplateLookupDto" Field="ContentPreview" Title="@L["ContentPreview"]" Filterable="true" Sortable="true"/>
+                </ChildContent>
+            </SbDataGrid>
+        </SbStack>
+    </ChildContent>
+    <Footer>
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseAsync">@L["Cancel"]</SbButton>
+            <SbButton Color="SbColor.Primary" OnClick="@ConfirmAsync" Disabled="@(_selectedTemplate == null)">@L["Select"]</SbButton>
+        </SbStack>
+    </Footer>
+</SbDialog>

@@ -1,0 +1,106 @@
+/* The language list is a top-layer popover. These rules also cover a site whose
+   saved stylesheet still lays .cms-language-switcher ul out as a menu row. */
+
+.cms-language-switcher {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.cms-language-switcher__toggle {
+  anchor-name: --cms-language-switcher;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cms-radius, 0.75rem);
+  background: transparent;
+  color: var(--cms-color-text, inherit);
+  cursor: pointer;
+}
+
+.cms-language-switcher__toggle:hover,
+.cms-language-switcher__toggle:focus-visible { background: var(--cms-color-surface, transparent); }
+
+.cms-language-switcher__toggle:focus-visible {
+  outline: 2px solid var(--cms-color-primary, currentColor);
+  outline-offset: 2px;
+}
+
+.cms-language-switcher__toggle svg {
+  display: block;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.cms-language-switcher__label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.cms-language-switcher__panel {
+  /* Fallback when anchor positioning is unsupported or UA [popover]{inset:auto} wins. */
+  position: absolute;
+  inset: auto;
+  inset-block-start: calc(100% + var(--cms-space-2, 0.5rem));
+  inset-inline-end: 0;
+  margin: 0;
+  inline-size: max-content;
+  min-inline-size: 10rem;
+  padding: var(--cms-space-2, 0.5rem);
+  border: 1px solid var(--cms-color-border, #d6e2ea);
+  border-radius: var(--cms-radius, 0.75rem);
+  background: var(--cms-color-background, canvas);
+  color: var(--cms-color-text, canvastext);
+  box-shadow: 0 0.5rem 1.5rem rgba(16, 42, 58, 0.16);
+}
+
+@supports (position-anchor: --cms-language-switcher) {
+  .cms-language-switcher__panel {
+    position: fixed;
+    position-anchor: --cms-language-switcher;
+    inset-block-start: calc(anchor(bottom) + var(--cms-space-2, 0.5rem));
+    inset-inline-end: anchor(end);
+  }
+}
+
+.cms-language-switcher .cms-language-switcher__panel > ul {
+  display: flex;
+  flex-flow: column nowrap;
+  gap: var(--cms-space-2, 0.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  position: static;
+  inset: auto;
+}
+
+.cms-language-switcher .cms-language-switcher__panel a,
+.cms-language-switcher .cms-language-switcher__panel [aria-current="true"] {
+  display: flex;
+  padding: var(--cms-space-2, 0.5rem) var(--cms-space-3, 0.75rem);
+  border-radius: var(--cms-radius, 0.75rem);
+  color: var(--cms-color-text, inherit);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.cms-language-switcher .cms-language-switcher__panel a:hover,
+.cms-language-switcher .cms-language-switcher__panel [aria-current="true"] {
+  background: var(--cms-color-surface, transparent);
+}
+
+.cms-language-switcher .cms-language-switcher__panel [aria-current="true"] { font-weight: 700; }

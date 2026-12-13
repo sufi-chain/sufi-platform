@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.SufiCom</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.SufiCom.AspNetCore</PackageId>
+    <Description>Communication ASP.NET Core integration (inbox SignalR hub).</Description>
+  </PropertyGroup>  <ItemGroup>
+        <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Core\SufiChain.SufiPlatform.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.AspNetCore\SufiChain.SufiPlatform.AspNetCore.csproj" />
+  </ItemGroup>
+<ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+        <ProjectReference Include="../SufiChain.SufiPlatform.SufiCom.Domain/SufiChain.SufiPlatform.SufiCom.Domain.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiCom.Application.Contracts/SufiChain.SufiPlatform.SufiCom.Application.Contracts.csproj" />
+  </ItemGroup>
+</Project>

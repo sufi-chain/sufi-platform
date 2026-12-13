@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../../../pro-modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain/SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.csproj" />
+    <ProjectReference Include="../../../modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain/SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.csproj" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNetTestSdkVersion)" />
     <PackageReference Include="Shouldly" Version="$(ShouldlyVersion)" />
     <PackageReference Include="xunit" Version="$(XunitVersion)" />

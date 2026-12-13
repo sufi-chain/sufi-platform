@@ -1,0 +1,5 @@
+@page "/panel/cms"
+@page "/panel/cms/pages"
+@attribute [Authorize(CMSPermissions.Pages.Default)]
+
+<CmsContentList Kind="PageKind.Page" />

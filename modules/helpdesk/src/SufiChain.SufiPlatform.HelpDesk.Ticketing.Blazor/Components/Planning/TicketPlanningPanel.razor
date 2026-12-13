@@ -1,0 +1,70 @@
+@inherits TicketingComponentBase
+
+<SbCard Class="ticket-detail-time">
+    <Header>
+        <SbHeading Level="6">@L["Ticketing:LogWork"]</SbHeading>
+    </Header>
+    <ChildContent>
+        <SbStack Direction="SbStackDirection.Column" Gap="2">
+            <SbText Variant="SbTextVariant.BodySmall">@L["Ticketing:TimeSpent"]: @_summary.TimeSpentMinutes</SbText>
+            <SbText Variant="SbTextVariant.BodySmall">@L["Ticketing:RemainingEstimate"]: @(_summary.RemainingEstimateMinutes?.ToString() ?? "—")</SbText>
+            <AuthorizeView Policy="@TicketingPermissions.LogWork">
+                <SbTextField @bind-Value="_workDate" Label="@L["Ticketing:WorkDate"]" />
+                <SbTextField @bind-Value="_minutes" Label="@L["Ticketing:Minutes"]" />
+                <SbTextField @bind-Value="_note" Label="@L["Ticketing:WorkNote"]" />
+                <SbTextField @bind-Value="_remaining" Label="@L["Ticketing:RemainingEstimate"]" />
+                <SbButton Size="SbSize.Sm" Color="SbColor.Primary" OnClick="@LogAsync">@L["Ticketing:SaveWorkLog"]</SbButton>
+            </AuthorizeView>
+            @if (_summary.Logs.Count == 0)
+            {
+                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Ticketing:NoWorkLogs"]</SbText>
+            }
+            else
+            {
+                @foreach (var log in _summary.Logs)
+                {
+                    <SbText Variant="SbTextVariant.Caption">@log.WorkDate.ToString("yyyy-MM-dd") · @log.Minutes @L["Ticketing:Minutes"]</SbText>
+                }
+            }
+        </SbStack>
+    </ChildContent>
+</SbCard>
+
+@if (ProjectId is { } projectId && projectId != Guid.Empty)
+{
+    <SbCard Class="ticket-detail-release mt-3">
+        <Header>
+            <SbHeading Level="6">@L["Ticketing:FixVersions"]</SbHeading>
+        </Header>
+        <ChildContent>
+            <SbStack Direction="SbStackDirection.Column" Gap="2">
+                @foreach (var version in _versions.Where(item => _links.FixVersionIds.Contains(item.Id)))
+                {
+                    <SbBadge Color="SbColor.Primary">@version.Name</SbBadge>
+                }
+                @foreach (var component in _components.Where(item => _links.ComponentIds.Contains(item.Id)))
+                {
+                    <SbBadge Color="SbColor.Secondary">@component.Name</SbBadge>
+                }
+                <AuthorizeView Policy="@TicketingPermissions.ManageVersions">
+                    <SbSimpleSelect TValue="string" @bind-Value="_selectedVersion" Label="@L["Ticketing:Version"]">
+                        <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["Ticketing:Version"]">@L["Ticketing:Version"]</SbSelectOption>
+                        @foreach (var version in _versions)
+                        {
+                            <SbSelectOption TValue="string" Value="@version.Id.ToString()" Text="@version.Name">@version.Name</SbSelectOption>
+                        }
+                    </SbSimpleSelect>
+                    <SbSimpleSelect TValue="string" @bind-Value="_selectedComponent" Label="@L["Ticketing:Component"]">
+                        <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["Ticketing:Component"]">@L["Ticketing:Component"]</SbSelectOption>
+                        @foreach (var component in _components)
+                        {
+                            <SbSelectOption TValue="string" Value="@component.Id.ToString()" Text="@component.Name">@component.Name</SbSelectOption>
+                        }
+                    </SbSimpleSelect>
+                    <SbButton Size="SbSize.Sm" OnClick="@SaveLinksAsync">@L["Save"]</SbButton>
+                </AuthorizeView>
+                <a href="@($"/panel/admin/helpdesk/projects/{projectId:D}?tab=plan")">@L["Ticketing:Roadmap"]</a>
+            </SbStack>
+        </ChildContent>
+    </SbCard>
+}

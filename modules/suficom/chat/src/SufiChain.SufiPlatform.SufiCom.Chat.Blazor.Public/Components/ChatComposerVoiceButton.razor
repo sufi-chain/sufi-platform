@@ -1,0 +1,36 @@
+@inherits ChatPublicComponentBase
+
+@if (IsRecording)
+{
+    <div class="chat-composer-voice-toolbar">
+        <span class="chat-composer-voice-toolbar__timer" aria-live="polite">@FormatElapsed()</span>
+        <SbIconButton Size="SbSize.Sm"
+                      Color="SbColor.Danger"
+                      Class="chat-composer-icon-btn--recording"
+                      Disabled="@IsDisabled"
+                      Title="@L["Composer:StopRecording"]"
+                      AriaLabel="@L["Composer:StopRecording"]"
+                      OnClick="StopAsync">
+            <Icon><SbIcon Name="stop" Size="SbSize.Sm" /></Icon>
+        </SbIconButton>
+        <SbIconButton Size="SbSize.Sm"
+                      Variant="SbButtonVariant.Ghost"
+                      Disabled="@IsDisabled"
+                      Title="@L["Composer:CancelRecording"]"
+                      AriaLabel="@L["Composer:CancelRecording"]"
+                      OnClick="CancelAsync">
+            <Icon><SbIcon Name="x" Size="SbSize.Sm" /></Icon>
+        </SbIconButton>
+    </div>
+}
+else
+{
+    <SbIconButton Size="SbSize.Sm"
+                  Color="SbColor.Default"
+                  Disabled="@IsDisabled"
+                  Title="@L["Composer:VoiceMessage"]"
+                  AriaLabel="@L["Composer:VoiceMessage"]"
+                  OnClick="StartAsync">
+        <Icon><SbIcon Name="microphone" /></Icon>
+    </SbIconButton>
+}

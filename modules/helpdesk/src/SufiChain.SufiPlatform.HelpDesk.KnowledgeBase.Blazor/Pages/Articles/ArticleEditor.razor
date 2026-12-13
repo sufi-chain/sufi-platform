@@ -1,0 +1,362 @@
+@page "/panel/helpdesk/kb/articles/create"
+@page "/panel/helpdesk/kb/articles/{ArticleId:guid}/edit"
+@using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Components.Files
+@using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Tags
+@using SufiChain.SufiPlatform.Tags.Blazor.Components
+@attribute [Authorize(Policy = KnowledgeBasePermissions.Articles.Default)]
+@inherits KnowledgeBaseComponentBase
+
+<NavigationLock ConfirmExternalNavigation="@IsDirty" OnBeforeInternalNavigation="@ConfirmInternalNavigationAsync" />
+
+<SufiPageToolbar>
+    @if (!_editDenied)
+    {
+        <SbButton Color="SbColor.Primary" OnClick="@SaveDraftAsync" Loading="@IsOperationLoading(LoadingKeys.SaveDraft)" Disabled="@IsArchived">
+            <StartIcon><SbIcon Name="save" /></StartIcon>
+            <ChildContent>@L["KnowledgeBase:SaveDraft"]</ChildContent>
+        </SbButton>
+    }
+    else
+    {
+        <SbButton Color="SbColor.Primary" Disabled="true" title="@L["KnowledgeBase:SaveDraftRequiresPermission"]">
+            <StartIcon><SbIcon Name="save" /></StartIcon>
+            <ChildContent>@L["KnowledgeBase:SaveDraft"]</ChildContent>
+        </SbButton>
+    }
+    @if (!IsCreateMode)
+    {
+        <AuthorizeView Policy="@KnowledgeBasePermissions.Articles.Publish">
+            <SbButton Color="SbColor.Success" Variant="SbButtonVariant.Outline" OnClick="@PublishAsync" Loading="@IsOperationLoading(LoadingKeys.Publish)" Disabled="@IsArchived">
+                <StartIcon><SbIcon Name="send" /></StartIcon>
+                <ChildContent>@L["Publish"]</ChildContent>
+            </SbButton>
+        </AuthorizeView>
+        @if (_publishDenied)
+        {
+            <SbButton Color="SbColor.Success" Variant="SbButtonVariant.Outline" Disabled="true" title="@L["KnowledgeBase:PublishRequiresPermission"]">
+                <StartIcon><SbIcon Name="send" /></StartIcon>
+                <ChildContent>@L["Publish"]</ChildContent>
+            </SbButton>
+        }
+    }
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@BackToListAsync">
+        @L["Back"]
+    </SbButton>
+</SufiPageToolbar>
+
+<FileGalleryHost />
+
+@if (IsArchived)
+{
+    <SbAlert Severity="SbAlertSeverity.Warning" data-testid="archived-article">
+        @L["KnowledgeBase:CannotUpdateArchivedArticle"]
+    </SbAlert>
+}
+
+@if (_hasPendingPublication)
+{
+    <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Warning">@L["KnowledgeBase:PendingPublication"]</SbText>
+}
+
+<div class="kb-article-editor">
+    <section class="@MetadataPanelClass">
+        <div class="kb-editor-metadata__header">
+            <SbButton Type="button"
+                      Variant="SbButtonVariant.Ghost"
+                      Color="SbColor.Default"
+                      Class="kb-editor-metadata__toggle"
+                      aria-expanded="@(_metadataExpanded ? "true" : "false")"
+                      aria-controls="kb-editor-metadata-fields"
+                      OnClick="ToggleMetadataExpanded">
+                <span class="kb-editor-metadata__chevron">
+                    <SbIcon Name="chevron-down" Size="SbSize.Sm" />
+                </span>
+                <span class="kb-editor-metadata__title">@L["KnowledgeBase:ArticleDetails"]</span>
+                @if (!_metadataExpanded && !string.IsNullOrWhiteSpace(_title))
+                {
+                    <span class="kb-editor-metadata__summary">@_title</span>
+                }
+            </SbButton>
+            <div class="kb-editor-metadata__actions">
+                <SbText Variant="SbTextVariant.Caption" Color="@(IsDirty ? SbColor.Warning : SbColor.Muted)">
+                    @(IsDirty ? L["KnowledgeBase:UnsavedChanges"] : L["KnowledgeBase:SavedState"])
+                </SbText>
+                <div class="kb-editor-mode" role="tablist">
+                    <SbButton Size="SbSize.Sm"
+                              Variant="@(IsEditTab ? SbButtonVariant.Solid : SbButtonVariant.Ghost)"
+                              Color="SbColor.Primary"
+                              role="tab"
+                              aria-selected="@(IsEditTab ? "true" : "false")"
+                              OnClick="@(() => OnEditorModeTabChangedAsync("edit"))">
+                        @L["KnowledgeBase:Edit"]
+                    </SbButton>
+                    <SbButton Size="SbSize.Sm"
+                              Variant="@(!IsEditTab ? SbButtonVariant.Solid : SbButtonVariant.Ghost)"
+                              Color="SbColor.Primary"
+                              role="tab"
+                              aria-selected="@(!IsEditTab ? "true" : "false")"
+                              OnClick="@(() => OnEditorModeTabChangedAsync("preview"))">
+                        @L["KnowledgeBase:Preview"]
+                    </SbButton>
+                </div>
+            </div>
+        </div>
+        <div id="kb-editor-metadata-fields"
+             class="kb-editor-metadata__body"
+             hidden="@(!_metadataExpanded)">
+            <SbGrid Columns="12" Gap="4">
+                <SbGridItem Span="12" SpanMd="6">
+                    <SbTextField @bind-Value="_title" Label="@L["Title"]" Required="true" Disabled="@IsArchived" />
+                </SbGridItem>
+                <SbGridItem Span="12" SpanSm="6" SpanMd="3">
+                    <SbTextField @bind-Value="_slug" Label="@L["Slug"]" Placeholder="@L["KnowledgeBase:SlugPlaceholder"]" Disabled="@IsArchived" />
+                </SbGridItem>
+                <SbGridItem Span="12" SpanSm="6" SpanMd="3">
+                    @if (ProjectLanguageOptions.Count > 0)
+                    {
+                        <SbSimpleSelect TValue="string"
+                                        Value="@_languageCode"
+                                        ValueChanged="@OnLanguageChangedAsync"
+                                        Label="@L["Language"]"
+                                        Disabled="@(!ProjectId.HasValue)">
+                            @foreach (var language in ProjectLanguageOptions)
+                            {
+                                <SbSelectOption TValue="string"
+                                                Value="@language.LanguageCode"
+                                                Text="@GetLanguageOptionText(language)">
+                                    @GetLanguageOptionText(language)
+                                </SbSelectOption>
+                            }
+                        </SbSimpleSelect>
+                    }
+                    else
+                    {
+                        <SbTextField @bind-Value="_languageCode" Label="@L["Language"]" Required="true" />
+                    }
+                </SbGridItem>
+                <SbGridItem Span="12" SpanSm="6" SpanMd="4">
+                    <SbSimpleSelect TValue="string"
+                                    Value="@_projectIdText"
+                                    ValueChanged="@OnProjectChangedAsync"
+                                    Label="@L["Project"]"
+                                    Placeholder="@L["KnowledgeBase:SelectProject"]"
+                                    Searchable="true">
+                        <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["KnowledgeBase:SelectProject"]">@L["KnowledgeBase:SelectProject"]</SbSelectOption>
+                        @foreach (var project in _projects)
+                        {
+                            <SbSelectOption TValue="string" Value="@project.Id.ToString()" Text="@project.Name">@project.Name</SbSelectOption>
+                        }
+                    </SbSimpleSelect>
+                </SbGridItem>
+                <SbGridItem Span="12" SpanSm="6" SpanMd="4">
+                    <SbSimpleSelect TValue="string"
+                                    Value="@_categoryIdText"
+                                    ValueChanged="@((string? value) => _categoryIdText = value ?? string.Empty)"
+                                    Label="@L["Category"]"
+                                    Placeholder="@L["KnowledgeBase:SelectCategory"]"
+                                    Searchable="true"
+                                    Disabled="@(!ProjectId.HasValue)">
+                        <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["KnowledgeBase:SelectCategory"]">@L["KnowledgeBase:SelectCategory"]</SbSelectOption>
+                        @foreach (var category in _categories)
+                        {
+                            <SbSelectOption TValue="string" Value="@category.Id.ToString()" Text="@CategoryLabel(category)">@CategoryLabel(category)</SbSelectOption>
+                        }
+                    </SbSimpleSelect>
+                </SbGridItem>
+                <SbGridItem Span="12" SpanSm="6" SpanMd="4">
+                    <SbSimpleSelect TValue="string"
+                                    Value="@_visibility"
+                                    ValueChanged="@((string? value) => _visibility = value ?? ArticleVisibility.Public.ToString())"
+                                    Label="@L["Visibility"]">
+                        <SbSelectOption TValue="string" Value="@ArticleVisibility.Public.ToString()" Text="@L["ArticleVisibility:Public"]">@L["ArticleVisibility:Public"]</SbSelectOption>
+                        <SbSelectOption TValue="string" Value="@ArticleVisibility.Internal.ToString()" Text="@L["ArticleVisibility:Internal"]">@L["ArticleVisibility:Internal"]</SbSelectOption>
+                        <SbSelectOption TValue="string" Value="@ArticleVisibility.Private.ToString()" Text="@L["ArticleVisibility:Private"]">@L["ArticleVisibility:Private"]</SbSelectOption>
+                    </SbSimpleSelect>
+                    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["KnowledgeBase:VisibilityPublicHint"]</SbText>
+                    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["KnowledgeBase:VisibilityInternalHint"]</SbText>
+                    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["KnowledgeBase:VisibilityPrivateHint"]</SbText>
+                    <SbText>@EditorVisibilityHint</SbText>
+                    @if (ShowEditorPublicArticleLink && EditorPublicArticleUrl != null)
+                    {
+                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" Href="@EditorPublicArticleUrl" Target="_blank">
+                            <StartIcon><SbIcon Name="external-link" Size="SbSize.Sm" /></StartIcon>
+                            <ChildContent>@L["KnowledgeBase:OpenPublicArticle"]</ChildContent>
+                        </SbButton>
+                    }
+                    @if (ShowEditorPublicAccessSettingsLink && EditorProjectSettingsUrl != null)
+                    {
+                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Ghost" Href="@EditorProjectSettingsUrl">
+                            @(EditorProjectIsInactive ? L["KnowledgeBase:OpenProjectGeneralSettings"] : L["KnowledgeBase:PublicAccessSettings"])
+                        </SbButton>
+                    }
+                </SbGridItem>
+                <SbGridItem Span="12" SpanMd="8">
+                    <TagPicker Scope="@KBArticleTagConsts.TagScope"
+                               SelectedItems="_articleTags"
+                               SelectedItemsChanged="OnArticleTagsChangedAsync"
+                               SearchFunc="SearchArticleTagsAsync"
+                               OnCreateAsync="CreateArticleTagAsync"
+                               Label="@L["Tags"]"
+                               Placeholder="@L["KnowledgeBase:TagInputPlaceholder"]" />
+                </SbGridItem>
+                @* Metadata editor hidden for now — backing field _metadataJson still used on save/load.
+                <SbGridItem Span="12">
+                    <SbTextArea Value="@_metadataJson"
+                                ValueChanged="@((string? value) => _metadataJson = value ?? string.Empty)"
+                                Label="@L["Metadata"]"
+                                Placeholder="@L["KnowledgeBase:MetadataPlaceholder"]"
+                                Rows="3" />
+                </SbGridItem>
+                *@
+            </SbGrid>
+        </div>
+    </section>
+
+    <div class="@EditorShellClass"
+         dir="@EditorDirection"
+         lang="@_languageCode">
+        <div class="kb-editor-document">
+            <SbCard Class="kb-editor-content" NoPadding="true">
+                <ChildContent>
+                    <div class="kb-editor-canvas" hidden="@(!IsEditTab)">
+                        <SbRichTextEditor @ref="_articleEditor"
+                                          Value="@_content"
+                                          ValueChanged="@OnContentChanged"
+                                          OnShortcut="@HandleEditorShortcutAsync"
+                                          Mode="SbEditorMode.Wysiwyg"
+                                          ReadOnly="@IsArchived"
+                                          ContentFormat="SbContentFormat.Markdown"
+                                          Placeholder="@L["KnowledgeBase:WriteMarkdownHere"]"
+                                          EditorAriaLabel="@L["KnowledgeBase:Contents"]"
+                                          RightToLeft="@(EditorDirection == "rtl")"
+                                          UseToolbarContributors="true"
+                                          ToolbarScope="kb-article"
+                                          AiHooshvareKey="@PlatformHooshvareKeys.HelpDeskKbArticleEditor" />
+                    </div>
+                    <div class="kb-editor-canvas kb-editor-canvas--preview" hidden="@IsEditTab">
+                        <SbDocumentViewer Content="@_content"
+                                          Format="SbContentFormat.Markdown"
+                                          RightToLeft="@(EditorDirection == "rtl")"
+                                          Class="kb-editor-preview" />
+                    </div>
+                </ChildContent>
+            </SbCard>
+            @if (ShowHooshvare)
+            {
+                @* Composer-only prompt pinned over the document; replies land inline as suggestions. *@
+                <HooshvareEditorBubble Class="kb-editor-hooshvare-bubble"
+                                     Title="@_hooshvareDisplayName"
+                                     ConversationTitle="@_hooshvareDisplayName"
+                                     IsAvailable="@(_canUseAi && _aiAvailable)"
+                                     UnavailableMessage="@(_aiUnavailableDetail ?? L["KnowledgeBase:AiUnavailable"].Value)"
+                                     State="@_hooshvareState"
+                                     ComposerSessionId="@_aiSession?.SessionId"
+                                     HooshvareId="@(_aiSession?.HooshvareId ?? Guid.Empty)"
+                                     WorkspaceId="@(_aiSession?.WorkspaceId ?? Guid.Empty)"
+                                     AllowUserModelSelection="@_allowUserModelSelection"
+                                     AllowComposerEmoji="@_allowComposerEmoji"
+                                     AllowComposerAudio="@_allowComposerAudio"
+                                     AllowComposerAttachment="@_allowComposerAttachment"
+                                     ShowContextUsage="@_allowComposerContext"
+                                     ModelConfigurationId="@_modelConfigurationId"
+                                     ModelConfigurationIdChanged="@OnModelConfigurationIdChangedAsync"
+                                     HooshvareKey="@_resolvedHooshvareKey"
+                                     ShortcutPrompts="@_shortcutPrompts"
+                                     OnShortcutSelected="@ApplyHooshvareShortcutAsync"
+                                     ReplyPreview="@_hooshvareReplyPreview"
+                                     ReplyPreviewDismissed="@DismissHooshvareReplyPreviewAsync"
+                                     OnOpenConversation="@OpenHooshvareConversationAsync"
+                                     OnSendMessage="@SendHooshvareMessageAsync" />
+            }
+        </div>
+        @if (ShowHooshvare)
+        {
+            @* Conversation timeline and context usage in a collapsible side rail. *@
+            <HooshvareEditorRail Class="kb-editor-hooshvare-rail"
+                               Title="@_hooshvareDisplayName"
+                               ConversationTitle="@_hooshvareDisplayName"
+                               ConfiguredWorkspaceName="@_configuredWorkspaceName"
+                               IsAvailable="@(_canUseAi && _aiAvailable)"
+                               UnavailableMessage="@(_aiUnavailableDetail ?? L["KnowledgeBase:AiUnavailable"].Value)"
+                               State="@_hooshvareState"
+                               ComposerSessionId="@_aiSession?.SessionId"
+                               Pinned="@_hooshvareRailPinned"
+                               PinnedChanged="@OnHooshvareRailPinnedChangedAsync"
+                               HooshvareId="@(_aiSession?.HooshvareId ?? Guid.Empty)"
+                               WorkspaceId="@(_aiSession?.WorkspaceId ?? Guid.Empty)"
+                               AllowUserModelSelection="@_allowUserModelSelection"
+                               ShowContextUsage="@_allowComposerContext"
+                               ModelConfigurationId="@_modelConfigurationId"
+                               ModelConfigurationIdChanged="@OnModelConfigurationIdChangedAsync"
+                               OnSendMessage="@SendHooshvareMessageAsync" />
+        }
+    </div>
+    @if (ShowStorageStatus && _storageStatus != null)
+    {
+        <SbCard Class="kb-editor-storage">
+            <ChildContent>
+                <SbStack Direction="SbStackDirection.Column" Gap="1">
+                    <SbText Weight="SbFontWeight.Semibold">@L["KnowledgeBase:StorageStatus"]</SbText>
+                    <SbText Variant="SbTextVariant.Caption" Color="@(_storageStatus.HasConflicts || _storageStatus.IsDirty ? SbColor.Warning : SbColor.Muted)">
+                        @L[$"StorageType:{_storageStatus.StorageType}"] · @_storageStatus.CurrentBranch
+                        @if (!string.IsNullOrWhiteSpace(_storageStatus.HeadCommitHash))
+                        {
+                            <span> · @ShortCommit(_storageStatus.HeadCommitHash)</span>
+                        }
+                    </SbText>
+                    @if (_storageStatus.HasConflicts)
+                    {
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Warning">@L["KnowledgeBase:GitConflictWarning"]</SbText>
+                    }
+                    else if (_storageStatus.IsDirty)
+                    {
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Warning">@L["KnowledgeBase:GitDirtyWarning"]</SbText>
+                    }
+                    <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true">
+                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@RefreshStorageStatusAsync" Loading="@IsOperationLoading(LoadingKeys.Storage)">@L["KnowledgeBase:RefreshStorageStatus"]</SbButton>
+                        @if (!IsCreateMode)
+                        {
+                            <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@SaveDraftAsync" Loading="@IsOperationLoading(LoadingKeys.SaveDraft)">@L["KnowledgeBase:CommitCurrentDraft"]</SbButton>
+                        }
+                    </SbStack>
+                </SbStack>
+           </ChildContent>
+       </SbCard>
+   }
+</div>
+
+<SbDrawer Open="@IsToolDrawerOpen"
+          OpenChanged="@OnToolDrawerOpenChangedAsync"
+          Placement="SbDrawerPlacement.End"
+          Width="max(480px, 40%)"
+          Title="@ToolDrawerTitle">
+    @if (_activeTool == EditorTool.Media)
+    {
+        @if (!IsCreateMode && ArticleId.HasValue)
+        {
+            <ArticleAttachments ArticleId="@ArticleId.Value" ProjectKey="@_selectedProject?.Key" Attachments="@(_article?.Attachments ?? [])" OnInsertMarkdown="@InsertAttachmentMarkdownAsync" />
+        }
+        else
+        {
+            <SbText Color="SbColor.Muted">@L["KnowledgeBase:SaveBeforeManagingMedia"]</SbText>
+        }
+    }
+    else if (_activeTool == EditorTool.Versions)
+    {
+        <ArticleVersionsPanel Versions="@_versions" CurrentContent="@_content" SelectedVersion="@_selectedVersion" SelectedVersionContent="@_selectedVersionContent" OnSelectVersion="@SelectVersionAsync" OnRestore="@RestoreVersionAsync" CanRestore="@_canRestoreVersion" />
+    }
+    else if (_activeTool == EditorTool.Rag)
+    {
+        @if (HasRagWorkspace)
+        {
+            <ArticleRagPanel Article="@_article" OnRetry="@RetryIndexingAsync" OnSmokeTest="@RunRagSmokeTestAsync" SmokeResult="@_ragSmokeResult" Loading="@IsOperationLoading(LoadingKeys.Rag)" SmokeLoading="@IsOperationLoading(LoadingKeys.RagSmoke)" />
+        }
+        else
+        {
+            <SbText Color="SbColor.Muted">@L["KnowledgeBase:RagWorkspaceNotConfigured"]</SbText>
+        }
+    }
+</SbDrawer>
+
+
+<FileImportDialog Open="@_importDialogOpen" OpenChanged="@OnImportDialogOpenChangedAsync" OnImported="@ImportMarkdownAsync" ProjectKey="@_selectedProject?.Key" />

@@ -1,0 +1,15 @@
+@inherits SufiFormsComponentBase
+@using SufiChain.SufiPlatform.SufiForms.Enums
+@using SufiChain.SufiPlatform.SufiForms.Forms.Dtos
+
+<SbForm Model="@Values">
+    <SbStack Gap="3">
+        @foreach (var field in Definition.Fields.OrderBy(f => f.DisplayOrder))
+        {
+            <DynamicFieldEditor Field="@field"
+                                Values="@Values"
+                                ValuesChanged="@ValuesChanged"
+                                TagScope="@Definition.TagScope" />
+        }
+    </SbStack>
+</SbForm>

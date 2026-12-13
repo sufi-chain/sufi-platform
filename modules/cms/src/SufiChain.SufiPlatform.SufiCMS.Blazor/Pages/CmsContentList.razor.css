@@ -1,0 +1,21 @@
+::deep .cms-pages__choice {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sb-space-3, 0.75rem);
+    padding: var(--sb-space-3, 0.75rem);
+    border: 1px solid var(--sb-color-border, rgba(0, 0, 0, 0.15));
+    border-radius: var(--sb-radius-sm, 0.25rem);
+}
+
+.cms-pages__templates {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+    gap: 0.75rem;
+    max-height: 26rem;
+    overflow: auto;
+}
+
+::deep .cms-pages__template--selected {
+    outline: 2px solid var(--sb-color-primary, currentColor);
+    outline-offset: -2px;
+}

@@ -1,0 +1,13 @@
+@inherits DashboardComponentBase
+
+@if (Visible)
+{
+    <nav class="sb-dashboard__chat-agent" aria-label="@L["Dashboard:ChatAgent"]">
+        <a class="sb-dashboard-shortcut" href="@Href" aria-label="@L["Dashboard:ChatAgent"]">
+            <span class="sb-dashboard-shortcut__icon" aria-hidden="true">
+                <SbIcon Name="sparkles" Size="SbSize.Sm" />
+            </span>
+            <span class="sb-dashboard-shortcut__label">@L["Dashboard:ChatAgent"]</span>
+        </a>
+    </nav>
+}

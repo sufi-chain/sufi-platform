@@ -6,7 +6,7 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../../pro-modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.LiveChat.Domain/SufiChain.SufiPlatform.HelpDesk.LiveChat.Domain.csproj" />
+    <ProjectReference Include="../../../modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.LiveChat.Domain/SufiChain.SufiPlatform.HelpDesk.LiveChat.Domain.csproj" />
     <PackageReference Include="Volo.Abp.Autofac" Version="$(AbpVersion)" />
     <PackageReference Include="Volo.Abp.TestBase" Version="$(AbpVersion)" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />

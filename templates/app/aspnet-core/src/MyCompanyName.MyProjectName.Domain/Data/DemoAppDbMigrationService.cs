@@ -13,6 +13,7 @@ using Volo.Abp.DependencyInjection;
 using SufiChain.SufiPlatform.Identity;
 using SufiChain.SufiPlatform.Tenants;
 using Volo.Abp.MultiTenancy;
+using MyCompanyName.MyProjectName.MultiTenancy;
 
 namespace MyCompanyName.MyProjectName.Data
 {
@@ -48,6 +49,13 @@ namespace MyCompanyName.MyProjectName.Data
             await SeedDataAsync();
 
             Logger.LogInformation($"Successfully completed host database migrations.");
+
+            if (!MultiTenancyConsts.IsEnabled)
+            {
+                Logger.LogInformation("Successfully completed all database migrations.");
+                Logger.LogInformation("You can safely end this process...");
+                return;
+            }
 
             var tenants = await _tenantRepository.GetListAsync(includeDetails: true);
 

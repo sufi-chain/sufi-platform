@@ -1,0 +1,68 @@
+@namespace SufiChain.SufiPlatform.SufiForms.Blazor.Components
+@inherits SufiFormsComponentBase
+
+<HooshvareChatWidget Open="@Open"
+                   Class="hooshvare-chat-widget--wide"
+                   OpenChanged="@OnOpenChangedAsync"
+                   Title="@ConversationTitle"
+                   IsAvailable="@IsAvailable"
+                   UnavailableMessage="@UnavailableMessage"
+                   ConfiguredWorkspaceName="@ConfiguredWorkspaceName"
+                   EmptyText="@(Mode == FormsHooshvareMode.Analyst ? L["Forms.Hooshvare.AnalystHint"].Value : L["Forms.Hooshvare.AssistantHint"].Value)"
+                   State="@MessengerState"
+                   ComposerSessionId="@MessengerState.SelectedSessionId"
+                   HasActiveConversation="@HasActiveConversation"
+                   ConversationTitle="@ConversationTitle"
+                   ShowSessionStateControls="true"
+                   ShowPersistToggle="true"
+                   PersistChatSession="@PersistChatSession"
+                   PersistChatSessionChanged="@OnPersistChatSessionChangedAsync"
+                   ShowContextUsage="@_allowComposerContext"
+                   RequireSessionForRichActions="true"
+                   SessionContextSummary="@SessionContextSummary"
+                   ShortcutPrompts="@ShortcutPrompts"
+                   HooshvareKey="@HooshvareKey"
+                   OnShortcutSelected="@OnShortcutSelectedAsync"
+                   OnSendMessage="@OnSendMessageAsync"
+                   HooshvareId="@(_resolvedHooshvareId ?? Guid.Empty)"
+                   WorkspaceId="@_resolvedWorkspaceId"
+                   AllowUserModelSelection="@_allowUserModelSelection"
+                   AllowComposerEmoji="@_allowComposerEmoji"
+                   AllowComposerAudio="@_allowComposerAudio"
+                   AllowComposerAttachment="@_allowComposerAttachment"
+                   ModelConfigurationId="@_modelConfigurationId"
+                   ModelConfigurationIdChanged="@OnModelConfigurationIdChangedAsync">
+    <HeaderCaption>
+        @(L["Forms.Form"]): @EffectiveFormDisplayName
+    </HeaderCaption>
+    <PanelControls>
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true" Align="SbAlign.Center">
+            <SbButton Size="SbSize.Sm"
+                      Disabled="@IsBusy"
+                      Variant="@(Mode == FormsHooshvareMode.Analyst ? SbButtonVariant.Solid : SbButtonVariant.Outline)"
+                      OnClick="@(() => SetModeAsync(FormsHooshvareMode.Analyst))">
+                @L["Forms.Hooshvare.AnalystTab"]
+            </SbButton>
+            <SbButton Size="SbSize.Sm"
+                      Disabled="@IsBusy"
+                      Variant="@(Mode == FormsHooshvareMode.Assistant ? SbButtonVariant.Solid : SbButtonVariant.Outline)"
+                      OnClick="@(() => SetModeAsync(FormsHooshvareMode.Assistant))">
+                @L["Forms.Hooshvare.AssistantTab"]
+            </SbButton>
+
+            @if (Mode == FormsHooshvareMode.Assistant)
+            {
+                <SbSwitch Value="@IsConfirmed"
+                          Disabled="@IsBusy"
+                          ValueChanged="@OnConfirmedChangedAsync"
+                          Label="@L["Forms.Hooshvare.ConfirmMutations"]" />
+                <SbText Variant="SbTextVariant.Caption" Color="@(IsConfirmed ? SbColor.Warning : SbColor.Muted)">
+                    @(IsConfirmed ? L["Forms.Hooshvare.ModeConfirmed"] : L["Forms.Hooshvare.ModePreview"])
+                </SbText>
+            }
+        </SbStack>
+
+    </PanelControls>
+
+
+</HooshvareChatWidget>

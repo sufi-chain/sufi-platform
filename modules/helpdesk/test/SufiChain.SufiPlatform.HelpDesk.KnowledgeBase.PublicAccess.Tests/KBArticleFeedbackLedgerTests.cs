@@ -1,0 +1,110 @@
+using Microsoft.Extensions.Caching.Distributed;
+using NSubstitute;
+using Shouldly;
+using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Feedback;
+using Volo.Abp.DependencyInjection;
+using Volo.Abp.Guids;
+using Volo.Abp.MultiTenancy;
+using Volo.Abp.Timing;
+using Volo.Abp.Users;
+using Xunit;
+
+namespace SufiChain.SufiPlatform.HelpDesk.KnowledgeBase;
+
+public class KBArticleFeedbackLedgerTests
+{
+    [Fact]
+    public async Task The_same_visitor_or_user_cannot_vote_twice()
+    {
+        var cache = new DictionaryCache();
+        var visitor = Service(cache, userId: null);
+        var articleId = Guid.NewGuid();
+        var projectId = Guid.NewGuid();
+
+        var first = await visitor.CreateAsync(Input(projectId, articleId, helpful: true, visitorId: "visitor-a"));
+        var second = await visitor.CreateAsync(Input(projectId, articleId, helpful: false, visitorId: "visitor-a"));
+        var other = await visitor.CreateAsync(Input(projectId, articleId, helpful: false, visitorId: "visitor-b"));
+
+        first.AlreadyRecorded.ShouldBeFalse();
+        second.AlreadyRecorded.ShouldBeTrue();
+        second.Id.ShouldBe(first.Id);
+        second.Helpful.ShouldBeTrue();
+        other.AlreadyRecorded.ShouldBeFalse();
+        other.Id.ShouldNotBe(first.Id);
+
+        var userId = Guid.NewGuid();
+        var user = Service(cache, userId);
+        var userFirst = await user.CreateAsync(Input(projectId, articleId, helpful: true, visitorId: "visitor-c"));
+        var userSecond = await user.CreateAsync(Input(projectId, articleId, helpful: false, visitorId: "visitor-d"));
+        userSecond.AlreadyRecorded.ShouldBeTrue();
+        userSecond.Id.ShouldBe(userFirst.Id);
+        userSecond.Helpful.ShouldBeTrue();
+    }
+
+    private static KBArticleFeedbackAppService Service(IDistributedCache cache, Guid? userId)
+    {
+        var service = new KBArticleFeedbackAppService(cache, new SequenceGuidGenerator());
+        var user = Substitute.For<ICurrentUser>();
+        user.Id.Returns(userId);
+        var clock = Substitute.For<IClock>();
+        clock.Now.Returns(new DateTime(2026, 11, 19, 0, 0, 0, DateTimeKind.Utc));
+        var tenant = Substitute.For<ICurrentTenant>();
+        tenant.Id.Returns((Guid?)null);
+        var lazy = Substitute.For<IAbpLazyServiceProvider>();
+        lazy.LazyGetRequiredService<ICurrentUser>().Returns(user);
+        lazy.LazyGetRequiredService<IClock>().Returns(clock);
+        lazy.LazyGetRequiredService<ICurrentTenant>().Returns(tenant);
+        service.LazyServiceProvider = lazy;
+        return service;
+    }
+
+    private sealed class SequenceGuidGenerator : IGuidGenerator
+    {
+        private int _n;
+
+        public Guid Create() => Guid.Parse($"00000000-0000-0000-0000-{++_n:D12}");
+    }
+
+    private sealed class DictionaryCache : IDistributedCache
+    {
+        private readonly Dictionary<string, byte[]> _values = new(StringComparer.Ordinal);
+
+        public byte[]? Get(string key) => _values.TryGetValue(key, out var value) ? value : null;
+
+        public Task<byte[]?> GetAsync(string key, CancellationToken token = default) => Task.FromResult(Get(key));
+
+        public void Refresh(string key)
+        {
+        }
+
+        public Task RefreshAsync(string key, CancellationToken token = default) => Task.CompletedTask;
+
+        public void Remove(string key) => _values.Remove(key);
+
+        public Task RemoveAsync(string key, CancellationToken token = default)
+        {
+            Remove(key);
+            return Task.CompletedTask;
+        }
+
+        public void Set(string key, byte[] value, DistributedCacheEntryOptions options) => _values[key] = value;
+
+        public Task SetAsync(string key, byte[] value, DistributedCacheEntryOptions options, CancellationToken token = default)
+        {
+            Set(key, value, options);
+            return Task.CompletedTask;
+        }
+    }
+
+    private static CreateKBArticleFeedbackDto Input(Guid projectId, Guid articleId, bool helpful, string visitorId)
+    {
+        return new CreateKBArticleFeedbackDto
+        {
+            ProjectId = projectId,
+            ArticleId = articleId,
+            LanguageCode = "fa",
+            Helpful = helpful,
+            VisitorId = visitorId
+        };
+    }
+}

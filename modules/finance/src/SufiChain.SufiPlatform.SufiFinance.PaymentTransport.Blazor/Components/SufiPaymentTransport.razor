@@ -1,0 +1,68 @@
+@using SufiChain.SufiBlazor.Components
+@using SufiChain.SufiBlazor.Components.Forms
+@using SufiChain.SufiBlazor.Components.Layout
+@using SufiChain.SufiBlazor.Components.Typography
+@using SufiChain.SufiPlatform.SufiFinance.Payments
+@inherits SufiFinancePaymentTransportComponentBase
+
+@if (Transport is not null)
+{
+    @if (IsRedirect)
+    {
+        <SbAlert Severity="SbAlertSeverity.Info">@L["Payments:Redirecting"]</SbAlert>
+    }
+    else if (IsForm)
+    {
+        <form method="post" action="@Transport.Url" id="@FormId">
+            @foreach (var field in Transport.HiddenFields)
+            {
+                <input type="hidden" name="@field.Key" value="@field.Value" />
+            }
+            <SbButton Color="SbColor.Primary" OnClick="@SubmitFormAsync">@L["Payments:ContinueToGateway"]</SbButton>
+        </form>
+    }
+    else if (IsInstructions)
+    {
+        <SbStack Direction="SbStackDirection.Column" Gap="3">
+            <SbAlert Severity="SbAlertSeverity.Info">@L["Payments:ManualInstructions"]</SbAlert>
+            @if (Field(ManualPaymentProviderConsts.BankNameParameter) is { } bank)
+            {
+                <SbText>@L["Payments:BankName"]: @bank</SbText>
+            }
+            @if (Field(ManualPaymentProviderConsts.AccountHolderParameter) is { } holder)
+            {
+                <SbText>@L["Payments:AccountHolder"]: @holder</SbText>
+            }
+            @if (Field(ManualPaymentProviderConsts.IbanParameter) is { } iban)
+            {
+                <SbText>@L["Payments:Iban"]: @iban</SbText>
+            }
+            @if (Field(ManualPaymentProviderConsts.AmountParameter) is { } amount && Field(ManualPaymentProviderConsts.CurrencyCodeParameter) is { } currency)
+            {
+                <SbText>@L["Payments:Amount"]: @FormatInstructionAmount(amount, currency)</SbText>
+            }
+            @if (Field(ManualPaymentProviderConsts.TrackingNumberParameter) is { } tracking)
+            {
+                <SbText>@L["Payments:TrackingNumber"]: @tracking</SbText>
+            }
+            @if (Field(ManualPaymentProviderConsts.InstructionsParameter) is { } instructions)
+            {
+                <SbText>@instructions</SbText>
+            }
+            @if (_submitted)
+            {
+                <SbAlert Severity="SbAlertSeverity.Success">@L["Payments:TransferSubmitted"]</SbAlert>
+            }
+            else if (PaymentId.HasValue)
+            {
+                <SbTextField @bind-Value="_transferReference" Label="@L["Payments:TransferReference"]" Required="true" />
+                <SbTextField @bind-Value="_receiptNote" Label="@L["Payments:ReceiptNote"]" />
+                <SbButton Color="SbColor.Primary" OnClick="@SubmitTransferAsync" Loading="@IsOperationLoading(LoadingKeys.Submit)">@L["Payments:SubmitTransfer"]</SbButton>
+            }
+        </SbStack>
+    }
+    else
+    {
+        <SbAlert Severity="SbAlertSeverity.Danger">@L["Payments:UnsupportedTransport"]</SbAlert>
+    }
+}

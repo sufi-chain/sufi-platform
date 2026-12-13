@@ -1,0 +1,73 @@
+@namespace SufiChain.SufiPlatform.HelpDesk.Ticketing.Blazor.Components
+@inherits TicketingComponentBase
+
+<div class="ticket-comment-content @Class">
+    @if (_location != null)
+    {
+        <div class="ticket-comment-content__location">
+            <SbMapPreview Latitude="@_location.Latitude"
+                          Longitude="@_location.Longitude"
+                          AccuracyMeters="@_location.AccuracyMeters"
+                          Label="@(_location.Label ?? L["Ticketing:LocationShared"].Value)"
+                          Height="160px"
+                          OpenExternalOnClick="true"
+                          Class="ticket-comment-content__map" />
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(_displayBody))
+    {
+        <SbText Class="ticket-comment-content__body" dir="auto" Style="white-space: pre-wrap; text-align: start;">@_displayBody</SbText>
+    }
+
+    @if (Attachments is { Count: > 0 })
+    {
+        <div class="ticket-comment-content__attachments">
+            @foreach (var attachment in Attachments)
+            {
+                <div class="@GetAttachmentClass(attachment)">
+                    @if (IsImageMime(attachment.MimeType))
+                    {
+                        <div class="ticket-comment-content__image-frame">
+                            <FileImage FileId="@attachment.FileId"
+                                       DirectUrl="@attachment.Url"
+                                       Size="FileImageSize.Medium"
+                                       Class="ticket-comment-content__image"
+                                       Alt="@attachment.FileName" />
+                        </div>
+                        <div class="ticket-comment-content__file-meta">
+                            <FileDownloadLink FileId="@attachment.FileId"
+                                              DirectUrl="@attachment.Url"
+                                              Text="@attachment.FileName"
+                                              AsButton="false"
+                                              ShowSize="true"
+                                              Class="ticket-comment-content__file-link" />
+                            @if (AttachmentActions != null)
+                            {
+                                <div class="ticket-comment-content__actions">
+                                    @AttachmentActions(attachment)
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="ticket-comment-content__file-card-inner">
+                            <FileDownloadLink FileId="@attachment.FileId"
+                                              DirectUrl="@attachment.Url"
+                                              Text="@attachment.FileName"
+                                              AsButton="true"
+                                              ShowSize="true"
+                                              Class="ticket-comment-content__file-btn" />
+                            @if (AttachmentActions != null)
+                            {
+                                <div class="ticket-comment-content__actions">
+                                    @AttachmentActions(attachment)
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>

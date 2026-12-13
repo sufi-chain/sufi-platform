@@ -1,0 +1,171 @@
+.livechat-console-rail {
+    --livechat-console-rail-width: 3.75rem;
+    --livechat-console-panel-width: 17.5rem;
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    min-width: var(--livechat-console-rail-width);
+    position: relative;
+    z-index: 4;
+}
+
+.livechat-console-rail__icons {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    width: var(--livechat-console-rail-width);
+    height: 100%;
+    min-height: 0;
+    background: var(--sb-color-surface-variant, var(--sb-color-surface));
+    z-index: 2;
+}
+
+.livechat-console-rail--end .livechat-console-rail__icons {
+    border-inline-start: 1px solid var(--sb-color-border-subtle, var(--sb-color-border));
+}
+
+.livechat-console-rail--start .livechat-console-rail__icons {
+    border-inline-end: 1px solid var(--sb-color-border-subtle, var(--sb-color-border));
+}
+
+.livechat-console-rail__nav {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    flex: 1;
+    min-height: 0;
+    padding: 0.75rem 0.35rem;
+    overflow: auto;
+}
+
+.livechat-console-rail__footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    flex-shrink: 0;
+    padding: 0.5rem 0.35rem 0.75rem;
+    border-top: 1px solid var(--sb-color-border-subtle, var(--sb-color-border));
+}
+
+::deep .livechat-console-rail__item.sb-icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    padding: 0;
+    border: none;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--sb-color-text-muted, var(--sb-color-muted, inherit));
+    cursor: pointer;
+}
+
+::deep .livechat-console-rail__item.sb-icon-button:hover {
+    background: var(--sb-color-surface-hover, rgba(127, 127, 127, 0.12));
+    color: var(--sb-color-text, inherit);
+}
+
+::deep .livechat-console-rail__item--active.sb-icon-button {
+    background: color-mix(in srgb, var(--sb-color-primary) 16%, transparent);
+    color: var(--sb-color-primary-text);
+}
+
+.livechat-console-rail__panel {
+    display: flex;
+    flex-direction: column;
+    width: 0;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--sb-color-surface);
+    border-inline-start: 0 solid transparent;
+    border-inline-end: 0 solid transparent;
+    transition: width 0.25s ease;
+    z-index: 1;
+}
+
+.livechat-console-rail__panel--visible,
+.livechat-console-rail--pinned .livechat-console-rail__panel,
+.livechat-console-rail:hover .livechat-console-rail__panel {
+    width: var(--livechat-console-panel-width);
+}
+
+.livechat-console-rail--end .livechat-console-rail__panel--visible,
+.livechat-console-rail--end.livechat-console-rail--pinned .livechat-console-rail__panel,
+.livechat-console-rail--end:hover .livechat-console-rail__panel {
+    border-inline-start-width: 1px;
+    border-inline-start-color: var(--sb-color-border-subtle, var(--sb-color-border));
+}
+
+.livechat-console-rail--start .livechat-console-rail__panel--visible,
+.livechat-console-rail--start.livechat-console-rail--pinned .livechat-console-rail__panel,
+.livechat-console-rail--start:hover .livechat-console-rail__panel {
+    border-inline-end-width: 1px;
+    border-inline-end-color: var(--sb-color-border-subtle, var(--sb-color-border));
+}
+
+.livechat-console-rail__panel-header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-shrink: 0;
+    min-height: 2.75rem;
+    padding: 0.625rem 1rem;
+    border-bottom: 1px solid var(--sb-color-border-subtle, var(--sb-color-border));
+}
+
+.livechat-console-rail__panel-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--sb-color-text, inherit);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.livechat-console-rail__panel-body {
+    flex: 1;
+    min-height: 0;
+    min-width: var(--livechat-console-panel-width);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0;
+}
+
+/* When not pinned, overlay the expand panel over the transcript so hover does not reflow the grid. */
+.livechat-console-rail--end:not(.livechat-console-rail--pinned) .livechat-console-rail__panel {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: var(--livechat-console-rail-width);
+    box-shadow: -8px 0 24px rgba(0, 0, 0, 0.12);
+}
+
+.livechat-console-rail--start:not(.livechat-console-rail--pinned) .livechat-console-rail__panel {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--livechat-console-rail-width);
+    box-shadow: 8px 0 24px rgba(0, 0, 0, 0.12);
+}
+
+[dir="rtl"] .livechat-console-rail--end:not(.livechat-console-rail--pinned) .livechat-console-rail__panel {
+    box-shadow: 8px 0 24px rgba(0, 0, 0, 0.12);
+}
+
+[dir="rtl"] .livechat-console-rail--start:not(.livechat-console-rail--pinned) .livechat-console-rail__panel {
+    box-shadow: -8px 0 24px rgba(0, 0, 0, 0.12);
+}
+
+.livechat-console-rail--pinned .livechat-console-rail__panel {
+    position: relative;
+    inset: auto;
+    box-shadow: none;
+}

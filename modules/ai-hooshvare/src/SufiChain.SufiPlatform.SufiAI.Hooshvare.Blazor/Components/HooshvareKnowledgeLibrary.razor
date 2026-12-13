@@ -1,0 +1,130 @@
+@using SufiChain.SufiPlatform.FileManager.Blazor.Public.Components.Upload
+@using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare
+@inherits AIHooshvareComponentBase
+
+<section class="hooshvare-knowledge-library" aria-labelledby="@_headingId">
+    <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true">
+        <SbText id="@_headingId" Weight="SbFontWeight.Semibold">@L["Hooshvare:KnowledgeLibrary"]</SbText>
+        <SbButton Size="SbSize.Sm"
+                  Variant="SbButtonVariant.Outline"
+                  Loading="@_loading"
+                  OnClick="@LoadAsync">
+            <StartIcon><SbIcon Name="refresh" /></StartIcon>
+            <ChildContent>@L["Hooshvare:KnowledgeLibraryRefresh"]</ChildContent>
+        </SbButton>
+        <SbButton Size="SbSize.Sm"
+                  Variant="SbButtonVariant.Outline"
+                  Loading="@_reindexing"
+                  Disabled="@(_library == null || _library.Files.Count == 0)"
+                  OnClick="@ReindexAsync">
+            <StartIcon><SbIcon Name="database" /></StartIcon>
+            <ChildContent>@L["Hooshvare:KnowledgeLibraryReindex"]</ChildContent>
+        </SbButton>
+        <SbButton Size="SbSize.Sm"
+                  Variant="SbButtonVariant.Ghost"
+                  Loading="@_reconverting"
+                  Disabled="@(_library == null || _library.Files.Count == 0 || _reindexing)"
+                  OnClick="@ReconvertAsync">
+            <StartIcon><SbIcon Name="sparkles" /></StartIcon>
+            <ChildContent>@L["Hooshvare:KnowledgeLibraryReconvert"]</ChildContent>
+        </SbButton>
+    </SbStack>
+
+    <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@L["Hooshvare:KnowledgeLibraryHint"]</SbText>
+    <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@L["Hooshvare:KnowledgeLibraryVisionHint"]</SbText>
+    @if (_library != null)
+    {
+        <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@GetLimitsHint(_library)</SbText>
+    }
+
+    @if (_loadFailed)
+    {
+        <SbAlert Severity="SbAlertSeverity.Danger">@L["Hooshvare:KnowledgeLibraryUnavailable"]</SbAlert>
+    }
+    else if (_library != null)
+    {
+        @if (!_library.IsRagAvailable)
+        {
+            <SbAlert Severity="SbAlertSeverity.Warning">@L["Hooshvare:KnowledgeLibraryRagUnavailable"]</SbAlert>
+        }
+
+        <PublicFileUploader StructureKey="@_library.StructureKey"
+                            EntityType="@_library.EntityType"
+                            EntityId="@HooshvareId"
+                            FolderPath="@_library.FolderPath"
+                            AutoConfirm="true"
+                            AllowMultiple="true"
+                            Accept="@_library.AcceptedExtensions"
+                            Title="@L["Hooshvare:KnowledgeLibraryUploadTitle"]"
+                            Description="@L["Hooshvare:KnowledgeLibraryUploadDescription"]"
+                            BrowseButtonText="@L["Hooshvare:KnowledgeLibraryBrowse"]"
+                            RemoveButtonText="@L["Hooshvare:KnowledgeLibraryRemoveFile"]"
+                            Uploaded="@OnUploadedAsync"
+                            UploadFailed="@OnUploadFailedAsync" />
+
+        @if (_library.Files.Count == 0)
+        {
+            <SbEmptyState Title="@L["Hooshvare:KnowledgeLibraryEmpty"]" />
+        }
+        else
+        {
+            <SbDataGrid TItem="HooshvareKnowledgeFileDto"
+                        Items="@_library.Files"
+                        ShowPagination="false"
+                        ShowPageSizeSelector="false"
+                        ShowColumnFilters="false"
+                        ShowFilterBar="false"
+                        Class="hooshvare-knowledge-library__table">
+                <ChildContent>
+                    <SbColumn TItem="HooshvareKnowledgeFileDto" Title="@L["Hooshvare:KnowledgeLibraryFileName"]">
+                        <CellTemplate Context="cell">
+                            @cell.Item.FileName
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="HooshvareKnowledgeFileDto" Title="@L["Hooshvare:KnowledgeLibraryStatus"]">
+                        <CellTemplate Context="cell">
+                            <SbStack Direction="SbStackDirection.Column" Gap="1">
+                                <SbBadge Color="@GetStatusColor(cell.Item.Status)">@GetStatusLabel(cell.Item)</SbBadge>
+                                @if (cell.Item.Status == HooshvareKnowledgeFileStatus.Failed && !string.IsNullOrWhiteSpace(cell.Item.ErrorCode))
+                                {
+                                    <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Danger">@GetErrorText(cell.Item)</SbText>
+                                }
+                                @if (cell.Item.SkippedParts > 0)
+                                {
+                                    <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Warning">@L["Hooshvare:KnowledgeLibrarySkipped", cell.Item.SkippedParts]</SbText>
+                                }
+                                @if (cell.Item.ConversionTokens > 0)
+                                {
+                                    <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@L["Hooshvare:KnowledgeLibraryTokens", cell.Item.ConversionTokens.Value.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)]</SbText>
+                                }
+                            </SbStack>
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="HooshvareKnowledgeFileDto" Title="@L["Hooshvare:KnowledgeLibrarySize"]">
+                        <CellTemplate Context="cell">
+                            @FormatSize(cell.Item.SizeInBytes)
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="HooshvareKnowledgeFileDto" Title="@L["Hooshvare:KnowledgeLibraryUploadedAt"]">
+                        <CellTemplate Context="cell">
+                            @FormatTime(cell.Item.CreationTime)
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="HooshvareKnowledgeFileDto" Title="@L["Actions"]" Sortable="false">
+                        <CellTemplate Context="cell">
+                            <SbTooltip Text="@L["Hooshvare:KnowledgeLibraryDelete"]">
+                                <SbIconButton Size="SbSize.Sm"
+                                              Color="SbColor.Danger"
+                                              Loading="@_deletingIds.Contains(cell.Item.FileId)"
+                                              AriaLabel="@L["Hooshvare:KnowledgeLibraryDelete"]"
+                                              OnClick="@(() => DeleteAsync(cell.Item))">
+                                    <Icon><SbIcon Name="trash" Size="SbSize.Sm" /></Icon>
+                                </SbIconButton>
+                            </SbTooltip>
+                        </CellTemplate>
+                    </SbColumn>
+                </ChildContent>
+            </SbDataGrid>
+        }
+    }
+</section>

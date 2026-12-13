@@ -1,0 +1,151 @@
+.hd-board-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sb-space-3, 0.75rem);
+    min-width: 0;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* Standalone board (not the daily-work embed, not project home). Same chrome
+   subtraction as the daily-work page, because this element is the page body. */
+.hd-board-page--fill {
+    height: calc(
+        100dvh
+        - var(--sufi-shell-header-offset, 60px)
+        - (2 * var(--sb-space-2, 0.5rem))
+        - var(--sb-space-6, 1.5rem)
+        - var(--sufi-footer-height, 50px)
+    );
+    min-height: 0;
+}
+
+.hd-board-page--fill .hd-board {
+    flex: 1 1 auto;
+    min-height: 0;
+    align-items: stretch;
+}
+
+.hd-board-page--fill .hd-col:not(.hd-col--add) {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.hd-board-page--fill .hd-col ::deep .hd-column {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sb-color-border, var(--sb-color-outline, transparent)) transparent;
+}
+
+.hd-board-page--fill .hd-col ::deep .hd-column::-webkit-scrollbar {
+    width: 0.45rem;
+}
+
+.hd-board-page--fill .hd-col ::deep .hd-column::-webkit-scrollbar-thumb {
+    background: var(--sb-color-border, var(--sb-color-outline, transparent));
+    border-radius: var(--sb-radius-full, 999px);
+}
+
+.hd-board-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--sb-space-2, 0.5rem);
+    flex-wrap: nowrap;
+}
+
+.hd-board-bar__field {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.hd-board-bar__field ::deep .sb-select-anchor,
+.hd-board-bar__field ::deep .sb-text-field-wrapper {
+    width: 100%;
+    max-width: none;
+}
+
+.hd-board {
+    display: flex;
+    align-items: stretch;
+    flex: 1 1 auto;
+    height: auto;
+    gap: var(--sb-space-3, 0.75rem);
+    min-width: 0;
+    min-height: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sb-color-border, var(--sb-color-outline, transparent)) transparent;
+}
+
+.hd-board::-webkit-scrollbar {
+    height: 0.5rem;
+}
+
+.hd-board::-webkit-scrollbar-thumb {
+    background: var(--sb-color-border, var(--sb-color-outline, transparent));
+    border-radius: var(--sb-radius-full, 999px);
+}
+
+.hd-col {
+    flex: 0 0 18rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sb-space-2, 0.5rem);
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden;
+    padding: var(--sb-space-2, 0.5rem);
+    border-radius: var(--sb-radius-md, 0.75rem);
+    background: var(--sb-color-surface-muted, var(--sb-color-surface, transparent));
+}
+
+.hd-col__head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 0 0 auto;
+}
+
+.hd-col__rule {
+    width: 0.45rem;
+    height: 1.1rem;
+    border-radius: 999px;
+    flex: 0 0 auto;
+}
+
+.hd-col__name {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.hd-col__count {
+    margin-inline-start: auto;
+    color: var(--sb-color-text-muted, inherit);
+    font-size: 0.8rem;
+}
+
+.hd-col--add {
+    align-self: flex-start;
+    justify-content: center;
+    min-height: 8rem;
+    background: transparent;
+    border: 1px dashed var(--sb-color-border, transparent);
+}
+
+.hd-add-col {
+    appearance: none;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--sb-color-text, inherit);
+    font: inherit;
+    cursor: pointer;
+    padding: 0.75rem;
+}

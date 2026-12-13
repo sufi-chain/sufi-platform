@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+    <DisableFody>true</DisableFody>
+    <RootNamespace>SufiChain.SufiPlatform.SufiCom.Blazor.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="bunit" Version="$(BunitVersion)" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNetTestSdkVersion)" />
+    <PackageReference Include="NSubstitute" Version="$(NSubstituteVersion)" />
+    <PackageReference Include="xunit" Version="$(XunitVersion)" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="$(XunitRunnerVisualStudioVersion)" PrivateAssets="All" />
+    <PackageReference Include="Shouldly" Version="$(ShouldlyVersion)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.SufiCom.Application/SufiChain.SufiPlatform.SufiCom.Application.csproj" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.SufiCom.Blazor/SufiChain.SufiPlatform.SufiCom.Blazor.csproj" />
+    <ProjectReference Include="../../chat/src/SufiChain.SufiPlatform.SufiCom.Chat.Blazor/SufiChain.SufiPlatform.SufiCom.Chat.Blazor.csproj" />
+    <ProjectReference Include="../../chat-bot/src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Blazor/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Blazor.csproj" />
+    <ProjectReference Include="../../chat-bot/src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Application.Contracts/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Application.Contracts.csproj" />
+    <ProjectReference Include="../../../crm/src/SufiChain.SufiPlatform.SufiCRM.Contacts.Blazor/SufiChain.SufiPlatform.SufiCRM.Contacts.Blazor.csproj" />
+  </ItemGroup>
+</Project>

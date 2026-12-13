@@ -1,0 +1,19 @@
+@page "/panel/ai/agents"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(SufiChain.SufiPlatform.SufiAI.Hooshvare.Permissions.AIHooshvarePermissions.Use)]
+@inherits AIHooshvareComponentBase
+@using SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Launchers
+@inject NavigationManager Navigation
+
+<SufiPageToolbar>
+    <SbButton Color="SbColor.Primary" OnClick="OpenCreate">
+        <StartIcon><SbIcon Name="plus" /></StartIcon>
+        <ChildContent>@L["Hooshvare:AgentCreate"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+<HooshvareGlobalAgentsPage />
+
+@code {
+    private void OpenCreate() =>
+        Navigation.NavigateTo(GlobalAiLauncherPolicy.FullPageRoute + "/new");
+}

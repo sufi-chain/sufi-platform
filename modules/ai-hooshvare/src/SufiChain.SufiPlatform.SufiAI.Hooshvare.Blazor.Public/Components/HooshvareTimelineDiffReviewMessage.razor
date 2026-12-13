@@ -1,0 +1,35 @@
+@inherits AIHooshvarePublicComponentBase
+@using SufiChain.SufiBlazor.Contracts.Editors
+
+<div class="hooshvare-timeline-diff-review-message">
+    <SbStack Direction="SbStackDirection.Column" Gap="3">
+        <SbStack Direction="SbStackDirection.Row" Justify="SbJustify.SpaceBetween" Align="SbAlign.Center" Wrap="true">
+            <SbHeading Level="6">@ReviewTitle</SbHeading>
+            @if (!string.IsNullOrWhiteSpace(StatusText))
+            {
+                <SbBadge Color="SbColor.Warning">@StatusText</SbBadge>
+            }
+        </SbStack>
+
+        @if (!IsExpanded)
+        {
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@OpenReviewAsync">
+                @OpenReviewText
+            </SbButton>
+        }
+        else
+        {
+            <SbDocumentDiffEditor OriginalValue="@OriginalContent"
+                                  SuggestedValue="@SuggestedContent"
+                                  SuggestedValueChanged="@OnSuggestedChangedAsync"
+                                  Language="@Language"
+                                  ReadOnlySuggested="false"
+                                  MinHeight="360px" />
+
+            <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true">
+                <SbButton Color="SbColor.Primary" OnClick="@ApplyAsync">@ApplyText</SbButton>
+                <SbButton Variant="SbButtonVariant.Outline" OnClick="@DiscardAsync">@DiscardText</SbButton>
+            </SbStack>
+        }
+    </SbStack>
+</div>

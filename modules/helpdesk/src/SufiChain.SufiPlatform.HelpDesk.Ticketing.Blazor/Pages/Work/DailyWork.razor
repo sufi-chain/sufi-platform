@@ -1,0 +1,55 @@
+@page "/panel/helpdesk/work"
+@attribute [Authorize(Policy = TicketingPermissions.Tickets.Default)]
+@inherits TicketingComponentBase
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Blazor.Pages.Admin
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Blazor.Pages.AgentWorkspace
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Blazor.Pages.Tickets
+
+<CascadingValue Name="HelpDeskEmbedded" Value="true">
+    <CascadingValue Name="HelpDeskProjectId" Value="_projectId">
+    <CascadingValue Name="HelpDeskOpenCreate" Value="_openCreate">
+        <div class="hd-work-page @(_view == "board" ? "hd-work-page--board" : null)">
+            <div class="hd-work">
+                <div class="hd-work__primary" role="tablist">
+                    <button type="button" class="hd-work__tab @WorkClass("queue")" @onclick='() => SelectView("queue")'>@L["Ticketing:Queue"]</button>
+                    <button type="button" class="hd-work__tab @WorkClass("board")" @onclick='() => SelectView("board")'>@L["Menu:TicketingBoard"]</button>
+                    <button type="button" class="hd-work__tab @WorkClass("list")" @onclick='() => SelectView("list")'>@L["Ticketing:List"]</button>
+                    <button type="button" class="hd-work__tab @WorkClass("time")" @onclick='() => SelectView("time")'>@L["Menu:TicketingTimesheet"]</button>
+                    <button type="button" class="hd-work__tab @WorkClass("reports")" @onclick='() => SelectView("reports")'>@L["Menu:TicketingReports"]</button>
+                </div>
+                <HelpDeskCreateButton />
+            </div>
+
+            @if (_view == "queue")
+            {
+                <AgentWorkspace />
+            }
+            else if (_view == "board")
+            {
+                <TicketBoardPage />
+            }
+            else if (_view == "list")
+            {
+                <TicketList />
+            }
+            else if (_view == "time")
+            {
+                <Timesheet />
+            }
+            else if (_view == "reports")
+            {
+                <Reports />
+            }
+        </div>
+    </CascadingValue>
+    </CascadingValue>
+</CascadingValue>
+
+<SbDialog @bind-Open="_createOpen" Size="SbDialogSize.Md" Title="@L["Ticketing:CreateTicket"]">
+    <ChildContent>
+        @if (_createOpen)
+        {
+            <TicketCreate Compact="true" OnClosed="CloseCreateAsync" />
+        }
+    </ChildContent>
+</SbDialog>

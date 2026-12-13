@@ -1,0 +1,203 @@
+.chat-conversation-list {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    border-inline-end: 1px solid var(--sb-color-border-subtle, var(--sb-color-border));
+    background: var(--sb-color-surface);
+}
+
+.chat-conversation-list__header {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--sb-color-border-subtle, var(--sb-color-border));
+}
+
+.chat-conversation-list__footer,
+.chat-conversation-list__sections {
+    padding: 0.75rem 1rem;
+}
+
+.chat-conversation-list__item-title,
+.chat-conversation-list__item-meta {
+    unicode-bidi: plaintext;
+    text-overflow: ellipsis;
+}
+
+.chat-conversation-list__items {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0.375rem 0.5rem;
+    overflow: auto;
+    flex: 1;
+}
+
+.chat-conversation-list__item-row {
+    display: flex;
+    align-items: stretch;
+    min-width: 0;
+}
+
+.chat-conversation-list__item-row ::deep .chat-conversation-list__item-button {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.chat-conversation-list__item ::deep .chat-conversation-list__item-button.sb-button.sb-button--md {
+    display: flex;
+    justify-content: flex-start;
+    align-items: stretch;
+    width: 100%;
+    height: auto;
+    min-height: 3.25rem;
+    padding-block: 0.375rem;
+    padding-inline: 0.375rem;
+    border-radius: var(--sb-radius-md, 0.5rem);
+    text-align: start;
+}
+
+/*
+ * SbButton root + .sb-button__content live in the child component, so ::deep
+ * from .chat-conversation-list__item is required for isolation to apply.
+ */
+.chat-conversation-list__item ::deep .chat-conversation-list__item-button .sb-button__content {
+    display: flex;
+    flex: 1 1 auto;
+    align-self: stretch;
+    justify-content: flex-start;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+}
+
+.chat-conversation-list__item-layout {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    width: 100%;
+    min-width: 0;
+    text-align: start;
+}
+
+.chat-conversation-list__item-avatar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0.25rem;
+    margin: 0.25rem;
+    border-radius: 50%;
+    background: var(--sb-color-surface-muted, var(--sb-color-surface-variant));
+    color: var(--sb-color-text-secondary);
+}
+
+.chat-conversation-list__item-avatar ::deep .sb-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.chat-conversation-list__item-avatar-initials {
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.chat-conversation-list__item-avatar--user {
+    background: var(--sb-color-secondary);
+    color: var(--sb-color-on-primary);
+}
+
+.chat-conversation-list__item-avatar--assistant {
+    background: var(--sb-color-primary-subtle, var(--sb-color-primary-light));
+    color: var(--sb-color-primary-text);
+}
+
+.chat-conversation-list__item-avatar--group {
+    background: var(--sb-color-info-subtle, var(--sb-color-info-50));
+    color: var(--sb-color-info-text);
+}
+
+.chat-conversation-list__item-avatar--support {
+    background: var(--sb-color-warning-subtle, var(--sb-color-warning-50));
+    color: var(--sb-color-warning-text);
+}
+
+.chat-conversation-list__item-avatar--email {
+    background: var(--sb-color-surface-muted, var(--sb-color-surface-variant));
+    color: var(--sb-color-text-secondary);
+}
+
+.chat-conversation-list__item--selected ::deep .chat-conversation-list__item-button {
+    background: var(--sb-color-primary-subtle, var(--sb-color-primary-light));
+    color: var(--sb-color-text);
+}
+
+.chat-conversation-list__item ::deep .chat-conversation-list__item-button:hover {
+    background: var(--sb-color-surface-hover);
+}
+
+.chat-conversation-list__item--selected ::deep .chat-conversation-list__item-button:hover {
+    background: var(--sb-color-primary-subtle, var(--sb-color-primary-light));
+}
+
+.chat-conversation-list__item-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.125rem;
+    min-width: 0;
+    flex: 1 1 0;
+    text-align: start;
+    overflow: hidden;
+}
+
+.chat-conversation-list__item-title {
+    min-width: 0;
+    width: 100%;
+    overflow: hidden;
+}
+
+.chat-conversation-list__item-meta,
+.chat-conversation-list__item-time {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+/*
+ * Truncate the conversation title to a single line so long session titles
+ * don't wrap and overlap neighbouring items. ::deep is required because
+ * .sb-text is emitted by the SbText child component.
+ */
+.chat-conversation-list__item-title ::deep .sb-text {
+    display: block;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chat-conversation-list__item-time ::deep .sb-text {
+    display: block;
+    line-height: 1.2;
+}
+
+.chat-conversation-list__item-trailing {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    padding-inline-end: 0.125rem;
+}
+
+.chat-conversation-list__loading,
+.chat-conversation-list__empty {
+    padding: 1rem 1.25rem;
+}

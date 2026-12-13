@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.SufiCom</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.SufiCom.Blazor.Server</PackageId>
+    <Description>Communication Blazor Server integration.</Description>
+  </PropertyGroup>  <ItemGroup>
+        <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Core\SufiChain.SufiPlatform.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.UI.Blazor.Server\SufiChain.SufiPlatform.UI.Blazor.Server.csproj" />
+  </ItemGroup>
+<ItemGroup>
+        <ProjectReference Include="../SufiChain.SufiPlatform.SufiCom.Blazor/SufiChain.SufiPlatform.SufiCom.Blazor.csproj" />
+  </ItemGroup>
+</Project>

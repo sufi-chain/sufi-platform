@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.SufiFinance.Invoicing</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.SufiFinance.Invoicing.Blazor</PackageId>
+    <Description>SufiFinance Invoicing Blazor layer.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.Core/SufiChain.SufiPlatform.Core.csproj" />
+    <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.UI.Blazor/SufiChain.SufiPlatform.UI.Blazor.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Blazor/SufiChain.SufiPlatform.SufiFinance.Blazor.csproj" />
+    <ProjectReference Include="../../../users/src/SufiChain.SufiPlatform.Users.Blazor.Public/SufiChain.SufiPlatform.Users.Blazor.Public.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Invoicing.Application.Contracts/SufiChain.SufiPlatform.SufiFinance.Invoicing.Application.Contracts.csproj" />
+    <ProjectReference Include="../../../settings/src/SufiChain.SufiPlatform.Settings.Application.Contracts/SufiChain.SufiPlatform.Settings.Application.Contracts.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.PaymentTransport.Blazor/SufiChain.SufiPlatform.SufiFinance.PaymentTransport.Blazor.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Payments.Application.Contracts/SufiChain.SufiPlatform.SufiFinance.Payments.Application.Contracts.csproj" />
+    <ProjectReference Include="../../../../../independent-projects/sufi-blazor/src/SufiChain.SufiBlazor/SufiChain.SufiBlazor.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\ai-hooshvare\src\SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public\SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.csproj" />
+  </ItemGroup>
+</Project>

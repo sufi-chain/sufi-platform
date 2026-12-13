@@ -1,0 +1,50 @@
+@page "/panel/admin/communications/chat-bot/bots/{BotId:guid}/flow"
+@attribute [Authorize(ChatBotPermissions.Bots.Manage)]
+@inherits ChatBotComponentBase
+
+<div dir="@LayoutDir">
+    <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="Back">@L["Action:Back"]</SbButton>
+    <SbHeading Level="4">@L["Page:Flow"]</SbHeading>
+    <SbText>@(_published ? L["Flow:Published"] : L["Flow:Draft"]) @_version</SbText>
+    @if (_versions.Count > 0)
+    {
+        <SbSimpleSelect TValue="Guid" Value="@(_flowId ?? Guid.Empty)" ValueChanged="OnVersionChanged" Label="@L["Flow:Versions"]">
+            @foreach (var version in _versions.OrderByDescending(item => item.Version))
+            {
+                <SbSelectOption TValue="Guid" Value="@version.Id">@VersionLabel(version)</SbSelectOption>
+            }
+        </SbSimpleSelect>
+    }
+    <SbStack Gap="3">
+        @foreach (var step in _steps)
+        {
+            <SbCard>
+                <ChildContent>
+                    <SbStack Gap="2">
+                        <SbTextField @bind-Value="step.Key" Label="@L["Field:StepKey"]" Disabled="@_published" />
+                        <SbTextArea @bind-Value="step.Prompt" Label="@L["Field:Prompt"]" Rows="2" Disabled="@_published" />
+                        <SbSimpleSelect TValue="BotIntakeStepType" Value="step.StepType" ValueChanged="@(value => OnTypeChanged(step, value))" Label="@L["Field:StepType"]" Disabled="@_published">
+                            @foreach (var type in Enum.GetValues<BotIntakeStepType>())
+                            {
+                                <SbSelectOption TValue="BotIntakeStepType" Value="type">@L[$"StepType:{type}"]</SbSelectOption>
+                            }
+                        </SbSimpleSelect>
+                        <SbTextField @bind-Value="step.DefaultNextStepKey" Label="@L["Field:Next"]" Disabled="@_published" />
+                        <SbCheckbox @bind-Value="step.AllowCustomAnswer" Label="@L["Field:Custom"]" Disabled="@_published" />
+                        <SbTextArea @bind-Value="step.OptionsText" Label="@L["Field:Options"]" Rows="3" Disabled="@_published" />
+                        <SbText Variant="SbTextVariant.Caption">@L["Flow:OptionsHint"]</SbText>
+                        <SbTextArea @bind-Value="step.RulesText" Label="@L["Field:Rules"]" Rows="3" Disabled="@_published" />
+                        <SbText Variant="SbTextVariant.Caption">@L["Flow:RulesHint"]</SbText>
+                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" Disabled="@_published" OnClick="@(() => _steps.Remove(step))">@L["Action:Delete"]</SbButton>
+                    </SbStack>
+                </ChildContent>
+            </SbCard>
+        }
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true">
+            <SbButton Variant="SbButtonVariant.Outline" Disabled="@_published" OnClick="AddStep">@L["Action:Create"]</SbButton>
+            <SbButton Color="SbColor.Primary" Disabled="@_published" OnClick="SaveAsync">@L["Action:Save"]</SbButton>
+            <SbButton Variant="SbButtonVariant.Outline" Disabled="@_published" OnClick="PublishAsync">@L["Action:Publish"]</SbButton>
+            <SbButton Variant="SbButtonVariant.Outline" Disabled="@(!_published)" OnClick="NewVersionAsync">@L["Action:NewVersion"]</SbButton>
+        </SbStack>
+    </SbStack>
+</div>

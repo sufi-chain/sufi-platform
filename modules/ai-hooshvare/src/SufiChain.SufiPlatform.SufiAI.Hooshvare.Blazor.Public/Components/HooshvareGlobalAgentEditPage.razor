@@ -1,0 +1,111 @@
+@namespace SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Components
+@inherits AIHooshvarePublicComponentBase
+@using SufiChain.SufiPlatform.SufiAI.Hooshvare.Agents
+@inject IChatAgentDeskAppService Desk
+@inject IAgentMemoryAppService Memory
+@inject IChatSessionAppService Sessions
+@inject NavigationManager Navigation
+
+<div class="hooshvare-agent-form">
+<SbCard>
+<ChildContent>
+<SbStack Gap="3">
+    <SbToggleGroup TValue="string" @bind-Value="_section" Size="SbSize.Sm" Class="sb-toggle-group--track" AriaLabel="@L["Hooshvare:AgentEdit"]">
+        <SbToggleItem Value="@("project")" Text="@L["Hooshvare:AgentProject"]" />
+        <SbToggleItem Value="@("calendar")" Text="@L["Hooshvare:AgentCalendar"]" />
+        <SbToggleItem Value="@("routine")" Text="@L["Hooshvare:AgentRoutine"]" />
+        <SbToggleItem Value="@("memory")" Text="@L["Hooshvare:AgentMemory"]" />
+    </SbToggleGroup>
+    @if (!string.IsNullOrWhiteSpace(_error))
+    {
+        <p role="alert">@_error</p>
+    }
+    @if (_section == "project")
+    {
+        <p>@L["Hooshvare:AgentProjectOnlyOne"]</p>
+        <SbAutocomplete TItem="ChatAgentChoiceDto" SearchFunc="SearchProjectsAsync" TextField="@(item => item.Name)" @bind-Value="_project" MinLength="0" Label="@L["Hooshvare:AgentProject"]" />
+        <div class="hooshvare-agent-form__actions">
+            <SbButton Color="SbColor.Primary" Disabled="_saving" OnClick="SaveProjectAsync">@L["Hooshvare:AgentRoutineSave"]</SbButton>
+            <SbButton Variant="SbButtonVariant.Outline" Disabled="_saving" OnClick="ClearProjectAsync">@L["Hooshvare:AgentClearProject"]</SbButton>
+        </div>
+    }
+    else if (_section == "calendar")
+    {
+        <div class="hooshvare-agent-form__list">
+            @foreach (var calendar in _workspace.Calendars)
+            {
+                <div class="hooshvare-agent-form__item">
+                    <span>
+                        @calendar.Name
+                        @if (calendar.IsDefault)
+                        {
+                            <span> · @L["Hooshvare:AgentDefaultCalendar"]</span>
+                        }
+                    </span>
+                    @if (!calendar.IsDefault)
+                    {
+                        <SbButton Variant="SbButtonVariant.Ghost" Size="SbSize.Sm" OnClick="() => DetachAsync(calendar.CalendarId)">@L["Hooshvare:AgentDetach"]</SbButton>
+                    }
+                </div>
+            }
+        </div>
+        <SbAutocomplete TItem="ChatAgentChoiceDto" SearchFunc="SearchCalendarsAsync" TextField="@(item => item.Name)" Value="_calendar" ValueChanged="AttachAsync" MinLength="0" Label="@L["Hooshvare:AgentAttach"]" />
+    }
+    else if (_section == "routine")
+    {
+        <div class="hooshvare-agent-form__list">
+            @foreach (var routine in _routines)
+            {
+                <div class="hooshvare-agent-form__item">
+                    <span>@routine.Instruction</span>
+                    <span class="hooshvare-agent-form__actions">
+                        <SbButton Variant="SbButtonVariant.Ghost" Size="SbSize.Sm" OnClick="() => EditRoutine(routine)">@L["Hooshvare:AgentEdit"]</SbButton>
+                        @if (!routine.IsPaused)
+                        {
+                            <SbButton Variant="SbButtonVariant.Ghost" Size="SbSize.Sm" OnClick="() => PauseAsync(routine)">@L["Hooshvare:AgentRoutinePause"]</SbButton>
+                        }
+                    </span>
+                </div>
+            }
+        </div>
+        <SbTextField @bind-Value="_instruction" Label="@L["Hooshvare:AgentRoutineInstruction"]" />
+        <div class="hooshvare-agent-form__row hooshvare-agent-form__row--clock">
+            <SbTimePicker @bind-Value="_time" Label="@L["Hooshvare:AgentTimeRequired"]" Required="true" Clearable="false" />
+            @if (_repeat is ChatAgentRepeatKind.Minutes or ChatAgentRepeatKind.Hours)
+            {
+                <SbTextField @bind-Value="_every" Label="@(_repeat == ChatAgentRepeatKind.Minutes ? L["Hooshvare:AgentRepeatEveryMinutes"] : L["Hooshvare:AgentRepeatEveryHours"])" />
+            }
+        </div>
+        <SbToggleGroup TValue="ChatAgentRepeatKind" @bind-Value="_repeat" Size="SbSize.Sm" Class="sb-toggle-group--track">
+            <SbToggleItem Value="ChatAgentRepeatKind.None" Text="@L["Hooshvare:AgentRepeatNone"]" />
+            <SbToggleItem Value="ChatAgentRepeatKind.Minutes" Text="@L["Hooshvare:AgentRepeatMinutes"]" />
+            <SbToggleItem Value="ChatAgentRepeatKind.Hours" Text="@L["Hooshvare:AgentRepeatHours"]" />
+            <SbToggleItem Value="ChatAgentRepeatKind.Daily" Text="@L["Hooshvare:AgentRepeatDaily"]" />
+            <SbToggleItem Value="ChatAgentRepeatKind.Weekly" Text="@L["Hooshvare:AgentRepeatWeekly"]" />
+            <SbToggleItem Value="ChatAgentRepeatKind.Monthly" Text="@L["Hooshvare:AgentRepeatMonthly"]" />
+            <SbToggleItem Value="ChatAgentRepeatKind.Yearly" Text="@L["Hooshvare:AgentRepeatYearly"]" />
+        </SbToggleGroup>
+        <div class="hooshvare-agent-form__actions">
+            <SbButton Color="SbColor.Primary" Disabled="_saving" OnClick="SaveRoutineAsync">@L["Hooshvare:AgentRoutineSave"]</SbButton>
+        </div>
+    }
+    else
+    {
+        <div class="hooshvare-agent-form__list">
+            @foreach (var note in _memory)
+            {
+                <div class="hooshvare-agent-form__item">
+                    <SbTextField TValue="string" @bind-Value="note.Text" Label="@L["Hooshvare:AgentMemoryNote"]" />
+                    <SbButton Variant="SbButtonVariant.Ghost" Size="SbSize.Sm" OnClick="() => SaveNoteAsync(note)">@L["Hooshvare:AgentMemorySave"]</SbButton>
+                </div>
+            }
+        </div>
+        <SbTextField @bind-Value="_note" Label="@L["Hooshvare:AgentMemoryAdd"]" />
+        <div class="hooshvare-agent-form__actions">
+            <SbButton Color="SbColor.Primary" Disabled="_saving" OnClick="AddNoteAsync">@L["Hooshvare:AgentMemoryAdd"]</SbButton>
+        </div>
+    }
+</SbStack>
+</ChildContent>
+</SbCard>
+</div>

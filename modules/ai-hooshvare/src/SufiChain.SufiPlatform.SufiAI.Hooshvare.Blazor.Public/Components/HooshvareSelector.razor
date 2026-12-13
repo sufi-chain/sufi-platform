@@ -1,0 +1,16 @@
+@inherits AIHooshvarePublicComponentBase
+
+<SbSimpleSelect @key="_selectKey"
+                TValue="string"
+                Value="@SelectedValue"
+                ValueChanged="@OnValueChangedAsync"
+                Label="@Label"
+                Disabled="@Disabled">
+    <SbSelectOption TValue="string" Value="@string.Empty">@Placeholder</SbSelectOption>
+    @foreach (var hooshvare in _hooshvares)
+    {
+        <SbSelectOption TValue="string"
+                        Value="@hooshvare.Id.ToString("D")"
+                        Text="@hooshvare.DisplayName">@hooshvare.DisplayName</SbSelectOption>
+    }
+</SbSimpleSelect>

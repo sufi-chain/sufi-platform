@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.SufiFinance.ExchangeRates</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.SufiFinance.ExchangeRates.Blazor</PackageId>
+    <Description>SufiFinance ExchangeRates Blazor layer.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.Core/SufiChain.SufiPlatform.Core.csproj" />
+    <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.UI.Blazor/SufiChain.SufiPlatform.UI.Blazor.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Blazor/SufiChain.SufiPlatform.SufiFinance.Blazor.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.ExchangeRates.Application.Contracts/SufiChain.SufiPlatform.SufiFinance.ExchangeRates.Application.Contracts.csproj" />
+  </ItemGroup>
+</Project>

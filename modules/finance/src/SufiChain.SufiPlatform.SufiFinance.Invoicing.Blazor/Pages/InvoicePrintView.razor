@@ -1,0 +1,78 @@
+@inherits SufiFinanceInvoicingComponentBase
+
+<div class="invoice-print" dir="@Direction" lang="@Language">
+    <div class="invoice-print-actions">
+        <SbButton Color="SbColor.Primary" OnClick="@PrintAsync">@L["Invoicing:Print"]</SbButton>
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="@BackAsync">@L["Back"]</SbButton>
+    </div>
+    <article class="invoice-sheet">
+        <header class="invoice-sheet-header">
+            <div>
+                @if (!string.IsNullOrWhiteSpace(SellerName))
+                {
+                    <p class="invoice-kicker">@L["Invoicing:Seller"]</p>
+                    <p class="invoice-seller">@SellerName</p>
+                }
+                <h1>@L["Invoicing:PrintTitle"]</h1>
+                <p>@Invoice.Description</p>
+            </div>
+            <dl class="invoice-meta">
+                <div><dt>@L["Invoicing:Number"]</dt><dd>@Invoice.InvoiceNumber</dd></div>
+                <div><dt>@L["Status"]</dt><dd>@L[$"InvoiceStatus:{Invoice.Status}"]</dd></div>
+                <div><dt>@L["Invoicing:Customer"]</dt><dd dir="ltr">@Invoice.CustomerUserId</dd></div>
+                <div><dt>@L["Invoicing:Currency"]</dt><dd>@Invoice.CurrencyCode</dd></div>
+                @if (Invoice.DueDate is DateTime due)
+                {
+                    <div><dt>@L["Invoicing:DueDate"]</dt><dd>@FormatDate(due)</dd></div>
+                }
+                @if (Invoice.PaidAt is DateTime paid)
+                {
+                    <div><dt>@L["Invoicing:PaidAt"]</dt><dd>@FormatDate(paid)</dd></div>
+                }
+            </dl>
+        </header>
+        @if (!string.IsNullOrWhiteSpace(Invoice.Notes))
+        {
+            <p class="invoice-notes">@L["Invoicing:Notes"]: @Invoice.Notes</p>
+        }
+        @if (!string.IsNullOrWhiteSpace(Invoice.ExternalReference))
+        {
+            <p class="invoice-notes">@L["Invoicing:ExternalReference"]: @Invoice.ExternalReference</p>
+        }
+        <table>
+            <thead>
+                <tr>
+                    <th>@L["Description"]</th>
+                    <th class="num">@L["Invoicing:Quantity"]</th>
+                    <th class="num">@L["Invoicing:UnitPrice"]</th>
+                    <th class="num">@L["Invoicing:Tax"]</th>
+                    <th class="num">@L["Invoicing:Total"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var line in Invoice.LineItems.OrderBy(item => item.SortOrder))
+                {
+                    <tr>
+                        <td>@line.Description @if (FormatFxLine(line, Invoice.CurrencyCode) is string fxLine) { <div>@fxLine</div> }</td>
+                        <td class="num">@FormatAmount(line.Quantity)</td>
+                        <td class="num">@FormatAmount(line.UnitPrice)</td>
+                        <td class="num">@FormatAmount(line.TaxAmount)</td>
+                        <td class="num">@FormatAmount(line.TotalAmount)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <div class="invoice-totals"
+             data-invoice-vat-enabled="@VatEnabledAttribute"
+             data-invoice-vat-percent="@VatPercentAttribute"
+             data-invoice-tax="@TaxAttribute">
+            <div><span>@L["Invoicing:Subtotal"]</span><span class="num">@FormatAmount(Vat.Subtotal) @Invoice.CurrencyCode</span></div>
+            <div><span>@FormatVatSummary(Invoice)</span><span class="num">@FormatAmount(Vat.TaxAmount) @Invoice.CurrencyCode</span></div>
+            <div class="grand"><span>@L["Invoicing:Total"]</span><span class="num">@FormatAmount(Vat.TotalAmount) @Invoice.CurrencyCode</span></div>
+        </div>
+        @if (Invoice.RefundDue)
+        {
+            <p class="invoice-refund">@L["Invoicing:RefundDue"]</p>
+        }
+    </article>
+</div>

@@ -1,0 +1,200 @@
+@page "/panel/crm/deals/{DealId:guid}"
+@attribute [Authorize(Policy = CrmDealPermissions.Deals.Default)]
+@inherits SufiChain.SufiPlatform.SufiCRM.Components.CrmDealComponentBase
+
+<SufiPageToolbar>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@BackAsync">@L["Deals"]</SbButton>
+    <AuthorizeView Policy="@CrmDealPermissions.Deals.Edit">
+        <SbButton Color="SbColor.Primary" OnClick="@SaveAsync">@L["Save"]</SbButton>
+    </AuthorizeView>
+    <AuthorizeView Policy="@CrmDealPermissions.Deals.Delete">
+        <SbButton Variant="SbButtonVariant.Outline" Color="SbColor.Danger" OnClick="@DeleteAsync">@L["Delete"]</SbButton>
+    </AuthorizeView>
+</SufiPageToolbar>
+
+@if (_deal is not null)
+{
+    <div class="crm-deal">
+        <section class="crm-deal__sheet">
+            <div class="crm-deal__head">
+                <div class="crm-deal__title">
+                    <SbTextField @bind-Value="_model.Title" Label="@L["DealTitle"]" Required="true" Disabled="@(!_canEditDeal)" />
+                </div>
+                <AuthorizeView Policy="@CrmDealPermissions.Deals.Edit">
+                    <Authorized>
+                        <div class="crm-status" role="tablist" aria-label="@L["Status"]">
+                            <button type="button" class="crm-status__tab @StatusClass(DealStatus.Open)" @onclick="@(() => SetStatusAsync(DealStatus.Open))">@L["Open"]</button>
+                            <button type="button" class="crm-status__tab crm-status__tab--won @StatusClass(DealStatus.Won)" @onclick="@(() => SetStatusAsync(DealStatus.Won))">@L["Won"]</button>
+                            <button type="button" class="crm-status__tab crm-status__tab--lost @StatusClass(DealStatus.Lost)" @onclick="@(() => SetStatusAsync(DealStatus.Lost))">@L["Lost"]</button>
+                        </div>
+                    </Authorized>
+                    <NotAuthorized>
+                        <div class="crm-status">
+                            <span class="crm-status__tab crm-status__tab--on">@L[_status]</span>
+                        </div>
+                    </NotAuthorized>
+                </AuthorizeView>
+            </div>
+
+            <div class="crm-deal__facts">
+                <div class="crm-deal__fact">
+                    <SbTextField @bind-Value="_amountText" Label="@L["Amount"]" Disabled="@(!_canEditDeal)" />
+                </div>
+                <div class="crm-deal__fact">
+                    <SbTextField @bind-Value="_model.Currency" Label="@L["Currency"]" Disabled="@(!_canEditDeal)" />
+                </div>
+                <div class="crm-deal__pipeline">
+                    <span class="crm-deal__kicker">@L["Pipeline"]</span>
+                    <span class="crm-deal__pipeline-name">@_deal.PipelineName</span>
+                </div>
+            </div>
+
+            @if (_stages.Count > 0)
+            {
+                <div class="crm-deal__stages">
+                    <span class="crm-deal__kicker">@L["Stage"]</span>
+                    <div class="crm-stages" role="list">
+                        @{
+                            var stageIndex = 0;
+                        }
+                        @foreach (var stage in _stages)
+                        {
+                            var index = stageIndex++;
+                            var selected = stage.Id.ToString() == _stageId;
+                            if (_canEditDeal)
+                            {
+                                <button type="button"
+                                        class="crm-stage @StageClass(index)"
+                                        style="@StageStyle(index)"
+                                        role="listitem"
+                                        aria-current="@(selected ? "step" : null)"
+                                        @onclick="@(() => OnStageChangedAsync(stage.Id.ToString()))">
+                                    <span class="crm-stage__mark"></span>
+                                    <span class="crm-stage__name">@stage.Name</span>
+                                </button>
+                            }
+                            else
+                            {
+                                <div class="crm-stage @StageClass(index)" style="@StageStyle(index)" role="listitem" aria-current="@(selected ? "step" : null)">
+                                    <span class="crm-stage__mark"></span>
+                                    <span class="crm-stage__name">@stage.Name</span>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+            }
+        </section>
+
+        <div class="crm-deal__split">
+            <section class="crm-deal__sheet crm-deal__timeline">
+                <div class="crm-panel__head">
+                    <h2 class="crm-panel__title">@L["ActivityTimeline"]</h2>
+                    @if (_canCreateActivity && !_activityComposerOpen)
+                    {
+                        <SbButton Variant="SbButtonVariant.Outline" OnClick="@OpenActivityComposer">@L["NewActivity"]</SbButton>
+                    }
+                </div>
+                @if (_canCreateActivity && _activityComposerOpen)
+                {
+                    <div class="crm-composer">
+                        <div class="crm-types" role="radiogroup" aria-label="@L["Activities"]">
+                            @foreach (var type in Enum.GetValues<ActivityType>())
+                            {
+                                var typeName = type.ToString();
+                                <button type="button"
+                                        class="crm-types__item @(_activityType == typeName ? "crm-types__item--on" : null)"
+                                        aria-pressed="@(_activityType == typeName)"
+                                        @onclick="@(() => SelectActivityType(typeName))">
+                                    @L[typeName]
+                                </button>
+                            }
+                        </div>
+                        <SbTextField TValue="string"
+                                     @ref="_activitySubjectField"
+                                     @bind-Value="_activitySubject"
+                                     Label="@L["ActivitySubject"]"
+                                     maxlength="@CrmDealConsts.MaxActivitySubjectLength" />
+                        <SbTextField TValue="string"
+                                     @ref="_activityBodyField"
+                                     @bind-Value="_activityBody"
+                                     Label="@L["ActivityBody"]"
+                                     maxlength="@CrmDealConsts.MaxActivityBodyLength" />
+                        <div class="crm-composer__bar">
+                            <SbButton Color="SbColor.Primary" OnClick="@AddActivityAsync">@L["NewActivity"]</SbButton>
+                        </div>
+                    </div>
+                }
+                @if (_activities.Count == 0)
+                {
+                    @if (!_activityComposerOpen)
+                    {
+                        <p class="crm-deal__empty">@L["NoActivities"]</p>
+                    }
+                }
+                else
+                {
+                    <ol class="crm-timeline">
+                        @foreach (var activity in _activities)
+                        {
+                            <li class="crm-timeline__item">
+                                <span class="crm-timeline__dot" aria-hidden="true"></span>
+                                <div class="crm-timeline__body">
+                                    <div class="crm-timeline__top">
+                                        <span class="crm-timeline__subject">@activity.Subject</span>
+                                        <span class="crm-timeline__meta">@L[activity.Type.ToString()] · @FormatDisplayTime(activity.OccurredAt)</span>
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(activity.Body))
+                                    {
+                                        <p class="crm-timeline__note">@activity.Body</p>
+                                    }
+                                </div>
+                            </li>
+                        }
+                    </ol>
+                }
+            </section>
+
+            <section class="crm-deal__sheet crm-deal__parties">
+                <AuthorizeView Policy="@CrmDealPermissions.Deals.Edit">
+                    <Authorized>
+                        <SbSimpleSelect TValue="Guid?"
+                                        Id="crm-deal-company"
+                                        @bind-Value="_model.CompanyId"
+                                        Label="@L["Company"]"
+                                        Placeholder="@L["OptionalCompany"]"
+                                        Searchable="true"
+                                        Clearable="true">
+                            @foreach (var company in _companies)
+                            {
+                                <SbSelectOption TValue="Guid?" Value="@((Guid?)company.Id)" Text="@company.Name">@company.Name</SbSelectOption>
+                            }
+                        </SbSimpleSelect>
+                        <SbSimpleSelect TValue="Guid?"
+                                        Id="crm-deal-contact"
+                                        @bind-Value="_model.ContactId"
+                                        Label="@L["Contact"]"
+                                        Placeholder="@L["NoContact"]"
+                                        Searchable="true"
+                                        Clearable="true">
+                            @foreach (var contact in _contacts)
+                            {
+                                <SbSelectOption TValue="Guid?" Value="@((Guid?)contact.Id)" Text="@contact.DisplayName">@contact.DisplayName</SbSelectOption>
+                            }
+                        </SbSimpleSelect>
+                    </Authorized>
+                    <NotAuthorized>
+                        <div class="crm-deal__readout">
+                            <span class="crm-deal__kicker">@L["Company"]</span>
+                            <span class="crm-deal__readout-value">@(_deal.CompanyName ?? L["NoCompany"])</span>
+                        </div>
+                        <div class="crm-deal__readout">
+                            <span class="crm-deal__kicker">@L["Contact"]</span>
+                            <span class="crm-deal__readout-value">@ContactName(_deal.ContactId)</span>
+                        </div>
+                    </NotAuthorized>
+                </AuthorizeView>
+            </section>
+        </div>
+    </div>
+}

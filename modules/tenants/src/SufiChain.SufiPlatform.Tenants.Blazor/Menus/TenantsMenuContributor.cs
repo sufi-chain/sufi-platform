@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using SufiChain.SufiPlatform.Tenants.Localization;
 using SufiChain.SufiPlatform.UI.Navigation;
 using SufiChain.SufiPlatform.Tenants;
@@ -21,6 +22,12 @@ public class TenantsMenuContributor : IMenuContributor
 
     private Task ConfigureMainMenuAsync(MenuConfigurationContext context)
     {
+        var multiTenancy = context.ServiceProvider.GetRequiredService<IOptions<AbpMultiTenancyOptions>>();
+        if (!multiTenancy.Value.IsEnabled)
+        {
+            return Task.CompletedTask;
+        }
+
         var currentTenant = context.ServiceProvider.GetRequiredService<ICurrentTenant>();
         if (currentTenant.Id != null)
         {
@@ -29,17 +36,7 @@ public class TenantsMenuContributor : IMenuContributor
 
         var l = context.GetLocalizer<SufiTenantsResource>();
         var administration = context.Menu.GetAdministration();
-        var saas = administration.Items.FirstOrDefault(item => item.Name == "SufiSaas")
-            ?? new ApplicationMenuItem("SufiSaas", "SaaS", icon: "cloud", order: 3)
-            {
-                IsCollapsed = false
-            };
-        if (!administration.Items.Contains(saas))
-        {
-            administration.AddItem(saas);
-        }
-
-        saas.AddItem(new ApplicationMenuItem(
+        administration.AddItem(new ApplicationMenuItem(
             TenantsMenuNames.GroupName,
             l["Menu:Tenants"],
             url: "/panel/admin/tenant-management/tenants",

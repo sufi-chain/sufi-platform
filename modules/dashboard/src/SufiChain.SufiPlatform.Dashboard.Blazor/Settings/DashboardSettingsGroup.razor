@@ -1,0 +1,23 @@
+@namespace SufiChain.SufiPlatform.Dashboard.Blazor.Settings
+@using SufiChain.SufiPlatform.Settings.Blazor.Settings
+@using SufiChain.SufiBlazor.Components.Feedback
+@using SufiChain.SufiBlazor.Components.Forms
+@using SufiChain.SufiBlazor.Components.Layout
+@using SufiChain.SufiPlatform.Dashboard.Settings
+@inherits DashboardComponentBase
+@implements IEditableSettingGroup
+
+<CascadingValue Value="SaveFieldErrors" IsFixed="false">
+    <SbStack Gap="4">
+        @if (IsOperationLoading(LoadingKeys.Load))
+        {
+            <div class="text-center py-4">
+                <SbProgress Indeterminate="true" aria-label="@L["Loading"]" Type="SbProgressType.Circular" />
+            </div>
+        }
+        else
+        {
+            <SbNumberField TNumber="int" @bind-Value="_settings.CacheMinutes" Label="@L["Settings:Dashboard:CacheMinutes"]" HelperText="@L["Settings:Dashboard:CacheMinutes:Hint"]" />
+        }
+    </SbStack>
+</CascadingValue>

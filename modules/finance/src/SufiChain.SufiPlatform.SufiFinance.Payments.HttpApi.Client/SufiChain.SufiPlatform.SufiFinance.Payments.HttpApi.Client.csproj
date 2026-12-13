@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.1;net10.0</TargetFrameworks>
+    <RootNamespace>SufiChain.SufiPlatform.SufiFinance.Payments</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.SufiFinance.Payments.HttpApi.Client</PackageId>
+    <Description>SufiFinance Payments HttpApi.Client layer.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.Core/SufiChain.SufiPlatform.Core.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.HttpApi.Client/SufiChain.SufiPlatform.SufiFinance.HttpApi.Client.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Payments.Application.Contracts/SufiChain.SufiPlatform.SufiFinance.Payments.Application.Contracts.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Domain.Shared/SufiChain.SufiPlatform.SufiFinance.Domain.Shared.csproj" />
+    <PackageReference Include="Volo.Abp.Http.Client" Version="$(AbpVersion)" />
+  </ItemGroup>
+</Project>

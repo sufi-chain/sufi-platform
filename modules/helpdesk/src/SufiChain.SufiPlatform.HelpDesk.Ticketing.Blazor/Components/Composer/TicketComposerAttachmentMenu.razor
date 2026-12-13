@@ -1,0 +1,37 @@
+@inherits TicketingComponentBase
+@implements IAsyncDisposable
+
+<div @ref="_anchorRef" class="ticket-composer-popover-anchor">
+    <SbIconButton Size="SbSize.Sm"
+                  Color="SbColor.Default"
+                  Title="@L["Ticketing:Attach"]"
+                  AriaLabel="@L["Ticketing:Attach"]"
+                  OnClick="ToggleMenuAsync">
+        <Icon><SbIcon Name="paperclip" /></Icon>
+    </SbIconButton>
+
+    @if (_isOpen)
+    {
+        <div @ref="_popoverRef" class="ticket-composer-popover ticket-composer-popover--overlay">
+            @if (AllowFiles)
+            {
+                <label for="@PhotoInputId" class="ticket-composer-popover__item ticket-composer-popover__file" @onclick="CloseMenuAsync">
+                    <SbIcon Name="image" />
+                    <span>@L["Ticketing:PhotoOrVideo"]</span>
+                </label>
+                <label for="@DocumentInputId" class="ticket-composer-popover__item ticket-composer-popover__file" @onclick="CloseMenuAsync">
+                    <SbIcon Name="file" />
+                    <span>@L["Ticketing:Document"]</span>
+                </label>
+            }
+
+            @if (AllowLocation)
+            {
+                <SbButton Variant="SbButtonVariant.Solid" Size="SbSize.Sm" OnClick="SelectLocationAsync" Class="ticket-composer-popover__item">
+                    <StartIcon><SbIcon Name="pin" /></StartIcon>
+                    <ChildContent>@L["Ticketing:Location"]</ChildContent>
+                </SbButton>
+            }
+        </div>
+    }
+</div>

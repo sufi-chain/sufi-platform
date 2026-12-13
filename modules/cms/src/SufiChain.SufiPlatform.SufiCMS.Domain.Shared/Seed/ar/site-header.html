@@ -1,0 +1,22 @@
+<header class="cms-header">
+  <div class="cms-container cms-header__inner">
+    <cms-block name="site.brand"></cms-block>
+    <div class="cms-header__tools">
+      <details class="cms-nav-toggle">
+        <summary class="cms-nav-toggle__button" aria-label="فتح القائمة">
+          <svg class="cms-nav-toggle__icon cms-nav-toggle__icon--closed" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+          <svg class="cms-nav-toggle__icon cms-nav-toggle__icon--open" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"></path>
+          </svg>
+        </summary>
+      </details>
+      <nav class="cms-nav" aria-label="التنقل الرئيسي">
+        <cms-block name="menu"></cms-block>
+      </nav>
+      <cms-block name="language.switcher"></cms-block>
+      <cms-block name="account.login"></cms-block>
+    </div>
+  </div>
+</header>

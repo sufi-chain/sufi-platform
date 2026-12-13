@@ -1,0 +1,145 @@
+@inherits AIHooshvarePublicComponentBase
+
+@if (Compact && (ShowSelectedModel || EffortOptions.Count > 0))
+{
+    <div class="hooshvare-model-selector hooshvare-model-selector--compact-row">
+        @if (ShowSelectedModel)
+        {
+        <div class="hooshvare-model-selector hooshvare-model-selector--compact">
+            <SbPopover @bind-Open="_compactOpen"
+                       Placement="SbPlacement.TopStart"
+                       FlipBehavior="false"
+                       Class="hooshvare-model-selector__popover">
+                <AnchorContent>
+                    <span @onclick:stopPropagation="true">
+                        <SbButton Type="button"
+                                  Variant="SbButtonVariant.Ghost"
+                                  Color="SbColor.Default"
+                                  Class="@CompactTriggerCssClass"
+                                  title="@CompactTriggerTitle"
+                                  aria-label="@CompactTriggerTitle"
+                                  aria-haspopup="listbox"
+                                  aria-expanded="@(_compactOpen ? "true" : "false")"
+                                  Disabled="@Disabled"
+                                  OnClick="ToggleCompactAsync">
+                            <HooshvareModelFamilyMark Family="@SelectedFamily" />
+                            <span class="hooshvare-model-selector__copy">
+                                <span class="hooshvare-model-selector__label">@CompactTriggerLabel</span>
+                            </span>
+                        </SbButton>
+                    </span>
+                </AnchorContent>
+                <ChildContent>
+                    <div class="hooshvare-model-selector__menu" role="listbox" aria-label="@L["Hooshvare:ModelSelector"]">
+                        @foreach (var route in _routes)
+                        {
+                            var family = ResolveFamily(route);
+                            <SbButton Type="button"
+                                      Variant="SbButtonVariant.Ghost"
+                                      Color="SbColor.Default"
+                                      Class="@GetCompactOptionCssClass(route)"
+                                      role="option"
+                                      aria-selected="@(route.Id == SelectedRouteId ? "true" : "false")"
+                                      Disabled="@(!route.IsReady)"
+                                      OnClick="@(() => OnCompactRouteChosenAsync(route.Id))">
+                                <HooshvareModelFamilyMark Family="@family" />
+                                <span class="hooshvare-model-selector__option-copy">
+                                    <span class="hooshvare-model-selector__option-name">@FormatRouteName(route)</span>
+                                    <span class="hooshvare-model-selector__option-meta">@FormatRouteMeta(route, family)</span>
+                                </span>
+                            </SbButton>
+                        }
+                    </div>
+                </ChildContent>
+            </SbPopover>
+        </div>
+        }
+        @if (EffortOptions.Count > 0)
+        {
+            <div class="hooshvare-model-selector hooshvare-model-selector--compact">
+                <SbPopover @bind-Open="_effortOpen"
+                           Placement="SbPlacement.TopStart"
+                           FlipBehavior="false"
+                           Class="hooshvare-model-selector__popover">
+                    <AnchorContent>
+                        <span @onclick:stopPropagation="true">
+                            <SbButton Type="button"
+                                      Variant="SbButtonVariant.Ghost"
+                                      Color="SbColor.Default"
+                                      Class="@EffortTriggerCssClass"
+                                      title="@EffortTriggerTitle"
+                                      aria-label="@EffortTriggerTitle"
+                                      aria-haspopup="listbox"
+                                      aria-expanded="@(_effortOpen ? "true" : "false")"
+                                      Disabled="@Disabled"
+                                      OnClick="ToggleEffortAsync">
+                                <span class="hooshvare-model-selector__effort-mark" aria-hidden="true">
+                                    <SbIcon Name="sparkles" Size="SbSize.Sm" />
+                                </span>
+                                <span class="hooshvare-model-selector__copy">
+                                    <span class="hooshvare-model-selector__label">@FormatEffort(SelectedEffort)</span>
+                                </span>
+                            </SbButton>
+                        </span>
+                    </AnchorContent>
+                    <ChildContent>
+                        <div class="hooshvare-model-selector__menu" role="listbox" aria-label="@L["ReasoningEffort"]">
+                            @foreach (var effort in EffortOptions)
+                            {
+                                <SbButton Type="button"
+                                          Variant="SbButtonVariant.Ghost"
+                                          Color="SbColor.Default"
+                                          Class="@GetEffortOptionCssClass(effort)"
+                                          role="option"
+                                          aria-selected="@(IsSelectedEffort(effort) ? "true" : "false")"
+                                          OnClick="@(() => OnCompactEffortChosenAsync(effort))">
+                                    <span class="hooshvare-model-selector__option-name">@FormatEffort(effort)</span>
+                                </SbButton>
+                            }
+                        </div>
+                    </ChildContent>
+                </SbPopover>
+            </div>
+        }
+    </div>
+}
+else if (ShouldRenderPicker)
+{
+    <div class="hooshvare-model-selector">
+            <SbSimpleSelect TValue="Guid"
+                            Value="@SelectedRouteId"
+                            ValueChanged="@OnSelectedRouteChangedAsync"
+                            Label="@L["Hooshvare:ModelSelector"]"
+                            Disabled="@Disabled">
+                @foreach (var route in _routes)
+                {
+                    <SbSelectOption TValue="Guid" Value="@route.Id" Disabled="@(!route.IsReady)">
+                        @FormatRouteLabel(route)
+                    </SbSelectOption>
+                }
+            </SbSimpleSelect>
+    </div>
+}
+else if (ShowSelectedModel)
+{
+    <span class="hooshvare-model-selector__label">@CompactTriggerLabel</span>
+}
+else if (ShowCatalogHints && AllowUserModelSelection && _catalogLoaded && !_routes.Any(route => route.IsReady))
+{
+    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+        @(_routes.Count == 0 ? L["Hooshvare:NoSelectableChatRoutes"] : L["Hooshvare:ModelSelectorNeedMoreRoutes"])
+    </SbText>
+}
+@if (!Compact && EffortOptions.Count > 0)
+{
+    <SbSimpleSelect TValue="string"
+                    Value="@(ReasoningEffort ?? SelectedRoute?.DefaultReasoningEffort ?? EffortOptions[0])"
+                    ValueChanged="@OnEffortChangedAsync"
+                    Label="@L["ReasoningEffort"]"
+                    Disabled="@Disabled">
+        @foreach (var effort in EffortOptions)
+        {
+            <SbSelectOption TValue="string" Value="@effort">@FormatEffort(effort)</SbSelectOption>
+        }
+    </SbSimpleSelect>
+}

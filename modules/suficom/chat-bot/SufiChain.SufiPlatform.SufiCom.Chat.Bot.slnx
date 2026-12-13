@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain.Shared/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain.Shared.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Application.Contracts/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Application.Contracts.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Application/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Application.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.EntityFrameworkCore/SufiChain.SufiPlatform.SufiCom.Chat.Bot.EntityFrameworkCore.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.MongoDB/SufiChain.SufiPlatform.SufiCom.Chat.Bot.MongoDB.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain.Tests/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain.Tests.csproj" />
+    <Project Path="test/SufiChain.SufiPlatform.SufiCom.Chat.Bot.EntityFrameworkCore.Tests/SufiChain.SufiPlatform.SufiCom.Chat.Bot.EntityFrameworkCore.Tests.csproj" />
+    <Project Path="test/SufiChain.SufiPlatform.SufiCom.Chat.Bot.MongoDB.Tests/SufiChain.SufiPlatform.SufiCom.Chat.Bot.MongoDB.Tests.csproj" />
+  </Folder>
+</Solution>

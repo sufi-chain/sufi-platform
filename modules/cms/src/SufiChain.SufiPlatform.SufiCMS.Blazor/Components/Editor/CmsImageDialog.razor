@@ -1,0 +1,37 @@
+@inherits CMSComponentBase
+
+<SbDialog Open="@Open" OpenChanged="@OpenChanged" Size="SbDialogSize.Lg" Title="@L["CmsEditor:ImageTitle"]">
+    <ChildContent>
+        @if (Target != null)
+        {
+            <SbStack Direction="SbStackDirection.Column" Gap="3">
+                @if (_fileId == null && !string.IsNullOrWhiteSpace(Target.Src))
+                {
+                    <img class="cms-image-dialog__current" src="@Target.Src" alt="@Target.Alt" />
+                }
+                <CmsMediaPicker @bind-Value="_fileId" Label="@L["CmsEditor:ReplaceImage"]" />
+                <SbTextField @bind-Value="_alt" Label="@L["CmsEditor:AltText"]" HelperText="@L["CmsEditor:AltTextHelp"]" />
+
+                @if (CanGenerate)
+                {
+                    <SbDivider />
+                    <SbText Weight="SbFontWeight.Semibold">@L["CmsEditor:GenerateTitle"]</SbText>
+                    <SbTextArea @bind-Value="_generateDescription" Rows="2" Placeholder="@L["CmsEditor:GeneratePlaceholder"]" />
+                    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsEditor:GenerateHint"]</SbText>
+                    <SbStack Direction="SbStackDirection.Row" Justify="SbJustify.End">
+                        <SbButton Variant="SbButtonVariant.Outline" OnClick="@AskGenerateAsync" Disabled="@string.IsNullOrWhiteSpace(_generateDescription)">
+                            <StartIcon><SbIcon Name="sparkles" /></StartIcon>
+                            <ChildContent>@L["CmsEditor:AskToGenerate"]</ChildContent>
+                        </SbButton>
+                    </SbStack>
+                }
+            </SbStack>
+        }
+    </ChildContent>
+    <Footer>
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => OpenChanged.InvokeAsync(false))">@L["Cancel"]</SbButton>
+            <SbButton Color="SbColor.Primary" OnClick="@ApplyAsync" Loading="@Saving" Disabled="@(!IsDirty)">@L["CmsEditor:ApplyImage"]</SbButton>
+        </SbStack>
+    </Footer>
+</SbDialog>

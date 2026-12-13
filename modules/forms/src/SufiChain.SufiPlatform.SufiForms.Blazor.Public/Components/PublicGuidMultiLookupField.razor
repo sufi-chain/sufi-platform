@@ -1,0 +1,38 @@
+@inherits SufiFormsPublicComponentBase
+@using SufiChain.SufiPlatform.Identity.Blazor.Public.Components
+
+<SbStack Gap="2">
+    @if (!string.IsNullOrWhiteSpace(Label))
+    {
+        <SbText Variant="SbTextVariant.Caption" Weight="SbFontWeight.Medium">@Label</SbText>
+    }
+
+    @if (_ids.Count > 0)
+    {
+        <SbStack Gap="1">
+            @foreach (var id in _ids)
+            {
+                var captured = id;
+                <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center">
+                    <SbText Variant="SbTextVariant.Caption">@captured</SbText>
+                    <SbIconButton Size="SbSize.Sm" AriaLabel="@L["Delete"]" OnClick="@(() => RemoveAsync(captured))">
+                        <Icon><SbIcon Name="x" /></Icon>
+                    </SbIconButton>
+                </SbStack>
+            }
+        </SbStack>
+    }
+
+    @if (Mode == PublicGuidMultiLookupMode.OrganizationUnit)
+    {
+        <SufiOrganizationUnitSelect Label="@L["Add"]"
+                                    OrganizationUnitId="@_pendingId"
+                                    OrganizationUnitIdChanged="@OnPendingChangedAsync" />
+    }
+    else
+    {
+        <SufiRoleSelect Label="@L["Add"]"
+                        RoleId="@_pendingId"
+                        RoleIdChanged="@OnPendingChangedAsync" />
+    }
+</SbStack>

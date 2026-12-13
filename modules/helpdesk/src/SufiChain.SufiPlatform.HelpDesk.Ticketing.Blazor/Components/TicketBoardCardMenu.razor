@@ -1,0 +1,80 @@
+@namespace SufiChain.SufiPlatform.HelpDesk.Ticketing.Blazor.Components
+@inherits TicketingComponentBase
+
+<AuthorizeView Policy="@TicketingPermissions.UseAiSuggestions">
+    <SbMenu @bind-Open="_open" Placement="SbPlacement.BottomEnd">
+        <AnchorContent>
+            <SbTooltip Text="@L["Ticketing:CardAiMenu"]">
+                <SbIconButton Size="SbSize.Sm"
+                              Variant="SbButtonVariant.Ghost"
+                              AriaLabel="@L["Ticketing:CardAiMenu"]"
+                              aria-expanded="@_open"
+                              aria-haspopup="menu"
+                              OnClick="@(() => _open = !_open)">
+                    <Icon><SbIcon Name="sparkles" Size="SbSize.Sm" /></Icon>
+                </SbIconButton>
+            </SbTooltip>
+        </AnchorContent>
+        <ChildContent>
+            <SbMenuItem OnClick="@(() => RunAsync(LoadingKeys.Summary, () => Ai.SummarizeAsync(TicketId), dto => dto.Available ? dto.Summary : null, dto => dto.UnavailableReasonCode))">@L["Ticketing:Summarize"]</SbMenuItem>
+            <SbMenuItem OnClick="@(() => RunAsync(LoadingKeys.Reply, () => Ai.SuggestReplyAsync(TicketId), dto => dto.Available ? dto.Suggestion : null, dto => dto.UnavailableReasonCode))">@L["Ticketing:SuggestReply"]</SbMenuItem>
+            <SbMenuItem OnClick="@(() => RunAsync(LoadingKeys.Draft, () => Ai.DraftReplyAsync(TicketId), dto => dto.Available ? dto.Suggestion : null, dto => dto.UnavailableReasonCode))">@L["Ticketing:DraftReply"]</SbMenuItem>
+            <SbMenuItem OnClick="@(() => RunAsync(LoadingKeys.Assignee, () => Ai.SuggestAssigneeAndLabelsAsync(TicketId), dto => dto.Available ? dto.Text : null, dto => dto.UnavailableReasonCode))">@L["Ticketing:SuggestAssignee"]</SbMenuItem>
+            <SbMenuItem OnClick="@(() => RunAsync(LoadingKeys.Split, () => Ai.SplitIntoSubtasksAsync(TicketId), dto => dto.Available ? (dto.Titles.Count == 0 ? dto.Draft : string.Join('\n', dto.Titles)) : null, dto => dto.UnavailableReasonCode))">@L["Ticketing:SplitSubtasks"]</SbMenuItem>
+        </ChildContent>
+    </SbMenu>
+</AuthorizeView>
+
+<SbDialog Open="_resultOpen" OpenChanged="OnResultOpenChanged">
+    <Header>@L["Ticketing:CardAiMenu"]</Header>
+    <ChildContent>
+        <SbText>@_result</SbText>
+    </ChildContent>
+    <Footer>
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => _resultOpen = false)">@L["Close"]</SbButton>
+    </Footer>
+</SbDialog>
+
+@code {
+    private static class LoadingKeys
+    {
+        public const string Summary = "card-summary";
+        public const string Reply = "card-reply";
+        public const string Draft = "card-draft";
+        public const string Assignee = "card-assignee";
+        public const string Split = "card-split";
+    }
+
+    [Parameter]
+    public Guid TicketId { get; set; }
+
+    private ITicketAiAppService Ai => LazyGetRequiredService(ref _ai);
+    private ITicketAiAppService? _ai;
+    private bool _open;
+    private bool _resultOpen;
+    private string? _result;
+
+    private async Task RunAsync<T>(string key, Func<Task<T>> call, Func<T, string?> text, Func<T, string?> reason)
+    {
+        _open = false;
+        await ExecuteWithLoadingAsync(async () =>
+        {
+            var dto = await call();
+            var body = text(dto);
+            if (string.IsNullOrWhiteSpace(body))
+            {
+                await Message.WarnAsync(L[reason(dto) ?? "Ticketing:AiFailed"]);
+                return;
+            }
+
+            _result = body;
+            _resultOpen = true;
+        }, key);
+    }
+
+    private Task OnResultOpenChanged(bool open)
+    {
+        _resultOpen = open;
+        return Task.CompletedTask;
+    }
+}

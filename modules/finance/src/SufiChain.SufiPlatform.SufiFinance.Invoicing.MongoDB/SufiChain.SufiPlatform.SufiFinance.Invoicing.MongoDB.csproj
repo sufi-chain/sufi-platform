@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.SufiFinance.Invoicing</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.SufiFinance.Invoicing.MongoDB</PackageId>
+    <Description>SufiFinance Invoicing MongoDB layer.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.Core/SufiChain.SufiPlatform.Core.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.MongoDB/SufiChain.SufiPlatform.SufiFinance.MongoDB.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Invoicing.Domain/SufiChain.SufiPlatform.SufiFinance.Invoicing.Domain.csproj" />
+    <PackageReference Include="Volo.Abp.MongoDB" Version="$(AbpVersion)" />
+  </ItemGroup>
+</Project>

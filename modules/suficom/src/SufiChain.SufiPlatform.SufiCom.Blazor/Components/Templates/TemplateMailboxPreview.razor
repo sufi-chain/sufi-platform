@@ -1,0 +1,35 @@
+@inherits SufiComComponentBase
+
+@if (PreviewResult == null)
+{
+    <SbText Color="SbColor.Muted">@L["TemplateEditor:MailboxPreviewEmpty"]</SbText>
+}
+else
+{
+    <SbStack Direction="SbStackDirection.Column" Gap="3" Class="communication-mailbox-preview" dir="ltr">
+        <SbHeading Level="6">@L["TemplateEditor:InboxPreview"]</SbHeading>
+        <div class="communication-mailbox-inbox-row">
+            <div class="communication-mailbox-avatar">@SenderInitial</div>
+            <div class="communication-mailbox-inbox-text">
+                <div class="communication-mailbox-subject">@(PreviewResult.SubjectPreview ?? TemplateKey)</div>
+                <div class="communication-mailbox-snippet">@PreviewResult.PlainTextPreview</div>
+            </div>
+        </div>
+
+        <SbHeading Level="6">@L["TemplateEditor:ReadingPane"]</SbHeading>
+        <div class="communication-mailbox-reading-pane">
+            <div class="communication-mailbox-header">
+                <div><strong>@L["TemplateEditor:From"]:</strong> @SenderName</div>
+                <div><strong>@L["TemplateEditor:Subject"]:</strong> @(PreviewResult.SubjectPreview ?? TemplateKey)</div>
+            </div>
+            @if (PreviewResult.ContentFormat == TemplateContentFormat.Html)
+            {
+                <iframe class="communication-template-preview-frame communication-mailbox-frame" sandbox="" srcdoc="@PreviewResult.RenderedContent" title="@L["TemplateEditor:ReadingPane"]"></iframe>
+            }
+            else
+            {
+                <pre class="communication-template-preview-plain">@PreviewResult.RenderedContent</pre>
+            }
+        </div>
+    </SbStack>
+}

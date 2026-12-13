@@ -1,0 +1,33 @@
+.livechat-embed-layout {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: 100dvh;
+    min-height: 100dvh;
+    overflow: hidden;
+    background-color: var(--sb-color-background);
+}
+
+.livechat-reconnect-banner {
+    flex: 0 0 auto;
+    padding: 0.4rem 0.75rem;
+    text-align: center;
+    unicode-bidi: plaintext;
+    background: var(--sb-color-warning, #f5c451);
+    color: var(--sb-color-warning-text, #1f1a0a);
+}
+
+.livechat-reconnect-banner[hidden] {
+    display: none;
+}
+
+.livechat-embed-layout__body {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}

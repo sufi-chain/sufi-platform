@@ -1,0 +1,43 @@
+@inherits ChatPublicComponentBase
+
+@if (Card != null)
+{
+    <div class="chat-question-card">
+        @if (Card.IsAnswered)
+        {
+            <p class="chat-question-card__answer">@Card.AnswerText</p>
+        }
+        else
+        {
+            @if (Card.Replies.Count > 0)
+            {
+                <div class="chat-question-card__replies" role="group">
+                    @foreach (var reply in Card.Replies)
+                    {
+                        <SbButton Variant="SbButtonVariant.Outline"
+                                  Size="SbSize.Sm"
+                                  Disabled="@Sending"
+                                  OnClick="@(() => ChooseAsync(reply.Value))">
+                            @reply.Label
+                        </SbButton>
+                    }
+                </div>
+            }
+            @if (Card.AllowCustomAnswer)
+            {
+                <div class="chat-question-card__custom">
+                    <input class="chat-question-card__input"
+                           @bind="CustomText"
+                           @bind:event="oninput"
+                           disabled="@Sending" />
+                    <SbButton Variant="SbButtonVariant.Solid"
+                              Size="SbSize.Sm"
+                              Disabled="@(Sending || string.IsNullOrWhiteSpace(CustomText))"
+                              OnClick="SendCustomAsync">
+                        @L["QuestionCard:Send"]
+                    </SbButton>
+                </div>
+            }
+        }
+    </div>
+}

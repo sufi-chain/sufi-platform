@@ -1,0 +1,21 @@
+@page "/panel/helpdesk/budgets/{ProjectId:guid}"
+@attribute [Authorize(Policy = HelpDeskPermissions.Budgets.Default)]
+@inherits TicketingComponentBase
+@using SufiChain.SufiPlatform.HelpDesk.Permissions
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Blazor.Components
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Sprints
+
+<SufiPageToolbar>
+    <HelpDeskBudgetToolbarButtons />
+</SufiPageToolbar>
+
+<div class="hd-budget-scope">
+    <SbSimpleSelect TValue="string" Value="@_epicKey" ValueChanged="OnEpicChanged" Label="@L["Menu:TicketingEpics"]">
+        <SbSelectOption TValue="string" Value="@string.Empty">@L["Ticketing:BudgetScopeProject"]</SbSelectOption>
+        @foreach (var epic in _epics)
+        {
+            <SbSelectOption TValue="string" Value="@epic.EpicTicketId.ToString()">@epic.Subject</SbSelectOption>
+        }
+    </SbSimpleSelect>
+</div>
+<BudgetReport ProjectId="ProjectId" EpicId="_epicId" />

@@ -1,0 +1,158 @@
+@page "/panel/admin/communications/providers/templates"
+@using SufiChain.SufiPlatform.SufiCom.Permissions
+@attribute [Authorize(SufiComPermissions.Admin.Templates.Default)]
+@using SufiChain.SufiPlatform.SufiCom.Templates
+@using Microsoft.AspNetCore.Authorization
+@inherits SufiComComponentBase
+
+<SufiPageToolbar>
+    @if (_canCreate)
+    {
+        <SbButton Color="SbColor.Primary" OnClick="@NavigateToCreateAsync">
+            <StartIcon><SbIcon Name="plus" /></StartIcon>
+            <ChildContent>@L["CreateTemplate"]</ChildContent>
+        </SbButton>
+    }
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@LoadTemplatesAsync">
+        <StartIcon><SbIcon Name="refresh" /></StartIcon>
+        <ChildContent>@L["Refresh"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+<SbStack Direction="SbStackDirection.Column" Gap="4">
+    <SbCard>
+        <ChildContent>
+            <SbStack Direction="SbStackDirection.Column" Gap="3">
+                <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true">
+                    <SbButton Size="SbSize.Sm" Variant="@(_selectedTab == "all" ? SbButtonVariant.Solid : SbButtonVariant.Outline)" OnClick="@(() => OnTabChangedAsync("all"))">@L["AllTemplates"]</SbButton>
+                    <SbButton Size="SbSize.Sm" Variant="@(_selectedTab == "system" ? SbButtonVariant.Solid : SbButtonVariant.Outline)" OnClick="@(() => OnTabChangedAsync("system"))">@L["SystemTemplates"]</SbButton>
+                    <SbButton Size="SbSize.Sm" Variant="@(_selectedTab == "custom" ? SbButtonVariant.Solid : SbButtonVariant.Outline)" OnClick="@(() => OnTabChangedAsync("custom"))">@L["MyTemplates"]</SbButton>
+                </SbStack>
+                <SbStack Direction="SbStackDirection.Column" Gap="3" @onkeydown="HandleFilterKeyDown">
+                    <SbGrid Columns="12" Gap="4">
+                        <SbGridItem Span="12" SpanMd="4">
+                            <SbTextField TValue="string"
+                                         @bind-Value="_filterSearch"
+                                         Label="@L["SearchTemplates"]"
+                                         Placeholder="@L["SearchTemplates"]" />
+                        </SbGridItem>
+                        <SbGridItem Span="12" SpanMd="4">
+                            <SbSimpleSelect TValue="string?"
+                                            Value="@_filterCulture"
+                                            ValueChanged="@(v => _filterCulture = v)"
+                                            Label="@L["Culture"]"
+                                            Placeholder="@L["All"]"
+                                            Searchable="true">
+                                <SbSelectOption TValue="string?" Value="@((string?)null)">@L["All"]</SbSelectOption>
+                                @foreach (var culture in _availableCultures)
+                                {
+                                    <SbSelectOption TValue="string?" Value="@culture">@culture</SbSelectOption>
+                                }
+                            </SbSimpleSelect>
+                        </SbGridItem>
+                        <SbGridItem Span="12" SpanMd="4">
+                            <SbSimpleSelect TValue="MessageChannel?"
+                                            Value="@_filterChannel"
+                                            ValueChanged="@(v => _filterChannel = v)"
+                                            Label="@L["Channel"]"
+                                            Placeholder="@L["All"]">
+                                <SbSelectOption TValue="MessageChannel?" Value="@((MessageChannel?)null)">@L["All"]</SbSelectOption>
+                                @foreach (var channel in Enum.GetValues<MessageChannel>())
+                                {
+                                    <SbSelectOption TValue="MessageChannel?" Value="@channel">@L[$"Channel.{channel}"]</SbSelectOption>
+                                }
+                            </SbSimpleSelect>
+                        </SbGridItem>
+                    </SbGrid>
+                    <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+                        <SbButton Variant="SbButtonVariant.Outline" OnClick="@ClearFiltersAsync">@L["ClearFilters"]</SbButton>
+                        <SbButton Color="SbColor.Primary" OnClick="@ApplyFiltersAsync">
+                            <StartIcon><SbIcon Name="search" /></StartIcon>
+                            <ChildContent>@L["ApplyFilters"]</ChildContent>
+                        </SbButton>
+                    </SbStack>
+                </SbStack>
+            </SbStack>
+        </ChildContent>
+    </SbCard>
+
+    <SbCard>
+        <ChildContent>
+            <SbDataGrid TItem="MessageTemplateListDto"
+                        @ref="_gridRef"
+                        ItemsProvider="LoadTemplateGridItemsAsync"
+                        Loading="IsOperationLoading(LoadingKeys.Load)"
+                        Striped="true"
+                        Hoverable="true"
+                        PageIndex="_pageIndex"
+                        PageSize="_pageSize"
+                        TotalCount="_totalCount"
+                        PageIndexChanged="OnPageIndexChangedAsync"
+                        PageSizeChanged="OnPageSizeChangedAsync"
+                        KeySelector="@(item => item.Id.ToString())"
+                        ShowFilterRow="true"
+                        ShowColumnChooser="true"
+                        SelectionMode="SbSelectionMode.MultipleRows">
+                <ChildContent>
+                    <SbColumn TItem="MessageTemplateListDto" Title="@L["Actions"]" MinWidth="180px" Sortable="false">
+                        <CellTemplate Context="cellContext">
+                            <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="1">
+                                @if (_canEdit)
+                                {
+                                    <SbIconButton Size="SbSize.Sm" AriaLabel="@L["EditTemplate"]" OnClick="@(() => NavigateToEditAsync(cellContext.Item.Id))">
+                                        <Icon><SbIcon Name="edit" /></Icon>
+                                    </SbIconButton>
+                                }
+                                @if (_canEdit && cellContext.Item.IsSystem)
+                                {
+                                    <SbIconButton Size="SbSize.Sm" Color="SbColor.Primary" AriaLabel="@L["CustomizeTemplate"]" OnClick="@(() => CustomizeTemplateAsync(cellContext.Item))">
+                                        <Icon><SbIcon Name="wand" /></Icon>
+                                    </SbIconButton>
+                                }
+                                @if (_canDelete && !cellContext.Item.IsSystem)
+                                {
+                                    <SbIconButton Size="SbSize.Sm" Color="SbColor.Danger" AriaLabel="@L["DeleteTemplate"]" OnClick="@(() => DeleteTemplateAsync(cellContext.Item))">
+                                        <Icon><SbIcon Name="trash" /></Icon>
+                                    </SbIconButton>
+                                }
+                            </SbStack>
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="MessageTemplateListDto" Field="TemplateKey" Title="@L["TemplateKey"]" Filterable="true" Sortable="true">
+                        <CellTemplate Context="cellContext">
+                            <SbStack Direction="SbStackDirection.Column" Gap="0">
+                                <SbText Variant="SbTextVariant.BodySmall" Weight="SbFontWeight.Medium">
+                                    @ResolveTemplateDisplayName(cellContext.Item.TemplateKey)
+                                </SbText>
+                                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@cellContext.Item.TemplateKey</SbText>
+                            </SbStack>
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="MessageTemplateListDto" Field="Culture" Title="@L["Culture"]" MinWidth="80px" Filterable="true" Sortable="true"/>
+                    <SbColumn TItem="MessageTemplateListDto" Title="@L["Channel"]" MinWidth="100px">
+                        <CellTemplate Context="cellContext">
+                            @L[$"Channel.{cellContext.Item.Channel}"]
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="MessageTemplateListDto" Title="@L["Description"]">
+                        <CellTemplate Context="cellContext">
+                            @ResolveTemplateDescription(cellContext.Item.TemplateKey, cellContext.Item.Description)
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="MessageTemplateListDto" Title="@L["IsSystem"]" MinWidth="100px">
+                        <CellTemplate Context="cellContext">
+                            @if (cellContext.Item.IsSystem)
+                            {
+                                <SbBadge Color="SbColor.Info">@L["SystemTemplates"]</SbBadge>
+                            }
+                            else
+                            {
+                                <SbBadge Color="SbColor.Success">@L["CustomizedTemplate"]</SbBadge>
+                            }
+                        </CellTemplate>
+                    </SbColumn>
+                </ChildContent>
+            </SbDataGrid>
+        </ChildContent>
+    </SbCard>
+</SbStack>

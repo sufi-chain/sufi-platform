@@ -1,0 +1,114 @@
+@attribute [Authorize(Policy = TicketingPermissions.ManageWorkflows)]
+@inherits TicketingComponentBase
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Workflows
+
+@if (_workflow != null)
+{
+    <SbCard>
+        <ChildContent>
+            <SbStack Direction="SbStackDirection.Column" Gap="3">
+                <SbTextField @bind-Value="_workflow.Name" Label="@L["Ticketing:WorkflowName"]" />
+                <SbCheckbox @bind-Value="_workflow.IsDefault" Label="@L["Ticketing:WorkflowDefault"]" />
+                <SbButton Color="SbColor.Primary" OnClick="@SaveAsync">@L["Ticketing:WorkflowSaved"]</SbButton>
+            </SbStack>
+        </ChildContent>
+    </SbCard>
+
+    <SbCard Class="mt-3">
+        <Header><SbHeading Level="6">@L["Ticketing:WorkflowStatuses"]</SbHeading></Header>
+        <ChildContent>
+            <SbStack Direction="SbStackDirection.Column" Gap="2">
+                @foreach (var status in _workflow.Statuses)
+                {
+                    <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Wrap="true">
+                        <SbBadge Color="SbColor.Primary">@status.Name</SbBadge>
+                        <SbText Variant="SbTextVariant.Caption">@status.Color</SbText>
+                        @if (status.PausesSla) { <SbText Variant="SbTextVariant.Caption">@L["Ticketing:PausesSla"]</SbText> }
+                        @if (status.StopsSla) { <SbText Variant="SbTextVariant.Caption">@L["Ticketing:StopsSla"]</SbText> }
+                        @if (status.IsFinal) { <SbText Variant="SbTextVariant.Caption">@L["Ticketing:IsFinal"]</SbText> }
+                        <SbText Variant="SbTextVariant.Caption">@CategoryLabel(status.Category)</SbText>
+                        <SbButton Size="SbSize.Sm" Color="SbColor.Danger" Variant="SbButtonVariant.Ghost" OnClick="@(() => DeleteStatusAsync(status.Id))">@L["Delete"]</SbButton>
+                    </SbStack>
+                }
+                <SbTextField @bind-Value="_newStatusName" Label="@L["Ticketing:StatusName"]" />
+                <SbTextField @bind-Value="_newStatusColor" Label="@L["Ticketing:StatusColor"]" />
+                <SbCheckbox @bind-Value="_newPauses" Label="@L["Ticketing:PausesSla"]" />
+                <SbCheckbox @bind-Value="_newStops" Label="@L["Ticketing:StopsSla"]" />
+                <SbCheckbox @bind-Value="_newFinal" Label="@L["Ticketing:IsFinal"]" />
+                <SbCheckbox @bind-Value="_newCancelled" Label="@L["Ticketing:IsCancelled"]" />
+                <SbSimpleSelect TValue="string" @bind-Value="_newCategory" Label="@L["Ticketing:StatusCategory"]">
+                    <SbSelectOption TValue="string" Value="@nameof(TicketWorkflowStatusCategory.ToDo)" Text="@L["Ticketing:StatusCategoryToDo"]">@L["Ticketing:StatusCategoryToDo"]</SbSelectOption>
+                    <SbSelectOption TValue="string" Value="@nameof(TicketWorkflowStatusCategory.InProgress)" Text="@L["Ticketing:StatusCategoryInProgress"]">@L["Ticketing:StatusCategoryInProgress"]</SbSelectOption>
+                    <SbSelectOption TValue="string" Value="@nameof(TicketWorkflowStatusCategory.Done)" Text="@L["Ticketing:StatusCategoryDone"]">@L["Ticketing:StatusCategoryDone"]</SbSelectOption>
+                </SbSimpleSelect>
+                <SbTextField @bind-Value="_portalEn" Label="@L["Ticketing:PortalLabel"]" />
+                <SbButton OnClick="@AddStatusAsync">@L["Ticketing:AddStatus"]</SbButton>
+            </SbStack>
+        </ChildContent>
+    </SbCard>
+
+    <SbCard Class="mt-3">
+        <Header><SbHeading Level="6">@L["Ticketing:WorkflowTransitions"]</SbHeading></Header>
+        <ChildContent>
+            <SbStack Direction="SbStackDirection.Column" Gap="2">
+                @foreach (var transition in _workflow.Transitions)
+                {
+                    <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Wrap="true">
+                        <SbText>@StatusName(transition.FromStatusId) → @StatusName(transition.ToStatusId) (@transition.Name)</SbText>
+                        @if (transition.RequireComment)
+                        {
+                            <SbChip Size="SbSize.Sm">@L["Ticketing:RequireComment"]</SbChip>
+                        }
+                        @if (transition.FormDefinitionId.HasValue)
+                        {
+                            <SbChip Size="SbSize.Sm">@L["Ticketing:TransitionForm"]</SbChip>
+                        }
+                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Ghost" OnClick="@(() => UpdateScreenAsync(transition.Id))">@L["Ticketing:UpdateTransitionScreen"]</SbButton>
+                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Ghost" OnClick="@(() => DeleteTransitionAsync(transition.Id))">@L["Delete"]</SbButton>
+                    </SbStack>
+                }
+                <SbTextField @bind-Value="_transitionName" Label="@L["Ticketing:TransitionName"]" />
+                <SbSimpleSelect TValue="string" @bind-Value="_fromStatus" Label="@L["Ticketing:FromStatus"]">
+                    <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["Ticketing:AnyStatus"]">@L["Ticketing:AnyStatus"]</SbSelectOption>
+                    @foreach (var status in _workflow.Statuses)
+                    {
+                        <SbSelectOption TValue="string" Value="@status.Id.ToString()" Text="@status.Name">@status.Name</SbSelectOption>
+                    }
+                </SbSimpleSelect>
+                <SbSimpleSelect TValue="string" @bind-Value="_toStatus" Label="@L["Ticketing:ToStatus"]">
+                    @foreach (var status in _workflow.Statuses)
+                    {
+                        <SbSelectOption TValue="string" Value="@status.Id.ToString()" Text="@status.Name">@status.Name</SbSelectOption>
+                    }
+                </SbSimpleSelect>
+                <SbCheckbox @bind-Value="_requireComment" Label="@L["Ticketing:RequireComment"]" />
+                <SbSimpleSelect TValue="string" @bind-Value="_formId" Label="@L["Ticketing:TransitionForm"]">
+                    <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["Ticketing:NoTransitionForm"]">@L["Ticketing:NoTransitionForm"]</SbSelectOption>
+                    @foreach (var form in _forms)
+                    {
+                        <SbSelectOption TValue="string" Value="@form.Id.ToString()" Text="@form.DisplayName">@form.DisplayName</SbSelectOption>
+                    }
+                </SbSimpleSelect>
+                <SbButton OnClick="@AddTransitionAsync">@L["Ticketing:AddTransition"]</SbButton>
+            </SbStack>
+        </ChildContent>
+    </SbCard>
+
+    @if (_workflow.ProjectId == null && _projects.Count > 0)
+    {
+        <SbCard Class="mt-3">
+            <Header><SbHeading Level="6">@L["Ticketing:WorkflowTemplate"]</SbHeading></Header>
+            <ChildContent>
+                <SbStack Direction="SbStackDirection.Column" Gap="2">
+                    <SbSimpleSelect TValue="string" @bind-Value="_copyProject" Label="@L["Ticketing:UseTemplateOnProject"]">
+                        @foreach (var project in _projects)
+                        {
+                            <SbSelectOption TValue="string" Value="@project.Id.ToString()" Text="@project.Name">@project.Name</SbSelectOption>
+                        }
+                    </SbSimpleSelect>
+                    <SbButton OnClick="@CopyToProjectAsync">@L["Ticketing:CopyWorkflow"]</SbButton>
+                </SbStack>
+            </ChildContent>
+        </SbCard>
+    }
+}

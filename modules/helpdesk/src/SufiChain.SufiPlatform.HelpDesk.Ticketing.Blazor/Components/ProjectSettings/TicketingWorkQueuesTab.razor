@@ -1,0 +1,98 @@
+@inherits TicketingComponentBase
+@using Microsoft.Extensions.Localization
+@using SufiChain.SufiBlazor.Localization
+@inject IStringLocalizer<SufiBlazorResource> BlazorText
+
+<SbStack Direction="SbStackDirection.Column" Gap="3">
+    @if (!_loaded)
+    {
+        <SbLoadingSkeleton Preset="SbLoadingSkeletonPreset.Table" Count="4" Announce="false" Label="@L["Loading"]" />
+    }
+    else if (_loadFailed)
+    {
+        <div role="alert">
+            <span>@L["DataLoadFailed"]</span>
+            <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@LoadAsync">@L["Retry"]</SbButton>
+        </div>
+    }
+    else if (_items.Count == 0)
+    {
+        <SbEmptyState Title="@L["Ticketing:WorkQueuesEmptyTitle"]" Description="@L["Ticketing:WorkQueuesEmptyDescription"]">
+            <Actions>
+                <AuthorizeView Policy="@TicketingPermissions.ManageRouting">
+                    <SbButton Color="SbColor.Primary" OnClick="@OpenCreateAsync">
+                        <StartIcon><SbIcon Name="plus" Size="SbSize.Sm" /></StartIcon>
+                        <ChildContent>@L["Add"]</ChildContent>
+                    </SbButton>
+                </AuthorizeView>
+            </Actions>
+        </SbEmptyState>
+    }
+    else
+    {
+    <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.End">
+        <AuthorizeView Policy="@TicketingPermissions.ManageRouting">
+            <SbButton Color="SbColor.Primary" OnClick="@OpenCreateAsync">
+                <StartIcon><SbIcon Name="plus" /></StartIcon>
+                <ChildContent>@L["Add"]</ChildContent>
+            </SbButton>
+        </AuthorizeView>
+    </SbStack>
+
+    <SbDataGrid TItem="WorkQueueDto"
+                Items="@_items"
+                Loading="@IsOperationLoading(LoadingKeys.Load)"
+                ShowPagination="false"
+                EmptyText="@BlazorText["NoResultsFound"]"
+                KeySelector="@(item => item.Id.ToString())"
+                        ShowFilterRow="true"
+                        ShowColumnChooser="true"
+                        SelectionMode="SbSelectionMode.MultipleRows">
+        <ChildContent>
+            <SbColumn TItem="WorkQueueDto" Title="@L["Actions"]" MinWidth="80px" Sortable="false"><CellTemplate Context="cell"><SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="1"><SbTooltip Text="@L["Edit"]"><SbIconButton Size="SbSize.Sm" AriaLabel="@L["Edit"]" OnClick="@(() => OpenEditAsync(cell.Item))"><Icon><SbIcon Name="edit" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip><SbTooltip Text="@L["Delete"]"><SbIconButton Size="SbSize.Sm" Color="SbColor.Danger" AriaLabel="@L["Delete"]" OnClick="@(() => DeleteAsync(cell.Item.Id))"><Icon><SbIcon Name="trash" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip></SbStack></CellTemplate></SbColumn>
+            <SbColumn TItem="WorkQueueDto" Field="Name" Title="@L["Ticketing:Subject"]" Sortable="true" Filterable="true"/>
+            <SbColumn TItem="WorkQueueDto" Field="OrganizationUnitName" Title="@L["Ticketing:Team"]" Filterable="true" Sortable="true"/>
+            <SbColumn TItem="WorkQueueDto" Field="PriorityFilter" Title="@L["Ticketing:Priority"]" MinWidth="120px" Filterable="true" Sortable="true">
+                <CellTemplate Context="cell">@(cell.Item.PriorityFilter is null ? "" : L[$"TicketPriority:{cell.Item.PriorityFilter}"])</CellTemplate>
+            </SbColumn>
+            <SbColumn TItem="WorkQueueDto" Title="@L["Ticketing:Status"]" MinWidth="120px">
+                <CellTemplate Context="cell">
+                    <SbBadge Color="@(cell.Item.IsActive ? SbColor.Success : SbColor.Muted)">
+                        @(cell.Item.IsActive ? L["Enabled"] : L["Disabled"])
+                    </SbBadge>
+                </CellTemplate>
+            </SbColumn>
+        </ChildContent>
+    </SbDataGrid>
+    }
+</SbStack>
+
+<SbDialog Open="_dialogOpen" OpenChanged="OnDialogOpenChangedAsync" Size="SbDialogSize.Md" Title="@L["Menu:TicketingWorkQueues"]">
+    <ChildContent>
+        <SbStack Direction="SbStackDirection.Column" Gap="3">
+            <SbTextField @bind-Value="_edit.Name" Label="@L["Ticketing:Subject"]" />
+            <SufiOrganizationUnitSelect OrganizationUnitId="@GetSelectedOrganizationUnitId()"
+                                        OrganizationUnitIdChanged="OnOrganizationUnitIdChangedAsync"
+                                        Label="@L["Ticketing:Team"]"
+                                        AllowClear="false" />
+            <SbSimpleSelect TValue="string"
+                            Value="@_priorityFilterValue"
+                            ValueChanged="@OnPriorityFilterChanged"
+                            Label="@L["Ticketing:Priority"]">
+                <SbSelectOption TValue="string" Value="string.Empty">@L["Ticketing:AnyPriority"]</SbSelectOption>
+                @foreach (var priority in Enum.GetValues<TicketPriority>())
+                {
+                    <SbSelectOption TValue="string" Value="@priority.ToString()">@L[$"TicketPriority:{priority}"]</SbSelectOption>
+                }
+            </SbSimpleSelect>
+            @if (!_isCreate)
+            {
+                <SbCheckbox @bind-Value="_edit.IsActive" Label="@L["Active"]" />
+            }
+        </SbStack>
+    </ChildContent>
+    <Footer>
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="RequestCloseAsync">@L["Cancel"]</SbButton>
+        <SbButton Color="SbColor.Primary" OnClick="@SaveAsync" Loading="@IsOperationLoading(LoadingKeys.Save)">@L["Save"]</SbButton>
+    </Footer>
+</SbDialog>

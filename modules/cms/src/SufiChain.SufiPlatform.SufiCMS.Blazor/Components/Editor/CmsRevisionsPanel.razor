@@ -1,0 +1,84 @@
+@inherits CMSComponentBase
+
+<SbDrawer Open="@Open" OpenChanged="@OpenChanged" Placement="SbDrawerPlacement.End" Width="@(_compareOpen ? "90vw" : "26rem")" Title="@(_compareOpen ? L["CmsRevisions:CompareTitle"] : L["CmsRevisions:Title"])">
+    <ChildContent>
+        @if (_compareOpen && _selected != null)
+        {
+            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsRevisions:CompareHint"]</SbText>
+            <SbTabs ActiveTab="@_compareTab" ActiveTabChanged="@OnCompareTabChangedAsync">
+                @if (!IsSite)
+                {
+                    <SbTab Id="view" Label="@L["CmsRevisions:View"]" />
+                    <SbTab Id="html" Label="@L["CmsCode:Html"]" />
+                }
+                <SbTab Id="css" Label="@L["CmsCode:Css"]" />
+                <SbTab Id="js" Label="@L["CmsCode:Js"]" />
+            </SbTabs>
+            @if (_compareTab == "view" && PageId is Guid pageId)
+            {
+                <div class="cms-revisions-compare">
+                    <section class="cms-revisions-compare__pane" aria-label="@L["CmsRevisions:Revision"]">
+                        <SbText Weight="SbFontWeight.Semibold">@L["CmsRevisions:Revision"]</SbText>
+                        <CmsPreviewStage @ref="_revisionPreview" PageId="@pageId" Culture="@Culture" Class="cms-preview-stage--compare" />
+                    </section>
+                    <section class="cms-revisions-compare__pane" aria-label="@L["CmsRevisions:CurrentDraft"]">
+                        <SbText Weight="SbFontWeight.Semibold">@L["CmsRevisions:CurrentDraft"]</SbText>
+                        <CmsPreviewStage @ref="_draftPreview" PageId="@pageId" Culture="@Culture" Class="cms-preview-stage--compare" />
+                    </section>
+                </div>
+            }
+            else
+            {
+                <SbDocumentDiffEditor @key="_compareTab"
+                                      OriginalValue="@OriginalFor(_compareTab)"
+                                      SuggestedValue="@CurrentFor(_compareTab)"
+                                      ReadOnlySuggested="true"
+                                      Language="@LanguageFor(_compareTab)"
+                                      MinHeight="calc(100dvh - 16rem)"
+                                      AriaLabel="@L["CmsRevisions:CompareTitle"]" />
+            }
+            <div class="cms-revisions-compare-actions">
+                <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+                    <SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseCompare">@L["Close"]</SbButton>
+                    @if (CanRestore)
+                    {
+                        <SbButton Color="SbColor.Primary" OnClick="@RestoreAsync" Loading="@_restoring">@L["CmsRevisions:Restore"]</SbButton>
+                    }
+                </SbStack>
+            </div>
+        }
+        else if (IsLoading)
+        {
+            <SbText Color="SbColor.Muted">@L["Loading"]</SbText>
+        }
+        else if (_revisions.Count == 0)
+        {
+            <SbText Color="SbColor.Muted">@L["CmsRevisions:Empty"]</SbText>
+        }
+        else
+        {
+            <SbStack Direction="SbStackDirection.Column" Gap="2">
+                @foreach (var revision in _revisions)
+                {
+                    <SbCard Outlined="true">
+                        <ChildContent>
+                            <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Justify="SbJustify.SpaceBetween">
+                                <SbStack Direction="SbStackDirection.Column" Gap="0">
+                                    <SbText Weight="SbFontWeight.Semibold">@FormatZoned(revision.LastSavedAt)</SbText>
+                                    <SbStack Direction="SbStackDirection.Row" Gap="1" Align="SbAlign.Center">
+                                        <SbBadge Color="SbColor.Secondary">@L[$"RevisionSource:{revision.Source}"]</SbBadge>
+                                        @if (!string.IsNullOrWhiteSpace(revision.CreatorName))
+                                        {
+                                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@revision.CreatorName</SbText>
+                                        }
+                                    </SbStack>
+                                </SbStack>
+                                <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => CompareAsync(revision))">@L["CmsRevisions:Compare"]</SbButton>
+                            </SbStack>
+                        </ChildContent>
+                    </SbCard>
+                }
+            </SbStack>
+        }
+    </ChildContent>
+</SbDrawer>

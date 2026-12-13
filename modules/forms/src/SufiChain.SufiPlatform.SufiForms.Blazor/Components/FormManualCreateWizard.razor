@@ -1,0 +1,99 @@
+@inherits SufiFormsComponentBase
+
+<SbCard>
+    <ChildContent>
+        @if (CreatedForm == null)
+        {
+        <fieldset class="form-manual-create-wizard" disabled="@(Busy || CreatedForm != null)" aria-busy="@(Busy ? "true" : "false")">
+            <SbStepper ActiveIndex="Step" ActiveIndexChanged="@OnStepChangedAsync" Linear="true" ShowNavigation="false">
+                <SbStep Label="@L["Forms.FormDefinition"]">
+                    <SbForm Model="@Model">
+                        <SbStack Gap="3">
+                            <SbTextField @bind-Value="Model.Key" Label="@L["Forms.Key"]" Required="true" />
+                            <SbTextField @bind-Value="Model.Name" Label="@L["Name"]" Required="true" />
+                            <SbTextField @bind-Value="Model.DisplayName" Label="@L["Forms.DisplayName"]" Required="true" />
+                            <SbTextArea @bind-Value="Model.Description" Label="@L["Description"]" Rows="3" />
+                            <SbFormField Label="@L["Forms.TagScope"]" InputId="manual-form-tag-scope">
+                                <SbTagInput @bind-Tags="TagScopes"
+                                            Id="manual-form-tag-scope"
+                                            Placeholder="@L["Forms.TagScope"]"
+                                            Delimiters="@(new[] { "Enter", "Tab", "," })" />
+                            </SbFormField>
+                            <SbCheckbox @bind-Value="Model.IsActive" Label="@L["Active"]" />
+                            <SbCheckbox @bind-Value="Model.AllowAnonymousPublic" Label="@L["Forms.AllowAnonymousPublic"]" />
+                        </SbStack>
+                    </SbForm>
+                </SbStep>
+                <SbStep Label="@L["Forms.Fields"]">
+                    <SbStack Gap="4">
+                        @if (Model.Fields.Count == 0)
+                        {
+                            <SbText Color="SbColor.Muted">@L["Forms.NoFieldsYet"]</SbText>
+                        }
+                        @foreach (var field in Model.Fields)
+                        {
+                            <SbCard @key="field" Outlined="true">
+                                <ChildContent>
+                                    <SbForm Model="@field">
+                                        <SbStack Gap="3">
+                                            <SbGrid Columns="1" ColumnsMd="2" Gap="3">
+                                                <SbTextField @bind-Value="field.Name" Label="@L["Forms.FieldName"]" Required="true" />
+                                                <SbTextField @bind-Value="field.DisplayName" Label="@L["Forms.DisplayName"]" Required="true" />
+                                                <SbSimpleSelect TValue="FormFieldType" Value="@field.FieldType"
+                                                                ValueChanged="@((FormFieldType value) => ChangeFieldType(field, value))" Label="@L["Forms.FieldType"]">
+                                                    @foreach (var type in AllFieldTypes)
+                                                    {
+                                                        <SbSelectOption TValue="FormFieldType" Value="@type" Text="@L[$"Forms.FieldType.{type}"]" />
+                                                    }
+                                                </SbSimpleSelect>
+                                                <SbTextField @bind-Value="field.DisplayNameKey" Label="@L["Forms.DisplayNameKey"]" />
+                                            </SbGrid>
+                                            <SbCheckbox @bind-Value="field.IsRequired" Label="@L["Forms.Required"]" />
+                                            <SbCheckbox @bind-Value="field.IsIndexable" Label="@L["Forms.Indexable"]" />
+                                            <FieldOptionsConfigurator @key="field.FieldType" FieldType="@field.FieldType" OptionsJson="@field.OptionsJson"
+                                                                      OptionsJsonChanged="@((string? value) => field.OptionsJson = value)" />
+                                            <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true">
+                                                <SbButton Variant="SbButtonVariant.Outline" Disabled="@(Model.Fields.IndexOf(field) == 0)" OnClick="@(() => MoveField(field, -1))">@L["Forms.MoveUp"]</SbButton>
+                                                <SbButton Variant="SbButtonVariant.Outline" Disabled="@(Model.Fields.IndexOf(field) == Model.Fields.Count - 1)" OnClick="@(() => MoveField(field, 1))">@L["Forms.MoveDown"]</SbButton>
+                                                <SbButton Variant="SbButtonVariant.Outline" Color="SbColor.Danger" OnClick="@(() => RemoveField(field))">@L["Delete"]</SbButton>
+                                            </SbStack>
+                                        </SbStack>
+                                    </SbForm>
+                                </ChildContent>
+                            </SbCard>
+                        }
+                        <SbButton Variant="SbButtonVariant.Outline" OnClick="@AddField">@L["Forms.AddField"]</SbButton>
+                    </SbStack>
+                </SbStep>
+            </SbStepper>
+        </fieldset>
+        }
+        @if (CreatedForm != null)
+        {
+            <SbStack Gap="2" role="status" aria-live="polite">
+                <SbHeading Level="3">@L["Forms.Creator.Created"]</SbHeading>
+                <SbText>@CreatedForm.DisplayName</SbText>
+                <SbText Color="SbColor.Muted">@L["Forms.Creator.DraftHint"]</SbText>
+            </SbStack>
+        }
+    </ChildContent>
+    <Footer>
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End" Wrap="true">
+            @if (CreatedForm != null)
+            {
+                <AuthorizeView Policy="@SufiFormsPermissions.Forms.Edit">
+                    <SbButton Color="SbColor.Primary" OnClick="@OpenDesigner">@L["Forms.Creator.OpenDesigner"]</SbButton>
+                </AuthorizeView>
+            }
+            else if (Step == 0)
+            {
+                <SbButton Color="SbColor.Primary" OnClick="@NextAsync" Disabled="@Busy">@L["Next"]</SbButton>
+            }
+            else
+            {
+                <SbButton Variant="SbButtonVariant.Outline" OnClick="@Back" Disabled="@Busy">@L["Back"]</SbButton>
+                <SbButton Color="SbColor.Primary" OnClick="@SaveAsync" Loading="@Busy" Disabled="@Busy">@L["Forms.CreateFormDefinition"]</SbButton>
+            }
+        </SbStack>
+    </Footer>
+</SbCard>

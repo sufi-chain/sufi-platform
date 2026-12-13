@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.SufiCom.Chat.Bot</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SufiChain.SufiPlatform.SufiCom.Chat.Bot.Application\SufiChain.SufiPlatform.SufiCom.Chat.Bot.Application.csproj" />
+    <ProjectReference Include="..\..\src\SufiChain.SufiPlatform.SufiCom.Chat.Bot.EntityFrameworkCore\SufiChain.SufiPlatform.SufiCom.Chat.Bot.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="..\..\..\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.EntityFrameworkCore\SufiChain.SufiPlatform.SufiCom.Chat.EntityFrameworkCore.csproj" />
+    <PackageReference Include="Volo.Abp.TestBase" Version="$(AbpVersion)" />
+    <PackageReference Include="Volo.Abp.Autofac" Version="$(AbpVersion)" />
+    <PackageReference Include="Volo.Abp.EntityFrameworkCore.Sqlite" Version="$(AbpVersion)" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNetTestSdkVersion)" />
+    <PackageReference Include="Shouldly" Version="$(ShouldlyVersion)" />
+    <PackageReference Include="xunit" Version="$(XunitVersion)" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="$(XunitRunnerVisualStudioVersion)" PrivateAssets="All" />
+  </ItemGroup>
+</Project>

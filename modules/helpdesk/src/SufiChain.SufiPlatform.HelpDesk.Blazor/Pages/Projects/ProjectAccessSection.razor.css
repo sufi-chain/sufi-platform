@@ -1,0 +1,21 @@
+.hd-access-add {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+}
+
+.hd-access-add__kind {
+    flex: 0 1 12rem;
+    width: 12rem;
+    max-width: 100%;
+}
+
+.hd-access-add__principal {
+    flex: 1 1 16rem;
+    min-width: min(100%, 16rem);
+}
+
+.hd-access-add__action {
+    flex: 0 0 auto;
+}

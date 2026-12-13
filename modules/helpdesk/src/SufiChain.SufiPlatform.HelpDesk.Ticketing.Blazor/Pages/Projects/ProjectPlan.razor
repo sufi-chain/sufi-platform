@@ -1,0 +1,124 @@
+@inherits TicketingComponentBase
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Permissions
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Sprints
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Versions
+
+<SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Wrap="true">
+    @if (_activeSprint != null)
+    {
+        <SbText>@_activeSprint.Name · @L[$"Ticketing:SprintState:{_activeSprint.State}"]</SbText>
+        <AuthorizeView Policy="@TicketingPermissions.ManageSprints">
+            @if (_activeSprint.State == TicketSprintState.Planned)
+            {
+                <SbButton Size="SbSize.Sm" OnClick="@(() => StartAsync(_activeSprint.Id))">@L["Ticketing:StartSprint"]</SbButton>
+            }
+        </AuthorizeView>
+    }
+    <AuthorizeView Policy="@TicketingPermissions.ManageSprints">
+        <SbButton Size="SbSize.Sm" Color="SbColor.Primary" OnClick="@OpenSprintAsync">@L["Ticketing:CreateSprint"]</SbButton>
+    </AuthorizeView>
+    <AuthorizeView Policy="@TicketingPermissions.ManageVersions">
+        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@OpenVersionAsync">@L["Ticketing:Version"]</SbButton>
+    </AuthorizeView>
+    <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@SaveEstimatesAsync">@L["Ticketing:Save"]</SbButton>
+</SbStack>
+
+<div class="hd-plan">
+    <section class="hd-plan-col">
+        <h3>@L["Menu:TicketingBacklog"] (@_estimates.Count)</h3>
+        @if (_estimates.Count == 0)
+        {
+            <SbEmptyState Title="@L["Ticketing:NoSprints"]">
+                <AuthorizeView Policy="@TicketingPermissions.ManageSprints">
+                    <SbButton Size="SbSize.Sm" Color="SbColor.Primary" OnClick="@OpenSprintAsync">@L["Ticketing:CreateSprint"]</SbButton>
+                </AuthorizeView>
+            </SbEmptyState>
+        }
+        else
+        {
+            <div class="hd-plan-head">
+                <span></span>
+                <span></span>
+                <span></span>
+                <span>@L["Ticketing:StoryPoints"]</span>
+                <span>@L["Ticketing:EstimateHours"]</span>
+            </div>
+            @foreach (var item in _estimates)
+            {
+                <article class="hd-plan-card">
+                    <span>@item.Number</span>
+                    <strong>@item.Subject</strong>
+                    <SbBadge Color="SbColor.Secondary">@LocalizeStoredName(item.Status)</SbBadge>
+                    <SbTextField @bind-Value="item.Points" AriaLabel="@L["Ticketing:StoryPoints"]" />
+                    <SbTextField @bind-Value="item.Hours" AriaLabel="@L["Ticketing:EstimateHours"]" />
+                </article>
+            }
+        }
+    </section>
+    <section class="hd-plan-col">
+        <h3>@L["Menu:TicketingEpics"] (@_epics.Count)</h3>
+        @if (_epics.Count == 0)
+        {
+            <SbEmptyState Title="@L["Ticketing:NoEpics"]" />
+        }
+        else
+        {
+            @foreach (var epic in _epics)
+            {
+                <article class="hd-plan-card">
+                    <strong>@epic.Subject</strong>
+                    <span>@epic.DoneCount / @epic.ChildCount</span>
+                </article>
+            }
+        }
+    </section>
+    <section class="hd-plan-col">
+        <h3>@L["Menu:TicketingRoadmap"] (@_events.Count)</h3>
+        @if (_events.Count == 0)
+        {
+            <SbEmptyState Title="@L["Ticketing:Unscheduled"]">
+                <AuthorizeView Policy="@TicketingPermissions.ManageVersions">
+                    <SbButton Size="SbSize.Sm" Color="SbColor.Primary" OnClick="@OpenVersionAsync">@L["Ticketing:Version"]</SbButton>
+                </AuthorizeView>
+            </SbEmptyState>
+        }
+        else
+        {
+            @foreach (var item in _events)
+            {
+                <article class="hd-plan-card">
+                    <strong>@item.Name</strong>
+                    <span>@(item.ReleaseDate?.ToString("d") ?? L["Ticketing:Unscheduled"].Value)</span>
+                </article>
+            }
+        }
+    </section>
+</div>
+
+<SbDialog @bind-Open="_sprintOpen" Title="@L["Ticketing:CreateSprint"]" Size="SbDialogSize.Md">
+    <ChildContent>
+        <SbStack Direction="SbStackDirection.Column" Gap="2">
+            <SbTextField @bind-Value="_sprintName" Label="@L["Ticketing:SprintName"]" />
+            <SbTextField @bind-Value="_sprintGoal" Label="@L["Ticketing:SprintGoal"]" />
+            <SbDatePicker @bind-Value="_sprintStart" Label="@L["Ticketing:BudgetPeriodStart"]" />
+            <SbDatePicker @bind-Value="_sprintEnd" Label="@L["Ticketing:BudgetPeriodEnd"]" />
+        </SbStack>
+    </ChildContent>
+    <Footer>
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => _sprintOpen = false)">@L["Cancel"]</SbButton>
+        <SbButton Color="SbColor.Primary" OnClick="@CreateSprintAsync">@L["Ticketing:CreateSprint"]</SbButton>
+    </Footer>
+</SbDialog>
+
+<SbDialog @bind-Open="_versionOpen" Title="@L["Ticketing:Version"]" Size="SbDialogSize.Sm">
+    <ChildContent>
+        <SbStack Direction="SbStackDirection.Column" Gap="2">
+            <SbTextField @bind-Value="_versionName" Label="@L["Ticketing:Version"]" />
+            <SbDatePicker @bind-Value="_versionOn" Label="@L["Ticketing:ReleaseDate"]" />
+        </SbStack>
+    </ChildContent>
+    <Footer>
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => _versionOpen = false)">@L["Cancel"]</SbButton>
+        <SbButton Color="SbColor.Primary" OnClick="@CreateVersionAsync">@L["Ticketing:Version"]</SbButton>
+    </Footer>
+</SbDialog>

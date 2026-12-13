@@ -1,0 +1,55 @@
+@page "/panel/portal/finance/deposit"
+@attribute [Authorize(Policy = SufiFinancePaymentsPermissions.Default)]
+@inherits SufiFinancePaymentsComponentBase
+
+<SufiPageToolbar>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@ReloadGatewaysAsync">
+        <StartIcon><SbIcon Name="refresh" /></StartIcon>
+        <ChildContent>@L["Refresh"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+<SbContainer MaxWidth="SbContainerMaxWidth.Md">
+    <SbStack Direction="SbStackDirection.Column" Gap="4">
+        <SbCard>
+            <Header><SbHeading Level="4">@L["Payments:Deposit"]</SbHeading></Header>
+            <ChildContent>
+                <SbStack Direction="SbStackDirection.Column" Gap="3">
+                    <SbNumberField TValue="decimal" @bind-Value="_amount" Label="@L["Payments:Amount"]" />
+                    <SufiFinanceCurrencySelect Value="@_currencyCode" ValueChanged="@OnCurrencyChangedAsync" Label="@L["Payments:Currency"]" />
+                    <SbButton Color="SbColor.Primary" Variant="SbButtonVariant.Outline" OnClick="@ReloadGatewaysAsync" Loading="@IsOperationLoading(LoadingKeys.Gateways)">
+                        @L["Payments:LoadGateways"]
+                    </SbButton>
+                    @if (_gateways.Count > 0)
+                    {
+                        <SbSimpleSelect TValue="Guid" Value="@_gatewayId" ValueChanged="@OnGatewayChangedAsync" Label="@L["Payments:Gateway"]">
+                            @foreach (var gateway in _gateways)
+                            {
+                                <SbSelectOption TValue="Guid" Value="@gateway.Id">@gateway.Name (@gateway.ProviderKey)</SbSelectOption>
+                            }
+                        </SbSimpleSelect>
+                    }
+                    else if (_gatewaysLoaded)
+                    {
+                        <SbAlert Severity="SbAlertSeverity.Warning">@L["Payments:NoCompatibleGateways"]</SbAlert>
+                    }
+                    <SbButton Color="SbColor.Primary" OnClick="@CreatePaymentAsync" Loading="@IsOperationLoading(LoadingKeys.Create)" Disabled="@(_gatewayId == Guid.Empty)">
+                        @L["Payments:Pay"]
+                    </SbButton>
+                </SbStack>
+            </ChildContent>
+        </SbCard>
+        @if (_payment is not null)
+        {
+            <SbCard Outlined="true">
+                <ChildContent>
+                    <SbStack Direction="SbStackDirection.Column" Gap="2">
+                        <SbText>@L["Payments:TrackingNumber"]: @_payment.TrackingNumber</SbText>
+                        <SbText>@L["Status"]: @L[$"PaymentStatus:{_payment.Status}"]</SbText>
+                        <SufiChain.SufiPlatform.SufiFinance.PaymentTransport.Components.SufiPaymentTransport Transport="@_payment.Transport" PaymentId="@_payment.Id" />
+                    </SbStack>
+                </ChildContent>
+            </SbCard>
+        }
+    </SbStack>
+</SbContainer>

@@ -1,0 +1,12 @@
+@page "/panel/admin/forms/definitions/create"
+@attribute [Authorize(SufiFormsPermissions.Forms.Create)]
+@inherits SufiFormsComponentBase
+
+<SufiPageToolbar>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@NavigateToList">
+        <StartIcon><SbIcon Name="arrow-left" /></StartIcon>
+        <ChildContent>@L["Back"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+<FormCreateWizard Open="true" />

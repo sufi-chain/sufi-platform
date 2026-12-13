@@ -52,7 +52,7 @@ dotnet tool uninstall --global SufiChain.SufiPlatform.CLI
 | `-d`, `--database` | Choose `ef` or `mongo` | Defaults to `mongo` |
 | `--solution-kind` | Choose `single` or `layered` | Defaults to `layered` |
 | `--tiered` | Split auth and API hosts in layered solutions | Valid for layered only |
-| `--multi-tenancy` | Enable multi-tenancy | Pulls tenant-aware setup into the solution |
+| `--multi-tenancy` | Ignored | Open-source hosts stay single-organization. Multi-tenant onboarding is at https://sufichain.com |
 | `--ef-provider` | Choose the EF provider | `sqlserver`, `postgresql`, `mysql`, `mariadb`, or `sqlite` |
 | `--connection-string` | Provide the initial database connection string | Optional |
 | `--modules` | Add optional modules | Core modules are still included |
@@ -69,15 +69,14 @@ Interactive wizard:
 sufi new
 ```
 
-Layered EF Core solution with PostgreSQL, tiered architecture, and multi-tenancy:
+Layered EF Core solution with PostgreSQL and a tiered host. The generated app stays single-organization:
 
 ```bash
 sufi new MyCompany.MyProduct \
   --database ef \
   --ef-provider postgresql \
   --solution-kind layered \
-  --tiered \
-  --multi-tenancy
+  --tiered
 ```
 
 Single-host MongoDB solution:
@@ -95,7 +94,6 @@ sufi new MyCompany.MyProduct \
   --database ef \
   --ef-provider sqlserver \
   --solution-kind layered \
-  --multi-tenancy \
   --modules file-manager,audit-logging,background-jobs,localization-management,short-link-generator
 ```
 

@@ -7,7 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.TestBase/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.TestBase.csproj" />
-    <ProjectReference Include="../../../../pro-modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.EntityFrameworkCore/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../../../modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.EntityFrameworkCore/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.EntityFrameworkCore.csproj" />
     <PackageReference Include="Volo.Abp.EntityFrameworkCore.Sqlite" Version="$(AbpVersion)" />
     <PackageReference Include="Volo.Abp.TestBase" Version="$(AbpVersion)" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />

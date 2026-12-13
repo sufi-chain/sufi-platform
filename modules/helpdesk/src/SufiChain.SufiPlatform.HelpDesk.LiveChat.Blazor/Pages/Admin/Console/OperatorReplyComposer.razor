@@ -1,0 +1,28 @@
+@inherits LiveChatComponentBase
+
+@if (CanReply && SessionKey != Guid.Empty)
+{
+    @* ChatComposer stays outside AuthorizeView. A policy view re-evaluates on every
+       parent render and briefly renders nothing, which remounts the composer and
+       drops the draft. Typing uses a receiver that is not this page, so a keystroke
+       does not StateHasChanged the console. *@
+    <div @key="SessionKey">
+        <ChatComposer @key="SessionKey"
+                      SessionId="@ChatSessionId"
+                      Profile="ChatComposerProfile.LiveChatOperator"
+                      Capabilities="@Capabilities"
+                      DraftMessage="@DraftMessage"
+                      DraftMessageChanged="@OnParentDraftChangedAsync"
+                      TypingChanged="@_shellTyping"
+                      DraftAttachmentFileIds="@DraftAttachmentFileIds"
+                      DraftAttachmentFileIdsChanged="@DraftAttachmentFileIdsChanged"
+                      DraftMetadata="@DraftMetadata"
+                      DraftMetadataChanged="@DraftMetadataChanged"
+                      OnSend="@OnSend"
+                      ComposerToolbar="@ComposerToolbar"
+                      ShowInternalNoteToggle="true"
+                      IsInternalNote="@IsInternalNote"
+                      IsInternalNoteChanged="@IsInternalNoteChanged"
+                      IsDisabled="@IsDisabled" />
+    </div>
+}

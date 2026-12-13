@@ -1,0 +1,73 @@
+@inherits BrandingComponentBase
+
+<div class="brand-asset-field @RootCssClass">
+    <div class="brand-asset-field__row">
+        <SbButton Type="button"
+                  Variant="SbButtonVariant.Ghost"
+                  Color="SbColor.Default"
+                  Class="@($"brand-asset-field__preview {PreviewCssClass} {(_galleryAvailable ? "brand-asset-field__preview--interactive" : null)}")"
+                  Disabled="@(!_galleryAvailable)"
+                  title="@L["PickFromGallery"]"
+                  OnClick="PickFromGalleryAsync">
+            @if (!string.IsNullOrWhiteSpace(Value))
+            {
+                <img src="@Value" alt="@Label" class="brand-asset-field__image" />
+            }
+            else
+            {
+                <SbStack Gap="1" Align="SbAlign.Center" Justify="SbJustify.Center" class="brand-asset-field__empty">
+                    <SbIcon Name="image" Size="SbSize.Md" />
+                    <SbText Color="SbColor.Muted" Class="brand-asset-field__empty-text sb-sr-only">@L["BrandAssetEmptyHint"]</SbText>
+                </SbStack>
+            }
+        </SbButton>
+
+        <div class="brand-asset-field__body">
+            <SbText Class="brand-asset-field__label">@Label</SbText>
+
+            @if (!string.IsNullOrWhiteSpace(HelperText))
+            {
+                <SbText Color="SbColor.Muted" Class="brand-asset-field__helper">@HelperText</SbText>
+            }
+
+            <div class="brand-asset-field__actions">
+                <SbButton Variant="SbButtonVariant.Outline"
+                          Size="SbSize.Sm"
+                          OnClick="@PickFromGalleryAsync"
+                          Disabled="@(!_galleryAvailable)">
+                    <StartIcon><SbIcon Name="images" Size="SbSize.Sm" /></StartIcon>
+                    <ChildContent>@L["PickFromGallery"]</ChildContent>
+                </SbButton>
+
+                @if (!string.IsNullOrWhiteSpace(Value))
+                {
+                    <SbButton Variant="SbButtonVariant.Ghost"
+                              Size="SbSize.Sm"
+                              OnClick="@ClearValue">
+                        <StartIcon><SbIcon Name="x" Size="SbSize.Sm" /></StartIcon>
+                        <ChildContent>@L["Clear"]</ChildContent>
+                    </SbButton>
+                }
+
+                <SbButton Variant="SbButtonVariant.Ghost"
+                          Size="SbSize.Sm"
+                          OnClick="@ToggleUrlFieldAsync">
+                    <ChildContent>@(_showUrlField ? L["HideManualUrl"] : L["ShowManualUrl"])</ChildContent>
+                </SbButton>
+            </div>
+        </div>
+    </div>
+
+    @if (_showUrlField)
+    {
+        <SbTextField TValue="string"
+                     Value="@Value"
+                     dir="ltr"
+                     Label="@L["ManualUrlLabel"]"
+                     ValueChanged="@ValueChangedInvoker"
+                     ValueExpression="@(() => Value)"
+                     Placeholder="https://..."
+                     HelperText="@L["ManualUrlHint"]"
+                     Class="brand-asset-field__url" />
+    }
+</div>

@@ -1,0 +1,37 @@
+@namespace SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Components
+@inherits AIHooshvareComponentBase
+
+<SbStack Gap="3">
+    <SbText Weight="SbFontWeight.Semibold">@L["Hooshvare:ShortcutPrompts"]</SbText>
+    <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">
+        @L["Hooshvare:ShortcutPromptsHelp"]
+    </SbText>
+    @if (_isSeededKeys)
+    {
+        <SbAlert Color="SbColor.Info">@L["Hooshvare:ShortcutPromptsSeeded"]</SbAlert>
+        @if (!string.IsNullOrWhiteSpace(_resourceName))
+        {
+            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@_resourceName</SbText>
+        }
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true">
+            @foreach (var key in _seededKeys)
+            {
+                <SbChip>@key</SbChip>
+            }
+        </SbStack>
+    }
+    else
+    {
+        @foreach (var culture in OrderedCultures(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName))
+        {
+            <SbTextArea Value="@GetCultureText(culture)"
+                        ValueChanged="@((string? value) => OnCultureTextChangedAsync(culture, value))"
+                        Label="@L[$"Hooshvare:ShortcutPromptCulture:{culture}"]"
+                        Rows="4"
+                        Disabled="@ReadOnly"
+                        Placeholder="@L["Hooshvare:ShortcutPromptsPlaceholder"]"
+                        dir="@CultureDirection(culture)"
+                        data-culture="@culture" />
+        }
+    }
+</SbStack>

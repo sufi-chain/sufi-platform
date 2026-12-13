@@ -1,0 +1,233 @@
+@attribute [Authorize(Policy = TicketingPermissions.Tickets.Default)]
+@inherits TicketingComponentBase
+
+@if (HelpDeskEmbedded && !HelpDeskPlanEditors)
+{
+    <section class="hd-plan-col">
+        <h3>@L["Menu:TicketingBacklog"]</h3>
+        @foreach (var item in _board.Backlog.Items.Take(6))
+        {
+            <article class="hd-plan-card">
+                <span>@item.Number</span>
+                <strong>@item.Subject</strong>
+                <SbBadge Color="SbColor.Secondary">@LocalizeStoredName(item.WorkflowStatusName)</SbBadge>
+            </article>
+        }
+    </section>
+}
+else
+{
+<SufiPageToolbar>
+    <AuthorizeView Policy="@TicketingPermissions.ManageSprints">
+        <SbButton Color="SbColor.Primary" OnClick="@OpenCreateAsync" Disabled="@(!_projectId.HasValue)">
+            <StartIcon><SbIcon Name="plus" /></StartIcon>
+            <ChildContent>@L["Ticketing:CreateSprint"]</ChildContent>
+        </SbButton>
+    </AuthorizeView>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@RefreshAsync">
+        <StartIcon><SbIcon Name="refresh" /></StartIcon>
+        <ChildContent>@L["Refresh"]</ChildContent>
+    </SbButton>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@OpenEpics">@L["Ticketing:OpenEpics"]</SbButton>
+</SufiPageToolbar>
+
+<SbStack Direction="SbStackDirection.Column" Gap="4">
+    <SbAlert Severity="SbAlertSeverity.Info">@L["Ticketing:BacklogDescription"]</SbAlert>
+    <SbSimpleSelect TValue="string"
+                    Value="@_projectKey"
+                    ValueChanged="OnProjectChangedAsync"
+                    Label="@L["Ticketing:SelectProject"]">
+        <SbSelectOption TValue="string" Value="@string.Empty">@L["Ticketing:SelectProject"]</SbSelectOption>
+        @foreach (var project in _projects)
+        {
+            <SbSelectOption TValue="string" Value="@project.Id.ToString()">@project.Name</SbSelectOption>
+        }
+    </SbSimpleSelect>
+
+    @if (_board.Sprints.Count == 0 && _projectId.HasValue && !IsOperationLoading(LoadingKeys.Load))
+    {
+        <SbAlert Severity="SbAlertSeverity.Info">@L["Ticketing:NoSprints"]</SbAlert>
+    }
+
+    <SbCard>
+        <Header>@L["Ticketing:Sprint"]</Header>
+        <ChildContent>
+            <SbDataGrid TItem="TicketSprintDto"
+                        Items="@_board.Sprints"
+                        Loading="@IsOperationLoading(LoadingKeys.Load)"
+                        ShowPagination="false"
+                        EmptyText="@L["NoDataAvailableInDatatable"].Value"
+                        KeySelector="@(item => item.Id.ToString())"
+                        ShowFilterRow="false"
+                        ShowColumnChooser="false"
+                        SelectionMode="SbSelectionMode.None">
+                <ChildContent>
+                    <SbColumn TItem="TicketSprintDto" Title="@L["Actions"]" Sortable="false">
+                        <CellTemplate Context="cell">
+                            <AuthorizeView Policy="@TicketingPermissions.ManageSprints">
+                                <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="1">
+                                    @if (cell.Item.State == TicketSprintState.Planned)
+                                    {
+                                        <SbButton Size="SbSize.Sm" OnClick="@(() => StartAsync(cell.Item.Id))">@L["Ticketing:StartSprint"]</SbButton>
+                                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" Color="SbColor.Danger" OnClick="@(() => DeleteAsync(cell.Item.Id))">@L["Delete"]</SbButton>
+                                    }
+                                    @if (cell.Item.State == TicketSprintState.Active)
+                                    {
+                                        <SbButton Size="SbSize.Sm" OnClick="@(() => OpenComplete(cell.Item))">@L["Ticketing:CompleteSprint"]</SbButton>
+                                    }
+                                    <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => ShowBurndownAsync(cell.Item.Id))">@L["Ticketing:Burndown"]</SbButton>
+                                </SbStack>
+                            </AuthorizeView>
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="TicketSprintDto" Field="Name" Title="@L["Ticketing:SprintName"]" Sortable="false" />
+                    <SbColumn TItem="TicketSprintDto" Title="@L["Ticketing:Status"]" Sortable="false">
+                        <CellTemplate Context="cell">@L[$"Ticketing:SprintState:{cell.Item.State}"]</CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="TicketSprintDto" Field="Goal" Title="@L["Ticketing:SprintGoal"]" Sortable="false" />
+                </ChildContent>
+            </SbDataGrid>
+        </ChildContent>
+    </SbCard>
+
+    <SbCard>
+        <Header>@L["Ticketing:Backlog"]</Header>
+        <ChildContent>
+            <SbDataGrid TItem="TicketPlanningItemDto"
+                        Items="@_board.Backlog.Items"
+                        Loading="@IsOperationLoading(LoadingKeys.Load)"
+                        ShowPagination="false"
+                        EmptyText="@L["NoDataAvailableInDatatable"].Value"
+                        KeySelector="@(item => item.Id.ToString())"
+                        ShowFilterRow="false"
+                        ShowColumnChooser="false"
+                        SelectionMode="SbSelectionMode.None">
+                <ChildContent>
+                    <SbColumn TItem="TicketPlanningItemDto" Field="Number" Title="@L["Ticketing:TicketNumber"]" Sortable="false" />
+                    <SbColumn TItem="TicketPlanningItemDto" Field="Subject" Title="@L["Ticketing:Subject"]" Sortable="false" />
+                    <SbColumn TItem="TicketPlanningItemDto" Title="@L["Ticketing:StoryPoints"]" Sortable="false">
+                        <CellTemplate Context="cell">@FormatPoints(cell.Item.StoryPoints)</CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="TicketPlanningItemDto" Title="@L["Ticketing:EstimateHours"]" Sortable="false">
+                        <CellTemplate Context="cell">@FormatHours(cell.Item.OriginalEstimateMinutes)</CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="TicketPlanningItemDto" Title="@L["Actions"]" Sortable="false">
+                        <CellTemplate Context="cell">
+                            <AuthorizeView Policy="@TicketingPermissions.ManageSprints">
+                                <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="1">
+                                    <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => OpenEstimate(cell.Item))">@L["Ticketing:SaveEstimate"]</SbButton>
+                                    @if (_targetSprintId.HasValue)
+                                    {
+                                        <SbButton Size="SbSize.Sm" OnClick="@(() => AddAsync(cell.Item.Id))">@L["Ticketing:AddToSprint"]</SbButton>
+                                    }
+                                </SbStack>
+                            </AuthorizeView>
+                        </CellTemplate>
+                    </SbColumn>
+                </ChildContent>
+            </SbDataGrid>
+        </ChildContent>
+    </SbCard>
+
+    @if (_openSprints.Any())
+    {
+        <SbSimpleSelect TValue="string"
+                        Value="@_targetKey"
+                        ValueChanged="OnTargetChanged"
+                        Label="@L["Ticketing:ChooseSprint"]">
+            <SbSelectOption TValue="string" Value="@string.Empty">@L["Ticketing:ChooseSprint"]</SbSelectOption>
+            @foreach (var sprint in _openSprints)
+            {
+                <SbSelectOption TValue="string" Value="@sprint.Id.ToString()">@sprint.Name</SbSelectOption>
+            }
+        </SbSimpleSelect>
+    }
+
+    @if (_board.Burndown != null)
+    {
+        <SbCard>
+            <Header>@($"{L["Ticketing:Burndown"].Value}: {_board.Burndown.Name}")</Header>
+            <ChildContent>
+                <SbStack Direction="SbStackDirection.Column" Gap="2">
+                    <SbAlert Severity="SbAlertSeverity.Info">@($"{L["Ticketing:Committed"].Value}: {_board.Burndown.Commitment}")</SbAlert>
+                    <SbChart ChartType="SbChartType.Line"
+                             Values="@_remaining"
+                             ComparisonValues="@_ideal"
+                             Labels="@_burndownLabels"
+                             AriaLabel="@L["Ticketing:Burndown"].Value"
+                             EmptyText="@L["NoDataAvailableInDatatable"].Value"
+                             Height="180"
+                             Width="640" />
+                </SbStack>
+            </ChildContent>
+        </SbCard>
+    }
+
+    @if (_board.Velocity.Count > 0)
+    {
+        <SbCard>
+            <Header>@L["Ticketing:Velocity"]</Header>
+            <ChildContent>
+                <SbChart ChartType="SbChartType.Bar"
+                         Values="@_completed"
+                         ComparisonValues="@_committed"
+                         Labels="@_velocityLabels"
+                         AriaLabel="@L["Ticketing:Velocity"].Value"
+                         EmptyText="@L["NoDataAvailableInDatatable"].Value"
+                         Height="180"
+                         Width="640" />
+            </ChildContent>
+        </SbCard>
+    }
+</SbStack>
+
+<SbDialog Open="_createOpen" OpenChanged="OnCreateOpenChangedAsync" Size="SbDialogSize.Md">
+    <Header>@L["Ticketing:CreateSprint"]</Header>
+    <ChildContent>
+        <SbStack Direction="SbStackDirection.Column" Gap="3">
+            <SbTextField @bind-Value="_name" Label="@L["Ticketing:SprintName"]" />
+            <SbTextField @bind-Value="_goal" Label="@L["Ticketing:SprintGoal"]" />
+            <SbDatePicker @bind-Value="_startOn" Label="@L["Ticketing:SprintStartOn"]" />
+            <SbDatePicker @bind-Value="_endOn" Label="@L["Ticketing:SprintEndOn"]" />
+        </SbStack>
+    </ChildContent>
+    <Footer>
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="CloseCreateAsync">@L["Cancel"]</SbButton>
+        <SbButton Color="SbColor.Primary" OnClick="CreateAsync" Loading="@IsOperationLoading(LoadingKeys.Save)">@L["Save"]</SbButton>
+    </Footer>
+</SbDialog>
+
+<SbDialog Open="_completeOpen" OpenChanged="OnCompleteOpenChangedAsync" Size="SbDialogSize.Md">
+    <Header>@L["Ticketing:CompleteSprint"]</Header>
+    <ChildContent>
+        <SbStack Direction="SbStackDirection.Column" Gap="3">
+            <SbAlert Severity="SbAlertSeverity.Info">@L["Ticketing:UnfinishedStay"]</SbAlert>
+            <SbSimpleSelect TValue="string" @bind-Value="_moveKey" Label="@L["Ticketing:MoveUnfinishedTo"]">
+                <SbSelectOption TValue="string" Value="@string.Empty">@L["Ticketing:Backlog"]</SbSelectOption>
+                @foreach (var sprint in _moveTargets)
+                {
+                    <SbSelectOption TValue="string" Value="@sprint.Id.ToString()">@sprint.Name</SbSelectOption>
+                }
+            </SbSimpleSelect>
+        </SbStack>
+    </ChildContent>
+    <Footer>
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="CloseCompleteAsync">@L["Cancel"]</SbButton>
+        <SbButton Color="SbColor.Primary" OnClick="CompleteAsync" Loading="@IsOperationLoading(LoadingKeys.Save)">@L["Ticketing:CompleteSprint"]</SbButton>
+    </Footer>
+</SbDialog>
+
+<SbDialog Open="_estimateOpen" OpenChanged="OnEstimateOpenChangedAsync" Size="SbDialogSize.Md">
+    <Header>@L["Ticketing:SaveEstimate"]</Header>
+    <ChildContent>
+        <SbStack Direction="SbStackDirection.Column" Gap="3">
+            <SbTextField @bind-Value="_pointsText" Label="@L["Ticketing:StoryPoints"]" />
+            <SbTextField @bind-Value="_hoursText" Label="@L["Ticketing:EstimateHours"]" />
+        </SbStack>
+    </ChildContent>
+    <Footer>
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="CloseEstimateAsync">@L["Cancel"]</SbButton>
+        <SbButton Color="SbColor.Primary" OnClick="SaveEstimateAsync" Loading="@IsOperationLoading(LoadingKeys.Save)">@L["Save"]</SbButton>
+    </Footer>
+</SbDialog>
+}

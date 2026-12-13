@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.SufiFinance.Wallets</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.SufiFinance.Wallets.HttpApi</PackageId>
+    <Description>SufiFinance Wallets HttpApi layer.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.Core/SufiChain.SufiPlatform.Core.csproj" />
+    <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.AspNetCore.Mvc/SufiChain.SufiPlatform.AspNetCore.Mvc.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.HttpApi/SufiChain.SufiPlatform.SufiFinance.HttpApi.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Wallets.Application.Contracts/SufiChain.SufiPlatform.SufiFinance.Wallets.Application.Contracts.csproj" />
+  </ItemGroup>
+</Project>

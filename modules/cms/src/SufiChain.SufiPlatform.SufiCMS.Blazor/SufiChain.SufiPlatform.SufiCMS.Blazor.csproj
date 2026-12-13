@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <RootNamespace>SufiChain.SufiPlatform.SufiCMS.Blazor</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Volo.Abp.UI.Navigation" Version="$(AbpVersion)" />
+      <ProjectReference Include="..\..\..\settings\src\SufiChain.SufiPlatform.Settings.Blazor\SufiChain.SufiPlatform.Settings.Blazor.csproj" />
+</ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Data\SufiChain.SufiPlatform.Data.csproj" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Features\SufiChain.SufiPlatform.Features.csproj" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.UI.Blazor\SufiChain.SufiPlatform.UI.Blazor.csproj" />
+    <ProjectReference Include="..\SufiChain.SufiPlatform.SufiCMS.Domain.Shared\SufiChain.SufiPlatform.SufiCMS.Domain.Shared.csproj" />
+    <ProjectReference Include="..\SufiChain.SufiPlatform.SufiCMS.Application.Contracts\SufiChain.SufiPlatform.SufiCMS.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Content.Rendering\SufiChain.SufiPlatform.Content.Rendering.csproj" />
+    <ProjectReference Include="..\SufiChain.SufiPlatform.SufiCMS.Public.Blazor\SufiChain.SufiPlatform.SufiCMS.Public.Blazor.csproj" />
+    <ProjectReference Include="..\..\..\suficom\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public\SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public.csproj" />
+    <ProjectReference Include="..\..\..\menus\src\SufiChain.SufiPlatform.Menus.Application.Contracts\SufiChain.SufiPlatform.Menus.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\menus\src\SufiChain.SufiPlatform.Menus.Domain.Shared\SufiChain.SufiPlatform.Menus.Domain.Shared.csproj" />
+    <ProjectReference Include="..\..\..\tags\src\SufiChain.SufiPlatform.Tags.Blazor\SufiChain.SufiPlatform.Tags.Blazor.csproj" />
+    <ProjectReference Include="..\..\..\file-manager\src\SufiChain.SufiPlatform.FileManager.Blazor\SufiChain.SufiPlatform.FileManager.Blazor.csproj" />
+    <ProjectReference Include="..\..\..\ai-hooshvare\src\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\ai-hooshvare\src\SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public\SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.csproj" />
+    <ProjectReference Include="..\..\..\branding\src\SufiChain.SufiPlatform.Branding.Application.Contracts\SufiChain.SufiPlatform.Branding.Application.Contracts.csproj" />
+  </ItemGroup>
+</Project>

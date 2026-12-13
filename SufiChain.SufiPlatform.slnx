@@ -55,6 +55,20 @@
     <Project Path="modules/ai/src/SufiChain.SufiPlatform.SufiAI.Pgvector/SufiChain.SufiPlatform.SufiAI.Pgvector.csproj" />
     <Project Path="modules/ai/src/SufiChain.SufiPlatform.SufiAI.Qdrant/SufiChain.SufiPlatform.SufiAI.Qdrant.csproj" />
   </Folder>
+  <Folder Name="/Modules/AIHooshvare/">
+    <Project Path="modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts.csproj" />
+    <Project Path="modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.csproj" />
+    <Project Path="modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.csproj" />
+    <Project Path="modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Server/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Server.csproj" />
+    <Project Path="modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.WebAssembly/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.WebAssembly.csproj" />
+    <Project Path="modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.csproj" />
+    <Project Path="modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.Shared/SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.Shared.csproj" />
+    <Project Path="modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain/SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.csproj" />
+    <Project Path="modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.EntityFrameworkCore/SufiChain.SufiPlatform.SufiAI.Hooshvare.EntityFrameworkCore.csproj" />
+    <Project Path="modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.HttpApi.Client/SufiChain.SufiPlatform.SufiAI.Hooshvare.HttpApi.Client.csproj" />
+    <Project Path="modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.HttpApi/SufiChain.SufiPlatform.SufiAI.Hooshvare.HttpApi.csproj" />
+    <Project Path="modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.MongoDB/SufiChain.SufiPlatform.SufiAI.Hooshvare.MongoDB.csproj" />
+  </Folder>
   <Folder Name="/Modules/AuditLogging/">
     <Project Path="modules/audit-logging/src/SufiChain.SufiPlatform.AuditLogging.Application.Contracts/SufiChain.SufiPlatform.AuditLogging.Application.Contracts.csproj" />
     <Project Path="modules/audit-logging/src/SufiChain.SufiPlatform.AuditLogging.Application/SufiChain.SufiPlatform.AuditLogging.Application.csproj" />
@@ -83,6 +97,13 @@
     <Project Path="modules/blob-database/src/SufiChain.SufiPlatform.BlobDatabase.EntityFrameworkCore/SufiChain.SufiPlatform.BlobDatabase.EntityFrameworkCore.csproj" />
     <Project Path="modules/blob-database/src/SufiChain.SufiPlatform.BlobDatabase.MongoDB/SufiChain.SufiPlatform.BlobDatabase.MongoDB.csproj" />
   </Folder>
+  <Folder Name="/Modules/Branding/">
+    <Project Path="modules/branding/src/SufiChain.SufiPlatform.Branding.Application.Contracts/SufiChain.SufiPlatform.Branding.Application.Contracts.csproj" />
+    <Project Path="modules/branding/src/SufiChain.SufiPlatform.Branding.Application/SufiChain.SufiPlatform.Branding.Application.csproj" />
+    <Project Path="modules/branding/src/SufiChain.SufiPlatform.Branding.Blazor/SufiChain.SufiPlatform.Branding.Blazor.csproj" />
+    <Project Path="modules/branding/src/SufiChain.SufiPlatform.Branding.Domain.Shared/SufiChain.SufiPlatform.Branding.Domain.Shared.csproj" />
+    <Project Path="modules/branding/src/SufiChain.SufiPlatform.Branding.Domain/SufiChain.SufiPlatform.Branding.Domain.csproj" />
+  </Folder>
   <Folder Name="/Modules/Calendar/">
     <Project Path="modules/calendar/src/SufiChain.SufiPlatform.Calendar.AI/SufiChain.SufiPlatform.Calendar.AI.csproj" />
     <Project Path="modules/calendar/src/SufiChain.SufiPlatform.Calendar.Application.Contracts/SufiChain.SufiPlatform.Calendar.Application.Contracts.csproj" />
@@ -95,6 +116,51 @@
     <Project Path="modules/calendar/src/SufiChain.SufiPlatform.Calendar.HttpApi.Client/SufiChain.SufiPlatform.Calendar.HttpApi.Client.csproj" />
     <Project Path="modules/calendar/src/SufiChain.SufiPlatform.Calendar.HttpApi/SufiChain.SufiPlatform.Calendar.HttpApi.csproj" />
     <Project Path="modules/calendar/src/SufiChain.SufiPlatform.Calendar.MongoDB/SufiChain.SufiPlatform.Calendar.MongoDB.csproj" />
+  </Folder>
+  <Folder Name="/Modules/CalendarHooshvare/">
+    <Project Path="modules/calendar-hooshvare/src/SufiChain.SufiPlatform.Calendar.Hooshvare.Application/SufiChain.SufiPlatform.Calendar.Hooshvare.Application.csproj" />
+    <Project Path="modules/calendar-hooshvare/src/SufiChain.SufiPlatform.Calendar.Hooshvare.Blazor/SufiChain.SufiPlatform.Calendar.Hooshvare.Blazor.csproj" />
+    <Project Path="modules/calendar-hooshvare/src/SufiChain.SufiPlatform.Calendar.Hooshvare.Domain.Shared/SufiChain.SufiPlatform.Calendar.Hooshvare.Domain.Shared.csproj" />
+  </Folder>
+  <Folder Name="/Modules/CMS/">
+    <Project Path="modules/cms/src/SufiChain.SufiPlatform.SufiCMS.Application.Contracts/SufiChain.SufiPlatform.SufiCMS.Application.Contracts.csproj" />
+    <Project Path="modules/cms/src/SufiChain.SufiPlatform.SufiCMS.Application/SufiChain.SufiPlatform.SufiCMS.Application.csproj" />
+    <Project Path="modules/cms/src/SufiChain.SufiPlatform.SufiCMS.Blazor.Server/SufiChain.SufiPlatform.SufiCMS.Blazor.Server.csproj" />
+    <Project Path="modules/cms/src/SufiChain.SufiPlatform.SufiCMS.Blazor/SufiChain.SufiPlatform.SufiCMS.Blazor.csproj" />
+    <Project Path="modules/cms/src/SufiChain.SufiPlatform.SufiCMS.Domain.Shared/SufiChain.SufiPlatform.SufiCMS.Domain.Shared.csproj" />
+    <Project Path="modules/cms/src/SufiChain.SufiPlatform.SufiCMS.Domain/SufiChain.SufiPlatform.SufiCMS.Domain.csproj" />
+    <Project Path="modules/cms/src/SufiChain.SufiPlatform.SufiCMS.EntityFrameworkCore/SufiChain.SufiPlatform.SufiCMS.EntityFrameworkCore.csproj" />
+    <Project Path="modules/cms/src/SufiChain.SufiPlatform.SufiCMS.HttpApi.Client/SufiChain.SufiPlatform.SufiCMS.HttpApi.Client.csproj" />
+    <Project Path="modules/cms/src/SufiChain.SufiPlatform.SufiCMS.HttpApi/SufiChain.SufiPlatform.SufiCMS.HttpApi.csproj" />
+    <Project Path="modules/cms/src/SufiChain.SufiPlatform.SufiCMS.MongoDB/SufiChain.SufiPlatform.SufiCMS.MongoDB.csproj" />
+    <Project Path="modules/cms/src/SufiChain.SufiPlatform.SufiCMS.Public.Blazor/SufiChain.SufiPlatform.SufiCMS.Public.Blazor.csproj" />
+  </Folder>
+  <Folder Name="/Modules/CRM/">
+    <Project Path="modules/crm/src/SufiChain.SufiPlatform.SufiCRM.Application.Contracts/SufiChain.SufiPlatform.SufiCRM.Application.Contracts.csproj" />
+    <Project Path="modules/crm/src/SufiChain.SufiPlatform.SufiCRM.Application/SufiChain.SufiPlatform.SufiCRM.Application.csproj" />
+    <Project Path="modules/crm/src/SufiChain.SufiPlatform.SufiCRM.Blazor/SufiChain.SufiPlatform.SufiCRM.Blazor.csproj" />
+    <Project Path="modules/crm/src/SufiChain.SufiPlatform.SufiCRM.Contacts.Application.Contracts/SufiChain.SufiPlatform.SufiCRM.Contacts.Application.Contracts.csproj" />
+    <Project Path="modules/crm/src/SufiChain.SufiPlatform.SufiCRM.Contacts.Application/SufiChain.SufiPlatform.SufiCRM.Contacts.Application.csproj" />
+    <Project Path="modules/crm/src/SufiChain.SufiPlatform.SufiCRM.Contacts.Blazor/SufiChain.SufiPlatform.SufiCRM.Contacts.Blazor.csproj" />
+    <Project Path="modules/crm/src/SufiChain.SufiPlatform.SufiCRM.Contacts.Domain.Shared/SufiChain.SufiPlatform.SufiCRM.Contacts.Domain.Shared.csproj" />
+    <Project Path="modules/crm/src/SufiChain.SufiPlatform.SufiCRM.Contacts.Domain/SufiChain.SufiPlatform.SufiCRM.Contacts.Domain.csproj" />
+    <Project Path="modules/crm/src/SufiChain.SufiPlatform.SufiCRM.Contacts.EntityFrameworkCore/SufiChain.SufiPlatform.SufiCRM.Contacts.EntityFrameworkCore.csproj" />
+    <Project Path="modules/crm/src/SufiChain.SufiPlatform.SufiCRM.Contacts.HttpApi.Client/SufiChain.SufiPlatform.SufiCRM.Contacts.HttpApi.Client.csproj" />
+    <Project Path="modules/crm/src/SufiChain.SufiPlatform.SufiCRM.Contacts.HttpApi/SufiChain.SufiPlatform.SufiCRM.Contacts.HttpApi.csproj" />
+    <Project Path="modules/crm/src/SufiChain.SufiPlatform.SufiCRM.Contacts.MongoDB/SufiChain.SufiPlatform.SufiCRM.Contacts.MongoDB.csproj" />
+    <Project Path="modules/crm/src/SufiChain.SufiPlatform.SufiCRM.Domain.Shared/SufiChain.SufiPlatform.SufiCRM.Domain.Shared.csproj" />
+    <Project Path="modules/crm/src/SufiChain.SufiPlatform.SufiCRM.Domain/SufiChain.SufiPlatform.SufiCRM.Domain.csproj" />
+    <Project Path="modules/crm/src/SufiChain.SufiPlatform.SufiCRM.EntityFrameworkCore/SufiChain.SufiPlatform.SufiCRM.EntityFrameworkCore.csproj" />
+    <Project Path="modules/crm/src/SufiChain.SufiPlatform.SufiCRM.HttpApi.Client/SufiChain.SufiPlatform.SufiCRM.HttpApi.Client.csproj" />
+    <Project Path="modules/crm/src/SufiChain.SufiPlatform.SufiCRM.HttpApi/SufiChain.SufiPlatform.SufiCRM.HttpApi.csproj" />
+    <Project Path="modules/crm/src/SufiChain.SufiPlatform.SufiCRM.MongoDB/SufiChain.SufiPlatform.SufiCRM.MongoDB.csproj" />
+  </Folder>
+  <Folder Name="/Modules/Dashboard/">
+    <Project Path="modules/dashboard/src/SufiChain.SufiPlatform.Dashboard.Application.Contracts/SufiChain.SufiPlatform.Dashboard.Application.Contracts.csproj" />
+    <Project Path="modules/dashboard/src/SufiChain.SufiPlatform.Dashboard.Application/SufiChain.SufiPlatform.Dashboard.Application.csproj" />
+    <Project Path="modules/dashboard/src/SufiChain.SufiPlatform.Dashboard.Blazor/SufiChain.SufiPlatform.Dashboard.Blazor.csproj" />
+    <Project Path="modules/dashboard/src/SufiChain.SufiPlatform.Dashboard.Domain.Shared/SufiChain.SufiPlatform.Dashboard.Domain.Shared.csproj" />
+    <Project Path="modules/dashboard/src/SufiChain.SufiPlatform.Dashboard.Domain/SufiChain.SufiPlatform.Dashboard.Domain.csproj" />
   </Folder>
   <Folder Name="/Modules/Features/">
     <Project Path="modules/features/src/SufiChain.SufiPlatform.Features.Application.Contracts/SufiChain.SufiPlatform.Features.Application.Contracts.csproj" />
@@ -121,6 +187,121 @@
     <Project Path="modules/file-manager/src/SufiChain.SufiPlatform.FileManager.HttpApi.Client/SufiChain.SufiPlatform.FileManager.HttpApi.Client.csproj" />
     <Project Path="modules/file-manager/src/SufiChain.SufiPlatform.FileManager.HttpApi/SufiChain.SufiPlatform.FileManager.HttpApi.csproj" />
     <Project Path="modules/file-manager/src/SufiChain.SufiPlatform.FileManager.MongoDB/SufiChain.SufiPlatform.FileManager.MongoDB.csproj" />
+  </Folder>
+  <Folder Name="/Modules/Finance/">
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Application.Contracts/SufiChain.SufiPlatform.SufiFinance.Application.Contracts.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Application/SufiChain.SufiPlatform.SufiFinance.Application.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Blazor/SufiChain.SufiPlatform.SufiFinance.Blazor.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Domain.Shared/SufiChain.SufiPlatform.SufiFinance.Domain.Shared.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Domain/SufiChain.SufiPlatform.SufiFinance.Domain.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.EntityFrameworkCore/SufiChain.SufiPlatform.SufiFinance.EntityFrameworkCore.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.ExchangeRates.Application.Contracts/SufiChain.SufiPlatform.SufiFinance.ExchangeRates.Application.Contracts.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.ExchangeRates.Application/SufiChain.SufiPlatform.SufiFinance.ExchangeRates.Application.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.ExchangeRates.Blazor/SufiChain.SufiPlatform.SufiFinance.ExchangeRates.Blazor.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.ExchangeRates.Domain.Shared/SufiChain.SufiPlatform.SufiFinance.ExchangeRates.Domain.Shared.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.ExchangeRates.Domain/SufiChain.SufiPlatform.SufiFinance.ExchangeRates.Domain.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.ExchangeRates.EntityFrameworkCore/SufiChain.SufiPlatform.SufiFinance.ExchangeRates.EntityFrameworkCore.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.ExchangeRates.HttpApi.Client/SufiChain.SufiPlatform.SufiFinance.ExchangeRates.HttpApi.Client.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.ExchangeRates.HttpApi/SufiChain.SufiPlatform.SufiFinance.ExchangeRates.HttpApi.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.ExchangeRates.MongoDB/SufiChain.SufiPlatform.SufiFinance.ExchangeRates.MongoDB.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.HttpApi.Client/SufiChain.SufiPlatform.SufiFinance.HttpApi.Client.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.HttpApi/SufiChain.SufiPlatform.SufiFinance.HttpApi.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Invoicing.Application.Contracts/SufiChain.SufiPlatform.SufiFinance.Invoicing.Application.Contracts.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Invoicing.Application/SufiChain.SufiPlatform.SufiFinance.Invoicing.Application.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Invoicing.Blazor/SufiChain.SufiPlatform.SufiFinance.Invoicing.Blazor.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Invoicing.Domain.Shared/SufiChain.SufiPlatform.SufiFinance.Invoicing.Domain.Shared.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Invoicing.Domain/SufiChain.SufiPlatform.SufiFinance.Invoicing.Domain.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Invoicing.EntityFrameworkCore/SufiChain.SufiPlatform.SufiFinance.Invoicing.EntityFrameworkCore.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Invoicing.HttpApi.Client/SufiChain.SufiPlatform.SufiFinance.Invoicing.HttpApi.Client.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Invoicing.HttpApi/SufiChain.SufiPlatform.SufiFinance.Invoicing.HttpApi.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Invoicing.MongoDB/SufiChain.SufiPlatform.SufiFinance.Invoicing.MongoDB.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.MongoDB/SufiChain.SufiPlatform.SufiFinance.MongoDB.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.PaymentTransport.Blazor/SufiChain.SufiPlatform.SufiFinance.PaymentTransport.Blazor.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Payments.Application.Contracts/SufiChain.SufiPlatform.SufiFinance.Payments.Application.Contracts.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Payments.Application/SufiChain.SufiPlatform.SufiFinance.Payments.Application.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Payments.Blazor/SufiChain.SufiPlatform.SufiFinance.Payments.Blazor.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Payments.Domain.Shared/SufiChain.SufiPlatform.SufiFinance.Payments.Domain.Shared.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Payments.Domain/SufiChain.SufiPlatform.SufiFinance.Payments.Domain.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Payments.EntityFrameworkCore/SufiChain.SufiPlatform.SufiFinance.Payments.EntityFrameworkCore.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Payments.HttpApi.Client/SufiChain.SufiPlatform.SufiFinance.Payments.HttpApi.Client.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Payments.HttpApi/SufiChain.SufiPlatform.SufiFinance.Payments.HttpApi.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Payments.Manual/SufiChain.SufiPlatform.SufiFinance.Payments.Manual.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Payments.MongoDB/SufiChain.SufiPlatform.SufiFinance.Payments.MongoDB.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Payments.PayPal/SufiChain.SufiPlatform.SufiFinance.Payments.PayPal.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Payments.Shaparak.AsanPardakht/SufiChain.SufiPlatform.SufiFinance.Payments.Shaparak.AsanPardakht.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Payments.Shaparak.IdPay/SufiChain.SufiPlatform.SufiFinance.Payments.Shaparak.IdPay.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Payments.Shaparak.IranKish/SufiChain.SufiPlatform.SufiFinance.Payments.Shaparak.IranKish.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Payments.Shaparak.Mellat/SufiChain.SufiPlatform.SufiFinance.Payments.Shaparak.Mellat.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Payments.Shaparak.Melli/SufiChain.SufiPlatform.SufiFinance.Payments.Shaparak.Melli.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Payments.Shaparak.Parsian/SufiChain.SufiPlatform.SufiFinance.Payments.Shaparak.Parsian.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Payments.Shaparak.Pasargad/SufiChain.SufiPlatform.SufiFinance.Payments.Shaparak.Pasargad.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Payments.Shaparak.Saman/SufiChain.SufiPlatform.SufiFinance.Payments.Shaparak.Saman.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Payments.Shaparak.Sepehr/SufiChain.SufiPlatform.SufiFinance.Payments.Shaparak.Sepehr.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Payments.Shaparak.ZarinPal/SufiChain.SufiPlatform.SufiFinance.Payments.Shaparak.ZarinPal.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Payments.Shaparak.Zibal/SufiChain.SufiPlatform.SufiFinance.Payments.Shaparak.Zibal.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Payments.Stripe/SufiChain.SufiPlatform.SufiFinance.Payments.Stripe.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Payments.Virtual/SufiChain.SufiPlatform.SufiFinance.Payments.Virtual.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Wallets.Application.Contracts/SufiChain.SufiPlatform.SufiFinance.Wallets.Application.Contracts.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Wallets.Application/SufiChain.SufiPlatform.SufiFinance.Wallets.Application.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Wallets.Blazor/SufiChain.SufiPlatform.SufiFinance.Wallets.Blazor.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Wallets.Domain.Shared/SufiChain.SufiPlatform.SufiFinance.Wallets.Domain.Shared.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Wallets.Domain/SufiChain.SufiPlatform.SufiFinance.Wallets.Domain.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Wallets.EntityFrameworkCore/SufiChain.SufiPlatform.SufiFinance.Wallets.EntityFrameworkCore.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Wallets.HttpApi.Client/SufiChain.SufiPlatform.SufiFinance.Wallets.HttpApi.Client.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Wallets.HttpApi/SufiChain.SufiPlatform.SufiFinance.Wallets.HttpApi.csproj" />
+    <Project Path="modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Wallets.MongoDB/SufiChain.SufiPlatform.SufiFinance.Wallets.MongoDB.csproj" />
+  </Folder>
+  <Folder Name="/Modules/Forms/">
+    <Project Path="modules/forms/src/SufiChain.SufiPlatform.SufiForms.Application.Contracts/SufiChain.SufiPlatform.SufiForms.Application.Contracts.csproj" />
+    <Project Path="modules/forms/src/SufiChain.SufiPlatform.SufiForms.Application/SufiChain.SufiPlatform.SufiForms.Application.csproj" />
+    <Project Path="modules/forms/src/SufiChain.SufiPlatform.SufiForms.Blazor.Public/SufiChain.SufiPlatform.SufiForms.Blazor.Public.csproj" />
+    <Project Path="modules/forms/src/SufiChain.SufiPlatform.SufiForms.Blazor.Server/SufiChain.SufiPlatform.SufiForms.Blazor.Server.csproj" />
+    <Project Path="modules/forms/src/SufiChain.SufiPlatform.SufiForms.Blazor/SufiChain.SufiPlatform.SufiForms.Blazor.csproj" />
+    <Project Path="modules/forms/src/SufiChain.SufiPlatform.SufiForms.Domain.Shared/SufiChain.SufiPlatform.SufiForms.Domain.Shared.csproj" />
+    <Project Path="modules/forms/src/SufiChain.SufiPlatform.SufiForms.Domain/SufiChain.SufiPlatform.SufiForms.Domain.csproj" />
+    <Project Path="modules/forms/src/SufiChain.SufiPlatform.SufiForms.EntityFrameworkCore/SufiChain.SufiPlatform.SufiForms.EntityFrameworkCore.csproj" />
+    <Project Path="modules/forms/src/SufiChain.SufiPlatform.SufiForms.HttpApi.Client/SufiChain.SufiPlatform.SufiForms.HttpApi.Client.csproj" />
+    <Project Path="modules/forms/src/SufiChain.SufiPlatform.SufiForms.HttpApi/SufiChain.SufiPlatform.SufiForms.HttpApi.csproj" />
+    <Project Path="modules/forms/src/SufiChain.SufiPlatform.SufiForms.MongoDB/SufiChain.SufiPlatform.SufiForms.MongoDB.csproj" />
+  </Folder>
+  <Folder Name="/Modules/HelpDesk/">
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.Application.Contracts/SufiChain.SufiPlatform.HelpDesk.Application.Contracts.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.Application/SufiChain.SufiPlatform.HelpDesk.Application.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.Blazor/SufiChain.SufiPlatform.HelpDesk.Blazor.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.Domain.Shared/SufiChain.SufiPlatform.HelpDesk.Domain.Shared.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.Domain/SufiChain.SufiPlatform.HelpDesk.Domain.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.EntityFrameworkCore/SufiChain.SufiPlatform.HelpDesk.EntityFrameworkCore.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Application.Contracts/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Application.Contracts.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Application/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Application.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Blazor.Public/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Blazor.Public.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Blazor.Server/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Blazor.Server.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Blazor.WebAssembly/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Blazor.WebAssembly.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Blazor/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Blazor.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Domain.Shared/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Domain.Shared.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Domain/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Domain.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.EntityFrameworkCore/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.EntityFrameworkCore.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.HttpApi.Client/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.HttpApi.Client.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.HttpApi/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.HttpApi.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.MongoDB/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.MongoDB.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.LiveChat.Application.Contracts/SufiChain.SufiPlatform.HelpDesk.LiveChat.Application.Contracts.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.LiveChat.Application/SufiChain.SufiPlatform.HelpDesk.LiveChat.Application.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.LiveChat.Blazor/SufiChain.SufiPlatform.HelpDesk.LiveChat.Blazor.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.LiveChat.Domain.Shared/SufiChain.SufiPlatform.HelpDesk.LiveChat.Domain.Shared.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.LiveChat.Domain/SufiChain.SufiPlatform.HelpDesk.LiveChat.Domain.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.LiveChat.EntityFrameworkCore/SufiChain.SufiPlatform.HelpDesk.LiveChat.EntityFrameworkCore.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.LiveChat.HttpApi.Client/SufiChain.SufiPlatform.HelpDesk.LiveChat.HttpApi.Client.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.LiveChat.HttpApi/SufiChain.SufiPlatform.HelpDesk.LiveChat.HttpApi.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.LiveChat.MongoDB/SufiChain.SufiPlatform.HelpDesk.LiveChat.MongoDB.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.MongoDB/SufiChain.SufiPlatform.HelpDesk.MongoDB.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.Ticketing.Application.Contracts/SufiChain.SufiPlatform.HelpDesk.Ticketing.Application.Contracts.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.Ticketing.Application/SufiChain.SufiPlatform.HelpDesk.Ticketing.Application.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.Ticketing.Blazor/SufiChain.SufiPlatform.HelpDesk.Ticketing.Blazor.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.Ticketing.Domain.Shared/SufiChain.SufiPlatform.HelpDesk.Ticketing.Domain.Shared.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.Ticketing.Domain/SufiChain.SufiPlatform.HelpDesk.Ticketing.Domain.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.Ticketing.EntityFrameworkCore/SufiChain.SufiPlatform.HelpDesk.Ticketing.EntityFrameworkCore.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.Ticketing.HttpApi.Client/SufiChain.SufiPlatform.HelpDesk.Ticketing.HttpApi.Client.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.Ticketing.HttpApi/SufiChain.SufiPlatform.HelpDesk.Ticketing.HttpApi.csproj" />
+    <Project Path="modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.Ticketing.MongoDB/SufiChain.SufiPlatform.HelpDesk.Ticketing.MongoDB.csproj" />
   </Folder>
   <Folder Name="/Modules/Identity/">
     <Project Path="modules/identity/src/SufiChain.SufiPlatform.Identity.Application.Contracts/SufiChain.SufiPlatform.Identity.Application.Contracts.csproj" />
@@ -201,6 +382,47 @@
     <Project Path="modules/short-links/src/SufiChain.SufiPlatform.ShortLinks.HttpApi/SufiChain.SufiPlatform.ShortLinks.HttpApi.csproj" />
     <Project Path="modules/short-links/src/SufiChain.SufiPlatform.ShortLinks.MongoDB/SufiChain.SufiPlatform.ShortLinks.MongoDB.csproj" />
   </Folder>
+  <Folder Name="/Modules/SufiCom/">
+    <Project Path="modules/suficom/channels/src/SufiChain.SufiPlatform.SufiCom.Channels.Email/SufiChain.SufiPlatform.SufiCom.Channels.Email.csproj" />
+    <Project Path="modules/suficom/channels/src/SufiChain.SufiPlatform.SufiCom.Channels.Telegram/SufiChain.SufiPlatform.SufiCom.Channels.Telegram.csproj" />
+    <Project Path="modules/suficom/channels/src/SufiChain.SufiPlatform.SufiCom.Channels.TelegramBot.HttpApi/SufiChain.SufiPlatform.SufiCom.Channels.TelegramBot.HttpApi.csproj" />
+    <Project Path="modules/suficom/channels/src/SufiChain.SufiPlatform.SufiCom.Channels.TelegramBot/SufiChain.SufiPlatform.SufiCom.Channels.TelegramBot.csproj" />
+    <Project Path="modules/suficom/channels/src/SufiChain.SufiPlatform.SufiCom.Channels/SufiChain.SufiPlatform.SufiCom.Channels.csproj" />
+    <Project Path="modules/suficom/chat-bot/src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Application.Contracts/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Application.Contracts.csproj" />
+    <Project Path="modules/suficom/chat-bot/src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Application/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Application.csproj" />
+    <Project Path="modules/suficom/chat-bot/src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Blazor/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Blazor.csproj" />
+    <Project Path="modules/suficom/chat-bot/src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain.Shared/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain.Shared.csproj" />
+    <Project Path="modules/suficom/chat-bot/src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain.csproj" />
+    <Project Path="modules/suficom/chat-bot/src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.EntityFrameworkCore/SufiChain.SufiPlatform.SufiCom.Chat.Bot.EntityFrameworkCore.csproj" />
+    <Project Path="modules/suficom/chat-bot/src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.HttpApi.Client/SufiChain.SufiPlatform.SufiCom.Chat.Bot.HttpApi.Client.csproj" />
+    <Project Path="modules/suficom/chat-bot/src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.HttpApi/SufiChain.SufiPlatform.SufiCom.Chat.Bot.HttpApi.csproj" />
+    <Project Path="modules/suficom/chat-bot/src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.MongoDB/SufiChain.SufiPlatform.SufiCom.Chat.Bot.MongoDB.csproj" />
+    <Project Path="modules/suficom/chat/src/SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts/SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts.csproj" />
+    <Project Path="modules/suficom/chat/src/SufiChain.SufiPlatform.SufiCom.Chat.Application/SufiChain.SufiPlatform.SufiCom.Chat.Application.csproj" />
+    <Project Path="modules/suficom/chat/src/SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public/SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public.csproj" />
+    <Project Path="modules/suficom/chat/src/SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Server/SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Server.csproj" />
+    <Project Path="modules/suficom/chat/src/SufiChain.SufiPlatform.SufiCom.Chat.Blazor.WebAssembly/SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Webassembly.csproj" />
+    <Project Path="modules/suficom/chat/src/SufiChain.SufiPlatform.SufiCom.Chat.Blazor/SufiChain.SufiPlatform.SufiCom.Chat.Blazor.csproj" />
+    <Project Path="modules/suficom/chat/src/SufiChain.SufiPlatform.SufiCom.Chat.Domain.Shared/SufiChain.SufiPlatform.SufiCom.Chat.Domain.Shared.csproj" />
+    <Project Path="modules/suficom/chat/src/SufiChain.SufiPlatform.SufiCom.Chat.Domain/SufiChain.SufiPlatform.SufiCom.Chat.Domain.csproj" />
+    <Project Path="modules/suficom/chat/src/SufiChain.SufiPlatform.SufiCom.Chat.EntityFrameworkCore/SufiChain.SufiPlatform.SufiCom.Chat.EntityFrameworkCore.csproj" />
+    <Project Path="modules/suficom/chat/src/SufiChain.SufiPlatform.SufiCom.Chat.HttpApi.Client/SufiChain.SufiPlatform.SufiCom.Chat.HttpApi.Client.csproj" />
+    <Project Path="modules/suficom/chat/src/SufiChain.SufiPlatform.SufiCom.Chat.HttpApi/SufiChain.SufiPlatform.SufiCom.Chat.HttpApi.csproj" />
+    <Project Path="modules/suficom/chat/src/SufiChain.SufiPlatform.SufiCom.Chat.MongoDB/SufiChain.SufiPlatform.SufiCom.Chat.MongoDB.csproj" />
+    <Project Path="modules/suficom/src/SufiChain.SufiPlatform.SufiCom.Application.Contracts/SufiChain.SufiPlatform.SufiCom.Application.Contracts.csproj" />
+    <Project Path="modules/suficom/src/SufiChain.SufiPlatform.SufiCom.Application/SufiChain.SufiPlatform.SufiCom.Application.csproj" />
+    <Project Path="modules/suficom/src/SufiChain.SufiPlatform.SufiCom.AspNetCore/SufiChain.SufiPlatform.SufiCom.AspNetCore.csproj" />
+    <Project Path="modules/suficom/src/SufiChain.SufiPlatform.SufiCom.Blazor.Public/SufiChain.SufiPlatform.SufiCom.Blazor.Public.csproj" />
+    <Project Path="modules/suficom/src/SufiChain.SufiPlatform.SufiCom.Blazor.Server/SufiChain.SufiPlatform.SufiCom.Blazor.Server.csproj" />
+    <Project Path="modules/suficom/src/SufiChain.SufiPlatform.SufiCom.Blazor.WebAssembly/SufiChain.SufiPlatform.SufiCom.Blazor.WebAssembly.csproj" />
+    <Project Path="modules/suficom/src/SufiChain.SufiPlatform.SufiCom.Blazor/SufiChain.SufiPlatform.SufiCom.Blazor.csproj" />
+    <Project Path="modules/suficom/src/SufiChain.SufiPlatform.SufiCom.Domain.Shared/SufiChain.SufiPlatform.SufiCom.Domain.Shared.csproj" />
+    <Project Path="modules/suficom/src/SufiChain.SufiPlatform.SufiCom.Domain/SufiChain.SufiPlatform.SufiCom.Domain.csproj" />
+    <Project Path="modules/suficom/src/SufiChain.SufiPlatform.SufiCom.EntityFrameworkCore/SufiChain.SufiPlatform.SufiCom.EntityFrameworkCore.csproj" />
+    <Project Path="modules/suficom/src/SufiChain.SufiPlatform.SufiCom.HttpApi.Client/SufiChain.SufiPlatform.SufiCom.HttpApi.Client.csproj" />
+    <Project Path="modules/suficom/src/SufiChain.SufiPlatform.SufiCom.HttpApi/SufiChain.SufiPlatform.SufiCom.HttpApi.csproj" />
+    <Project Path="modules/suficom/src/SufiChain.SufiPlatform.SufiCom.MongoDB/SufiChain.SufiPlatform.SufiCom.MongoDB.csproj" />
+  </Folder>
   <Folder Name="/Modules/SufiComChannels/">
     <Project Path="modules/suficom-channels/src/SufiChain.SufiPlatform.SufiCom.Channels.Sms.IdehPardazan/SufiChain.SufiPlatform.SufiCom.Channels.Sms.IdehPardazan.csproj" />
     <Project Path="modules/suficom-channels/src/SufiChain.SufiPlatform.SufiCom.Channels.Sms.Kavenegar/SufiChain.SufiPlatform.SufiCom.Channels.Sms.Kavenegar.csproj" />
@@ -242,6 +464,20 @@
     <Project Path="test/ai/SufiChain.SufiPlatform.SufiAI.Domain.Tests/SufiChain.SufiPlatform.SufiAI.Domain.Tests.csproj" />
     <Project Path="test/ai/SufiChain.SufiPlatform.SufiAI.TestBase/SufiChain.SufiPlatform.SufiAI.TestBase.csproj" />
   </Folder>
+  <Folder Name="/Tests/AIHooshvare/">
+    <Project Path="modules/ai-hooshvare/test/SufiChain.SufiPlatform.SufiAI.Hooshvare.AgentFoundations.Domain.Tests/SufiChain.SufiPlatform.SufiAI.Hooshvare.AgentFoundations.Domain.Tests.csproj" />
+    <Project Path="modules/ai-hooshvare/test/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Tests/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Tests.csproj" />
+    <Project Path="modules/ai-hooshvare/test/SufiChain.SufiPlatform.SufiAI.Hooshvare.Playground.Tests/SufiChain.SufiPlatform.SufiAI.Hooshvare.Playground.Tests.csproj" />
+    <Project Path="test/ai-hooshvare/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Tests/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Tests.csproj" />
+    <Project Path="test/ai-hooshvare/SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.Tests/SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.Tests.csproj" />
+    <Project Path="test/ai-hooshvare/SufiChain.SufiPlatform.SufiAI.Hooshvare.Persistence.Tests/SufiChain.SufiPlatform.SufiAI.Hooshvare.Persistence.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Tests/AspNetCore/">
+    <Project Path="test/platform/SufiChain.SufiPlatform.AspNetCore.Tests/SufiChain.SufiPlatform.AspNetCore.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Tests/Branding/">
+    <Project Path="test/branding/SufiChain.SufiPlatform.Branding.Application.Tests/SufiChain.SufiPlatform.Branding.Application.Tests.csproj" />
+  </Folder>
   <Folder Name="/Tests/Calendar/">
     <Project Path="test/calendar/SufiChain.SufiPlatform.Calendar.Application.Tests/SufiChain.SufiPlatform.Calendar.Application.Tests.csproj" />
     <Project Path="test/calendar/SufiChain.SufiPlatform.Calendar.Blazor.Tests/SufiChain.SufiPlatform.Calendar.Blazor.Tests.csproj" />
@@ -250,6 +486,28 @@
     <Project Path="test/calendar/SufiChain.SufiPlatform.Calendar.MongoDB.Tests/SufiChain.SufiPlatform.Calendar.MongoDB.Tests.csproj" />
     <Project Path="test/calendar/SufiChain.SufiPlatform.Calendar.TestBase/SufiChain.SufiPlatform.Calendar.TestBase.csproj" />
   </Folder>
+  <Folder Name="/Tests/CalendarHooshvare/">
+    <Project Path="test/calendar-hooshvare/SufiChain.SufiPlatform.Calendar.Hooshvare.Application.Tests/SufiChain.SufiPlatform.Calendar.Hooshvare.Application.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Tests/CLI/">
+    <Project Path="test/cli/SufiChain.SufiPlatform.CLI.Core.Tests/SufiChain.SufiPlatform.CLI.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Tests/CMS/">
+    <Project Path="modules/cms/test/SufiChain.SufiPlatform.SufiCMS.HttpApi.Tests/SufiChain.SufiPlatform.SufiCMS.HttpApi.Tests.csproj" />
+    <Project Path="modules/cms/test/SufiChain.SufiPlatform.SufiCMS.Public.Tests/SufiChain.SufiPlatform.SufiCMS.Public.Tests.csproj" />
+    <Project Path="test/cms/SufiChain.SufiPlatform.SufiCMS.Application.Tests/SufiChain.SufiPlatform.SufiCMS.Application.Tests.csproj" />
+    <Project Path="test/cms/SufiChain.SufiPlatform.SufiCMS.TestBase/SufiChain.SufiPlatform.SufiCMS.TestBase.csproj" />
+  </Folder>
+  <Folder Name="/Tests/CRM/">
+    <Project Path="modules/crm/test/SufiChain.SufiPlatform.SufiCRM.Application.Tests/SufiChain.SufiPlatform.SufiCRM.Application.Tests.csproj" />
+    <Project Path="modules/crm/test/SufiChain.SufiPlatform.SufiCRM.Blazor.Tests/SufiChain.SufiPlatform.SufiCRM.Blazor.Tests.csproj" />
+    <Project Path="modules/crm/test/SufiChain.SufiPlatform.SufiCRM.Contacts.Application.Tests/SufiChain.SufiPlatform.SufiCRM.Contacts.Application.Tests.csproj" />
+    <Project Path="modules/crm/test/SufiChain.SufiPlatform.SufiCRM.Contacts.Onboarding.Tests/SufiChain.SufiPlatform.SufiCRM.Contacts.Onboarding.Tests.csproj" />
+    <Project Path="modules/crm/test/SufiChain.SufiPlatform.SufiCRM.MongoDB.Tests/SufiChain.SufiPlatform.SufiCRM.MongoDB.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Tests/Dashboard/">
+    <Project Path="test/dashboard/SufiChain.SufiPlatform.Dashboard.Application.Tests/SufiChain.SufiPlatform.Dashboard.Application.Tests.csproj" />
+  </Folder>
   <Folder Name="/Tests/FileManager/">
     <Project Path="test/file-manager/SufiChain.SufiPlatform.FileManager.Application.Tests/SufiChain.SufiPlatform.FileManager.Application.Tests.csproj" />
     <Project Path="test/file-manager/SufiChain.SufiPlatform.FileManager.Blazor.Tests/SufiChain.SufiPlatform.FileManager.Blazor.Tests.csproj" />
@@ -257,22 +515,70 @@
     <Project Path="test/file-manager/SufiChain.SufiPlatform.FileManager.EntityFrameworkCore.Tests/SufiChain.SufiPlatform.FileManager.EntityFrameworkCore.Tests.csproj" />
     <Project Path="test/file-manager/SufiChain.SufiPlatform.FileManager.TestBase/SufiChain.SufiPlatform.FileManager.TestBase.csproj" />
   </Folder>
+  <Folder Name="/Tests/Finance/">
+    <Project Path="modules/finance/test/SufiChain.SufiPlatform.SufiFinance.Blazor.Tests/SufiChain.SufiPlatform.SufiFinance.Blazor.Tests.csproj" />
+    <Project Path="modules/finance/test/SufiChain.SufiPlatform.SufiFinance.Payments.Tests/SufiChain.SufiPlatform.SufiFinance.Payments.Tests.csproj" />
+    <Project Path="modules/finance/test/SufiChain.SufiPlatform.SufiFinance.Wallets.Domain.Tests/SufiChain.SufiPlatform.SufiFinance.Wallets.Domain.Tests.csproj" />
+    <Project Path="test/finance/SufiChain.SufiPlatform.SufiFinance.Architecture.Tests/SufiChain.SufiPlatform.SufiFinance.Architecture.Tests.csproj" />
+    <Project Path="test/finance/SufiChain.SufiPlatform.SufiFinance.Domain.Tests/SufiChain.SufiPlatform.SufiFinance.Domain.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Tests/Forms/">
+    <Project Path="modules/forms/test/SufiChain.SufiPlatform.SufiForms.ChatIntake.Tests/SufiChain.SufiPlatform.SufiForms.ChatIntake.Tests.csproj" />
+    <Project Path="test/forms/SufiChain.SufiPlatform.SufiForms.Application.Tests/SufiChain.SufiPlatform.SufiForms.Application.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Tests/HelpDesk/">
+    <Project Path="modules/helpdesk/test/SufiChain.SufiPlatform.HelpDesk.Application.Tests/SufiChain.SufiPlatform.HelpDesk.Application.Tests.csproj" />
+    <Project Path="modules/helpdesk/test/SufiChain.SufiPlatform.HelpDesk.Blazor.Tests/SufiChain.SufiPlatform.HelpDesk.Blazor.Tests.csproj" />
+    <Project Path="modules/helpdesk/test/SufiChain.SufiPlatform.HelpDesk.EntityFrameworkCore.Tests/SufiChain.SufiPlatform.HelpDesk.EntityFrameworkCore.Tests.csproj" />
+    <Project Path="modules/helpdesk/test/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Application.Tests/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Application.Tests.csproj" />
+    <Project Path="modules/helpdesk/test/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.PublicAccess.Tests/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.PublicAccess.Tests.csproj" />
+    <Project Path="modules/helpdesk/test/SufiChain.SufiPlatform.HelpDesk.LiveChat.Application.Tests/SufiChain.SufiPlatform.HelpDesk.LiveChat.Application.Tests.csproj" />
+    <Project Path="modules/helpdesk/test/SufiChain.SufiPlatform.HelpDesk.MongoDB.Tests/SufiChain.SufiPlatform.HelpDesk.MongoDB.Tests.csproj" />
+    <Project Path="modules/helpdesk/test/SufiChain.SufiPlatform.HelpDesk.TestBase/SufiChain.SufiPlatform.HelpDesk.TestBase.csproj" />
+    <Project Path="test/helpdesk/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Domain.Tests/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Domain.Tests.csproj" />
+    <Project Path="test/helpdesk/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.EntityFrameworkCore.Tests/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.EntityFrameworkCore.Tests.csproj" />
+    <Project Path="test/helpdesk/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.HttpApi.Tests/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.HttpApi.Tests.csproj" />
+    <Project Path="test/helpdesk/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.MongoDB.Tests/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.MongoDB.Tests.csproj" />
+    <Project Path="test/helpdesk/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.TestBase/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.TestBase.csproj" />
+    <Project Path="test/helpdesk/SufiChain.SufiPlatform.HelpDesk.LiveChat.TestBase/SufiChain.SufiPlatform.HelpDesk.LiveChat.TestBase.csproj" />
+    <Project Path="test/helpdesk/SufiChain.SufiPlatform.HelpDesk.Tests/SufiChain.SufiPlatform.HelpDesk.Tests.csproj" />
+    <Project Path="test/helpdesk/SufiChain.SufiPlatform.HelpDesk.Ticketing.Application.Tests/SufiChain.SufiPlatform.HelpDesk.Ticketing.Application.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Tests/Identity/">
+    <Project Path="test/identity/SufiChain.SufiPlatform.Identity.Domain.Tests/SufiChain.SufiPlatform.Identity.Domain.Tests.csproj" />
+  </Folder>
   <Folder Name="/Tests/ShortLinks/">
     <Project Path="test/short-links/SufiChain.SufiPlatform.ShortLinks.Domain.Tests/SufiChain.SufiPlatform.ShortLinks.Domain.Tests.csproj" />
     <Project Path="test/short-links/SufiChain.SufiPlatform.ShortLinks.EntityFrameworkCore.Tests/SufiChain.SufiPlatform.ShortLinks.EntityFrameworkCore.Tests.csproj" />
   </Folder>
-  <Folder Name="/Tests/UI/">
-    <Project Path="test/ui/SufiChain.SufiPlatform.UI.Blazor.Tests/SufiChain.SufiPlatform.UI.Blazor.Tests.csproj" />
-  </Folder>
-  <Folder Name="/Tests/AspNetCore/">
-    <Project Path="test/platform/SufiChain.SufiPlatform.AspNetCore.Tests/SufiChain.SufiPlatform.AspNetCore.Tests.csproj" />
-  </Folder>
-  <Folder Name="/Tests/CLI/">
-    <Project Path="test/cli/SufiChain.SufiPlatform.CLI.Core.Tests/SufiChain.SufiPlatform.CLI.Core.Tests.csproj" />
-  </Folder>
   <Folder Name="/Tests/SmokeTest/">
     <Project Path="test/platform/SufiChain.SufiPlatform.BlazorBuildTest.Console/SufiChain.SufiPlatform.BlazorBuildTest.Console.csproj" />
     <Project Path="test/platform/SufiChain.SufiPlatform.SmokeTest.Console/SufiChain.SufiPlatform.SmokeTest.Console.csproj" />
+  </Folder>
+  <Folder Name="/Tests/SufiCom/">
+    <Project Path="modules/suficom/channels/test/SufiChain.SufiPlatform.SufiCom.Channels.Email.Tests/SufiChain.SufiPlatform.SufiCom.Channels.Email.Tests.csproj" />
+    <Project Path="modules/suficom/channels/test/SufiChain.SufiPlatform.SufiCom.Channels.TelegramBot.Tests/SufiChain.SufiPlatform.SufiCom.Channels.TelegramBot.Tests.csproj" />
+    <Project Path="modules/suficom/chat-bot/test/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Application.Tests/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Application.Tests.csproj" />
+    <Project Path="modules/suficom/chat-bot/test/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain.Tests/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain.Tests.csproj" />
+    <Project Path="modules/suficom/chat-bot/test/SufiChain.SufiPlatform.SufiCom.Chat.Bot.EntityFrameworkCore.Tests/SufiChain.SufiPlatform.SufiCom.Chat.Bot.EntityFrameworkCore.Tests.csproj" />
+    <Project Path="modules/suficom/chat-bot/test/SufiChain.SufiPlatform.SufiCom.Chat.Bot.MongoDB.Tests/SufiChain.SufiPlatform.SufiCom.Chat.Bot.MongoDB.Tests.csproj" />
+    <Project Path="modules/suficom/chat/test/SufiChain.SufiPlatform.SufiCom.Chat.Application.Tests/SufiChain.SufiPlatform.SufiCom.Chat.Application.Tests.csproj" />
+    <Project Path="modules/suficom/chat/test/SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public.Tests/SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public.Tests.csproj" />
+    <Project Path="modules/suficom/test/SufiChain.SufiPlatform.SufiCom.Blazor.Tests/SufiChain.SufiPlatform.SufiCom.Blazor.Tests.csproj" />
+    <Project Path="modules/suficom/test/SufiChain.SufiPlatform.SufiCom.BusinessChannels.Domain.Tests/SufiChain.SufiPlatform.SufiCom.BusinessChannels.Domain.Tests.csproj" />
+    <Project Path="test/suficom/SufiChain.SufiPlatform.SufiCom.Application.Tests/SufiChain.SufiPlatform.SufiCom.Application.Tests.csproj" />
+    <Project Path="test/suficom/SufiChain.SufiPlatform.SufiCom.TestBase/SufiChain.SufiPlatform.SufiCom.TestBase.csproj" />
+  </Folder>
+  <Folder Name="/Tests/SufiComChat/">
+    <Project Path="test/suficom-chat/SufiChain.SufiPlatform.SufiCom.Chat.Application.Tests/SufiChain.SufiPlatform.SufiCom.Chat.Application.Tests.csproj" />
+    <Project Path="test/suficom-chat/SufiChain.SufiPlatform.SufiCom.Chat.Domain.Tests/SufiChain.SufiPlatform.SufiCom.Chat.Domain.Tests.csproj" />
+    <Project Path="test/suficom-chat/SufiChain.SufiPlatform.SufiCom.Chat.EntityFrameworkCore.Tests/SufiChain.SufiPlatform.SufiCom.Chat.EntityFrameworkCore.Tests.csproj" />
+    <Project Path="test/suficom-chat/SufiChain.SufiPlatform.SufiCom.Chat.HttpApi.Tests/SufiChain.SufiPlatform.SufiCom.Chat.HttpApi.Tests.csproj" />
+    <Project Path="test/suficom-chat/SufiChain.SufiPlatform.SufiCom.Chat.MongoDB.Tests/SufiChain.SufiPlatform.SufiCom.Chat.MongoDB.Tests.csproj" />
+    <Project Path="test/suficom-chat/SufiChain.SufiPlatform.SufiCom.Chat.TestBase/SufiChain.SufiPlatform.SufiCom.Chat.TestBase.csproj" />
+  </Folder>
+  <Folder Name="/Tests/UI/">
+    <Project Path="test/ui/SufiChain.SufiPlatform.UI.Blazor.Tests/SufiChain.SufiPlatform.UI.Blazor.Tests.csproj" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".gitea/workflows/release-nuget.yml" />

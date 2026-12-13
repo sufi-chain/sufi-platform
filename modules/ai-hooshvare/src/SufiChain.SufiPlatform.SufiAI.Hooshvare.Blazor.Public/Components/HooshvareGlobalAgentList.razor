@@ -1,0 +1,38 @@
+@namespace SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Components
+@using SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Launchers
+
+@if (Loading)
+{
+    <p class="hooshvare-global-agents__empty">@LoadingLabel</p>
+}
+else if (Agents.Count == 0)
+{
+    <p class="hooshvare-global-agents__empty">@EmptyLabel</p>
+}
+else
+{
+    <ul class="hooshvare-global-agents">
+        @foreach (var agent in Agents)
+        {
+            <li>
+                <button type="button"
+                        class="hooshvare-global-agents__item"
+                        @onclick="() => OnSelect.InvokeAsync(agent.Id)">
+                    <span class="hooshvare-global-agents__name">@agent.DisplayName</span>
+                    @if (!string.IsNullOrWhiteSpace(agent.WorkspaceName))
+                    {
+                        <span class="hooshvare-global-agents__workspace">@agent.WorkspaceName</span>
+                    }
+                </button>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    [Parameter] public IReadOnlyList<GlobalAiAgentChoice> Agents { get; set; } = [];
+    [Parameter] public EventCallback<Guid> OnSelect { get; set; }
+    [Parameter] public string EmptyLabel { get; set; } = string.Empty;
+    [Parameter] public bool Loading { get; set; }
+    [Parameter] public string LoadingLabel { get; set; } = string.Empty;
+}

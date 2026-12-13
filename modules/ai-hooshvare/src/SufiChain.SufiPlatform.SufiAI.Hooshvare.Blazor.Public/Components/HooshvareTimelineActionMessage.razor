@@ -1,0 +1,47 @@
+@inherits AIHooshvarePublicComponentBase
+
+<div class="hooshvare-timeline-action-message" data-action-state="@StateName">
+    <SbStack Direction="SbStackDirection.Column" Gap="3">
+        <SbStack Direction="SbStackDirection.Row" Justify="SbJustify.SpaceBetween" Align="SbAlign.Center" Wrap="true">
+            <SbHeading Level="6">@Title</SbHeading>
+            @if (!string.IsNullOrWhiteSpace(StatusText))
+            {
+                <SbBadge Color="@StatusColor">@StatusText</SbBadge>
+            }
+        </SbStack>
+
+        @if (!string.IsNullOrWhiteSpace(Summary))
+        {
+            <SbText>@Summary</SbText>
+        }
+
+        @if (Details != null)
+        {
+            <div class="hooshvare-timeline-action-message__details">
+                @Details
+            </div>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(ResultText))
+        {
+            <SbAlert Severity="SbAlertSeverity.Success" Dense="true">@ResultText</SbAlert>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(ErrorText))
+        {
+            <SbAlert Severity="SbAlertSeverity.Danger" Dense="true">@ErrorText</SbAlert>
+        }
+
+        @if (IsPending && !HideActions)
+        {
+            <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true">
+                <SbButton Color="SbColor.Primary" Disabled="@(!CanConfirm || IsBusy)" Loading="@IsBusy" OnClick="@ConfirmAsync">@ConfirmText</SbButton>
+                @if (OnEdit.HasDelegate && !string.IsNullOrWhiteSpace(EditText))
+                {
+                    <SbButton Variant="SbButtonVariant.Outline" Disabled="@IsBusy" OnClick="@EditAsync">@EditText</SbButton>
+                }
+                <SbButton Variant="SbButtonVariant.Ghost" Disabled="@IsBusy" OnClick="@RejectAsync">@RejectText</SbButton>
+            </SbStack>
+        }
+    </SbStack>
+</div>

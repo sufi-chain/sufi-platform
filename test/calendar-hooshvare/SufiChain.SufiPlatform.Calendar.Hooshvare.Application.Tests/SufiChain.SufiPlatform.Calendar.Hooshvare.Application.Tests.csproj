@@ -6,7 +6,7 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../../pro-modules/calendar-hooshvare/src/SufiChain.SufiPlatform.Calendar.Hooshvare.Application/SufiChain.SufiPlatform.Calendar.Hooshvare.Application.csproj" />
+    <ProjectReference Include="../../../modules/calendar-hooshvare/src/SufiChain.SufiPlatform.Calendar.Hooshvare.Application/SufiChain.SufiPlatform.Calendar.Hooshvare.Application.csproj" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNetTestSdkVersion)" />
     <PackageReference Include="xunit" Version="$(XunitVersion)" />
     <PackageReference Include="xunit.runner.visualstudio" Version="$(XunitRunnerVisualStudioVersion)" PrivateAssets="All" />

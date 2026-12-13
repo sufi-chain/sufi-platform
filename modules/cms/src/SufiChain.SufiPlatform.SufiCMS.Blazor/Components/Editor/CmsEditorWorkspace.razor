@@ -1,0 +1,76 @@
+@inherits CMSComponentBase
+
+<div class="@ShellClass">
+    <button type="button" class="cms-workspace__dock-toggle" @onclick="ToggleDock">@L["CmsEditor:AssistantToggle"]</button>
+    <div class="cms-workspace__document">
+        @ChildContent
+
+        @if (Conversation != null)
+        {
+            <HooshvareEditorBubble Class="cms-workspace__bubble"
+                                   Title="@Title"
+                                   ConversationTitle="@Title"
+                                   IsAvailable="@IsAvailable"
+                                   UnavailableMessage="@L["CmsHooshvare:Unavailable"]"
+                                   Placeholder="@Placeholder"
+                                   State="@Conversation.State"
+                                   ComposerSessionId="@Conversation.SessionId"
+                                   HooshvareId="@Conversation.HooshvareId"
+                                   WorkspaceId="@Conversation.WorkspaceId"
+                                   HooshvareKey="@Conversation.HooshvareKey"
+                                   AllowUserModelSelection="@Conversation.AllowUserModelSelection"
+                                   AllowComposerEmoji="@Conversation.AllowComposerEmoji"
+                                   AllowComposerAudio="@Conversation.AllowComposerAudio"
+                                   AllowComposerAttachment="@Conversation.AllowComposerAttachment"
+                                   ShowContextUsage="@Conversation.AllowComposerContext"
+                                   ContextUsage="@Conversation.ContextUsage"
+                                   ModelConfigurationId="@_modelConfigurationId"
+                                   ModelConfigurationIdChanged="@OnModelConfigurationIdChanged"
+                                   MessagesCleared="@OnMessagesCleared"
+                                   ShortcutPrompts="@ShortcutPrompts"
+                                   OnShortcutSelected="@SelectShortcutAsync"
+                                   HeaderContent="@BubbleHeader"
+                                   ComposerToolbar="@ComposerToolbar"
+                                   ReplyPreview="@ReplyPreview"
+                                   ReplyPreviewIsNotice="@(Conversation.LatestReplyIsNotice)"
+                                   ReplyPreviewDismissed="@DismissReplyPreview"
+                                   OnOpenConversation="@OpenConversation"
+                                   RequireSessionForRichActions="false"
+                                   OnSendMessage="@SendAsync"
+                                   OnStop="@StopTurnAsync" />
+        }
+    </div>
+
+    @if (Conversation != null)
+    {
+        <SbDrawer Open="@_historyOpen"
+                  OpenChanged="@OnHistoryOpenChanged"
+                  Placement="SbDrawerPlacement.End"
+                  Width="min(80rem, 100vw)"
+                  Title="@L["CmsHooshvare:History"]"
+                  Class="cms-workspace__history">
+            <ChildContent>
+                <HooshvareEditorRail Class="cms-workspace__history-rail"
+                                     Title="@Title"
+                                     ConversationTitle="@Title"
+                                     IsAvailable="@IsAvailable"
+                                     UnavailableMessage="@L["CmsHooshvare:Unavailable"]"
+                                     State="@Conversation.State"
+                                     ComposerSessionId="@Conversation.SessionId"
+                                     ShowIconRail="false"
+                                     HooshvareId="@Conversation.HooshvareId"
+                                     WorkspaceId="@Conversation.WorkspaceId"
+                                     ShowContextUsage="@Conversation.AllowComposerContext"
+                                     ContextUsage="@Conversation.ContextUsage"
+                                     ModelConfigurationId="@_modelConfigurationId"
+                                     ModelConfigurationIdChanged="@OnModelConfigurationIdChanged"
+                                     MessagesCleared="@OnMessagesCleared"
+                                     RequireSessionForRichActions="false"
+                                     MessageContentTypeResolver="@Conversation.ResolveMessageContentType"
+                                     MessageContentParametersResolver="@Conversation.ResolveMessageContentParameters"
+                                     FullWidthMessageResolver="@Conversation.IsFullWidthMessage"
+                                     OnSendMessage="@SendAsync" />
+            </ChildContent>
+        </SbDrawer>
+    }
+</div>

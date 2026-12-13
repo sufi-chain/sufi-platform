@@ -33,7 +33,6 @@ using SufiChain.SufiPlatform.Settings.Blazor.Server;
 using SufiChain.SufiPlatform.Settings.MongoDB;
 using Volo.Abp.Modularity;
 using SufiChain.SufiPlatform.Tenants;
-using SufiChain.SufiPlatform.Tenants.Blazor.Server;
 using SufiChain.SufiPlatform.Tenants.MongoDB;
 using SufiChain.SufiPlatform.UI.Navigation;
 using SufiChain.SufiTheme.Blazor;
@@ -81,14 +80,12 @@ namespace SufiChain.SufiPlatform.SufiAI;
     typeof(SufiSettingsApplicationModule),
     typeof(SufiSettingsHttpApiModule),
     typeof(SufiTenantsApplicationModule),
-    typeof(SufiTenantsHttpApiModule),
     
     // Sufi Modules - Blazor
     typeof(SufiAccountBlazorServerModule),
     typeof(SufiIdentityBlazorServerModule),
     typeof(SufiFeaturesBlazorServerModule),
     typeof(SufiSettingsBlazorServerModule),
-    typeof(SufiTenantsBlazorServerModule),
     
     // SufiTheme
     typeof(SufiThemeBlazorModule),
@@ -236,11 +233,6 @@ public class SufiAIBlazorHostModule : SufiModule
         app.UseCors();
         app.UseAuthentication();
         app.UseAbpOpenIddictValidation();
-
-        if (MultiTenancyConsts.IsEnabled)
-        {
-            app.UseMultiTenancy();
-        }
 
         app.UseUnitOfWork();
         app.UseDynamicClaims();

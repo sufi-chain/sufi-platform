@@ -1,0 +1,44 @@
+@inherits AIHooshvarePublicComponentBase
+
+@if (ShouldRenderToolbar)
+{
+    <SbPopover @bind-Open="_open"
+               Placement="SbPlacement.TopStart"
+               FlipBehavior="false"
+               FlipPreferredHeight="420"
+               Class="hooshvare-context-usage-toolbar__popover"
+               Style="min-width: 20rem; width: 20rem; max-width: min(22rem, calc(100vw - 1.5rem)); padding: 0;">
+        <AnchorContent>
+            <span @onclick:stopPropagation="true">
+                <SbButton Type="button"
+                          Variant="SbButtonVariant.Ghost"
+                          Color="SbColor.Default"
+                          Class="@TriggerCssClass"
+                          title="@TriggerTitle"
+                          aria-label="@TriggerTitle"
+                          aria-haspopup="dialog"
+                          aria-expanded="@(_open ? "true" : "false")"
+                          OnClick="ToggleAsync">
+                    <SbChart ChartType="SbChartType.Donut"
+                             Values="@_chartValues"
+                             Colors="@_chartColors"
+                             Height="22"
+                             AriaLabel="@TriggerTitle"
+                             EmptyText=""
+                             Class="hooshvare-context-usage-toolbar__chart" />
+                    <span class="hooshvare-context-usage-toolbar__pct" aria-hidden="true">@PercentText</span>
+                </SbButton>
+            </span>
+        </AnchorContent>
+        <ChildContent>
+            <div class="hooshvare-context-usage-toolbar__panel" role="dialog" aria-label="@L["Hooshvare:ContextUsage"]">
+                <HooshvareContextUsagePanel Usage="@Usage"
+                                          Compact="true"
+                                          ShowCloseButton="true"
+                                          OnClose="CloseAsync"
+                                          UsageChanged="OnUsageChangedAsync"
+                                          MessagesCleared="OnMessagesClearedAsync" />
+            </div>
+        </ChildContent>
+    </SbPopover>
+}

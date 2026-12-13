@@ -1,0 +1,55 @@
+@page "/panel/finance/payments"
+@page "/finance/transactions"
+@using Microsoft.AspNetCore.Components.Authorization
+@attribute [Authorize(Policy = SufiFinancePaymentsPermissions.Admin)]
+@inherits SufiFinancePaymentsComponentBase
+
+<SufiPageToolbar>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@RefreshAsync"><StartIcon><SbIcon Name="refresh" /></StartIcon><ChildContent>@L["Refresh"]</ChildContent></SbButton>
+</SufiPageToolbar>
+<SbStack Direction="SbStackDirection.Column" Gap="4">
+    <SbCard><ChildContent>
+        <SbStack Direction="SbStackDirection.Row" Gap="3" Align="SbAlign.End" Wrap="true">
+            <SbTextField @bind-Value="_filter" Label="@L["Search"]" />
+            <SbSimpleSelect TValue="string" Value="@_status" ValueChanged="@OnStatusChangedAsync" Label="@L["Status"]">
+                <SbSelectOption TValue="string" Value="@string.Empty">@L["All"]</SbSelectOption>
+                @foreach (var status in Enum.GetValues<PaymentStatus>()) { <SbSelectOption TValue="string" Value="@status.ToString()">@L[$"PaymentStatus:{status}"]</SbSelectOption> }
+            </SbSimpleSelect>
+            <SbButton Color="SbColor.Primary" OnClick="@ApplyFiltersAsync">@L["Filter"]</SbButton>
+        </SbStack>
+    </ChildContent></SbCard>
+    <SbCard><ChildContent>
+        <SbDataGrid TItem="PaymentDto" @ref="_grid" ItemsProvider="@LoadAsync" Loading="@IsOperationLoading(LoadingKeys.Load)" PageIndex="@_pageIndex" PageSize="@_pageSize" PageSizeOptions="@(new[] { 5, 10, 20, 25, 50, 100 })" TotalCount="@_totalCount" PageIndexChanged="@OnPageChangedAsync" PageSizeChanged="@OnPageSizeChangedAsync" KeySelector="@(item => item.Id.ToString())"
+                        ShowFilterRow="true"
+                        ShowColumnChooser="true"
+                        SelectionMode="SbSelectionMode.None"
+                        EmptyText="@L["Payments:NoPayments"]">
+            <ChildContent>
+                <SbColumn TItem="PaymentDto" Title="@L["Actions"]" Width="180px" Sortable="false"><CellTemplate Context="cell"><SbStack Direction="SbStackDirection.Row" Gap="1"><SbTooltip Text="@L["Details"]"><SbIconButton Size="SbSize.Sm" Color="SbColor.Primary" AriaLabel="@L["Details"]" OnClick="@(() => ShowDetailsAsync(cell.Item.Id))"><Icon><SbIcon Name="eye" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip>@if (cell.Item.Status == PaymentStatus.PendingManual) { <SbTooltip Text="@L["Payments:ConfirmManual"]"><SbIconButton Size="SbSize.Sm" Color="SbColor.Success" Disabled="@(string.IsNullOrWhiteSpace(cell.Item.ManualTransferReference))" AriaLabel="@L["Payments:ConfirmManual"]" OnClick="@(() => DecideManualAsync(cell.Item.Id, true))"><Icon><SbIcon Name="check" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip><SbTooltip Text="@L["Payments:RejectManual"]"><SbIconButton Size="SbSize.Sm" Color="SbColor.Danger" AriaLabel="@L["Payments:RejectManual"]" OnClick="@(() => DecideManualAsync(cell.Item.Id, false))"><Icon><SbIcon Name="x" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip> }<AuthorizeView Policy="@SufiFinancePaymentsPermissions.Refund"><SbTooltip Text="@RefundTip(cell.Item)"><SbIconButton Size="SbSize.Sm" Color="SbColor.Warning" Disabled="@(!cell.Item.CanRefund)" AriaLabel="@L["Payments:Refund"]" OnClick="@(() => OpenRefundAsync(cell.Item))"><Icon><SbIcon Name="undo" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip></AuthorizeView></SbStack></CellTemplate></SbColumn>
+                <SbColumn TItem="PaymentDto" Field="TrackingNumber" Title="@L["Payments:TrackingNumber"]" Filterable="true" Sortable="true"/>
+                <SbColumn TItem="PaymentDto" Field="Amount" Title="@L["Payments:Amount"]" Filterable="true" Sortable="true"><CellTemplate Context="cell">@FormatPaymentAmount(cell.Item.Amount, cell.Item.CurrencyCode)</CellTemplate></SbColumn>
+                <SbColumn TItem="PaymentDto" Field="CurrencyCode" Title="@L["Payments:Currency"]" Filterable="true" Sortable="true"/>
+                <SbColumn TItem="PaymentDto" Title="@L["Payments:LinkedTo"]" Sortable="false"><CellTemplate Context="cell">@if (cell.Item.LinkedEntityId.HasValue) { if (cell.Item.LinkedEntityType == "Invoice") { <a href="@($"/panel/finance/invoices/{cell.Item.LinkedEntityId}/print")">@cell.Item.LinkedEntityType</a> } else { @cell.Item.LinkedEntityType } }</CellTemplate></SbColumn>
+                <SbColumn TItem="PaymentDto" Field="ProviderKey" Title="@L["Payments:Provider"]" Filterable="true" Sortable="true"/>
+                <SbColumn TItem="PaymentDto" Title="@L["Status"]"><CellTemplate Context="cell"><SbBadge Color="@GetStatusColor(cell.Item.Status)">@L[PaymentStatusLabel(cell.Item)]</SbBadge></CellTemplate></SbColumn>
+            </ChildContent>
+        </SbDataGrid>
+    </ChildContent></SbCard>
+</SbStack>
+<SbDialog Open="@_detailsOpen" OpenChanged="@OnDetailsOpenChangedAsync" Size="SbDialogSize.Lg" Title="@L["Payments:Attempts"]">
+    <ChildContent>
+        @if (_selected is not null) { <SbStack Direction="SbStackDirection.Column" Gap="2">@if (!string.IsNullOrWhiteSpace(_selected.ManualTransferReference)) { <SbText>@L["Payments:ManualTransferReference"]: @_selected.ManualTransferReference</SbText> } @if (!string.IsNullOrWhiteSpace(_selected.ManualReceiptNote)) { <SbText>@L["Payments:ManualReceiptNote"]: @_selected.ManualReceiptNote</SbText> } @foreach (var attempt in _selected.Attempts.OrderByDescending(x => x.OccurredAt)) { <SbCard Outlined="true"><SbText Weight="SbFontWeight.Medium">@L[$"PaymentAttemptType:{attempt.Type}"]</SbText><SbText Variant="SbTextVariant.BodySmall">@FormatWhen(attempt.OccurredAt) — @(attempt.Succeeded ? L["Success"] : L["Failed"])</SbText><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@attempt.ProviderCode @attempt.ProviderReference</SbText></SbCard> }</SbStack> }
+    </ChildContent>
+    <Footer><SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseDetailsAsync">@L["Close"]</SbButton></Footer>
+</SbDialog>
+<ReadOnlyHooshvareDrawer HooshvareKey="@PaymentOpsHooshvareKeys.Key"
+                         Title="@L["Hooshvare:SufiFinance:PaymentOps:DisplayName"]"
+                         ContextProvider="BuildHooshvareContext" />
+<SbDialog Open="@_rejectOpen" OpenChanged="@OnRejectOpenChangedAsync" Title="@L["Payments:RejectManual"]">
+    <ChildContent><SbTextArea @bind-Value="_rejectReason" Label="@L[SufiFinancePaymentsErrorCodes.RejectReasonRequired]" Required="true" MaxLength="@SufiFinancePaymentsConsts.FailureReasonLength" /></ChildContent>
+    <Footer><SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseRejectAsync">@L["Cancel"]</SbButton><SbButton Color="SbColor.Danger" Loading="@IsOperationLoading(LoadingKeys.Decide)" OnClick="@SubmitRejectAsync">@L["Payments:RejectManual"]</SbButton></Footer>
+</SbDialog>
+<SbDialog Open="@_refundOpen" OpenChanged="@OnRefundOpenChangedAsync" Title="@L["Payments:Refund"]">
+    <ChildContent><SbTextArea @bind-Value="_refundReason" Label="@L["Payments:RefundReason"]" Required="true" /></ChildContent>
+    <Footer><SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseRefundAsync">@L["Cancel"]</SbButton><SbButton Color="SbColor.Warning" Loading="@IsOperationLoading(LoadingKeys.Refund)" OnClick="@RefundAsync">@L["Payments:Refund"]</SbButton></Footer>
+</SbDialog>

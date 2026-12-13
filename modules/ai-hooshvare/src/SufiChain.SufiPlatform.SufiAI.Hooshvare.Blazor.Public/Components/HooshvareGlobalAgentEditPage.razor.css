@@ -1,0 +1,60 @@
+.hooshvare-agent-form {
+    width: 100%;
+    min-height: calc(100dvh - 11rem);
+}
+
+.hooshvare-agent-form > ::deep .sb-card {
+    min-height: calc(100dvh - 11rem);
+}
+
+.hooshvare-agent-form ::deep .sb-text-field,
+.hooshvare-agent-form ::deep .sb-autocomplete,
+.hooshvare-agent-form ::deep .sb-time-picker,
+.hooshvare-agent-form ::deep .sb-textarea {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.hooshvare-agent-form__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.hooshvare-agent-form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.hooshvare-agent-form__list {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.hooshvare-agent-form__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--sb-color-border-subtle, var(--sb-color-border));
+}
+
+.hooshvare-agent-form__item > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (min-width: 48rem) {
+    .hooshvare-agent-form__row--clock {
+        grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+        align-items: end;
+    }
+}

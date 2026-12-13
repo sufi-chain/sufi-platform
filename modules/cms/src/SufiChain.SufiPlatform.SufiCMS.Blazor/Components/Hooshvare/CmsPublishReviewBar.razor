@@ -1,0 +1,23 @@
+@inherits CMSComponentBase
+
+@if (_items.Count > 0)
+{
+    <div class="cms-change-review" role="region" aria-label="@L["PendingAction:PublishReview"]">
+        @foreach (var item in _items)
+        {
+            <SbStack Direction="SbStackDirection.Row" Gap="1" Align="SbAlign.Center" Wrap="true">
+                <SbText Class="cms-change-review__summary">@item.Summary</SbText>
+                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@item.Id</SbText>
+                <SbButton Size="SbSize.Sm"
+                          Variant="SbButtonVariant.Ghost"
+                          Disabled="@_busy"
+                          OnClick="@(() => RejectAsync(item.Id))">@L["PendingAction:Reject"]</SbButton>
+                <SbButton Size="SbSize.Sm"
+                          Color="SbColor.Primary"
+                          Disabled="@_busy"
+                          Loading="@_busy"
+                          OnClick="@(() => ConfirmAsync(item.Id))">@L["PendingAction:ConfirmPublish"]</SbButton>
+            </SbStack>
+        }
+    </div>
+}

@@ -1,0 +1,36 @@
+@inherits CMSComponentBase
+
+@if (_unavailable)
+{
+    <SbAlert Severity="SbAlertSeverity.Warning" Dense="true">@L["CmsHooshvare:Unavailable"]</SbAlert>
+}
+else if (Conversation != null)
+{
+    <HooshvareChatPane Class="@($"cms-hooshvare-pane {Class}")"
+                       State="@Conversation.State"
+                       ComposerSessionId="@Conversation.SessionId"
+                       HasActiveConversation="@(Conversation.State.Messages.Count > 0)"
+                       ConversationTitle="@Title"
+                       HooshvareId="@Conversation.HooshvareId"
+                       WorkspaceId="@Conversation.WorkspaceId"
+                       HooshvareKey="@Conversation.HooshvareKey"
+                       ShortcutPrompts="@ShortcutPrompts"
+                       OnShortcutSelected="@SelectShortcutAsync"
+                       AllowUserModelSelection="@Conversation.AllowUserModelSelection"
+                       AllowComposerEmoji="@Conversation.AllowComposerEmoji"
+                       AllowComposerAudio="@Conversation.AllowComposerAudio"
+                       AllowComposerAttachment="@Conversation.AllowComposerAttachment"
+                       ShowContextUsage="@Conversation.AllowComposerContext"
+                       ContextUsage="@Conversation.ContextUsage"
+                       ShowSessionHeader="false"
+                       RequireSessionForRichActions="false"
+                       EmptyText="@EmptyText"
+                       ModelConfigurationId="@_modelConfigurationId"
+                       ModelConfigurationIdChanged="@OnModelConfigurationIdChanged"
+                       MessagesCleared="@OnMessagesCleared"
+                       MessageContentTypeResolver="@Conversation.ResolveMessageContentType"
+                       MessageContentParametersResolver="@Conversation.ResolveMessageContentParameters"
+                       FullWidthMessageResolver="@Conversation.IsFullWidthMessage"
+                       OnSendMessage="@SendAsync"
+                       OnStop="@StopTurnAsync" />
+}

@@ -1,0 +1,206 @@
+.hooshvare-chat-widget {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.hooshvare-chat-widget--wide {
+    --hooshvare-chat-widget-width: 32rem;
+}
+
+/*
+ * SbIconButton is a child component: scoped rules need ::deep or the fixed
+ * circle sizing/position never applies and the sparkles icon sits naked near
+ * the footer.
+ */
+::deep .hooshvare-chat-widget__launcher.sb-icon-button {
+    pointer-events: auto;
+    position: fixed;
+    inset-inline-start: auto;
+    inset-inline-end: max(1.25rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    min-width: 3.5rem;
+    min-height: 3.5rem;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    color: var(--sb-color-on-primary, var(--sb-color-primary-text, #fff));
+    background: var(--sb-color-primary);
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
+    cursor: pointer;
+}
+
+::deep .hooshvare-chat-widget__launcher.sb-icon-button:hover {
+    filter: brightness(1.06);
+}
+
+::deep .hooshvare-chat-widget__launcher.sb-icon-button:focus-visible {
+    outline: var(--sb-focus-ring-width, 2px) solid var(--sb-focus-ring-color, var(--sb-color-primary));
+    outline-offset: var(--sb-focus-ring-offset, 2px);
+}
+
+.hooshvare-chat-widget__panel {
+    pointer-events: auto;
+    position: fixed;
+    inset-inline-start: auto;
+    inset-inline-end: max(1.25rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+    z-index: 39;
+    width: min(var(--hooshvare-chat-widget-width, 26rem), calc(100vw - 2rem));
+    height: min(36rem, calc(100dvh - 7.5rem));
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 0.875rem;
+    border: 1px solid var(--sb-color-border-subtle, var(--sb-color-border));
+    background: var(--sb-color-surface);
+    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.18);
+}
+
+.hooshvare-chat-widget__panel-header {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-shrink: 0;
+    width: 100%;
+    padding: 0.625rem 0.75rem;
+    border-bottom: 1px solid var(--sb-color-border-subtle, var(--sb-color-border));
+}
+
+.hooshvare-chat-widget__panel-heading {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.125rem;
+    padding-inline-end: 0.5rem;
+}
+
+.hooshvare-chat-widget__panel-heading ::deep .sb-heading {
+    margin: 0;
+    line-height: 1.3;
+}
+
+.hooshvare-chat-widget__panel-heading ::deep .sb-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hooshvare-chat-widget__panel-tools {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    flex: 0 0 auto;
+    margin-inline-start: auto;
+}
+
+.hooshvare-chat-widget__panel-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+.hooshvare-chat-widget__panel-body > ::deep .hooshvare-chat-pane {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.hooshvare-chat-widget__panel-body ::deep .chat-message-timeline {
+    background: transparent;
+    --chat-timeline-padding-inline: 0.75rem;
+    --chat-timeline-padding-block: 0.5rem;
+}
+
+.hooshvare-chat-widget__actions {
+    flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+    ::deep .hooshvare-chat-widget__launcher.sb-icon-button {
+        /* Lane between the page and the bottom nav. The circle's top edge meets
+           --sufi-phone-content-bottom, so it does not cover the last row or a Save bar. */
+        bottom: calc(var(--sufi-mobile-nav-block, calc(3.75rem + env(safe-area-inset-bottom, 0px))) + var(--sufi-assistant-gap, 0.75rem));
+        inset-inline-end: max(
+            calc(var(--sb-space-2, 0.5rem) + 0.75rem),
+            calc(env(safe-area-inset-left, 0px) + 0.75rem),
+            calc(env(safe-area-inset-right, 0px) + 0.75rem));
+    }
+
+    .hooshvare-chat-widget__panel {
+        inset-inline-start: max(var(--sb-space-3, 0.75rem), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+        inset-inline-end: max(var(--sb-space-3, 0.75rem), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+        top: calc(3.5rem + env(safe-area-inset-top, 0px) + 0.75rem);
+        /* Closed keyboard: sit above the nav and the assistant lane.
+           Open keyboard: --sufi-keyboard-inset lifts the composer clear of the keys. */
+        bottom: max(
+            calc(var(--sufi-phone-content-bottom, calc(3.75rem + 3.5rem + 0.75rem + env(safe-area-inset-bottom, 0px))) + 0.75rem),
+            var(--sufi-keyboard-inset, 0px));
+        width: auto;
+        height: auto;
+    }
+
+    /* A focused page field hides the launcher on the phone only. Wider shells keep it. */
+    ::deep .hooshvare-chat-widget__launcher.sb-icon-button.hooshvare-chat-widget__launcher--suppressed {
+        visibility: hidden;
+        pointer-events: none;
+    }
+}
+
+.hooshvare-chat-widget__panel-controls {
+    flex: 0 0 auto;
+    min-height: 0;
+    max-height: 35%;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0.625rem 0.75rem;
+    border-bottom: 1px solid var(--sb-color-border-subtle, var(--sb-color-border));
+}
+
+.hooshvare-chat-widget__panel-heading ::deep .hooshvare-chat-widget__caption--context {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.hooshvare-chat-widget__panel-body ::deep .chat-message-timeline__empty {
+    text-align: center;
+}
+
+.hooshvare-chat-widget__panel--dormant {
+    display: none;
+}
+
+.hooshvare-chat-widget__panel.hooshvare-chat-widget__panel--fullscreen {
+    inset: 0;
+    margin: 0;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    color: inherit;
+    box-sizing: border-box;
+    padding:
+        env(safe-area-inset-top, 0px)
+        env(safe-area-inset-right, 0px)
+        max(env(safe-area-inset-bottom, 0px), var(--sufi-keyboard-inset, 0px))
+        env(safe-area-inset-left, 0px);
+    border-radius: 0;
+    z-index: var(--sb-z-overlay, 1050);
+}

@@ -1,0 +1,3 @@
+.my-ticket-comments ::deep .chat-message-timeline {
+    max-height: min(36rem, 55vh);
+}

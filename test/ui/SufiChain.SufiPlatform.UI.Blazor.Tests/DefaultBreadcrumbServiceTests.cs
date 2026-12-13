@@ -121,7 +121,7 @@ public class DefaultBreadcrumbServiceTests
     [Fact]
     public void TicketDetail_SetsEntityCrumbAndTitle_NumberAndSubject()
     {
-        var source = File.ReadAllText(Find("pro-modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.Ticketing.Blazor/Pages/Tickets/TicketDetail.razor.cs"));
+        var source = File.ReadAllText(Find("modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.Ticketing.Blazor/Pages/Tickets/TicketDetail.razor.cs"));
         source.ShouldContain("EntityBreadcrumbTracker");
         source.ShouldContain("—");
     }
@@ -129,7 +129,7 @@ public class DefaultBreadcrumbServiceTests
     [Fact]
     public void HooshvareEditor_SetsEntityCrumbAndTitle()
     {
-        var source = File.ReadAllText(Find("pro-modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor/Pages/AI/Hooshvare/HooshvareEditorPage.razor.cs"));
+        var source = File.ReadAllText(Find("modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor/Pages/AI/Hooshvare/HooshvareEditorPage.razor.cs"));
         source.ShouldContain("EntityBreadcrumbTracker");
         source.ShouldContain("_editDisplayName.Trim()");
     }
@@ -137,7 +137,7 @@ public class DefaultBreadcrumbServiceTests
     [Fact]
     public void ProjectSettings_SetsEntityCrumb()
     {
-        var source = File.ReadAllText(Find("pro-modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.Blazor/Pages/Projects/ProjectSettings.razor.cs"));
+        var source = File.ReadAllText(Find("modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.Blazor/Pages/Projects/ProjectSettings.razor.cs"));
         source.ShouldContain("EntityBreadcrumbTracker");
         source.ShouldContain("_project?.Name");
     }

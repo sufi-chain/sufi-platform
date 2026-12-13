@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <RootNamespace>SufiChain.SufiPlatform.Branding</RootNamespace>
+        <PackageId>SufiChain.SufiPlatform.Branding.Domain</PackageId>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Volo.Abp.Ddd.Domain" Version="$(AbpVersion)" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.Branding.Domain.Shared/SufiChain.SufiPlatform.Branding.Domain.Shared.csproj" />
+        <PackageReference Include="Volo.Abp.AspNetCore.MultiTenancy" Version="$(AbpVersion)" />
+   </ItemGroup>
+</Project>

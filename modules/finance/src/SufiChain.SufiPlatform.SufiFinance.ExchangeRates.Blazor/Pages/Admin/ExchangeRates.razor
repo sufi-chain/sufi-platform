@@ -1,0 +1,59 @@
+@page "/panel/finance/exchange-rates"
+@attribute [Authorize(Policy = SufiFinanceExchangeRatesPermissions.Default)]
+@inherits SufiFinanceExchangeRatesComponentBase
+
+@* sufi-chain#483: page-level view check on top of the route policy, so the grids never load for a user without the
+   view permission. Each write button sits in an AuthorizeView for its manage permission. *@
+@if (!_accessChecked)
+{
+}
+else if (!_canView)
+{
+    <SbAlert Color="SbColor.Warning">@L["ExchangeRates:ViewNotAllowed"]</SbAlert>
+}
+else
+{
+<SufiPageToolbar>
+    <AuthorizeView Policy="@SufiFinanceExchangeRatesPermissions.ManageRates"><SbButton Color="SbColor.Primary" OnClick="@OpenManualAsync">@L["ExchangeRates:AddManualRate"]</SbButton></AuthorizeView>
+    <AuthorizeView Policy="@SufiFinanceExchangeRatesPermissions.ManageProviders"><SbButton Color="SbColor.Primary" OnClick="@OpenProviderAsync">@L["ExchangeRates:AddProvider"]</SbButton></AuthorizeView>
+    <AuthorizeView Policy="@SufiFinanceExchangeRatesPermissions.ManageRates"><SbButton Variant="SbButtonVariant.Outline" Loading="@IsOperationLoading(LoadingKeys.RefreshAll)" OnClick="@RefreshAllAsync">@L["ExchangeRates:RefreshAll"]</SbButton></AuthorizeView>
+</SufiPageToolbar>
+
+<SbStack Direction="SbStackDirection.Column" Gap="4">
+    <SbHeading Level="4">@L["ExchangeRates:Providers"]</SbHeading>
+    <SbCard><ChildContent><SbDataGrid TItem="ProviderConfigurationDto" @ref="_providerGrid" ItemsProvider="@LoadProvidersAsync" KeySelector="@(item => item.Id.ToString())"
+                        ShowFilterRow="false"
+                        ShowColumnChooser="true"
+                        SelectionMode="SbSelectionMode.None"
+                        EmptyText="@L["ExchangeRates:NoProviders"]"><ChildContent>
+        <SbColumn TItem="ProviderConfigurationDto" Title="@L["Actions"]" MinWidth="110px" Sortable="false"><CellTemplate Context="cell"><SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="1">
+            <AuthorizeView Policy="@SufiFinanceExchangeRatesPermissions.ManageProviders"><SbTooltip Text="@L["Edit"]"><SbIconButton Size="SbSize.Sm" AriaLabel="@L["Edit"]" OnClick="@(() => EditProviderAsync(cell.Item))"><Icon><SbIcon Name="edit" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip></AuthorizeView>
+            <AuthorizeView Policy="@SufiFinanceExchangeRatesPermissions.ManageProviders"><SbTooltip Text="@L["ExchangeRates:Test"]"><SbIconButton Size="SbSize.Sm" Color="SbColor.Warning" Loading="@IsOperationLoading($"test-{cell.Item.Id}")" AriaLabel="@L["ExchangeRates:Test"]" OnClick="@(() => TestProviderAsync(cell.Item.Id))"><Icon><SbIcon Name="play" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip></AuthorizeView>
+            <AuthorizeView Policy="@SufiFinanceExchangeRatesPermissions.ManageProviders"><SbTooltip Text="@L["Refresh"]"><SbIconButton Size="SbSize.Sm" Color="SbColor.Primary" Loading="@IsOperationLoading($"refresh-{cell.Item.Id}")" AriaLabel="@L["Refresh"]" OnClick="@(() => RefreshProviderAsync(cell.Item.Id))"><Icon><SbIcon Name="refresh" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip></AuthorizeView>
+        </SbStack></CellTemplate></SbColumn>
+        <SbColumn TItem="ProviderConfigurationDto" Field="Name" Title="@L["Name"]" Filterable="true" Sortable="true"/><SbColumn TItem="ProviderConfigurationDto" Field="ProviderKey" Title="@L["ExchangeRates:ProviderKey"]" Filterable="true" Sortable="true"/><SbColumn TItem="ProviderConfigurationDto" Field="Kind" Title="@L["ExchangeRates:ProviderKind"]" Filterable="true" Sortable="true"/><SbColumn TItem="ProviderConfigurationDto" Field="Priority" Title="@L["ExchangeRates:Priority"]" Filterable="true" Sortable="true"/>
+        <SbColumn TItem="ProviderConfigurationDto" Title="@L["Status"]"><CellTemplate Context="cell"><SbBadge Color="@(cell.Item.IsActive ? SbColor.Success : SbColor.Muted)">@(cell.Item.IsActive ? L["Active"] : L["Inactive"])</SbBadge></CellTemplate></SbColumn>
+        <SbColumn TItem="ProviderConfigurationDto" Title="@L["ExchangeRates:Credentials"]" Sortable="false"><CellTemplate Context="cell"><SbBadge Color="@(string.IsNullOrEmpty(cell.Item.MaskedSettings) ? SbColor.Muted : SbColor.Success)">@(string.IsNullOrEmpty(cell.Item.MaskedSettings) ? L["ExchangeRates:CredentialsEmpty"] : L["ExchangeRates:CredentialsSet"])</SbBadge></CellTemplate></SbColumn><SbColumn TItem="ProviderConfigurationDto" Title="@L["ExchangeRates:Health"]"><CellTemplate Context="cell"><SbText Color="@GetHealthColor(cell.Item)">@GetHealthText(cell.Item)</SbText></CellTemplate></SbColumn>
+    </ChildContent></SbDataGrid></ChildContent></SbCard>
+    <SbHeading Level="4">@L["ExchangeRates:Rates"]</SbHeading>
+    <SbCard><ChildContent><SbDataGrid TItem="ExchangeRateDto" @ref="_rateGrid" ItemsProvider="@LoadRatesAsync" KeySelector="@(item => item.Id.ToString())"
+                        ShowFilterRow="false"
+                        ShowColumnChooser="true"
+                        SelectionMode="SbSelectionMode.None"
+                        EmptyText="@L["ExchangeRates:NoRates"]"><ChildContent>
+        <SbColumn TItem="ExchangeRateDto" Title="@L["Actions"]" MinWidth="110px" Sortable="false"><CellTemplate Context="cell">@if (cell.Item.IsManual) {<AuthorizeView Policy="@SufiFinanceExchangeRatesPermissions.ManageRates"><SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="1"><SbTooltip Text="@L["Edit"]"><SbIconButton Size="SbSize.Sm" AriaLabel="@L["Edit"]" OnClick="@(() => EditManualAsync(cell.Item))"><Icon><SbIcon Name="edit" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip><SbTooltip Text="@L["Delete"]"><SbIconButton Size="SbSize.Sm" Color="SbColor.Danger" AriaLabel="@L["ExchangeRates:DeleteManual"]" OnClick="@(() => DeleteManualAsync(cell.Item))"><Icon><SbIcon Name="trash" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip></SbStack></AuthorizeView>}</CellTemplate></SbColumn>
+        <SbColumn TItem="ExchangeRateDto" Field="FromCurrency" Title="@L["ExchangeRates:FromCurrency"]" Filterable="true" Sortable="true"/><SbColumn TItem="ExchangeRateDto" Field="ToCurrency" Title="@L["ExchangeRates:ToCurrency"]" Filterable="true" Sortable="true"/><SbColumn TItem="ExchangeRateDto" Field="Rate" Title="@L["ExchangeRates:Rate"]" Filterable="true" Sortable="true"><CellTemplate Context="cell"><bdi>@SufiChain.SufiPlatform.SufiFinance.ExchangeRates.Blazor.ExchangeRateDisplay.FormatRate(cell.Item.Rate)</bdi></CellTemplate></SbColumn><SbColumn TItem="ExchangeRateDto" Field="ProviderKey" Title="@L["ExchangeRates:Provider"]" Filterable="true" Sortable="true"><CellTemplate Context="cell">@(SufiChain.SufiPlatform.SufiFinance.ExchangeRates.Blazor.ExchangeRateDisplay.IsManualProvider(cell.Item.ProviderKey) ? L["ExchangeRates:Manual"].Value : cell.Item.ProviderKey)</CellTemplate></SbColumn>
+        <SbColumn TItem="ExchangeRateDto" Title="@L["ExchangeRates:Source"]"><CellTemplate Context="cell">@(cell.Item.IsManual ? L["ExchangeRates:Manual"] : L["ExchangeRates:Provider"])</CellTemplate></SbColumn><SbColumn TItem="ExchangeRateDto" Title="@L["ExchangeRates:Freshness"]"><CellTemplate Context="cell"><SbBadge Color="@(cell.Item.IsFresh ? SbColor.Success : SbColor.Warning)">@(cell.Item.IsFresh ? L["ExchangeRates:Fresh"] : L["ExchangeRates:Stale"])</SbBadge></CellTemplate></SbColumn><SbColumn TItem="ExchangeRateDto" Field="ObservedAt" Title="@L["ExchangeRates:LastUpdated"]" Filterable="true" Sortable="true"/><SbColumn TItem="ExchangeRateDto" Field="ExpiresAt" Title="@L["ExchangeRates:ExpiresAt"]" Filterable="true" Sortable="true"/>
+    </ChildContent></SbDataGrid></ChildContent></SbCard>
+</SbStack>
+
+@* sufi-chain#483: SbDialog always renders its content, so the currency pickers only exist while the dialog is open. *@
+<SbDialog Open="@_manualOpen" OpenChanged="@OnManualOpenChangedAsync" AllowDropdownOverflow="true" Title="@(_editingManualId is null ? L["ExchangeRates:AddManualRate"] : L["ExchangeRates:EditManualRate"])"><ChildContent>@if (_manualOpen) {<SbStack Direction="SbStackDirection.Column" Gap="3">
+    <SufiFinanceCurrencySelect Value="@_manual.FromCurrency" ValueChanged="@OnManualFromChangedAsync" Label="@L["ExchangeRates:FromCurrency"]" /><SufiFinanceCurrencySelect Value="@_manual.ToCurrency" ValueChanged="@OnManualToChangedAsync" Label="@L["ExchangeRates:ToCurrency"]" /><SbNumberField TValue="decimal" @bind-Value="_manual.Rate" Label="@L["ExchangeRates:Rate"]" /><SbDatePicker @bind-Value="_expiresOn" Label="@L["ExchangeRates:ExpiresAt"]" /><SbTextField @bind-Value="_manual.Notes" Label="@L["ExchangeRates:Notes"]" />
+</SbStack>}</ChildContent><Footer><SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseManualAsync">@L["Cancel"]</SbButton><SbButton Color="SbColor.Primary" Loading="@IsOperationLoading(LoadingKeys.SaveManual)" OnClick="@SaveManualAsync">@L["Save"]</SbButton></Footer></SbDialog>
+
+<SbDialog Open="@_providerOpen" OpenChanged="@OnProviderOpenChangedAsync" Title="@L["ExchangeRates:ProviderConfiguration"]"><ChildContent><SbStack Direction="SbStackDirection.Column" Gap="3">
+    @if (_editingProviderId is null) { <SbTextField @bind-Value="_provider.ProviderKey" Label="@L["ExchangeRates:ProviderKey"]" /><SbSimpleSelect TValue="ExchangeProviderKind" Value="@_provider.Kind" ValueChanged="@OnProviderKindChangedAsync" Label="@L["ExchangeRates:ProviderKind"]">@foreach (var kind in Enum.GetValues<ExchangeProviderKind>()) { <SbSelectOption TValue="ExchangeProviderKind" Value="@kind">@L[$"ExchangeProviderKind:{kind}"]</SbSelectOption> }</SbSimpleSelect> }
+    <SbTextField @bind-Value="_provider.Name" Label="@L["Name"]" /><SbNumberField TValue="int" @bind-Value="_provider.Priority" Label="@L["ExchangeRates:Priority"]" /><SbNumberField TValue="int" @bind-Value="_provider.RefreshMinutes" Label="@L["ExchangeRates:RefreshMinutes"]" /><SbNumberField TValue="int" @bind-Value="_provider.MaxRateAgeMinutes" Label="@L["ExchangeRates:MaxRateAgeMinutes"]" /><SbTextField @bind-Value="_supportedPairsText" Label="@L["ExchangeRates:SupportedPairs"]" /><SbTextField @bind-Value="_provider.BaseUrl" Label="@L["ExchangeRates:BaseUrl"]" Type="url" /><SbFormField Label="@L["ExchangeRates:CredentialsJson"]"><SbCodeEditor @bind-Value="_credentialsJson" Language="SbCodeLanguage.Json" EditorAriaLabel="@L["ExchangeRates:CredentialsJson"]" MinHeight="12rem" /></SbFormField><SbSwitch @bind-Value="_provider.IsActive" Label="@L["Active"]" /><SbAlert Severity="SbAlertSeverity.Info">@L["ExchangeRates:CredentialsMasked"]</SbAlert>
+</SbStack></ChildContent><Footer><SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseProviderAsync">@L["Cancel"]</SbButton><SbButton Color="SbColor.Primary" Loading="@IsOperationLoading(LoadingKeys.SaveProvider)" OnClick="@SaveProviderAsync">@L["Save"]</SbButton></Footer></SbDialog>
+}

@@ -1,0 +1,11 @@
+@inherits KnowledgeBaseComponentBase
+
+<SbStack Direction="SbStackDirection.Column" Gap="3">
+    <SbStack Direction="SbStackDirection.Row" Justify="SbJustify.SpaceBetween" Align="SbAlign.Center">
+        <SbHeading Level="6">@L["KnowledgeBase:Preview"]</SbHeading>
+        <SbBadge Color="@(IsRtl ? SbColor.Info : SbColor.Default)">@(IsRtl ? "RTL" : "LTR")</SbBadge>
+    </SbStack>
+    <div class="kb-preview" dir="@(IsRtl ? "rtl" : "ltr")">
+        @((MarkupString)PreviewHtml)
+    </div>
+</SbStack>

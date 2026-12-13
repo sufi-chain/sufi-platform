@@ -1,0 +1,27 @@
+@namespace SufiChain.SufiPlatform.SufiForms.Blazor.Settings
+@using SufiChain.SufiPlatform.Settings.Blazor.Settings
+@using SufiChain.SufiBlazor.Components.Feedback
+@using SufiChain.SufiBlazor.Components.Forms
+@using SufiChain.SufiBlazor.Components.Layout
+@using SufiChain.SufiPlatform.SufiForms.Settings
+@inherits SufiFormsComponentBase
+@implements IEditableSettingGroup
+
+<CascadingValue Value="SaveFieldErrors" IsFixed="false">
+    <SbStack Gap="4">
+        @if (IsOperationLoading(LoadingKeys.Load))
+        {
+            <div class="text-center py-4">
+                <SbProgress Indeterminate="true" aria-label="@L["Loading"]" Type="SbProgressType.Circular" />
+            </div>
+        }
+        else
+        {
+            <div class="sb-settings-fields sb-settings-fields--halves">
+                <SbNumberField TNumber="int" @bind-Value="_settings.MaxExportRows" ShowSpinButtons="false" Label="@L["Settings:Forms:MaxExportRows"]" />
+                <SbNumberField TNumber="long" @bind-Value="_settings.MaxImportFileSizeBytes" ShowSpinButtons="false" Label="@L["Settings:Forms:MaxImportBytes"]" />
+            </div>
+            <SbTextField @bind-Value="_settings.AgentFillSessionIdleTimeout" Label="@L["Settings:Forms:IdleTimeout"]" dir="ltr" HelperText="@L["Settings:Forms:IdleTimeout:Hint"]" />
+        }
+    </SbStack>
+</CascadingValue>

@@ -1,0 +1,143 @@
+@inherits ChatPublicComponentBase
+@using SufiChain.SufiBlazor.Components.Conversation
+
+<div class="chat-composer @Class">
+    @if (IsSignupRequired)
+    {
+        <SbSurface Elevation="0" Padding="12px" Class="chat-composer__signup">
+            <SbStack Gap="2">
+                <SbText Weight="SbFontWeight.Medium">@GetSignupRequiredMessage()</SbText>
+                @if (!string.IsNullOrWhiteSpace(SignInUrl))
+                {
+                    <SbButton Color="SbColor.Primary" Variant="SbButtonVariant.Solid" Href="@SignInUrl">
+                        @L["Messenger:SignIn"]
+                    </SbButton>
+                }
+            </SbStack>
+        </SbSurface>
+    }
+    else
+    {
+        <div @ref="_shellRef" class="chat-composer__shell-host">
+            @* Cascade live draft to in-composer toolbars (e.g. operator AI) without
+               round-tripping DraftMessageChanged to the host on every keystroke. *@
+            <CascadingValue Name="@ChatComposerCascadingValues.Draft" Value="@_draft">
+                <SbConversationComposer @ref="_conversationComposer"
+                                        Class="chat-composer__conversation"
+                                        Value="@_draft"
+                                        ValueChanged="OnShellDraftChangedAsync"
+                                        Placeholder="@ResolvedPlaceholder"
+                                        IsDisabled="@IsDisabled"
+                                        IsSending="@ComposerIsSending"
+                                        RetainDraftWhileSending="@HoldDraftUntilResponse"
+                                        CanSend="@CanSend"
+                                        ShowDefaultSend="true"
+                                        SendLabel="@ResolvedSendLabel"
+                                        OnSend="OnShellSendAsync">
+                    <PendingContent>
+                        @if (HasPendingContent)
+                        {
+                            <ChatComposerAttachmentPreview Items="@_pendingItems"
+                                                           IsAssistantConversation="@IsAssistantConversation"
+                                                           OnRemove="@RemovePendingItemAsync" />
+                        }
+                    </PendingContent>
+                    <StartActions>
+                        @if (ShowInternalNoteSlot)
+                        {
+                            <SbIconButton Size="SbSize.Sm"
+                                          Variant="@(IsInternalNote ? SbButtonVariant.Solid : SbButtonVariant.Ghost)"
+                                          Color="@(IsInternalNote ? SbColor.Warning : SbColor.Default)"
+                                          Title="@L["Composer:InternalNote"]"
+                                          AriaLabel="@L["Composer:InternalNote"]"
+                                          OnClick="ToggleInternalNoteAsync">
+                                <Icon><SbIcon Name="lock" Size="SbSize.Sm" /></Icon>
+                            </SbIconButton>
+                        }
+                        @if (ShowAttachmentMenuSlot)
+                        {
+                            <ChatComposerAttachmentMenu ShellRef="_shellRef"
+                                                        Capabilities="@Capabilities"
+                                                        SessionId="@SessionId"
+                                                        PhotoInputId="@_photoInputId"
+                                                        DocumentInputId="@_documentInputId"
+                                                        ShowPhoto="@(!string.IsNullOrEmpty(PhotoAccept))"
+                                                        ShowDocument="@(!string.IsNullOrEmpty(DocumentAccept))"
+                                                        AllowLocation="@AllowsLocation"
+                                                        OnLocationRequested="@ShareLocationAsync" />
+                        }
+                        @if (ShowEmojiSlot)
+                        {
+                            <ChatComposerEmojiPicker ShellRef="_shellRef"
+                                                     OnEmojiSelected="@InsertEmojiAsync" />
+                        }
+                        @if (!string.IsNullOrEmpty(_voiceError))
+                        {
+                            <div class="chat-composer-voice-error" role="alert">@_voiceError</div>
+                        }
+                        @if (ShowVoiceSlot)
+                        {
+                            <ChatComposerVoiceButton IsDisabled="@(IsDisabled || ComposerIsSending)"
+                                                     MaxSeconds="@(Capabilities?.MaxVoiceRecordingSeconds ?? 120)"
+                                                     IsRecording="@_isRecordingVoice"
+                                                     OnRecordingStarted="@StartVoiceRecordingAsync"
+                                                     OnRecordingStopped="@StopVoiceRecordingAsync"
+                                                     OnRecordingCancelled="@CancelVoiceRecordingAsync" />
+                        }
+                    </StartActions>
+                    <OverflowActions>
+                        @ComposerToolbar
+                    </OverflowActions>
+                    <EndActions>
+                        @if (CanStop)
+                        {
+                            <SbButton Size="SbSize.Sm"
+                                      Variant="SbButtonVariant.Outline"
+                                      Color="SbColor.Danger"
+                                      Disabled="false"
+                                      OnClick="StopAsync"
+                                      Title="@ResolvedStopLabel"
+                                      AriaLabel="@ResolvedStopLabel">
+                                @ResolvedStopLabel
+                            </SbButton>
+                        }
+                        @TrailingActions
+                    </EndActions>
+                    <FooterContent>
+                        @FooterContent
+                        @if (HasQueuedFollowUp)
+                        {
+                            <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">
+                                @L["Messenger:MessageQueued"]
+                            </SbText>
+                        }
+                    </FooterContent>
+                </SbConversationComposer>
+            </CascadingValue>
+        </div>
+
+        <SbMapPicker @bind-Open="_locationPickerOpen"
+                     Value="_locationDraft"
+                     ValueChanged="OnLocationDraftChangedAsync"
+                     OnConfirm="HandleLocationConfirmedAsync"
+                     Title="@L["Composer:Location"]"
+                     ConfirmText="@L["Composer:ShareLocation"]"
+                     ShowSearch="true"
+                     ShowGeolocate="true" />
+    }
+</div>
+
+<input type="file"
+       id="@_photoInputId"
+       @ref="_photoInputRef"
+       accept="@PhotoAccept"
+       class="chat-composer__hidden-input"
+       hidden
+       @onchange="OnPhotoInputChangedAsync" />
+<input type="file"
+       id="@_documentInputId"
+       @ref="_documentInputRef"
+       accept="@DocumentAccept"
+       class="chat-composer__hidden-input"
+       hidden
+       @onchange="OnDocumentInputChangedAsync" />

@@ -1,0 +1,35 @@
+@inherits ChatComponentBase
+
+<SbDialog Open="Open"
+          OpenChanged="OnOpenChangedAsync"
+          Size="SbDialogSize.Sm"
+          Title="@L["TransferConversation"]"
+          Description="@L["TransferConversation:Hint"]">
+    <ChildContent>
+        <SbSimpleSelect @key="@Channels.Count"
+                        TValue="Guid?"
+                        Value="SelectedChannelId"
+                        ValueChanged="OnChannelChanged"
+                        Label="@L["BusinessChannel"]"
+                        Disabled="@IsSaving">
+            @foreach (var channel in Channels)
+            {
+                <SbSelectOption TValue="Guid?" Value="@channel.Id" Text="@ChannelLabel(channel)">
+                    @ChannelLabel(channel)
+                </SbSelectOption>
+            }
+        </SbSimpleSelect>
+    </ChildContent>
+    <Footer>
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="CloseAsync" Disabled="@IsSaving">
+                @L["Cancel"]
+            </SbButton>
+            <SbButton Color="SbColor.Primary"
+                      OnClick="TransferAsync"
+                      Disabled="@(IsSaving || SelectedChannelId is null || SelectedChannelId == Guid.Empty)">
+                @L["TransferConversation"]
+            </SbButton>
+        </SbStack>
+    </Footer>
+</SbDialog>

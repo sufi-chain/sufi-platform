@@ -1,0 +1,108 @@
+@inherits KnowledgeBaseComponentBase
+@using SufiChain.SufiPlatform.FileManager.Blazor.Components.Gallery
+@using SufiChain.SufiPlatform.FileManager.Blazor.Public.Components.Upload
+@using SufiChain.SufiPlatform.FileManager.FileItems
+@using SufiChain.SufiPlatform.FileManager.FileTypes
+
+<SbDialog Open="@Open"
+          OpenChanged="@OnOpenChangedAsync"
+          Size="SbDialogSize.Md"
+          Title="@L["KnowledgeBase:ImportFile"]"
+          AllowDropdownOverflow="true">
+    <ChildContent>
+        @if (_importedFile == null)
+        {
+            <SbStack Direction="SbStackDirection.Column" Gap="4">
+                <SbText Color="SbColor.Muted">@L["KnowledgeBase:ImportFileDescription"]</SbText>
+
+                <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true">
+                    <SbButton Variant="SbButtonVariant.Solid"
+                              Color="SbColor.Primary"
+                              OnClick="OpenFileManagerSelectorAsync"
+                              Disabled="IsOperationLoading(LoadingKeys.Import)">
+                        <StartIcon><SbIcon Name="folder" /></StartIcon>
+                        <ChildContent>@L["KnowledgeBase:SelectFromFileManager"]</ChildContent>
+                    </SbButton>
+                </SbStack>
+
+                <SbDivider />
+
+                <PublicFileUploader StructureKey="@KnowledgeBaseConsts.ArticleAttachmentStructureKey"
+                                    FolderPath="@HelpDeskConsts.ArticleFolderForProject(ProjectKey)"
+                                    EntityType="@KnowledgeBaseConsts.ArticleAttachmentEntityType"
+                                    AutoConfirm="true"
+                                    AllowMultiple="false"
+                                    MaxFileSize="@(100 * 1024 * 1024)"
+                                    Accept=".md,.txt,.html,.htm,.docx,.pdf"
+                                    Title="@L["KnowledgeBase:UploadToFileManager"]"
+                                    Description="@L["KnowledgeBase:DragFilesHere"]"
+                                    BrowseButtonText="@L["KnowledgeBase:BrowseFiles"]"
+                                    Uploaded="OnFileUploadedAsync"
+                                    UploadFailed="OnFileUploadFailedAsync" />
+
+                <SbAlert Severity="SbAlertSeverity.Info">
+                    <SbText Variant="SbTextVariant.BodySmall">@L["KnowledgeBase:SupportedFormats"]</SbText>
+                </SbAlert>
+            </SbStack>
+        }
+        else
+        {
+            <SbStack Direction="SbStackDirection.Column" Gap="4">
+                <SbCard Outlined="true">
+                    <SbStack Direction="SbStackDirection.Column" Gap="2">
+                        <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center">
+                            <SbIcon Name="file" Color="SbColor.Primary" />
+                            <SbText Weight="SbFontWeight.Medium">@_importedFile.FileName</SbText>
+                        </SbStack>
+                        <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">
+                            @FormatFileSize(_importedFile.FileSize)
+                        </SbText>
+                    </SbStack>
+                </SbCard>
+
+                <SbDivider />
+
+                <div>
+                    <SbText Weight="SbFontWeight.Medium">@L["KnowledgeBase:MarkdownPreview"]</SbText>
+                    <SbCard Outlined="true" Class="mt-2">
+                        <pre dir="ltr" style="direction: ltr; text-align: left; unicode-bidi: isolate; max-height: 300px; overflow-y: auto; margin: 0; font-family: 'Consolas', monospace; font-size: 14px; white-space: pre-wrap;">@_importedFile.Markdown</pre>
+                    </SbCard>
+                </div>
+            </SbStack>
+        }
+    </ChildContent>
+    <Footer>
+        @if (_importedFile == null)
+        {
+            <SbButton Variant="SbButtonVariant.Ghost" OnClick="CloseAsync">
+                @L["Cancel"]
+            </SbButton>
+        }
+        else
+        {
+            <SbButton Variant="SbButtonVariant.Ghost" OnClick="ResetAsync">
+                @L["Back"]
+            </SbButton>
+            <SbButton Variant="SbButtonVariant.Solid"
+                      Color="SbColor.Primary"
+                      OnClick="ImportDraftAsync"
+                      Disabled="IsOperationLoading(LoadingKeys.Import)">
+                @if (IsOperationLoading(LoadingKeys.Import))
+                {
+                    <SbProgress Size="SbSize.Sm" />
+                }
+                else
+                {
+                    @L["KnowledgeBase:ImportDraft"]
+                }
+            </SbButton>
+        }
+    </Footer>
+</SbDialog>
+
+<FileSelector @ref="_fileSelector"
+              StructureKey="@KnowledgeBaseConsts.ArticleAttachmentStructureKey"
+              EntityType="@KnowledgeBaseConsts.ArticleAttachmentEntityType"
+              AllowMultiple="false"
+              FilterFileType="FileType.Document"
+              OnFileSelected="OnFileManagerSelectedAsync" />

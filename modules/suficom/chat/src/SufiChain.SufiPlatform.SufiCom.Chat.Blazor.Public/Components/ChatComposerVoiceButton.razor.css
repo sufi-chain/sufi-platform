@@ -1,0 +1,16 @@
+.chat-composer-icon-btn--recording {
+    background: var(--sb-color-danger-light);
+}
+
+.chat-composer-voice-toolbar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.chat-composer-voice-toolbar__timer {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.8125rem;
+    color: var(--sb-color-danger-text, #ef4444);
+    min-inline-size: 2.25rem;
+}

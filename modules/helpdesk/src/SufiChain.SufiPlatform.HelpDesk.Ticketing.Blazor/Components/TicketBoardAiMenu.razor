@@ -1,0 +1,115 @@
+@namespace SufiChain.SufiPlatform.HelpDesk.Ticketing.Blazor.Components
+@inherits TicketingComponentBase
+
+<AuthorizeView Policy="@TicketingPermissions.UseAiSuggestions">
+    <SbMenu @bind-Open="_open" Placement="SbPlacement.BottomEnd">
+        <AnchorContent>
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => _open = !_open)" AriaLabel="@L["Ticketing:BoardAiMenu"]">
+                <StartIcon><SbIcon Name="sparkles" /></StartIcon>
+                <ChildContent>@L["Ticketing:BoardAiMenu"]</ChildContent>
+            </SbButton>
+        </AnchorContent>
+        <ChildContent>
+            <SbMenuItem OnClick="@SummarizeAsync">@L["Ticketing:SummarizeBoard"]</SbMenuItem>
+            <SbMenuItem OnClick="@FindStuckAsync">@L["Ticketing:FindStuckCards"]</SbMenuItem>
+            <SbMenuItem OnClick="@SuggestRebalanceAsync">@L["Ticketing:SuggestRebalance"]</SbMenuItem>
+        </ChildContent>
+    </SbMenu>
+</AuthorizeView>
+
+<SbDialog Open="_resultOpen" OpenChanged="OnResultOpenChanged" Size="SbDialogSize.Lg">
+    <Header>@L["Ticketing:BoardAiMenu"]</Header>
+    <ChildContent>
+        <SbText Style="white-space: pre-wrap;">@_result</SbText>
+    </ChildContent>
+    <Footer>
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => _resultOpen = false)">@L["Close"]</SbButton>
+    </Footer>
+</SbDialog>
+
+@code {
+    [Parameter]
+    public Guid? ProjectId { get; set; }
+
+    [Parameter]
+    public Guid? BoardId { get; set; }
+
+    private ITicketBoardAiAppService Board => LazyGetRequiredService(ref _board);
+    private ITicketBoardAiAppService? _board;
+    private bool _open;
+    private bool _resultOpen;
+    private string? _result;
+
+    private TicketBoardAiToolInput Input() => new()
+    {
+        ProjectId = ProjectId,
+        BoardId = BoardId
+    };
+
+    private async Task SummarizeAsync()
+    {
+        _open = false;
+        await ExecuteWithLoadingAsync(async () =>
+        {
+            var dto = await Board.SummarizeAsync(Input());
+            if (!dto.Available)
+            {
+                await Message.WarnAsync(L[dto.UnavailableReasonCode ?? "Ticketing:AiFailed"]);
+                return;
+            }
+
+            _result = string.Join('\n', new[]
+            {
+                $"{L["Ticketing:BoardCardCount"]}: {dto.CardCount}",
+                $"{L["Ticketing:BoardOverdueCount"]}: {dto.OverdueCount}",
+                $"{L["Ticketing:BoardStuckCount"]}: {dto.StuckCount}",
+                $"{L["Ticketing:BoardUnassignedCount"]}: {dto.UnassignedCount}"
+            }.Concat(dto.ByStatus.Select(status => $"{status.StatusKey}: {status.Count}")));
+            _resultOpen = true;
+        }, "board-summary");
+    }
+
+    private async Task FindStuckAsync()
+    {
+        _open = false;
+        await ExecuteWithLoadingAsync(async () =>
+        {
+            var dto = await Board.FindStuckOrOverdueAsync(Input());
+            if (!dto.Available)
+            {
+                await Message.WarnAsync(L[dto.UnavailableReasonCode ?? "Ticketing:AiFailed"]);
+                return;
+            }
+
+            var lines = dto.Overdue.Select(card => $"{L["Ticketing:BoardOverdue"]}: {card.Number} {card.Subject}")
+                .Concat(dto.Stuck.Select(card => $"{L["Ticketing:BoardStuck"]}: {card.Number} {card.Subject}"));
+            _result = lines.Any() ? string.Join('\n', lines) : L["Ticketing:BoardNothingFlagged"].Value;
+            _resultOpen = true;
+        }, "board-stuck");
+    }
+
+    private async Task SuggestRebalanceAsync()
+    {
+        _open = false;
+        await ExecuteWithLoadingAsync(async () =>
+        {
+            var dto = await Board.SuggestRebalanceAsync(Input());
+            if (!dto.Available)
+            {
+                await Message.WarnAsync(L[dto.UnavailableReasonCode ?? "Ticketing:AiFailed"]);
+                return;
+            }
+
+            _result = dto.Moves.Count == 0
+                ? L["Ticketing:BoardBalanced"].Value
+                : string.Join('\n', dto.Moves.Select(move => $"{move.Number}: {move.FromAssigneeId} -> {move.ToAssigneeId}"));
+            _resultOpen = true;
+        }, "board-rebalance");
+    }
+
+    private Task OnResultOpenChanged(bool open)
+    {
+        _resultOpen = open;
+        return Task.CompletedTask;
+    }
+}

@@ -100,7 +100,7 @@ public class SettingsPanelLoadingTests : BunitContext
             "sufi-platform/modules/file-manager/src/SufiChain.SufiPlatform.FileManager.Blazor/Settings/FileManagerArchivingSettingsGroup.razor.cs",
             "sufi-platform/modules/file-manager/src/SufiChain.SufiPlatform.FileManager.Blazor/Settings/FileManagerGeneralSettingsGroup.razor.cs",
             "sufi-platform/modules/file-manager/src/SufiChain.SufiPlatform.FileManager.Blazor/Settings/FileManagerStorageSettingsGroup.razor.cs",
-            "pro-modules/branding/src/SufiChain.SufiPlatform.Branding.Blazor/Settings/TenantBrandingSettingsGroup.razor.cs"
+            "modules/branding/src/SufiChain.SufiPlatform.Branding.Blazor/Settings/TenantBrandingSettingsGroup.razor.cs"
         };
 
         foreach (var group in groups)

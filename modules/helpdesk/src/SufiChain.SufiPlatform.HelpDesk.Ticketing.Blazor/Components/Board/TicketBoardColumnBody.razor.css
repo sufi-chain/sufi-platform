@@ -1,0 +1,50 @@
+.hd-column {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sb-color-text-muted, #64748b) transparent;
+}
+
+.hd-card-slot {
+    width: 100%;
+}
+
+.hd-card-slot ::deep .sb-stack,
+.hd-card-slot ::deep .hd-card {
+    width: 100%;
+}
+
+.hd-card-slot--hidden {
+    display: none;
+}
+
+.hd-card-slot ::deep .hd-card-skeleton {
+    width: 100%;
+    padding: 0;
+    gap: 0;
+}
+
+.hd-card-slot ::deep .hd-card-skeleton .sb-loading-skeleton__label {
+    display: none;
+}
+
+.hd-card-slot ::deep .hd-card-skeleton .sb-loading-skeleton__cards {
+    display: block;
+}
+
+.hd-card-slot ::deep .hd-card-skeleton .sb-skeleton {
+    width: 100%;
+    height: 5.5rem;
+    flex: none;
+}
+
+.hd-card-slot--gap {
+    border-radius: 0.55rem;
+    background: color-mix(in srgb, var(--sb-color-primary, #3b82f6) 14%, transparent);
+    box-shadow: inset 0 0 0 2px var(--sb-color-primary, #3b82f6);
+    pointer-events: none;
+}

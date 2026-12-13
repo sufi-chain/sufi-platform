@@ -12,10 +12,10 @@ namespace SufiChain.SufiPlatform.SufiForms;
 public class FormDesignerPublishBlazorTests
 {
     private const string Designer =
-        "pro-modules/forms/src/SufiChain.SufiPlatform.SufiForms.Blazor/Pages/FormDesignerPage.razor";
+        "modules/forms/src/SufiChain.SufiPlatform.SufiForms.Blazor/Pages/FormDesignerPage.razor";
 
     private const string DesignerCode =
-        "pro-modules/forms/src/SufiChain.SufiPlatform.SufiForms.Blazor/Pages/FormDesignerPage.razor.cs";
+        "modules/forms/src/SufiChain.SufiPlatform.SufiForms.Blazor/Pages/FormDesignerPage.razor.cs";
 
     [Fact]
     public void Designer_toolbar_publishes_and_unpublishes_when_the_permission_is_granted()
@@ -44,7 +44,7 @@ public class FormDesignerPublishBlazorTests
     [InlineData("fa", "\"Forms.Publish\": \"انتشار\"", "\"Forms.Unpublish\": \"لغو انتشار\"", "\"SufiForms:FormDefinitionNotPublished\": \"تعریف فرم منتشر نشده است.\"")]
     public void Designer_publish_strings_exist_for_english_and_persian(string culture, string publish, string unpublish, string blocked)
     {
-        var json = Read($"pro-modules/forms/src/SufiChain.SufiPlatform.SufiForms.Domain.Shared/Localization/SufiForms/{culture}.json");
+        var json = Read($"modules/forms/src/SufiChain.SufiPlatform.SufiForms.Domain.Shared/Localization/SufiForms/{culture}.json");
         json.ShouldContain(publish);
         json.ShouldContain(unpublish);
         json.ShouldContain("\"Forms.PublishState.Draft\"");

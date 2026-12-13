@@ -1,0 +1,236 @@
+@inherits ChatAssistantProgressComponentBase
+@using System.Linq
+
+<div class="chat-message-timeline @GetTimelineClass()" dir="@DocumentDirection">
+    @{
+        var timelineMessages = GetTimelineMessages();
+    }
+    @if (IsLoading)
+    {
+        <div class="chat-message-timeline__loading">
+            <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@(LoadingText ?? L["Messenger:Loading"].Value)</SbText>
+        </div>
+    }
+    else if (timelineMessages.Count == 0 && !EffectiveWaitingForAiResponse)
+    {
+        LogEmptyTimeline();
+        <div class="chat-message-timeline__empty"
+             data-session-id="@(Session?.Id ?? MessengerState?.SelectedSessionId)"
+             data-transcript-count="@(MessengerState?.Messages.Count ?? Messages?.Count() ?? 0)"
+             data-transcript-version="@TranscriptVersion">
+            <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@(EmptyText ?? L["Messenger:NoMessages"].Value)</SbText>
+        </div>
+    }
+   else
+   {
+        <div @ref="_messagesElement"
+             class="chat-message-timeline__messages"
+             dir="@GetMessagesDirection()">
+           @for (var index = 0; index < timelineMessages.Count; index++)
+            {
+                var message = timelineMessages[index];
+                var previous = index > 0 ? timelineMessages[index - 1] : null;
+                var next = index + 1 < timelineMessages.Count ? timelineMessages[index + 1] : null;
+                var metadata = GetMessageMetadata(message);
+
+                @if (IsNewDay(message, previous))
+                {
+                    <div class="chat-message-timeline__day" role="separator">
+                        <span class="chat-message-timeline__day-label">@FormatDayHeading(message.CreationTime)</span>
+                    </div>
+                }
+
+                <div @key="message.Id" class="@GetMessageContainerClass(message, previous, next)" dir="@DocumentDirection">
+                    @if (message.IsInternal)
+                    {
+                        <span class="chat-message-timeline__internal-note">@L["Composer:InternalNote"]</span>
+                    }
+                    @if (ShouldShowSenderHeader(message, previous))
+                    {
+                        @if (UsePeerParticipantLayout || UseCommentLayout)
+                        {
+                            <SbText Variant="SbTextVariant.Caption"
+                                    Weight="SbFontWeight.Medium"
+                                    Color="SbColor.Muted"
+                                    Class="chat-message-timeline__sender-name">
+                                @GetSenderLabel(message)
+                            </SbText>
+                        }
+                        else
+                        {
+                            <div class="chat-message-timeline__meta">
+                                <SbChip Size="SbSize.Sm"
+                                        Variant="SbChipVariant.Outlined"
+                                        Color="@GetSenderChipColor(message)">
+                                    @GetSenderLabel(message)
+                                </SbChip>
+                                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+                                    @FormatDateTime(message.CreationTime)
+                                </SbText>
+                            </div>
+                        }
+                    }
+
+                    <div class="chat-message-timeline__bubble-row">
+                        <SbSurface Elevation="0"
+                                   Outlined="@IsSupportBubbleOutlined(message)"
+                                   Background="@GetBubbleBackground(message)"
+                                   Padding="@GetBubblePadding(message)"
+                                   Class="@GetBubbleClass(message)">
+                            @if (ItemBody != null)
+                            {
+                                @ItemBody(message)
+                            }
+                            else
+                            {
+                                @if (!ShouldHideDefaultBody(message) && !string.IsNullOrWhiteSpace(message.Body))
+                                {
+                                    @if (IsAssistantMessage(message))
+                                    {
+                                        <SbDocumentViewer Content="@message.Body"
+                                                          Format="SbContentFormat.Markdown"
+                                                          EnableMermaid="false"
+                                                          TextDirection="@GetAssistantDocumentDirection()"
+                                                          PerBlockDirection="true"
+                                                          Class="chat-message-timeline__assistant-body" />
+                                        @if (GetWebSources(message) is { Count: > 0 } webSources)
+                                        {
+                                            <aside aria-label="@L["Messenger:WebSources"]">
+                                                <SbText Variant="SbTextVariant.Caption">@L["Messenger:WebSources"]</SbText>
+                                                <ol>
+                                                    @foreach (var source in webSources)
+                                                    {
+                                                        <li><a href="@source.Url" target="_blank" rel="noopener noreferrer">@source.Title</a></li>
+                                                    }
+                                                </ol>
+                                            </aside>
+                                        }
+                                        @if (ChatAssistantCopyVisibility.ShouldShowCopy(message.Body))
+                                        {
+                                            <div class="chat-message-timeline__assistant-actions">
+                                                <SbButton Variant="SbButtonVariant.Ghost"
+                                                          Size="SbSize.Sm"
+                                                          Color="SbColor.Secondary"
+                                                          Class="chat-message-timeline__copy"
+                                                          OnClick="@(() => CopyAssistantMessageAsync(message))"
+                                                          title="@(_copiedMessageId == message.Id ? L["Messenger:Copied"].Value : L["Messenger:Copy"].Value)"
+                                                          AriaLabel="@(_copiedMessageId == message.Id ? L["Messenger:Copied"].Value : L["Messenger:Copy"].Value)">
+                                                    <StartIcon>
+                                                        <SbIcon Name="@(_copiedMessageId == message.Id ? "clipboard-check" : "copy")"
+                                                                Size="SbSize.Sm" />
+                                                    </StartIcon>
+                                                    <ChildContent>
+                                                        @(_copiedMessageId == message.Id ? L["Messenger:Copied"] : L["Messenger:Copy"])
+                                                    </ChildContent>
+                                                </SbButton>
+                                            </div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <SbText Class="chat-message-timeline__body" dir="auto">@message.Body</SbText>
+                                    }
+                                }
+
+                                @if (message.QuestionCard != null && metadata?.QuestionCard == null)
+                                {
+                                    <ChatQuestionCardView Card="message.QuestionCard" OnAnswer="OnAnswerQuestion" />
+                                }
+
+                                @if (GetDynamicMessageContentType(message) != null)
+                                {
+                                    <DynamicComponent Type="@GetDynamicMessageContentType(message)"
+                                                      Parameters="@GetDynamicMessageContentParameters(message)" />
+                                }
+
+                                @if (metadata?.ContentKind == ChatMessageContentKind.QuestionCard && metadata.QuestionCard != null)
+                                {
+                                    <InteractionCard Prompt="@message.Body"
+                                                     ShowPrompt="false"
+                                                     MessageId="@message.Id"
+                                                     AllowCustomAnswer="@metadata.QuestionCard.AllowCustomAnswer"
+                                                     IsAnswered="@metadata.QuestionCard.IsAnswered"
+                                                     SelectedReplyValue="@metadata.QuestionCard.SelectedReplyValue"
+                                                     AnswerText="@metadata.QuestionCard.AnswerText"
+                                                     Replies="@metadata.QuestionCard.Replies"
+                                                     Disabled="@metadata.QuestionCard.IsAnswered"
+                                                     OnAnswer="OnQuestionAnswered" />
+                                }
+
+                                @if (metadata?.ContentKind == ChatMessageContentKind.Location && metadata.Location != null)
+                                {
+                                    <div class="chat-message-timeline__location-card">
+                                        <SbMapPreview Latitude="@metadata.Location.Latitude"
+                                                      Longitude="@metadata.Location.Longitude"
+                                                      AccuracyMeters="@metadata.Location.AccuracyMeters"
+                                                      Label="@(metadata.Location.Label ?? L["Composer:LocationShared"].Value)"
+                                                      Height="160px"
+                                                      OpenExternalOnClick="true" />
+                                    </div>
+                                }
+
+                                @if (message.AttachmentFileIds.Count > 0)
+                                {
+                                    <div class="chat-message-timeline__attachments">
+                                        @foreach (var fileId in message.AttachmentFileIds)
+                                        {
+                                            <ChatMessageAttachment FileId="@fileId"
+                                                                   SessionId="@message.SessionId"
+                                                                   VisitorToken="@VisitorToken"
+                                                                   PreferVoice="@IsVoiceAttachment(metadata)" />
+                                        }
+                                    </div>
+                                }
+                            }
+                        </SbSurface>
+                        @if (ShouldShowTimestamp(message, next))
+                        {
+                            <SbText Variant="SbTextVariant.Caption"
+                                    Color="SbColor.Muted"
+                                    Class="chat-message-timeline__timestamp">
+                                @FormatDateTime(message.CreationTime, "t")
+                            </SbText>
+                        }
+                    </div>
+
+                    @if (MessageActions != null && message.Payload is ChatMessageDto chatMessage)
+                    {
+                        <div class="chat-message-timeline__actions">
+                            @MessageActions(chatMessage)
+                        </div>
+                    }
+                    else if (ItemActions != null)
+                    {
+                        <div class="chat-message-timeline__actions">
+                            @ItemActions(message)
+                        </div>
+                    }
+                </div>
+            }
+
+            @if (EffectiveWaitingForAiResponse)
+            {
+                <div class="chat-message-timeline__message chat-message-timeline__message--thinking"
+                     dir="@DocumentDirection">
+                    <ChatAssistantThinkingBubble AiProgressSteps="@AiProgressSteps" />
+                </div>
+            }
+            else if (MessengerState?.IsAiUnavailable == true)
+            {
+                <div class="chat-message-timeline__message chat-message-timeline__message--unavailable"
+                     dir="@DocumentDirection"
+                     role="status">
+                    <SbText Variant="SbTextVariant.BodySmall">@L["Chat:AiAssistantStillWorking"]</SbText>
+                    @if (MessengerState.RetryAiResponseAsync != null)
+                    {
+                        <SbButton Variant="SbButtonVariant.Ghost"
+                                  Size="SbSize.Sm"
+                                  OnClick="RetryUnavailableAiAsync">
+                            @L["Chat:AiAssistantRetry"]
+                        </SbButton>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>

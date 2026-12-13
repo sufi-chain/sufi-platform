@@ -1,0 +1,12 @@
+@inherits CmsBlockComponentBase
+
+<a class="cms-site-brand" href="@LocalUrl("/")" rel="home">
+    @if (!string.IsNullOrWhiteSpace(LogoUrl))
+    {
+        <img class="cms-site-brand__logo" src="@LogoUrl" alt="@VisibleName" decoding="async" />
+    }
+    @if (ShowName || string.IsNullOrWhiteSpace(LogoUrl) || string.IsNullOrWhiteSpace(ConfiguredName))
+    {
+        <span class="cms-site-brand__name">@VisibleName</span>
+    }
+</a>

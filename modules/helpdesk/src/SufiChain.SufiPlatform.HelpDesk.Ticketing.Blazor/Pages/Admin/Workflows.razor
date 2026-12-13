@@ -1,0 +1,32 @@
+@attribute [Authorize(Policy = TicketingPermissions.ManageWorkflows)]
+@inherits TicketingComponentBase
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Workflows
+
+<SufiPageToolbar>
+    <HelpDeskToolbarBack />
+    <SbButton Color="SbColor.Primary" OnClick="@CreateAsync">
+        <StartIcon><SbIcon Name="plus" /></StartIcon>
+        <ChildContent>@L["Ticketing:WorkflowAdd"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+<SbCard>
+    <ChildContent>
+        <SbStack Direction="SbStackDirection.Column" Gap="2">
+            @foreach (var workflow in _items)
+            {
+                <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Justify="SbJustify.SpaceBetween">
+                    <SbButton Variant="SbButtonVariant.Ghost" OnClick="@(() => OpenAsync(workflow.Id))">@workflow.Name</SbButton>
+                    @if (workflow.IsDefault)
+                    {
+                        <SbBadge Color="SbColor.Info">@L["Ticketing:WorkflowDefault"]</SbBadge>
+                    }
+                </SbStack>
+            }
+        </SbStack>
+    </ChildContent>
+</SbCard>
+@if (_editorId is Guid editorId)
+{
+    <WorkflowEditor WorkflowId="editorId" />
+}

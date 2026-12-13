@@ -1,0 +1,9 @@
+@inherits CmsBlockComponentBase
+
+<link rel="stylesheet" href="@StylePath" />
+@if (Items.Count > 0)
+{
+    <nav class="cms-menu" aria-label="@(Attr("label") ?? L["Block:Menu:Label"].Value)">
+        @RenderItems(Items)
+    </nav>
+}

@@ -1,0 +1,67 @@
+.hooshvare-chat-pane {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+    /* Clip the transcript, not composer popovers (model, context, shortcuts). */
+    overflow: visible;
+}
+
+.hooshvare-chat-pane__header {
+    flex-shrink: 0;
+    min-width: 0;
+}
+
+.hooshvare-chat-pane__header ::deep .chat-session-header {
+    padding: 0.5rem 0;
+    border-bottom: none;
+    background: transparent;
+}
+
+.hooshvare-chat-pane__conversation {
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 0;
+}
+
+.hooshvare-chat-pane__empty {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+}
+
+.hooshvare-chat-pane__conversation ::deep .chat-message-timeline {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+}
+
+.hooshvare-chat-pane__composer-row {
+    min-width: 0;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    padding: 0.5rem 0.75rem 0.75rem;
+    border-top: 1px solid var(--sb-color-border-subtle, var(--sb-color-border));
+    position: relative;
+    z-index: 2;
+    overflow: visible;
+}
+
+.hooshvare-chat-pane__composer-row ::deep .chat-composer {
+    padding: 0;
+    border-top: none;
+    background: transparent;
+}
+
+.hooshvare-chat-pane__composer-row ::deep .chat-composer .sb-conversation-composer__shell {
+    box-shadow: none;
+}

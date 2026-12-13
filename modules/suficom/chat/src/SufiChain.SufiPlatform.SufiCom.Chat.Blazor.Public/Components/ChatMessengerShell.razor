@@ -1,0 +1,123 @@
+@inherits ChatPublicComponentBase
+
+<div class="chat-messenger-shell @GetShellClass() @Class">
+    @if (ShowConversationList)
+    {
+        <div class="chat-messenger-shell__list @GetListPaneClass()">
+            <ChatConversationList Sessions="@State.Sessions"
+                                    SelectedSessionId="@State.SelectedSessionId"
+                                    SelectedSessionIdChanged="@OnSessionSelectedAsync"
+                                    IsLoading="@State.IsLoadingSessions"
+                                    ConversationListSections="@ConversationListSections"
+                                    ListHeader="@ListHeader"
+                                    ListFooter="@ListFooter"
+                                    ItemTemplate="@ItemTemplate"
+                                    ItemTrailing="@ItemTrailing"
+                                    EmptyTemplate="@EmptyTemplate" />
+        </div>
+    }
+
+    <div class="chat-messenger-shell__main @GetMainPaneClass()">
+        @if (State.SelectedSessionId.HasValue)
+        {
+            <div class="chat-messenger-shell__header">
+                <ChatSessionHeader Session="@State.SelectedSession"
+                                   ShowBackButton="@(ShowConversationList && IsMobileTimelineView)"
+                                   OnBack="@OnBackAsync"
+                                   HeaderActions="@HeaderActions"
+                                   AllowRename="AllowRenameSession"
+                                   AllowClose="AllowCloseSession"
+                                   AllowDelete="AllowDeleteSession"
+                                   AllowNewConversation="AllowNewAssistantSession"
+                                   OnRename="OnRenameSession"
+                                   OnClose="OnCloseSession"
+                                   OnDelete="OnDeleteSession"
+                                   OnNewConversation="OnNewAssistantSession" />
+                @if (AfterHeader != null)
+                {
+                    <div class="chat-messenger-shell__after-header">
+                        @AfterHeader
+                    </div>
+                }
+            </div>
+
+            <div class="chat-messenger-shell__timeline">
+                <ChatMessageTimeline Messages="@State.Messages"
+                                     MessengerState="@State"
+                                     TranscriptVersion="@State.TranscriptVersion"
+                                     Session="@State.SelectedSession"
+                                     IsLoading="@State.IsLoadingMessages"
+                                     IsWaitingForAiResponse="@State.IsWaitingForAiResponse"
+                                     AiProgressSteps="@State.AiProgressSteps"
+                                     MessageActions="@MessageActions"
+                                     OnAnswerQuestion="OnAnswerQuestion" />
+            </div>
+
+            @* ShowComposer=false keeps this composer out. Workspace chat sets it false
+               for the empty and anonymous views, which bring their own composer and Stop.
+               A saved session sets it true, and that page re-renders when the session opens
+               so Stop stays on this composer for the turn. *@
+            @if (ShowComposer)
+            {
+            <ChatComposer SessionId="@State.SelectedSessionId"
+                              Profile="@ComposerProfile"
+                              Capabilities="@State.ComposerCapabilities"
+                              IsAssistantConversation="@IsAssistantConversation"
+                              DraftMessage="@State.DraftMessage"
+                              DraftMessageChanged="@OnDraftChangedAsync"
+                              DraftAttachmentFileIds="@State.DraftAttachmentFileIds"
+                              DraftAttachmentFileIdsChanged="@OnDraftAttachmentsChangedAsync"
+                              DraftMetadata="@State.DraftMetadata"
+                              DraftMetadataChanged="@OnDraftMetadataChangedAsync"
+                              OnSend="@OnSendAsync"
+                              OnStop="@OnStop"
+                              IsDisabled="@IsComposerDisabled"
+                              IsSending="@(IsAssistantConversation && (State.IsSendingMessage || State.IsWaitingForAiResponse))"
+                              IsSignupRequired="@IsSignupRequired"
+                              SignupRequiredLocalizationKey="@SignupRequiredLocalizationKey"
+                              SignInUrl="@SignInUrl"
+                              ComposerToolbar="@ComposerToolbar"
+                              TrailingActions="@TrailingActions"
+                              HideEmoji="@HideEmoji"
+                              HideVoice="@HideVoice"
+                              HideAttachments="@HideAttachments"
+                              ModelAcceptsImageInput="@ModelAcceptsImageInput"
+                              ModelAcceptsFileInput="@ModelAcceptsFileInput"
+                              RequireSessionForRichActions="@RequireSessionForRichActions" />
+            }
+        }
+        else
+        {
+            <div class="chat-messenger-shell__empty-selection">
+                @if (EmptySelection != null)
+                {
+                    @EmptySelection
+                }
+                else
+                {
+                    <SbStack Gap="2" Align="SbAlign.Center" Justify="SbJustify.Center">
+                        <SbHeading Level="6">@L["Messenger:SelectConversation"]</SbHeading>
+                        <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">
+                            @L["Messenger:SelectConversationDescription"]
+                        </SbText>
+                    </SbStack>
+                }
+            </div>
+        }
+    </div>
+
+    @if (ShowContextPanel)
+    {
+        <div class="chat-messenger-shell__context @GetContextPaneClass()">
+            <ChatContextRail Pinned="_contextPanelPinned"
+                             PinnedChanged="OnContextPanelPinnedChangedAsync"
+                             AllowUnpin="AllowContextPanelUnpin"
+                             ExpandOnHover="AllowContextPanelUnpin"
+                             PinStorageKey="@(AllowContextPanelUnpin ? null : string.Empty)">
+                <ChatSessionContextPanel Session="@State.SelectedSession"
+                                         ContextPanel="@ContextPanel"
+                                         PanelHeader="@ContextPanelHeader" />
+            </ChatContextRail>
+        </div>
+    }
+</div>

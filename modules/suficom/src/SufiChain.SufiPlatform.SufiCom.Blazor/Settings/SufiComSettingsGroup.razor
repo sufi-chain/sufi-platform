@@ -1,0 +1,26 @@
+@namespace SufiChain.SufiPlatform.SufiCom.Blazor.Settings
+@using SufiChain.SufiPlatform.Settings.Blazor.Settings
+@using SufiChain.SufiBlazor.Components.Feedback
+@using SufiChain.SufiBlazor.Components.Forms
+@using SufiChain.SufiBlazor.Components.Layout
+@using SufiChain.SufiPlatform.SufiCom.Settings
+@inherits SufiComComponentBase
+@implements IEditableSettingGroup
+
+<CascadingValue Value="SaveFieldErrors" IsFixed="false">
+    <SbStack Gap="4">
+        @if (IsOperationLoading(LoadingKeys.Load))
+        {
+            <div class="text-center py-4">
+                <SbProgress Indeterminate="true" aria-label="@L["Loading"]" Type="SbProgressType.Circular" />
+            </div>
+        }
+        else
+        {
+            <div class="sb-settings-fields sb-settings-fields--halves">
+                <SbNumberField TNumber="int" @bind-Value="_settings.LogRetentionDays" ShowSpinButtons="false" Label="@L["Settings:SufiCom:LogRetentionDays"]" />
+                <SbNumberField TNumber="int" @bind-Value="_settings.DefaultTimeoutSeconds" ShowSpinButtons="false" Label="@L["Settings:SufiCom:DefaultTimeout"]" HelperText="@L["Settings:SufiCom:DefaultTimeout:Hint"]" />
+            </div>
+        }
+    </SbStack>
+</CascadingValue>

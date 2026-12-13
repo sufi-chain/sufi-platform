@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Server</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Server-only. Data protection does not flow from Chat.Blazor.Public, which keeps AspNetCore.App private so Blazor WASM can reference it. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+        <ProjectReference Include="..\SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public\SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+        <ProjectReference Include="..\SufiChain.SufiPlatform.SufiCom.Chat.Blazor\SufiChain.SufiPlatform.SufiCom.Chat.Blazor.csproj" />
+  </ItemGroup>
+</Project>

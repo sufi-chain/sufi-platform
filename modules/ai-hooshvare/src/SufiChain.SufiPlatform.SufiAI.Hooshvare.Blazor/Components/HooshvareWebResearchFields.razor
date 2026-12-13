@@ -1,0 +1,43 @@
+@namespace SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Components
+@inherits AIHooshvareComponentBase
+
+<SbStack Gap="3">
+    <SbSwitch Value="Options.UseWebSearch" ValueChanged="OnEnabledChanged" Label="@L["Hooshvare:UseWebSearch"]" Disabled="Disabled" />
+    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+        @L["Hooshvare:WebResearchHint"]
+        <a href="@WebResearchSettingsUrl" class="hooshvare-web-research-link">@L["Hooshvare:OpenWebResearchSettings"]</a>
+    </SbText>
+    @if (Options.UseWebSearch)
+    {
+        <SbGrid Columns="1" ColumnsMd="2" Gap="3">
+            <div class="hooshvare-web-limit" data-field="web-max-results">
+                <SbTextField TValue="string?"
+                             Value="@_resultsText"
+                             ValueChanged="@OnResultsTextChanged"
+                             ValueExpression="@(() => _resultsText)"
+                             Label="@L["Hooshvare:WebSearchMaxResults"]"
+                             HelperText="@L["Hooshvare:WebSearchMaxResultsHelp"]"
+                             InputMode="numeric"
+                             Disabled="@Disabled" />
+                @if (ResultsError is { } resultsError)
+                {
+                    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Danger" role="alert">@resultsError</SbText>
+                }
+            </div>
+            <div class="hooshvare-web-limit" data-field="web-max-pages">
+                <SbTextField TValue="string?"
+                             Value="@_pagesText"
+                             ValueChanged="@OnPagesTextChanged"
+                             ValueExpression="@(() => _pagesText)"
+                             Label="@L["Hooshvare:WebSearchMaxPages"]"
+                             HelperText="@L["Hooshvare:WebSearchMaxPagesHelp"]"
+                             InputMode="numeric"
+                             Disabled="@Disabled" />
+                @if (PagesError is { } pagesError)
+                {
+                    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Danger" role="alert">@pagesError</SbText>
+                }
+            </div>
+        </SbGrid>
+    }
+</SbStack>

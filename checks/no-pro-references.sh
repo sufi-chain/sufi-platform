@@ -1,48 +1,48 @@
 #!/usr/bin/env bash
-# Guard project files against private commercial packages.
-# The published module ids (ai-hooshvare, branding, calendar-hooshvare, cms,
-# crm, dashboard, finance, forms, helpdesk, suficom) are allowed.
-# test/saas and test/licensing stay until a later wave and are not scanned here.
+# Guard the open-source tree against private module paths and package references.
+# The portal user-kind claim "SufiSaas.UserKind" is a wire value, not a project
+# reference, and is removed before the type scan. Message keys that use the
+# same prefix (SufiSaas:...) stay as contracts for a commercial host.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 fail=0
 # Split so this script file itself does not contain the forbidden vendor token.
 vendor_pat='fa''nap'
-commercial_pat='SufiSaas|sufi-saas|sufi-licensing|commercial-modules|sufi-channels-'"${vendor_pat}"
+path_pat='pro-modules|commercial-modules|sufi-licensing|sufi-saas|SufiLicensing|SufiChain\.SufiPlatform\.SufiSaas'
 
-scan_paths=(
-  "${root}/modules/suficom-channels"
-  "${root}/test/suficom-channels"
-  "${root}/framework/SufiChain.SufiPlatform.SufiCom.Abstractions"
-  "${root}/framework/SufiChain.SufiPlatform.CLI.Core/Modules"
-  "${root}/templates"
-)
-
-echo "no-pro-references: scanning for private commercial packages under ${root}"
-
-for path in "${scan_paths[@]}"; do
-  if [[ ! -d "${path}" ]]; then
-    echo "ERROR: expected path missing: ${path}" >&2
-    fail=1
-    continue
-  fi
-
-  while IFS= read -r -d '' file; do
-    if grep -Eiq "${commercial_pat}" "${file}"; then
-      echo "ERROR: ${file} references a private commercial package" >&2
-      fail=1
-    fi
-  done < <(find "${path}" \( -name '*.csproj' -o -name '*.props' -o -name '*.slnx' \) -print0 2>/dev/null)
-done
+echo "no-pro-references: scanning ${root}"
 
 while IFS= read -r -d '' file; do
   case "${file}" in
     */bin/*|*/obj/*|*/.git/*|*/checks/no-pro-references.sh) continue ;;
   esac
+
   if grep -Eiq "${vendor_pat}" "${file}"; then
     echo "ERROR: forbidden commercial OTP vendor reference in ${file}" >&2
     fail=1
+  fi
+
+  if grep -Eiq "${path_pat}" "${file}"; then
+    echo "ERROR: private module path or package reference in ${file}" >&2
+    fail=1
+  fi
+
+  # Remaining SufiSaas tokens must be wire contracts: the portal claim,
+  # invoice/error prefixes, template keys, or a quoted product key.
+  if grep -q 'SufiSaas' "${file}"; then
+    stripped="$(sed -E \
+      -e 's/SufiSaas\.UserKind//g' \
+      -e 's/SufiSaas\.AiCredit//g' \
+      -e 's/SufiSaas\.TenantProvisioning//g' \
+      -e 's/TextTemplate:SufiSaas//g' \
+      -e 's/SufiSaas://g' \
+      -e 's/"SufiSaas"//g' \
+      "${file}")"
+    if grep -q 'SufiSaas' <<<"${stripped}"; then
+      echo "ERROR: SufiSaas type or project reference in ${file}" >&2
+      fail=1
+    fi
   fi
 done < <(find "${root}" -type f \
   ! -path '*/.git/*' ! -path '*/bin/*' ! -path '*/obj/*' \

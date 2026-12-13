@@ -1,0 +1,71 @@
+@using SufiChain.SufiPlatform.FileManager.Blazor.Components.Gallery
+@using SufiChain.SufiPlatform.FileManager.Blazor.Components.Upload
+@inherits CMSComponentBase
+
+<div class="cms-media-picker">
+    @if (!string.IsNullOrWhiteSpace(Label))
+    {
+        <SbText Variant="SbTextVariant.Caption" Weight="SbFontWeight.Semibold">@Label</SbText>
+    }
+
+    @if (PreviewUrl != null)
+    {
+        <img class="cms-media-picker__preview" src="@PreviewUrl" alt="@SuggestedAlt" loading="lazy" />
+    }
+    else
+    {
+        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsEditor:NoImageSelected"]</SbText>
+    }
+
+    @if (AbsolutePublicUrl != null)
+    {
+        <div class="cms-media-picker__link">
+            <SbText Variant="SbTextVariant.Caption" Weight="SbFontWeight.Semibold">@L["CmsEditor:PublicUrl"]</SbText>
+            <div class="cms-media-picker__link-row">
+                <input class="cms-media-picker__url"
+                       dir="ltr"
+                       readonly
+                       value="@AbsolutePublicUrl"
+                       aria-label="@L["CmsEditor:PublicUrl"]" />
+                <SbButton Variant="SbButtonVariant.Outline"
+                          Size="SbSize.Sm"
+                          OnClick="@CopyUrlAsync"
+                          aria-label="@L["CmsEditor:CopyUrl"]">
+                    <StartIcon><SbIcon Name="copy" /></StartIcon>
+                    <ChildContent>@L["CmsEditor:CopyUrl"]</ChildContent>
+                </SbButton>
+            </div>
+        </div>
+    }
+
+    <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true">
+        <SbButton Variant="SbButtonVariant.Outline" Size="SbSize.Sm" OnClick="@OpenSelectorAsync" Disabled="@Disabled">
+            <StartIcon><SbIcon Name="photo" /></StartIcon>
+            <ChildContent>@L["CmsEditor:ChooseImage"]</ChildContent>
+        </SbButton>
+        <SbButton Variant="SbButtonVariant.Outline" Size="SbSize.Sm" OnClick="@(() => _uploadOpen = !_uploadOpen)" Disabled="@Disabled">
+            <StartIcon><SbIcon Name="upload" /></StartIcon>
+            <ChildContent>@L["CmsEditor:UploadImage"]</ChildContent>
+        </SbButton>
+        @if (AllowClear && Value != null)
+        {
+            <SbButton Variant="SbButtonVariant.Ghost" Size="SbSize.Sm" OnClick="@ClearAsync" Disabled="@Disabled">@L["CmsEditor:ClearImage"]</SbButton>
+        }
+    </SbStack>
+
+    @if (_uploadOpen)
+    {
+        <FileUploader StructureKey="@CMSConsts.MediaStructureKey"
+                      FolderPath="@CMSConsts.MediaUploadsFolder"
+                      AllowMultiple="false"
+                      AutoConfirm="true"
+                      ShowStorageQuota="false"
+                      OnUploadCompleted="@OnUploadCompletedAsync"
+                      OnUploadError="@OnUploadErrorAsync" />
+    }
+</div>
+
+<FileSelector @ref="_selector"
+              StructureKey="@CMSConsts.MediaStructureKey"
+              FilterFileType="@ImageFileType"
+              OnFileSelected="@OnFilesSelectedAsync" />

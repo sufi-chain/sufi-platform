@@ -1,0 +1,48 @@
+@inherits CMSComponentBase
+
+<SbDialog Open="@Open" OpenChanged="@OpenChanged" Size="SbDialogSize.Xl" Title="@L["CmsSections:Title"]">
+    <ChildContent>
+        <SbStack Direction="SbStackDirection.Column" Gap="4">
+            @if (AssistantAvailable)
+            {
+                <SbStack Direction="SbStackDirection.Column" Gap="2">
+                    <SbText Weight="SbFontWeight.Semibold">@L["CmsSections:DescribeTitle"]</SbText>
+                    <SbTextArea @bind-Value="_description" Rows="2" Placeholder="@L["CmsSections:DescribePlaceholder"]" />
+                    <SbStack Direction="SbStackDirection.Row" Justify="SbJustify.End">
+                        <SbButton Color="SbColor.Primary" Variant="SbButtonVariant.Outline" OnClick="@AskAsync" Disabled="@string.IsNullOrWhiteSpace(_description)">
+                            <StartIcon><SbIcon Name="sparkles" /></StartIcon>
+                            <ChildContent>@L["CmsSections:AskAssistant"]</ChildContent>
+                        </SbButton>
+                    </SbStack>
+                </SbStack>
+            }
+
+            <SbText Weight="SbFontWeight.Semibold">@L["CmsSections:Saved"]</SbText>
+            @if (IsLoading)
+            {
+                <SbText Color="SbColor.Muted">@L["Loading"]</SbText>
+            }
+            else if (_templates.Count == 0)
+            {
+                <SbText Color="SbColor.Muted">@L["CmsSections:Empty"]</SbText>
+            }
+            else
+            {
+                <div class="cms-section-gallery">
+                    @foreach (var template in _templates)
+                    {
+                        <SbCard Outlined="true" NoPadding="true">
+                            <ChildContent>
+                                <CmsPreviewStage PageId="@template.Id" Compact="true" />
+                                <div class="cms-section-gallery__footer">
+                                    <SbText Weight="SbFontWeight.Medium">@template.Title</SbText>
+                                    <SbButton Size="SbSize.Sm" Color="SbColor.Primary" OnClick="@(() => SelectAsync(template))">@L["CmsSections:Insert"]</SbButton>
+                                </div>
+                            </ChildContent>
+                        </SbCard>
+                    }
+                </div>
+            }
+        </SbStack>
+    </ChildContent>
+</SbDialog>

@@ -1,0 +1,16 @@
+@inherits CMSComponentBase
+
+@if (Pages.Count > 0)
+{
+    <SbText Weight="SbFontWeight.Semibold">@string.Format(L["PendingAction:PageCount"], Pages.Count)</SbText>
+    <ul class="cms-pending-action-pages">
+        @foreach (var item in Pages)
+        {
+            <li>
+                <SbBadge Color="SbColor.Default">@L[$"PageKind:{item.Kind}"]</SbBadge>
+                @item.Title
+                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted"><bdi>/@item.Slug</bdi></SbText>
+            </li>
+        }
+    </ul>
+}

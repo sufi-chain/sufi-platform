@@ -1,0 +1,373 @@
+.kb-article-editor {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sb-space-3, 0.75rem);
+    min-width: 0;
+    min-height: 0;
+    /* Page chrome (topbar, toolbar, content padding) sits outside this stack. */
+    height: calc(100dvh - 10.5rem);
+    max-height: calc(100dvh - 10.5rem);
+    overflow: hidden;
+}
+
+.kb-article-editor > .kb-editor-shell {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.kb-article-editor > .kb-editor-storage {
+    flex: 0 0 auto;
+    max-height: 8rem;
+    overflow: auto;
+}
+
+.kb-editor-metadata {
+    flex: 0 0 auto;
+    min-width: 0;
+    border: 1px solid var(--sb-color-border);
+    border-radius: var(--sb-radius-md, 0.5rem);
+    background: var(--sb-color-surface);
+    overflow: hidden;
+}
+
+.kb-editor-metadata__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sb-space-3, 0.75rem);
+    min-height: 2.75rem;
+    padding: var(--sb-space-1, 0.25rem) var(--sb-space-3, 0.75rem);
+}
+
+::deep .kb-editor-metadata__toggle.sb-button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--sb-space-2, 0.5rem);
+    width: auto;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    padding: var(--sb-space-1, 0.25rem) 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: var(--sb-font-weight-semibold, 600);
+    text-align: start;
+    white-space: normal;
+    overflow: visible;
+    cursor: pointer;
+}
+
+::deep .kb-editor-metadata__toggle.sb-button:focus-visible {
+    outline: 2px solid var(--sb-color-primary);
+    outline-offset: 2px;
+}
+
+::deep .kb-editor-metadata__toggle .sb-button__content {
+    display: flex;
+    align-items: center;
+    gap: var(--sb-space-2, 0.5rem);
+    min-width: 0;
+    overflow: visible;
+    white-space: normal;
+    text-overflow: clip;
+}
+
+.kb-editor-metadata__chevron {
+    display: inline-flex;
+    flex-shrink: 0;
+    transition: transform var(--sb-duration-fast, 150ms) var(--sb-easing-default, ease);
+}
+
+.kb-editor-metadata--expanded .kb-editor-metadata__chevron {
+    transform: rotate(180deg);
+}
+
+.kb-editor-metadata__title {
+    flex-shrink: 0;
+}
+
+.kb-editor-metadata__summary {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--sb-color-text-muted);
+    font-weight: var(--sb-font-weight-regular, 400);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.kb-editor-metadata__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--sb-space-3, 0.75rem);
+    flex-shrink: 0;
+}
+
+.kb-editor-mode {
+    display: flex;
+    align-items: center;
+    gap: var(--sb-space-1, 0.25rem);
+}
+
+.kb-editor-metadata__body {
+    padding: var(--sb-space-3, 0.75rem) var(--sb-space-4, 1rem) var(--sb-space-4, 1rem);
+    border-block-start: 1px solid var(--sb-color-border);
+    max-height: min(36vh, 20rem);
+    overflow: auto;
+}
+
+.kb-editor-metadata__body .sb-grid {
+    width: 100%;
+}
+
+.kb-editor-shell {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    height: auto;
+}
+
+.kb-editor-document {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Document + collapsible hooshvare rail. The rail is an icon strip until the
+   user expands or pins it; the composer bubble floats over the document. */
+.kb-editor-shell--with-hooshvare {
+    --kb-hooshvare-rail-width: 3.75rem;
+    /* Keep in sync with HooshvareEditorRail.PanelWidth (default 26rem). */
+    --kb-hooshvare-panel-width: 26rem;
+    grid-template-columns: minmax(0, 1fr) var(--kb-hooshvare-rail-width);
+    gap: 0.75rem;
+    overflow: hidden;
+}
+
+.kb-editor-shell--with-hooshvare.kb-editor-shell--rail-pinned {
+    grid-template-columns:
+        minmax(0, 1fr)
+        calc(var(--kb-hooshvare-rail-width) + var(--kb-hooshvare-panel-width));
+}
+
+.kb-editor-shell--with-hooshvare > .kb-editor-document,
+.kb-editor-shell--with-hooshvare > ::deep .kb-editor-hooshvare-rail {
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+}
+
+.kb-editor-shell--with-hooshvare > ::deep .kb-editor-hooshvare-rail {
+    overflow: visible;
+}
+
+/* SbCard / SbRichTextEditor live in child scopes. ::deep must
+   precede .kb-editor-content or the height chain never applies. */
+.kb-editor-document ::deep .kb-editor-content,
+.kb-editor-shell--with-hooshvare ::deep .kb-editor-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.kb-editor-document ::deep .kb-editor-content > .sb-card__body,
+.kb-editor-shell--with-hooshvare ::deep .kb-editor-content > .sb-card__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+}
+
+.kb-editor-canvas {
+    flex: 1 1 auto;
+    min-height: 16rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.kb-editor-canvas[hidden] {
+    display: none;
+}
+
+.kb-editor-document ::deep .kb-editor-content .sb-editor-host,
+.kb-editor-document ::deep .kb-editor-content .sb-editor,
+.kb-editor-shell--with-hooshvare ::deep .kb-editor-content .sb-editor-host,
+.kb-editor-shell--with-hooshvare ::deep .kb-editor-content .sb-editor {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+    max-height: 100%;
+    overflow: hidden;
+    border: none;
+    border-radius: 0;
+}
+
+.kb-editor-document ::deep .kb-editor-content .sb-editor__toolbar,
+.kb-editor-document ::deep .kb-editor-content .sb-editor__toolbar--main,
+.kb-editor-shell--with-hooshvare ::deep .kb-editor-content .sb-editor__toolbar,
+.kb-editor-shell--with-hooshvare ::deep .kb-editor-content .sb-editor__toolbar--main {
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.kb-editor-document ::deep .kb-editor-content .sb-editor__content,
+.kb-editor-shell--with-hooshvare ::deep .kb-editor-content .sb-editor__content {
+    flex: 1 1 auto;
+    min-height: 12rem !important;
+    max-height: none;
+    overflow: auto;
+    /* Smooth cursor-follow scrolling while typing in TipTap. */
+    scroll-behavior: smooth;
+    overscroll-behavior: contain;
+    padding: var(--sb-space-3, 0.75rem) var(--sb-space-4, 1rem);
+    /* Room so the floating bubble never covers the last lines. */
+    padding-bottom: 7rem;
+    /* TipTap scroll-to-cursor must also clear the floating bubble. */
+    scroll-padding-bottom: 7.5rem;
+}
+
+.kb-editor-shell:not(.kb-editor-shell--with-hooshvare) ::deep .kb-editor-content .sb-editor__content,
+.kb-editor-shell:not(.kb-editor-shell--with-hooshvare) ::deep .kb-editor-content .kb-editor-preview {
+    padding-bottom: var(--sb-space-4, 1rem);
+}
+
+.kb-editor-document ::deep .kb-editor-content .ProseMirror,
+.kb-editor-document ::deep .kb-editor-content .tiptap,
+.kb-editor-shell--with-hooshvare ::deep .kb-editor-content .ProseMirror,
+.kb-editor-shell--with-hooshvare ::deep .kb-editor-content .tiptap {
+    min-height: 12rem;
+}
+
+.kb-editor-document ::deep .kb-editor-content .kb-editor-preview,
+.kb-editor-shell--with-hooshvare ::deep .kb-editor-content .kb-editor-preview {
+    height: 100%;
+    overflow: auto;
+    padding: var(--sb-space-3, 0.75rem) var(--sb-space-4, 1rem);
+    padding-bottom: 7rem;
+}
+
+/* The composer fills the document pane and pins its own card to the bottom. */
+.kb-editor-document > ::deep .kb-editor-hooshvare-bubble {
+    z-index: 3;
+}
+
+@media (max-width: 1023px) {
+    .kb-article-editor {
+        height: auto;
+        max-height: none;
+        overflow: visible;
+    }
+
+    .kb-editor-shell--with-hooshvare,
+    .kb-editor-shell--with-hooshvare.kb-editor-shell--rail-pinned {
+        grid-template-columns: minmax(0, 1fr);
+        height: auto;
+        max-height: none;
+        min-height: 0;
+        overflow: visible;
+    }
+
+    .kb-editor-shell--with-hooshvare > ::deep .kb-editor-hooshvare-rail {
+        display: none;
+    }
+
+    .kb-editor-shell--with-hooshvare > .kb-editor-document {
+        height: auto;
+        min-height: 22rem;
+        max-height: min(70dvh, 36rem);
+    }
+
+    .kb-editor-metadata__header {
+        flex-wrap: wrap;
+    }
+
+    .kb-editor-metadata__actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+
+.kb-editor-content {
+    min-width: 0;
+}
+
+.kb-preview pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin: 0;
+}
+
+.kb-ai-thread {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sb-spacing-3, 0.75rem);
+    max-height: 420px;
+    overflow: auto;
+}
+
+.kb-ai-message {
+    border: 1px solid var(--sb-color-border);
+    border-radius: var(--sb-radius-md, 0.5rem);
+    padding: var(--sb-spacing-3, 0.75rem);
+}
+
+.kb-preview {
+    line-height: 1.7;
+}
+
+.kb-preview img {
+    max-width: 100%;
+    height: auto;
+}
+
+.kb-preview pre {
+    padding: var(--sb-spacing-3, 0.75rem);
+    background: var(--sb-color-surface-muted, var(--sb-color-surface-variant));
+    border-radius: var(--sb-radius-md, 0.5rem);
+    overflow: auto;
+}
+
+.kb-editor-shell[dir="rtl"] {
+    direction: rtl;
+}
+
+.kb-editor-shell[dir="rtl"] .kb-preview {
+    text-align: right;
+}
+
+.kb-editor-shell pre,
+.kb-editor-shell code {
+    direction: ltr;
+    unicode-bidi: plaintext;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kb-editor-document ::deep .kb-editor-content .sb-editor__content,
+    .kb-editor-shell--with-hooshvare ::deep .kb-editor-content .sb-editor__content {
+        scroll-behavior: auto;
+    }
+}
+
+.kb-editor-preview {
+    min-width: 0;
+}

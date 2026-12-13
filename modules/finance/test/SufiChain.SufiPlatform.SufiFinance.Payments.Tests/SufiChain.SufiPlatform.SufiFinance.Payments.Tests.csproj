@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.SufiFinance.Payments.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.SufiFinance.Application/SufiChain.SufiPlatform.SufiFinance.Application.csproj" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.SufiFinance.Domain/SufiChain.SufiPlatform.SufiFinance.Domain.csproj" />
+    <ProjectReference Include="../../../identity/src/SufiChain.SufiPlatform.Identity.Domain/SufiChain.SufiPlatform.Identity.Domain.csproj" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.SufiFinance.Payments.Application/SufiChain.SufiPlatform.SufiFinance.Payments.Application.csproj" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.SufiFinance.Payments.HttpApi/SufiChain.SufiPlatform.SufiFinance.Payments.HttpApi.csproj" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.SufiFinance.Payments.EntityFrameworkCore/SufiChain.SufiPlatform.SufiFinance.Payments.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.SufiFinance.Payments.Shaparak.ZarinPal/SufiChain.SufiPlatform.SufiFinance.Payments.Shaparak.ZarinPal.csproj" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.SufiFinance.Payments.Manual/SufiChain.SufiPlatform.SufiFinance.Payments.Manual.csproj" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.SufiFinance.Payments.Virtual/SufiChain.SufiPlatform.SufiFinance.Payments.Virtual.csproj" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.SufiFinance.Invoicing.Application/SufiChain.SufiPlatform.SufiFinance.Invoicing.Application.csproj" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.SufiFinance.Invoicing.Application.Contracts/SufiChain.SufiPlatform.SufiFinance.Invoicing.Application.Contracts.csproj" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.SufiFinance.Invoicing.Domain/SufiChain.SufiPlatform.SufiFinance.Invoicing.Domain.csproj" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.SufiFinance.Invoicing.EntityFrameworkCore/SufiChain.SufiPlatform.SufiFinance.Invoicing.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.SufiFinance.Wallets.Application/SufiChain.SufiPlatform.SufiFinance.Wallets.Application.csproj" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.SufiFinance.Wallets.EntityFrameworkCore/SufiChain.SufiPlatform.SufiFinance.Wallets.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.EventBus.Abstractions/SufiChain.SufiPlatform.EventBus.Abstractions.csproj" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.SufiFinance.ExchangeRates.Application/SufiChain.SufiPlatform.SufiFinance.ExchangeRates.Application.csproj" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.SufiFinance.ExchangeRates.EntityFrameworkCore/SufiChain.SufiPlatform.SufiFinance.ExchangeRates.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.SufiFinance.EntityFrameworkCore/SufiChain.SufiPlatform.SufiFinance.EntityFrameworkCore.csproj" />
+
+
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="$(MicrosoftExtensionsConfigurationBinderVersion)" />
+    <PackageReference Include="Volo.Abp.TestBase" Version="$(AbpVersion)" />
+    <PackageReference Include="Volo.Abp.Autofac" Version="$(AbpVersion)" />
+    <PackageReference Include="Volo.Abp.EntityFrameworkCore.Sqlite" Version="$(AbpVersion)" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNetTestSdkVersion)" />
+    <PackageReference Include="NSubstitute" Version="$(NSubstituteVersion)" />
+    <PackageReference Include="Shouldly" Version="$(ShouldlyVersion)" />
+    <PackageReference Include="xunit" Version="$(XunitVersion)" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="$(XunitRunnerVisualStudioVersion)" PrivateAssets="All" />
+  </ItemGroup>
+</Project>

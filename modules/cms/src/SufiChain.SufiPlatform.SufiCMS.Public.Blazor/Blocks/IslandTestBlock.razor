@@ -1,0 +1,6 @@
+@inherits CmsBlockComponentBase
+
+<div class="cms-island-test" data-cms-island="@CmsBlockNames.IslandTest">
+    <p role="status">@L["Block:IslandTest:Status", Count, (RendererInfo.IsInteractive ? L["Block:IslandTest:Interactive"] : L["Block:IslandTest:Static"])]</p>
+    <button type="button" @onclick="Increment" disabled="@(!RendererInfo.IsInteractive)">@L["Block:IslandTest:Increment"]</button>
+</div>

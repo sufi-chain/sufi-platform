@@ -1,0 +1,80 @@
+@inherits SufiComComponentBase
+
+<SbStack Direction="SbStackDirection.Column" Gap="3">
+    <SbHeading Level="6">@L["AvailableVariables"]</SbHeading>
+    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["ClickVariableToInsert"]</SbText>
+
+    @if (UndocumentedTokens.Any())
+    {
+        <SbAlert Color="SbColor.Warning">@L["TemplateEditor:UndocumentedVariables", string.Join(", ", UndocumentedTokens)]</SbAlert>
+    }
+
+    <div class="communication-template-variables">
+        @foreach (var variable in Variables)
+        {
+            <div class="communication-template-variable-item">
+                <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => OnInsertVariable.InvokeAsync(variable.Key))">
+                    @($"{{{{ {variable.Key} }}}}")
+                </SbButton>
+                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+                    @variable.Description
+                    @if (!string.IsNullOrWhiteSpace(variable.SampleValue))
+                    {
+                        <span> · @L["Example"]: @variable.SampleValue</span>
+                    }
+                </SbText>
+            </div>
+        }
+    </div>
+
+    <SbHeading Level="6">@L["TemplateEditor:BuiltinGlobals"]</SbHeading>
+    <div class="communication-template-variables">
+        @foreach (var variable in BuiltinVariables)
+        {
+            <div class="communication-template-variable-item">
+                <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" Color="SbColor.Info" OnClick="@(() => OnInsertVariable.InvokeAsync(variable.Key))">
+                    @($"{{{{ {variable.Key} }}}}")
+                </SbButton>
+                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@variable.Description</SbText>
+            </div>
+        }
+    </div>
+
+    @if (AllowEditCatalog)
+    {
+        <SbHeading Level="6">@L["TemplateEditor:CustomVariables"]</SbHeading>
+        @for (var index = 0; index < EditableVariables.Count; index++)
+        {
+            var variable = EditableVariables[index];
+            var currentIndex = index;
+            <SbCard>
+                <ChildContent>
+                    <SbGrid Gap="2">
+                        <SbGridItem Span="6">
+                            <SbTextField TValue="string"
+                                         Value="@variable.Key"
+                                         ValueChanged="@(v => UpdateVariableKey(currentIndex, v))"
+                                         ValueExpression="@(() => EditableVariables[currentIndex].Key)"
+                                         Label="@L["VariableName"]" />
+                        </SbGridItem>
+                        <SbGridItem Span="6">
+                            <SbTextField TValue="string"
+                                         Value="@variable.SampleValue"
+                                         ValueChanged="@(v => UpdateVariableSample(currentIndex, v))"
+                                         ValueExpression="@(() => EditableVariables[currentIndex].SampleValue)"
+                                         Label="@L["SampleValue"]" />
+                        </SbGridItem>
+                        <SbGridItem Span="12">
+                            <SbTextField TValue="string"
+                                         Value="@variable.Description"
+                                         ValueChanged="@(v => UpdateVariableDescription(currentIndex, v))"
+                                         ValueExpression="@(() => EditableVariables[currentIndex].Description)"
+                                         Label="@L["Description"]" />
+                        </SbGridItem>
+                    </SbGrid>
+                </ChildContent>
+            </SbCard>
+        }
+        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="AddVariableAsync">@L["TemplateEditor:AddVariable"]</SbButton>
+    }
+</SbStack>

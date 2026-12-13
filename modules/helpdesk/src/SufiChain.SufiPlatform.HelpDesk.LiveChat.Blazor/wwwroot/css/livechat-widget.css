@@ -1,0 +1,238 @@
+#sufi-lc-root {
+  --sufi-lc-primary: var(--sb-color-primary, #0067A5);
+  --sufi-lc-text: var(--sb-color-on-primary, #FFFFFF);
+  --sufi-lc-offset-x: 20px;
+  --sufi-lc-offset-y: 20px;
+  --sufi-lc-z: 999999;
+  --sufi-lc-launcher-size: 56px;
+  --sufi-lc-panel-w: 380px;
+  --sufi-lc-panel-h: 580px;
+  --sufi-lc-radius: 16px;
+  --sufi-lc-font: "Segoe UI", system-ui, sans-serif;
+  position: fixed;
+  z-index: var(--sufi-lc-z);
+  font-family: var(--sufi-lc-font);
+  inset: auto calc(var(--sufi-lc-offset-x) + env(safe-area-inset-right, 0px)) calc(var(--sufi-lc-offset-y) + env(safe-area-inset-bottom, 0px)) auto;
+  pointer-events: none;
+}
+
+#sufi-lc-root.sufi-lc--br { inset: auto calc(var(--sufi-lc-offset-x) + env(safe-area-inset-right, 0px)) calc(var(--sufi-lc-offset-y) + env(safe-area-inset-bottom, 0px)) auto; }
+#sufi-lc-root.sufi-lc--bl { inset: auto auto calc(var(--sufi-lc-offset-y) + env(safe-area-inset-bottom, 0px)) calc(var(--sufi-lc-offset-x) + env(safe-area-inset-left, 0px)); }
+#sufi-lc-root.sufi-lc--tr { inset: calc(var(--sufi-lc-offset-y) + env(safe-area-inset-top, 0px)) calc(var(--sufi-lc-offset-x) + env(safe-area-inset-right, 0px)) auto auto; }
+#sufi-lc-root.sufi-lc--tl { inset: calc(var(--sufi-lc-offset-y) + env(safe-area-inset-top, 0px)) auto auto calc(var(--sufi-lc-offset-x) + env(safe-area-inset-left, 0px)); }
+
+#sufi-lc-root * { box-sizing: border-box; }
+
+#sufi-lc-root .sufi-lc-launcher,
+#sufi-lc-root .sufi-lc-panel,
+#sufi-lc-root .sufi-lc-teaser {
+  pointer-events: auto;
+}
+
+#sufi-lc-root .sufi-lc-launcher {
+  width: var(--sufi-lc-launcher-size);
+  min-height: var(--sufi-lc-launcher-size);
+  border: 0;
+  border-radius: 999px;
+  background: var(--sufi-lc-primary);
+  color: var(--sufi-lc-text);
+  box-shadow: 0 14px 40px rgba(15, 23, 42, 0.22);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0 0.85rem;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.92rem;
+  line-height: 1;
+}
+
+#sufi-lc-root .sufi-lc-launcher--labeled {
+  width: auto;
+  border-radius: 999px;
+  padding-inline: 1rem;
+}
+
+#sufi-lc-root .sufi-lc-launcher-icon {
+  width: 1.35rem;
+  height: 1.35rem;
+  display: grid;
+  place-items: center;
+  font-size: 1.25rem;
+  flex: 0 0 auto;
+}
+
+#sufi-lc-root .sufi-lc-launcher-icon img {
+  width: 1.35rem;
+  height: 1.35rem;
+  object-fit: contain;
+  display: block;
+}
+
+#sufi-lc-root .sufi-lc-teaser {
+  position: absolute;
+  max-width: min(260px, 70vw);
+  background: var(--sb-color-surface, #FFFFFF);
+  color: var(--sb-color-text, #101F2C);
+  border: 1px solid var(--sb-color-border, #D1D8DE);
+  border-radius: 0.85rem;
+  padding: 0.7rem 0.85rem;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+  font-size: 0.9rem;
+  line-height: 1.35;
+  margin-bottom: 0.65rem;
+}
+
+#sufi-lc-root.sufi-lc--br .sufi-lc-teaser,
+#sufi-lc-root.sufi-lc--tr .sufi-lc-teaser {
+  right: 0;
+}
+
+#sufi-lc-root.sufi-lc--bl .sufi-lc-teaser,
+#sufi-lc-root.sufi-lc--tl .sufi-lc-teaser {
+  left: 0;
+}
+
+#sufi-lc-root.sufi-lc--br .sufi-lc-teaser,
+#sufi-lc-root.sufi-lc--bl .sufi-lc-teaser {
+  bottom: calc(var(--sufi-lc-launcher-size) + 0.65rem);
+}
+
+#sufi-lc-root.sufi-lc--tr .sufi-lc-teaser,
+#sufi-lc-root.sufi-lc--tl .sufi-lc-teaser {
+  top: calc(var(--sufi-lc-launcher-size) + 0.65rem);
+}
+
+#sufi-lc-root .sufi-lc-panel {
+  width: min(var(--sufi-lc-panel-w), calc(100vw - 1.5rem));
+  height: min(var(--sufi-lc-panel-h), calc(100vh - 2rem));
+  height: min(var(--sufi-lc-panel-h), calc(100dvh - 2rem));
+  background: var(--sb-color-surface, #FFFFFF);
+  border-radius: var(--sufi-lc-radius);
+  overflow: hidden;
+  box-shadow: 0 18px 50px rgba(15, 23, 42, 0.22);
+  border: 1px solid var(--sb-color-border, #D1D8DE);
+  display: flex;
+  flex-direction: column;
+}
+
+#sufi-lc-root .sufi-lc-panel[hidden],
+#sufi-lc-root .sufi-lc-launcher[hidden],
+#sufi-lc-root .sufi-lc-teaser[hidden],
+#sufi-lc-root .sufi-lc-loading[hidden],
+#sufi-lc-root .sufi-lc-frame[hidden],
+#sufi-lc-root .sufi-lc-error[hidden],
+#sufi-lc-root .sufi-lc-panel-bar[hidden] {
+  display: none !important;
+}
+
+#sufi-lc-root .sufi-lc-panel-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  background: var(--sufi-lc-primary);
+  color: var(--sufi-lc-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+#sufi-lc-root .sufi-lc-panel-bar button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 1.1rem;
+  line-height: 1;
+  padding: 0.2rem;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+#sufi-lc-root .sufi-lc-frame {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: var(--sb-color-surface, #FFFFFF);
+}
+
+#sufi-lc-root .sufi-lc-loading {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.75rem;
+  color: var(--sb-color-text-muted, #5E716A);
+  font-size: 0.92rem;
+  padding: 1rem;
+}
+
+/* #464: spinner, load error + retry, mobile sheet. */
+#sufi-lc-root .sufi-lc-spinner {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  border: 3px solid var(--sb-color-border, #D1D8DE);
+  border-top-color: var(--sufi-lc-primary);
+  animation: sufi-lc-spin 0.9s linear infinite;
+}
+
+@keyframes sufi-lc-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #sufi-lc-root .sufi-lc-spinner { animation: none; }
+}
+
+#sufi-lc-root .sufi-lc-error {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  padding: 1rem;
+  text-align: center;
+  color: var(--sb-color-text, #101F2C);
+  font-size: 0.92rem;
+}
+
+#sufi-lc-root .sufi-lc-error p { margin: 0; }
+
+#sufi-lc-root .sufi-lc-retry {
+  appearance: none;
+  border: 0;
+  border-radius: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  background: var(--sufi-lc-primary);
+  color: var(--sufi-lc-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  #sufi-lc-root .sufi-lc-panel:not([hidden]) {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    border-radius: 0;
+    border: 0;
+  }
+
+  #sufi-lc-root .sufi-lc-panel-bar {
+    padding-top: calc(0.55rem + env(safe-area-inset-top, 0px));
+  }
+
+  #sufi-lc-root .sufi-lc-panel:not([hidden]) {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}

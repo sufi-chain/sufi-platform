@@ -1,0 +1,36 @@
+@inherits AIHooshvarePublicComponentBase
+
+@if (Compact)
+{
+    @if (ShowPersistToggle)
+    {
+        <SbIconButton Size="SbSize.Sm"
+                      Variant="@(PersistChatSession ? SbButtonVariant.Solid : SbButtonVariant.Ghost)"
+                      Color="@(PersistChatSession ? SbColor.Primary : SbColor.Default)"
+                      AriaLabel="@PersistToggleAriaLabel"
+                      Title="@PersistToggleAriaLabel"
+                      OnClick="@TogglePersistAsync">
+            <Icon><SbIcon Name="bookmark" Size="SbSize.Sm" /></Icon>
+        </SbIconButton>
+    }
+}
+else
+{
+    <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Wrap="true">
+        @if (ShowPersistToggle)
+        {
+            <SbCheckbox Value="@PersistChatSession"
+                        ValueChanged="@PersistChatSessionChanged"
+                        Label="@L["Hooshvare:PersistChatSession"]" />
+        }
+        <SbBadge Color="@(SessionId.HasValue ? SbColor.Success : SbColor.Muted)">
+            @(SessionId.HasValue ? L["Hooshvare:SavedSession"] : L["Hooshvare:TransientSession"])
+        </SbBadge>
+        @if (!string.IsNullOrWhiteSpace(SessionContextSummary))
+        {
+            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+                @SessionContextSummary
+            </SbText>
+        }
+    </SbStack>
+}

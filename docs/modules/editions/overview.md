@@ -9,7 +9,7 @@
 
 ## Relationship to SaaS and hooshvares
 
-- Commercial SufiSaas plans can reference `EditionId` and seed feature caps (for example AI Hooshvare limits)
+- A commercial host can reference `EditionId` and seed feature caps (for example AI Hooshvare limits)
 - There is no Editions-specific hooshvare in the current alpha
 - Do not expose connection strings, license secrets, or ManageFeatures mutations through hooshvares without a separate approval packet
 

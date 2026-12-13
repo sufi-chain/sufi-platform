@@ -1,0 +1,73 @@
+@page "/panel/admin/crm/pipelines"
+@attribute [Authorize(Policy = CrmDealPermissions.Pipelines.Default)]
+@inherits SufiChain.SufiPlatform.SufiCRM.Components.CrmDealComponentBase
+
+<SufiPageToolbar>
+    <AuthorizeView Policy="@CrmDealPermissions.Pipelines.Create">
+        <SbButton Color="SbColor.Primary" OnClick="@OpenCreateAsync">
+            <StartIcon><SbIcon Name="plus" /></StartIcon>
+            <ChildContent>@L["NewPipeline"]</ChildContent>
+        </SbButton>
+    </AuthorizeView>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@LoadAsync">@L["Refresh"]</SbButton>
+</SufiPageToolbar>
+
+@if (_pipelines.Count == 0)
+{
+    <SbEmptyState Title="@L["NoPipelines"]" />
+}
+else
+{
+    <SbStack Direction="SbStackDirection.Column" Gap="3">
+        @foreach (var pipeline in _pipelines)
+        {
+            <SbCard>
+                <ChildContent>
+                    <SbStack Direction="SbStackDirection.Row" Justify="SbJustify.SpaceBetween" Align="SbAlign.Center" Wrap="true">
+                        <SbStack Direction="SbStackDirection.Column" Gap="1">
+                            <SbText Weight="SbFontWeight.Semibold">@pipeline.Name</SbText>
+                            <SbText>@string.Join(" · ", pipeline.Stages.Select(x => x.Name))</SbText>
+                        </SbStack>
+                        <SbStack Direction="SbStackDirection.Row" Gap="1">
+                            <AuthorizeView Policy="@CrmDealPermissions.Pipelines.Edit">
+                                <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => OpenEditAsync(pipeline))">@L["Edit"]</SbButton>
+                            </AuthorizeView>
+                            <AuthorizeView Policy="@CrmDealPermissions.Pipelines.Delete">
+                                <SbButton Size="SbSize.Sm" Color="SbColor.Danger" Variant="SbButtonVariant.Outline" OnClick="@(() => DeleteAsync(pipeline))">@L["Delete"]</SbButton>
+                            </AuthorizeView>
+                        </SbStack>
+                    </SbStack>
+                </ChildContent>
+            </SbCard>
+        }
+    </SbStack>
+}
+
+<SbDialog Open="@_editorOpen" OpenChanged="@OnEditorOpenChangedAsync" Title="@(_editingId.HasValue ? L["EditPipeline"] : L["NewPipeline"])">
+    <ChildContent>
+        <SbStack Direction="SbStackDirection.Column" Gap="3">
+            <SbTextField @bind-Value="_name" Label="@L["PipelineName"]" Required="true" />
+            <SbText Weight="SbFontWeight.Semibold">@L["Stages"]</SbText>
+            @for (var index = 0; index < _stages.Count; index++)
+            {
+                var stageIndex = index;
+                var stage = _stages[stageIndex];
+                <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.End" Wrap="true">
+                    <SbText>@(stageIndex + 1)</SbText>
+                    @if (stageIndex == 0)
+                    {
+                        <SbText>@L["FirstStage"]</SbText>
+                    }
+                    <SbTextField @bind-Value="stage.Name" Label="@L["StageName"]" />
+                    <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" Disabled="@(stageIndex == 0)" OnClick="@(() => MoveStage(stageIndex, -1))">@L["MoveStageUp"]</SbButton>
+                    <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" Disabled="@(stageIndex == _stages.Count - 1)" OnClick="@(() => MoveStage(stageIndex, 1))">@L["MoveStageDown"]</SbButton>
+                </SbStack>
+            }
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@AddStage">@L["AddStage"]</SbButton>
+        </SbStack>
+    </ChildContent>
+    <Footer>
+        <SbButton Variant="SbButtonVariant.Ghost" OnClick="@CloseEditorAsync">@L["Cancel"]</SbButton>
+        <SbButton Color="SbColor.Primary" OnClick="@SaveAsync">@L["Save"]</SbButton>
+    </Footer>
+</SbDialog>

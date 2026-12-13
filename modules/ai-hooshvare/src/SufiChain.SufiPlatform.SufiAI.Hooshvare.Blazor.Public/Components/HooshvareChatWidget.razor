@@ -1,0 +1,136 @@
+@inherits AIHooshvarePublicComponentBase
+
+<div class="hooshvare-chat-widget @Class" @ref="_rootElement">
+    @if (Open || KeepPanelMounted)
+    {
+        <div @ref="_panelElement"
+             @onkeydown="OnPanelKeyDown"
+             class="hooshvare-chat-widget__panel @(IsFullScreen ? "hooshvare-chat-widget__panel--fullscreen" : null) @(Open ? null : "hooshvare-chat-widget__panel--dormant")"
+             popover="@(Open && IsFullScreen ? "manual" : null)"
+             hidden="@(!Open)"
+             role="dialog"
+             aria-modal="false"
+             aria-hidden="@(!Open)"
+             aria-label="@EffectiveTitle">
+            <div class="hooshvare-chat-widget__panel-header">
+                <div class="hooshvare-chat-widget__panel-heading">
+                    <SbHeading Level="6">@EffectiveTitle</SbHeading>
+                    @if (!string.IsNullOrWhiteSpace(ConfiguredWorkspaceName) || HeaderCaption != null)
+                    {
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted"
+                                Class="@(HeaderCaption != null ? "hooshvare-chat-widget__caption--context" : null)">
+                            @if (!string.IsNullOrWhiteSpace(ConfiguredWorkspaceName))
+                            {
+                                @L["Hooshvare:Workspace"] @ConfiguredWorkspaceName
+                                @if (HeaderCaption != null)
+                                {
+                                    <text> · </text>
+                                }
+                            }
+                            @HeaderCaption
+                        </SbText>
+                    }
+                </div>
+                <div class="hooshvare-chat-widget__panel-tools">
+                    @if (ShowSessionStateControls)
+                    {
+                        <HooshvareSessionStateControls PersistChatSession="@PersistChatSession"
+                                                     PersistChatSessionChanged="@PersistChatSessionChanged"
+                                                     SessionId="@ComposerSessionId"
+                                                     ShowPersistToggle="@ShowPersistToggle"
+                                                     SessionContextSummary="@SessionContextSummary"
+                                                     Compact="true" />
+                    }
+
+                    @if (SessionControls != null)
+                    {
+                        @SessionControls
+                    }
+
+                    @if (HeaderActions != null)
+                    {
+                        <div class="hooshvare-chat-widget__actions">
+                            @HeaderActions
+                        </div>
+                    }
+
+                    <SbIconButton Size="SbSize.Sm"
+                                  Variant="SbButtonVariant.Ghost"
+                                  AriaLabel="@(IsFullScreen ? L["Hooshvare:RestoreWidget"] : L["Hooshvare:FullScreenWidget"])"
+                                  Title="@(IsFullScreen ? L["Hooshvare:RestoreWidget"] : L["Hooshvare:FullScreenWidget"])"
+                                  OnClick="ToggleFullScreen">
+                        <Icon><SbIcon Name="@(IsFullScreen ? "minimize" : "maximize")" Size="SbSize.Sm" /></Icon>
+                    </SbIconButton>
+
+                    <SbIconButton Size="SbSize.Sm"
+                                  Variant="SbButtonVariant.Ghost"
+                                  AriaLabel="@L["Hooshvare:CloseWidget"]"
+                                  OnClick="CloseAsync">
+                        <Icon><SbIcon Name="x" Size="SbSize.Sm" /></Icon>
+                    </SbIconButton>
+                </div>
+            </div>
+
+            @if (PanelControls != null)
+            {
+                <div class="hooshvare-chat-widget__panel-controls">@PanelControls</div>
+            }
+
+            <div class="hooshvare-chat-widget__panel-body">
+                @if (PanelBody != null)
+                {
+                    @PanelBody
+                }
+                else if (!IsAvailable)
+                {
+                    <SbAlert Color="SbColor.Info">@(UnavailableMessage ?? L["Hooshvare:NoMessages"])</SbAlert>
+                }
+                else
+                {
+                    <HooshvareChatPane State="@State"
+                                     ComposerSessionId="@ComposerSessionId"
+                                     HasActiveConversation="@HasActiveConversation"
+                                     OnSendMessage="@OnSendMessage"
+                                     TimelineHeaderActions="@TimelineHeaderActions"
+                                     ComposerToolbar="@ComposerToolbar"
+                                     ShortcutPrompts="@ShortcutPrompts"
+                                     HooshvareKey="@HooshvareKey"
+                                     OnShortcutSelected="@OnShortcutSelected"
+                                     ShowSessionHeader="false"
+                                     HooshvareId="@HooshvareId"
+                                     WorkspaceId="@WorkspaceId"
+                                     AllowUserModelSelection="@AllowUserModelSelection"
+                                     AllowComposerEmoji="@AllowComposerEmoji"
+                                     AllowComposerAudio="@AllowComposerAudio"
+                                     AllowComposerAttachment="@AllowComposerAttachment"
+                                     ModelConfigurationId="@ModelConfigurationId"
+                                     ModelConfigurationIdChanged="@ModelConfigurationIdChanged"
+                                     ContextUsage="@ContextUsage"
+                                     ShowContextUsage="@ShowContextUsage"
+                                     MessagesCleared="@MessagesCleared"
+                                     EmptyConversation="@EmptyConversation"
+                                     EmptyText="@EmptyText"
+                                     MessageActions="@MessageActions"
+                                     MessageContentTypeResolver="@MessageContentTypeResolver"
+                                     MessageContentParametersResolver="@MessageContentParametersResolver"
+                                     HideDefaultMessageBodyResolver="@HideDefaultMessageBodyResolver"
+                                     FullWidthMessageResolver="@FullWidthMessageResolver"
+                                     SignInUrl="@SignInUrl"
+                                     RequireSessionForRichActions="@RequireSessionForRichActions" />
+                }
+            </div>
+        </div>
+    }
+
+    @if (ShowLauncher)
+    {
+        <SbIconButton Type="button"
+                      Class="@LauncherCssClass"
+                      AriaLabel="@(Open ? L["Hooshvare:CloseWidget"] : EffectiveLauncherAriaLabel)"
+                      aria-expanded="@(Open ? "true" : "false")"
+                      aria-hidden="@(_launcherSuppressed ? "true" : null)"
+                      OnClick="ToggleAsync">
+            <SbIcon Name="@(Open ? "x" : "sparkles")" Size="SbSize.Md" />
+        </SbIconButton>
+    }
+</div>
