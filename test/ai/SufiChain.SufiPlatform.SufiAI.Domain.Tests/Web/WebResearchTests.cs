@@ -14,7 +14,7 @@ public class WebResearchTests
     [InlineData("http://127.0.0.1")]
     [InlineData("http://2130706433")]
     [InlineData("http://169.254.169.254/latest/meta-data")]
-    [InlineData("http://10.0.0.30")]
+    [InlineData("http://198.51.100.30")]
     [InlineData("http://[::1]")]
     [InlineData("http://[::ffff:127.0.0.1]")]
     [InlineData("https://user:password@example.org")]
@@ -49,7 +49,7 @@ public class WebResearchTests
         {
             calls++;
             var response = new HttpResponseMessage(HttpStatusCode.Redirect);
-            response.Headers.Location = new Uri("http://10.0.0.30/private");
+            response.Headers.Location = new Uri("http://198.51.100.30/private");
             return response;
         }));
         await Assert.ThrowsAsync<WebResearchException>(() => fetcher.FetchAsync(new() { Url = "https://example.org" }));
