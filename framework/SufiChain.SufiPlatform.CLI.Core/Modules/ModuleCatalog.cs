@@ -2,7 +2,7 @@ using SufiChain.SufiPlatform.CLI.Args;
 
 namespace SufiChain.SufiPlatform.CLI.Modules;
 
-internal static class ProModuleCatalog
+internal static class ModuleCatalog
 {
     public static IEnumerable<ModuleDefinition> CreateAll()
     {

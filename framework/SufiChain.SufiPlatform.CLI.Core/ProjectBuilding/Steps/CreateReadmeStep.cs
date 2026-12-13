@@ -74,7 +74,8 @@ This solution was generated using the Sufi Platform CLI.
 
 ## License
 
-This project is proprietary software.
+Files generated for this solution by `sufi new` are licensed under the MIT License.
+The Sufi Platform framework and modules stay under AGPL-3.0-only.
 ";
     }
 

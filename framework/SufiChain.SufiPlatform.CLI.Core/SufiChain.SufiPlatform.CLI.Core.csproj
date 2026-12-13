@@ -18,8 +18,5 @@
     <InternalsVisibleTo Include="SufiChain.SufiPlatform.CLI.Core.Tests" />
   </ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="$(SystemSecurityCryptographyProtectedDataVersion)" />
-  </ItemGroup>
 
 </Project>

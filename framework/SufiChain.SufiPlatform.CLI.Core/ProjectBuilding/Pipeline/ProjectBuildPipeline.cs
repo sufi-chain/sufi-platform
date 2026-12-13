@@ -6,6 +6,8 @@ namespace SufiChain.SufiPlatform.CLI.ProjectBuilding.Pipeline;
 public class ProjectBuildPipeline
 {
     private readonly List<ProjectBuildPipelineStep> _steps = new();
+
+    public IReadOnlyList<ProjectBuildPipelineStep> Steps => _steps;
     
     /// <summary>
     /// Adds a step to the pipeline.

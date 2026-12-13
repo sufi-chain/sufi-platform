@@ -29,12 +29,6 @@ public class Program
             
             config.AddCommand<VersionCommand>("version")
                 .WithDescription("Shows version information.");
-
-            config.AddCommand<LoginCommand>("login")
-                .WithDescription("Signs in to the Sufi console.");
-
-            config.AddCommand<LogoutCommand>("logout")
-                .WithDescription("Revokes the console tokens and clears the stored credential.");
         });
         
         return await app.RunAsync(args);
