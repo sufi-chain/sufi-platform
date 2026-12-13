@@ -22,6 +22,7 @@ using SufiChain.SufiPlatform.FileManager;
 using SufiChain.SufiPlatform.FileManager.Blazor;
 using SufiChain.SufiPlatform.FileManager.Blazor.Server;
 // </TEMPLATE-REMOVE>
+using SufiChain.SufiPlatform.AspNetCore;
 using SufiChain.SufiPlatform.Identity;
 // <TEMPLATE-REMOVE IF-NOT="module:tenants">
 using SufiChain.SufiPlatform.Tenants;
@@ -110,6 +111,7 @@ public class DemoAppBlazorWebSiteModule : AbpModule
     {
         var hostingEnvironment = context.Services.GetHostingEnvironment();
         var configuration = context.Services.GetConfiguration();
+        context.Services.AddSufiPublicRateLimiter();
 
         // Add Blazor Web App services (modern .NET 8+ pattern)
         context.Services.AddRazorComponents()
@@ -314,6 +316,7 @@ public class DemoAppBlazorWebSiteModule : AbpModule
         app.UseCorrelationId();
         app.UseStaticFiles();
         app.UseRouting();
+        app.UseSufiPublicRateLimiter();
         app.UseAuthentication();
 
         if (MultiTenancyConsts.IsEnabled)
@@ -335,6 +338,8 @@ public class DemoAppBlazorWebSiteModule : AbpModule
         app.UseAbpSerilogEnrichers();
         app.UseConfiguredEndpoints(endpoints =>
         {
+            endpoints.MapSufiErrorEndpoint();
+
             var routerOptions = endpoints.ServiceProvider
                 .GetRequiredService<IOptions<SufiRouterOptions>>()
                 .Value;

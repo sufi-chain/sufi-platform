@@ -17,6 +17,8 @@ public class SufiAspNetCoreModule : AbpModule
 {
     public override void ConfigureServices(ServiceConfigurationContext context)
     {
+        context.Services.AddSufiPublicRateLimiter();
+
         // Replace default AuditingInterceptor so app service calls are audited even when
         // invoked via interface (method.DeclaringType would be the interface, which doesn't
         // implement IAuditingEnabled — SufiAuditingInterceptor also checks the target type).
