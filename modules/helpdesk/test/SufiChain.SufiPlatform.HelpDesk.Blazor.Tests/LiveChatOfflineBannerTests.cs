@@ -9,9 +9,13 @@ public class LiveChatOfflineBannerTests
     public void VisitorWidget_RendersLocalizedReconnectBanner()
     {
         var layout = Read("SufiChain.SufiPlatform.HelpDesk.LiveChat.Blazor", "Pages", "Public", "LiveChatEmbedLayout.razor");
-        layout.ShouldContain("livechat-reconnect-banner");
-        layout.ShouldContain("LiveChat:OfflineReconnecting");
+        layout.ShouldContain("LiveChatReconnectModal");
         layout.ShouldContain("installOfflineBanner");
+        var modal = Read("SufiChain.SufiPlatform.HelpDesk.LiveChat.Blazor", "Components", "LiveChatReconnectModal.razor");
+        modal.ShouldContain("livechat-reconnect-banner");
+        modal.ShouldContain("components-reconnect-modal");
+        modal.ShouldContain("LiveChat:OfflineReconnecting");
+        modal.ShouldContain("LiveChat:Reconnecting");
 
         var fa = FindRepoFile("modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.LiveChat.Domain.Shared/Localization/LiveChat/fa.json");
         fa.ShouldContain("اتصال قطع است؛ در حال اتصال دوباره…");

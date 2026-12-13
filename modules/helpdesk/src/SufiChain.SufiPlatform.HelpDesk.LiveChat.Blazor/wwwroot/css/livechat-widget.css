@@ -217,22 +217,23 @@
   cursor: pointer;
 }
 
-@media (max-width: 480px) {
-  #sufi-lc-root .sufi-lc-panel:not([hidden]) {
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100vh;
-    height: 100dvh;
-    border-radius: 0;
-    border: 0;
-  }
+/* Full-page toggle from the visitor header. The panel stays at its embedded size until
+   the iframe posts sufi-lc:expand. Restoring removes the class and the scroll lock. */
+#sufi-lc-root.sufi-lc-root--expanded {
+  inset: 0;
+}
 
-  #sufi-lc-root .sufi-lc-panel-bar {
-    padding-top: calc(0.55rem + env(safe-area-inset-top, 0px));
-  }
+#sufi-lc-root.sufi-lc-root--expanded .sufi-lc-panel {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  border: 0;
+  z-index: var(--sufi-lc-z);
+}
 
-  #sufi-lc-root .sufi-lc-panel:not([hidden]) {
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
+#sufi-lc-root.sufi-lc-root--expanded .sufi-lc-panel-bar {
+  padding-top: calc(0.55rem + env(safe-area-inset-top, 0px));
 }

@@ -7,7 +7,7 @@
 @inherits LiveChatComponentBase
 @implements IAsyncDisposable
 
-<div class="livechat-visitor-shell @BrandClass" style="@BrandStyle" dir="@VisitorTextDirection">
+<div class="livechat-visitor-shell @BrandClass @(_chatExpanded ? "livechat-visitor-shell--expanded" : null)" style="@BrandStyle" dir="@VisitorTextDirection">
     @if (!_inboxLoadFailed)
     {
     <header class="livechat-visitor-shell__header">
@@ -44,16 +44,21 @@
             {
                 <SbHeading Level="6">@L["LiveChat"]</SbHeading>
             }
-            @if (IsEmbedded)
-            {
-                <button type="button"
-                        class="livechat-visitor-shell__close"
-                        aria-label="@L["LiveChat:CloseChat"]"
-                        title="@L["LiveChat:CloseChat"]"
-                        @onclick="RequestHostCloseAsync">
-                    <SbIcon Name="x" Size="SbSize.Sm" />
-                </button>
-            }
+            <div class="livechat-visitor-shell__header-actions">
+                <VisitorChatExpandButton Expanded="_chatExpanded"
+                                         ExpandedChanged="OnChatExpandedChanged"
+                                         Label="@ExpandChatLabel" />
+                @if (IsEmbedded)
+                {
+                    <button type="button"
+                            class="livechat-visitor-shell__close"
+                            aria-label="@L["LiveChat:CloseChat"]"
+                            title="@L["LiveChat:CloseChat"]"
+                            @onclick="RequestHostCloseAsync">
+                        <SbIcon Name="x" Size="SbSize.Sm" />
+                    </button>
+                }
+            </div>
         </SbStack>
     </header>
     }
@@ -275,15 +280,6 @@
                     </SbButton>
                 </div>
             }
-            @if (_session.HandoffMode == (int)HandoffMode.Ai)
-            {
-                <SbButton Color="SbColor.Secondary"
-                          Variant="SbButtonVariant.Outline"
-                          OnClick="@RequestHumanAsync"
-                          Disabled="@_requestingHuman">
-                    @L["LiveChat:TalkToPerson"]
-                </SbButton>
-            }
             @if (_operatorTyping)
             {
                 <div class="livechat-visitor-shell__typing" role="status" aria-live="polite" data-livechat-typing="operator">
@@ -319,6 +315,19 @@
                     </TrailingActions>
                 </ChatComposer>
             </div>
+            @if (_session.HandoffMode == (int)HandoffMode.Ai)
+            {
+                <div class="livechat-visitor-shell__handoff">
+                    <SbButton Class="livechat-visitor-shell__handoff-button"
+                              FullWidth="true"
+                              Size="SbSize.Lg"
+                              Variant="SbButtonVariant.Outline"
+                              OnClick="@RequestHumanAsync"
+                              Disabled="@_requestingHuman">
+                        @L["LiveChat:TalkToPerson"]
+                    </SbButton>
+                </div>
+            }
         </div>
     }
 </div>

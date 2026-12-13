@@ -10,17 +10,17 @@
     background-color: var(--sb-color-background);
 }
 
-.livechat-reconnect-banner {
-    flex: 0 0 auto;
-    padding: 0.4rem 0.75rem;
-    text-align: center;
-    unicode-bidi: plaintext;
-    background: var(--sb-color-warning, #f5c451);
-    color: var(--sb-color-warning-text, #1f1a0a);
-}
-
-.livechat-reconnect-banner[hidden] {
-    display: none;
+/* Expanded visitor chat covers the host page. :has() follows the shell class so the
+   reconnect banner stays inside the card instead of being painted over. */
+.livechat-embed-layout:has(.livechat-visitor-shell--expanded),
+.livechat-embed-layout.livechat-embed-layout--expanded {
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--sb-z-dropdown, 1400) + 200);
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    box-sizing: border-box;
 }
 
 .livechat-embed-layout__body {
