@@ -1,3 +1,33 @@
+---
+title: SufiTheme public navigation
+description: How public and knowledge-base menus plug into the SufiTheme shell.
+doc_id: framework.theme.public-navigation
+lang: en
+source_lang: en
+translation_status: source
+type: guide
+area: ui
+audience: [developers]
+status: active
+evidence: implemented
+edition: open
+packages:
+  - SufiChain.SufiTheme
+  - SufiChain.SufiTheme.Blazor
+  - SufiChain.SufiTheme.Blazor.Server
+  - SufiChain.SufiTheme.Blazor.WebAssembly
+  - SufiChain.SufiTheme.Blazor.WebAssembly.Bundling
+reviewed: 2026-12-14
+tags:
+  - kb/area/ui
+  - kb/audience/developers
+  - kb/status/active
+  - kb/type/guide
+  - kb/edition/open
+  - kb/evidence/implemented
+  - kb/lang/en
+---
+
 # SufiTheme Public Navigation
 
 SufiTheme does **not** ship a separate public layout component. `StandardLayouts.Public` resolves to the same shell as `StandardLayouts.Application` (see [Layouts](layouts.md)).
@@ -42,4 +72,4 @@ Combine with:
 - [Layouts](layouts.md)
 - [Configuration](configuration.md)
 - [Architecture](architecture.md)
-- SufiBlazor shell ownership: [architecture decisions](../sufi-blazor/docs/architecture/decisions.md)
+- SufiBlazor shell ownership: [SufiBlazor](https://github.com/sufi-chain/sufi-blazor)

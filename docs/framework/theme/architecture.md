@@ -1,3 +1,33 @@
+---
+title: SufiTheme architecture
+description: How SufiTheme resolves layouts and owns the application shell.
+doc_id: framework.theme.architecture
+lang: en
+source_lang: en
+translation_status: source
+type: concept
+area: ui
+audience: [developers]
+status: active
+evidence: implemented
+edition: open
+packages:
+  - SufiChain.SufiTheme
+  - SufiChain.SufiTheme.Blazor
+  - SufiChain.SufiTheme.Blazor.Server
+  - SufiChain.SufiTheme.Blazor.WebAssembly
+  - SufiChain.SufiTheme.Blazor.WebAssembly.Bundling
+reviewed: 2026-12-14
+tags:
+  - kb/area/ui
+  - kb/audience/developers
+  - kb/status/active
+  - kb/type/concept
+  - kb/edition/open
+  - kb/evidence/implemented
+  - kb/lang/en
+---
+
 # SufiTheme Architecture
 
 ## Ownership
@@ -8,7 +38,7 @@
 | SufiTheme | App shell, layouts, navigation chrome, toolbars |
 | Sufi Platform UI | Menu/toolbar contracts, `AccountLayout`, breadcrumbs (`SufiBreadcrumbs`) |
 
-Shell components formerly in SufiBlazor (`SbAppShell`, `SbSidebar`, `SbDualSidebar`, `SbTopBar`, `SbIconRail`, `SbExpandPanel`) were removed. See SufiBlazor [architecture decisions](../sufi-blazor/docs/architecture/decisions.md).
+Shell components formerly in SufiBlazor (`SbAppShell`, `SbSidebar`, `SbDualSidebar`, `SbTopBar`, `SbIconRail`, `SbExpandPanel`) were removed. See [SufiBlazor](https://github.com/sufi-chain/sufi-blazor).
 
 ## Layout resolution
 

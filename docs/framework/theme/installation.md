@@ -1,3 +1,33 @@
+---
+title: SufiTheme installation
+description: How to add the SufiTheme Server or WebAssembly packages to a host.
+doc_id: framework.theme.installation
+lang: en
+source_lang: en
+translation_status: source
+type: guide
+area: ui
+audience: [developers]
+status: active
+evidence: implemented
+edition: open
+packages:
+  - SufiChain.SufiTheme
+  - SufiChain.SufiTheme.Blazor
+  - SufiChain.SufiTheme.Blazor.Server
+  - SufiChain.SufiTheme.Blazor.WebAssembly
+  - SufiChain.SufiTheme.Blazor.WebAssembly.Bundling
+reviewed: 2026-12-14
+tags:
+  - kb/area/ui
+  - kb/audience/developers
+  - kb/status/active
+  - kb/type/guide
+  - kb/edition/open
+  - kb/evidence/implemented
+  - kb/lang/en
+---
+
 # SufiTheme Installation
 
 ## Choose the host package

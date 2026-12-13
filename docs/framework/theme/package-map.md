@@ -1,6 +1,36 @@
+---
+title: SufiTheme package map
+description: The five SufiTheme packages and what they depend on.
+doc_id: framework.theme.package-map
+lang: en
+source_lang: en
+translation_status: source
+type: reference
+area: ui
+audience: [developers]
+status: active
+evidence: implemented
+edition: open
+packages:
+  - SufiChain.SufiTheme
+  - SufiChain.SufiTheme.Blazor
+  - SufiChain.SufiTheme.Blazor.Server
+  - SufiChain.SufiTheme.Blazor.WebAssembly
+  - SufiChain.SufiTheme.Blazor.WebAssembly.Bundling
+reviewed: 2026-12-14
+tags:
+  - kb/area/ui
+  - kb/audience/developers
+  - kb/status/active
+  - kb/type/reference
+  - kb/edition/open
+  - kb/evidence/implemented
+  - kb/lang/en
+---
+
 # SufiTheme Package Map
 
-Five packages under `independent-projects/sufi-theme/src/`. Versions are pinned in the product `versions.props`.
+Five packages under `framework/`. They are versioned with `SufiVersion`.
 
 | Package | Depends on (high level) |
 | --- | --- |

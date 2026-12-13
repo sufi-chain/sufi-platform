@@ -1,27 +1,27 @@
 ---
 title: SufiChain.SufiTheme.Blazor.WebAssembly.Bundling
 type: project-readme
-area: independent-project
+area: platform
 status: active
-source_path: "independent-projects/sufi-theme/src/SufiChain.SufiTheme.Blazor.WebAssembly.Bundling/SufiChain.SufiTheme.Blazor.WebAssembly.Bundling.csproj"
+source_path: "sufi-platform/framework/SufiChain.SufiTheme.Blazor.WebAssembly.Bundling/SufiChain.SufiTheme.Blazor.WebAssembly.Bundling.csproj"
 tags:
   - project
   - ai-kb
-  - kb/area/independent-project
+  - kb/area/platform
 ---
 
 # SufiChain.SufiTheme.Blazor.WebAssembly.Bundling
 
 This README describes the `SufiChain.SufiTheme.Blazor.WebAssembly.Bundling` project.
-The project source is `independent-projects/sufi-theme/src/SufiChain.SufiTheme.Blazor.WebAssembly.Bundling/SufiChain.SufiTheme.Blazor.WebAssembly.Bundling.csproj`.
+The project source is `framework/SufiChain.SufiTheme.Blazor.WebAssembly.Bundling/SufiChain.SufiTheme.Blazor.WebAssembly.Bundling.csproj`.
 
 ## Project metadata
 
 | Field | Value |
 | --- | --- |
-| Project file | `independent-projects/sufi-theme/src/SufiChain.SufiTheme.Blazor.WebAssembly.Bundling/SufiChain.SufiTheme.Blazor.WebAssembly.Bundling.csproj` |
+| Project file | `framework/SufiChain.SufiTheme.Blazor.WebAssembly.Bundling/SufiChain.SufiTheme.Blazor.WebAssembly.Bundling.csproj` |
 | Target framework(s) | `net10.0` |
-| Project references | ../../../../sufi-platform/framework/SufiChain.SufiPlatform.Core/SufiChain.SufiPlatform.Core.csproj,../../../../sufi-platform/framework/SufiChain.SufiPlatform.UI.Abstractions/SufiChain.SufiPlatform.UI.Abstractions.csproj ../../../../sufi-platform/framework/SufiChain.SufiPlatform.Core/SufiChain.SufiPlatform.Core.csproj,../../../../sufi-platform/framework/SufiChain.SufiPlatform.UI.Abstractions/SufiChain.SufiPlatform.UI.Abstractions.csproj |
+| Project references | ../SufiChain.SufiPlatform.Core/SufiChain.SufiPlatform.Core.csproj,../SufiChain.SufiPlatform.UI.Abstractions/SufiChain.SufiPlatform.UI.Abstractions.csproj ../SufiChain.SufiPlatform.Core/SufiChain.SufiPlatform.Core.csproj,../SufiChain.SufiPlatform.UI.Abstractions/SufiChain.SufiPlatform.UI.Abstractions.csproj |
 
 ## Developer wiki
 

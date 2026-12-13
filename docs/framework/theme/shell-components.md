@@ -1,3 +1,33 @@
+---
+title: SufiTheme shell components
+description: The shell components SufiTheme uses for navigation chrome.
+doc_id: framework.theme.shell-components
+lang: en
+source_lang: en
+translation_status: source
+type: reference
+area: ui
+audience: [developers]
+status: active
+evidence: implemented
+edition: open
+packages:
+  - SufiChain.SufiTheme
+  - SufiChain.SufiTheme.Blazor
+  - SufiChain.SufiTheme.Blazor.Server
+  - SufiChain.SufiTheme.Blazor.WebAssembly
+  - SufiChain.SufiTheme.Blazor.WebAssembly.Bundling
+reviewed: 2026-12-14
+tags:
+  - kb/area/ui
+  - kb/audience/developers
+  - kb/status/active
+  - kb/type/reference
+  - kb/edition/open
+  - kb/evidence/implemented
+  - kb/lang/en
+---
+
 # SufiTheme Shell Components
 
 Chrome components under `SufiChain.SufiTheme.Blazor`. Platform-owned pieces are noted separately.

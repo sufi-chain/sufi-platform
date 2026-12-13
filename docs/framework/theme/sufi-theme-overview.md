@@ -1,3 +1,33 @@
+---
+title: SufiTheme overview
+description: What SufiTheme is and which packages a host takes.
+doc_id: framework.theme.sufi-theme-overview
+lang: en
+source_lang: en
+translation_status: source
+type: concept
+area: ui
+audience: [developers]
+status: active
+evidence: implemented
+edition: open
+packages:
+  - SufiChain.SufiTheme
+  - SufiChain.SufiTheme.Blazor
+  - SufiChain.SufiTheme.Blazor.Server
+  - SufiChain.SufiTheme.Blazor.WebAssembly
+  - SufiChain.SufiTheme.Blazor.WebAssembly.Bundling
+reviewed: 2026-12-14
+tags:
+  - kb/area/ui
+  - kb/audience/developers
+  - kb/status/active
+  - kb/type/concept
+  - kb/edition/open
+  - kb/evidence/implemented
+  - kb/lang/en
+---
+
 # SufiTheme Overview
 
 SufiTheme is the preferred shell and layout layer for Sufi Platform hosts. Use it when you need top bars, side navigation, layout variants, branding, and toolbar composition on top of Sufi Platform UI and SufiBlazor.
@@ -17,7 +47,7 @@ SufiTheme **requires Sufi Platform UI**, not SufiBlazor alone:
 
 Security primitives come from **`Volo.Abp.Security`** on the Blazor/Server packages — there is no `SufiChain.SufiPlatform.Security` package.
 
-Product source: `independent-projects/sufi-theme/` (independently versioned NuGet packages).
+Product source: `framework/SufiChain.SufiTheme*` in this repository, versioned with `SufiVersion`.
 
 ## Packages
 

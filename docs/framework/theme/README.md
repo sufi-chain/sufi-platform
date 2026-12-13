@@ -1,3 +1,33 @@
+---
+title: SufiTheme documentation
+description: Index of the SufiTheme shell and layout guides.
+doc_id: framework.theme.readme
+lang: en
+source_lang: en
+translation_status: source
+type: guide
+area: ui
+audience: [developers]
+status: active
+evidence: implemented
+edition: open
+packages:
+  - SufiChain.SufiTheme
+  - SufiChain.SufiTheme.Blazor
+  - SufiChain.SufiTheme.Blazor.Server
+  - SufiChain.SufiTheme.Blazor.WebAssembly
+  - SufiChain.SufiTheme.Blazor.WebAssembly.Bundling
+reviewed: 2026-12-14
+tags:
+  - kb/area/ui
+  - kb/audience/developers
+  - kb/status/active
+  - kb/type/guide
+  - kb/edition/open
+  - kb/evidence/implemented
+  - kb/lang/en
+---
+
 # SufiTheme Documentation
 
 ![SufiTheme](assets/sufi-theme-baner.png)
@@ -27,5 +57,5 @@ SufiTheme is the official Blazor shell and layout product for Sufi Platform host
 
 ## Related
 
-- SufiBlazor docs: `../sufi-blazor/docs/README.md`
-- Platform docs: `../../sufi-platform/docs/`
+- SufiBlazor docs: https://github.com/sufi-chain/sufi-blazor
+- Platform docs: [index](../../index.md)

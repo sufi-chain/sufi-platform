@@ -1,27 +1,27 @@
 ---
 title: SufiChain.SufiTheme
 type: project-readme
-area: independent-project
+area: platform
 status: active
-source_path: "independent-projects/sufi-theme/src/SufiChain.SufiTheme/SufiChain.SufiTheme.csproj"
+source_path: "sufi-platform/framework/SufiChain.SufiTheme/SufiChain.SufiTheme.csproj"
 tags:
   - project
   - ai-kb
-  - kb/area/independent-project
+  - kb/area/platform
 ---
 
 # SufiChain.SufiTheme
 
 This README describes the `SufiChain.SufiTheme` project.
-The project source is `independent-projects/sufi-theme/src/SufiChain.SufiTheme/SufiChain.SufiTheme.csproj`.
+The project source is `framework/SufiChain.SufiTheme/SufiChain.SufiTheme.csproj`.
 
 ## Project metadata
 
 | Field | Value |
 | --- | --- |
-| Project file | `independent-projects/sufi-theme/src/SufiChain.SufiTheme/SufiChain.SufiTheme.csproj` |
+| Project file | `framework/SufiChain.SufiTheme/SufiChain.SufiTheme.csproj` |
 | Target framework(s) | `net10.0` |
-| Project references | ../../../../sufi-platform/framework/SufiChain.SufiPlatform.UI.Abstractions/SufiChain.SufiPlatform.UI.Abstractions.csproj |
+| Project references | ../SufiChain.SufiPlatform.UI.Abstractions/SufiChain.SufiPlatform.UI.Abstractions.csproj |
 
 ## Developer wiki
 

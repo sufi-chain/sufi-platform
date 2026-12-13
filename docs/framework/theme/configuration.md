@@ -1,3 +1,33 @@
+---
+title: SufiTheme configuration
+description: Host options for SufiTheme layouts, branding, and styles.
+doc_id: framework.theme.configuration
+lang: en
+source_lang: en
+translation_status: source
+type: guide
+area: ui
+audience: [developers]
+status: active
+evidence: implemented
+edition: open
+packages:
+  - SufiChain.SufiTheme
+  - SufiChain.SufiTheme.Blazor
+  - SufiChain.SufiTheme.Blazor.Server
+  - SufiChain.SufiTheme.Blazor.WebAssembly
+  - SufiChain.SufiTheme.Blazor.WebAssembly.Bundling
+reviewed: 2026-12-14
+tags:
+  - kb/area/ui
+  - kb/audience/developers
+  - kb/status/active
+  - kb/type/guide
+  - kb/edition/open
+  - kb/evidence/implemented
+  - kb/lang/en
+---
+
 # SufiTheme Configuration
 
 Host-level knobs for SufiTheme. Configure in the host module with `Configure<SufiThemeBlazorOptions>(...)`.

@@ -1,27 +1,27 @@
 ---
 title: SufiChain.SufiTheme.Blazor
 type: project-readme
-area: independent-project
+area: platform
 status: active
-source_path: "independent-projects/sufi-theme/src/SufiChain.SufiTheme.Blazor/SufiChain.SufiTheme.Blazor.csproj"
+source_path: "sufi-platform/framework/SufiChain.SufiTheme.Blazor/SufiChain.SufiTheme.Blazor.csproj"
 tags:
   - project
   - ai-kb
-  - kb/area/independent-project
+  - kb/area/platform
 ---
 
 # SufiChain.SufiTheme.Blazor
 
 This README describes the `SufiChain.SufiTheme.Blazor` project.
-The project source is `independent-projects/sufi-theme/src/SufiChain.SufiTheme.Blazor/SufiChain.SufiTheme.Blazor.csproj`.
+The project source is `framework/SufiChain.SufiTheme.Blazor/SufiChain.SufiTheme.Blazor.csproj`.
 
 ## Project metadata
 
 | Field | Value |
 | --- | --- |
-| Project file | `independent-projects/sufi-theme/src/SufiChain.SufiTheme.Blazor/SufiChain.SufiTheme.Blazor.csproj` |
+| Project file | `framework/SufiChain.SufiTheme.Blazor/SufiChain.SufiTheme.Blazor.csproj` |
 | Target framework(s) | `net10.0` |
-| Project references | ../../../../sufi-platform/framework/SufiChain.SufiPlatform.Core/SufiChain.SufiPlatform.Core.csproj,../../../../sufi-platform/framework/SufiChain.SufiPlatform.UI.Blazor/SufiChain.SufiPlatform.UI.Blazor.csproj ../SufiChain.SufiTheme/SufiChain.SufiTheme.csproj |
+| Project references | ../SufiChain.SufiPlatform.Core/SufiChain.SufiPlatform.Core.csproj,../SufiChain.SufiPlatform.UI.Blazor/SufiChain.SufiPlatform.UI.Blazor.csproj ../SufiChain.SufiTheme/SufiChain.SufiTheme.csproj |
 
 ## Developer wiki
 
