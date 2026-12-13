@@ -6,6 +6,9 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="..\..\..\..\..\test\_shared\SourceTree.cs" Link="Infrastructure\SourceTree.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\src\SufiChain.SufiPlatform.SufiCom.Chat.Bot.Application\SufiChain.SufiPlatform.SufiCom.Chat.Bot.Application.csproj" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNetTestSdkVersion)" />
     <PackageReference Include="Shouldly" Version="$(ShouldlyVersion)" />

@@ -7,6 +7,9 @@
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="..\..\_shared\SourceTree.cs" Link="Infrastructure\SourceTree.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../../../modules/openiddict/src/SufiChain.SufiPlatform.OpenIddict.AspNetCore/SufiChain.SufiPlatform.OpenIddict.AspNetCore.csproj" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNetTestSdkVersion)" />
