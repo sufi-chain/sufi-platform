@@ -4,12 +4,12 @@ using Xunit;
 
 namespace SufiChain.SufiPlatform.CLI.Tests;
 
-public class ProModuleCatalogCalendarHooshvareTests
+public class ModuleCatalogCalendarHooshvareTests
 {
     [Fact]
     public void Catalog_Still_Lists_Calendar_Hooshvare_Shim_Types()
     {
-        var module = ProModuleCatalog.CreateAll().Single(item => item.Key == "calendar-hooshvare");
+        var module = ModuleCatalog.CreateAll().Single(item => item.Key == "calendar-hooshvare");
 
         module.DisplayName.ShouldBe("Calendar Hooshvare");
         module.DependsOn.ShouldBe(["calendar", "ai-hooshvare"]);

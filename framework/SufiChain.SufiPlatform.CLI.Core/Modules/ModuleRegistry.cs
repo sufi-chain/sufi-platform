@@ -15,7 +15,7 @@ public class ModuleRegistry
         RegisterInfrastructureModules();
         RegisterAdminModules();
         RegisterFeatureModules();
-        RegisterProModules();
+        RegisterPublishedModules();
     }
     
     private void RegisterCoreModules()
@@ -383,9 +383,9 @@ public class ModuleRegistry
         });
     }
 
-    private void RegisterProModules()
+    private void RegisterPublishedModules()
     {
-        foreach (var module in ProModuleCatalog.CreateAll())
+        foreach (var module in ModuleCatalog.CreateAll())
         {
             Register(module);
         }

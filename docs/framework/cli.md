@@ -15,7 +15,7 @@ dotnet tool install --global SufiChain.SufiPlatform.CLI
 sufi --version
 ```
 
-beta.12 installs the tool from nuget.org only. The private feed `nuget.sufichain.com` is not part of this version.
+Install the tool from nuget.org.
 
 ### Update the CLI
 
@@ -37,13 +37,11 @@ dotnet tool uninstall --global SufiChain.SufiPlatform.CLI
 
 | Command | Purpose |
 | --- | --- |
-| `sufi login` | Sign in to the console and store a private credential |
-| `sufi logout` | Delete the stored credential |
-| `sufi new` | Start interactive solution generation. Requires `sufi login` |
-| `sufi new <Name>` | Generate a solution non-interactively. Requires `sufi login` |
-| `sufi new --list-modules` | List modules. Does not require login |
+| `sufi new` | Start interactive solution generation. Does not ask for a login or a licence |
+| `sufi new <Name>` | Generate a solution non-interactively |
+| `sufi new --list-modules` | List every module in `ModuleCatalog` |
 | `sufi list` | List available templates |
-| `sufi help` | Show command help |
+| `sufi help` | Show command help in English, Persian, Arabic, or Spanish |
 | `sufi version` or `sufi --version` | Show CLI version |
 
 
@@ -59,8 +57,7 @@ dotnet tool uninstall --global SufiChain.SufiPlatform.CLI
 | `--connection-string` | Provide the initial database connection string | Optional |
 | `--modules` | Add optional modules | Core modules are still included |
 | `-o`, `--output` | Choose the output directory | Defaults to the current directory |
-| `--list-modules` | Show available modules and exit | Does not require `sufi login` |
-| `--license` | `free` or `paid` | Default `free`. Requests a licence while creating the host |
+| `--list-modules` | Show available modules and exit | Includes every published module |
 | `--no-interactive` | Force non-interactive mode | Requires a solution name |
 
 
@@ -159,17 +156,15 @@ When you choose EF Core, you can select from these providers:
 - SQLite
 
 
-## beta.12 licence and feeds
+## Packages and images
 
-`sufi login` stores the console credential at `~/.sufi/cli-credential.json`. On Unix the file mode is `0600` and the directory mode is `0700`. The public client id is `SufiPlatform_CLI`. The default authority is `https://console.sufichain.com`.
+`sufi new` does not ask you to sign in, does not call a SaaS licence API, and does not write a licensing section into `appsettings.json`.
 
-`sufi new` asks the console for a licence before it writes the solution. A free key is written to `data/ce-license.json`, and `SufiLicensing` is added to `appsettings.json`, so the first run is licensed. A paid request is written to `data/license-request.json` and no token is written. Setup is not complete until a valid key exists. Without a stored login the command prints `run `sufi login` first`.
+`ModuleCatalog` offers the published modules: `ai-hooshvare`, `branding`, `calendar-hooshvare`, `cms`, `crm`, `dashboard`, `finance`, `forms`, `helpdesk`, `saas`, and `suficom`. `InstallPublishedModulesStep` adds the selected packages from nuget.org. Module ids are unchanged.
 
-Limits come from the SaaS plan. An empty user limit, storage limit, or expiry means unlimited. The free plan is seeded with 100 users, 100 GiB, and no expiry. Renew signs a new file from the plan's current limits.
+Generated solutions restore packages from nuget.org. The optional `cms-public` image is `sufichain/cms-public` on Docker Hub.
 
-An offline licence is a signed file. Download it from the licence-keys page, or from **Licence** on a host that already has an offline file (`/panel/admin/licensing`). On a self-hosted install, import that file on the same page. The host checks the signature, the claims, and the offline flag. A changed file or an expired file is refused. An offline file does not need the daily confirm. See [Licensing](licensing.md).
-
-Generated solutions restore packages from nuget.org. The optional `cms-public` image is `sufichain/cms-public` on Docker Hub. Publishing that image, and publishing `SufiChain.SufiPlatform.Licensing.Runtime` to nuget.org, is a DevOps follow-up. The package packs at `0.1.0-alpha.2.0.0`.
+Files written by `sufi new` from `templates/app` are under the MIT License. The Sufi Platform framework and modules remain AGPL-3.0-only.
 
 ## Troubleshooting
 

@@ -107,6 +107,7 @@ namespace MyCompanyName.MyProjectName
         {
             var configuration = context.Services.GetConfiguration();
             var hostingEnvironment = context.Services.GetHostingEnvironment();
+            context.Services.AddSufiPublicRateLimiter();
 
             // Add Blazor with Interactive Server for authentication UI (login forms, tenant selector)
             // Login form uses native POST so sign-in runs in HTTP request context and cookie is set.
@@ -304,6 +305,7 @@ namespace MyCompanyName.MyProjectName
             app.UseCorrelationId();
             app.UseStaticFiles();
             app.UseRouting();
+            app.UseSufiPublicRateLimiter();
             app.UseCors();
             app.UseAuthentication();
             app.UseAbpOpenIddictValidation();
@@ -325,6 +327,8 @@ namespace MyCompanyName.MyProjectName
 
             app.UseConfiguredEndpoints(endpoints =>
             {
+                endpoints.MapSufiErrorEndpoint();
+
                 // Map Blazor Static SSR components for authentication pages
                 endpoints.MapRazorComponents<App>()
                     .AddInteractiveServerRenderMode()

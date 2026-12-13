@@ -9,7 +9,8 @@
     <Product>Sufi Platform</Product>
     <Version>$(SufiVersion)</Version>
     <Copyright>Copyright © Sufi Chain Intelligent Solutions $([System.DateTime]::Now.Year)</Copyright>
-    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <!-- Generated solutions from templates/app are MIT. The framework stays AGPL-3.0-only. -->
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://sufichain.com</PackageProjectUrl>
     <RepositoryUrl>https://github.com/sufi-chain/sufi-platform.git</RepositoryUrl>
     <RepositoryType>git</RepositoryType>

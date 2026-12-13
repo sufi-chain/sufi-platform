@@ -47,6 +47,7 @@
   <!-- </TEMPLATE-REMOVE> -->
   <!-- <TEMPLATE-REMOVE> -->
   <ItemGroup>
+    <ProjectReference Include="..\..\..\..\..\framework\SufiChain.SufiPlatform.AspNetCore\SufiChain.SufiPlatform.AspNetCore.csproj" />
     <!-- Framework OpenIddict authorization endpoints -->
     <ProjectReference Include="..\..\..\..\..\framework\SufiChain.SufiPlatform.AspNetCore.Authentication.OpenIdConnect\SufiChain.SufiPlatform.AspNetCore.Authentication.OpenIdConnect.csproj" />
     <PackageReference Include="Volo.Abp.AspNetCore.Authentication.OAuth" Version="$(AbpVersion)" />
@@ -122,6 +123,7 @@
 		<PackageReference Include="SufiChain.SufiTheme.Blazor.Server" Version="$(SufiThemeVersion)" />
 		<PackageReference Include="SufiChain.SufiPlatform.UI.Blazor.Server" Version="$(SufiVersion)" />
 		<PackageReference Include="Volo.Abp.AspNetCore.Authentication.OAuth" Version="$(AbpVersion)" />
+		<PackageReference Include="SufiChain.SufiPlatform.AspNetCore" Version="$(SufiVersion)" />
 		<PackageReference Include="SufiChain.SufiPlatform.AspNetCore.Authentication.OpenIdConnect" Version="$(SufiVersion)" />
 		<PackageReference Include="SufiChain.SufiPlatform.AspNetCore.Authentication.Server" Version="$(SufiVersion)" />
 		<PackageReference Include="SufiChain.SufiPlatform.Identity.Blazor" Version="$(SufiVersion)" />

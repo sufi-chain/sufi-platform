@@ -18,6 +18,7 @@ using SufiChain.SufiPlatform.Account;
 using SufiChain.SufiPlatform.Account.Blazor;
 using SufiChain.SufiPlatform.SufiAI;
 using SufiChain.SufiPlatform.SufiAI.Blazor;
+using SufiChain.SufiPlatform.AspNetCore;
 using SufiChain.SufiPlatform.AspNetCore.Authentication.OpenIdConnect;
 using SufiChain.SufiPlatform.AspNetCore.Authentication.Server;
 using SufiChain.SufiPlatform.AuditLogging;
@@ -261,6 +262,7 @@ public class DemoAppModule : AbpModule
     {
         var hostingEnvironment = context.Services.GetHostingEnvironment();
         var configuration = context.Services.GetConfiguration();
+        context.Services.AddSufiPublicRateLimiter();
 
         // Add Blazor Web App services (Server-side interactive)
         context.Services.AddRazorComponents()
@@ -538,6 +540,7 @@ public class DemoAppModule : AbpModule
         app.UseCorrelationId();
         app.UseStaticFiles();
         app.UseRouting();
+        app.UseSufiPublicRateLimiter();
         app.UseCors();
         app.UseUnitOfWork();
         app.UseAuthentication();
@@ -567,6 +570,8 @@ public class DemoAppModule : AbpModule
 
         app.UseConfiguredEndpoints(endpoints =>
         {
+            endpoints.MapSufiErrorEndpoint();
+
             // Minimal health endpoint for Docker/load-balancer connectivity checks
             endpoints.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 

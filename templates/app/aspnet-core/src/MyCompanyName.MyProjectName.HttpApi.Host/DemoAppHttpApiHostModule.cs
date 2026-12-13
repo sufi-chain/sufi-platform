@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.OpenApi;
+using SufiChain.SufiPlatform.AspNetCore;
 using SufiChain.SufiPlatform.SufiAI;
 using Volo.Abp.Autofac;
 using Volo.Abp.AspNetCore.MultiTenancy;
@@ -125,6 +126,7 @@ namespace MyCompanyName.MyProjectName
         {
             var configuration = context.Services.GetConfiguration();
             var hostingEnvironment = context.Services.GetHostingEnvironment();
+            context.Services.AddSufiPublicRateLimiter();
 
             ConfigureConventionalControllers();
             ConfigureAuthentication(context, configuration);
@@ -265,6 +267,7 @@ namespace MyCompanyName.MyProjectName
             app.UseCorrelationId();
             app.UseStaticFiles();
             app.UseRouting();
+            app.UseSufiPublicRateLimiter();
             app.UseCors();
             app.UseAuthentication();
             app.UseJwtTokenMiddleware();
@@ -291,7 +294,10 @@ namespace MyCompanyName.MyProjectName
             app.UseAuditing();
             app.UseAbpSerilogEnrichers();
 
-            app.UseConfiguredEndpoints();
+            app.UseConfiguredEndpoints(endpoints =>
+            {
+                endpoints.MapSufiErrorEndpoint();
+            });
         }
     }
 }

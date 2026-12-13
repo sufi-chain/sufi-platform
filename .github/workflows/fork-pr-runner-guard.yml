@@ -1,0 +1,42 @@
+name: Fork pull request runner guard
+
+# Fork pull requests must not select a private runner.
+# This job uses a GitHub-hosted runner, reads workflow files, and does not execute them.
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  reject-private-runners:
+    if: github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject workflows that select a private runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          label='self-'"hosted"
+          names="$(gh api --paginate "repos/${HEAD_REPO}/contents/.github/workflows?ref=${HEAD_SHA}" --jq '.[] | select(.type=="file") | .name')"
+          if [ -z "${names}" ]; then
+            echo "No workflow files to scan."
+            exit 0
+          fi
+          fail=0
+          for name in ${names}; do
+            gh api "repos/${HEAD_REPO}/contents/.github/workflows/${name}?ref=${HEAD_SHA}" --jq .content | base64 -d > "/tmp/${name}"
+            if grep -Eiq "${label}" "/tmp/${name}"; then
+              echo "Fork pull requests must not select a private runner: ${name}"
+              fail=1
+            fi
+          done
+          exit "${fail}"

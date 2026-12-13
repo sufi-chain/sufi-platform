@@ -1,22 +1,25 @@
 #!/usr/bin/env bash
-# Guard the open-source OTP / channels surface: no pro-modules, commercial-modules,
-# or the private commercial OTP vendor name. Historical pro-module test hosts under
-# other test/ trees are out of scope for #435 (see test/suficom-channels README).
+# Guard project files against private commercial packages.
+# The published module ids (ai-hooshvare, branding, calendar-hooshvare, cms,
+# crm, dashboard, finance, forms, helpdesk, suficom) are allowed.
+# test/saas and test/licensing stay until a later wave and are not scanned here.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 fail=0
-# Split so this script file itself does not contain the forbidden token.
+# Split so this script file itself does not contain the forbidden vendor token.
 vendor_pat='fa''nap'
+commercial_pat='SufiSaas|sufi-saas|sufi-licensing|commercial-modules|sufi-channels-'"${vendor_pat}"
 
 scan_paths=(
   "${root}/modules/suficom-channels"
   "${root}/test/suficom-channels"
   "${root}/framework/SufiChain.SufiPlatform.SufiCom.Abstractions"
   "${root}/framework/SufiChain.SufiPlatform.CLI.Core/Modules"
+  "${root}/templates"
 )
 
-echo "no-pro-references: scanning OSS OTP / channels surface under ${root}"
+echo "no-pro-references: scanning for private commercial packages under ${root}"
 
 for path in "${scan_paths[@]}"; do
   if [[ ! -d "${path}" ]]; then
@@ -26,14 +29,13 @@ for path in "${scan_paths[@]}"; do
   fi
 
   while IFS= read -r -d '' file; do
-    if grep -Eiq 'pro-modules|commercial-modules' "${file}"; then
-      echo "ERROR: ${file} references pro-modules or commercial-modules" >&2
+    if grep -Eiq "${commercial_pat}" "${file}"; then
+      echo "ERROR: ${file} references a private commercial package" >&2
       fail=1
     fi
   done < <(find "${path}" \( -name '*.csproj' -o -name '*.props' -o -name '*.slnx' \) -print0 2>/dev/null)
 done
 
-# Private commercial OTP vendor must not appear anywhere in the public platform checkout.
 while IFS= read -r -d '' file; do
   case "${file}" in
     */bin/*|*/obj/*|*/.git/*|*/checks/no-pro-references.sh) continue ;;
