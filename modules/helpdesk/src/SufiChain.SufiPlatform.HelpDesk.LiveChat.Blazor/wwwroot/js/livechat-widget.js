@@ -161,6 +161,9 @@ if (typeof module === "object" && module.exports) {
   // Messages the /support/chat iframe posts to the host page (#464).
   var MSG_READY = "sufi-lc:ready";
   var MSG_CLOSE = "sufi-lc:close";
+  var MSG_EXPAND = "sufi-lc:expand";
+  var MSG_COLLAPSE = "sufi-lc:collapse";
+  var MSG_EXPAND_ACK = "sufi-lc:expand-ack";
 
   function camelizeKey(key) {
     if (!key) return key;
@@ -435,7 +438,8 @@ if (typeof module === "object" && module.exports) {
     var frame = document.createElement("iframe");
     frame.className = "sufi-lc-frame";
     frame.title = cfg.headerTitle;
-    frame.setAttribute("allow", "clipboard-write");
+    frame.setAttribute("allow", "clipboard-write; fullscreen");
+    frame.setAttribute("allowfullscreen", "");
     frame.hidden = true;
 
     panel.appendChild(bar);
@@ -505,8 +509,43 @@ if (typeof module === "object" && module.exports) {
         showReady();
       } else if (type === MSG_CLOSE) {
         closePanel();
+      } else if (type === MSG_EXPAND) {
+        setHostExpanded(true);
+      } else if (type === MSG_COLLAPSE) {
+        setHostExpanded(false);
       }
     });
+
+    var scrollLock = null;
+
+    function lockPageScroll(on) {
+      if (on) {
+        if (scrollLock) return;
+        scrollLock = {
+          html: document.documentElement.style.overflow,
+          body: document.body.style.overflow
+        };
+        document.documentElement.style.overflow = "hidden";
+        document.body.style.overflow = "hidden";
+        return;
+      }
+      if (!scrollLock) return;
+      document.documentElement.style.overflow = scrollLock.html;
+      document.body.style.overflow = scrollLock.body;
+      scrollLock = null;
+    }
+
+    function setHostExpanded(expanded) {
+      root.classList.toggle("sufi-lc-root--expanded", !!expanded);
+      lockPageScroll(!!expanded);
+      try {
+        if (frame.contentWindow) {
+          frame.contentWindow.postMessage(
+            { type: MSG_EXPAND_ACK, expanded: !!expanded },
+            frameOrigin || "*");
+        }
+      } catch (_) {}
+    }
 
     function openPanel() {
       panel.hidden = false;
@@ -519,6 +558,7 @@ if (typeof module === "object" && module.exports) {
     }
 
     function closePanel() {
+      setHostExpanded(false);
       panel.hidden = true;
       launcher.hidden = false;
       if (teaser) teaser.hidden = false;

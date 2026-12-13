@@ -1,0 +1,26 @@
+<button type="button"
+        class="livechat-visitor-shell__expand"
+        data-icon="@IconName"
+        aria-pressed="@Pressed"
+        aria-label="@Label"
+        title="@Label"
+        @onclick="ToggleAsync">
+    <SbIcon Name="@IconName" Size="SbSize.Sm" />
+</button>
+
+@code {
+    [Parameter]
+    public bool Expanded { get; set; }
+
+    [Parameter]
+    public string? Label { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> ExpandedChanged { get; set; }
+
+    private string IconName => Expanded ? "minimize" : "maximize";
+
+    private string Pressed => Expanded ? "true" : "false";
+
+    private Task ToggleAsync() => ExpandedChanged.InvokeAsync(!Expanded);
+}

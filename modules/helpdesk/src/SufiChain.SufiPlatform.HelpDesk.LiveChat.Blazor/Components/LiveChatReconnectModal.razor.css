@@ -1,0 +1,100 @@
+.livechat-reconnect-banner {
+    display: none;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    text-align: start;
+    unicode-bidi: plaintext;
+    background: var(--sb-color-surface);
+    color: var(--sb-color-text);
+    border-bottom: 1px solid var(--sb-color-border-subtle, var(--sb-color-border));
+    font-size: 0.875rem;
+    line-height: 1.4;
+    z-index: 2;
+}
+
+.livechat-reconnect-banner[hidden] {
+    display: none !important;
+}
+
+.livechat-reconnect-banner.livechat-reconnect-banner--visible {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.livechat-reconnect-banner[data-phase="failed"],
+.livechat-reconnect-banner[data-phase="rejected"],
+.livechat-reconnect-banner[data-phase="resume-failed"] {
+    background: var(--sb-color-warning-subtle, color-mix(in srgb, var(--sb-color-warning) 16%, var(--sb-color-surface)));
+}
+
+.livechat-reconnect-banner[data-phase="reconnected"] {
+    background: var(--sb-color-success-subtle, color-mix(in srgb, var(--sb-color-success) 16%, var(--sb-color-surface)));
+}
+
+.livechat-reconnect-banner__line {
+    display: none;
+    margin: 0;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.livechat-reconnect-banner[data-phase="reconnecting"] .livechat-reconnect-banner__reconnecting,
+.livechat-reconnect-banner[data-phase="retrying"] .livechat-reconnect-banner__reconnecting,
+.livechat-reconnect-banner[data-phase="reconnected"] .livechat-reconnect-banner__reconnected,
+.livechat-reconnect-banner[data-phase="failed"] .livechat-reconnect-banner__failed,
+.livechat-reconnect-banner[data-phase="rejected"] .livechat-reconnect-banner__rejected,
+.livechat-reconnect-banner[data-phase="resume-failed"] .livechat-reconnect-banner__failed,
+.livechat-reconnect-banner[data-phase="paused"] .livechat-reconnect-banner__paused,
+.livechat-reconnect-banner[data-phase="offline"] .livechat-reconnect-banner__offline {
+    display: block;
+}
+
+.livechat-reconnect-banner__actions {
+    display: none;
+    flex: 0 0 auto;
+    gap: 0.5rem;
+}
+
+.livechat-reconnect-banner[data-phase="failed"] .livechat-reconnect-banner__actions,
+.livechat-reconnect-banner[data-phase="rejected"] .livechat-reconnect-banner__actions,
+.livechat-reconnect-banner[data-phase="resume-failed"] .livechat-reconnect-banner__actions,
+.livechat-reconnect-banner[data-phase="paused"] .livechat-reconnect-banner__actions {
+    display: flex;
+}
+
+.livechat-reconnect-banner[data-phase="failed"] #components-resume-button,
+.livechat-reconnect-banner[data-phase="rejected"] #components-reconnect-button,
+.livechat-reconnect-banner[data-phase="rejected"] #components-resume-button,
+.livechat-reconnect-banner[data-phase="resume-failed"] #components-reconnect-button,
+.livechat-reconnect-banner[data-phase="paused"] #components-reconnect-button,
+.livechat-reconnect-banner[data-phase="paused"] #components-reload-button {
+    display: none;
+}
+
+.livechat-reconnect-banner__button {
+    appearance: none;
+    min-height: 44px;
+    padding: 0.4rem 0.875rem;
+    border-radius: var(--sb-radius-md, 0.75rem);
+    border: 1px solid var(--sb-color-border-subtle, var(--sb-color-border));
+    background: var(--sb-color-surface);
+    color: var(--sb-color-text);
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.livechat-reconnect-banner__button:hover,
+.livechat-reconnect-banner__button:focus-visible {
+    background: var(--sb-color-surface-hover, color-mix(in srgb, var(--sb-color-text) 8%, var(--sb-color-surface)));
+}
+
+.livechat-reconnect-banner__button:focus-visible {
+    outline: var(--sb-focus-ring-width, 2px) solid var(--sb-focus-ring-color, var(--sb-color-primary));
+    outline-offset: 2px;
+}

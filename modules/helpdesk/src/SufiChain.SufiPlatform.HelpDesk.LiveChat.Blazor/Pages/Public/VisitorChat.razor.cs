@@ -256,6 +256,81 @@ public partial class VisitorChat : LiveChatComponentBase, IAsyncDisposable
         }
     }
 
+    private bool _chatExpanded;
+    private bool _expandChromeBound;
+    private DotNetObjectReference<VisitorChat>? _expandRef;
+
+    private string ExpandChatLabel => _chatExpanded
+        ? L["LiveChat:CollapseChat"]
+        : L["LiveChat:ExpandChat"];
+
+    private async Task OnChatExpandedChanged(bool expanded)
+    {
+        _chatExpanded = expanded;
+        await ApplyChatExpandedAsync();
+    }
+
+    private async Task ApplyChatExpandedAsync()
+    {
+        var module = await GetEmbedModuleAsync();
+        if (module is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await module.InvokeVoidAsync("setChatExpanded", _chatExpanded);
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (JSException)
+        {
+        }
+    }
+
+    /// <summary>Escape, or the browser leaving fullscreen, returns the chat to its embedded size.</summary>
+    [JSInvokable]
+    public async Task CollapseChatFromHost()
+    {
+        if (!_chatExpanded)
+        {
+            return;
+        }
+
+        _chatExpanded = false;
+        await ApplyChatExpandedAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task BindChatChromeAsync()
+    {
+        if (_expandChromeBound || !IsInteractive)
+        {
+            return;
+        }
+
+        _expandChromeBound = true;
+        var module = await GetEmbedModuleAsync();
+        if (module is null)
+        {
+            return;
+        }
+
+        _expandRef = DotNetObjectReference.Create(this);
+        try
+        {
+            await module.InvokeVoidAsync("bindChatChrome", _expandRef);
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (JSException)
+        {
+        }
+    }
+
     private async Task RequestHostCloseAsync()
     {
         var module = await GetEmbedModuleAsync();
@@ -415,6 +490,7 @@ public partial class VisitorChat : LiveChatComponentBase, IAsyncDisposable
 
         if (IsInteractive)
         {
+            await BindChatChromeAsync();
             await NotifyHostReadyAsync();
         }
 
@@ -2168,6 +2244,9 @@ public partial class VisitorChat : LiveChatComponentBase, IAsyncDisposable
         CancelAiResponseFollowUpPolling();
         CancelHubFallbackPolling();
         CancelPresencePolling();
+
+        _expandRef?.Dispose();
+        _expandRef = null;
 
         if (_embedModule is not null)
         {

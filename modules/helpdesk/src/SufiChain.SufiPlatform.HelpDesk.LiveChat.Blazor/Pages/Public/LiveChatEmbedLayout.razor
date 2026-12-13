@@ -5,7 +5,6 @@
 @inject IThemeSwitchService ThemeSwitchService
 @inject NavigationManager Navigation
 @inject IJSRuntime Js
-@inject Microsoft.Extensions.Localization.IStringLocalizer<SufiChain.SufiPlatform.HelpDesk.LiveChat.Localization.LiveChatResource> L
 @implements IDisposable
 
 @*
@@ -16,9 +15,7 @@
 
 <SbThemeProvider Theme="@_currentTheme" Direction="@_direction">
     <div class="livechat-embed-layout">
-        <div id="livechat-reconnect-banner" class="livechat-reconnect-banner" role="status" hidden>
-            @_offlineText
-        </div>
+        <LiveChatReconnectModal />
         <SufiPageAlert />
         <div class="livechat-embed-layout__body">
             @Body
@@ -33,14 +30,12 @@
     private bool? _hostIsDark;
 
     private bool _insetLoaded;
-    private string _offlineText = "Offline, reconnecting…";
 
     [CascadingParameter(Name = "SufiResolvedThemeIsDark")]
     public bool? ResolvedThemeIsDark { get; set; }
 
     protected override void OnInitialized()
     {
-        _offlineText = L["LiveChat:OfflineReconnecting"];
         var culture = System.Globalization.CultureInfo.CurrentUICulture;
         _direction = culture.TextInfo.IsRightToLeft ? SbDirection.Rtl : SbDirection.Ltr;
         _hostIsDark = LiveChatEmbedTheme.ParseIsDark(Navigation.Uri);

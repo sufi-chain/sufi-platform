@@ -1,0 +1,27 @@
+@using SufiChain.SufiPlatform.HelpDesk.LiveChat.Localization
+@inject Microsoft.Extensions.Localization.IStringLocalizer<LiveChatResource> L
+
+@*
+    Replaces Blazor's default white "Rejoining the server..." overlay on the visitor chat.
+    The element id is the one DefaultReconnectionHandler looks up. While it is in the DOM,
+    the framework toggles components-reconnect-* classes and fires components-reconnect-state-changed
+    instead of injecting DefaultReconnectDisplay. livechat-embed.js turns that into this banner.
+*@
+<div id="components-reconnect-modal"
+     class="livechat-reconnect-banner"
+     role="status"
+     aria-live="polite"
+     data-nosnippet
+     hidden>
+    <p class="livechat-reconnect-banner__line livechat-reconnect-banner__reconnecting">@L["LiveChat:Reconnecting"]</p>
+    <p class="livechat-reconnect-banner__line livechat-reconnect-banner__reconnected">@L["LiveChat:Reconnected"]</p>
+    <p class="livechat-reconnect-banner__line livechat-reconnect-banner__failed">@L["LiveChat:ReconnectFailed"]</p>
+    <p class="livechat-reconnect-banner__line livechat-reconnect-banner__rejected">@L["LiveChat:ReconnectRejected"]</p>
+    <p class="livechat-reconnect-banner__line livechat-reconnect-banner__paused">@L["LiveChat:ReconnectPaused"]</p>
+    <p class="livechat-reconnect-banner__line livechat-reconnect-banner__offline">@L["LiveChat:OfflineReconnecting"]</p>
+    <div class="livechat-reconnect-banner__actions">
+        <button type="button" id="components-reconnect-button" class="livechat-reconnect-banner__button">@L["LiveChat:ReconnectRetry"]</button>
+        <button type="button" id="components-resume-button" class="livechat-reconnect-banner__button">@L["LiveChat:ReconnectResume"]</button>
+        <button type="button" id="components-reload-button" class="livechat-reconnect-banner__button">@L["LiveChat:ReconnectReload"]</button>
+    </div>
+</div>

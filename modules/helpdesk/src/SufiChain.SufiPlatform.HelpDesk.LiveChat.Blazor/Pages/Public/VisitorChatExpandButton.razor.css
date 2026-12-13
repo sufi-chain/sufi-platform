@@ -1,0 +1,27 @@
+.livechat-visitor-shell__expand {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    min-width: 44px;
+    min-height: 44px;
+    margin-inline-start: 0;
+    border: 0;
+    border-radius: var(--sb-radius-full, 999px);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    flex: 0 0 auto;
+}
+
+.livechat-visitor-shell__expand:hover,
+.livechat-visitor-shell__expand:focus-visible {
+    background: var(--sb-color-surface-hover, color-mix(in srgb, currentColor 10%, transparent));
+}
+
+.livechat-visitor-shell__expand:focus-visible {
+    outline: var(--sb-focus-ring-width, 2px) solid var(--sb-focus-ring-color, var(--sb-color-primary));
+    outline-offset: 2px;
+}
