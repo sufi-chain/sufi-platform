@@ -42,7 +42,7 @@ Accepted decisions for the Sufi Platform framework and first-party modules. Hist
 
 **Decision:** Product UI is Blazor (Server and/or WebAssembly) with `SufiComponentBase`, SufiBlazor (`Sb*` components), and SufiTheme. Do not introduce Blazorise or ABP UI components for new work.
 
-**Consequences:** Shared chrome and interactive controls stay in independent products; modules compose them through platform UI abstractions.
+**Consequences:** Interactive controls stay in SufiBlazor. SufiTheme shell chrome lives in this repository. Modules compose both through platform UI abstractions.
 
 ### ADR-005: Versions centralized in `versions.props`
 

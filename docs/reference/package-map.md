@@ -114,10 +114,18 @@ Source folders under `modules/` use short names. Package segments follow the tab
 
 ## Independent products
 
-SufiBlazor and SufiTheme are versioned separately. Capability-level links may appear here; component and layout docs stay in:
+SufiBlazor is versioned separately. SufiTheme is versioned with the platform. Capability-level links may appear here; component docs stay in the SufiBlazor repository, and SufiTheme docs are in `docs/framework/theme/`.
 
 - `independent-projects/sufi-blazor/docs/`
-- `independent-projects/sufi-theme/docs/`
+- `docs/framework/theme/`
+
+| Package ID | Project |
+| --- | --- |
+| `SufiChain.SufiTheme` | `framework/SufiChain.SufiTheme` |
+| `SufiChain.SufiTheme.Blazor` | `framework/SufiChain.SufiTheme.Blazor` |
+| `SufiChain.SufiTheme.Blazor.Server` | `framework/SufiChain.SufiTheme.Blazor.Server` |
+| `SufiChain.SufiTheme.Blazor.WebAssembly` | `framework/SufiChain.SufiTheme.Blazor.WebAssembly` |
+| `SufiChain.SufiTheme.Blazor.WebAssembly.Bundling` | `framework/SufiChain.SufiTheme.Blazor.WebAssembly.Bundling` |
 
 ## Related
 

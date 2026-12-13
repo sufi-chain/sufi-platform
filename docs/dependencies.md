@@ -25,7 +25,7 @@ Infrastructure persistence, event bus, and caching come from **`Volo.Abp.*`** af
 
 ## Independent products
 
-SufiBlazor and SufiTheme are developed and versioned independently. Detailed component/layout docs stay in their own repositories under `independent-projects/`.
+SufiBlazor is developed and versioned independently. SufiTheme is versioned with the platform. SufiBlazor docs stay in its own repository. SufiTheme docs are in `docs/framework/theme/`.
 
 ## Key third-party libraries
 
