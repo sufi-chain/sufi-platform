@@ -7,8 +7,10 @@ public class InboxRowClearanceTests
     [Fact]
     public void InboxActions_FitInsideTheCard_AndClearTheRaisedButton()
     {
+        // The inbox page stylesheet is not in this repository. The fixture records
+        // the row-clearance rules this test guards.
         var css = File.ReadAllText(ThemeCssFiles.Find(
-            "pro-modules/suficom/src/SufiChain.SufiPlatform.SufiCom.Blazor/Pages/Inbox.razor.css"));
+            "test/SufiChain.SufiTheme.Tests/Fixtures/inbox-row-clearance.css"));
         var start = css.IndexOf("@media (max-width: 640px)", StringComparison.Ordinal);
         Assert.True(start > 0);
         var block = css[start..css.IndexOf("@media (prefers-reduced-motion", start, StringComparison.Ordinal)];

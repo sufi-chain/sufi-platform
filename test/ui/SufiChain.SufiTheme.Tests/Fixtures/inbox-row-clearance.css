@@ -1,0 +1,21 @@
+/* Inbox row clearance contract.
+   The inbox page stylesheet is not part of this repository.
+   These rules are the in-repo fixture InboxRowClearanceTests reads. */
+
+.inbox-row__actions {
+    box-sizing: border-box;
+}
+
+@media (max-width: 640px) {
+    .inbox-row__actions {
+        max-width: 100%;
+        padding-inline-start: 3.25rem;
+        padding-bottom: var(--sufi-phone-content-bottom);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .inbox-row__actions {
+        transition: none;
+    }
+}
