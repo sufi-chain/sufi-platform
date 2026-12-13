@@ -222,7 +222,7 @@ public class DemoAppBlazorWebSiteModule : AbpModule
                 options.FileSets.ReplaceEmbeddedByPhysical<DemoAppBlazorWebSiteModule>(hostingEnvironment.ContentRootPath);
                 // <TEMPLATE-REMOVE>
                 options.FileSets.ReplaceEmbeddedByPhysical<SufiThemeBlazorServerModule>(
-                    Path.Combine(hostingEnvironment.ContentRootPath, $"..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}src{Path.DirectorySeparatorChar}modules{Path.DirectorySeparatorChar}sufi-theme{Path.DirectorySeparatorChar}src{Path.DirectorySeparatorChar}SufiChain.SufiTheme.Blazor.Server"));
+                    Path.Combine(hostingEnvironment.ContentRootPath, $"..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}framework{Path.DirectorySeparatorChar}SufiChain.SufiTheme.Blazor.Server"));
                 // Load SufiFramework and FileManager localization from source so base-type fallback and fa/ar work in dev
                 options.FileSets.ReplaceEmbeddedByPhysical<UiDomainSharedModule>(
                     Path.Combine(hostingEnvironment.ContentRootPath, "..", "..", "..", "..", "..", "src", "framework", "src", "SufiChain.SufiPlatform.UI.Domain.Shared"));
