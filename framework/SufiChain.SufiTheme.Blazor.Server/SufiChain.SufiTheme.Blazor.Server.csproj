@@ -18,38 +18,17 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
-  <!--<ItemGroup>
-    <PackageReference Include="SufiChain.SufiPlatform.Core" Version="$(SufiVersion)" />
-    <PackageReference Include="Volo.Abp.Security" Version="$(AbpVersion)" />
-    <PackageReference Include="SufiChain.SufiPlatform.UI" Version="$(SufiVersion)" />
-    <PackageReference Include="SufiChain.SufiPlatform.MultiTenancy" Version="$(SufiVersion)" />
-    <PackageReference Include="SufiChain.SufiPlatform.Features" Version="$(SufiVersion)" />
-    <PackageReference Include="SufiChain.SufiPlatform.UI.Blazor.Server" Version="$(SufiVersion)" />
-  </ItemGroup>-->
-  
-
   <ItemGroup>
-    <PackageReference Include="Volo.Abp.Security" Version="$(AbpVersion)" />
-  </ItemGroup>
-
-  <ItemGroup Condition="'$(UseSufiProjectReferences)' == 'true'">
-    <ProjectReference Include="..\..\..\..\sufi-platform\framework\SufiChain.SufiPlatform.Core\SufiChain.SufiPlatform.Core.csproj" />
-    <PackageReference Include="Volo.Abp.UI" Version="$(AbpVersion)" />
-    <PackageReference Include="Volo.Abp.MultiTenancy" Version="$(AbpVersion)" />
-    <ProjectReference Include="..\..\..\..\sufi-platform\framework\SufiChain.SufiPlatform.Features\SufiChain.SufiPlatform.Features.csproj" />
-    <ProjectReference Include="..\..\..\..\sufi-platform\framework\SufiChain.SufiPlatform.UI.Blazor.Server\SufiChain.SufiPlatform.UI.Blazor.Server.csproj" />
-  </ItemGroup>
-
-  <ItemGroup Condition="'$(UseSufiProjectReferences)' != 'true'">
-    <PackageReference Include="SufiChain.SufiPlatform.Core" Version="$(SufiVersion)" />
-    <PackageReference Include="Volo.Abp.UI" Version="$(AbpVersion)" />
-    <PackageReference Include="Volo.Abp.MultiTenancy" Version="$(AbpVersion)" />
-    <PackageReference Include="SufiChain.SufiPlatform.Features" Version="$(SufiVersion)" />
-    <PackageReference Include="SufiChain.SufiPlatform.UI.Blazor.Server" Version="$(SufiVersion)" />
-  </ItemGroup>
-
-  <ItemGroup>
+    <ProjectReference Include="..\SufiChain.SufiPlatform.Core\SufiChain.SufiPlatform.Core.csproj" />
+    <ProjectReference Include="..\SufiChain.SufiPlatform.Features\SufiChain.SufiPlatform.Features.csproj" />
+    <ProjectReference Include="..\SufiChain.SufiPlatform.UI.Blazor.Server\SufiChain.SufiPlatform.UI.Blazor.Server.csproj" />
     <ProjectReference Include="..\SufiChain.SufiTheme.Blazor\SufiChain.SufiTheme.Blazor.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Volo.Abp.Security" Version="$(AbpVersion)" />
+    <PackageReference Include="Volo.Abp.UI" Version="$(AbpVersion)" />
+    <PackageReference Include="Volo.Abp.MultiTenancy" Version="$(AbpVersion)" />
   </ItemGroup>
 
 </Project>

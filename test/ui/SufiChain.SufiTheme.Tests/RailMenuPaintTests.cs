@@ -7,7 +7,7 @@ public class RailMenuPaintTests
     [Fact]
     public void MobileDrawer_Open_SlidesWithoutTransform_AndMenusEscapeTheRail()
     {
-        var css = File.ReadAllText(ThemeCssFiles.Find("src/SufiChain.SufiTheme.Blazor/wwwroot/sufi-theme.css"));
+        var css = File.ReadAllText(ThemeCssFiles.Find("framework/SufiChain.SufiTheme.Blazor/wwwroot/sufi-theme.css"));
         var mobile = css[(css.IndexOf("inset, not transform", StringComparison.Ordinal))..];
 
         var drawer = mobile[..mobile.IndexOf(".sufi-app-shell--dual-sidebar", StringComparison.Ordinal)];

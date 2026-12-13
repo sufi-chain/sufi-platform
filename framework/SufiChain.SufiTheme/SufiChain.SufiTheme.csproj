@@ -14,20 +14,8 @@
     <Description>Core SufiTheme package - options, layouts, and style definitions for Sufi Platform.</Description>
   </PropertyGroup>
 
-
-  <!--<ItemGroup >
-    <PackageReference Include="SufiChain.SufiPlatform.UI.Abstractions" Version="$(SufiVersion)" />
-  </ItemGroup>-->
-
-
-  <ItemGroup Condition="'$(UseSufiProjectReferences)' == 'true'">
-    <ProjectReference Include="..\..\..\..\sufi-platform\framework\SufiChain.SufiPlatform.UI.Abstractions\SufiChain.SufiPlatform.UI.Abstractions.csproj" />
+  <ItemGroup>
+    <ProjectReference Include="..\SufiChain.SufiPlatform.UI.Abstractions\SufiChain.SufiPlatform.UI.Abstractions.csproj" />
   </ItemGroup>
-
-  <ItemGroup Condition="'$(UseSufiProjectReferences)' != 'true'">
-    <PackageReference Include="SufiChain.SufiPlatform.UI.Abstractions" Version="$(SufiVersion)" />
-  </ItemGroup>
-
-
 
 </Project>

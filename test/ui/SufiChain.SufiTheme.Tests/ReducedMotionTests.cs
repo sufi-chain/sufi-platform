@@ -7,7 +7,7 @@ public class ReducedMotionTests
     [Fact]
     public void ReducedMotion_ThemeSidebarAndDrawers_NoTransition()
     {
-        var css = File.ReadAllText(ThemeCssFiles.Find("src/SufiChain.SufiTheme.Blazor/wwwroot/sufi-theme.css"));
+        var css = File.ReadAllText(ThemeCssFiles.Find("framework/SufiChain.SufiTheme.Blazor/wwwroot/sufi-theme.css"));
         var start = css.LastIndexOf("@media (prefers-reduced-motion: reduce)", StringComparison.Ordinal);
         Assert.True(start > 0);
         var block = css[start..];

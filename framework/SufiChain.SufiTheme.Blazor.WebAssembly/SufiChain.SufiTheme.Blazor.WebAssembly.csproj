@@ -15,25 +15,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Authentication" Version="$(MicrosoftAspNetCoreComponentsWebAssemblyVersion)" />
-  </ItemGroup>
-
-  <!--<ItemGroup>
-    <ProjectReference Include="..\..\..\..\sufi-platform\framework\SufiChain.SufiPlatform.UI.Blazor.WebAssembly\SufiChain.SufiPlatform.UI.Blazor.WebAssembly.csproj"  />
-  </ItemGroup>-->
-
-
-  <ItemGroup Condition="'$(UseSufiProjectReferences)' == 'true'">
-    <ProjectReference Include="..\..\..\..\sufi-platform\framework\SufiChain.SufiPlatform.UI.Blazor.WebAssembly\SufiChain.SufiPlatform.UI.Blazor.WebAssembly.csproj" />
-  </ItemGroup>
-
-  <ItemGroup Condition="'$(UseSufiProjectReferences)' != 'true'">
-      <PackageReference Include="SufiChain.SufiPlatform.UI.Blazor.WebAssembly" Version="$(SufiVersion)"/>
+    <ProjectReference Include="..\SufiChain.SufiPlatform.UI.Blazor.WebAssembly\SufiChain.SufiPlatform.UI.Blazor.WebAssembly.csproj" />
+    <ProjectReference Include="..\SufiChain.SufiTheme.Blazor\SufiChain.SufiTheme.Blazor.csproj" />
+    <ProjectReference Include="..\SufiChain.SufiTheme.Blazor.WebAssembly.Bundling\SufiChain.SufiTheme.Blazor.WebAssembly.Bundling.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\SufiChain.SufiTheme.Blazor\SufiChain.SufiTheme.Blazor.csproj" />
-    <ProjectReference Include="..\SufiChain.SufiTheme.Blazor.WebAssembly.Bundling\SufiChain.SufiTheme.Blazor.WebAssembly.Bundling.csproj" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Authentication" Version="$(MicrosoftAspNetCoreComponentsWebAssemblyVersion)" />
   </ItemGroup>
 
 </Project>

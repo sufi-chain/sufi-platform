@@ -44,6 +44,7 @@
         <MicrosoftExtensionsConfigurationBinderVersion>10.0.9</MicrosoftExtensionsConfigurationBinderVersion>
         <MicrosoftExtensionsHostingVersion>10.0.9</MicrosoftExtensionsHostingVersion>
         <MicrosoftNetTestSdkVersion>17.14.1</MicrosoftNetTestSdkVersion>
+        <MicrosoftAspNetCoreComponentsAuthorizationVersion>10.0.9</MicrosoftAspNetCoreComponentsAuthorizationVersion>
         <MicrosoftAspNetCoreComponentsWebVersion>10.0.9</MicrosoftAspNetCoreComponentsWebVersion>
         <MicrosoftAspNetCoreComponentsWebAssemblyVersion>10.0.9</MicrosoftAspNetCoreComponentsWebAssemblyVersion>
         <MicrosoftExtensionsConfigurationJsonVersion>10.0.9</MicrosoftExtensionsConfigurationJsonVersion>

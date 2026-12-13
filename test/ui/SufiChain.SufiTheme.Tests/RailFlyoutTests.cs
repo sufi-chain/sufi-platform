@@ -10,7 +10,7 @@ public class RailFlyoutTests
     {
         Assert.False(RailFlyout.ReservesContentWidth(pinned: false));
         Assert.True(RailFlyout.ReservesContentWidth(pinned: true));
-        var css = File.ReadAllText(ThemeCssFiles.Find("src/SufiChain.SufiTheme.Blazor/wwwroot/sufi-theme.css"));
+        var css = File.ReadAllText(ThemeCssFiles.Find("framework/SufiChain.SufiTheme.Blazor/wwwroot/sufi-theme.css"));
         var pinned = css.IndexOf(".sufi-dual-sidebar--pinned ~ .sufi-app-shell__content-wrapper", StringComparison.Ordinal);
         Assert.True(pinned > 0);
         var block = css[pinned..(pinned + 400)];
@@ -24,7 +24,7 @@ public class RailFlyoutTests
     public void Flyout_Escape_Collapses()
     {
         Assert.True(RailFlyout.CollapseOnEscape(pinned: false));
-        var source = File.ReadAllText(ThemeCssFiles.Find("src/SufiChain.SufiTheme.Blazor/Components/Layout/SufiDualSidebar.razor"));
+        var source = File.ReadAllText(ThemeCssFiles.Find("framework/SufiChain.SufiTheme.Blazor/Components/Layout/SufiDualSidebar.razor"));
         Assert.Contains("Escape", source);
     }
 
@@ -41,11 +41,11 @@ public class RailFlyoutTests
         Assert.True(RailKeyboard.OpensFlyout("Enter", hasChildren: true));
         Assert.True(RailKeyboard.OpensFlyout(" ", hasChildren: true));
         Assert.False(RailKeyboard.FocusTrap);
-        var layout = File.ReadAllText(ThemeCssFiles.Find("src/SufiChain.SufiTheme.Blazor/Layouts/DualSidebarLayout.razor"));
+        var layout = File.ReadAllText(ThemeCssFiles.Find("framework/SufiChain.SufiTheme.Blazor/Layouts/DualSidebarLayout.razor"));
         Assert.Contains("SufiTheme.focusFirstIn", layout);
         Assert.Contains("RailKeyboard.ChildLinkSelector", layout);
         Assert.DoesNotContain("tabindex=\"0\"", layout.Split("SufiDualSidebar")[0]);
-        var css = File.ReadAllText(ThemeCssFiles.Find("src/SufiChain.SufiTheme.Blazor/wwwroot/sufi-theme.css"));
+        var css = File.ReadAllText(ThemeCssFiles.Find("framework/SufiChain.SufiTheme.Blazor/wwwroot/sufi-theme.css"));
         Assert.Contains(".sufi-dual-sidebar__panel--visible", css);
         Assert.Contains("visibility: visible", css);
     }
