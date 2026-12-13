@@ -1,4 +1,7 @@
   <Project>
+        <PropertyGroup>
+            <PackageLicenseExpression>AGPL-3.0-only</PackageLicenseExpression>
+        </PropertyGroup>
 
         <ItemGroup Condition="Exists('$(MSBuildThisFileDirectory)README.md')">
             <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" Visible="false" />
