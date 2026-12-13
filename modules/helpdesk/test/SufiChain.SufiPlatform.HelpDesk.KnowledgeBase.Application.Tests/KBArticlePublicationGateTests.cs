@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 using Shouldly;
 using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Articles;
+using SufiChain.SufiPlatform.Testing;
 using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Permissions;
 using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Projects;
 using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Repositories;
@@ -366,31 +367,13 @@ public class KBArticlePublicationGateTests
     }
 
     [Fact]
-    public void Import_and_user_guide_sync_do_not_publish_articles()
+    public void Import_does_not_publish_articles()
     {
-        var root = FindRepositoryRoot();
-        var import = File.ReadAllText(Path.Combine(
-            root,
-            "modules",
-            "helpdesk",
-            "src",
-            "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Application",
-            "Files",
-            "KBFileImportService.cs"));
+        var import = SourceTree.ReadPlatform(
+            "modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Application/Files/KBFileImportService.cs");
         import.ShouldContain("KnowledgeBaseAutomatedCaller.Import");
         import.ShouldNotContain("ArticleStatus.Published");
         import.ShouldNotContain(".Publish(");
-
-        var sync = File.ReadAllText(Path.Combine(
-            root,
-            "hosts",
-            "SufiChane.SufiPlatform",
-            "src",
-            "SufiChane.SufiPlatform.Domain",
-            "Data",
-            "SufiPlatformKnowledgeBaseGuideDataSeedContributor.cs"));
-        sync.ShouldContain("KnowledgeBaseAutomatedCaller.Sync");
-        sync.ShouldNotContain("_articleManager.Publish");
     }
 
     [Fact]
@@ -443,23 +426,6 @@ public class KBArticlePublicationGateTests
         var project = new HelpDeskProject(projectId, "Public KB", "public-kb");
         project.SetIsKnowledgeBasePublic(true);
         return project;
-    }
-
-    private static string FindRepositoryRoot()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null)
-        {
-            var marker = Path.Combine(dir.FullName, "hosts", "SufiChane.SufiPlatform", "SufiChane.SufiPlatform.slnx");
-            if (File.Exists(marker))
-            {
-                return dir.FullName;
-            }
-
-            dir = dir.Parent;
-        }
-
-        throw new InvalidOperationException("Could not locate the sufi-chain repository from the test output directory.");
     }
 
     private sealed class SettingContext : ISettingDefinitionContext

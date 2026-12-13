@@ -4,6 +4,7 @@ using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 using Shouldly;
 using SufiChain.SufiPlatform.HelpDesk.Ai;
+using SufiChain.SufiPlatform.Testing;
 using SufiChain.SufiPlatform.HelpDesk.Features;
 using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.AI;
 using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Data;
@@ -202,17 +203,8 @@ public class KbArticleEditorHooshvareResolverTests
     [InlineData("fa", "برای این پروژه هیچ هوشواره‌ای به هدف ویرایش محتوا متصل نشده است.")]
     public void Article_Editor_Failure_Messages_Should_Be_Localized(string culture, string message)
     {
-        var root = FindWorkspaceRoot();
-        var path = Path.Combine(
-            root,
-            "modules",
-            "helpdesk",
-            "src",
-            "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Domain.Shared",
-            "Localization",
-            "KnowledgeBase",
-            culture + ".json");
-        using var document = JsonDocument.Parse(File.ReadAllText(path));
+        using var document = JsonDocument.Parse(SourceTree.ReadPlatform(
+            $"modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Domain.Shared/Localization/KnowledgeBase/{culture}.json"));
         var texts = document.RootElement.GetProperty("texts");
         var values = texts.EnumerateObject().Select(property => property.Value.GetString()).ToList();
 
@@ -246,23 +238,6 @@ public class KbArticleEditorHooshvareResolverTests
             AllowComposerEmoji = true,
             ShortcutPromptsJson = "{\"keys\":[\"rewrite\"]}"
         };
-    }
-
-    private static string FindWorkspaceRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory != null)
-        {
-            if (File.Exists(Path.Combine(directory.FullName, "AGENTS.md")) &&
-                Directory.Exists(Path.Combine(directory.FullName, "modules")))
-            {
-                return directory.FullName;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new InvalidOperationException("Could not locate the sufi-chain workspace from the test output directory.");
     }
 
     private sealed class Fixture
