@@ -1,9 +1,11 @@
 using System.Globalization;
+using System.Text;
 using Shouldly;
 using SufiChain.SufiPlatform.CLI.Args;
 using SufiChain.SufiPlatform.CLI.Commands;
 using SufiChain.SufiPlatform.CLI.Modules;
 using SufiChain.SufiPlatform.CLI.ProjectBuilding;
+using SufiChain.SufiPlatform.CLI.ProjectBuilding.Steps;
 using Xunit;
 
 namespace SufiChain.SufiPlatform.CLI.Tests;
@@ -74,6 +76,41 @@ public class SufiNewCatalogTests
         text.ShouldContain("ai-hooshvare");
         text.ShouldContain("suficom");
         text.ShouldContain("finance");
+    }
+
+    [Fact]
+    public async Task Generated_host_references_SufiTheme_by_the_platform_version()
+    {
+        var root = FindRepoRoot();
+        var webApp = await GeneratedCsprojAsync(root, "MyCompanyName.MyProjectName.Blazor.WebApp");
+        var webAppClient = await GeneratedCsprojAsync(root, "MyCompanyName.MyProjectName.Blazor.WebApp.Client");
+
+        webApp.ShouldContain("SufiChain.SufiTheme.Blazor.Server");
+        webApp.ShouldContain("Version=\"$(SufiVersion)\"");
+        webAppClient.ShouldContain("SufiChain.SufiTheme.Blazor.WebAssembly");
+        webAppClient.ShouldContain("Version=\"$(SufiVersion)\"");
+
+        foreach (var generated in new[] { webApp, webAppClient })
+        {
+            generated.ShouldNotContain("independent-projects");
+            generated.ShouldNotContain("SufiTheme" + "Version");
+        }
+    }
+
+    private static async Task<string> GeneratedCsprojAsync(string root, string project)
+    {
+        var path = Path.Combine(
+            root,
+            "templates",
+            "app",
+            "aspnet-core",
+            "src",
+            project,
+            project + ".csproj");
+        var context = new ProjectBuildContext { Args = SampleArgs() };
+        context.Files[project + ".csproj"] = Encoding.UTF8.GetBytes(File.ReadAllText(path));
+        await new TemplateMarkerProcessorStep().ExecuteAsync(context);
+        return Encoding.UTF8.GetString(context.Files[project + ".csproj"]);
     }
 
     private static ProjectBuildArgs SampleArgs() => new()
