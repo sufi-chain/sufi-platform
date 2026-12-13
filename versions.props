@@ -18,7 +18,6 @@
   <!-- Nedded in Hosts -->
   <PropertyGroup>
     <SufiVersion>0.1.0-beta.14.0.0</SufiVersion>
-    <SufiThemeVersion>0.1.0-beta.14.0.0</SufiThemeVersion>
   </PropertyGroup>
 
 

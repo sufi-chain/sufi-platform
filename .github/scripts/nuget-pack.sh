@@ -34,9 +34,6 @@ fi
 if [ -n "${SUFI_BLAZOR_VERSION:-}" ]; then
   extra_msbuild_props+=("-p:SufiBlazorVersion=$SUFI_BLAZOR_VERSION")
 fi
-if [ -n "${SUFI_THEME_VERSION:-}" ]; then
-  extra_msbuild_props+=("-p:SufiThemeVersion=$SUFI_THEME_VERSION")
-fi
 
 dotnet restore "$ROOT_SLNX" \
   --configfile /tmp/ci-nuget.config \
