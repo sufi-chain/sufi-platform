@@ -6,7 +6,7 @@
     <Description>HelpDesk LiveChat Blazor operator console + inbox UI.</Description>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../../../independent-projects/sufi-theme/src/SufiChain.SufiTheme.Blazor/SufiChain.SufiTheme.Blazor.csproj" />
+    <ProjectReference Include="../../../../framework/SufiChain.SufiTheme.Blazor/SufiChain.SufiTheme.Blazor.csproj" />
     <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Core\SufiChain.SufiPlatform.Core.csproj" />
     <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.UI.Blazor\SufiChain.SufiPlatform.UI.Blazor.csproj" />
   </ItemGroup>

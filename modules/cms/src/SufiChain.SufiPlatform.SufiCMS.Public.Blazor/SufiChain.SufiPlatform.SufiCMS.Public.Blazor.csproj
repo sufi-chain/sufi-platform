@@ -13,7 +13,7 @@
     <PackageReference Include="Volo.Abp.Security" Version="$(AbpVersion)" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../../../independent-projects/sufi-theme/src/SufiChain.SufiTheme.Blazor/SufiChain.SufiTheme.Blazor.csproj" />
+    <ProjectReference Include="../../../../framework/SufiChain.SufiTheme.Blazor/SufiChain.SufiTheme.Blazor.csproj" />
     <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.UI.Blazor\SufiChain.SufiPlatform.UI.Blazor.csproj" />
     <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Content.Rendering\SufiChain.SufiPlatform.Content.Rendering.csproj" />
     <ProjectReference Include="..\..\..\menus\src\SufiChain.SufiPlatform.Menus.Application.Contracts\SufiChain.SufiPlatform.Menus.Application.Contracts.csproj" />

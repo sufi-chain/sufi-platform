@@ -61,7 +61,7 @@ public class SufiBreadcrumbsRenderTests : BunitContext
         {
             var candidate = Path.Combine(
                 dir.FullName,
-                "independent-projects/sufi-theme/src/SufiChain.SufiTheme.Blazor/wwwroot/sufi-theme.css");
+                "framework/SufiChain.SufiTheme.Blazor/wwwroot/sufi-theme.css");
             if (File.Exists(candidate))
             {
                 return candidate;

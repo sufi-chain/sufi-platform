@@ -110,7 +110,7 @@ public class DefaultBreadcrumbServiceTests
     [Fact]
     public void Layout_NavigateToUnmatchedUrl_ClearsOldTrail()
     {
-        var layout = File.ReadAllText(Find("independent-projects/sufi-theme/src/SufiChain.SufiTheme.Blazor/Layouts/SufiLayoutBase.cs"));
+        var layout = File.ReadAllText(Find("framework/SufiChain.SufiTheme.Blazor/Layouts/SufiLayoutBase.cs"));
         var start = layout.IndexOf("private void OnLocationChanged", StringComparison.Ordinal);
         var block = layout[start..(start + 1400)];
         block.ShouldContain("PageLayout.Reset()");
