@@ -1,0 +1,237 @@
+@namespace SufiChain.SufiTheme.Blazor.Components.Layout
+@using Microsoft.AspNetCore.Components.Web
+
+@*
+    SufiDualSidebar - Container for icon rail + expandable panel
+    
+    Manages the dual sidebar layout pattern:
+    - Contains IconRail + ExpandPanel
+    - Manages expand/collapse state
+    - Hover or click to expand
+    - Mobile drawer fallback
+*@
+
+<div class="sufi-dual-sidebar @(PanelVisible && _isExpanded ? "sufi-dual-sidebar--expanded" : "") @(LayoutPinned ? "sufi-dual-sidebar--pinned" : "") @(!CanExpand ? "sufi-dual-sidebar--disabled" : "") @(Open ? "sufi-dual-sidebar--open" : "") @Class"
+     tabindex="-1"
+     @ref="_root"
+     @onkeydown="OnKeyDown"
+     @onmouseenter="OnMouseEnter"
+     @onmouseleave="OnMouseLeave">
+    
+    <CascadingValue Value="this">
+        @if (IconRail != null)
+        {
+            <div class="sufi-dual-sidebar__rail">
+                @IconRail
+            </div>
+        }
+        
+        @if (RailFlyout.ShowBackdrop(_isExpanded, LayoutPinned))
+        {
+            <div class="sufi-dual-sidebar__backdrop" @onclick="CollapseFromOutside"></div>
+        }
+        @if (ExpandPanel != null && CanExpand)
+        {
+            <div class="sufi-dual-sidebar__panel @(PanelVisible ? "sufi-dual-sidebar__panel--visible" : "")">
+                @ExpandPanel
+            </div>
+        }
+    </CascadingValue>
+</div>
+
+@code {
+    private bool _isExpanded;
+    private bool _isPinned;
+    private bool _holdOpen;
+    private bool _suppressHover;
+    private ElementReference _root;
+
+    /// <summary>
+    /// Held open by pin or by the current section. This is the layout pin:
+    /// the panel reserves content width. A hover flyout does not.
+    /// </summary>
+    private bool LayoutPinned => CanExpand && (_isPinned || KeepOpen);
+
+    private bool PanelVisible => CanExpand && (_isExpanded || LayoutPinned);
+    
+    /// <summary>
+    /// Icon rail content.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? IconRail { get; set; }
+    
+    /// <summary>
+    /// Expandable panel content.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ExpandPanel { get; set; }
+    
+    /// <summary>
+    /// Whether to expand on hover.
+    /// </summary>
+    [Parameter]
+    public bool ExpandOnHover { get; set; } = true;
+
+    /// <summary>
+    /// Whether the expandable panel is available for the current menu selection.
+    /// </summary>
+    [Parameter]
+    public bool CanExpand { get; set; } = true;
+    
+    /// <summary>
+    /// Whether the panel is pinned open.
+    /// </summary>
+    [Parameter]
+    public bool Pinned { get; set; }
+    
+    /// <summary>
+    /// Callback when pinned state changes.
+    /// </summary>
+    [Parameter]
+    public EventCallback<bool> PinnedChanged { get; set; }
+    
+    /// <summary>
+    /// When true (e.g. on mobile when menu is toggled open), adds class sufi-dual-sidebar--open
+    /// so the sidebar drawer is visible.
+    /// </summary>
+    [Parameter]
+    public bool Open { get; set; }
+    
+    /// <summary>
+    /// Additional CSS classes.
+    /// </summary>
+    [Parameter]
+    public string? Class { get; set; }
+    
+    /// <summary>
+    /// When true, the panel opens with the current section so its links are visible
+    /// without a hover. A later collapse still sticks until the parent asks again.
+    /// </summary>
+    [Parameter]
+    public bool KeepOpen { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        var wasHeld = _holdOpen;
+        _isPinned = Pinned;
+        if (!CanExpand)
+        {
+            _isExpanded = false;
+            _isPinned = false;
+            _holdOpen = false;
+            return;
+        }
+
+        _holdOpen = _isPinned || KeepOpen;
+        if (_holdOpen)
+        {
+            _isExpanded = true;
+            _suppressHover = false;
+        }
+        else if (wasHeld)
+        {
+            // The pin released the section. Collapse now, including while the
+            // pointer is still on the rail. The next real mouse enter may open it.
+            _isExpanded = false;
+            _suppressHover = true;
+        }
+    }
+
+    private void OnMouseEnter()
+    {
+        if (_suppressHover)
+        {
+            return;
+        }
+
+        if (CanExpand && ExpandOnHover && !_isPinned && !KeepOpen)
+        {
+            _isExpanded = true;
+        }
+    }
+    
+    private void OnMouseLeave()
+    {
+        _suppressHover = false;
+
+        // KeepOpen holds the current section's links open. A mouse leave must not
+        // collapse that panel back to width 0, or the active link stays in the DOM hidden.
+        if (KeepOpen || _isPinned)
+        {
+            return;
+        }
+
+        if (RailFlyout.CollapseOnOutsideClick(_isPinned) && CanExpand)
+        {
+            _isExpanded = false;
+        }
+    }
+
+    private void OnKeyDown(KeyboardEventArgs args)
+    {
+        if (args.Key == "Escape" && RailFlyout.CollapseOnEscape(_isPinned))
+        {
+            Collapse();
+        }
+    }
+
+    private void CollapseFromOutside()
+    {
+        if (RailFlyout.CollapseOnOutsideClick(_isPinned))
+        {
+            Collapse();
+        }
+    }
+    
+    /// <summary>
+    /// Toggle the pinned state of the expand panel.
+    /// </summary>
+    public async Task TogglePinAsync()
+    {
+        if (!CanExpand)
+        {
+            return;
+        }
+
+        _isPinned = !_isPinned;
+        _isExpanded = _isPinned;
+        await PinnedChanged.InvokeAsync(_isPinned);
+    }
+    
+    /// <summary>
+    /// Expand the panel programmatically.
+    /// </summary>
+    public void Expand()
+    {
+        if (!CanExpand)
+        {
+            return;
+        }
+
+        _isExpanded = true;
+        StateHasChanged();
+    }
+    
+    /// <summary>
+    /// Collapse the panel programmatically.
+    /// </summary>
+    public void Collapse()
+    {
+        if (!_isPinned && !KeepOpen)
+        {
+            _isExpanded = false;
+            _suppressHover = true;
+            StateHasChanged();
+        }
+    }
+    
+    /// <summary>
+    /// Whether the panel is currently expanded.
+    /// </summary>
+    public bool IsExpanded => _isExpanded || LayoutPinned;
+    
+    /// <summary>
+    /// Whether the panel is pinned open.
+    /// </summary>
+    public bool IsPinned => _isPinned;
+}
