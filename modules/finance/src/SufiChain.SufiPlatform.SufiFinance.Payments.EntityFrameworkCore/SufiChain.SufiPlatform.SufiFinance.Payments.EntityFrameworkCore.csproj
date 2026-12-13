@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.SufiFinance.Payments</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.SufiFinance.Payments.EntityFrameworkCore</PackageId>
+    <Description>SufiFinance Payments EntityFrameworkCore layer.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.Core/SufiChain.SufiPlatform.Core.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.EntityFrameworkCore/SufiChain.SufiPlatform.SufiFinance.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Payments.Domain/SufiChain.SufiPlatform.SufiFinance.Payments.Domain.csproj" />
+    <PackageReference Include="Volo.Abp.EntityFrameworkCore" Version="$(AbpVersion)" />
+  </ItemGroup>
+</Project>

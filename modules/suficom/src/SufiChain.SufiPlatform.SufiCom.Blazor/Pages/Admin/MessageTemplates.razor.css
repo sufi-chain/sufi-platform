@@ -1,0 +1,56 @@
+/* Variable Display Styles */
+.available-variables {
+    padding: 0.5rem;
+    background: var(--bs-light);
+    border-radius: var(--bs-border-radius);
+}
+
+.variable-item {
+    display: flex;
+    align-items: start;
+    padding: 0.5rem;
+    border-radius: var(--bs-border-radius);
+    transition: background-color 0.2s ease;
+}
+
+.variable-item:hover {
+    background: var(--sb-color-primary-50);
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}
+
+.cursor-pointer:hover {
+    transform: scale(1.05);
+    transition: transform 0.1s ease;
+}
+
+.variable-item .badge {
+    font-size: 0.875rem;
+    min-width: 120px;
+}
+
+.variable-item small {
+    flex: 1;
+    line-height: 1.6;
+}
+
+/* Grid Action Buttons */
+::deep .datagrid tbody td {
+    vertical-align: middle;
+}
+
+::deep .datagrid .btn-group {
+    gap: 0.25rem;
+}
+
+/* Content Preview Truncation */
+::deep .datagrid .text-muted {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}

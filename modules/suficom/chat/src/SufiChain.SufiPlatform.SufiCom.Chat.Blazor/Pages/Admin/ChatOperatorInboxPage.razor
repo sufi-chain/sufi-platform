@@ -1,0 +1,117 @@
+@page "/panel/communications/chat/operator"
+@attribute [Authorize(ChatPermissions.Inbox.Operator)]
+@inherits ChatComponentBase
+
+<SufiPageToolbar>
+    <SbButton Variant="SbButtonVariant.Outline"
+              Size="SbSize.Sm"
+              OnClick="RefreshAsync"
+              Disabled="@IsOperationLoading(LoadingKeys.LoadSessions)">
+        <StartIcon><SbIcon Name="refresh" Size="SbSize.Sm" /></StartIcon>
+        <ChildContent>@L["Refresh"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+<SbStack Gap="3">
+    <SbCard>
+        <ChildContent>
+            <SbStack Gap="3">
+                <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center">
+                    <SbIcon Name="filter" Size="SbSize.Sm" />
+                    <SbHeading Level="6">@L["FilterSessions"]</SbHeading>
+                </SbStack>
+                @if (ChannelOptions.Count > 0)
+                {
+                    <div style="max-width: 360px;">
+                        <SbSimpleSelect TValue="Guid?"
+                                        Value="ChannelFilter"
+                                        ValueChanged="OnChannelFilterChangedAsync"
+                                        Label="@L["BusinessChannel"]">
+                            <SbSelectOption TValue="Guid?" Value="null">
+                                @L["Filter:All"]
+                            </SbSelectOption>
+                            @foreach (var channel in ChannelOptions)
+                            {
+                                <SbSelectOption TValue="Guid?" Value="channel.Id">
+                                    @channel.Name
+                                </SbSelectOption>
+                            }
+                        </SbSimpleSelect>
+                    </div>
+                }
+            </SbStack>
+        </ChildContent>
+    </SbCard>
+
+    <SbCard>
+        <ChildContent>
+            <SbDataGrid TItem="ChatSessionListDto"
+                        @ref="_gridRef"
+                        ItemsProvider="LoadSessionsDataAsync"
+                        Loading="@IsOperationLoading(LoadingKeys.LoadSessions)"
+                        Striped="true"
+                        Hoverable="true"
+                        PageIndex="PageIndex"
+                        PageSize="PageSize"
+                        TotalCount="TotalCount"
+                        PageIndexChanged="OnPageIndexChangedAsync"
+                        KeySelector="@(item => item.Id.ToString())"
+                        ShowFilterRow="false"
+                        ShowColumnChooser="true"
+                        SelectionMode="SbSelectionMode.SingleRow">
+                <EmptyTemplate>
+                    <SbEmptyState Title="@L["Menu:ChatOperatorInbox"]" Description="@L["OperatorInbox:Empty"]" />
+                </EmptyTemplate>
+                <ChildContent>
+                    <SbColumn TItem="ChatSessionListDto" Title="@L["Actions"]" MinWidth="140px" Sortable="false">
+                        <CellTemplate Context="cellContext">
+                            <SbStack Direction="SbStackDirection.Row" Gap="1">
+                                <SbIconButton Size="SbSize.Sm"
+                                              AriaLabel="@L["View"]"
+                                              OnClick="@(() => OpenSession(cellContext.Item.Id))">
+                                    <Icon><SbIcon Name="eye" /></Icon>
+                                </SbIconButton>
+                                <SbButton Size="SbSize.Sm"
+                                          Variant="SbButtonVariant.Outline"
+                                          OnClick="@(() => OpenTransfer(cellContext.Item.Id))">
+                                    @L["TransferConversation"]
+                                </SbButton>
+                            </SbStack>
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="ChatSessionListDto" Field="Title" Title="@L["Title"]" Sortable="false">
+                        <CellTemplate Context="cellContext">
+                            @(string.IsNullOrWhiteSpace(cellContext.Item.Title) ? L["Untitled"].ToString() : cellContext.Item.Title)
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="ChatSessionListDto" Field="ChannelName" Title="@L["BusinessChannel"]" Sortable="false" MinWidth="140px">
+                        <CellTemplate Context="cellContext">
+                            @(string.IsNullOrWhiteSpace(cellContext.Item.ChannelName) ? L["BusinessChannel:None"].ToString() : cellContext.Item.ChannelName)
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="ChatSessionListDto" Field="QueueName" Title="@L["OperatorQueue"]" Sortable="false" MinWidth="140px">
+                        <CellTemplate Context="cellContext">
+                            @(string.IsNullOrWhiteSpace(cellContext.Item.QueueName) ? L["BusinessChannel:None"].ToString() : cellContext.Item.QueueName)
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="ChatSessionListDto" Field="ContactDisplayName" Title="@L["LinkedContact"]" Sortable="false" MinWidth="160px">
+                        <CellTemplate Context="cellContext">
+                            @ContactLabel(cellContext.Item)
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="ChatSessionListDto" Field="Status" Title="@L["Status"]" Sortable="false" MinWidth="120px">
+                        <CellTemplate Context="cellContext">
+                            @L[$"SessionStatus:{cellContext.Item.Status}"]
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="ChatSessionListDto" Field="LastMessageTime" Title="@L["LastMessageTime"]" Sortable="false" MinWidth="180px" Format="yyyy-MM-dd HH:mm" />
+                </ChildContent>
+            </SbDataGrid>
+        </ChildContent>
+    </SbCard>
+</SbStack>
+
+<ChatChannelTransferDialog Open="IsTransferOpen"
+                           OpenChanged="OnTransferOpenChangedAsync"
+                           SessionId="TransferSessionId"
+                           Transferred="OnTransferredAsync" />

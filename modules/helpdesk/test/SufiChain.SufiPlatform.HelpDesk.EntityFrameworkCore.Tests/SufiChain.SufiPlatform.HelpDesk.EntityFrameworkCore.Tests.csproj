@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.HelpDesk</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SufiChain.SufiPlatform.HelpDesk.TestBase/SufiChain.SufiPlatform.HelpDesk.TestBase.csproj" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.HelpDesk.EntityFrameworkCore/SufiChain.SufiPlatform.HelpDesk.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.HelpDesk.Ticketing.Application/SufiChain.SufiPlatform.HelpDesk.Ticketing.Application.csproj" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.HelpDesk.Ticketing.EntityFrameworkCore/SufiChain.SufiPlatform.HelpDesk.Ticketing.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../../../finance/src/SufiChain.SufiPlatform.SufiFinance.Invoicing.Application/SufiChain.SufiPlatform.SufiFinance.Invoicing.Application.csproj" />
+    <ProjectReference Include="../../../finance/src/SufiChain.SufiPlatform.SufiFinance.Invoicing.EntityFrameworkCore/SufiChain.SufiPlatform.SufiFinance.Invoicing.EntityFrameworkCore.csproj" />
+    <PackageReference Include="Volo.Abp.EntityFrameworkCore.Sqlite" Version="$(AbpVersion)" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="$(MicrosoftEntityFrameworkCoreVersion)" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNetTestSdkVersion)" />
+    <PackageReference Include="xunit" Version="$(XunitVersion)" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="$(XunitRunnerVisualStudioVersion)" PrivateAssets="All" />
+    <PackageReference Include="Shouldly" Version="$(ShouldlyVersion)" />
+  </ItemGroup>
+</Project>

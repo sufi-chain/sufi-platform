@@ -1,0 +1,19 @@
+@inherits TicketingComponentBase
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Permissions
+
+@if (OpenCreate.HasDelegate)
+{
+    <AuthorizeView Policy="@TicketingPermissions.Tickets.Create">
+        <SbButton Color="SbColor.Primary" OnClick="@Open">
+            <StartIcon><SbIcon Name="plus" /></StartIcon>
+            <ChildContent>@L["Ticketing:CreateTicket"]</ChildContent>
+        </SbButton>
+    </AuthorizeView>
+}
+
+@code {
+    [CascadingParameter(Name = "HelpDeskOpenCreate")]
+    public EventCallback OpenCreate { get; set; }
+
+    private Task Open() => OpenCreate.InvokeAsync();
+}

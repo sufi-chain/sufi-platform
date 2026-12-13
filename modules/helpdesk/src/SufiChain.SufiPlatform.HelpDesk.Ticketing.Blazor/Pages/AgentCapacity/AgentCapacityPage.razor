@@ -1,0 +1,31 @@
+@attribute [Authorize(Policy = TicketingPermissions.ManageAgentPresence)]
+@inherits TicketingComponentBase
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Agents
+
+<SufiPageToolbar>
+    <HelpDeskToolbarBack />
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@LoadAsync">
+        <StartIcon><SbIcon Name="refresh" /></StartIcon>
+        <ChildContent>@L["Refresh"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+<SbStack Direction="SbStackDirection.Column" Gap="3">
+    @if (_denied)
+    {
+        <SbAlert Severity="SbAlertSeverity.Danger">@L["NotAuthorizedMessage"]</SbAlert>
+    }
+    else
+    {
+    <SbHeading Level="6">@L["Ticketing:AgentCapacity"]</SbHeading>
+    @foreach (var row in _rows)
+    {
+        <SbStack Direction="SbStackDirection.Row" Gap="3" Align="SbAlign.Center" Wrap="true">
+            <SbText Weight="SbFontWeight.Semibold">@row.DisplayName</SbText>
+            <SbText>@L["Ticketing:OpenTickets"] @row.OpenTickets / @row.MaxOpenTickets</SbText>
+            <SbTextField @bind-Value="row.CapacityText" Label="@L["Ticketing:AgentCapacity"]" />
+            <SbButton Color="SbColor.Primary" OnClick="@(() => SaveAsync(row))">@L["Save"]</SbButton>
+        </SbStack>
+    }
+    }
+</SbStack>

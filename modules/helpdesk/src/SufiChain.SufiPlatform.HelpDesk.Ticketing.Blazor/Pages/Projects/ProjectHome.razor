@@ -1,0 +1,43 @@
+@page "/panel/admin/helpdesk/projects/{ProjectId:guid}"
+@attribute [Authorize(Policy = HelpDeskPermissions.Projects.Default)]
+@inherits TicketingComponentBase
+@using SufiChain.SufiPlatform.HelpDesk.Permissions
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Blazor.Components.ProjectSettings
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Blazor.Pages.Admin
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Blazor.Pages.Admin.Budgets
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Blazor.Components
+@inject HelpDeskEmbeddedChrome Chrome
+@implements IDisposable
+
+<SufiPageToolbar @key="_toolbarEpoch">
+    <SbButton Variant="SbButtonVariant.Outline" Href="/panel/admin/helpdesk/projects">@L["Back"]</SbButton>
+    <HelpDeskBudgetToolbarButtons Visible="@(_tab == "budget")" />
+</SufiPageToolbar>
+
+<CascadingValue Name="HelpDeskEmbedded" Value="true">
+    <CascadingValue Name="HelpDeskProjectId" Value="ProjectId">
+        <SbTabs ActiveTab="@_tab" ActiveTabChanged="OnTabChanged" LazyLoad="true">
+            <SbTab Id="work" Label="@L["Ticketing:Work"]">
+                <TicketBoardPage />
+            </SbTab>
+            <SbTab Id="plan" Label="@L["Ticketing:Plan"]">
+                <ProjectPlan ProjectId="ProjectId" />
+            </SbTab>
+            <SbTab Id="budget" Label="@L["Ticketing:BudgetReport"]">
+                <div class="hd-budget-scope">
+                    <SbSimpleSelect TValue="string" Value="@_epicKey" ValueChanged="OnEpicChanged" Label="@L["Menu:TicketingEpics"]">
+                        <SbSelectOption TValue="string" Value="@string.Empty">@L["Ticketing:BudgetScopeProject"]</SbSelectOption>
+                        @foreach (var epic in _epics)
+                        {
+                            <SbSelectOption TValue="string" Value="@epic.EpicTicketId.ToString()">@epic.Subject</SbSelectOption>
+                        }
+                    </SbSimpleSelect>
+                </div>
+                <BudgetReport ProjectId="ProjectId" EpicId="_epicId" />
+            </SbTab>
+            <SbTab Id="settings" Label="@L["Ticketing:ProjectSettings"]">
+                <TicketingProjectSettingsSection ProjectId="ProjectId" />
+            </SbTab>
+        </SbTabs>
+    </CascadingValue>
+</CascadingValue>

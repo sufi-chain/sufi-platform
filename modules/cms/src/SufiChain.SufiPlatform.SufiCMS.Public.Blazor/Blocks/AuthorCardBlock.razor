@@ -1,0 +1,9 @@
+@inherits CmsBlockComponentBase
+
+@if (Author != null)
+{
+    <aside class="cms-author-card" aria-label="@L["Block:AuthorCard:Label"]">
+        <p class="cms-author-card__label">@L["Block:AuthorCard:WrittenBy"]</p>
+        <p class="cms-author-card__name">@Author.DisplayName</p>
+    </aside>
+}

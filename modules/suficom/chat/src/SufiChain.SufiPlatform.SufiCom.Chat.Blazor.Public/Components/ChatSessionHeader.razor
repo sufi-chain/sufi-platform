@@ -1,0 +1,108 @@
+@inherits ChatPublicComponentBase
+
+<div class="chat-session-header @Class">
+    <SbStack Direction="SbStackDirection.Row"
+             Align="SbAlign.Center"
+             Justify="SbJustify.Start"
+             Gap="2"
+             Class="chat-session-header__stack">
+        @if (ShowBackButton)
+        {
+            <div class="chat-session-header__back">
+                <SbButton Variant="SbButtonVariant.Ghost" OnClick="OnBackInternal">
+                    @L["Messenger:Back"]
+                </SbButton>
+            </div>
+        }
+
+        <div class="chat-session-header__title">
+            @if (Session != null)
+            {
+                <div class="chat-session-header__title-row">
+                    @if (AllowRename)
+                    {
+                        <SbButton Type="button"
+                                  Variant="SbButtonVariant.Ghost"
+                                  Color="SbColor.Default"
+                                  Class="chat-session-header__title-button"
+                                  OnClick="OnRenameInternalAsync">
+                            <SbHeading Level="6" dir="auto">@GetSessionTitle()</SbHeading>
+                        </SbButton>
+                    }
+                    else
+                    {
+                        <SbHeading Level="6" dir="auto">@GetSessionTitle()</SbHeading>
+                    }
+                </div>
+                <div class="chat-session-header__chips">
+                    <SbChip Size="SbSize.Sm" Variant="SbChipVariant.Outlined">
+                        @L[$"Messenger:Kind:{Session.ConversationKind}"]
+                    </SbChip>
+                    @if (Session.Status == ChatSessionStatus.Closed)
+                    {
+                        <SbChip Size="SbSize.Sm" Color="SbColor.Muted">
+                            @L["Messenger:ClosedSession"]
+                        </SbChip>
+                    }
+                </div>
+            }
+            else
+            {
+                <SbHeading Level="6">@L["Messenger:Conversations"]</SbHeading>
+            }
+        </div>
+
+        @if (HeaderActions != null || ShowSessionMenu)
+        {
+            <div class="chat-session-header__actions">
+                @HeaderActions
+                @if (ShowSessionMenu)
+                {
+                    <SbMenu @bind-Open="_sessionMenuOpen" Placement="SbPlacement.BottomEnd">
+                        <AnchorContent>
+                            <SbIconButton Variant="SbButtonVariant.Ghost"
+                                          Size="SbSize.Sm"
+                                          AriaLabel="@L["Messenger:ConversationActions"]"
+                                          title="@L["Messenger:ConversationActions"]"
+                                          aria-expanded="@_sessionMenuOpen"
+                                          aria-haspopup="menu"
+                                          OnClick="@(() => _sessionMenuOpen = !_sessionMenuOpen)">
+                                <Icon><SbIcon Name="more-vertical" Size="SbSize.Sm" /></Icon>
+                            </SbIconButton>
+                        </AnchorContent>
+                        <ChildContent>
+                            @if (AllowNewConversation)
+                            {
+                                <SbMenuItem OnClick="OnNewConversationInternalAsync">
+                                    <Icon><SbIcon Name="plus" Size="SbSize.Sm" /></Icon>
+                                    <ChildContent>@L["Messenger:NewConversation"]</ChildContent>
+                                </SbMenuItem>
+                            }
+                            @if (AllowRename)
+                            {
+                                <SbMenuItem OnClick="OnRenameInternalAsync">
+                                    <Icon><SbIcon Name="edit" Size="SbSize.Sm" /></Icon>
+                                    <ChildContent>@L["Messenger:RenameConversation"]</ChildContent>
+                                </SbMenuItem>
+                            }
+                            @if (AllowClose)
+                            {
+                                <SbMenuItem OnClick="OnCloseInternalAsync">
+                                    <Icon><SbIcon Name="archive" Size="SbSize.Sm" /></Icon>
+                                    <ChildContent>@L["Messenger:CloseConversation"]</ChildContent>
+                                </SbMenuItem>
+                            }
+                            @if (AllowDelete)
+                            {
+                                <SbMenuItem OnClick="OnDeleteInternalAsync">
+                                    <Icon><SbIcon Name="trash" Size="SbSize.Sm" /></Icon>
+                                    <ChildContent>@L["Messenger:RemoveConversation"]</ChildContent>
+                                </SbMenuItem>
+                            }
+                        </ChildContent>
+                    </SbMenu>
+                }
+            </div>
+        }
+    </SbStack>
+</div>

@@ -1,0 +1,93 @@
+@using SufiChain.SufiBlazor.Components.Actions
+@using SufiChain.SufiBlazor.Components.Common
+@using SufiChain.SufiBlazor.Components.Feedback
+@using SufiChain.SufiBlazor.Components.Forms
+@using SufiChain.SufiBlazor.Components.Layout
+@using SufiChain.SufiBlazor.Components.Maps
+@using SufiChain.SufiBlazor.Components.Overlays
+@namespace SufiChain.SufiPlatform.SufiCRM.Contacts.Components
+@inherits ContactsComponentBase
+
+<SbDialog Open="@Open"
+          OpenChanged="@OnOpenChangedAsync"
+          Size="SbDialogSize.Md"
+          Title="@(_editingId.HasValue ? L["EditContact"] : L["NewContact"])"
+          AllowDropdownOverflow="true">
+    <ChildContent>
+        <SbStack Direction="SbStackDirection.Column" Gap="3">
+            <SbFormField Label="@L["DisplayName"]" Required="true" ErrorText="@_displayNameError" InputId="contact-display-name">
+                <SbTextField @bind-Value="_model.DisplayName" Id="contact-display-name" />
+            </SbFormField>
+            <SbStack Direction="SbStackDirection.Row" Gap="3" Wrap="true">
+                <SbTextField @bind-Value="_model.FirstName" Label="@L["FirstName"]" />
+                <SbTextField @bind-Value="_model.Surname" Label="@L["Surname"]" />
+            </SbStack>
+            <SbStack Direction="SbStackDirection.Row" Gap="3" Wrap="true">
+                <SbFormField Label="@L["Email"]" HelperText="@L["EmailFormatHint"]" ErrorText="@_emailError" InputId="contact-email">
+                    <SbTextField @bind-Value="_model.Email" Id="contact-email" Type="email" />
+                </SbFormField>
+                <SbTextField @bind-Value="_model.PhoneNumber" Label="@L["PhoneNumber"]" Type="tel" InputMode="tel" />
+            </SbStack>
+
+            <SbStack Direction="SbStackDirection.Column" Gap="2">
+                <SbText Weight="SbFontWeight.Medium">@L["Location"]</SbText>
+
+                @if (HasLocation)
+                {
+                    <SbMapPreview Latitude="_model.Latitude!.Value"
+                                  Longitude="_model.Longitude!.Value"
+                                  Label="@(_model.LocationLabel ?? L["Location"].Value)"
+                                  Height="160px"
+                                  OpenExternalOnClick="true" />
+                }
+
+                <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true" Align="SbAlign.Center">
+                    <SbButton Variant="SbButtonVariant.Outline"
+                              Size="SbSize.Sm"
+                              OnClick="OpenLocationPickerAsync">
+                        <StartIcon><SbIcon Name="map" Size="SbSize.Sm" /></StartIcon>
+                        <ChildContent>@L["PickOnMap"]</ChildContent>
+                    </SbButton>
+                    <SbGeolocateButton Size="SbSize.Sm"
+                                       Variant="SbButtonVariant.Outline"
+                                       OnLocated="HandleGeolocatedAsync"
+                                       OnError="HandleGeolocateErrorAsync"
+                                       AriaLabel="@L["UseMyLocation"]"
+                                       Title="@L["UseMyLocation"]" />
+                    @if (HasLocation)
+                    {
+                        <SbButton Variant="SbButtonVariant.Ghost"
+                                  Size="SbSize.Sm"
+                                  OnClick="ClearLocationAsync">
+                            @L["ClearLocation"]
+                        </SbButton>
+                    }
+                </SbStack>
+
+                <SbTextField @bind-Value="_model.LocationLabel" Label="@L["LocationLabel"]" />
+            </SbStack>
+        </SbStack>
+    </ChildContent>
+    <Footer>
+        <SbButton Variant="SbButtonVariant.Ghost" OnClick="CloseAsync">@L["Cancel"]</SbButton>
+        <SbButton Color="SbColor.Primary" OnClick="SaveAsync" Disabled="@IsOperationLoading(LoadingKeys.Save)">
+            @if (IsOperationLoading(LoadingKeys.Save))
+            {
+                <SbProgress Size="SbSize.Sm" />
+            }
+            else
+            {
+                @L["Save"]
+            }
+        </SbButton>
+    </Footer>
+</SbDialog>
+
+<SbMapPicker @bind-Open="_locationPickerOpen"
+             Value="_locationDraft"
+             ValueChanged="OnLocationDraftChangedAsync"
+             OnConfirm="HandleLocationConfirmedAsync"
+             Title="@L["PickOnMap"]"
+             ConfirmText="@L["Apply"]"
+             ShowSearch="true"
+             ShowGeolocate="true" />

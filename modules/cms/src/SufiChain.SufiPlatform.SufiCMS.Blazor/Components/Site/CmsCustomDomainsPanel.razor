@@ -1,0 +1,47 @@
+@using SufiChain.SufiPlatform.SufiCMS
+@using SufiChain.SufiPlatform.SufiCMS.Delivery
+@inherits CMSComponentBase
+
+<SbStack Gap="3">
+    <SbStack Gap="1">
+        <SbText Weight="SbFontWeight.Semibold">@L["CmsSite:CustomDomains"]</SbText>
+        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsSite:CustomDomainsHelp"]</SbText>
+    </SbStack>
+    @if (_hostOnly)
+    {
+        <SbAlert Severity="SbAlertSeverity.Info" Dense="true">@L["CmsSite:CustomDomainsHostOnly"]</SbAlert>
+    }
+    else
+    {
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.End" Wrap="true">
+            <SbTextField @bind-Value="_host" Label="@L["CmsSite:CustomDomainHost"]" />
+            <SbButton Color="SbColor.Primary" OnClick="@AddAsync" Loading="@_busy" Disabled="@_busy">@L["CmsSite:CustomDomainAdd"]</SbButton>
+        </SbStack>
+        @foreach (var domain in _domains)
+        {
+            <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Justify="SbJustify.SpaceBetween" Wrap="true">
+                <SbStack Gap="0">
+                    <SbText Weight="SbFontWeight.Semibold"><bdi>@domain.Host</bdi></SbText>
+                    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+                        @(domain.Status == CmsCustomDomainStatus.Verified ? L["CmsSite:CustomDomainVerified"] : L["CmsSite:CustomDomainPending"])
+                        @if (domain.VerifiedAt is { } verified)
+                        {
+                            <span> · @verified.ToLocalTime().ToString("g")</span>
+                        }
+                    </SbText>
+                    @if (domain.Status == CmsCustomDomainStatus.Pending)
+                    {
+                        <SbText Variant="SbTextVariant.Caption"><bdi>@domain.TxtRecord</bdi></SbText>
+                    }
+                </SbStack>
+                <SbStack Direction="SbStackDirection.Row" Gap="1">
+                    @if (domain.Status == CmsCustomDomainStatus.Pending)
+                    {
+                        <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => VerifyAsync(domain.Id))" Disabled="@_busy">@L["CmsSite:CustomDomainVerify"]</SbButton>
+                    }
+                    <SbButton Variant="SbButtonVariant.Outline" Color="SbColor.Danger" OnClick="@(() => RemoveAsync(domain.Id))" Disabled="@_busy">@L["CmsSite:CustomDomainRemove"]</SbButton>
+                </SbStack>
+            </SbStack>
+        }
+    }
+</SbStack>

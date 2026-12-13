@@ -1,0 +1,20 @@
+@namespace SufiChain.SufiPlatform.HelpDesk.Ticketing.Blazor.Components
+@inherits TicketingComponentBase
+@inject HelpDeskEmbeddedChrome Chrome
+@implements IDisposable
+
+@if (Chrome.Back.HasDelegate)
+{
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@Chrome.Back">@L["Back"]</SbButton>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        Chrome.Changed += OnChanged;
+    }
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Chrome.Changed -= OnChanged;
+}

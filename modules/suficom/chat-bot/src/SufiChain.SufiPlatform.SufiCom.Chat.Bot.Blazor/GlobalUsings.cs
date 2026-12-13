@@ -1,0 +1,9 @@
+global using SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public.Components;
+global using SufiChain.SufiPlatform.SufiCom.Chat.Bot;
+global using SufiChain.SufiPlatform.SufiCom.Chat.Bot.Bindings;
+global using SufiChain.SufiPlatform.SufiCom.Chat.Bot.Definitions;
+global using SufiChain.SufiPlatform.SufiCom.Chat.Bot.Flows;
+global using SufiChain.SufiPlatform.SufiCom.Chat.Bot.Permissions;
+global using SufiChain.SufiPlatform.SufiCom.Chat.Bot.Runtime;
+global using SufiChain.SufiPlatform.SufiCom.Chat.Bot.Sessions;
+global using SufiChain.SufiPlatform.SufiCom.Chat.Messages;

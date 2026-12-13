@@ -1,0 +1,439 @@
+@page "/panel/forms/records"
+@page "/panel/forms/records/{FormKey}"
+@attribute [Authorize(SufiFormsPermissions.Records.Default)]
+@inherits SufiFormsComponentBase
+@using SufiChain.SufiPlatform.SufiForms.Permissions
+@using SufiChain.SufiPlatform.SufiForms.Enums
+@using SufiChain.SufiPlatform.SufiForms.Forms.Dtos
+@using SufiChain.SufiPlatform.SufiForms.Records.Dtos
+@using SufiChain.SufiPlatform.SufiForms.Jobs.Dtos
+@using Microsoft.AspNetCore.Authorization
+@using SufiChain.SufiPlatform.SufiForms.Blazor.Components
+@using SufiChain.SufiPlatform.UI.Blazor.Timing
+
+<SufiPageToolbar>
+    @if (!string.IsNullOrWhiteSpace(ActiveFormKey))
+    {
+        <SbMenu @bind-Open="IsFormSwitcherOpen"
+                Placement="SbPlacement.BottomStart">
+            <AnchorContent>
+                <SbButton Variant="SbButtonVariant.Outline"
+                          Color="SbColor.Default"
+                          aria-expanded="@IsFormSwitcherOpen"
+                          aria-haspopup="menu"
+                          aria-label="@L["Forms.SwitchForm"]"
+                          OnClick="@(() => IsFormSwitcherOpen = !IsFormSwitcherOpen)">
+                    <StartIcon><SbIcon Name="form" /></StartIcon>
+                    <ChildContent>@ActiveFormDisplayName</ChildContent>
+                    <EndIcon><SbIcon Name="chevron-down" /></EndIcon>
+                </SbButton>
+            </AnchorContent>
+            <ChildContent>
+                <div @onclick:stopPropagation="true">
+                    <FormPickerList Forms="@AvailableForms"
+                                    SelectedKey="@ActiveFormKey"
+                                    Compact="true"
+                                    OnFormSelected="@OnFormPickedFromSwitcherAsync" />
+                </div>
+            </ChildContent>
+        </SbMenu>
+    }
+    @if (!string.IsNullOrWhiteSpace(ActiveFormKey) && HasCreatePermission)
+    {
+        <SbButton Color="SbColor.Primary"
+                  Disabled="@(!CanAcceptNewRecords)"
+                  title="@UnpublishedRecordReason"
+                  OnClick="@OpenCreateRecordDialogAsync">
+            <StartIcon><SbIcon Name="plus" /></StartIcon>
+            <ChildContent>@L["Forms.CreateRecord"]</ChildContent>
+        </SbButton>
+    }
+    @if (!string.IsNullOrWhiteSpace(ActiveFormKey) && (HasExportPermission || HasImportPermission))
+    {
+        <SbMenu @bind-Open="IsDataActionsMenuOpen" Placement="SbPlacement.BottomEnd">
+            <AnchorContent>
+                <SbButton Variant="SbButtonVariant.Outline"
+                          Color="SbColor.Default"
+                          aria-expanded="@IsDataActionsMenuOpen"
+                          aria-haspopup="menu"
+                          OnClick="@(() => IsDataActionsMenuOpen = !IsDataActionsMenuOpen)">
+                    <ChildContent>@L["More"]</ChildContent>
+                    <EndIcon><SbIcon Name="chevron-down" /></EndIcon>
+                </SbButton>
+            </AnchorContent>
+            <ChildContent>
+                @if (HasExportPermission)
+                {
+                    <SbMenuItem OnClick="@OpenExportDialogAsync">
+                        <Icon><SbIcon Name="download" /></Icon>
+                        <ChildContent>@L["Forms.Export"]</ChildContent>
+                    </SbMenuItem>
+                }
+                @if (HasImportPermission)
+                {
+                    <SbMenuItem Disabled="@(!CanAcceptNewRecords)" OnClick="@OpenImportDialogAsync">
+                        <Icon><SbIcon Name="upload" /></Icon>
+                        <ChildContent>@L["Forms.Import"]</ChildContent>
+                    </SbMenuItem>
+                }
+                <SbMenuItem OnClick="@OpenJobHistoryAsync">
+                    <Icon><SbIcon Name="history" /></Icon>
+                    <ChildContent>@L["Forms.JobHistory"]</ChildContent>
+                </SbMenuItem>
+            </ChildContent>
+        </SbMenu>
+    }
+    @if (!string.IsNullOrWhiteSpace(ActiveFormKey))
+    {
+        <SbTooltip Text="@L["Refresh"]" Placement="SbPlacement.Bottom">
+            <SbIconButton Variant="SbButtonVariant.Ghost"
+                          Color="SbColor.Default"
+                          AriaLabel="@L["Refresh"]"
+                          Title="@L["Refresh"]"
+                          Disabled="@IsLoading"
+                          OnClick="@LoadRecordsAsync">
+                <Icon><SbIcon Name="refresh" /></Icon>
+            </SbIconButton>
+        </SbTooltip>
+     
+    }
+</SufiPageToolbar>
+
+<SbStack Gap="4">
+    @if (string.IsNullOrWhiteSpace(ActiveFormKey))
+    {
+        <SbCard>
+            <ChildContent>
+                @if (IsFormsLoading)
+                {
+                    <SbSkeleton Variant="SbSkeletonVariant.Text" />
+                    <SbSkeleton Variant="SbSkeletonVariant.Text" Width="60%" />
+                }
+                else if (AvailableForms.Count == 0)
+                {
+                    <SbEmptyState Title="@L["Forms.NoFormsTitle"]"
+                                  Description="@L["Forms.NoFormsDescription"]">
+                        <Icon>
+                            <SbIcon Name="form" Size="SbSize.Xl" />
+                        </Icon>
+                        <Actions>
+                            @if (HasFormsPermission)
+                            {
+                                <SbButton Color="SbColor.Primary"
+                                          Href="/panel/admin/forms/definitions">
+                                    <StartIcon><SbIcon Name="plus" /></StartIcon>
+                                    <ChildContent>@L["Forms.GoToFormDefinitions"]</ChildContent>
+                                </SbButton>
+                            }
+                        </Actions>
+                    </SbEmptyState>
+                }
+                else
+                {
+                    <SbEmptyState Title="@L["Forms.NoFormSelectedTitle"]"
+                                  Description="@L["Forms.NoFormSelectedDescription"]">
+                        <Icon>
+                            <SbIcon Name="form" Size="SbSize.Xl" />
+                        </Icon>
+                        <ChildContent>
+                            <div class="forms-records__picker">
+                                <FormPickerList Forms="@AvailableForms"
+                                                OnFormSelected="@OnFormPickedAsync" />
+                            </div>
+                        </ChildContent>
+                    </SbEmptyState>
+                }
+            </ChildContent>
+        </SbCard>
+    }
+    else
+    {
+        <SbCard>
+            <ChildContent>
+                @if (!IsLoading && TotalCount == 0 && DisplayFields.Count == 0)
+                {
+                    <SbEmptyState Title="@L["Forms.NoFieldsOnFormTitle"]"
+                                  Description="@L["Forms.NoFieldsOnFormDescription"]">
+                        <Icon>
+                            <SbIcon Name="form" Size="SbSize.Xl" />
+                        </Icon>
+                        <Actions>
+                            @if (HasFormsPermission && ActiveDefinition != null)
+                            {
+                                <SbButton Color="SbColor.Primary"
+                                          Href="@($"/panel/admin/forms/designer/{ActiveDefinition.Id}")">
+                                    <ChildContent>@L["Forms.Creator.OpenDesigner"]</ChildContent>
+                                </SbButton>
+                            }
+                        </Actions>
+                    </SbEmptyState>
+                }
+                else if (!IsLoading && TotalCount == 0)
+                {
+                    <SbEmptyState Title="@L["Forms.NoRecordsTitle"]"
+                                  Description="@L["Forms.NoRecordsDescription"]">
+                        <Icon>
+                            <SbIcon Name="inbox" Size="SbSize.Xl" />
+                        </Icon>
+                        <Actions>
+                            @if (HasCreatePermission && CanAcceptNewRecords)
+                            {
+                                <SbButton Color="SbColor.Primary" OnClick="@OpenCreateRecordDialogAsync">
+                                    <StartIcon><SbIcon Name="plus" /></StartIcon>
+                                    <ChildContent>@L["Forms.CreateRecord"]</ChildContent>
+                                </SbButton>
+                            }
+                        </Actions>
+                    </SbEmptyState>
+                }
+                else
+                {
+                <SbDataGrid TItem="FormRecordDto"
+                            Items="@Records"
+                            Loading="@IsLoading"
+                            PageIndex="@PageIndex"
+                            PageSize="@PageSize"
+                            TotalCount="@TotalCount"
+                            PageIndexChanged="@OnPageIndexChangedAsync"
+                            PageSizeChanged="@OnPageSizeChangedAsync"
+                            KeySelector="@(item => item.Id.ToString())"
+                        ShowFilterRow="true"
+                        ShowColumnChooser="true"
+                        SelectionMode="SbSelectionMode.MultipleRows">
+                    <ChildContent>
+                        <SbColumn TItem="FormRecordDto" Title="@L["Actions"]" MinWidth="130px" Sortable="false">
+                            <CellTemplate Context="cellContext">
+                                <SbStack Direction="SbStackDirection.Row" Gap="1">
+                                    @if (HasEditPermission)
+                                    {
+                                        <SbTooltip Text="@L["Edit"]">
+                                            <SbIconButton Size="SbSize.Sm" AriaLabel="@L["Edit"]" OnClick="@(() => OpenEditRecordDialogAsync(cellContext.Item))">
+                                                <Icon><SbIcon Name="edit" /></Icon>
+                                            </SbIconButton>
+                                        </SbTooltip>
+                                    }
+                                    @if (HasDeletePermission)
+                                    {
+                                        <SbTooltip Text="@L["Delete"]">
+                                            <SbIconButton Size="SbSize.Sm" Color="SbColor.Danger" AriaLabel="@L["Delete"]" OnClick="@(() => PromptDeleteRecordAsync(cellContext.Item))">
+                                                <Icon><SbIcon Name="trash" /></Icon>
+                                            </SbIconButton>
+                                        </SbTooltip>
+                                    }
+                                </SbStack>
+                            </CellTemplate>
+                        </SbColumn>
+
+                        @foreach (var field in DisplayFields)
+                        {
+                            var capturedField = field;
+                            <SbColumn TItem="FormRecordDto" Title="@capturedField.DisplayName">
+                                <CellTemplate Context="cellContext">
+                                    @GetFieldDisplayValue(cellContext.Item, capturedField)
+                                </CellTemplate>
+                            </SbColumn>
+                        }
+
+                        <SbColumn TItem="FormRecordDto" Title="@L["CreatedAt"]" MinWidth="150px">
+                            <CellTemplate Context="cellContext">
+                                <SufiUserTime Value="@cellContext.Item.CreationTime" Format="yyyy-MM-dd HH:mm" />
+                            </CellTemplate>
+                        </SbColumn>
+                        @if (HasLiveChatSessionView)
+                        {
+                            <SbColumn TItem="FormRecordDto" Title="@L["Forms.ChatSession"]" MinWidth="140px">
+                                <CellTemplate Context="cellContext">
+                                    @if (cellContext.Item.ChatSessionId is Guid sessionId && sessionId != Guid.Empty)
+                                    {
+                                        <a href="@($"/panel/helpdesk/livechat/console?session={sessionId:D}")">@L["Forms.ChatSession"]</a>
+                                    }
+                                </CellTemplate>
+                            </SbColumn>
+                        }
+                    </ChildContent>
+                </SbDataGrid>
+                }
+            </ChildContent>
+        </SbCard>
+    }
+</SbStack>
+
+@if (!string.IsNullOrWhiteSpace(ActiveFormKey))
+{
+    <FormsHooshvareWidget Open="@IsHooshvareWidgetOpen"
+                        OpenChanged="@OnHooshvareWidgetOpenChangedAsync"
+                        FormKey="@ActiveFormKey"
+                        FormDisplayName="@ActiveFormDisplayName"
+                        Mode="@ActiveHooshvareMode"
+                        ModeChanged="@OnHooshvareModeChangedAsync"
+                        SchemaVersion="@(ActiveDefinition?.SchemaVersion.ToString())"
+                        OnRecordsMayHaveChanged="@LoadRecordsAsync" />
+}
+
+<SbDialog @bind-Open="IsCreateRecordDialogOpen"
+          OnCloseButtonClick="@CloseCreateRecordDialogAsync"
+          Size="SbDialogSize.Lg"
+          Title="@L["Forms.CreateRecord"]"
+          AllowDropdownOverflow="true">
+    <ChildContent>
+        @if (ActiveDefinition != null)
+        {
+            <DynamicFormRenderer @key="CreateFormKey"
+                                 Definition="@ActiveDefinition"
+                                 Values="@NewRecordValues" />
+        }
+    </ChildContent>
+    <Footer>
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseCreateRecordDialogAsync">@L["Cancel"]</SbButton>
+            <SbButton Variant="SbButtonVariant.Outline"
+                      Disabled="@(!CanAcceptNewRecords)"
+                      OnClick="@CreateRecordAndNextAsync"
+                      Loading="@IsSaving">
+                @L["Forms.SaveAndNextRecord"]
+            </SbButton>
+            <SbButton Color="SbColor.Primary" OnClick="@CreateRecordAsync" Loading="@IsSaving">@L["Save"]</SbButton>
+        </SbStack>
+    </Footer>
+</SbDialog>
+
+<SbDialog @bind-Open="IsEditRecordDialogOpen"
+          OnCloseButtonClick="@CloseEditRecordDialogAsync"
+          Size="SbDialogSize.Lg"
+          Title="@L["Forms.EditRecord"]"
+          AllowDropdownOverflow="true">
+    <ChildContent>
+        @if (ActiveDefinition != null)
+        {
+            <DynamicFormRenderer Definition="@ActiveDefinition" Values="@EditingRecordValues" />
+            @if (HasLiveChatSessionView && EditingChatSessionId is Guid editSessionId && editSessionId != Guid.Empty)
+            {
+                <p><a href="@($"/panel/helpdesk/livechat/console?session={editSessionId:D}")">@L["Forms.ChatSession"]</a></p>
+            }
+        }
+    </ChildContent>
+    <Footer>
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseEditRecordDialogAsync">@L["Cancel"]</SbButton>
+            <SbButton Color="SbColor.Primary" OnClick="@UpdateRecordAsync" Loading="@IsSaving">@L["Save"]</SbButton>
+        </SbStack>
+    </Footer>
+</SbDialog>
+
+<SbConfirmDialog @ref="DeleteRecordConfirmDialog"
+                 Title="@L["Delete"]"
+                 Message="@L["DeleteConfirmation"]"
+                 Variant="SbConfirmDialogVariant.Danger"
+                 ConfirmText="@L["Delete"]"
+                 CancelText="@L["Cancel"]"
+                 OnConfirm="DeleteRecordConfirmedAsync"
+                 OnCancel="CancelDeleteRecordAsync" />
+
+<SbDialog @bind-Open="IsExportDialogOpen" Size="SbDialogSize.Md" Title="@L["Forms.ExportRecords"]">
+    <ChildContent>
+        <SbStack Gap="3">
+            <SbText>@L["Forms.ExportDescription"]</SbText>
+        </SbStack>
+    </ChildContent>
+    <Footer>
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseExportDialogAsync">@L["Cancel"]</SbButton>
+            <SbButton Color="SbColor.Primary" OnClick="@EnqueueExportAsync" Loading="@IsSaving">@L["Forms.EnqueueExport"]</SbButton>
+        </SbStack>
+    </Footer>
+</SbDialog>
+
+<SbDialog @bind-Open="IsImportDialogOpen" Size="SbDialogSize.Md" Title="@L["Forms.ImportRecords"]">
+    <ChildContent>
+        <SbStack Gap="3">
+            <SbText>@L["Forms.ImportDescription"]</SbText>
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@DownloadImportTemplateAsync">
+                <StartIcon><SbIcon Name="download" /></StartIcon>
+                <ChildContent>@L["Forms.DownloadImportTemplate"]</ChildContent>
+            </SbButton>
+            <FileUploader @key="ImportUploaderKey"
+                          StructureKey="@SufiFormsFileStructureKeys.ImportExport"
+                          FolderPath="@GetImportFolderPath()"
+                          AutoConfirm="true"
+                          AllowMultiple="false"
+                          ShowStorageQuota="false"
+                          ShowStructureSelector="false"
+                          ShowFolderPathField="false"
+                          DropZoneTitle="@L["Forms.ImportDropZoneTitle"]"
+                          DropZoneDescription="@L["Forms.ImportDropZoneDescription"]"
+                          OnUploadCompleted="@OnImportFileUploadedAsync" />
+            @if (!string.IsNullOrWhiteSpace(ImportUploadedFileName))
+            {
+                <SbAlert Severity="SbAlertSeverity.Success">
+                    <SbText>@string.Format(L["Forms.ImportFileReady"], ImportUploadedFileName)</SbText>
+                </SbAlert>
+            }
+        </SbStack>
+    </ChildContent>
+    <Footer>
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseImportDialogAsync">@L["Cancel"]</SbButton>
+            <SbButton Color="SbColor.Primary"
+                      OnClick="@EnqueueImportAsync"
+                      Loading="@IsSaving"
+                      Disabled="@(ImportSourceFileItemId == null)">
+                @L["Forms.EnqueueImport"]
+            </SbButton>
+        </SbStack>
+    </Footer>
+</SbDialog>
+
+<SbDialog @bind-Open="IsJobHistoryOpen" Size="SbDialogSize.Xl" Title="@L["Forms.JobHistory"]">
+    <ChildContent>
+        <SbDataGrid TItem="FormDataJobDto"
+                    Items="@Jobs"
+                    Loading="@IsLoadingJobs"
+                    KeySelector="@(item => item.Id.ToString())"
+                        ShowFilterRow="true"
+                        ShowColumnChooser="true"
+                        SelectionMode="SbSelectionMode.MultipleRows">
+            <ChildContent>
+                <SbColumn TItem="FormDataJobDto" Title="@L["Forms.JobType"]" MinWidth="110px">
+                    <CellTemplate Context="cellContext">
+                        @cellContext.Item.JobType
+                    </CellTemplate>
+                </SbColumn>
+                <SbColumn TItem="FormDataJobDto" Title="@L["Forms.JobStatus"]" MinWidth="120px">
+                    <CellTemplate Context="cellContext">
+                        <SbBadge Color="@GetJobStatusColor(cellContext.Item.Status)">@cellContext.Item.Status</SbBadge>
+                    </CellTemplate>
+                </SbColumn>
+                <SbColumn TItem="FormDataJobDto" Title="@L["Forms.JobForm"]">
+                    <CellTemplate Context="cellContext">
+                        @cellContext.Item.FormKey
+                    </CellTemplate>
+                </SbColumn>
+                <SbColumn TItem="FormDataJobDto" Title="@L["Forms.JobProgress"]" MinWidth="160px">
+                    <CellTemplate Context="cellContext">
+                        @($"{cellContext.Item.SuccessCount} / {cellContext.Item.ProcessedCount}")
+                    </CellTemplate>
+                </SbColumn>
+                <SbColumn TItem="FormDataJobDto" Title="@L["CreatedAt"]" MinWidth="150px">
+                    <CellTemplate Context="cellContext">
+                        <SufiUserTime Value="@cellContext.Item.CreationTime" Format="yyyy-MM-dd HH:mm" />
+                    </CellTemplate>
+                </SbColumn>
+                <SbColumn TItem="FormDataJobDto" Title="@L["Actions"]" MinWidth="80px" Sortable="false">
+                    <CellTemplate Context="cellContext">
+                        @if (cellContext.Item.Status == FormDataJobStatus.Pending)
+                        {
+                            <SbIconButton Size="SbSize.Sm" Color="SbColor.Danger" AriaLabel="@L["Cancel"]" OnClick="@(() => CancelJobAsync(cellContext.Item))">
+                                <Icon><SbIcon Name="x" /></Icon>
+                            </SbIconButton>
+                        }
+                    </CellTemplate>
+                </SbColumn>
+            </ChildContent>
+        </SbDataGrid>
+    </ChildContent>
+    <Footer>
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseJobHistoryAsync">@L["Close"]</SbButton>
+        </SbStack>
+    </Footer>
+</SbDialog>

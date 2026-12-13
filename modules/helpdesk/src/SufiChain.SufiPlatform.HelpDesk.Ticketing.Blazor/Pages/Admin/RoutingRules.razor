@@ -1,0 +1,88 @@
+@attribute [Authorize(Policy = TicketingPermissions.ManageRouting)]
+@inherits TicketingComponentBase
+
+<SufiPageToolbar>
+    <HelpDeskToolbarBack />
+    <AuthorizeView Policy="@TicketingPermissions.ManageRouting">
+        <SbButton Color="SbColor.Primary" OnClick="@OpenCreateAsync">
+            <StartIcon><SbIcon Name="plus" /></StartIcon>
+            <ChildContent>@L["Add"]</ChildContent>
+        </SbButton>
+    </AuthorizeView>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@RefreshAsync">
+        <StartIcon><SbIcon Name="refresh" /></StartIcon>
+        <ChildContent>@L["Refresh"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+<SbStack Direction="SbStackDirection.Column" Gap="4">
+    @if (!HelpDeskEmbedded)
+    {
+        <SbAlert Severity="SbAlertSeverity.Info">@L["Ticketing:GlobalRoutingDescription"]</SbAlert>
+    }
+
+    <SbCard>
+        <ChildContent>
+            <SbDataGrid TItem="RoutingRuleDto"
+                        Items="@_items"
+                        Loading="@IsOperationLoading(LoadingKeys.Load)"
+                        ShowPagination="false"
+                        EmptyText="@L["NoDataAvailableInDatatable"].Value"
+                        KeySelector="@(item => item.Id.ToString())"
+                        ShowFilterRow="true"
+                        ShowColumnChooser="true"
+                        SelectionMode="SbSelectionMode.MultipleRows">
+                <ChildContent>
+                    <SbColumn TItem="RoutingRuleDto" Title="@L["Actions"]" MinWidth="80px" Sortable="false"><CellTemplate Context="cell"><SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="1"><SbTooltip Text="@L["Edit"]"><SbIconButton Size="SbSize.Sm" AriaLabel="@L["Edit"]" OnClick="@(() => OpenEditAsync(cell.Item))"><Icon><SbIcon Name="edit" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip><SbTooltip Text="@L["Delete"]"><SbIconButton Size="SbSize.Sm" Color="SbColor.Danger" AriaLabel="@L["Delete"]" OnClick="@(() => DeleteAsync(cell.Item.Id))"><Icon><SbIcon Name="trash" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip></SbStack></CellTemplate></SbColumn>
+                    <SbColumn TItem="RoutingRuleDto" Field="Name" Title="@L["Ticketing:Subject"]" Sortable="true" Filterable="true"/>
+                    <SbColumn TItem="RoutingRuleDto" Field="OrganizationUnitName" Title="@L["Ticketing:Team"]" MinWidth="220px" Filterable="true" Sortable="true"/>
+                    <SbColumn TItem="RoutingRuleDto" Title="@L["Ticketing:Category"]" MinWidth="200px">
+                        <CellTemplate Context="cell">
+                            @(cell.Item.CategoryId?.ToString() ?? L["Ticketing:AllCategories"].Value)
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="RoutingRuleDto" Field="Order" Title="@L["Ticketing:Order"]" MinWidth="100px" Filterable="true" Sortable="true"/>
+                    <SbColumn TItem="RoutingRuleDto" Title="@L["Ticketing:Status"]" MinWidth="120px">
+                        <CellTemplate Context="cell">
+                            <SbBadge Color="@(cell.Item.IsActive ? SbColor.Success : SbColor.Muted)">
+                                @(cell.Item.IsActive ? L["Enabled"] : L["Disabled"])
+                            </SbBadge>
+                        </CellTemplate>
+                    </SbColumn>
+                </ChildContent>
+            </SbDataGrid>
+        </ChildContent>
+    </SbCard>
+</SbStack>
+
+<SbDialog Open="_dialogOpen" OpenChanged="OnDialogOpenChangedAsync" OnCloseButtonClick="ArmDialogClose" Size="SbDialogSize.Md">
+    <Header>@L["Menu:TicketingRoutingRules"]</Header>
+    <ChildContent>
+        <SbStack Direction="SbStackDirection.Column" Gap="3">
+            <SbTextField @bind-Value="_edit.Name" Label="@L["Ticketing:Subject"]" />
+            <SufiOrganizationUnitSelect OrganizationUnitId="@GetSelectedOrganizationUnitId()"
+                                        OrganizationUnitIdChanged="OnOrganizationUnitIdChangedAsync"
+                                        Label="@L["Ticketing:Team"]"
+                                        AllowClear="false" />
+            @if (_categories.Count > 0)
+            {
+                <SbSimpleSelect TValue="string" Value="@CategoryKey" ValueChanged="OnCategoryChanged" Label="@L["Ticketing:Category"]">
+                    <SbSelectOption TValue="string" Value="@string.Empty">—</SbSelectOption>
+                    @foreach (var category in _categories)
+                    {
+                        <SbSelectOption TValue="string" Value="@category.Id.ToString("D")">@category.DisplayName</SbSelectOption>
+                    }
+                </SbSimpleSelect>
+            }
+            <SbNumberField TValue="int" @bind-Value="_edit.Order" Label="@L["Ticketing:Order"]" />
+            @if (!_isCreate)
+            {
+                <SbCheckbox @bind-Value="_edit.IsActive" Label="@L["Active"]" />
+            }
+        </SbStack>
+    </ChildContent>
+    <Footer>
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="RequestCloseAsync">@L["Cancel"]</SbButton>
+        <SbButton Color="SbColor.Primary" OnClick="@SaveAsync" Loading="@IsOperationLoading(LoadingKeys.Save)">@L["Save"]</SbButton>
+    </Footer>
+</SbDialog>

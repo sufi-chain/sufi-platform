@@ -21,7 +21,6 @@ public class SufiNewCatalogTests
         "finance",
         "forms",
         "helpdesk",
-        "saas",
         "suficom"
     ];
 
@@ -47,7 +46,7 @@ public class SufiNewCatalogTests
         combined.ShouldNotContain("sufi login");
         combined.ShouldNotContain("SufiPlatform_CLI");
         combined.ShouldNotContain("/api/saas/");
-        combined.ShouldNotContain("SufiLicensing");
+        combined.ShouldNotContain("Sufi" + "Licensing");
         combined.ShouldNotContain("ce-license.json");
         combined.ShouldNotContain("RequestLicenseStep");
         combined.ShouldNotContain("--license");

@@ -1,0 +1,26 @@
+@namespace SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Components
+
+<span class="hooshvare-model-family-mark hooshvare-model-family-mark--@CssModifier"
+      title="@Label"
+      aria-hidden="true">
+    @if (Family == HooshvareModelFamily.Sufi)
+    {
+        <SbIcon Name="sparkles" Size="SbSize.Sm" />
+    }
+    else
+    {
+        <svg viewBox="0 0 24 24" focusable="false" fill="currentColor" fill-rule="@FillRule">
+            <path d="@HooshvareModelFamilyMap.LogoPath(Family)" />
+        </svg>
+    }
+</span>
+
+@code {
+    [Parameter] public HooshvareModelFamily Family { get; set; }
+
+    private string CssModifier => HooshvareModelFamilyMap.CssModifier(Family);
+
+    private string Label => HooshvareModelFamilyMap.DisplayName(Family);
+
+    private string? FillRule => HooshvareModelFamilyMap.UsesEvenOddFill(Family) ? "evenodd" : null;
+}

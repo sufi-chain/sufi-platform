@@ -1,0 +1,64 @@
+@inherits KnowledgeBaseComponentBase
+
+<SbStack Direction="SbStackDirection.Column" Gap="3">
+    <SbHeading Level="6">@L["KnowledgeBase:Versions"]</SbHeading>
+    @if (!Versions.Any())
+    {
+        <SbText Color="SbColor.Muted">@L["KnowledgeBase:NoVersions"]</SbText>
+    }
+    @foreach (var version in Versions.OrderByDescending(x => x.VersionNumber))
+    {
+        <SbCard>
+            <ChildContent>
+                <SbStack Direction="SbStackDirection.Column" Gap="2">
+                    <SbText Weight="SbFontWeight.Semibold">@L["Version"] @version.VersionNumber - @version.Title</SbText>
+                    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@((version.PublishedTime ?? version.CreationTime).ToString("yyyy-MM-dd HH:mm"))</SbText>
+                    @if (version.IsDraft)
+                    {
+                        <SbText Variant="SbTextVariant.Caption">@L["KnowledgeBase:DraftVersion"]</SbText>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(version.AuthorName))
+                    {
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["KnowledgeBase:VersionAuthor"] @version.AuthorName</SbText>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(version.GitCommitHash))
+                    {
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["KnowledgeBase:GitCommit"] @ShortCommit(version.GitCommitHash)</SbText>
+                    }
+                    <SbText Variant="SbTextVariant.BodySmall">@version.CommitMessage</SbText>
+                    <SbStack Direction="SbStackDirection.Row" Gap="2">
+                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => OnSelectVersion.InvokeAsync(version.VersionNumber))">
+                            @L["KnowledgeBase:ShowDiff"]
+                        </SbButton>
+                        @if (CanRestore)
+                        {
+                            <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => OnRestore.InvokeAsync(version.VersionNumber))">
+                                @L["Restore"]
+                            </SbButton>
+                        }
+                    </SbStack>
+                </SbStack>
+            </ChildContent>
+        </SbCard>
+    }
+</SbStack>
+
+@if (SelectedVersion != null)
+{
+    <SbCard>
+        <ChildContent>
+            <SbStack Direction="SbStackDirection.Column" Gap="2">
+                <SbHeading Level="6">@L["KnowledgeBase:VersionDiff"] @SelectedVersion.VersionNumber</SbHeading>
+                <SbDocumentDiffEditor OriginalValue="@SelectedVersionContent"
+                                      SuggestedValue="@CurrentContent"
+                                      Language="SbCodeLanguage.Markdown"
+                                      ReadOnlySuggested="true"
+                                      MinHeight="320px" />
+                @if (!string.IsNullOrWhiteSpace(SelectedVersion.GitCommitHash))
+                {
+                    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@SelectedVersion.GitCommitHash</SbText>
+                }
+            </SbStack>
+        </ChildContent>
+    </SbCard>
+}

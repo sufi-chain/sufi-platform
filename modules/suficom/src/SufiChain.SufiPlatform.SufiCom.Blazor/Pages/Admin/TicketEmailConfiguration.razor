@@ -1,0 +1,150 @@
+@using SufiChain.SufiPlatform.SufiCom.Permissions
+@attribute [Authorize(SufiComPermissions.Admin.Configuration.Manage)]
+@using SufiChain.SufiPlatform.SufiCom.Configuration
+@using Microsoft.AspNetCore.Authorization
+@inherits SufiComComponentBase
+
+<SbStack Gap="3">
+    <SbAlert Severity="SbAlertSeverity.Info">
+        @L["SettingsTab:TicketEmailConnector:InfoBanner"]
+    </SbAlert>
+
+    <div class="sb-settings-switch">
+        <SbToggleGroup TValue="string" @bind-Value="_section" Size="SbSize.Sm" Class="sb-toggle-group--track" AriaLabel="@L["SettingsTab:TicketEmailConnector:InfoBanner"]">
+            <SbToggleItem Value="@("general")" Text="@L["SettingsGroup:EmailGeneral"]" />
+            <SbToggleItem Value="@("inbound")" Text="@L["SettingsGroup:EmailInbound"]" />
+            <SbToggleItem Value="@("smtp")" Text="@L["SettingsGroup:EmailSmtp"]" />
+        </SbToggleGroup>
+    </div>
+
+    @if (_section == "general")
+    {
+        <div class="sb-settings-fields">
+            <SbCheckbox @bind-Value="Settings.Enabled" Label="@L["EmailConnector:Enabled"]" />
+            <SbTextField @bind-Value="ProjectIdText" Type="text" dir="ltr" Label="@L["EmailConnector:TicketProjectId"]" />
+            <SbTextField @bind-Value="Settings.ReplyToAddress" Type="email" dir="ltr" Label="@L["EmailConnector:ReplyToAddress"]" />
+        </div>
+    }
+    else if (_section == "inbound")
+    {
+        <div class="sb-settings-fields">
+            <SbText Color="SbColor.Muted">@L["SettingsGroup:EmailInbound:Hint"]</SbText>
+            <SbCheckbox @bind-Value="Settings.InboundEnabled" Label="@L["EmailConnector:InboundEnabled"]" />
+            <SbSimpleSelect TValue="InboundEmailProtocol"
+                            @bind-Value="Settings.InboundProtocol"
+                            Label="@L["EmailConnector:InboundProtocol"]">
+                <SbSelectOption TValue="InboundEmailProtocol" Value="InboundEmailProtocol.None">@L["EmailConnector:Protocol:None"]</SbSelectOption>
+                <SbSelectOption TValue="InboundEmailProtocol" Value="InboundEmailProtocol.Imap">@L["EmailConnector:Protocol:Imap"]</SbSelectOption>
+                <SbSelectOption TValue="InboundEmailProtocol" Value="InboundEmailProtocol.Pop3">@L["EmailConnector:Protocol:Pop3"]</SbSelectOption>
+            </SbSimpleSelect>
+            <div class="sb-settings-fields sb-settings-fields--pair">
+                <SbTextField @bind-Value="Settings.InboundHost" Type="text" dir="ltr" Label="@L["EmailConnector:InboundHost"]" />
+                <SbNumberField TValue="int" @bind-Value="Settings.InboundPort" Label="@L["EmailConnector:InboundPort"]" Min="1" />
+            </div>
+            <SbCheckbox @bind-Value="Settings.InboundUseSsl" Label="@L["EmailConnector:InboundUseSsl"]" />
+            <div class="sb-settings-fields sb-settings-fields--halves">
+                <SbTextField @bind-Value="Settings.InboundUserName" Label="@L["EmailConnector:InboundUserName"]" />
+                <SbTextField @bind-Value="InboundPassword"
+                             Label="@L["EmailConnector:InboundPassword"]"
+                             Type="password"
+                             Placeholder="@L["EmailConnector:InboundPasswordHint"]" />
+            </div>
+            @if (Settings.HasInboundPassword)
+            {
+                <SbText Color="SbColor.Muted">
+                    <SbIcon Name="lock" Size="SbSize.Sm" /> @L["EmailConnector:PasswordConfigured"]
+                </SbText>
+            }
+            <AuthorizeView Policy="@SufiComPermissions.Admin.Configuration.Test">
+                <Authorized>
+                    <SbButton Loading="@IsOperationLoading(LoadingKeys.TestInbound)" Variant="SbButtonVariant.Outline"
+                              OnClick="@TestInboundAsync"
+                              Disabled="@IsOperationLoading(LoadingKeys.TestInbound)">
+                        <StartIcon><SbIcon Name="plug" /></StartIcon>
+                        <ChildContent>@L["EmailConnector:TestInbound"]</ChildContent>
+                    </SbButton>
+                </Authorized>
+            </AuthorizeView>
+            @if (InboundTestResult != null)
+            {
+                <SbAlert Severity="@(InboundTestResult.Success ? SbAlertSeverity.Success : SbAlertSeverity.Danger)">
+                    @InboundTestResult.Message
+                    @if (!InboundTestResult.Details.IsNullOrWhiteSpace())
+                    {
+                        <div>@InboundTestResult.Details</div>
+                    }
+                    <div>@L["EmailConnector:TestedAt", FormatTestedAt(InboundTestResult.TestedAt)]</div>
+                </SbAlert>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="sb-settings-fields">
+            <SbText Color="SbColor.Muted">@L["SettingsGroup:EmailSmtp:Hint"]</SbText>
+            <SbCheckbox @bind-Value="Settings.UsePlatformSmtp" Label="@L["EmailConnector:UsePlatformSmtp"]" />
+            @if (Settings.UsePlatformSmtp)
+            {
+                <SbAlert Severity="@(Settings.PlatformSmtpConfigured ? SbAlertSeverity.Success : SbAlertSeverity.Warning)">
+                    @(Settings.PlatformSmtpConfigured
+                        ? L["EmailConnector:PlatformSmtpConfigured", Settings.EffectiveSmtpHost, Settings.EffectiveSmtpPort, Settings.EffectiveFromAddress]
+                        : L["EmailConnector:PlatformSmtpNotConfigured"])
+                </SbAlert>
+                <SbText Color="SbColor.Muted">@L["EmailConnector:PlatformSmtpManageHint"]</SbText>
+            }
+            else
+            {
+                <SbAlert Severity="SbAlertSeverity.Warning">@L["EmailConnector:SmtpOverrideWarning"]</SbAlert>
+                <SbTextField @bind-Value="Settings.DefaultFromAddress" Type="email" dir="ltr" Label="@L["EmailConnector:DefaultFromAddress"]" />
+                <div class="sb-settings-fields sb-settings-fields--pair">
+                    <SbTextField @bind-Value="Settings.SmtpHost" Type="text" dir="ltr" Label="@L["EmailConnector:SmtpHost"]" />
+                    <SbNumberField TValue="int" @bind-Value="Settings.SmtpPort" Label="@L["EmailConnector:SmtpPort"]" Min="1" />
+                </div>
+                <SbCheckbox @bind-Value="Settings.SmtpUseSsl" Label="@L["EmailConnector:SmtpUseSsl"]" />
+                <div class="sb-settings-fields sb-settings-fields--halves">
+                    <SbTextField @bind-Value="Settings.SmtpUserName" Label="@L["EmailConnector:SmtpUserName"]" />
+                    <SbTextField @bind-Value="SmtpPassword"
+                                 Label="@L["EmailConnector:SmtpPassword"]"
+                                 Type="password"
+                                 Placeholder="@L["EmailConnector:SmtpPasswordHint"]" />
+                </div>
+                @if (Settings.HasSmtpPassword)
+                {
+                    <SbText Color="SbColor.Muted">
+                        <SbIcon Name="lock" Size="SbSize.Sm" /> @L["EmailConnector:PasswordConfigured"]
+                    </SbText>
+                }
+            }
+            <AuthorizeView Policy="@SufiComPermissions.Admin.Configuration.Test">
+                <Authorized>
+                    <SbTextField @bind-Value="TestRecipientAddress"
+                                 Type="email"
+                                 dir="ltr"
+                                 Label="@L["EmailConnector:TestRecipient"]"
+                                 Placeholder="operator@example.com" />
+                    <SbButton Loading="@IsOperationLoading(LoadingKeys.TestOutbound)" Variant="SbButtonVariant.Outline"
+                              OnClick="@TestOutboundAsync"
+                              Disabled="@IsOperationLoading(LoadingKeys.TestOutbound)">
+                        <StartIcon><SbIcon Name="send" /></StartIcon>
+                        <ChildContent>@L["EmailConnector:TestOutbound"]</ChildContent>
+                    </SbButton>
+                </Authorized>
+            </AuthorizeView>
+            @if (OutboundTestResult != null)
+            {
+                <SbAlert Severity="@(OutboundTestResult.Success ? SbAlertSeverity.Success : SbAlertSeverity.Danger)">
+                    @OutboundTestResult.Message
+                    @if (!OutboundTestResult.Details.IsNullOrWhiteSpace())
+                    {
+                        <div>@OutboundTestResult.Details</div>
+                    }
+                    <div>@L["EmailConnector:TestedAt", FormatTestedAt(OutboundTestResult.TestedAt)]</div>
+                </SbAlert>
+            }
+        </div>
+    }
+
+    <SbAlert Severity="SbAlertSeverity.Info">
+        @L["EmailConnector:SecretsNote"]
+    </SbAlert>
+</SbStack>

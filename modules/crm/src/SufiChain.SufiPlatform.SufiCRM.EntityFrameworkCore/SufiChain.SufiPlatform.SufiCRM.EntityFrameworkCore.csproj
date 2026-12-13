@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.SufiCRM</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.SufiCRM.EntityFrameworkCore</PackageId>
+    <Description>SufiCRM EF Core provider.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Core\SufiChain.SufiPlatform.Core.csproj" />
+    <PackageReference Include="Volo.Abp.EntityFrameworkCore" Version="$(AbpVersion)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiCRM.Domain/SufiChain.SufiPlatform.SufiCRM.Domain.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiCRM.Contacts.EntityFrameworkCore/SufiChain.SufiPlatform.SufiCRM.Contacts.EntityFrameworkCore.csproj" />
+  </ItemGroup>
+</Project>

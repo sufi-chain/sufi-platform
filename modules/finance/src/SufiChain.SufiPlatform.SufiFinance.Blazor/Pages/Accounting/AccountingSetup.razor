@@ -1,0 +1,123 @@
+@page "/panel/admin/finance/accounting/setup"
+@attribute [Authorize(Policy = SufiFinanceAccountingPermissions.View)]
+@inherits SufiFinanceComponentBase
+
+<SufiPageToolbar>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@RefreshAsync" Loading="@IsOperationLoading(LoadingKeys.Load)">@L["Refresh"]</SbButton>
+</SufiPageToolbar>
+
+<SbStack Direction="SbStackDirection.Column" Gap="4">
+    <SbCard>
+        <Header><SbStack Direction="SbStackDirection.Row" Justify="SbJustify.SpaceBetween" Align="SbAlign.Center"><SbHeading Level="5">@L["Accounting:Charts"]</SbHeading><AuthorizeView Policy="@SufiFinanceAccountingPermissions.ManageChart"><SbButton Size="SbSize.Sm" Color="SbColor.Primary" OnClick="@OpenChartAsync">@L["Create"]</SbButton></AuthorizeView></SbStack></Header>
+        <ChildContent>
+            <SbDataGrid TItem="ChartOfAccountsDto" Items="@_charts" KeySelector="@(item => item.Id.ToString())" SelectionMode="SbSelectionMode.None" EmptyText="@L["Accounting:NoCharts"]">
+                <ChildContent>
+                    <SbColumn TItem="ChartOfAccountsDto" Title="@L["Name"]"><CellTemplate Context="cell">@cell.Item.Name</CellTemplate></SbColumn>
+                    <SbColumn TItem="ChartOfAccountsDto" Title="@L["Accounting:Currency"]"><CellTemplate Context="cell">@cell.Item.BaseCurrencyCode</CellTemplate></SbColumn>
+                    <SbColumn TItem="ChartOfAccountsDto" Title="@L["Accounting:Accounts"]"><CellTemplate Context="cell">@cell.Item.Accounts.Count</CellTemplate></SbColumn>
+                    <SbColumn TItem="ChartOfAccountsDto" Title="@L["Actions"]" Sortable="false"><CellTemplate Context="cell"><AuthorizeView Policy="@SufiFinanceAccountingPermissions.ManageChart"><SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => OpenAccountAsync(cell.Item))">@L["Accounting:AddAccount"]</SbButton></AuthorizeView></CellTemplate></SbColumn>
+                </ChildContent>
+            </SbDataGrid>
+        </ChildContent>
+    </SbCard>
+
+    <SbCard>
+        <Header><SbStack Direction="SbStackDirection.Row" Justify="SbJustify.SpaceBetween" Align="SbAlign.Center"><SbHeading Level="5">@L["Accounting:Dimensions"]</SbHeading><AuthorizeView Policy="@SufiFinanceAccountingPermissions.ManageDimensions"><SbButton Size="SbSize.Sm" Color="SbColor.Primary" OnClick="@OpenDimensionAsync">@L["Create"]</SbButton></AuthorizeView></SbStack></Header>
+        <ChildContent>
+            <SbDataGrid TItem="DimensionDto" Items="@_dimensions" KeySelector="@(item => item.Id.ToString())" SelectionMode="SbSelectionMode.None" EmptyText="@L["Accounting:NoDimensions"]">
+                <ChildContent>
+                    <SbColumn TItem="DimensionDto" Title="@L["Accounting:AccountCode"]"><CellTemplate Context="cell">@cell.Item.Code</CellTemplate></SbColumn>
+                    <SbColumn TItem="DimensionDto" Title="@L["Name"]"><CellTemplate Context="cell">@cell.Item.Name</CellTemplate></SbColumn>
+                    <SbColumn TItem="DimensionDto" Title="@L["Actions"]" Sortable="false"><CellTemplate Context="cell"><AuthorizeView Policy="@SufiFinanceAccountingPermissions.ManageDimensions"><SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => OpenDimensionValueAsync(cell.Item))">@L["Accounting:AddValue"]</SbButton></AuthorizeView></CellTemplate></SbColumn>
+                </ChildContent>
+            </SbDataGrid>
+        </ChildContent>
+    </SbCard>
+
+    <SbCard>
+        <Header><SbStack Direction="SbStackDirection.Row" Justify="SbJustify.SpaceBetween" Align="SbAlign.Center"><SbHeading Level="5">@L["Accounting:FiscalYears"]</SbHeading><AuthorizeView Policy="@SufiFinanceAccountingPermissions.ManageFiscalPeriods"><SbButton Size="SbSize.Sm" Color="SbColor.Primary" OnClick="@OpenYearAsync">@L["Create"]</SbButton></AuthorizeView></SbStack></Header>
+        <ChildContent>
+            <SbDataGrid TItem="FiscalYearDto" Items="@_years" KeySelector="@(item => item.Id.ToString())" SelectionMode="SbSelectionMode.None" EmptyText="@L["Accounting:NoFiscalYears"]">
+                <ChildContent>
+                    <SbColumn TItem="FiscalYearDto" Title="@L["Name"]"><CellTemplate Context="cell">@cell.Item.Name</CellTemplate></SbColumn>
+                    <SbColumn TItem="FiscalYearDto" Title="@L["Accounting:FromDate"]"><CellTemplate Context="cell">@cell.Item.StartDate.ToString("d")</CellTemplate></SbColumn>
+                    <SbColumn TItem="FiscalYearDto" Title="@L["Accounting:ToDate"]"><CellTemplate Context="cell">@cell.Item.EndDate.ToString("d")</CellTemplate></SbColumn>
+                    <SbColumn TItem="FiscalYearDto" Title="@L["Actions"]" Sortable="false"><CellTemplate Context="cell"><AuthorizeView Policy="@SufiFinanceAccountingPermissions.ManageFiscalPeriods"><SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => OpenPeriodAsync(cell.Item))">@L["Accounting:AddPeriod"]</SbButton></AuthorizeView></CellTemplate></SbColumn>
+                </ChildContent>
+            </SbDataGrid>
+        </ChildContent>
+    </SbCard>
+
+    <SbCard>
+        <Header><SbStack Direction="SbStackDirection.Row" Justify="SbJustify.SpaceBetween" Align="SbAlign.Center"><SbHeading Level="5">@L["Accounting:Journals"]</SbHeading><SbStack Direction="SbStackDirection.Row" Gap="2"><AuthorizeView Policy="@SufiFinanceAccountingPermissions.ManageJournals"><SbButton Size="SbSize.Sm" Color="SbColor.Primary" OnClick="@OpenJournalAsync">@L["Create"]</SbButton></AuthorizeView><AuthorizeView Policy="@SufiFinanceAccountingPermissions.PostEntries"><SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@OpenEntryAsync">@L["Accounting:NewEntry"]</SbButton></AuthorizeView></SbStack></SbStack></Header>
+        <ChildContent>
+            <SbDataGrid TItem="JournalDto" Items="@_journals" KeySelector="@(item => item.Id.ToString())" SelectionMode="SbSelectionMode.None" EmptyText="@L["Accounting:NoJournals"]">
+                <ChildContent>
+                    <SbColumn TItem="JournalDto" Title="@L["Accounting:AccountCode"]"><CellTemplate Context="cell">@cell.Item.Code</CellTemplate></SbColumn>
+                    <SbColumn TItem="JournalDto" Title="@L["Name"]"><CellTemplate Context="cell">@cell.Item.Name</CellTemplate></SbColumn>
+                    <SbColumn TItem="JournalDto" Title="@L["Status"]"><CellTemplate Context="cell"><SbBadge Color="@(cell.Item.IsActive ? SbColor.Success : SbColor.Muted)">@(cell.Item.IsActive ? L["Active"] : L["Inactive"])</SbBadge></CellTemplate></SbColumn>
+                </ChildContent>
+            </SbDataGrid>
+        </ChildContent>
+    </SbCard>
+</SbStack>
+
+<SbDialog Open="@_chartOpen" OpenChanged="@OnChartOpenChangedAsync" AllowDropdownOverflow="true" Title="@L["Accounting:Charts"]">
+    <ChildContent><SbStack Direction="SbStackDirection.Column" Gap="3"><SbTextField @bind-Value="_chart.Name" Label="@L["Name"]" Required="true" /><SufiFinanceCurrencySelect Value="@_chart.BaseCurrencyCode" ValueChanged="@OnChartCurrencyChangedAsync" Label="@L["Accounting:Currency"]" /></SbStack></ChildContent>
+    <Footer><SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseChartAsync">@L["Cancel"]</SbButton><SbButton Color="SbColor.Primary" Loading="@IsOperationLoading(LoadingKeys.Save)" OnClick="@SaveChartAsync">@L["Save"]</SbButton></Footer>
+</SbDialog>
+
+<SbDialog Open="@_accountOpen" OpenChanged="@OnAccountOpenChangedAsync" AllowDropdownOverflow="true" Title="@L["Accounting:AddAccount"]">
+    <ChildContent><SbStack Direction="SbStackDirection.Column" Gap="3"><SbTextField @bind-Value="_account.Code" Label="@L["Accounting:AccountCode"]" Required="true" /><SbTextField @bind-Value="_account.Name" Label="@L["Accounting:AccountName"]" Required="true" /><SbSimpleSelect TValue="AccountType" Value="@_account.Type" ValueChanged="@OnAccountTypeChangedAsync" Label="@L["Type"]">@foreach (var type in Enum.GetValues<AccountType>()) { <SbSelectOption TValue="AccountType" Value="@type">@L[$"AccountType:{type}"]</SbSelectOption> }</SbSimpleSelect><SbCheckbox @bind-Value="_account.IsPostingAllowed" Label="@L["Accounting:PostingAllowed"]" /></SbStack></ChildContent>
+    <Footer><SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseAccountAsync">@L["Cancel"]</SbButton><SbButton Color="SbColor.Primary" Loading="@IsOperationLoading(LoadingKeys.Save)" OnClick="@SaveAccountAsync">@L["Save"]</SbButton></Footer>
+</SbDialog>
+
+<SbDialog Open="@_dimensionOpen" OpenChanged="@OnDimensionOpenChangedAsync" Title="@L["Accounting:Dimensions"]">
+    <ChildContent><SbStack Direction="SbStackDirection.Column" Gap="3"><SbTextField @bind-Value="_dimension.Code" Label="@L["Accounting:AccountCode"]" Required="true" /><SbTextField @bind-Value="_dimension.Name" Label="@L["Name"]" Required="true" /></SbStack></ChildContent>
+    <Footer><SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseDimensionAsync">@L["Cancel"]</SbButton><SbButton Color="SbColor.Primary" Loading="@IsOperationLoading(LoadingKeys.Save)" OnClick="@SaveDimensionAsync">@L["Save"]</SbButton></Footer>
+</SbDialog>
+
+<SbDialog Open="@_valueOpen" OpenChanged="@OnValueOpenChangedAsync" Title="@L["Accounting:AddValue"]">
+    <ChildContent><SbStack Direction="SbStackDirection.Column" Gap="3"><SbTextField @bind-Value="_dimensionValue.Code" Label="@L["Accounting:AccountCode"]" Required="true" /><SbTextField @bind-Value="_dimensionValue.Name" Label="@L["Name"]" Required="true" /></SbStack></ChildContent>
+    <Footer><SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseValueAsync">@L["Cancel"]</SbButton><SbButton Color="SbColor.Primary" Loading="@IsOperationLoading(LoadingKeys.Save)" OnClick="@SaveValueAsync">@L["Save"]</SbButton></Footer>
+</SbDialog>
+
+<SbDialog Open="@_yearOpen" OpenChanged="@OnYearOpenChangedAsync" Title="@L["Accounting:FiscalYears"]">
+    <ChildContent><SbStack Direction="SbStackDirection.Column" Gap="3"><SbTextField @bind-Value="_year.Name" Label="@L["Name"]" Required="true" /><SbDatePicker @bind-Value="_yearStart" Label="@L["Accounting:FromDate"]" /><SbDatePicker @bind-Value="_yearEnd" Label="@L["Accounting:ToDate"]" /></SbStack></ChildContent>
+    <Footer><SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseYearAsync">@L["Cancel"]</SbButton><SbButton Color="SbColor.Primary" Loading="@IsOperationLoading(LoadingKeys.Save)" OnClick="@SaveYearAsync">@L["Save"]</SbButton></Footer>
+</SbDialog>
+
+<SbDialog Open="@_periodOpen" OpenChanged="@OnPeriodOpenChangedAsync" Title="@L["Accounting:AddPeriod"]">
+    <ChildContent><SbStack Direction="SbStackDirection.Column" Gap="3"><SbTextField @bind-Value="_period.Name" Label="@L["Name"]" Required="true" /><SbDatePicker @bind-Value="_periodStart" Label="@L["Accounting:FromDate"]" /><SbDatePicker @bind-Value="_periodEnd" Label="@L["Accounting:ToDate"]" /></SbStack></ChildContent>
+    <Footer><SbButton Variant="SbButtonVariant.Outline" OnClick="@ClosePeriodAsync">@L["Cancel"]</SbButton><SbButton Color="SbColor.Primary" Loading="@IsOperationLoading(LoadingKeys.Save)" OnClick="@SavePeriodAsync">@L["Save"]</SbButton></Footer>
+</SbDialog>
+
+<SbDialog Open="@_journalOpen" OpenChanged="@OnJournalOpenChangedAsync" Title="@L["Accounting:Journals"]">
+    <ChildContent><SbStack Direction="SbStackDirection.Column" Gap="3"><SbTextField @bind-Value="_journal.Code" Label="@L["Accounting:AccountCode"]" Required="true" /><SbTextField @bind-Value="_journal.Name" Label="@L["Name"]" Required="true" /></SbStack></ChildContent>
+    <Footer><SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseJournalAsync">@L["Cancel"]</SbButton><SbButton Color="SbColor.Primary" Loading="@IsOperationLoading(LoadingKeys.Save)" OnClick="@SaveJournalAsync">@L["Save"]</SbButton></Footer>
+</SbDialog>
+
+<SbDialog Open="@_entryOpen" OpenChanged="@OnEntryOpenChangedAsync" AllowDropdownOverflow="true" Size="SbDialogSize.Lg" Title="@L["Accounting:NewEntry"]">
+    <ChildContent>
+        <SbStack Direction="SbStackDirection.Column" Gap="3">
+            <SbSimpleSelect TValue="Guid" Value="@_entry.ChartOfAccountsId" ValueChanged="@OnEntryChartChangedAsync" Label="@L["Accounting:Charts"]">@foreach (var chart in _charts) { <SbSelectOption TValue="Guid" Value="@chart.Id">@chart.Name</SbSelectOption> }</SbSimpleSelect>
+            <SbSimpleSelect TValue="Guid" Value="@_entry.JournalId" ValueChanged="@OnEntryJournalChangedAsync" Label="@L["Accounting:Journals"]">@foreach (var journal in _journals.Where(item => item.IsActive)) { <SbSelectOption TValue="Guid" Value="@journal.Id">@journal.Code — @journal.Name</SbSelectOption> }</SbSimpleSelect>
+            <SbSimpleSelect TValue="Guid" Value="@_entry.FiscalYearId" ValueChanged="@OnEntryYearChangedAsync" Label="@L["Accounting:FiscalYears"]">@foreach (var year in _years) { <SbSelectOption TValue="Guid" Value="@year.Id">@year.Name</SbSelectOption> }</SbSimpleSelect>
+            <SbSimpleSelect TValue="Guid" Value="@_entry.FiscalPeriodId" ValueChanged="@OnEntryPeriodChangedAsync" Label="@L["Accounting:AddPeriod"]">@foreach (var period in _periods) { <SbSelectOption TValue="Guid" Value="@period.Id">@period.Name</SbSelectOption> }</SbSimpleSelect>
+            <SbTextField @bind-Value="_entry.EntryNumber" Label="@L["Accounting:EntryNumber"]" Required="true" />
+            <SbDatePicker @bind-Value="_entryDate" Label="@L["Accounting:EntryDate"]" />
+            <SufiFinanceCurrencySelect Value="@_entry.CurrencyCode" ValueChanged="@OnEntryCurrencyChangedAsync" Label="@L["Accounting:Currency"]" />
+            <SbStack Direction="SbStackDirection.Row" Justify="SbJustify.SpaceBetween" Align="SbAlign.Center"><SbHeading Level="5">@L["Accounting:Lines"]</SbHeading>@if (_draftId is null){<SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@AddEntryLineAsync">@L["Accounting:AddLine"]</SbButton>}</SbStack>
+            @foreach (var line in _entryLines)
+            {
+                <SbCard Outlined="true"><SbGrid Columns="1" ColumnsMd="2" Gap="2">
+                    <SbSimpleSelect TValue="Guid" Value="@line.AccountId" ValueChanged="@(value => OnLineAccountChangedAsync(line, value))" Label="@L["Accounting:AccountName"]">@foreach (var account in _accounts.Where(item => item.IsPostingAllowed)) { <SbSelectOption TValue="Guid" Value="@account.Id">@account.Code — @account.Name</SbSelectOption> }</SbSimpleSelect>
+                    <SbNumberField TValue="decimal" @bind-Value="line.DebitAmount" Label="@L["Accounting:Debit"]" />
+                    <SbNumberField TValue="decimal" @bind-Value="line.CreditAmount" Label="@L["Accounting:Credit"]" />
+                    <SbTextField @bind-Value="line.Description" Label="@L["Description"]" />
+                </SbGrid></SbCard>
+            }
+        </SbStack>
+    </ChildContent>
+    <Footer><SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseEntryAsync">@L["Cancel"]</SbButton>@if (_draftId is null){<SbButton Color="SbColor.Primary" Loading="@IsOperationLoading(LoadingKeys.Save)" OnClick="@SaveEntryAsync">@L["Accounting:SaveDraft"]</SbButton>}else{<SbButton Color="SbColor.Success" Loading="@IsOperationLoading(LoadingKeys.Post)" OnClick="@PostEntryAsync">@L["Accounting:Post"]</SbButton>}</Footer>
+</SbDialog>

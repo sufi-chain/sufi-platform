@@ -1,0 +1,25 @@
+@page "/help"
+@page "/help/{BindingKey}"
+@attribute [AllowAnonymous]
+@inherits ChatBotComponentBase
+
+<div dir="@LayoutDir">
+    <SbHeading Level="4">@L["Help:Title"]</SbHeading>
+    <SbText>@L["Help:Body"]</SbText>
+    @if (string.IsNullOrWhiteSpace(BindingKey))
+    {
+        <SbStack Gap="2">
+            <SbAlert Severity="SbAlertSeverity.Info">@L["Help:NeedKey"]</SbAlert>
+            <SbTextField @bind-Value="_key" Label="@L["Field:BindingKey"]" />
+            <SbButton Color="SbColor.Primary" OnClick="Open">@L["Action:Open"]</SbButton>
+        </SbStack>
+    }
+    else
+    {
+        <ChatWidget BotBindingKey="@BindingKey">
+            <BotPanel>
+                <BotConversationPane BindingKey="@BindingKey" FormDefinitionId="@Form" ModeName="@Mode" />
+            </BotPanel>
+        </ChatWidget>
+    }
+</div>

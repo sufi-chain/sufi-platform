@@ -1,0 +1,98 @@
+/*
+ * SbButton root + .sb-button__content live in the child component, so ::deep
+ * is required. Without height:auto / content flex overrides, sb-button--md
+ * keeps a fixed 40px height and clips the donut + percent pill.
+ */
+::deep .hooshvare-context-usage-toolbar__trigger.sb-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    height: auto;
+    min-height: var(--chat-composer-tool-size, 2.75rem);
+    min-width: var(--chat-composer-tool-size, 2.75rem);
+    padding: 0.2rem 0.45rem 0.2rem 0.3rem;
+    border: 1px solid var(--sb-color-border-subtle, var(--sb-color-border));
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--sb-color-surface, transparent) 88%, transparent);
+    color: var(--sb-color-text, inherit);
+    white-space: normal;
+    overflow: visible;
+    cursor: pointer;
+    transition:
+        background var(--sb-duration-fast, 150ms) var(--sb-easing-default, ease),
+        border-color var(--sb-duration-fast, 150ms) var(--sb-easing-default, ease);
+}
+
+::deep .hooshvare-context-usage-toolbar__trigger.sb-button:hover,
+::deep .hooshvare-context-usage-toolbar__trigger.sb-button:focus-visible,
+::deep .hooshvare-context-usage-toolbar__trigger--open.sb-button {
+    background: color-mix(in srgb, var(--sb-color-fg, currentColor) 8%, transparent);
+    border-color: var(--sb-color-border);
+    outline: none;
+}
+
+::deep .hooshvare-context-usage-toolbar__trigger.sb-button:focus-visible {
+    box-shadow: var(--sb-focus-ring, 0 0 0 2px var(--sb-color-primary));
+}
+
+::deep .hooshvare-context-usage-toolbar__trigger .sb-button__content {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 0;
+    overflow: visible;
+    white-space: nowrap;
+    text-overflow: clip;
+}
+
+@media (pointer: fine) {
+    ::deep .hooshvare-context-usage-toolbar__trigger.sb-button {
+        min-height: 2rem;
+        min-width: 2rem;
+    }
+}
+
+.hooshvare-context-usage-toolbar__chart {
+    width: 1.375rem !important;
+    min-width: 1.375rem;
+    height: 1.375rem !important;
+    flex: 0 0 1.375rem;
+    pointer-events: none;
+}
+
+::deep .hooshvare-context-usage-toolbar__chart.sb-chart--donut {
+    width: 1.375rem;
+    height: 1.375rem;
+}
+
+::deep .hooshvare-context-usage-toolbar__chart .sb-chart__donut-svg {
+    width: 1.375rem;
+    height: 1.375rem;
+}
+
+.hooshvare-context-usage-toolbar__pct {
+    font-size: 0.6875rem;
+    font-weight: var(--sb-font-weight-medium, 500);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    color: var(--sb-color-text-muted, var(--sb-color-muted));
+    white-space: nowrap;
+}
+
+::deep .hooshvare-context-usage-toolbar__popover.sb-popover {
+    padding: 0 !important;
+    min-width: 20rem !important;
+    width: 20rem;
+    max-width: min(22rem, calc(100vw - 1.5rem));
+    border: 1px solid var(--sb-color-border-subtle, var(--sb-color-border));
+    border-radius: 0.875rem;
+    background: var(--sb-color-surface);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+}
+
+.hooshvare-context-usage-toolbar__panel {
+    padding: 1rem 1.125rem 1.125rem;
+    width: 100%;
+    box-sizing: border-box;
+}

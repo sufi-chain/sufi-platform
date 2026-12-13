@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+    <DisableFody>true</DisableFody>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.HelpDesk.Blazor/SufiChain.SufiPlatform.HelpDesk.Blazor.csproj" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.HelpDesk.Ticketing.Blazor/SufiChain.SufiPlatform.HelpDesk.Ticketing.Blazor.csproj" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Blazor/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Blazor.csproj" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.HelpDesk.LiveChat.Blazor/SufiChain.SufiPlatform.HelpDesk.LiveChat.Blazor.csproj" />
+    <PackageReference Include="bunit" Version="$(BunitVersion)" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNetTestSdkVersion)" />
+    <PackageReference Include="NSubstitute" Version="$(NSubstituteVersion)" />
+    <PackageReference Include="xunit" Version="$(XunitVersion)" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="$(XunitRunnerVisualStudioVersion)" PrivateAssets="All" />
+    <PackageReference Include="Shouldly" Version="$(ShouldlyVersion)" />
+  </ItemGroup>
+</Project>

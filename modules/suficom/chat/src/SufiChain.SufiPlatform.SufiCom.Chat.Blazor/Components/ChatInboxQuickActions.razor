@@ -1,0 +1,66 @@
+@inherits ChatComponentBase
+
+@if (HasAnyAction)
+{
+    <div class="@($"chat-inbox-quick-actions {Class}")">
+        <SbMenu @bind-Open="_composeMenuOpen" Placement="SbPlacement.BottomEnd">
+            <AnchorContent>
+                <SbIconButton Variant="SbButtonVariant.Solid"
+                              Color="SbColor.Primary"
+                              Class="chat-inbox-quick-actions__compose"
+                              AriaLabel="@L["Menu:NewChat"]"
+                              Title="@L["Menu:NewChat"]"
+                              aria-expanded="@_composeMenuOpen"
+                              aria-haspopup="menu"
+                              OnClick="@(() => _composeMenuOpen = !_composeMenuOpen)">
+                    <Icon><SbIcon Name="plus" /></Icon>
+                </SbIconButton>
+            </AnchorContent>
+            <ChildContent>
+                @if (CanCreateDirectMessages)
+                {
+                    <SbMenuItem OnClick="OnNewDirectMessage">
+                        <Icon><SbIcon Name="message-circle" Size="SbSize.Sm" /></Icon>
+                        <ChildContent>@L["Menu:NewDirectMessage"]</ChildContent>
+                    </SbMenuItem>
+                }
+
+                @if (CanCreateGroups)
+                {
+                    <SbMenuItem OnClick="OnNewGroup">
+                        <Icon><SbIcon Name="users" Size="SbSize.Sm" /></Icon>
+                        <ChildContent>@L["Menu:NewGroupChat"]</ChildContent>
+                    </SbMenuItem>
+                }
+
+                @if (ShowStartAiChat)
+                {
+                    @if (AssistantOptions.Count > 0)
+                    {
+                        @foreach (var assistant in AssistantOptions)
+                        {
+                            <SbMenuItem OnClick="@(() => StartAssistantAsync(assistant.Id))">
+                                <Icon><SbIcon Name="sparkles" Size="SbSize.Sm" /></Icon>
+                                <ChildContent>@assistant.DisplayName</ChildContent>
+                            </SbMenuItem>
+                        }
+                    }
+                    else
+                    {
+                        <SbMenuItem OnClick="OnStartAiChat">
+                            <Icon><SbIcon Name="sparkles" Size="SbSize.Sm" /></Icon>
+                            <ChildContent>@L["Menu:StartAiChat"]</ChildContent>
+                        </SbMenuItem>
+                    }
+                }
+                else if (!string.IsNullOrWhiteSpace(AssistantUnavailableMessageKey))
+                {
+                    <SbMenuItem Disabled="true">
+                        <Icon><SbIcon Name="sparkles" Size="SbSize.Sm" /></Icon>
+                        <ChildContent>@L["Menu:StartAiChat"]</ChildContent>
+                    </SbMenuItem>
+                }
+            </ChildContent>
+        </SbMenu>
+    </div>
+}

@@ -1,0 +1,219 @@
+.hooshvare-context-usage-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.hooshvare-context-usage-panel__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.hooshvare-context-usage-panel__title-block {
+    min-width: 0;
+    flex: 1;
+}
+
+.hooshvare-context-usage-panel__title {
+    font-size: 0.8125rem;
+    letter-spacing: 0.01em;
+}
+
+.hooshvare-context-usage-panel__close {
+    margin-inline-end: -0.25rem;
+    margin-block-start: -0.25rem;
+}
+
+.hooshvare-context-usage-panel__hero {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.hooshvare-context-usage-panel__hero-main {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.35rem;
+    line-height: 1;
+}
+
+.hooshvare-context-usage-panel__percent {
+    font-size: 1.75rem;
+    font-weight: var(--sb-font-weight-semibold, 600);
+    font-variant-numeric: tabular-nums;
+    color: var(--sb-color-text);
+    letter-spacing: -0.02em;
+}
+
+.hooshvare-context-usage-panel__percent-suffix {
+    font-size: 1rem;
+    font-weight: var(--sb-font-weight-semibold, 600);
+    color: var(--sb-color-text);
+}
+
+.hooshvare-context-usage-panel__full-label {
+    font-size: 0.875rem;
+    font-weight: var(--sb-font-weight-medium, 500);
+    color: var(--sb-color-text-muted, var(--sb-color-muted));
+}
+
+.hooshvare-context-usage-panel__tokens {
+    font-size: 0.75rem;
+    color: var(--sb-color-text-muted, var(--sb-color-muted));
+    font-variant-numeric: tabular-nums;
+}
+
+.hooshvare-context-usage-panel__bar {
+    display: flex;
+    width: 100%;
+    height: 0.625rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--sb-color-border, #444) 45%, transparent);
+}
+
+.hooshvare-context-usage-panel__bar-segment {
+    display: block;
+    height: 100%;
+    min-width: 0;
+}
+
+.hooshvare-context-usage-panel__legend {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.hooshvare-context-usage-panel__legend-row {
+    display: grid;
+    grid-template-columns: 0.5rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+.hooshvare-context-usage-panel__legend-row--free .hooshvare-context-usage-panel__legend-label,
+.hooshvare-context-usage-panel__legend-row--free .hooshvare-context-usage-panel__legend-value {
+    color: var(--sb-color-text-muted, var(--sb-color-muted));
+}
+
+.hooshvare-context-usage-panel__legend-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.8125rem;
+    color: var(--sb-color-text-muted, var(--sb-color-muted));
+}
+
+.hooshvare-context-usage-panel__legend-value {
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--sb-color-text);
+    font-weight: var(--sb-font-weight-medium, 500);
+}
+
+.hooshvare-context-usage-panel__swatch {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 0.125rem;
+}
+
+.hooshvare-context-usage-panel__swatch--free {
+    background: color-mix(in srgb, var(--sb-color-border, #666) 70%, transparent);
+    box-shadow: inset 0 0 0 1px var(--sb-color-border);
+}
+
+.hooshvare-context-usage-panel__bar-segment--system,
+.hooshvare-context-usage-panel__swatch--system {
+    background: var(--sb-color-text-muted);
+}
+
+.hooshvare-context-usage-panel__bar-segment--summary,
+.hooshvare-context-usage-panel__swatch--summary {
+    background: var(--sb-color-chart-1);
+}
+
+.hooshvare-context-usage-panel__bar-segment--conversation,
+.hooshvare-context-usage-panel__swatch--conversation {
+    background: var(--sb-color-chart-3);
+}
+
+.hooshvare-context-usage-panel__bar-segment--rag,
+.hooshvare-context-usage-panel__swatch--rag {
+    background: var(--sb-color-chart-4);
+}
+
+.hooshvare-context-usage-panel__bar-segment--mcp,
+.hooshvare-context-usage-panel__swatch--mcp {
+    background: var(--sb-color-chart-5);
+}
+
+.hooshvare-context-usage-panel__bar-segment--dynamic,
+.hooshvare-context-usage-panel__swatch--dynamic {
+    background: var(--sb-color-chart-2);
+}
+
+.hooshvare-context-usage-panel__bar-segment--metadata,
+.hooshvare-context-usage-panel__swatch--metadata {
+    background: var(--sb-color-chart-7);
+}
+
+.hooshvare-context-usage-panel__bar-segment--other,
+.hooshvare-context-usage-panel__swatch--other {
+    background: var(--sb-color-chart-6);
+}
+
+.hooshvare-context-usage-panel__alert {
+    margin: 0;
+}
+
+.hooshvare-context-usage-panel__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    padding-top: 0.25rem;
+    border-top: 1px solid var(--sb-color-border-subtle, var(--sb-color-border));
+}
+
+::deep .hooshvare-context-usage-panel__action.sb-button {
+    width: 100%;
+    justify-content: center;
+}
+
+/* Ghost+Default has no text color token — invisible on dark surfaces. */
+::deep .hooshvare-context-usage-panel__action--reset.sb-button {
+    color: var(--sb-color-text);
+    border-color: var(--sb-color-border);
+    background-color: transparent;
+}
+
+::deep .hooshvare-context-usage-panel__action--reset.sb-button:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--sb-color-fg, currentColor) 8%, transparent);
+    border-color: var(--sb-color-border);
+    color: var(--sb-color-text);
+}
+
+.hooshvare-context-usage-panel__actions-secondary {
+    display: flex;
+    gap: 0.5rem;
+    padding-top: 0;
+}
+
+::deep .hooshvare-context-usage-panel__action--clear.sb-button {
+    width: 100%;
+    justify-content: center;
+}
+
+.hooshvare-context-usage-panel--compact {
+    gap: 0.75rem;
+}
+
+.hooshvare-context-usage-panel--compact .hooshvare-context-usage-panel__percent {
+    font-size: 1.625rem;
+}

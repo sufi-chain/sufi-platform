@@ -1,0 +1,14 @@
+.cms-onboarding__logo {
+    max-inline-size: 12rem;
+    max-block-size: 4rem;
+    object-fit: contain;
+}
+
+::deep .cms-onboarding__choice {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sb-space-3, 0.75rem);
+    padding: var(--sb-space-3, 0.75rem);
+    border: 1px solid var(--sb-color-border, rgba(0, 0, 0, 0.15));
+    border-radius: var(--sb-radius-sm, 0.25rem);
+}

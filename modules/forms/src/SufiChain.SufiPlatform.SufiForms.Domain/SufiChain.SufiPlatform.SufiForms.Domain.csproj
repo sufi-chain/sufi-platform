@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <RootNamespace>SufiChain.SufiPlatform.SufiForms</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Core\SufiChain.SufiPlatform.Core.csproj" />
+    <PackageReference Include="Volo.Abp.Ddd.Domain" Version="$(AbpVersion)" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Features\SufiChain.SufiPlatform.Features.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SufiChain.SufiPlatform.SufiForms.Domain.Shared\SufiChain.SufiPlatform.SufiForms.Domain.Shared.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SufiChain.SufiPlatform.SufiForms.Application.Tests" />
+    <InternalsVisibleTo Include="SufiChain.SufiPlatform.SufiForms.ChatIntake.Tests" />
+  </ItemGroup>
+</Project>

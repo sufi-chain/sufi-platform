@@ -1,0 +1,249 @@
+.cms-editor {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    gap: var(--sb-space-2, 0.5rem);
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    overflow: visible;
+}
+
+.cms-editor-chrome {
+    flex-wrap: nowrap;
+    min-width: 0;
+}
+
+.cms-editor-chrome__save {
+    white-space: nowrap;
+}
+
+@media (max-width: 400px) {
+    .cms-editor-chrome {
+        flex-wrap: wrap;
+        row-gap: 0.25rem;
+    }
+
+    .cms-editor__toolbar {
+        padding-inline: 0.75rem;
+    }
+
+    .cms-editor__canvas-body ::deep .cms-preview-stage--embedded {
+        align-items: center;
+        justify-content: center;
+    }
+
+    .cms-editor__canvas-body ::deep .cms-preview-stage__frame {
+        margin-inline: auto;
+    }
+}
+
+/* Keep the document pane on screen. Scoped CSS cannot restyle the app shell,
+   so the pane itself is capped to the viewport and sticks while the shell scrolls.
+   The post scrolls inside the pane; the composer stays on the pane. */
+.cms-editor ::deep .cms-workspace {
+    flex: 1 1 auto;
+    align-self: stretch;
+    position: sticky;
+    top: 0;
+    height: calc(100dvh - 8rem);
+    max-height: calc(100dvh - 8rem);
+    min-height: 0;
+    overflow: hidden;
+    grid-template-rows: minmax(0, 1fr);
+}
+
+.cms-editor__canvas {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+    background: var(--sb-color-surface);
+    border: 1px solid var(--sb-color-border-subtle, rgba(0, 0, 0, 0.08));
+    border-radius: var(--sb-radius-md, 0.5rem);
+}
+
+.cms-editor__toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--sb-space-2, 0.5rem);
+    flex: 0 0 auto;
+    min-block-size: 3rem;
+    padding-block: var(--sb-space-2, 0.5rem);
+    padding-inline: var(--sb-space-3, 0.75rem);
+    background: var(--sb-color-surface);
+    border-block-end: 1px solid var(--sb-color-border-subtle, rgba(0, 0, 0, 0.08));
+    /* Canvas overflow clips upward tooltips. Keep this layer above the preview so downward tooltips stay visible. */
+    position: relative;
+    z-index: 5;
+    overflow: visible;
+}
+
+.cms-editor__toolbar-group {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    gap: var(--sb-space-2, 0.5rem);
+    min-inline-size: min-content;
+}
+
+.cms-editor__toolbar-group--view {
+    flex: 1 1 auto;
+    justify-content: center;
+}
+
+.cms-editor__devices,
+.cms-editor__devices-menu {
+    flex: 0 0 auto;
+    min-inline-size: 2.5rem;
+    min-block-size: 2rem;
+}
+
+.cms-editor__devices-menu {
+    display: none;
+}
+
+/* On a phone the preview width is the viewport, so the three device buttons give way to one menu. */
+@media (max-width: 480px) {
+    .cms-editor__devices {
+        display: none;
+    }
+
+    .cms-editor__devices-menu {
+        display: inline-flex;
+        position: relative;
+    }
+
+    .cms-editor__toolbar-group--view {
+        justify-content: start;
+    }
+}
+
+.cms-editor__toolbar ::deep .cms-editor__culture {
+    width: auto;
+    flex: 0 0 auto;
+}
+
+.cms-editor__toolbar ::deep .cms-editor__culture .sb-select-trigger {
+    box-sizing: border-box;
+    width: auto;
+    block-size: 32px;
+    min-block-size: 32px;
+    height: 32px;
+    padding-block: 0;
+    padding-inline: var(--sb-space-3, 0.75rem);
+    font-size: var(--sb-font-size-sm);
+}
+
+.cms-editor__toolbar ::deep .cms-editor__culture .sb-select-trigger__main {
+    min-block-size: 0;
+}
+
+.cms-editor__canvas-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+}
+
+.cms-editor__canvas-body ::deep .cms-preview-stage--embedded {
+    flex: 1 1 auto;
+    align-items: stretch;
+    min-height: 0;
+}
+
+.cms-editor__canvas-body ::deep .cms-preview-stage--embedded.cms-preview-stage--desktop .cms-preview-stage__frame,
+.cms-editor__canvas-body ::deep .cms-preview-stage--embedded.cms-preview-stage--tablet .cms-preview-stage__frame {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    align-self: stretch;
+    max-height: none;
+    min-height: 0;
+}
+
+.cms-editor__canvas-body ::deep .cms-preview-stage--embedded.cms-preview-stage--desktop .cms-preview-stage__iframe,
+.cms-editor__canvas-body ::deep .cms-preview-stage--embedded.cms-preview-stage--tablet .cms-preview-stage__iframe {
+    flex: 1 1 0;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+}
+
+.cms-editor__document {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.cms-editor__document ::deep .cms-editor__rich,
+.cms-editor__document ::deep .sb-editor-host,
+.cms-editor__document ::deep .sb-editor {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+    max-height: 100%;
+    overflow: hidden;
+}
+
+.cms-editor__document ::deep .sb-editor__toolbar,
+.cms-editor__document ::deep .sb-editor__toolbar--main {
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.cms-editor__document ::deep .sb-editor__content {
+    flex: 1 1 auto;
+    min-height: 0 !important;
+    max-height: none;
+    overflow: auto;
+    scroll-behavior: smooth;
+    overscroll-behavior: contain;
+    /* Room so the floating composer never covers the last lines. */
+    padding-bottom: 8rem;
+    scroll-padding-bottom: 8.5rem;
+}
+
+.cms-editor__document ::deep .sb-editor__footer {
+    flex-shrink: 0;
+    /* Keep the word count above the floating composer. */
+    margin-bottom: 7.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cms-editor__document ::deep .sb-editor__content {
+        scroll-behavior: auto;
+    }
+}
+
+.cms-hooshvare-type {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sb-space-2, 0.5rem);
+    width: 100%;
+    min-width: 0;
+}
+
+.cms-hooshvare-type__history {
+    font-weight: 600;
+}
+
+.cms-hooshvare-type__choices {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: var(--sb-space-1, 0.25rem);
+}

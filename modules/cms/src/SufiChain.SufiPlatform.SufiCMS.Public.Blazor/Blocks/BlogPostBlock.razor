@@ -1,0 +1,36 @@
+@inherits CmsBlockComponentBase
+
+@if (Context.Page != null)
+{
+    <header class="cms-post-header">
+        @if (ShowTitle)
+        {
+            <h1 class="cms-post-header__title">@Context.Page.Title</h1>
+        }
+        <p class="cms-post-header__meta">
+            @if (Context.Page.PublishedAt.HasValue)
+            {
+                <time datetime="@IsoDate(Context.Page.PublishedAt)">@FormatDate(Context.Page.PublishedAt)</time>
+            }
+            @if (Author != null)
+            {
+                <span class="cms-post-header__author">@L["Block:BlogPost:By", Author.DisplayName]</span>
+            }
+        </p>
+        @if (ShowCover && !string.IsNullOrWhiteSpace(Context.Page.CoverImageUrl))
+        {
+            <figure class="cms-post-header__cover">
+                <img src="@Context.Page.CoverImageUrl" alt="" decoding="async" />
+            </figure>
+        }
+        @if (Context.Page.Tags.Count > 0)
+        {
+            <ul class="cms-post-header__tags">
+                @foreach (var tag in Context.Page.Tags)
+                {
+                    <li><a href="@TagUrl(tag)" rel="tag">@tag</a></li>
+                }
+            </ul>
+        }
+    </header>
+}

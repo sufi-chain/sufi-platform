@@ -1,0 +1,21 @@
+.cms-change-review {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sb-space-2, 0.5rem);
+    flex: 0 0 auto;
+    padding: var(--sb-space-2, 0.5rem) var(--sb-space-3, 0.75rem);
+    background: var(--sb-color-surface-muted, var(--sb-color-surface));
+    border-bottom: 1px solid var(--sb-color-border-subtle, rgba(0, 0, 0, 0.08));
+}
+
+.cms-change-review__summary {
+    margin: 0;
+}
+
+.cms-change-review__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sb-space-2, 0.5rem);
+}

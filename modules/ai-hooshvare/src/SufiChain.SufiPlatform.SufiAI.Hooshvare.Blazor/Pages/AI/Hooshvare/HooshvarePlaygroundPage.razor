@@ -1,0 +1,727 @@
+@page "/panel/admin/ai/hooshvare/{HooshvareId:guid}/playground"
+@using SufiChain.SufiPlatform.UI.Blazor.Components
+@using SufiChain.SufiBlazor.Components.Actions
+@using SufiChain.SufiBlazor.Components.Common
+@inherits AIHooshvareComponentBase
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = SufiChain.SufiPlatform.SufiAI.Hooshvare.Permissions.AIHooshvarePermissions.Default)]
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = SufiChain.SufiPlatform.SufiAI.Hooshvare.Permissions.AIHooshvarePermissions.Use)]
+
+<SufiPageToolbar>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@BackToCatalog">
+        <StartIcon><SbIcon Name="arrow-left" Mirror="true" /></StartIcon>
+        <ChildContent>@L["Hooshvare:BackToCatalog"]</ChildContent>
+    </SbButton>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@LoadAsync" Loading="@_loading">
+        <StartIcon><SbIcon Name="refresh" /></StartIcon>
+        <ChildContent>@L["Refresh"]</ChildContent>
+    </SbButton>
+    @if (_definition?.HasActiveOverride == true)
+    {
+        <AuthorizeView Policy="@SufiChain.SufiPlatform.SufiAI.Hooshvare.Permissions.AIHooshvarePermissions.ManagePrompts">
+            <SbButton Color="SbColor.Warning"
+                      Variant="SbButtonVariant.Outline"
+                      OnClick="@RemoveOverrideAsync"
+                      Loading="@_removingOverride">
+                <StartIcon><SbIcon Name="rotate-ccw" /></StartIcon>
+                <ChildContent>@L["Hooshvare:RemoveOverride"]</ChildContent>
+            </SbButton>
+        </AuthorizeView>
+    }
+</SufiPageToolbar>
+
+@if (_loading && _definition == null)
+{
+    <SbCard>
+        <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="3" Align="SbAlign.Center">
+            <SbProgress Indeterminate="true" aria-label="@L["Loading"]" Type="SbProgressType.Circular" />
+            <SbText>@L["Hooshvare:PlaygroundLoading"]</SbText>
+        </SbStack>
+    </SbCard>
+}
+else if (_definition != null)
+{
+    <div class="hooshvare-playground">
+        <SbCard Class="hooshvare-playground__header">
+            <SbStack Direction="SbStackDirection.Row" Gap="3" Align="SbAlign.Center" Justify="SbJustify.SpaceBetween" Wrap="true">
+                <SbStack Gap="1">
+                    <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Wrap="true">
+                        <SbHeading Level="4">@_definition.DisplayName</SbHeading>
+                        <SbBadge Color="SbColor.Info">@ResolveKind(_definition.Kind)</SbBadge>
+                        @if (_definition.IsStatic)
+                        {
+                            <SbBadge Color="SbColor.Muted">@L["Hooshvare:SeededDefinition"]</SbBadge>
+                        }
+                        @if (_definition.HasActiveOverride)
+                        {
+                            <SbBadge Color="SbColor.Warning">@L["Hooshvare:OverrideActive"]</SbBadge>
+                        }
+                        @if (_definition.EffectiveConfiguration.IsSeedStale)
+                        {
+                            <SbBadge Color="SbColor.Warning">@L["Hooshvare:SeedOverrideStale"]</SbBadge>
+                        }
+                    </SbStack>
+                    <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">
+                        @L["Hooshvare:PlaygroundDescription"]
+                    </SbText>
+                </SbStack>
+                <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true">
+                    <SbBadge Color="SbColor.Muted">@_definition.EffectiveConfiguration.WorkspaceName</SbBadge>
+                    <SbBadge Color="SbColor.Muted">@L["Hooshvare:PromptVersionLabel", _definition.EffectiveConfiguration.PromptVersion]</SbBadge>
+                    <SbBadge Color="SbColor.Muted">@ShortFingerprint(_definition.EffectiveConfiguration.Fingerprint)</SbBadge>
+                </SbStack>
+            </SbStack>
+        </SbCard>
+        @if (_definition.EffectiveConfiguration.IsSeedStale)
+        {
+            <SbAlert Color="SbColor.Warning">
+                @L["Hooshvare:SeedOverrideStaleDescription"]
+            </SbAlert>
+        }
+
+        <div class="hooshvare-playground__console @GetPlaygroundShellClass()">
+            <aside class="hooshvare-playground__sessions">
+                <ChatContextRail Side="ChatContextRailSide.Start"
+                                 Pinned="_sessionsPinned"
+                                 PinnedChanged="OnSessionsPinnedChangedAsync"
+                                 RailIcon="layout-sidebar-left"
+                                 PanelTitle="@L["Hooshvare:PlaygroundSessions"]"
+                                 RailAriaLabel="@L["Hooshvare:PlaygroundSessions"]"
+                                 PanelWidth="20rem"
+                                 PinStorageKey="sufi-hooshvare-playground-sessions-rail-pinned">
+                    <div class="hooshvare-playground__pane-body">
+                        <SbStack Gap="3">
+                            <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Justify="SbJustify.SpaceBetween">
+                                <SbText Variant="SbTextVariant.BodySmall" Weight="SbFontWeight.Medium">
+                                    @L["Hooshvare:PlaygroundSessions"]
+                                </SbText>
+                                <SbIconButton Color="SbColor.Primary"
+                                              Size="SbSize.Sm"
+                                              OnClick="@CreateSessionAsync"
+                                              Disabled="@_creatingSession"
+                                              Title="@L["Hooshvare:NewPlaygroundSession"]"
+                                              AriaLabel="@L["Hooshvare:NewPlaygroundSession"]">
+                                    <Icon><SbIcon Name="plus" /></Icon>
+                                </SbIconButton>
+                            </SbStack>
+                            <div class="hooshvare-playground__session-list" role="list">
+                                @if (_sessions.Count == 0)
+                                {
+                                    <SbEmptyState Title="@L["Hooshvare:NoPlaygroundSessions"]"
+                                                  Description="@L["Hooshvare:NoPlaygroundSessionsDescription"]" />
+                                }
+                                @foreach (var session in _sessions)
+                                {
+                                    <SbButton Type="button"
+                                              Variant="SbButtonVariant.Ghost"
+                                              Color="SbColor.Default"
+                                              Class="@GetSessionClass(session.Id)"
+                                              role="listitem"
+                                              OnClick="@(() => SelectSessionAsync(session.Id))">
+                                        <span class="hooshvare-playground__session-title">@ResolveSessionTitle(session.Title)</span>
+                                        <span class="hooshvare-playground__session-time">@FormatSessionTime(session)</span>
+                                    </SbButton>
+                                }
+                            </div>
+                        </SbStack>
+                    </div>
+                </ChatContextRail>
+            </aside>
+
+            <section class="hooshvare-playground__chat">
+                @if (_detail == null)
+                {
+                    <SbStack Direction="SbStackDirection.Column"
+                             Gap="3"
+                             Align="SbAlign.Center"
+                             Justify="SbJustify.Center"
+                             Class="hooshvare-playground__empty">
+                        <SbIcon Name="sparkles" Size="SbSize.Lg" />
+                        <SbHeading Level="6">@L["Hooshvare:SelectPlaygroundSession"]</SbHeading>
+                        <SbText Variant="SbTextVariant.Body" Color="SbColor.Muted" Align="SbTextAlign.Center">
+                            @L["Hooshvare:SelectPlaygroundSessionDescription"]
+                        </SbText>
+                        <SbButton Color="SbColor.Primary"
+                                  OnClick="@CreateSessionAsync"
+                                  Loading="@_creatingSession"
+                                  Disabled="@_creatingSession">
+                            <StartIcon><SbIcon Name="plus" /></StartIcon>
+                            <ChildContent>@L["Hooshvare:StartPlaygroundSession"]</ChildContent>
+                        </SbButton>
+                    </SbStack>
+                }
+                else
+                {
+                    <div class="hooshvare-playground__session-pane">
+                        <div class="hooshvare-playground__session-chrome">
+                            <header class="hooshvare-playground__session-header">
+                                <SbStack Gap="1">
+                                    <SbHeading Level="6" Class="hooshvare-playground__session-title-heading">
+                                        @ResolveSessionTitle(_detail.Session.Title)
+                                    </SbHeading>
+                                    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+                                        @L["Hooshvare:DraftFingerprint", ShortFingerprint(_detail.Draft.BaseConfigurationFingerprint)]
+                                    </SbText>
+                                </SbStack>
+                            </header>
+                        </div>
+                        <div class="hooshvare-playground__conversation">
+                            <ChatMessageTimeline Items="@_timeline"
+                                                 Layout="ChatTimelineLayoutKind.Peer"
+                                                 IsLoading="@_loadingSession"
+                                                 IsWaitingForAiResponse="@_sending"
+                                                 EmptyText="@L["Hooshvare:NoMessages"]"
+                                                 LoadingText="@L["Hooshvare:PlaygroundLoading"]" />
+                        </div>
+                        <div class="hooshvare-playground__composer">
+                            <ChatComposer Profile="ChatComposerProfile.Hooshvare"
+                                          SessionId="@_detail.Session.Id"
+                                          RequireSessionForRichActions="false"
+                                          Capabilities="@PlaygroundComposerCapabilities"
+                                          HideEmoji="@(!_draftAllowComposerEmoji)"
+                                          HideVoice="@(!_draftAllowComposerAudio)"
+                                          HideAttachments="@(!_draftAllowComposerAttachment)"
+                                          ModelAcceptsImageInput="@RouteAcceptsImage"
+                                          ModelAcceptsFileInput="@RouteAcceptsFile"
+                                          DraftMessage="@_composerText"
+                                          DraftMessageChanged="@OnComposerTextChanged"
+                                          Placeholder="@L["Hooshvare:PlaygroundComposerPlaceholder"]"
+                                          SendLabel="@L["Hooshvare:SendPreview"]"
+                                          IsDisabled="@(_sending)"
+                                          IsSending="@_sending"
+                                          OnSend="@SendPreviewAsync">
+                                <ComposerToolbar>
+                                    <HooshvareModelSelector HooshvareId="@HooshvareId"
+                                                          WorkspaceId="@(_definition?.EffectiveConfiguration.WorkspaceId ?? Guid.Empty)"
+                                                          AllowUserModelSelection="@(_definition?.AllowUserModelSelection ?? false)"
+                                                          SessionId="@_detail?.Session.Id"
+                                                          ModelConfigurationId="@_modelConfigurationId"
+                                                          ModelConfigurationIdChanged="@OnModelConfigurationIdChangedAsync"
+                                                          ReasoningEffort="@_reasoningEffort"
+                                          ReasoningEffortChanged="@OnReasoningEffortChangedAsync"
+                                          RouteChanged="@OnRouteChangedAsync"
+                                          Disabled="@_sending"
+                                                          Compact="true" />
+                                    @if (_draftAllowComposerContext)
+                                    {
+                                        <HooshvareContextUsageToolbar Usage="@_playgroundContextUsage"
+                                                                    UsageChanged="@OnPlaygroundContextUsageChangedAsync" />
+                                    }
+                                </ComposerToolbar>
+                                <FooterContent>
+                                    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+                                        @L["Hooshvare:PlaygroundNonStreamingHint"]
+                                    </SbText>
+                                </FooterContent>
+                            </ChatComposer>
+                        </div>
+                    </div>
+                }
+            </section>
+
+            <aside class="hooshvare-playground__inspector">
+                <ChatContextRail Side="ChatContextRailSide.End"
+                                 Pinned="_inspectorPinned"
+                                 PinnedChanged="OnInspectorPinnedChangedAsync"
+                                 Items="@InspectorRailItems"
+                                 ActiveItemKey="@_inspectorItemKey"
+                                 ActiveItemKeyChanged="OnInspectorItemChangedAsync"
+                                 PanelTitle="@InspectorPanelTitle"
+                                 PanelWidth="22rem"
+                                 PinStorageKey="sufi-hooshvare-playground-inspector-rail-pinned">
+                    @if (IsInspectorSection(InspectorKeyModelPolicy))
+                    {
+                        <div class="hooshvare-playground__tab-content">
+                            <SbStack Gap="2">
+                                <SbText Weight="SbFontWeight.Semibold">@L["Hooshvare:ModelPolicy"]</SbText>
+                                <SbText Variant="SbTextVariant.BodySmall">@FormatModelPolicySummary()</SbText>
+                                <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true">
+                                    <SbButton Size="SbSize.Sm"
+                                              Variant="SbButtonVariant.Outline"
+                                              Href="/panel/admin/ai/hooshvare">
+                                        @L["Hooshvare:ConfigureModelPolicy"]
+                                    </SbButton>
+                                    @if (_definition.EffectiveConfiguration.WorkspaceId != Guid.Empty)
+                                    {
+                                        <SbButton Size="SbSize.Sm"
+                                                  Variant="SbButtonVariant.Outline"
+                                                  Href="@GetWorkspaceRoutesUrl(_definition.EffectiveConfiguration.WorkspaceId)">
+                                            @L["Hooshvare:OpenWorkspaceRoutes"]
+                                        </SbButton>
+                                    }
+                                </SbStack>
+                            </SbStack>
+                        </div>
+                    }
+                    else if (_detail == null)
+                    {
+                        <div class="hooshvare-playground__empty-inspector">
+                            <SbEmptyState Title="@L["Hooshvare:SelectPlaygroundSession"]"
+                                          Description="@L["Hooshvare:SelectPlaygroundSessionDescription"]" />
+                        </div>
+                    }
+                    else if (IsInspectorSection(InspectorKeyRequestContext))
+                    {
+                        <div class="hooshvare-playground__tab-content">
+                            <SbStack Gap="3">
+                                <SbHeading Level="6">@L["Hooshvare:RequestContext"]</SbHeading>
+                                @if (ShowPreviewRagProjectPicker)
+                                {
+                                    <SbSimpleSelect TValue="Guid"
+                                                    Value="@_previewRagProjectId"
+                                                    ValueChanged="@OnPreviewRagProjectChanged"
+                                                    Label="@L["Hooshvare:PreviewRagProject"]"
+                                                    Class="@(_contextValidationAttempted && _draftRagProjectIds.Count > 1 && _previewRagProjectId == Guid.Empty ? "hooshvare-playground__context-invalid" : null)">
+                                        <SbSelectOption TValue="Guid" Value="@Guid.Empty">
+                                            @L["Hooshvare:SelectPreviewRagProject"]
+                                        </SbSelectOption>
+                                        @foreach (var projectId in _draftRagProjectIds)
+                                        {
+                                            var project = _definition.AvailableRagProjects.FirstOrDefault(item => item.Id == projectId);
+                                            if (project != null)
+                                            {
+                                                <SbSelectOption TValue="Guid" Value="@project.Id">
+                                                    @FormatRagProjectLabel(project)
+                                                </SbSelectOption>
+                                            }
+                                        }
+                                    </SbSimpleSelect>
+                                }
+                                @if (HasUnboundRagProjectWarning)
+                                {
+                                    <SbAlert Severity="SbAlertSeverity.Warning">
+                                        @L["Hooshvare:RagProjectUnboundWarning"]
+                                    </SbAlert>
+                                }
+                                @if (ContextFields.Count == 0)
+                                {
+                                    <SbEmptyState Title="@L["Hooshvare:NoRequiredContext"]"
+                                                  Description="@L["Hooshvare:NoRequiredContextDescription"]" />
+                                }
+                                else
+                                {
+                                    <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">
+                                        @L["Hooshvare:RequestContextDescription"]
+                                    </SbText>
+                                    @if (HasContextValidationIssues)
+                                    {
+                                        <SbAlert Severity="SbAlertSeverity.Warning">
+                                            @L["Hooshvare:RequestContextValidationSummary"]
+                                        </SbAlert>
+                                    }
+                                    @foreach (var field in ContextFields)
+                                    {
+                                        var contextField = field;
+                                        var fieldLabel = GetContextFieldDisplayLabel(contextField);
+                                        var fieldError = GetContextFieldErrorMessage(contextField);
+                                        var fieldHasError = IsContextFieldError(contextField);
+                                        @if (IsCatalogSelect(contextField))
+                                        {
+                                            <SbStack Gap="1">
+                                                <SbSimpleSelect TValue="string"
+                                                                Searchable="true"
+                                                                Value="@GetRequestContextValue(contextField.Key)"
+                                                                ValueChanged="@(value => OnRequestContextValueChangedAsync(contextField, value))"
+                                                                Label="@fieldLabel"
+                                                                Disabled="@IsContextFieldLocked(contextField)"
+                                                                Class="@(fieldHasError ? "hooshvare-playground__context-invalid" : null)">
+                                                    <SbSelectOption TValue="string" Value="@string.Empty">
+                                                        @L["Hooshvare:SelectContextValue"]
+                                                    </SbSelectOption>
+                                                    @foreach (var item in GetCatalogItems(contextField))
+                                                    {
+                                                        <SbSelectOption TValue="string" Value="@item.Value">
+                                                            @item.Label
+                                                        </SbSelectOption>
+                                                    }
+                                                </SbSimpleSelect>
+                                                @if (fieldHasError && fieldError != null)
+                                                {
+                                                    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Danger">@fieldError</SbText>
+                                                }
+                                            </SbStack>
+                                        }
+                                        else if (IsChoiceSelect(contextField))
+                                        {
+                                            <SbStack Gap="1">
+                                                <SbSimpleSelect TValue="string"
+                                                                Value="@GetRequestContextValue(contextField.Key)"
+                                                                ValueChanged="@(value => OnRequestContextValueChangedAsync(contextField, value))"
+                                                                Label="@fieldLabel"
+                                                                Class="@(fieldHasError ? "hooshvare-playground__context-invalid" : null)">
+                                                    <SbSelectOption TValue="string" Value="@string.Empty">
+                                                        @L["Hooshvare:SelectContextValue"]
+                                                    </SbSelectOption>
+                                                    @foreach (var option in contextField.AllowedValues)
+                                                    {
+                                                        <SbSelectOption TValue="string" Value="@option">
+                                                            @option
+                                                        </SbSelectOption>
+                                                    }
+                                                </SbSimpleSelect>
+                                                @if (fieldHasError && fieldError != null)
+                                                {
+                                                    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Danger">@fieldError</SbText>
+                                                }
+                                            </SbStack>
+                                        }
+                                        else if (contextField.ValueKind == HooshvareContextFieldKind.Boolean)
+                                        {
+                                            <SbCheckbox Value="@GetBooleanContextValue(contextField.Key)"
+                                                        ValueChanged="@(value => OnBooleanContextChangedAsync(contextField, value))"
+                                                        Label="@fieldLabel" />
+                                        }
+                                        else if (IsMultilineContextField(contextField))
+                                        {
+                                            <SbTextArea Value="@GetRequestContextValue(contextField.Key)"
+                                                        ValueChanged="@(value => OnRequestContextValueChangedAsync(contextField, value))"
+                                                        Label="@fieldLabel"
+                                                        Required="@contextField.Required"
+                                                        HelperText="@GetContextFieldHint(contextField)"
+                                                        Rows="@(contextField.ValueKind == HooshvareContextFieldKind.Json ? 6 : 4)"
+                                                        MaxLength="@contextField.MaxLength"
+                                                        Error="@fieldHasError"
+                                                        ErrorMessage="@fieldError" />
+                                        }
+                                        else
+                                        {
+                                            <SbTextArea Value="@GetRequestContextValue(contextField.Key)"
+                                                        ValueChanged="@(value => OnRequestContextValueChangedAsync(contextField, value))"
+                                                        Label="@fieldLabel"
+                                                        Required="@contextField.Required"
+                                                        HelperText="@GetContextFieldHint(contextField)"
+                                                        Rows="2"
+                                                        MaxLength="@contextField.MaxLength"
+                                                        Error="@fieldHasError"
+                                                        ErrorMessage="@fieldError" />
+                                        }
+                                    }
+                                }
+                            </SbStack>
+                        </div>
+                    }
+                    else if (IsInspectorSection(InspectorKeyDraft))
+                    {
+                        <div class="hooshvare-playground__tab-content">
+                            <SbStack Gap="4">
+                                <SbStack Gap="3">
+                                    <SbHeading Level="6">@L["Hooshvare:CreateStepInstructions"]</SbHeading>
+                                    <SbTextArea Value="@_draftSystemPrompt"
+                                                ValueChanged="@OnDraftSystemPromptChanged"
+                                                Label="@L["Hooshvare:SystemPrompt"]"
+                                                Rows="10"
+                                                Disabled="@(!_canManagePrompts)" />
+                                </SbStack>
+                                <SbStack Gap="3">
+                                    <SbHeading Level="6">@L["Hooshvare:ModelSettings"]</SbHeading>
+                                    <SbSimpleSelect TValue="Guid"
+                                                    Value="@_draftWorkspaceId"
+                                                    ValueChanged="@OnDraftWorkspaceChanged"
+                                                    Label="@L["Hooshvare:WorkspaceName"]"
+                                                    Disabled="@(!_canEdit)"
+                                                    Searchable="true">
+                                        @foreach (var workspace in _definition.AvailableWorkspaces)
+                                        {
+                                            <SbSelectOption TValue="Guid" Value="@workspace.Id">
+                                                @FormatPlaygroundWorkspaceLabel(workspace)
+                                            </SbSelectOption>
+                                        }
+                                    </SbSimpleSelect>
+                                    <SbNumberField TNumber="float"
+                                                   @bind-Value="DraftTemperature"
+                                                   Label="@L["Hooshvare:Temperature"]"
+                                                   Disabled="@(!_canEdit)"
+                                                   Placeholder="0.7"
+                                                   Min="0f"
+                                                   Max="2f"
+                                                   Step="0.1f" />
+                                </SbStack>
+                                <SbStack Gap="3">
+                                    <SbHeading Level="6">@L["Hooshvare:ToolsSection"]</SbHeading>
+                                    <SbCheckbox Value="@_draftUseMcp"
+                                                ValueChanged="@OnDraftUseMcpChanged"
+                                                Label="@L["Hooshvare:UseMcpTools"]"
+                                                Disabled="@(!_canEdit)" />
+                                    <SbMultiSelect TItem="HooshvarePlaygroundMcpToolDto"
+                                                   TValue="string"
+                                                   Values="@_draftAllowedMcpToolNames"
+                                                   ValuesChanged="@OnDraftAllowedMcpToolsChanged"
+                                                   Label="@L["Hooshvare:AllowedMcpToolNames"]"
+                                                   Placeholder="@L["Hooshvare:SelectMcpToolsPlaceholder"]"
+                                                   Items="@_definition.AvailableMcpTools"
+                                                   TextField="@(tool => FormatMcpToolLabel(tool))"
+                                                   ValueField="@(tool => tool.Name)"
+                                                   Searchable="true"
+                                                   Disabled="@(!_canEdit || !_draftUseMcp)" />
+                                    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+                                        @L["Hooshvare:AvailableMcpTools", _definition.AvailableMcpTools.Count]
+                                    </SbText>
+                                </SbStack>
+                                <SbStack Gap="3">
+                                    <SbHeading Level="6">@L["Hooshvare:WebResearchSection"]</SbHeading>
+                                    <HooshvareWebResearchFields Options="_webOptions" Disabled="@(!_canEdit)" Changed="WebOptionsChanged" />
+                                </SbStack>
+                                <SbStack Gap="3">
+                                    <SbHeading Level="6">@L["Hooshvare:KnowledgeSection"]</SbHeading>
+                                    <SbCheckbox Value="@_draftUseRag"
+                                                ValueChanged="@OnDraftUseRagChanged"
+                                                Label="@L["Hooshvare:UseRag"]"
+                                                Disabled="@(!_canEdit || !_definition.IsRagAvailable)" />
+                                    @if (!_definition.IsRagAvailable)
+                                    {
+                                        <SbAlert Severity="SbAlertSeverity.Warning">@L["Hooshvare:RagUnavailable"]</SbAlert>
+                                    }
+                                    @if (_draftUseRag)
+                                    {
+                                        <HooshvareRagSourceSelect Value="@_draftRagSourceName"
+                                                                  ValueChanged="@OnDraftRagSourceNameChanged"
+                                                                  Disabled="@(!_canEdit)" />
+                                        @if (IsDraftHooshvareKnowledgeSource)
+                                        {
+                                            <SbAlert Severity="SbAlertSeverity.Info">@L["Hooshvare:KnowledgeLibraryManagedOnHooshvaresPage"]</SbAlert>
+                                        }
+                                        else
+                                        {
+                                            <SbMultiSelect TItem="HooshvarePlaygroundRagProjectDto"
+                                                           TValue="Guid"
+                                                           Values="@_draftRagProjectIds"
+                                                           ValuesChanged="@OnDraftRagProjectsChanged"
+                                                           Label="@L["Hooshvare:RagProjects"]"
+                                                           Placeholder="@L["Hooshvare:SelectRagProjectsPlaceholder"]"
+                                                           Items="@_definition.AvailableRagProjects"
+                                                           TextField="@(project => FormatRagProjectLabel(project))"
+                                                           ValueField="@(project => project.Id)"
+                                                           Searchable="true"
+                                                           Disabled="@(!_canEdit || _definition.AvailableRagProjects.Count == 0)" />
+                                            @if (_definition.AvailableRagProjects.Count == 0)
+                                            {
+                                                <SbEmptyState Title="@L["Hooshvare:NoRagProjects"]"
+                                                              Description="@L["Hooshvare:NoRagProjectsDescription"]" />
+                                            }
+                                            else
+                                            {
+                                                <SbStack Gap="2">
+                                                    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+                                                        @L["Hooshvare:AvailableRagProjects", _definition.AvailableRagProjects.Count]
+                                                    </SbText>
+                                                    @foreach (var project in _definition.AvailableRagProjects.Where(project => !project.IsRagReady))
+                                                    {
+                                                        <SbAlert Severity="SbAlertSeverity.Warning">
+                                                            @L["Hooshvare:RagProjectNotReady", project.Name, project.ReadinessMessage ?? L["Hooshvare:RagProjectNotReadyGeneric"]]
+                                                        </SbAlert>
+                                                    }
+                                                </SbStack>
+                                            }
+                                        }
+                                        <SbHeading Level="6">@L["Hooshvare:RetrievalTuning"]</SbHeading>
+                                        <HooshvareRagRuntimeOptionsFields Disabled="@(!_canEdit)"
+                                                                        RagTopKText="@_draftRagTopK"
+                                                                        RagTopKTextChanged="@OnDraftRagTopKChanged"
+                                                                        RagMinSimilarityText="@_draftRagMinSimilarity"
+                                                                        RagMinSimilarityTextChanged="@OnDraftRagMinSimilarityChanged"
+                                                                        RagArticleExpandMinSimilarityText="@_draftRagArticleExpandMinSimilarity"
+                                                                        RagArticleExpandMinSimilarityTextChanged="@OnDraftRagArticleExpandMinSimilarityChanged"
+                                                                        RagArticleExpandMaxResultsText="@_draftRagArticleExpandMaxResults"
+                                                                        RagArticleExpandMaxResultsTextChanged="@OnDraftRagArticleExpandMaxResultsChanged"
+                                                                        RagSourceName="@_draftRagSourceName"
+                                                                        RagFilterByProjectId="@_draftRagFilterByProjectId"
+                                                                        RagFilterByProjectIdChanged="@OnDraftRagFilterByProjectIdChanged"
+                                                                        RagMetadataFiltersJson="@_draftRagMetadataFiltersJson"
+                                                                        RagMetadataFiltersJsonChanged="@OnDraftRagMetadataFiltersJsonChanged" />
+                                    }
+                                </SbStack>
+                                <SbStack Gap="3">
+                                    <SbHeading Level="6">@L["Hooshvare:ComposerTools"]</SbHeading>
+                                    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Hooshvare:ComposerToolsHint"]</SbText>
+                                    <SbCheckbox Value="@_draftAllowComposerEmoji"
+                                                ValueChanged="@OnDraftAllowComposerEmojiChanged"
+                                                Label="@L["Hooshvare:AllowComposerEmoji"]"
+                                                Disabled="@(!_canEdit)" />
+                                    <SbCheckbox Value="@_draftAllowComposerAudio"
+                                                ValueChanged="@OnDraftAllowComposerAudioChanged"
+                                                Label="@L["Hooshvare:AllowComposerAudio"]"
+                                                Disabled="@(!_canEdit)" />
+                                    <SbCheckbox Value="@_draftAllowComposerAttachment"
+                                                ValueChanged="@OnDraftAllowComposerAttachmentChanged"
+                                                Label="@L["Hooshvare:AllowComposerAttachment"]"
+                                                Disabled="@(!_canEdit)" />
+                                    <SbCheckbox Value="@_draftAllowComposerContext"
+                                                ValueChanged="@OnDraftAllowComposerContextChanged"
+                                                Label="@L["Hooshvare:AllowComposerContext"]"
+                                                Disabled="@(!_canEdit)" />
+                                </SbStack>
+                                <div class="hooshvare-playground__draft-actions">
+                                    <SbButton Color="SbColor.Primary"
+                                              OnClick="@SaveDraftAsync"
+                                              Loading="@_savingDraft"
+                                              Disabled="@((!_canEdit && !_canManagePrompts) || !_draftDirty)">
+                                        <StartIcon><SbIcon Name="save" /></StartIcon>
+                                        <ChildContent>@L["Hooshvare:SaveDraft"]</ChildContent>
+                                    </SbButton>
+                                </div>
+                            </SbStack>
+                        </div>
+                    }
+                    else if (IsInspectorSection(InspectorKeyDiagnostics))
+                    {
+                        <div class="hooshvare-playground__tab-content">
+                            @if (!_canViewRuns)
+                            {
+                                <SbAlert Severity="SbAlertSeverity.Warning">@L["Hooshvare:DiagnosticsPermissionRequired"]</SbAlert>
+                            }
+                            else
+                            {
+                                <SbStack Gap="3">
+                                    @if (_detail.LastPreview == null)
+                                    {
+                                        <SbEmptyState Title="@L["Hooshvare:NoDiagnostics"]"
+                                                      Description="@L["Hooshvare:NoDiagnosticsDescription"]" />
+                                    }
+                                    else
+                                    {
+                                        <SbGrid Columns="2" Gap="2">
+                                            <DiagnosticMetric Label="@L["Hooshvare:Model"]" Value="@FormatPreviewModel(_detail.LastPreview)" />
+                                            <DiagnosticMetric Label="@L["Hooshvare:ModelConfigurationId"]" Value="@(_detail.LastPreview.ModelConfigurationId?.ToString() ?? "—")" />
+                                            <DiagnosticMetric Label="@L["Hooshvare:TotalTokens"]" Value="@FormatNullable(_detail.LastPreview.TotalTokens)" />
+                                            <DiagnosticMetric Label="@L["Hooshvare:InputTokens"]" Value="@FormatNullable(_detail.LastPreview.InputTokens)" />
+                                            <DiagnosticMetric Label="@L["Hooshvare:OutputTokens"]" Value="@FormatNullable(_detail.LastPreview.OutputTokens)" />
+                                            <DiagnosticMetric Label="@L["Hooshvare:WebSources"]" Value="@_detail.LastPreview.Diagnostics.WebResearch.Sources.Count.ToString()" />
+                                            <DiagnosticMetric Label="@L["Hooshvare:RetrievedChunks"]" Value="@_detail.LastPreview.Diagnostics.RetrievedChunkCount.ToString()" />
+                                            <DiagnosticMetric Label="@L["Hooshvare:RagSearchAttempts"]" Value="@_detail.LastPreview.Diagnostics.RagSearch.AttemptCount.ToString()" />
+                                            <DiagnosticMetric Label="@L["Hooshvare:RagQueryMode"]" Value="@L[$"Hooshvare:RagQueryMode:{_detail.LastPreview.Diagnostics.RagSearch.QueryMode}"]" />
+                                            <DiagnosticMetric Label="@L["Hooshvare:RagSearchOutcome"]" Value="@L[$"Hooshvare:RagSearchOutcome:{_detail.LastPreview.Diagnostics.RagSearch.Outcome}"]" />
+                                            @if (!string.IsNullOrWhiteSpace(_detail.LastPreview.Diagnostics.RagSearch.ReasonCode))
+                                            {
+                                                <DiagnosticMetric Label="@L["Hooshvare:RagReasonCode"]" Value="@FormatRagReason(_detail.LastPreview.Diagnostics.RagSearch.ReasonCode)" />
+                                            }
+                                            <DiagnosticMetric Label="@L["Hooshvare:ResolvedRagProject"]" Value="@(_detail.LastPreview.Diagnostics.ResolvedRagProjectId?.ToString() ?? "—")" />
+                                            <DiagnosticMetric Label="@L["Hooshvare:ContextUsage"]" Value="@FormatContextUsage(_detail.LastPreview.Diagnostics.ContextUsage)" />
+                                        </SbGrid>
+                                        @if (_detail.LastPreview.Diagnostics.WebResearch.Sources.Count > 0)
+                                        {
+                                            <ol>
+                                                @foreach (var source in _detail.LastPreview.Diagnostics.WebResearch.Sources)
+                                                {
+                                                    <li><a href="@source.Url" target="_blank" rel="noopener noreferrer">@source.Title</a></li>
+                                                }
+                                            </ol>
+                                        }
+                                        <SbAlert Severity="SbAlertSeverity.Info">
+                                            @L["Hooshvare:EffectiveFingerprint", ShortFingerprint(_detail.LastPreview.EffectiveConfigurationFingerprint)]
+                                        </SbAlert>
+                                        <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true">
+                                            <SbBadge Color="@(_detail.LastPreview.Diagnostics.UsedMcp ? SbColor.Success : SbColor.Muted)">
+                                                @L["Hooshvare:McpUsed", _detail.LastPreview.Diagnostics.UsedMcp]
+                                            </SbBadge>
+                                            <SbBadge Color="@(_detail.LastPreview.Diagnostics.UsedRag ? SbColor.Success : SbColor.Muted)">
+                                                @L["Hooshvare:RagUsed", _detail.LastPreview.Diagnostics.UsedRag]
+                                            </SbBadge>
+                                        </SbStack>
+                                        @if (_detail.LastPreview.Diagnostics.ResolvedMcpToolNames.Count > 0)
+                                        {
+                                            <SbHeading Level="6">@L["Hooshvare:ResolvedMcpTools"]</SbHeading>
+                                            <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true">
+                                                @foreach (var toolName in _detail.LastPreview.Diagnostics.ResolvedMcpToolNames)
+                                                {
+                                                    <SbChip>@toolName</SbChip>
+                                                }
+                                            </SbStack>
+                                        }
+                                        @foreach (var diagnostic in _detail.LastPreview.Diagnostics.McpDiagnostics)
+                                        {
+                                            <SbAlert Severity="SbAlertSeverity.Warning">
+                                                <SbText Weight="SbFontWeight.Semibold">@diagnostic.ToolName · @diagnostic.Code</SbText>
+                                                <SbText Variant="SbTextVariant.BodySmall">@diagnostic.Message</SbText>
+                                            </SbAlert>
+                                        }
+                                    }
+                                    <HooshvareContextTurnsTable Turns="@_turns" ShowAttributionHint="true" />
+                                </SbStack>
+                            }
+                        </div>
+                    }
+                    else if (IsInspectorSection(InspectorKeyProposals))
+                    {
+                        <div class="hooshvare-playground__tab-content">
+                            @if (!_canManagePrompts)
+                            {
+                                <SbAlert Severity="SbAlertSeverity.Warning">@L["Hooshvare:ManagePromptsPermissionRequired"]</SbAlert>
+                            }
+                            else
+                            {
+                                <SbStack Gap="3">
+                                    <SbButton Color="SbColor.Primary"
+                                              Variant="SbButtonVariant.Outline"
+                                              OnClick="@GenerateProposalAsync"
+                                              Loading="@_generatingProposal"
+                                              Disabled="@(_detail.Messages.Count == 0)">
+                                        <StartIcon><SbIcon Name="sparkles" /></StartIcon>
+                                        <ChildContent>@L["Hooshvare:AskCoach"]</ChildContent>
+                                    </SbButton>
+                                    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+                                        @L["Hooshvare:CoachSafetyNote"]
+                                    </SbText>
+                                    @if (_detail.Proposals.Count == 0)
+                                    {
+                                        <SbEmptyState Title="@L["Hooshvare:NoProposals"]"
+                                                      Description="@L["Hooshvare:NoProposalsDescription"]" />
+                                    }
+                                    @foreach (var proposal in _detail.Proposals.OrderByDescending(item => item.CreationTime))
+                                    {
+                                        <SbSurface Outlined="true" Padding="var(--sb-spacing-3)">
+                                            <SbStack Gap="2">
+                                                <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Justify="SbJustify.SpaceBetween" Wrap="true">
+                                                    <SbText Weight="SbFontWeight.Semibold">@L["Hooshvare:CoachProposal"]</SbText>
+                                                    <SbBadge Color="@GetProposalColor(proposal.Status)">
+                                                        @ResolveProposalStatus(proposal.Status)
+                                                    </SbBadge>
+                                                </SbStack>
+                                                <SbText Variant="SbTextVariant.BodySmall">@proposal.Rationale</SbText>
+                                                @foreach (var diff in proposal.Diffs)
+                                                {
+                                                    <div class="hooshvare-playground__diff">
+                                                        <SbText Weight="SbFontWeight.Semibold">@ResolveDiffField(diff.Field)</SbText>
+                                                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Danger">
+                                                            @L["Hooshvare:CurrentValue", DisplayDiffValue(diff.CurrentValue)]
+                                                        </SbText>
+                                                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Success">
+                                                            @L["Hooshvare:ProposedValue", DisplayDiffValue(diff.ProposedValue)]
+                                                        </SbText>
+                                                    </div>
+                                                }
+                                                @if (proposal.Status == HooshvareImprovementProposalStatus.PendingReview)
+                                                {
+                                                    <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true">
+                                                        <SbButton Size="SbSize.Sm"
+                                                                  Color="SbColor.Success"
+                                                                  OnClick="@(() => ReviewProposalAsync(proposal, true))">
+                                                            @L["Hooshvare:ApproveProposal"]
+                                                        </SbButton>
+                                                        <SbButton Size="SbSize.Sm"
+                                                                  Color="SbColor.Danger"
+                                                                  Variant="SbButtonVariant.Outline"
+                                                                  OnClick="@(() => ReviewProposalAsync(proposal, false))">
+                                                            @L["Hooshvare:RejectProposal"]
+                                                        </SbButton>
+                                                    </SbStack>
+                                                }
+                                                else if (proposal.Status == HooshvareImprovementProposalStatus.Reviewed)
+                                                {
+                                                    <SbAlert Severity="SbAlertSeverity.Warning">@L["Hooshvare:ApplyProposalWarning"]</SbAlert>
+                                                    <SbButton Size="SbSize.Sm"
+                                                              Color="SbColor.Primary"
+                                                              OnClick="@(() => ApplyProposalAsync(proposal))">
+                                                        @L["Hooshvare:ApplyProposal"]
+                                                    </SbButton>
+                                                }
+                                            </SbStack>
+                                        </SbSurface>
+                                    }
+                                </SbStack>
+                            }
+                        </div>
+                    }
+                </ChatContextRail>
+            </aside>
+        </div>
+    </div>
+}

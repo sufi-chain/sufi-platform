@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+        <TargetFrameworks>netstandard2.1;net10.0</TargetFrameworks>
+    <RootNamespace>SufiChain.SufiPlatform.Calendar.Hooshvare</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.Calendar.Hooshvare.Domain.Shared</PackageId>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\ai-hooshvare\src\SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.Shared\SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.Shared.csproj" />
+  </ItemGroup>
+</Project>

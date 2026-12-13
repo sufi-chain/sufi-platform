@@ -1,0 +1,28 @@
+.kb-project-menu {
+    min-width: 0;
+}
+
+.kb-menu-tree {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sb-space-1, 0.25rem);
+    min-height: 8rem;
+}
+
+.kb-menu-drop--root {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding-inline: var(--sb-space-3, 0.75rem);
+    border: 2px dashed var(--sb-color-primary);
+    border-radius: var(--sb-radius-md, 0.5rem);
+    color: var(--sb-color-primary-text);
+    font-size: var(--sb-font-size-sm, 0.875rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kb-menu-drop--root {
+        transition: none;
+    }
+}

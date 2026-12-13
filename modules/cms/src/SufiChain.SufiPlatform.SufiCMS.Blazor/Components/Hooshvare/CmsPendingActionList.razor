@@ -1,0 +1,8 @@
+@inherits CMSComponentBase
+
+<SbStack Direction="SbStackDirection.Column" Gap="2" Class="cms-pending-action-list">
+    @foreach (var actionId in ActionIds)
+    {
+        <CmsPendingActionCard @key="actionId" ActionId="@actionId" Conversation="@Conversation" EditorPageId="@Conversation?.PageId" />
+    }
+</SbStack>

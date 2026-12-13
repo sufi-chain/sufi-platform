@@ -1,0 +1,83 @@
+@attribute [Authorize(Policy = TicketingPermissions.Tickets.Default)]
+@inherits TicketingComponentBase
+
+@if (HelpDeskEmbedded && !HelpDeskPlanEditors)
+{
+    <section class="hd-plan-col">
+        <h3>@L["Menu:TicketingEpics"]</h3>
+        @foreach (var item in _items.Take(6))
+        {
+            <article class="hd-plan-card">
+                <strong>@item.Subject</strong>
+                <span>@item.DoneCount / @item.ChildCount</span>
+            </article>
+        }
+    </section>
+}
+else
+{
+<SufiPageToolbar>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@RefreshAsync">
+        <StartIcon><SbIcon Name="refresh" /></StartIcon>
+        <ChildContent>@L["Refresh"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+<SbStack Direction="SbStackDirection.Column" Gap="4">
+    <SbAlert Severity="SbAlertSeverity.Info">@L["Ticketing:EpicDescription"]</SbAlert>
+    <SbSimpleSelect TValue="string"
+                    Value="@_projectKey"
+                    ValueChanged="OnProjectChangedAsync"
+                    Label="@L["Ticketing:SelectProject"]">
+        <SbSelectOption TValue="string" Value="@string.Empty">@L["Ticketing:SelectProject"]</SbSelectOption>
+        @foreach (var project in _projects)
+        {
+            <SbSelectOption TValue="string" Value="@project.Id.ToString()">@project.Name</SbSelectOption>
+        }
+    </SbSimpleSelect>
+
+    @if (_items.Count == 0 && _projectId.HasValue && !IsOperationLoading(LoadingKeys.Load))
+    {
+        <SbAlert Severity="SbAlertSeverity.Info">@L["Ticketing:NoEpics"]</SbAlert>
+    }
+
+    @if (_percents.Count > 0)
+    {
+        <SbCard>
+            <Header>@L["Ticketing:EpicProgress"]</Header>
+            <ChildContent>
+                <SbChart ChartType="SbChartType.Bar"
+                         Values="@_percents"
+                         Labels="@_labels"
+                         AriaLabel="@L["Ticketing:EpicProgress"].Value"
+                         EmptyText="@L["NoDataAvailableInDatatable"].Value"
+                         Height="180"
+                         Width="640" />
+            </ChildContent>
+        </SbCard>
+    }
+
+    <SbCard>
+        <ChildContent>
+            <SbDataGrid TItem="TicketEpicProgressDto"
+                        Items="@_items"
+                        Loading="@IsOperationLoading(LoadingKeys.Load)"
+                        ShowPagination="false"
+                        EmptyText="@L["NoDataAvailableInDatatable"].Value"
+                        KeySelector="@(item => item.EpicTicketId.ToString())"
+                        ShowFilterRow="false"
+                        ShowColumnChooser="false"
+                        SelectionMode="SbSelectionMode.None">
+                <ChildContent>
+                    <SbColumn TItem="TicketEpicProgressDto" Field="Subject" Title="@L["Ticketing:Subject"]" Sortable="false" />
+                    <SbColumn TItem="TicketEpicProgressDto" Field="ChildCount" Title="@L["Ticketing:EpicChildren"]" Sortable="false" />
+                    <SbColumn TItem="TicketEpicProgressDto" Field="DoneCount" Title="@L["Ticketing:CompletedPoints"]" Sortable="false" />
+                    <SbColumn TItem="TicketEpicProgressDto" Field="TotalPoints" Title="@L["Ticketing:StoryPoints"]" Sortable="false" />
+                    <SbColumn TItem="TicketEpicProgressDto" Field="DonePoints" Title="@L["Ticketing:CompletedPoints"]" Sortable="false" />
+                    <SbColumn TItem="TicketEpicProgressDto" Field="ProgressPercent" Title="@L["Ticketing:EpicProgress"]" Sortable="false" />
+                </ChildContent>
+            </SbDataGrid>
+        </ChildContent>
+    </SbCard>
+</SbStack>
+}

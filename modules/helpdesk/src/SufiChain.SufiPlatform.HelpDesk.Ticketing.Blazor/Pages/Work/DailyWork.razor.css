@@ -1,0 +1,111 @@
+.hd-work-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sb-space-3, 0.75rem);
+    min-width: 0;
+}
+
+/* Page body grows with its content, so a short board left an empty band above
+   the footer and the page scroller owned the horizontal bar. Pin this view to
+   the space under the shell header and above the inline footer. */
+.hd-work-page--board {
+    flex: 1 1 auto;
+    height: calc(
+        100dvh
+        - var(--sufi-shell-header-offset, 60px)
+        - (2 * var(--sb-space-2, 0.5rem))
+        - var(--sb-space-6, 1.5rem)
+        - var(--sufi-footer-height, 50px)
+    );
+    min-height: 0;
+    overflow: hidden;
+}
+
+.hd-work-page--board ::deep .hd-board-page {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.hd-work-page--board ::deep .hd-board-sort {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.hd-work-page--board ::deep .hd-board {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+    align-items: stretch;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+.hd-work-page--board ::deep .hd-col:not(.hd-col--add) {
+    height: auto;
+    max-height: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.hd-work-page--board ::deep .hd-column {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sb-color-border, var(--sb-color-outline, transparent)) transparent;
+}
+
+.hd-work-page--board ::deep .hd-column::-webkit-scrollbar {
+    width: 0.45rem;
+}
+
+.hd-work-page--board ::deep .hd-column::-webkit-scrollbar-thumb {
+    background: var(--sb-color-border, var(--sb-color-outline, transparent));
+    border-radius: var(--sb-radius-full, 999px);
+}
+
+.hd-work {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sb-space-3, 0.75rem);
+    flex-wrap: wrap;
+}
+
+.hd-work ::deep .sb-button {
+    flex: 0 0 auto;
+}
+
+.hd-work__primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.2rem;
+    border: 1px solid var(--sb-color-border, var(--sb-color-outline, transparent));
+    border-radius: var(--sb-radius-md, 0.75rem);
+    background: var(--sb-color-surface-muted, var(--sb-color-surface, transparent));
+}
+
+.hd-work__tab {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--sb-color-text, inherit);
+    border-radius: var(--sb-radius-sm, 0.5rem);
+    padding: 0.4rem 0.9rem;
+    cursor: pointer;
+    font: inherit;
+}
+
+.hd-work__tab--on {
+    background: var(--sb-color-primary, #3b82f6);
+    color: var(--sb-color-on-primary, #fff);
+}

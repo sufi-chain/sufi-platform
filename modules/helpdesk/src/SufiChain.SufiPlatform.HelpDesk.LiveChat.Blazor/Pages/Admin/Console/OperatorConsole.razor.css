@@ -1,0 +1,736 @@
+.livechat-operator-console {
+    --livechat-console-rail-width: 3.75rem;
+    --livechat-queues-panel-width: 20rem;
+    --livechat-profile-panel-width: 18rem;
+    display: grid;
+    /* Collapsed: icon rails only. Expand panels overlay until pinned. */
+    grid-template-columns: var(--livechat-console-rail-width) minmax(0, 1fr) var(--livechat-console-rail-width);
+    align-items: stretch;
+    width: 100%;
+    height: calc(100dvh - 9.75rem);
+    min-height: 28rem;
+    max-height: calc(100dvh - 9.75rem);
+    overflow: hidden;
+    border: 1px solid var(--sb-color-border-subtle, var(--sb-color-border));
+    border-radius: 0.75rem;
+    background: var(--sb-color-surface);
+    color: var(--sb-color-text, inherit);
+}
+
+.livechat-operator-console--queues-pinned {
+    grid-template-columns:
+        calc(var(--livechat-console-rail-width) + var(--livechat-queues-panel-width))
+        minmax(0, 1fr)
+        var(--livechat-console-rail-width);
+}
+
+.livechat-operator-console--profile-pinned {
+    grid-template-columns:
+        var(--livechat-console-rail-width)
+        minmax(0, 1fr)
+        calc(var(--livechat-console-rail-width) + var(--livechat-profile-panel-width));
+}
+
+.livechat-operator-console--queues-pinned.livechat-operator-console--profile-pinned {
+    grid-template-columns:
+        calc(var(--livechat-console-rail-width) + var(--livechat-queues-panel-width))
+        minmax(0, 1fr)
+        calc(var(--livechat-console-rail-width) + var(--livechat-profile-panel-width));
+}
+
+.livechat-operator-console__queues,
+.livechat-operator-console__transcript,
+.livechat-operator-console__profile {
+    min-height: 0;
+    min-width: 0;
+}
+
+.livechat-operator-console__queues,
+.livechat-operator-console__profile {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 3;
+    background: transparent;
+    overflow: visible;
+}
+
+.livechat-operator-console__queues > ::deep .livechat-console-rail,
+.livechat-operator-console__profile > ::deep .livechat-console-rail {
+    flex: 1;
+    min-height: 0;
+}
+
+.livechat-operator-console__queues ::deep .livechat-console-rail {
+    --livechat-console-panel-width: var(--livechat-queues-panel-width);
+}
+
+.livechat-operator-console__profile ::deep .livechat-console-rail {
+    --livechat-console-panel-width: var(--livechat-profile-panel-width);
+}
+
+.livechat-operator-console__pane-body {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0.875rem 1rem 1.125rem;
+}
+
+.livechat-operator-console__pane-body > ::deep .sb-stack {
+    min-height: min-content;
+}
+
+.livechat-operator-console__pane-body ::deep .sb-divider {
+    margin-block: 0.125rem;
+    opacity: 0.7;
+}
+
+.livechat-operator-console__filters {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+/* Form controls: give labels breathing room without bloating the panel. */
+.livechat-operator-console__pane-body ::deep .sb-form-field,
+.livechat-operator-console__pane-body ::deep .sb-simple-select,
+.livechat-operator-console__pane-body ::deep .sb-select-anchor {
+    margin: 0;
+    width: 100%;
+}
+
+.livechat-operator-console__pane-body ::deep .sb-form-field__label,
+.livechat-operator-console__pane-body ::deep .sb-label,
+.livechat-operator-console__pane-body ::deep label {
+    margin-bottom: 0.375rem;
+}
+
+.livechat-operator-console__pane-body ::deep .sb-select-trigger,
+.livechat-operator-console__pane-body ::deep .sb-input,
+.livechat-operator-console__pane-body ::deep .sb-select__trigger {
+    min-height: 2.375rem;
+    padding-block: 0.5rem;
+    padding-inline: 0.75rem;
+}
+
+.livechat-queue-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+::deep .livechat-queue-section__empty {
+    display: block;
+    margin: 0;
+    padding: 0;
+    line-height: 1.45;
+    text-align: start;
+}
+
+::deep .livechat-operator-console__presence {
+    width: 100%;
+}
+
+.livechat-operator-console__transcript {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    z-index: 1;
+    border-inline: 1px solid var(--sb-color-border-subtle, var(--sb-color-border));
+}
+
+.livechat-operator-console__transcript > .livechat-session-pane,
+.livechat-operator-console__transcript > .livechat-operator-console__empty {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+}
+
+.livechat-operator-console__empty {
+    flex: 1;
+    min-height: 16rem;
+    justify-content: center;
+    padding: 2rem 1rem;
+    text-align: center;
+}
+
+/* ---- Session pane (header + scroll + sticky composer) ---- */
+
+.livechat-session-pane {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+    overflow: visible;
+}
+
+.livechat-session-pane__chrome {
+    position: relative;
+    z-index: 20;
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    overflow: visible;
+    background: var(--sb-color-surface);
+}
+
+.livechat-session-pane__scroll {
+    position: relative;
+    z-index: 0;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--sb-color-background, var(--sb-color-surface-muted, var(--sb-color-surface-variant)));
+    border-block: 1px solid var(--sb-color-border-subtle, var(--sb-color-border));
+}
+
+.livechat-session-pane__scroll-end {
+    width: 100%;
+    height: 1px;
+    flex: 0 0 1px;
+}
+
+.livechat-session-pane__scroll ::deep .chat-message-timeline {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.livechat-operator-console__composer-host {
+    flex: 0 0 auto;
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin-top: auto;
+    background: var(--sb-color-surface);
+    box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.08);
+}
+
+.livechat-operator-console__composer-hint {
+    display: block;
+    padding: 0.5rem 1rem 0;
+}
+
+::deep .livechat-operator-console__composer-host .chat-composer {
+    border-top: none;
+}
+
+/* ---- Queue list ---- */
+
+.livechat-queue-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    /* Bleed slightly so selected borders sit evenly inside the padded pane. */
+    margin-inline: -0.25rem;
+    padding-inline: 0.25rem;
+}
+
+.livechat-queue-item {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    min-height: 2.875rem;
+    padding: 0.5rem 0.625rem;
+    border: 1px solid transparent;
+    border-radius: var(--sb-radius-md, 0.5rem);
+    background: transparent;
+    cursor: pointer;
+    text-align: start;
+    transition:
+        background-color var(--sb-duration-fast, 150ms) var(--sb-easing-default, ease),
+        border-color var(--sb-duration-fast, 150ms) var(--sb-easing-default, ease);
+}
+
+.livechat-queue-item:hover {
+    background: var(--sb-color-surface-muted, var(--sb-color-surface-variant));
+}
+
+.livechat-queue-item:focus-visible {
+    outline: var(--sb-focus-ring-width, 2px) solid var(--sb-focus-ring-color, var(--sb-color-primary));
+    outline-offset: var(--sb-focus-ring-offset, 2px);
+}
+
+.livechat-queue-item--selected {
+    border-color: var(--sb-color-primary);
+    background: color-mix(in srgb, var(--sb-color-primary) 10%, transparent);
+}
+
+.livechat-queue-item--warning {
+    border-inline-start: 3px solid var(--sb-color-warning);
+}
+
+.livechat-queue-item__avatar {
+    flex: 0 0 2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--sb-color-surface-muted, var(--sb-color-surface-variant));
+    color: var(--sb-color-text-secondary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.livechat-queue-item__avatar--ai {
+    background: color-mix(in srgb, var(--sb-color-primary) 16%, transparent);
+    color: var(--sb-color-primary-text);
+}
+
+.livechat-queue-item__avatar--mine {
+    background: color-mix(in srgb, var(--sb-color-success) 16%, transparent);
+    color: var(--sb-color-success-text);
+}
+
+.livechat-queue-item__body {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.livechat-queue-item__title {
+    overflow: hidden;
+    color: var(--sb-color-text);
+    font-size: var(--sb-font-size-sm, 0.875rem);
+    font-weight: 600;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.livechat-queue-item__meta {
+    overflow: hidden;
+    color: var(--sb-color-text-secondary, var(--sb-color-muted));
+    font-size: var(--sb-font-size-xs, 0.75rem);
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.livechat-queue-item__trailing {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+::deep .livechat-queue-item__claim.sb-button {
+    min-width: auto;
+    height: 1.75rem;
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
+}
+
+/* ---- Session header ---- */
+
+.livechat-session-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.625rem 1rem;
+    padding-bottom: 0.625rem;
+    border-bottom: 1px solid var(--sb-color-border-subtle, var(--sb-color-border));
+}
+
+.livechat-session-header__identity {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    flex: 1 1 12rem;
+}
+
+.livechat-session-header__avatar {
+    flex: 0 0 2.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--sb-color-primary) 14%, transparent);
+    color: var(--sb-color-primary-text);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.livechat-session-header__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+::deep .livechat-session-header__title {
+    margin: 0;
+    line-height: 1.25;
+}
+
+.livechat-session-header__badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.45rem;
+}
+
+::deep .livechat-session-header__inbox {
+    max-width: 10rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+::deep .livechat-session-header__ai-workspace {
+    max-width: 12rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.livechat-session-header__actions {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    flex: 0 0 auto;
+    position: relative;
+    z-index: 1;
+    overflow: visible;
+}
+
+.livechat-session-header__action-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    overflow: visible;
+}
+
+.livechat-session-header__action-group:not(:has(*)) {
+    display: none;
+}
+
+.livechat-session-header__action-sep {
+    flex: 0 0 auto;
+    width: 1px;
+    height: 1.25rem;
+    margin-inline: 0.25rem;
+    background: var(--sb-color-border-subtle, var(--sb-color-border));
+}
+
+.livechat-session-header__action-group:not(:has(*)) + .livechat-session-header__action-sep {
+    display: none;
+}
+
+/* Keep menu/tooltip above transcript + sticky composer inside this pane. */
+::deep .livechat-session-header__actions .sb-menu-anchor {
+    position: relative;
+    z-index: 2;
+}
+
+::deep .livechat-session-header__menu.sb-menu {
+    z-index: var(--sb-z-menu, 1300);
+}
+
+::deep .livechat-session-header__actions .sb-tooltip {
+    z-index: var(--sb-z-tooltip, 1500);
+}
+
+/* ---- Profile sidebar ---- */
+
+.livechat-profile {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.livechat-profile--empty {
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.25rem;
+    text-align: center;
+}
+
+.livechat-profile__hero {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1.125rem 1.25rem;
+    border-bottom: 1px solid var(--sb-color-border-subtle, var(--sb-color-border));
+    background: color-mix(in srgb, var(--sb-color-primary) 6%, transparent);
+}
+
+.livechat-profile__avatar {
+    flex: 0 0 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--sb-color-primary) 16%, transparent);
+    color: var(--sb-color-primary-text);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.livechat-profile__hero-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+}
+
+::deep .livechat-profile__name {
+    margin: 0;
+    line-height: 1.25;
+}
+
+.livechat-profile__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.livechat-profile__section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--sb-color-border-subtle, var(--sb-color-border));
+}
+
+.livechat-profile__section:last-child {
+    border-bottom: none;
+}
+
+.livechat-profile__section-title {
+    margin: 0;
+    color: var(--sb-color-text-secondary, var(--sb-color-muted));
+    font-size: var(--sb-font-size-xs, 0.75rem);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.livechat-profile__facts {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    margin: 0;
+}
+
+.livechat-profile__fact {
+    display: grid;
+    grid-template-columns: minmax(5rem, 38%) 1fr;
+    gap: 0.5rem 0.75rem;
+    align-items: start;
+}
+
+.livechat-profile__fact dt {
+    margin: 0;
+    color: var(--sb-color-text-secondary, var(--sb-color-muted));
+    font-size: var(--sb-font-size-xs, 0.75rem);
+    font-weight: 500;
+}
+
+.livechat-profile__fact dd {
+    margin: 0;
+    color: var(--sb-color-text);
+    font-size: var(--sb-font-size-sm, 0.875rem);
+    font-weight: 500;
+    word-break: break-word;
+}
+
+.livechat-profile__history {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.livechat-profile__history-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--sb-color-border-subtle, var(--sb-color-border));
+    border-radius: var(--sb-radius-md, 0.5rem);
+    background: var(--sb-color-surface);
+}
+
+.livechat-profile__history-time {
+    color: var(--sb-color-text-secondary, var(--sb-color-muted));
+    font-size: var(--sb-font-size-xs, 0.75rem);
+}
+
+.livechat-profile__history-change {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--sb-color-text);
+    font-size: var(--sb-font-size-sm, 0.875rem);
+    font-weight: 500;
+}
+
+.livechat-profile__history-arrow {
+    color: var(--sb-color-text-secondary, var(--sb-color-muted));
+}
+
+@media (max-width: 1200px) {
+    .livechat-operator-console,
+    .livechat-operator-console--queues-pinned,
+    .livechat-operator-console--profile-pinned,
+    .livechat-operator-console--queues-pinned.livechat-operator-console--profile-pinned {
+        display: flex;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        height: auto;
+        max-height: none;
+        min-height: 0;
+        grid-template-columns: none;
+    }
+
+    .livechat-operator-console__queues,
+    .livechat-operator-console__profile {
+        flex: 0 0 auto;
+        max-width: none;
+        min-height: 0;
+        z-index: 1;
+    }
+
+    .livechat-operator-console__queues {
+        max-height: 22rem;
+        border-block-end: 1px solid var(--sb-color-border-subtle, var(--sb-color-border));
+    }
+
+    .livechat-operator-console__profile {
+        max-height: 24rem;
+        border-block-start: 1px solid var(--sb-color-border-subtle, var(--sb-color-border));
+    }
+
+    .livechat-operator-console__queues ::deep .livechat-console-rail,
+    .livechat-operator-console__profile ::deep .livechat-console-rail {
+        /* Keep panels open on stacked layouts — hover rails are desktop-only. */
+        --livechat-console-rail-width: 0;
+    }
+
+    .livechat-operator-console__queues ::deep .livechat-console-rail__icons,
+    .livechat-operator-console__profile ::deep .livechat-console-rail__icons {
+        display: none;
+    }
+
+    .livechat-operator-console__queues ::deep .livechat-console-rail__panel,
+    .livechat-operator-console__profile ::deep .livechat-console-rail__panel {
+        position: relative !important;
+        inset: auto !important;
+        width: 100% !important;
+        box-shadow: none !important;
+        border: none !important;
+    }
+
+    .livechat-operator-console__transcript {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: min(70dvh, 40rem);
+        min-height: 24rem;
+        border-inline: none;
+    }
+
+    .livechat-session-header__actions {
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+    }
+
+    .livechat-session-header__action-sep {
+        display: none;
+    }
+
+    /* Keep composer pinned while the transcript card scrolls on narrow layouts. */
+    .livechat-operator-console__composer-host {
+        position: sticky;
+        bottom: var(--sufi-keyboard-inset, 0px);
+    }
+}
+
+.livechat-operator-console__queue-toggle {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    .livechat-operator-console {
+        gap: 0.75rem;
+        height: calc(100dvh - 9.75rem);
+        max-height: calc(100dvh - 9.75rem);
+        overflow: hidden;
+    }
+
+    .livechat-operator-console__transcript {
+        flex: 1 1 auto;
+        height: auto;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .livechat-operator-console--has-session .livechat-operator-console__transcript {
+        order: -1;
+    }
+
+    .livechat-operator-console--has-session:not(.livechat-operator-console--queue-open) .livechat-operator-console__queues {
+        max-height: 0;
+        overflow: hidden;
+        border: 0;
+    }
+
+    .livechat-operator-console--has-session .livechat-operator-console__queue-toggle {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        margin: 0.5rem 0.75rem 0;
+        padding: 0 0.9rem;
+        border: 1px solid var(--sb-color-border, currentColor);
+        border-radius: 999px;
+        background: var(--sb-color-surface);
+        color: inherit;
+    }
+
+    .livechat-profile__fact {
+        grid-template-columns: 1fr;
+        gap: 0.2rem;
+    }
+}
+
+@media (max-height: 500px) {
+    .livechat-operator-console__transcript {
+        min-height: 0;
+        height: auto;
+    }
+}

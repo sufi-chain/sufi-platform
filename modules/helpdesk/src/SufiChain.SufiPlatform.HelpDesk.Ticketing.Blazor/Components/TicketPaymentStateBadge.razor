@@ -1,0 +1,16 @@
+@namespace SufiChain.SufiPlatform.HelpDesk.Ticketing.Blazor.Components
+@inherits TicketingComponentBase
+
+@if (string.Equals(PaymentState, TicketPaymentStates.Paid, StringComparison.Ordinal))
+{
+    <SbBadge Color="SbColor.Success">@L["Ticketing:PaymentState:Paid"]</SbBadge>
+}
+else if (string.Equals(PaymentState, TicketPaymentStates.Refunded, StringComparison.Ordinal))
+{
+    <SbBadge Color="SbColor.Warning">@L["Ticketing:PaymentState:Refunded"]</SbBadge>
+}
+
+@code {
+    [Parameter]
+    public string? PaymentState { get; set; }
+}

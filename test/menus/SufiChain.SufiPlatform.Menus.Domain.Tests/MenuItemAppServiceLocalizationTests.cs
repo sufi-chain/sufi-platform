@@ -63,7 +63,7 @@ public class MenuItemAppServiceLocalizationTests
     public void Category_navigation_edit_loads_stored_item_via_GetAsync()
     {
         var source = File.ReadAllText(FindRepoFile(Path.Combine(
-            "pro-modules",
+            "modules",
             "helpdesk",
             "src",
             "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Blazor",

@@ -1,0 +1,31 @@
+@page "/panel/portal/finance/payment/result"
+@attribute [Authorize]
+@inherits SufiFinancePaymentsComponentBase
+
+<SbContainer MaxWidth="SbContainerMaxWidth.Md">
+    <SbCard>
+        <Header><SbHeading Level="4">@L["Payments:Result"]</SbHeading></Header>
+        <ChildContent>
+            <SbStack Direction="SbStackDirection.Column" Gap="3">
+                <SbTextField @bind-Value="_trackingNumberText" Label="@L["Payments:TrackingNumber"]" />
+                <SbButton Color="SbColor.Primary" OnClick="@RefreshAsync" Loading="@IsOperationLoading(LoadingKeys.Load)">@L["Payments:CheckStatus"]</SbButton>
+                @if (_payment is not null)
+                {
+                    <SbAlert Severity="@GetSeverity(_payment.Status)">
+                        @L[$"PaymentStatus:{_payment.Status}"]
+                    </SbAlert>
+                    <SbText>@L["Payments:Amount"]: @_payment.Amount @_payment.CurrencyCode</SbText>
+                    <SbText>@L["Payments:Provider"]: @_payment.ProviderKey</SbText>
+                    @if (!string.IsNullOrWhiteSpace(_payment.FailureReason))
+                    {
+                        <SbText Color="SbColor.Danger">@DescribeFailure(_payment.FailureReason)</SbText>
+                    }
+                    @if (_payment.Status is PaymentStatus.Failed or PaymentStatus.Expired)
+                    {
+                        <SbButton Color="SbColor.Primary" OnClick="@OpenInvoicesAsync">@L["Menu:SufiFinance.Invoicing"]</SbButton>
+                    }
+                }
+            </SbStack>
+        </ChildContent>
+    </SbCard>
+</SbContainer>

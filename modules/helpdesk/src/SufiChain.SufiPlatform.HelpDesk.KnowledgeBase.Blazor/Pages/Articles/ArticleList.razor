@@ -1,0 +1,201 @@
+@page "/panel/helpdesk/kb/articles"
+@attribute [Authorize(Policy = KnowledgeBasePermissions.Articles.Default)]
+@inherits KnowledgeBaseComponentBase
+
+<SufiPageToolbar>
+    <AuthorizeView Policy="@KnowledgeBasePermissions.Articles.Create">
+        <SbButton Color="SbColor.Primary" OnClick="@CreateArticleAsync">
+            <StartIcon><SbIcon Name="plus" /></StartIcon>
+            <ChildContent>@L["KnowledgeBase:CreateArticle"]</ChildContent>
+        </SbButton>
+    </AuthorizeView>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@RefreshAsync">
+        <StartIcon><SbIcon Name="refresh" /></StartIcon>
+        <ChildContent>@L["Refresh"]</ChildContent>
+    </SbButton>
+    <AuthorizeView Policy="@KnowledgeBasePermissions.Articles.Publish">
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="@BulkPublishAsync" Disabled="@(!HasSelectedArticles)">@L["KnowledgeBase:BulkPublish"]</SbButton>
+    </AuthorizeView>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@BulkArchiveAsync" Disabled="@(!HasSelectedArticles)">@L["KnowledgeBase:BulkArchive"]</SbButton>
+    <AuthorizeView Policy="@KnowledgeBasePermissions.Articles.Index">
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="@RefreshSearchIndexAsync" Loading="@IsOperationLoading(LoadingKeys.Reindex)">@L["KnowledgeBase:RefreshSearchIndex"]</SbButton>
+    </AuthorizeView>
+</SufiPageToolbar>
+
+<SbStack Direction="SbStackDirection.Column" Gap="4">
+    <SbCard>
+        <ChildContent>
+            <SbStack Direction="SbStackDirection.Column" Gap="3" @onkeydown="HandleFilterKeyDown">
+                <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Justify="SbJustify.SpaceBetween" Wrap="true">
+                    <SbText Weight="SbFontWeight.Semibold">@L["KnowledgeBase:Filters"]</SbText>
+                    @if (HasActiveFilters)
+                    {
+                        <SbChip Size="SbSize.Sm" Color="SbColor.Primary" Variant="SbChipVariant.Filled">
+                            @L["KnowledgeBase:ActiveFilters"]
+                        </SbChip>
+                    }
+                </SbStack>
+                <SbGrid Columns="12" Gap="4">
+                    <SbGridItem Span="12" SpanMd="4">
+                        <SbTextField @bind-Value="_keyword"
+                                     Label="@L["Search"]"
+                                     Placeholder="@L["KnowledgeBase:SearchArticles"]" />
+                    </SbGridItem>
+                    <SbGridItem Span="12" SpanSm="6" SpanMd="2">
+                        <SbSimpleSelect TValue="string"
+                                        Value="@_projectId"
+                                        ValueChanged="@OnProjectFilterChangedAsync"
+                                        Label="@L["Project"]"
+                                        Placeholder="@L["All"]"
+                                        Searchable="true">
+                            <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["All"]">@L["All"]</SbSelectOption>
+                            @foreach (var project in _projects)
+                            {
+                                <SbSelectOption TValue="string" Value="@project.Id.ToString()" Text="@project.Name">@project.Name</SbSelectOption>
+                            }
+                        </SbSimpleSelect>
+                    </SbGridItem>
+                    <SbGridItem Span="12" SpanSm="6" SpanMd="2">
+                        <SbSimpleSelect TValue="string"
+                                        Value="@_languageCode"
+                                        ValueChanged="@((string? value) => _languageCode = value ?? string.Empty)"
+                                        Label="@L["Language"]"
+                                        Placeholder="@L["KnowledgeBase:AllLanguages"]">
+                            <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["KnowledgeBase:AllLanguages"]">@L["KnowledgeBase:AllLanguages"]</SbSelectOption>
+                            @foreach (var language in LanguageFilterOptions)
+                            {
+                                <SbSelectOption TValue="string" Value="@language.Code" Text="@language.DisplayName">@language.DisplayName</SbSelectOption>
+                            }
+                        </SbSimpleSelect>
+                    </SbGridItem>
+                    <SbGridItem Span="12" SpanSm="6" SpanMd="2">
+                        <SbSimpleSelect TValue="string"
+                                        Value="@_status"
+                                        ValueChanged="@((string? value) => _status = value ?? string.Empty)"
+                                        Label="@L["Status"]"
+                                        Placeholder="@L["All"]">
+                            <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["All"]">@L["All"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@ArticleStatus.Draft.ToString()" Text="@L["ArticleStatus:Draft"]">@L["ArticleStatus:Draft"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@ArticleStatus.Published.ToString()" Text="@L["ArticleStatus:Published"]">@L["ArticleStatus:Published"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@ArticleStatus.Archived.ToString()" Text="@L["ArticleStatus:Archived"]">@L["ArticleStatus:Archived"]</SbSelectOption>
+                        </SbSimpleSelect>
+                    </SbGridItem>
+                    <SbGridItem Span="12" SpanSm="6" SpanMd="2">
+                        <SbSimpleSelect TValue="string"
+                                        Value="@_visibility"
+                                        ValueChanged="@((string? value) => _visibility = value ?? string.Empty)"
+                                        Label="@L["Visibility"]"
+                                        Placeholder="@L["All"]">
+                            <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["All"]">@L["All"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@ArticleVisibility.Public.ToString()" Text="@L["ArticleVisibility:Public"]">@L["ArticleVisibility:Public"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@ArticleVisibility.Internal.ToString()" Text="@L["ArticleVisibility:Internal"]">@L["ArticleVisibility:Internal"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@ArticleVisibility.Private.ToString()" Text="@L["ArticleVisibility:Private"]">@L["ArticleVisibility:Private"]</SbSelectOption>
+                        </SbSimpleSelect>
+                    </SbGridItem>
+                </SbGrid>
+                <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End" Wrap="true">
+                    <SbButton Variant="SbButtonVariant.Outline"
+                              OnClick="@ClearFiltersAsync"
+                              Disabled="@(!HasActiveFilters)">
+                        @L["ClearFilters"]
+                    </SbButton>
+                    <SbButton Color="SbColor.Primary" OnClick="@ApplyFiltersAsync">
+                        <StartIcon><SbIcon Name="search" /></StartIcon>
+                        <ChildContent>@L["ApplyFilters"]</ChildContent>
+                    </SbButton>
+                </SbStack>
+            </SbStack>
+        </ChildContent>
+    </SbCard>
+
+    <SbCard>
+        <ChildContent>
+            <SbDataGrid TItem="KBArticleListDto"
+                        @ref="_gridRef"
+                        ItemsProvider="LoadArticlesDataAsync"
+                        Loading="@IsOperationLoading(LoadingKeys.LoadArticles)"
+                        PageIndex="@_pageIndex"
+                        PageSize="@_pageSize"
+                        TotalCount="@_totalCount"
+                        PageIndexChanged="@OnPageIndexChangedAsync"
+                        PageSizeChanged="@OnPageSizeChangedAsync"
+                        KeySelector="@(item => item.Id.ToString())"
+                        ShowFilterRow="true"
+                        ShowColumnChooser="true">
+                <ChildContent>
+                    <SbColumn TItem="KBArticleListDto" Title="@L["Actions"]" MinWidth="220px" Sortable="false">
+                        <CellTemplate Context="cellContext">
+                            <SbStack Direction="SbStackDirection.Row" Gap="1">
+                                <SbTooltip Text="@L["KnowledgeBase:Select"]">
+                                    <SbCheckbox Value="@IsSelected(cellContext.Item.Id)" ValueChanged="@((bool selected) => SetSelected(cellContext.Item.Id, selected))" AriaLabel="@L["KnowledgeBase:Select"]" />
+                                </SbTooltip>
+                                <SbTooltip Text="@L["Edit"]" Placement="SbPlacement.Bottom">
+                                    <SbIconButton Size="SbSize.Sm" Color="SbColor.Default" AriaLabel="@L["Edit"]" OnClick="@(() => EditArticleAsync(cellContext.Item.Id))">
+                                        <Icon><SbIcon Name="edit" Size="SbSize.Sm" /></Icon>
+                                    </SbIconButton>
+                                </SbTooltip>
+                                @if (_canPublish && cellContext.Item.Status == ArticleStatus.Draft)
+                                {
+                                    <SbTooltip Text="@L["Publish"]" Placement="SbPlacement.Bottom">
+                                        <SbIconButton Size="SbSize.Sm" Color="SbColor.Warning" AriaLabel="@L["Publish"]" OnClick="@(() => PublishArticleAsync(cellContext.Item.Id))" Loading="@IsOperationLoading($"{LoadingKeys.Publish}-{cellContext.Item.Id}")">
+                                            <Icon><SbIcon Name="send" Size="SbSize.Sm" /></Icon>
+                                        </SbIconButton>
+                                    </SbTooltip>
+                                }
+                                else if (_canPublish && cellContext.Item.Status == ArticleStatus.Published)
+                                {
+                                    <SbTooltip Text="@L["Unpublish"]" Placement="SbPlacement.Bottom">
+                                        <SbIconButton Size="SbSize.Sm" Color="SbColor.Warning" AriaLabel="@L["Unpublish"]" OnClick="@(() => UnpublishArticleAsync(cellContext.Item.Id))" Loading="@IsOperationLoading($"{LoadingKeys.Unpublish}-{cellContext.Item.Id}")">
+                                            <Icon><SbIcon Name="eye-off" Size="SbSize.Sm" /></Icon>
+                                        </SbIconButton>
+                                    </SbTooltip>
+                                }
+                                @if (_canEdit && cellContext.Item.Status != ArticleStatus.Archived)
+                                {
+                                    <SbTooltip Text="@L["Archive"]" Placement="SbPlacement.Bottom">
+                                        <SbIconButton Size="SbSize.Sm" Color="SbColor.Warning" AriaLabel="@L["Archive"]" OnClick="@(() => ArchiveArticleAsync(cellContext.Item.Id))" Loading="@IsOperationLoading($"{LoadingKeys.Archive}-{cellContext.Item.Id}")">
+                                            <Icon><SbIcon Name="archive" Size="SbSize.Sm" /></Icon>
+                                        </SbIconButton>
+                                    </SbTooltip>
+                                }
+                                @if (_canDelete)
+                                {
+                                    <SbTooltip Text="@L["Delete"]" Placement="SbPlacement.Bottom">
+                                        <SbIconButton Size="SbSize.Sm" Color="SbColor.Danger" AriaLabel="@L["Delete"]" OnClick="@(() => DeleteArticleAsync(cellContext.Item.Id))" Loading="@IsOperationLoading($"{LoadingKeys.Delete}-{cellContext.Item.Id}")">
+                                            <Icon><SbIcon Name="trash" Size="SbSize.Sm" /></Icon>
+                                        </SbIconButton>
+                                    </SbTooltip>
+                                }
+                            </SbStack>
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="KBArticleListDto" Field="Title" Title="@L["Title"]" Sortable="true" Filterable="true">
+                        <CellTemplate Context="cellContext">
+                            <SbStack Direction="SbStackDirection.Column" Gap="1">
+                                <SbText Weight="SbFontWeight.Semibold">@cellContext.Item.Title</SbText>
+                                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@cellContext.Item.Slug</SbText>
+                            </SbStack>
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="KBArticleListDto" Field="Status" Title="@L["Status"]" MinWidth="130px" Sortable="true" Filterable="true" FilterItems="@StatusFilterItems">
+                        <CellTemplate Context="cellContext">
+                            <SbBadge Color="@GetStatusColor(cellContext.Item.Status)">@GetStatusText(cellContext.Item.Status)</SbBadge>
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="KBArticleListDto" Field="LanguageCode" Title="@L["Language"]" MinWidth="110px" Filterable="true" Sortable="true"/>
+                    <SbColumn TItem="KBArticleListDto" Field="Visibility" Title="@L["Visibility"]" MinWidth="130px" Sortable="true" Filterable="true" FilterItems="@VisibilityFilterItems">
+                        <CellTemplate Context="cellContext">@GetVisibilityText(cellContext.Item.Visibility)</CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="KBArticleListDto" Title="@L["KnowledgeBase:RagStatus"]" MinWidth="150px">
+                        <CellTemplate Context="cellContext">
+                            <SbBadge Color="@(cellContext.Item.IsIndexed ? SbColor.Success : SbColor.Warning)">
+                                @(cellContext.Item.IsIndexed ? L["KnowledgeBase:Indexed"] : L["KnowledgeBase:NotIndexed"])
+                            </SbBadge>
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="KBArticleListDto" Field="ViewCount" Title="@L["Views"]" MinWidth="100px" Filterable="true" Sortable="true"/>
+                </ChildContent>
+            </SbDataGrid>
+        </ChildContent>
+    </SbCard>
+</SbStack>

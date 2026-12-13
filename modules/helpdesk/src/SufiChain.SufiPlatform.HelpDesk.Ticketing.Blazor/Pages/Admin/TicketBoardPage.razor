@@ -1,0 +1,192 @@
+@attribute [Authorize(Policy = TicketingPermissions.Tickets.Default)]
+@inherits TicketingComponentBase
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Blazor.Components.Board
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Blazor.Pages.Tickets
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Boards
+
+<div class="hd-board-page @(!HelpDeskEmbedded ? "hd-board-page--fill" : null)">
+    @if (!HelpDeskEmbedded && _canListProjects)
+    {
+        <SbSimpleSelect TValue="string" @bind-Value="ProjectId" Label="@L["Ticketing:BoardProject"]">
+            @foreach (var project in _projects)
+            {
+                <SbSelectOption TValue="string" Value="@project.Id.ToString()" Text="@project.Name">@project.Name</SbSelectOption>
+            }
+        </SbSimpleSelect>
+    }
+    else if (_projectAccessChecked && _projectId == Guid.Empty)
+    {
+        <SbText>@L["Ticketing:BoardNoProjects"]</SbText>
+    }
+
+    @if (_boards.Count == 0 && _projectId != Guid.Empty && !IsOperationLoading("board"))
+    {
+        <SbText>@L["Ticketing:BoardEmpty"]</SbText>
+    }
+
+    @if (_board != null)
+    {
+        <TicketBoardLive ProjectId="_projectId" Changed="OnLiveTicketAsync" />
+        @if (HelpDeskEmbedded)
+        {
+            <div class="hd-board-bar">
+                @if (_canListProjects && _projects.Count > 0)
+                {
+                    <div class="hd-board-bar__field">
+                        <SbSimpleSelect TValue="string" @bind-Value="ProjectId" Placeholder="@L["Ticketing:BoardProject"]">
+                            @foreach (var project in _projects)
+                            {
+                                <SbSelectOption TValue="string" Value="@project.Id.ToString()" Text="@project.Name">@project.Name</SbSelectOption>
+                            }
+                        </SbSimpleSelect>
+                    </div>
+                }
+                <div class="hd-board-bar__field">
+                    <SbSimpleSelect TValue="string"
+                                    Value="@_priorityKey"
+                                    ValueChanged="OnPriorityChangedAsync"
+                                    Placeholder="@L["Ticketing:Priority"]">
+                        <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["Ticketing:Priority"]">@L["Ticketing:Priority"]</SbSelectOption>
+                        @foreach (var priority in Enum.GetValues<TicketPriority>())
+                        {
+                            <SbSelectOption TValue="string" Value="@priority.ToString()" Text="@L[$"TicketPriority:{priority}"]">@L[$"TicketPriority:{priority}"]</SbSelectOption>
+                        }
+                    </SbSimpleSelect>
+                </div>
+                <div class="hd-board-bar__field">
+                    <SbSimpleSelect TValue="string" Value="@_labelKey" ValueChanged="OnLabelChangedAsync" Placeholder="@L["Ticketing:BoardLabel"]">
+                        <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["Ticketing:BoardLabel"]">@L["Ticketing:BoardLabel"]</SbSelectOption>
+                        @foreach (var label in _labels)
+                        {
+                            <SbSelectOption TValue="string" Value="@label.Id.ToString()" Text="@label.Name">@label.Name</SbSelectOption>
+                        }
+                    </SbSimpleSelect>
+                </div>
+                <div class="hd-board-bar__field">
+                    <SbTextField @bind-Value="_keyword"
+                                 @bind-Value:after="ReloadTicketsAsync"
+                                 Placeholder="@L["Ticketing:BoardKeyword"]" />
+                </div>
+            </div>
+        }
+        else
+        {
+            <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true" Align="SbAlign.End">
+                <SbSimpleSelect TValue="string" @bind-Value="BoardId" Label="@L["Ticketing:BoardSwitcher"]">
+                    @foreach (var board in _boards)
+                    {
+                        <SbSelectOption TValue="string" Value="@board.Id.ToString()" Text="@board.Name">@board.Name</SbSelectOption>
+                    }
+                </SbSimpleSelect>
+                <SbSimpleSelect TValue="string" @bind-Value="Swimlane" Label="@L["Ticketing:BoardSwimlane"]">
+                    <SbSelectOption TValue="string" Value="@TicketBoardSwimlaneKeys.None" Text="@L["Ticketing:BoardSwimlaneNone"]">@L["Ticketing:BoardSwimlaneNone"]</SbSelectOption>
+                    <SbSelectOption TValue="string" Value="@TicketBoardSwimlaneKeys.Assignee" Text="@L["Ticketing:BoardSwimlaneAssignee"]">@L["Ticketing:BoardSwimlaneAssignee"]</SbSelectOption>
+                    <SbSelectOption TValue="string" Value="@TicketBoardSwimlaneKeys.Priority" Text="@L["Ticketing:BoardSwimlanePriority"]">@L["Ticketing:BoardSwimlanePriority"]</SbSelectOption>
+                    <SbSelectOption TValue="string" Value="@TicketBoardSwimlaneKeys.Epic" Text="@L["Ticketing:BoardSwimlaneEpic"]">@L["Ticketing:BoardSwimlaneEpic"]</SbSelectOption>
+                    <SbSelectOption TValue="string" Value="@TicketBoardSwimlaneKeys.IssueType" Text="@L["Ticketing:BoardSwimlaneIssueType"]">@L["Ticketing:BoardSwimlaneIssueType"]</SbSelectOption>
+                </SbSimpleSelect>
+                <SbTextField @bind-Value="_keyword" Label="@L["Ticketing:BoardKeyword"]" />
+                <SbButton OnClick="@ReloadTicketsAsync">@L["Refresh"]</SbButton>
+                <TicketBoardAiMenu ProjectId="@_projectId" BoardId="@_board.Id" />
+                @if (_canManage)
+                {
+                    <SbButton Variant="SbButtonVariant.Outline" OnClick="@OpenSettingsAsync">@L["Ticketing:BoardSettings"]</SbButton>
+                }
+            </SbStack>
+            <TicketBoardQuickFilters Filter="@_quickFilter"
+                                     OnChanged="@ReloadTicketsAsync"
+                                     CanSave="@_canManage"
+                                     OnSave="@SaveQuickFilterAsync"
+                                     IssueTypes="@_issueTypes"
+                                     Epics="@_epics"
+                                     Labels="@_labels"
+                                     Statuses="@_statusOptions" />
+            <TicketBoardSprintHeader Header="@_sprintHeader" SelectionChanged="OnSprintSelectionChanged" Changed="ReloadTicketsAsync" />
+        }
+        @if (!string.IsNullOrWhiteSpace(_queryError))
+        {
+            <SbBadge Color="SbColor.Danger">@_queryError</SbBadge>
+        }
+        else if (!HelpDeskEmbedded && _savedQueryApplied && !string.IsNullOrWhiteSpace(_board.Query))
+        {
+            <SbText Variant="SbTextVariant.Caption">@L["Ticketing:BoardQueryApplied"]: @_board.Query</SbText>
+        }
+
+        <CascadingValue Value="_dragSession" IsFixed="true">
+        <BoardPointerSort Dropped="OnPointerDropAsync">
+        @{
+            var lanes = Lanes().ToList();
+        }
+        @for (var laneIndex = 0; laneIndex < lanes.Count; laneIndex++)
+        {
+            var lane = lanes[laneIndex];
+            @if (_swimlane != TicketBoardSwimlaneKeys.None)
+            {
+                <SbHeading Level="6">@LaneTitle(lane)</SbHeading>
+            }
+            <div class="hd-board">
+                @foreach (var column in _columns)
+                {
+                    <section class="hd-col" data-status-id="@column.StatusId">
+                        <header class="hd-col__head">
+                            <span class="hd-col__rule" style="background:@ColumnColor(column.StatusId)"></span>
+                            <h3 class="hd-col__name">@column.Name</h3>
+                            <span class="hd-col__count">@column.TotalCount</span>
+                            @if (column.WipLimit is int limit && column.TotalCount > limit)
+                            {
+                                <SbBadge Color="SbColor.Warning">@L["Ticketing:BoardWipOver"]</SbBadge>
+                            }
+                        </header>
+                        <TicketBoardColumnBody Tickets="@ColumnTickets(column, lane).ToList()"
+                                               Cards="_cards"
+                                               Layout="_layout"
+                                               StatusId="column.StatusId"
+                                               BoardId="_board.Id"
+                                               Columns="@_columns.Select(item => new TicketBoardColumnOption(item.StatusId, item.Name)).ToList()"
+                                               HasMore="column.Tickets.Count < column.TotalCount"
+                                               OnLoadMore="@(() => LoadMoreAsync(column))"
+                                               OnMoved="ReloadTicketsAsync"
+                                               OnOpen="OpenTicketPanel"
+                                               PendingTicketId="_pendingMoveId" />
+                    </section>
+                }
+                @if (_canManage && laneIndex == 0)
+                {
+                    <section class="hd-col hd-col--add">
+                        <button type="button" class="hd-add-col" @onclick="OpenAddColumn">@L["Ticketing:BoardAddColumn"]</button>
+                    </section>
+                }
+            </div>
+        }
+        </BoardPointerSort>
+        </CascadingValue>
+        <SbDialog @bind-Open="_addColumnOpen" Size="SbDialogSize.Sm" Title="@L["Ticketing:BoardAddColumn"]">
+            <ChildContent>
+                <SbStack Direction="SbStackDirection.Column" Gap="2">
+                    <SbTextField @bind-Value="_newColumnName" Label="@L["Ticketing:BoardColumnName"]" />
+                    <SbSimpleSelect TValue="string" @bind-Value="_newColumnStatusId" Label="@L["Ticketing:BoardColumn"]">
+                        <SbSelectOption TValue="string" Value="@NewColumnStatus" Text="@L["Ticketing:BoardNewStatus"]">@L["Ticketing:BoardNewStatus"]</SbSelectOption>
+                        @foreach (var status in ColumnChoices())
+                        {
+                            <SbSelectOption TValue="string" Value="@status.Id.ToString()" Text="@LocalizeStoredName(status.Name)">@LocalizeStoredName(status.Name)</SbSelectOption>
+                        }
+                    </SbSimpleSelect>
+                </SbStack>
+            </ChildContent>
+            <Footer>
+                <SbButton Variant="SbButtonVariant.Outline" OnClick="CloseAddColumn">@L["Cancel"]</SbButton>
+                <SbButton Color="SbColor.Primary" Disabled="@string.IsNullOrWhiteSpace(_newColumnName)" OnClick="SaveColumnAsync">@L["Ticketing:BoardSave"]</SbButton>
+            </Footer>
+        </SbDialog>
+        <SbDrawer Open="@(_panelTicketId != null)"
+                  OpenChanged="OnTicketPanelChanged"
+                  Placement="SbDrawerPlacement.End"
+                  Width="min(48rem, 94vw)"
+                  Title="@PanelTitle">
+            @if (_panelTicketId is Guid panelTicketId)
+            {
+                <TicketDetail @key="panelTicketId" TicketId="panelTicketId" Panel="true" />
+            }
+        </SbDrawer>
+    }
+</div>

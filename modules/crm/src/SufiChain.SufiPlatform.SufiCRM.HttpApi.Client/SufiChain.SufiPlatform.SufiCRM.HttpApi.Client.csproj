@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.SufiCRM</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.SufiCRM.HttpApi.Client</PackageId>
+    <Description>SufiCRM HTTP API client proxies.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Core\SufiChain.SufiPlatform.Core.csproj" />
+    <PackageReference Include="Volo.Abp.Http.Client" Version="$(AbpVersion)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiCRM.Application.Contracts/SufiChain.SufiPlatform.SufiCRM.Application.Contracts.csproj" />
+  </ItemGroup>
+</Project>

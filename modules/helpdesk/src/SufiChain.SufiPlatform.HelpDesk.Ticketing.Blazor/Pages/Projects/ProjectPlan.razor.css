@@ -1,0 +1,56 @@
+.hd-plan {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: start;
+    margin-top: 1rem;
+}
+
+.hd-plan-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-height: min(70vh, 40rem);
+    overflow: auto;
+}
+
+.hd-plan-col h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.hd-plan-head,
+.hd-plan-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto 4.5rem 4.5rem;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.hd-plan-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 0.35rem 0.7rem;
+    font-size: 0.75rem;
+    background: var(--sb-color-surface, Canvas);
+}
+
+.hd-plan-card {
+    padding: 0.55rem 0.7rem;
+    border-radius: var(--sb-radius-sm, 0.55rem);
+    background: var(--sb-color-surface, transparent);
+    border: 1px solid var(--sb-color-border, transparent);
+}
+
+.hd-plan-card strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (max-width: 960px) {
+    .hd-plan {
+        grid-template-columns: 1fr;
+    }
+}

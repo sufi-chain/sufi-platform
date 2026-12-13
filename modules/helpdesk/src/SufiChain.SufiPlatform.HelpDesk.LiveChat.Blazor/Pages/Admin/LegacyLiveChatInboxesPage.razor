@@ -1,0 +1,8 @@
+@page "/panel/admin/helpdesk/inboxes"
+@page "/panel/admin/helpdesk/inboxes/{*Unused}"
+@using SufiChain.SufiPlatform.HelpDesk.Permissions
+@attribute [Authorize(Policy = LiveChatPermissions.ManageInboxes)]
+@attribute [Authorize(Policy = HelpDeskPermissions.Projects.Default)]
+@inherits LiveChatComponentBase
+
+<SbLoadingSkeleton Preset="SbLoadingSkeletonPreset.Cards" Count="3" Label="@L["Loading"]" />

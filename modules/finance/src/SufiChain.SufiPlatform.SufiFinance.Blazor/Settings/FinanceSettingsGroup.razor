@@ -1,0 +1,46 @@
+@namespace SufiChain.SufiPlatform.SufiFinance.Settings
+@using SufiChain.SufiPlatform.Settings.Blazor.Settings
+@inherits SufiFinanceComponentBase
+@implements IEditableSettingGroup
+
+<CascadingValue Value="SaveFieldErrors" IsFixed="false">
+    <SbStack Gap="4">
+        @if (IsOperationLoading(LoadingKeys.Load))
+        {
+            <div class="text-center py-4">
+                <SbProgress Indeterminate="true" aria-label="@L["Loading"]" Type="SbProgressType.Circular" />
+            </div>
+        }
+        else
+        {
+            <SbAlert Severity="SbAlertSeverity.Info">@L["Settings:Finance:VatFrozen"]</SbAlert>
+            <div class="sb-settings-choice">
+                <SbSwitch @bind-Value="_settings.InvoicePrintEnabled" Label="@L["Settings:Finance:InvoicePrint"]" />
+                <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@L["Settings:Finance:InvoicePrint:Hint"]</SbText>
+            </div>
+            <SbSwitch @bind-Value="_settings.VatEnabled" Label="@L["Settings:Finance:VatEnabled"]" />
+            <SbNumberField TNumber="decimal" @bind-Value="_settings.VatPercent" Min="0" Max="100" Label="@L["Settings:Finance:VatPercent"]" HelperText="@L["Settings:Finance:VatPercent:Hint"]" />
+            <div class="sb-settings-fields sb-settings-fields--halves">
+                <SbTextField @bind-Value="_settings.DefaultCurrencyCode" Label="@L["Settings:Finance:DefaultCurrency"]" dir="ltr" />
+                <SbTextField @bind-Value="_settings.DisplayCurrencyCode" Label="@L["Settings:Finance:DisplayCurrency"]" dir="ltr" />
+            </div>
+            <SbSimpleSelect TValue="string" @bind-Value="_settings.OrphanedPaymentDisposition" Label="@L["Settings:Finance:OrphanedPayment"]">
+                <SbSelectOption TValue="string" Value="@OrphanedPaymentDispositions.None">@L["Settings:Finance:OrphanedPayment:None"]</SbSelectOption>
+                <SbSelectOption TValue="string" Value="@OrphanedPaymentDispositions.WalletCredit">@L["Settings:Finance:OrphanedPayment:WalletCredit"]</SbSelectOption>
+                <SbSelectOption TValue="string" Value="@OrphanedPaymentDispositions.RefundDue">@L["Settings:Finance:OrphanedPayment:RefundDue"]</SbSelectOption>
+            </SbSimpleSelect>
+            <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@L["Settings:Finance:OrphanedPayment:Hint"]</SbText>
+            @if (!CurrentTenant.IsAvailable)
+            {
+                <SbNumberField TNumber="decimal" @bind-Value="_settings.AiCreditNegativeGrace" Min="0" Label="@L["Settings:Finance:AiCreditGrace"]" HelperText="@L["Settings:Finance:AiCreditGrace:Hint"]" />
+                <div data-usd-irr-rate>
+                    <SbNumberField TNumber="decimal" @bind-Value="_settings.UsdToIrrRate" @bind-Value:after="OnUsdToIrrRateEdited" Immediate="true" Min="0" Label="@L["Settings:Finance:UsdToIrrRate"]" HelperText="@L["Settings:Finance:UsdToIrrRate:Hint"]" />
+                </div>
+                @if (_settings.UsdToIrrRateUpdatedAt is DateTime updatedAt)
+                {
+                    <SbText>@L["Settings:Finance:UsdToIrrRate:Updated", updatedAt.ToUniversalTime().ToString("u")]</SbText>
+                }
+            }
+        }
+    </SbStack>
+</CascadingValue>

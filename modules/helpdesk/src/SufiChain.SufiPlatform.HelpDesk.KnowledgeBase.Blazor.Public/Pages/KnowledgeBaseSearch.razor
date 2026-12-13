@@ -1,0 +1,86 @@
+@page "/kb/{ProjectKey}/{LanguageCode}/search"
+@inherits KnowledgeBasePublicComponentBase
+
+<PageTitle>@SearchTitle</PageTitle>
+
+<div class="kb-public kb-public-search" dir="@TextDirection">
+    @if (_project == null)
+    {
+        <section class="kb-public-not-found">
+            <SbHeading Level="2">@L["KnowledgeBase"]</SbHeading>
+            <SbAlert Color="SbColor.Warning">@L["KnowledgeBase:PublicPageNotFound"]</SbAlert>
+        </section>
+    }
+    else
+    {
+    <header class="kb-public-article-header">
+        <SbHeading Level="1">@L["Search"]</SbHeading>
+        <nav class="kb-public-breadcrumb" aria-label="@L["Breadcrumb"]">
+            <a href="/kb/@_project?.Slug/@LanguageCode">@L["KnowledgeBase"]</a>
+            <span class="kb-public-breadcrumb__sep" aria-hidden="true">/</span>
+            <span>@L["Search"]</span>
+        </nav>
+    </header>
+
+    <div class="kb-public-search-bar">
+        <SbTextField @bind-Value="_query" Placeholder="@L["KnowledgeBase:SearchArticles"]" />
+        <SbSimpleSelect TValue="string" Value="@_categoryId" ValueChanged="@((string? value) => _categoryId = value ?? string.Empty)" Label="@L["Category"]">
+            <SbSelectOption TValue="string" Value="@string.Empty">@L["All"]</SbSelectOption>
+            @foreach (var value in _facets.FirstOrDefault(x => x.Name == "category")?.Values ?? [])
+            {
+                <SbSelectOption TValue="string" Value="@value.Value">@CategoryFacetLabel(value) (@value.Count)</SbSelectOption>
+            }
+        </SbSimpleSelect>
+        <SbButton Color="SbColor.Primary" OnClick="@SearchAsync">@L["Search"]</SbButton>
+    </div>
+
+    @if (_searched)
+    {
+        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+            @_totalCount @L["KnowledgeBase:SearchResults"]
+            @if (_servedFromCache)
+            {
+                <span> · @L["KnowledgeBase:ServedFromCache"]</span>
+            }
+        </SbText>
+    }
+
+    @if (!_results.Any() && _searched)
+    {
+        <SbAlert Color="SbColor.Info">@L["KnowledgeBase:NoSearchResults"]</SbAlert>
+        @if (_suggestions.Any())
+        {
+            <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true">
+                <SbText>@L["KnowledgeBase:TrySearchingFor"]</SbText>
+                @foreach (var suggestion in _suggestions)
+                {
+                    <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(async () => { _query = suggestion; await SearchAsync(); })">@suggestion</SbButton>
+                }
+            </SbStack>
+        }
+    }
+
+    @if (_facets.Any())
+    {
+        <aside class="kb-search-facets">
+            @foreach (var facet in _facets.Where(x => x.Values.Any()))
+            {
+                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@(facet.Name): @string.Join(", ", facet.Values.Take(5).Select(x => $"{CategoryFacetLabel(x)} ({x.Count})"))</SbText>
+            }
+        </aside>
+    }
+
+    <ul class="kb-public-article-list">
+        @foreach (var result in _results)
+        {
+            <li class="kb-public-list-item">
+                <a class="kb-public-list-item__title" href="/kb/@_project.Slug/@result.LanguageCode/articles/@result.Slug">@result.Title</a>
+                @if (!string.IsNullOrWhiteSpace(result.HighlightedSnippet ?? result.Snippet))
+                {
+                    <PublicMarkdownViewer Content="@(result.HighlightedSnippet ?? result.Snippet)" LanguageCode="@result.LanguageCode" />
+                }
+            </li>
+        }
+    </ul>
+    }
+</div>

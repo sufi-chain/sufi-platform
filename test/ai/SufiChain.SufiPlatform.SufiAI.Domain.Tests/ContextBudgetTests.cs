@@ -52,7 +52,7 @@ public class ContextBudgetTests
         ContextBudget.BlocksSend(ContextBudget.State(85)).ShouldBeFalse();
         var workspace = File.ReadAllText(Find("modules/ai/src/SufiChain.SufiPlatform.SufiAI.Blazor/Pages/AI/WorkspaceChat.razor.cs"));
         workspace.ShouldContain("ContextBudget.BlocksSend");
-        var runtime = File.ReadAllText(Find("pro-modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application/Hooshvare/HooshvareRuntimeAppService.cs"));
+        var runtime = File.ReadAllText(Find("modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application/Hooshvare/HooshvareRuntimeAppService.cs"));
         runtime.ShouldContain("ContextHardStop");
     }
 

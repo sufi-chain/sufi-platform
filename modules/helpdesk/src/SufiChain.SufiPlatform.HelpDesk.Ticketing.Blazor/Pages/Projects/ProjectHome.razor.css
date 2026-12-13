@@ -1,0 +1,17 @@
+.hd-budget-scope {
+    max-width: 16rem;
+    margin-bottom: 1rem;
+}
+
+.hd-plan {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: start;
+}
+
+@media (max-width: 960px) {
+    .hd-plan {
+        grid-template-columns: 1fr;
+    }
+}

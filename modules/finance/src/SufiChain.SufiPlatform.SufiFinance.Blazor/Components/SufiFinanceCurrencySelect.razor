@@ -1,0 +1,18 @@
+@inherits SufiFinanceComponentBase
+@namespace SufiChain.SufiPlatform.SufiFinance.Components
+
+<SbSimpleSelect TValue="string" Value="@Value" ValueChanged="@OnChangedAsync" Label="@Label" Placeholder="@Placeholder">
+    @if (AllowEmpty)
+    {
+        <SbSelectOption TValue="string" Value="@string.Empty">@L["All"]</SbSelectOption>
+    }
+    @foreach (var currency in _currencies)
+    {
+        <SbSelectOption TValue="string" Value="@currency.Code">@currency.Code — @currency.Name</SbSelectOption>
+    }
+</SbSimpleSelect>
+@if (_loadError is not null)
+{
+    @* sufi-chain#483: a failed lookup leaves the list empty with a message; it must not take the page down. *@
+    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Danger" role="alert" data-sufi-error="currency-lookup">@_loadError</SbText>
+}

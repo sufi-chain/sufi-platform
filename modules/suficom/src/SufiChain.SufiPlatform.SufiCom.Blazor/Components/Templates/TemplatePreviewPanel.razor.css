@@ -1,0 +1,16 @@
+.communication-template-preview-html {
+    direction: ltr;
+    text-align: left;
+}
+
+.communication-template-preview-frame {
+    width: 100%;
+    min-height: 320px;
+    border: 1px solid var(--sb-color-border);
+    border-radius: var(--sb-radius-md, 8px);
+    background: var(--sb-color-surface);
+}
+
+.communication-template-preview-dialog-frame {
+    min-height: 420px;
+}

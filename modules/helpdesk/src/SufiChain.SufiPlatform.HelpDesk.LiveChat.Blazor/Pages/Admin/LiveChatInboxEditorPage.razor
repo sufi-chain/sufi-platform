@@ -1,0 +1,209 @@
+@page "/panel/admin/helpdesk/projects/{ProjectId:guid}/livechat/inboxes/new"
+@page "/panel/admin/helpdesk/projects/{ProjectId:guid}/livechat/inboxes/{InboxId:guid}"
+@attribute [Authorize(Policy = LiveChatPermissions.ManageInboxes)]
+@inherits LiveChatComponentBase
+
+<div class="livechat-inbox-editor-page">
+    <div class="livechat-inbox-editor-page__body">
+        @if (_loading)
+        {
+            <SbStack Direction="SbStackDirection.Row" Gap="3" Align="SbAlign.Center">
+                <SbProgress Indeterminate="true" aria-label="@L["Loading"]" Type="SbProgressType.Circular" />
+                <SbText>@L["Loading"]</SbText>
+            </SbStack>
+        }
+        else if (_formReady)
+        {
+            <SbTabs @bind-ActiveIndex="_editorTabIndex">
+                <SbTab Id="inbox" Label="@L["LiveChat:InboxTabInbox"]">
+                    <SbStack Direction="SbStackDirection.Column" Gap="3">
+                        <SbTextField @bind-Value="_edit.Name" @bind-Value:after="SyncSlugFromName" Label="@L["LiveChat:InboxName"]" Required="true" />
+                        <SbTextField @bind-Value="_edit.Slug" Label="@L["LiveChat:InboxSlug"]" Required="true" />
+                        <SbCheckbox @bind-Value="_edit.IsActive" Label="@L["Active"]" />
+                        <SbCheckbox @bind-Value="_edit.AllowAnonymous" Label="@L["LiveChat:AllowAnonymous"]" />
+                        <SbCheckbox @bind-Value="_edit.RequireContactBeforeChat" Label="@L["LiveChat:RequireContactBeforeChat"]" />
+                        @if (_edit.RequireContactBeforeChat)
+                        {
+                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["LiveChat:ContactFormCopyHint"]</SbText>
+                            <SbTextField @bind-Value="_edit.WidgetOptions.ContactFormTitle"
+                                         Label="@L["LiveChat:ContactFormTitleLabel"]"
+                                         Placeholder="@L["LiveChat:ContactFormTitle"]" />
+                            <SbTextArea @bind-Value="_edit.WidgetOptions.ContactFormHint"
+                                        Label="@L["LiveChat:ContactFormHintLabel"]"
+                                        Placeholder="@L["LiveChat:ContactFormHint"]"
+                                        Rows="3" />
+                        }
+                        <SbCheckbox @bind-Value="_edit.LanguageStepEnabled" Label="@L["LiveChat:LanguageStep"]" Disabled="@(!LiveChatInboxEditorIntake.ControlsEnabled(_interactiveIntake))" />
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@(_interactiveIntake ? L["LiveChat:LanguageStepHint"] : L[LiveChatInboxEditorIntake.FeatureOffHintKey])</SbText>
+                        <SbFormField Label="@L["LiveChat:OfferedLanguages"]">
+                            <SbTagInput @bind-Tags="LanguageTags" Delimiters="@LanguageDelimiters" Placeholder="@L["LiveChat:OfferedLanguagesPlaceholder"]" />
+                        </SbFormField>
+                        <SbSimpleSelect TValue="string"
+                                        Value="@IntakeFormIdText"
+                                        ValueChanged="@OnIntakeFormChanged"
+                                        Label="@L["LiveChat:IntakeForm"]"
+                                        Disabled="@(!LiveChatInboxEditorIntake.ControlsEnabled(_interactiveIntake))">
+                            <SbSelectOption TValue="string" Value="@string.Empty">@L["LiveChat:IntakeFormNone"]</SbSelectOption>
+                            @foreach (var form in IntakeFormChoices)
+                            {
+                                <SbSelectOption TValue="string" Value="@form.Id.ToString("D")">@form.Title</SbSelectOption>
+                            }
+                        </SbSimpleSelect>
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@(_interactiveIntake ? L["LiveChat:IntakeFormHint"] : L[LiveChatInboxEditorIntake.FeatureOffHintKey])</SbText>
+                    </SbStack>
+                </SbTab>
+                <SbTab Id="ai" Label="@L["LiveChat:InboxTabAi"]">
+                    <SbStack Direction="SbStackDirection.Column" Gap="3">
+                        <SbCheckbox @bind-Value="_edit.AiEnabled" Label="@L["LiveChat:AiEnabled"]" />
+                        @if (CurrentReachability.State == LiveChatAiReachability.Unreachable)
+                        {
+                            <SbAlert Color="SbColor.Warning">@L[$"LiveChat:AiReachability:{CurrentReachability.Reason}"]</SbAlert>
+                        }
+                        <SbCheckbox Value="@_useProjectAiFallback" ValueChanged="@OnUseProjectFallbackChangedAsync" Label="@L["LiveChat:UseProjectAiFallback"]" />
+                        @if (!_useProjectAiFallback)
+                        {
+                            <HooshvareSelector Value="@_selectedHooshvareId"
+                                             ValueChanged="@OnHooshvareChangedAsync"
+                                             SelectedHooshvareChanged="@OnHooshvareDetailsChangedAsync"
+                                             SourceModulePrefix="@HelpDeskConsts.ModuleName"
+                                             Label="@L["LiveChat:AiHooshvare"]" />
+                        }
+                        else if (_projectFallbackAssignment != null)
+                        {
+                            <SbAlert Color="SbColor.Info">
+                                @string.Format(L["LiveChat:ProjectAiFallbackSummary"].Value, _projectFallbackAssignment.HooshvareName, _projectFallbackAssignment.WorkspaceName ?? "-")
+                            </SbAlert>
+                        }
+                        else
+                        {
+                            <SbAlert Color="SbColor.Warning">@L["LiveChat:ProjectAiFallbackMissing"]</SbAlert>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(_effectiveHooshvareName))
+                        {
+                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+                                @L["LiveChat:EffectiveAiHooshvare"]: @_effectiveHooshvareName
+                                @if (!string.IsNullOrWhiteSpace(_effectiveWorkspaceName))
+                                {
+                                    <span> · @_effectiveWorkspaceName</span>
+                                }
+                            </SbText>
+                        }
+                        <SbNumberField TNumber="int" @bind-Value="MaxAiRepliesValue" Label="@L["LiveChat:MaxAiRepliesPerSession"]" HelperText="@L["LiveChat:MaxAiRepliesPerSessionHelp"]" Min="0" />
+                        <SbNumberField TNumber="int" @bind-Value="MaxAiTokensValue" Label="@L["LiveChat:MaxAiTokensPerSession"]" HelperText="@L["LiveChat:MaxAiTokensPerSessionHelp"]" Min="0" />
+                    </SbStack>
+                </SbTab>
+                <SbTab Id="handoff" Label="@L["LiveChat:InboxTabHandoff"]">
+                    <SbStack Direction="SbStackDirection.Column" Gap="3">
+                        <SbFormField Label="@L["LiveChat:AllowedOrigins"]">
+                            <SbTagInput @bind-Tags="OriginTags" Delimiters="@OriginDelimiters" Placeholder="@L["LiveChat:AllowedOriginsPlaceholder"]" />
+                        </SbFormField>
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+                            @L["LiveChat:AllowedOriginsHelp"]
+                        </SbText>
+                        <SbSimpleSelect TValue="string"
+                                        Value="@_edit.InitialHandoffMode.ToString()"
+                                        ValueChanged="@(v => _edit.InitialHandoffMode = Enum.Parse<LiveChatInitialHandoffMode>(v ?? nameof(LiveChatInitialHandoffMode.StartWithQueue)))"
+                                        Label="@L["LiveChat:InitialHandoffMode"]">
+                            <SbSelectOption TValue="string" Value="@nameof(LiveChatInitialHandoffMode.StartWithQueue)">@L["LiveChatInitialHandoffMode:StartWithQueue"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@nameof(LiveChatInitialHandoffMode.StartWithAi)">@L["LiveChatInitialHandoffMode:StartWithAi"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@nameof(LiveChatInitialHandoffMode.StartWithAgent)">@L["LiveChatInitialHandoffMode:StartWithAgent"]</SbSelectOption>
+                        </SbSimpleSelect>
+                        <SbCheckbox @bind-Value="_edit.AllowOperatorToAiHandoff" Label="@L["LiveChat:AllowOperatorToAiHandoff"]" />
+                        <SbCheckbox @bind-Value="_edit.AllowAiToOperatorHandoff" Label="@L["LiveChat:AllowAiToOperatorHandoff"]" />
+                        <SbCheckbox @bind-Value="_edit.AllowCreateTicket" Label="@L["LiveChat:AllowCreateTicket"]" />
+                        <SbCheckbox @bind-Value="_edit.AutoCreateTicketOnClose" Label="@L["LiveChat:AutoCreateTicketOnClose"]" />
+                        <SbNumberField TNumber="long"
+                                       @bind-Value="MaxAttachmentBytesValue"
+                                       Label="@L["LiveChat:MaxAttachmentBytesPerSession"]"
+                                       HelperText="@L["LiveChat:Bytes"]"
+                                       Min="0L" />
+                    </SbStack>
+                </SbTab>
+                <SbTab Id="widget" Label="@L["LiveChat:InboxTabWidget"]">
+                    <SbStack Direction="SbStackDirection.Column" Gap="3">
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["LiveChat:WidgetBrandingHint"]</SbText>
+                        <SbSimpleSelect TValue="string"
+                                        Value="@_edit.WidgetOptions.Position.ToString()"
+                                        ValueChanged="@(v => _edit.WidgetOptions.Position = Enum.Parse<LiveChatWidgetPosition>(v ?? nameof(LiveChatWidgetPosition.BottomRight)))"
+                                        Label="@L["LiveChat:WidgetPosition"]">
+                            <SbSelectOption TValue="string" Value="@nameof(LiveChatWidgetPosition.BottomRight)">@L["LiveChatWidgetPosition:BottomRight"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@nameof(LiveChatWidgetPosition.BottomLeft)">@L["LiveChatWidgetPosition:BottomLeft"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@nameof(LiveChatWidgetPosition.TopRight)">@L["LiveChatWidgetPosition:TopRight"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@nameof(LiveChatWidgetPosition.TopLeft)">@L["LiveChatWidgetPosition:TopLeft"]</SbSelectOption>
+                        </SbSimpleSelect>
+                        <SbNumberField TNumber="int" @bind-Value="WidgetOffsetX" Label="@L["LiveChat:WidgetOffsetX"]" Min="0" />
+                        <SbNumberField TNumber="int" @bind-Value="WidgetOffsetY" Label="@L["LiveChat:WidgetOffsetY"]" Min="0" />
+                        <SbNumberField TNumber="int" @bind-Value="WidgetZIndex" Label="@L["LiveChat:WidgetZIndex"]" Min="0" />
+                        <SbColorPicker Value="@_edit.WidgetOptions.PrimaryColor"
+                                       ValueChanged="@OnPrimaryColorChangedAsync"
+                                       Label="@L["LiveChat:WidgetPrimaryColor"]" />
+                        <SbColorPicker Value="@_edit.WidgetOptions.TextColor"
+                                       ValueChanged="@OnTextColorChangedAsync"
+                                       Label="@L["LiveChat:WidgetTextColor"]" />
+                        <SbNumberField TNumber="int" @bind-Value="WidgetLauncherSize" Label="@L["LiveChat:WidgetLauncherSize"]" Min="0" />
+                        <SbTextField @bind-Value="LauncherIconUrl" Label="@L["LiveChat:WidgetLauncherIconUrl"]" Type="url" dir="ltr" />
+                        <SbTextField @bind-Value="_edit.WidgetOptions.LauncherIconEmoji" Label="@L["LiveChat:WidgetLauncherIconEmoji"]" />
+                        <SbCheckbox @bind-Value="_edit.WidgetOptions.ShowLauncherLabel" Label="@L["LiveChat:WidgetShowLauncherLabel"]" />
+                        <SbTextField @bind-Value="_edit.WidgetOptions.LauncherLabel" Label="@L["LiveChat:WidgetLauncherLabel"]" />
+                        <SbNumberField TNumber="int" @bind-Value="WidgetPanelWidth" Label="@L["LiveChat:WidgetPanelWidth"]" Min="0" />
+                        <SbNumberField TNumber="int" @bind-Value="WidgetPanelHeight" Label="@L["LiveChat:WidgetPanelHeight"]" Min="0" />
+                        <SbNumberField TNumber="int" @bind-Value="WidgetPanelRadius" Label="@L["LiveChat:WidgetPanelRadius"]" Min="0" />
+                        <SbTextField @bind-Value="_edit.WidgetOptions.HeaderTitle" Label="@L["LiveChat:WidgetHeaderTitle"]" />
+                        <SbTextArea @bind-Value="_edit.WidgetOptions.StarterText" Label="@L["LiveChat:WidgetStarterText"]" Rows="2" />
+                        <SbCheckbox @bind-Value="_edit.WidgetOptions.PostCloseRatingEnabled" Label="@L["LiveChat:PostCloseRating"]" />
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["LiveChat:PostCloseRatingHint"]</SbText>
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["LiveChat:ComposerToolsHint"]</SbText>
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@ComposerToolsStatusText</SbText>
+                        <SbCheckbox Value="@EffectiveAllowComposerEmoji"
+                                    ValueChanged="@OnAllowComposerEmojiChanged"
+                                    Label="@L["LiveChat:AllowComposerEmoji"]" />
+                        <SbCheckbox Value="@EffectiveAllowComposerAudio"
+                                    ValueChanged="@OnAllowComposerAudioChanged"
+                                    Label="@L["LiveChat:AllowComposerAudio"]" />
+                        <SbCheckbox Value="@EffectiveAllowComposerAttachment"
+                                    ValueChanged="@OnAllowComposerAttachmentChanged"
+                                    Label="@L["LiveChat:AllowComposerAttachment"]" />
+                        <SbCheckbox Value="@EffectiveAllowComposerModelSelector"
+                                    ValueChanged="@OnAllowComposerModelSelectorChanged"
+                                    Label="@L["LiveChat:AllowComposerModelSelector"]" />
+                        <SbCheckbox Value="@EffectiveAllowComposerContext"
+                                    ValueChanged="@OnAllowComposerContextChanged"
+                                    Label="@L["LiveChat:AllowComposerContext"]" />
+                        @if (HasComposerToolbarOverride)
+                        {
+                            <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@ResetComposerToolbarToHooshvare">
+                                @L["LiveChat:ResetComposerToolsToHooshvare"]
+                            </SbButton>
+                        }
+                        <SbTextField @bind-Value="_edit.WidgetOptions.FontFamily" Label="@L["LiveChat:WidgetFontFamily"]" dir="ltr" />
+                        <SbFormField Label="@L["LiveChat:WidgetCustomCss"]">
+                            <SbCodeEditor @bind-Value="CustomCss"
+                                          Language="SbCodeLanguage.Css"
+                                          EditorAriaLabel="@L["LiveChat:WidgetCustomCss"]"
+                                          MinHeight="12rem" />
+                        </SbFormField>
+                    </SbStack>
+                </SbTab>
+                @if (!IsCreate)
+                {
+                    <SbTab Id="embed" Label="@L["LiveChat:InboxTabEmbed"]">
+                        <SbStack Direction="SbStackDirection.Column" Gap="3">
+                            <SbTextField @bind-Value="_embedToken" Label="@L["LiveChat:EmbedToken"]" ReadOnly="true" />
+                            <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true">
+                                <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => CopyAsync(_embedToken))">@L["LiveChat:CopyToken"]</SbButton>
+                                <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => CopyAsync(_publicPageUrl))">@L["LiveChat:CopyPublicUrl"]</SbButton>
+                                <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => CopyAsync(_scriptSnippet))">@L["LiveChat:CopyScriptSnippet"]</SbButton>
+                            </SbStack>
+                            <SbTextField @bind-Value="_publicPageUrl" Label="@L["LiveChat:PublicPageUrl"]" Type="url" ReadOnly="true" dir="ltr" />
+                            <SbTextArea @bind-Value="_scriptSnippet" Label="@L["LiveChat:ScriptSnippet"]" Rows="8" ReadOnly="true" dir="ltr" />
+                        </SbStack>
+                    </SbTab>
+                }
+            </SbTabs>
+        }
+    </div>
+    <div class="livechat-inbox-editor-page__footer">
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="@Cancel">@L["Cancel"]</SbButton>
+        <SbButton Color="SbColor.Primary" OnClick="@SaveAsync" Loading="@IsOperationLoading(LoadingKeys.Save)" Disabled="@(!_formReady)">@L["Save"]</SbButton>
+    </div>
+</div>

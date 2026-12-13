@@ -1,0 +1,120 @@
+@page "/panel/admin/communications/telegram/connections"
+@using SufiChain.SufiPlatform.SufiCom.Permissions
+@using SufiChain.SufiPlatform.SufiCom.Connections
+@attribute [Authorize(SufiComPermissions.Admin.TelegramConnections.View)]
+@inherits SufiComComponentBase
+
+<SufiPageToolbar>
+    <SbButton Color="SbColor.Primary" OnClick="OpenCreateDialogAsync">
+        <StartIcon><SbIcon Name="plus" /></StartIcon>
+        <ChildContent>@L["TelegramConnections:AddConnection"]</ChildContent>
+    </SbButton>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="LoadAsync">
+        <StartIcon><SbIcon Name="refresh" /></StartIcon>
+        <ChildContent>@L["Refresh"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+<SbStack Direction="SbStackDirection.Column" Gap="4">
+    @if (!_connections.Any())
+    {
+        <SbCard>
+            <ChildContent>
+                <SbText Color="SbColor.Muted">@L["TelegramConnections:Empty"]</SbText>
+            </ChildContent>
+        </SbCard>
+    }
+    else
+    {
+        @foreach (var conn in _connections)
+        {
+            <SbCard>
+                <ChildContent>
+                    <SbStack Direction="SbStackDirection.Row" Gap="3" Wrap="true">
+                        <SbStack Direction="SbStackDirection.Column" Gap="1" Class="flex-grow-1">
+                            <SbHeading Level="6">@conn.DisplayName</SbHeading>
+                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+                                @conn.PhoneNumber @if (!string.IsNullOrEmpty(conn.RoleLabel)) { <text>· @conn.RoleLabel</text> }
+                            </SbText>
+                        </SbStack>
+
+                        <SbBadge Color="AuthStateColor(conn.AuthState)">@conn.AuthState</SbBadge>
+                        @if (conn.FloodWaitUntil.HasValue && conn.FloodWaitUntil.Value > DateTime.UtcNow)
+                        {
+                            <SbBadge Color="SbColor.Warning">@L["TelegramConnections:FloodWait"]</SbBadge>
+                        }
+
+                        <SbSwitch Value="@conn.IsDefaultOutbound" ValueChanged="@(v => SetDefaultAsync(conn, v))" Label="@L["TelegramConnections:DefaultOutbound"]" />
+                        <SbSwitch Value="@conn.IsEnabled" ValueChanged="@(v => ToggleEnabledAsync(conn, v))" Label="@L["TelegramConnections:Enabled"]" />
+
+                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => OpenConnectWizardAsync(conn))">
+                            @L["TelegramConnections:Connect"]
+                        </SbButton>
+                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" Color="SbColor.Danger"
+                                  OnClick="@(() => DisconnectAsync(conn))">
+                            @L["TelegramConnections:Disconnect"]
+                        </SbButton>
+                    </SbStack>
+                </ChildContent>
+            </SbCard>
+        }
+    }
+</SbStack>
+
+<SbDialog Open="@_showCreate" OpenChanged="@(v => { if (!v) CloseCreateDialog(); })"
+          Title="@L["TelegramConnections:AddConnection"]">
+    <ChildContent>
+        <SbStack Direction="SbStackDirection.Column" Gap="3">
+            <SbTextField Label="@L["TelegramConnections:DisplayName"]" @bind-Value="_createInput.DisplayName" />
+            <SbTextField Type="tel" InputMode="tel" Label="@L["TelegramConnections:PhoneNumber"]" @bind-Value="_createInput.PhoneNumber" Placeholder="+98..." />
+            <SbTextField Label="@L["TelegramConnections:RoleLabel"]" @bind-Value="_createInput.RoleLabel" Placeholder="@L["TelegramConnections:RolePlaceholder"]" />
+            <SbSwitch Value="@_createInput.IsEnabled" ValueChanged="@(v => _createInput.IsEnabled = v)" Label="@L["TelegramConnections:Enabled"]" />
+            <SbSwitch Value="@_createInput.IsDefaultOutbound" ValueChanged="@(v => _createInput.IsDefaultOutbound = v)" Label="@L["TelegramConnections:DefaultOutbound"]" />
+        </SbStack>
+    </ChildContent>
+    <Footer>
+        <SbButton OnClick="CloseCreateDialog">@L["Cancel"]</SbButton>
+        <SbButton Color="SbColor.Primary" OnClick="CreateAsync">@L["Save"]</SbButton>
+    </Footer>
+</SbDialog>
+
+@if (_wizardConnection is not null)
+{
+    <SbDialog Open="@_showWizard" OpenChanged="@(v => { if (!v) CloseWizard(); })"
+              Title="@L["TelegramConnections:ConnectWizard"]">
+        <ChildContent>
+            <SbStack Direction="SbStackDirection.Column" Gap="3">
+                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+                    @_wizardConnection.DisplayName · @_wizardConnection.PhoneNumber
+                </SbText>
+                <SbBadge Color="AuthStateColor(_wizardConnection.AuthState)">@_wizardConnection.AuthState</SbBadge>
+
+                @if (_wizardConnection.AuthState == TelegramAuthState.Disconnected)
+                {
+                    <SbButton Color="SbColor.Primary" OnClick="PrepareAsync" Disabled="@IsBusy">@L["TelegramConnections:Prepare"]</SbButton>
+                }
+                @if (_wizardConnection.AuthState == TelegramAuthState.WaitCode)
+                {
+                    <SbTextField Label="@L["TelegramConnections:Code"]" @bind-Value="_code" />
+                    <SbButton Color="SbColor.Primary" OnClick="SubmitCodeAsync" Disabled="@IsBusy">@L["TelegramConnections:SubmitCode"]</SbButton>
+                }
+                @if (_wizardConnection.AuthState == TelegramAuthState.WaitPassword)
+                {
+                    <SbTextField Label="@L["TelegramConnections:Password"]" @bind-Value="_password" Type="password" />
+                    <SbButton Color="SbColor.Primary" OnClick="SubmitPasswordAsync" Disabled="@IsBusy">@L["TelegramConnections:SubmitPassword"]</SbButton>
+                }
+                @if (_wizardConnection.AuthState == TelegramAuthState.Ready)
+                {
+                    <SbText Color="SbColor.Success">@L["TelegramConnections:Ready"]</SbText>
+                }
+                @if (_wizardConnection.AuthState == TelegramAuthState.Error)
+                {
+                    <SbText Color="SbColor.Danger">@L["TelegramConnections:Error"] (@_wizardConnection.LastErrorCode)</SbText>
+                }
+            </SbStack>
+        </ChildContent>
+        <Footer>
+            <SbButton OnClick="CloseWizard">@L["Close"]</SbButton>
+        </Footer>
+    </SbDialog>
+}

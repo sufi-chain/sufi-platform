@@ -1,0 +1,92 @@
+@attribute [Authorize(Policy = TicketingPermissions.Tickets.Default)]
+@inherits TicketingComponentBase
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Search
+@using SufiChain.SufiPlatform.UI.Layout
+
+<SbStack Direction="SbStackDirection.Column" Gap="4">
+    <SbCard>
+        <ChildContent>
+            <SbStack Direction="SbStackDirection.Column" Gap="3">
+                <SbTextField @bind-Value="_query"
+                             @bind-Value:after="SuggestAsync"
+                             Label="@L["Ticketing:JqlQuery"]"
+                             Placeholder="@L["Ticketing:JqlQueryHint"]" />
+                <SbText>@L["Ticketing:JqlQueryHint"]</SbText>
+                @if (_suggestions.Count > 0)
+                {
+                    <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true" Align="SbAlign.Center">
+                        <SbText Weight="SbFontWeight.Semibold">@L["Ticketing:JqlSuggestions"]</SbText>
+                        @foreach (var suggestion in _suggestions)
+                        {
+                            <SbButton Size="SbSize.Sm"
+                                      Variant="SbButtonVariant.Outline"
+                                      OnClick="@(() => ApplySuggestion(suggestion))">
+                                @suggestion.Insert.Trim()
+                            </SbButton>
+                        }
+                    </SbStack>
+                }
+                @if (_errors.Count > 0)
+                {
+                    <SbAlert Color="SbColor.Danger">
+                        <SbStack Direction="SbStackDirection.Column" Gap="1">
+                            <SbText Weight="SbFontWeight.Semibold">@L["Ticketing:JqlErrors"]</SbText>
+                            @foreach (var error in _errors)
+                            {
+                                <span>@error.Message</span>
+                            }
+                        </SbStack>
+                    </SbAlert>
+                }
+                <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End" Wrap="true">
+                    <SbButton Color="SbColor.Primary" OnClick="@SearchAsync">
+                        <StartIcon><SbIcon Name="search" /></StartIcon>
+                        <ChildContent>@L["Ticketing:JqlSearch"]</ChildContent>
+                    </SbButton>
+                </SbStack>
+            </SbStack>
+        </ChildContent>
+    </SbCard>
+
+    <SbCard>
+        <ChildContent>
+            <SbDataGrid TItem="TicketListDto"
+                        @ref="_gridRef"
+                        ItemsProvider="LoadAsync"
+                        Loading="@IsOperationLoading(LoadingKeys.Search)"
+                        PageIndex="@_pageIndex"
+                        PageSize="@_pageSize"
+                        TotalCount="@_totalCount"
+                        PageIndexChanged="@OnPageIndexChangedAsync"
+                        PageSizeChanged="@OnPageSizeChangedAsync"
+                        KeySelector="@(item => item.Id.ToString())"
+                        ShowFilterRow="false"
+                        ShowColumnChooser="true">
+                <ChildContent>
+                    <SbColumn TItem="TicketListDto" Title="@L["Actions"]" MinWidth="56px" Sortable="false">
+                        <CellTemplate Context="cell">
+                            <SbIconButton Size="SbSize.Sm" Color="SbColor.Primary" AriaLabel="@L["Edit"]" OnClick="@(() => OpenAsync(cell.Item.Id))">
+                                <Icon><SbIcon Name="edit" Size="SbSize.Sm" /></Icon>
+                            </SbIconButton>
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="TicketListDto" Field="Number" Title="@L["Ticketing:TicketNumber"]" MinWidth="140px" />
+                    <SbColumn TItem="TicketListDto" Field="Subject" Title="@L["Ticketing:Subject"]" />
+                    <SbColumn TItem="TicketListDto" Field="WorkflowStatusName" Title="@L["Ticketing:Status"]" MinWidth="140px">
+                        <CellTemplate Context="cell">@LocalizeStoredName(cell.Item.WorkflowStatusName)</CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="TicketListDto" Field="Priority" Title="@L["Ticketing:Priority"]" MinWidth="120px" />
+                    <SbColumn TItem="TicketListDto" Field="ProjectName" Title="@L["Ticketing:Project"]" MinWidth="160px" />
+                    <SbColumn TItem="TicketListDto" Field="AssignedAgentName" Title="@L["Ticketing:Assignee"]" MinWidth="160px" />
+                    <SbColumn TItem="TicketListDto" Field="CreationTime" Title="@L["CreationTime"]" MinWidth="160px">
+                        <CellTemplate Context="cell">@FormatDisplayTime(cell.Item.CreationTime)</CellTemplate>
+                    </SbColumn>
+                </ChildContent>
+            </SbDataGrid>
+            @if (_searched && _errors.Count == 0 && _totalCount == 0)
+            {
+                <SbText>@L["Ticketing:JqlNoResults"]</SbText>
+            }
+        </ChildContent>
+    </SbCard>
+</SbStack>

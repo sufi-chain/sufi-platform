@@ -1,0 +1,84 @@
+@page "/panel/admin/communications/chat-bot/bots/{BotId:guid}/channels"
+@attribute [Authorize(ChatBotPermissions.Bindings.Manage)]
+@inherits ChatBotComponentBase
+
+<div dir="@LayoutDir">
+    <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="Back">@L["Action:Back"]</SbButton>
+    <SbHeading Level="4">@L["Page:Channels"]</SbHeading>
+    @if (_bindings.Count == 0)
+    {
+        <SbEmptyState Title="@L["Page:Channels"]" Description="@L["Empty:Channels"]" />
+    }
+    @foreach (var binding in _bindings)
+    {
+        <SbCard>
+            <ChildContent>
+                <SbStack Gap="2">
+                    <SbText>@binding.BindingKey</SbText>
+                    <SbChip Size="SbSize.Sm" Color="@(binding.IsEnabled ? SbColor.Success : SbColor.Muted)">
+                        @(binding.IsEnabled ? L["Binding:Enabled"] : L["Binding:Disabled"])
+                    </SbChip>
+                    <SbChip Size="SbSize.Sm">@(binding.HasSecret ? L["Secret:Stored"] : L["Secret:None"])</SbChip>
+                    <SbText Variant="SbTextVariant.Caption">@HostCaption</SbText>
+                    <SbText Variant="SbTextVariant.Caption">@L["Binding:BotUrl"]</SbText>
+                    <SbText dir="ltr">@BotUrl(binding.BindingKey)</SbText>
+                    <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => CopyAsync(BotUrl(binding.BindingKey)))">@L["Binding:Copy"]</SbButton>
+                    <SbText Variant="SbTextVariant.Caption">@L["Binding:HelpUrl"]</SbText>
+                    <SbText dir="ltr">@HelpUrl(binding.BindingKey)</SbText>
+                    <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => CopyAsync(HelpUrl(binding.BindingKey)))">@L["Binding:Copy"]</SbButton>
+                    <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true">
+                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => BeginEdit(binding))">@L["Page:BotEdit"]</SbButton>
+                        @if (binding.ChannelType == BotChannelType.Telegram && binding.IsEnabled)
+                        {
+                            <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => RegisterWebhookAsync(binding))">@L["Binding:ReregisterWebhook"]</SbButton>
+                        }
+                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => SetEnabledAsync(binding, !binding.IsEnabled))">
+                            @(binding.IsEnabled ? L["Binding:Disable"] : L["Binding:Enable"])
+                        </SbButton>
+                        <SbButton Size="SbSize.Sm" Color="SbColor.Danger" Variant="SbButtonVariant.Outline" OnClick="@(() => DeleteAsync(binding))">@L["Binding:Delete"]</SbButton>
+                    </SbStack>
+                </SbStack>
+            </ChildContent>
+        </SbCard>
+    }
+    <SbHeading Level="5">@(_form.IsNew ? L["Page:BindingNew"] : L["Page:BindingEdit"])</SbHeading>
+    @if (_webhookUrlMissing)
+    {
+        <SbText Color="SbColor.Warning" role="status">@L["Binding:WebhookNotRegistered"]</SbText>
+    }
+    <SbStack Gap="2">
+        <SbTextField @bind-Value="_form.Key" Label="@L["Field:BindingKey"]" />
+        @if (_bindingKeyError)
+        {
+            <SbText Color="SbColor.Danger" role="alert">@L["Validation:BindingKeyRequired"]</SbText>
+        }
+        <SbSimpleSelect TValue="BotChannelType" Value="_form.Channel" ValueChanged="OnChannelChanged" Label="@L["Field:Channel"]">
+            @foreach (var type in Enum.GetValues<BotChannelType>())
+            {
+                <SbSelectOption TValue="BotChannelType" Value="type">@L[$"Channel:{type}"]</SbSelectOption>
+            }
+        </SbSimpleSelect>
+        <SbSimpleSelect TValue="BotPresentation" Value="_form.Presentation" ValueChanged="OnPresentationChanged" Label="@L["Field:Presentation"]">
+            @foreach (var presentation in Enum.GetValues<BotPresentation>())
+            {
+                <SbSelectOption TValue="BotPresentation" Value="presentation">@L[$"Presentation:{presentation}"]</SbSelectOption>
+            }
+        </SbSimpleSelect>
+        <SbTextField @bind-Value="_form.Secret" Label="@L["Field:Secret"]" Type="password" />
+        <SbText Variant="SbTextVariant.Caption">@L["Field:SecretHint"]</SbText>
+        @if (_form.Channel == BotChannelType.Telegram)
+        {
+            <SbTextField @bind-Value="_form.BotToken" Label="@L["Field:BotToken"]" Type="password" />
+            <SbText Variant="SbTextVariant.Caption">@L["Field:BotTokenHint"]</SbText>
+            <SbText Variant="SbTextVariant.Caption">@L["Field:WebhookHint"]</SbText>
+        }
+        <SbCheckbox @bind-Value="_form.Enabled" Label="@L["Field:Enabled"]" />
+        <SbStack Direction="SbStackDirection.Row" Gap="2">
+            <SbButton Color="SbColor.Primary" OnClick="SaveAsync" Disabled="SaveDisabled">@L["Action:Save"]</SbButton>
+            @if (!_form.IsNew)
+            {
+                <SbButton Variant="SbButtonVariant.Outline" OnClick="CancelEdit" Disabled="SaveDisabled">@L["Action:Cancel"]</SbButton>
+            }
+        </SbStack>
+    </SbStack>
+</div>

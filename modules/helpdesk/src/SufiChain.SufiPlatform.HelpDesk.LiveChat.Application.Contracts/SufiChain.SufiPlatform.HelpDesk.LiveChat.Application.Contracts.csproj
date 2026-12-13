@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+        <TargetFrameworks>netstandard2.1;net10.0</TargetFrameworks>
+    <RootNamespace>SufiChain.SufiPlatform.HelpDesk.LiveChat</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.HelpDesk.LiveChat.Application.Contracts</PackageId>
+    <Description>HelpDesk LiveChat application contracts.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Core\SufiChain.SufiPlatform.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Ddd.Application.Contracts\SufiChain.SufiPlatform.Ddd.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Authorization\SufiChain.SufiPlatform.Authorization.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SufiChain.SufiPlatform.HelpDesk.LiveChat.Domain.Shared/SufiChain.SufiPlatform.HelpDesk.LiveChat.Domain.Shared.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.HelpDesk.Application.Contracts/SufiChain.SufiPlatform.HelpDesk.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\suficom\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts\SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts.csproj" />
+  </ItemGroup>
+</Project>

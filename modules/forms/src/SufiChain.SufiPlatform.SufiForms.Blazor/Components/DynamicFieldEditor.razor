@@ -1,0 +1,571 @@
+@inherits SufiFormsComponentBase
+@using SufiChain.SufiBlazor.Utilities.DateUtils
+@using SufiChain.SufiPlatform.SufiForms.Enums
+@using SufiChain.SufiPlatform.SufiForms.Forms.Dtos
+@using SufiChain.SufiPlatform.Tags.Blazor.Components
+@using SufiChain.SufiPlatform.Tags.Tags
+@using SufiChain.SufiPlatform.Users.Blazor.Public.Components
+@using SufiChain.SufiPlatform.Identity.Blazor.Public.Components
+
+@switch (Field.FieldType)
+{
+    case FormFieldType.Section:
+        <SbHeading Level="6">@Field.DisplayName</SbHeading>
+        @if (!string.IsNullOrWhiteSpace(Options.HelpText))
+        {
+            <SbText Color="SbColor.Muted">@Options.HelpText</SbText>
+        }
+        break;
+    case FormFieldType.Divider:
+        <hr />
+        break;
+    case FormFieldType.HelpText:
+        <SbText Color="SbColor.Info">@(string.IsNullOrWhiteSpace(Options.HelpText) ? Field.DisplayName : Options.HelpText)</SbText>
+        break;
+    case FormFieldType.PageBreak:
+        <hr style="border-top: 2px dashed;" />
+        break;
+    case FormFieldType.WizardStep:
+        <SbHeading Level="5">@Field.DisplayName</SbHeading>
+        @if (!string.IsNullOrWhiteSpace(Options.HelpText))
+        {
+            <SbText Color="SbColor.Muted">@Options.HelpText</SbText>
+        }
+        break;
+    case FormFieldType.Columns:
+        <SbText Color="SbColor.Muted">@($"{Field.DisplayName} ({Math.Clamp(Options.ColumnCount ?? 2, 1, 4)})")</SbText>
+        break;
+
+    case FormFieldType.TextArea:
+        <SbTextArea Label="@Field.DisplayName"
+                    Value="@GetTextValue()"
+                    ValueChanged="@((string? v) => SetTextValueAsync(v))"
+                    Rows="@GetTextAreaRows()"
+                    MaxLength="@Options.MaxLength"
+                    Placeholder="@GetPlaceholder()"
+                    HelperText="@GetHelperText()"
+                    Required="@Field.IsRequired" />
+        break;
+
+    case FormFieldType.RichText:
+        <SbStack Gap="1">
+            <SbText Variant="SbTextVariant.Caption" Weight="SbFontWeight.Medium">@Field.DisplayName</SbText>
+            <SbRichTextEditor Value="@GetTextValue()"
+                              ValueChanged="@((string? v) => SetTextValueAsync(v))"
+                              ContentFormat="SbContentFormat.Html"
+                              Layout="SbEditorLayout.Compact"
+                              MinHeight="180px"
+                              Placeholder="@GetPlaceholder()" />
+        </SbStack>
+        break;
+    case FormFieldType.Html:
+        <SbStack Gap="1">
+            <SbText Variant="SbTextVariant.Caption" Weight="SbFontWeight.Medium">@Field.DisplayName</SbText>
+            <SbRichTextEditor Value="@GetTextValue()"
+                              ValueChanged="@((string? v) => SetTextValueAsync(v))"
+                              ContentFormat="SbContentFormat.Html"
+                              Layout="SbEditorLayout.Compact"
+                              MinHeight="180px"
+                              Placeholder="@GetPlaceholder()" />
+        </SbStack>
+        break;
+    case FormFieldType.Markdown:
+        <SbStack Gap="1">
+            <SbText Variant="SbTextVariant.Caption" Weight="SbFontWeight.Medium">@Field.DisplayName</SbText>
+            <SbRichTextEditor Value="@GetTextValue()"
+                              ValueChanged="@((string? v) => SetTextValueAsync(v))"
+                              ContentFormat="SbContentFormat.Markdown"
+                              Layout="SbEditorLayout.Compact"
+                              MinHeight="180px"
+                              Placeholder="@GetPlaceholder()" />
+        </SbStack>
+        break;
+    case FormFieldType.Code:
+        <SbStack Gap="1">
+            <SbText Variant="SbTextVariant.Caption" Weight="SbFontWeight.Medium">@Field.DisplayName</SbText>
+            <SbCodeEditor Value="@(GetTextValue() ?? string.Empty)"
+                          ValueChanged="@((string v) => SetTextValueAsync(v))"
+                          Language="@ResolveCodeLanguage()"
+                          MinHeight="180px"
+                          Placeholder="@GetPlaceholder()" />
+        </SbStack>
+        break;
+
+    case FormFieldType.Color:
+        <SbColorPicker Label="@Field.DisplayName"
+                       Value="@GetTextValue()"
+                       ValueChanged="@((string? v) => SetTextValueAsync(v))"
+                       Placeholder="@GetPlaceholder("#000000")"
+                       Required="@Field.IsRequired" />
+        break;
+
+    case FormFieldType.Password:
+        <SbTextField Label="@Field.DisplayName"
+                     Value="@GetTextValue()"
+                     ValueChanged="@((string? v) => SetTextValueAsync(v))"
+                     ValueExpression="@GetTextValueExpression()"
+                     Type="password"
+                     MaxLength="@Options.MaxLength"
+                     Placeholder="@GetPlaceholder()"
+                     HelperText="@GetHelperText()"
+                     Required="@Field.IsRequired" />
+        break;
+
+    case FormFieldType.ReadOnlyText:
+        <SbTextField Label="@Field.DisplayName"
+                     Value="@GetTextValue()"
+                     ValueChanged="@((string? v) => SetTextValueAsync(v))"
+                     ValueExpression="@GetTextValueExpression()"
+                     ReadOnly="true"
+                     Placeholder="@GetPlaceholder()" />
+        break;
+
+    case FormFieldType.Hidden:
+        <input type="hidden" name="@Field.Name" value="@GetTextValue()" />
+        break;
+
+    case FormFieldType.Boolean:
+    case FormFieldType.Checkbox:
+    case FormFieldType.Switch:
+    case FormFieldType.Consent:
+        <SbCheckbox Label="@GetCheckboxLabel()"
+                    Value="@GetBoolValue()"
+                    ValueChanged="@((bool v) => SetValueAsync(v))" />
+        break;
+
+    case FormFieldType.TriState:
+        <SbSimpleSelect TValue="string"
+                        Value="@GetTriStateValue()"
+                        ValueChanged="@((string? v) => SetTriStateValueAsync(v))"
+                        Label="@Field.DisplayName">
+            <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["Forms.Boolean.NotSet"]" />
+            <SbSelectOption TValue="string" Value="@("true")" Text="@L["Forms.Boolean.True"]" />
+            <SbSelectOption TValue="string" Value="@("false")" Text="@L["Forms.Boolean.False"]" />
+        </SbSimpleSelect>
+        break;
+
+    case FormFieldType.Date:
+    case FormFieldType.JalaliDate:
+        <SbDatePicker Label="@Field.DisplayName"
+                      Value="@GetDateOnlyValue()"
+                      ValueChanged="@SetDateOnlyValueAsync"
+                      CalendarSystem="@(Field.FieldType == FormFieldType.JalaliDate ? SbCalendarSystem.Persian : (SbCalendarSystem?)null)"
+                      Placeholder="@GetPlaceholder("YYYY-MM-DD")" />
+        break;
+
+    case FormFieldType.DateTime:
+    case FormFieldType.JalaliDateTime:
+        <SbStack Gap="2">
+            <SbText Variant="SbTextVariant.Caption" Weight="SbFontWeight.Medium">@Field.DisplayName</SbText>
+            <SbStack Direction="SbStackDirection.Row" Gap="2">
+                <SbDatePicker Label="@L["Forms.From"]"
+                              Value="@GetDateTimeDatePart()"
+                              ValueChanged="@SetDateTimeDatePartAsync"
+                              CalendarSystem="@(Field.FieldType == FormFieldType.JalaliDateTime ? SbCalendarSystem.Persian : (SbCalendarSystem?)null)" />
+                <SbTimePicker Label="@L["Forms.To"]"
+                              Value="@GetDateTimeTimePart()"
+                              ValueChanged="@SetDateTimeTimePartAsync" />
+            </SbStack>
+            @if (!string.IsNullOrWhiteSpace(GetHelperText()))
+            {
+                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@GetHelperText()</SbText>
+            }
+        </SbStack>
+        break;
+
+    case FormFieldType.Time:
+        <SbTimePicker Label="@Field.DisplayName"
+                      Value="@GetTimeOnlyValue()"
+                      ValueChanged="@SetTimeOnlyValueAsync"
+                      Placeholder="@GetPlaceholder("HH:mm")"
+                      Required="@Field.IsRequired" />
+        break;
+
+    case FormFieldType.MonthYear:
+        <SbTextField Label="@Field.DisplayName"
+                     Value="@GetTextValue()"
+                     ValueChanged="@((string? v) => SetTextValueAsync(v))"
+                     ValueExpression="@GetTextValueExpression()"
+                     Type="month"
+                     Placeholder="@GetPlaceholder("YYYY-MM")"
+                     HelperText="@GetHelperText()"
+                     Required="@Field.IsRequired" />
+        break;
+
+    case FormFieldType.Week:
+        <SbTextField Label="@Field.DisplayName"
+                     Value="@GetTextValue()"
+                     ValueChanged="@((string? v) => SetTextValueAsync(v))"
+                     ValueExpression="@GetTextValueExpression()"
+                     Type="week"
+                     Placeholder="@GetPlaceholder("YYYY-Www")"
+                     HelperText="@GetHelperText()"
+                     Required="@Field.IsRequired" />
+        break;
+
+    case FormFieldType.DateRange:
+    case FormFieldType.JalaliDateRange:
+        <SbDateRangePicker Label="@Field.DisplayName"
+                           Value="@GetDateRangeValue()"
+                           ValueChanged="@SetDateRangeValueAsync"
+                           CalendarSystem="@(Field.FieldType == FormFieldType.JalaliDateRange ? SbCalendarSystem.Persian : (SbCalendarSystem?)null)"
+                           Required="@Field.IsRequired" />
+        break;
+
+    case FormFieldType.NumericRange:
+        <SbStack Gap="2">
+            <SbText Variant="SbTextVariant.Caption">@Field.DisplayName</SbText>
+            <SbStack Direction="SbStackDirection.Row" Gap="2">
+                <SbNumberField TNumber="decimal"
+                               Label="@L["Forms.From"]"
+                               Value="@GetRangeDecimal("from")"
+                               ValueChanged="@((decimal v) => SetRangeDecimalAsync("from", v))"
+                               Min="@GetDecimalMin()"
+                               Max="@GetDecimalMax()"
+                               Step="@GetDecimalStep()"
+                               HelperText="@GetNumericHelper()" />
+                <SbNumberField TNumber="decimal"
+                               Label="@L["Forms.To"]"
+                               Value="@GetRangeDecimal("to")"
+                               ValueChanged="@((decimal v) => SetRangeDecimalAsync("to", v))"
+                               Min="@GetDecimalMin()"
+                               Max="@GetDecimalMax()"
+                               Step="@GetDecimalStep()" />
+            </SbStack>
+        </SbStack>
+        break;
+
+    case FormFieldType.Integer:
+    case FormFieldType.Year:
+        <SbNumberField TNumber="int"
+                       Label="@Field.DisplayName"
+                       Value="@GetIntValue()"
+                       ValueChanged="@((int v) => SetIntValueAsync(v))"
+                       Min="@GetIntMin()"
+                       Max="@GetIntMax()"
+                       Step="@GetIntStep()"
+                       HelperText="@GetNumericHelper()"
+                       Required="@Field.IsRequired" />
+        break;
+
+    case FormFieldType.Decimal:
+    case FormFieldType.Percentage:
+    case FormFieldType.Progress:
+        <SbNumberField TNumber="decimal"
+                       Label="@Field.DisplayName"
+                       Value="@GetDecimalValue()"
+                       ValueChanged="@((decimal v) => SetDecimalValueAsync(v))"
+                       Min="@GetDecimalMin()"
+                       Max="@GetDecimalMax()"
+                       Step="@GetDecimalStep()"
+                       HelperText="@GetNumericHelper()"
+                       Required="@Field.IsRequired" />
+        break;
+
+    case FormFieldType.Rating:
+        <SbNumberField TNumber="int"
+                       Label="@Field.DisplayName"
+                       Value="@GetIntValue()"
+                       ValueChanged="@((int v) => SetIntValueAsync(v))"
+                       Min="1"
+                       Max="@GetRatingMax()"
+                       Step="1"
+                       HelperText="@GetNumericHelper()"
+                       Required="@Field.IsRequired" />
+        break;
+
+    case FormFieldType.Slider:
+        <SbStack Gap="2">
+            <SbText Weight="SbFontWeight.Medium">@Field.DisplayName</SbText>
+            <SbSlider TNumber="decimal"
+                      Value="@GetSliderValue()"
+                      ValueChanged="@SetSliderValueAsync"
+                      Min="@GetSliderMin()"
+                      Max="@GetSliderMax()"
+                      Step="@GetSliderStep()"
+                      ShowValue="true" />
+            @if (!string.IsNullOrWhiteSpace(GetHelperText()))
+            {
+                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@GetHelperText()</SbText>
+            }
+        </SbStack>
+        break;
+
+    case FormFieldType.Currency:
+        <SbStack Gap="2">
+            <SbText Variant="SbTextVariant.Caption">@Field.DisplayName</SbText>
+            <SbStack Direction="SbStackDirection.Row" Gap="2">
+                <SbNumberField TNumber="decimal"
+                               Label="@L["Forms.Amount"]"
+                               Value="@GetRangeDecimal("amount")"
+                               ValueChanged="@((decimal v) => SetRangeDecimalAsync("amount", v))"
+                               Min="@GetDecimalMin()"
+                               Max="@GetDecimalMax()"
+                               Step="@GetDecimalStep()"
+                               Placeholder="0.00" />
+                <SbTextField Label="@L["Forms.CurrencyCode"]"
+                             Value="@GetTextValue("currencyCode")"
+                             ValueChanged="@((string? v) => SetTextValueAsync(v, "currencyCode"))"
+                             ValueExpression="@GetTextValueExpression("currencyCode")"
+                             Placeholder="@(Options.DefaultCurrencyCode ?? "USD")" />
+            </SbStack>
+        </SbStack>
+        break;
+
+    case FormFieldType.Email:
+        <SbTextField Label="@Field.DisplayName"
+                     Value="@GetTextValue()"
+                     ValueChanged="@((string? v) => SetTextValueAsync(v))"
+                     ValueExpression="@GetTextValueExpression()"
+                     Type="email"
+                     Placeholder="@GetPlaceholder("user@example.com")"
+                     HelperText="@GetHelperText()"
+                     Required="@Field.IsRequired" />
+        break;
+
+    case FormFieldType.Phone:
+        <SbTextField Label="@Field.DisplayName"
+                     Value="@GetTextValue()"
+                     ValueChanged="@((string? v) => SetTextValueAsync(v))"
+                     ValueExpression="@GetTextValueExpression()"
+                     Type="tel"
+                     Placeholder="@GetPlaceholder("+1234567890")"
+                     HelperText="@GetHelperText()"
+                     Required="@Field.IsRequired" />
+        break;
+
+    case FormFieldType.Url:
+        <SbTextField Label="@Field.DisplayName"
+                     Value="@GetTextValue()"
+                     ValueChanged="@((string? v) => SetTextValueAsync(v))"
+                     ValueExpression="@GetTextValueExpression()"
+                     Type="url"
+                     Placeholder="@GetPlaceholder("https://")"
+                     HelperText="@GetHelperText()"
+                     Required="@Field.IsRequired" />
+        break;
+
+    case FormFieldType.Country:
+        <SbTextField Label="@Field.DisplayName"
+                     Value="@GetTextValue()"
+                     ValueChanged="@((string? v) => SetTextValueAsync(v))"
+                     ValueExpression="@GetTextValueExpression()"
+                     Placeholder="@GetPlaceholder("IR")"
+                     HelperText="@GetHelperText()"
+                     Required="@Field.IsRequired" />
+        break;
+
+    case FormFieldType.Address:
+        <SbStack Gap="2">
+            <SbText Variant="SbTextVariant.Caption" Weight="SbFontWeight.Medium">@Field.DisplayName</SbText>
+            <SbTextField Label="@L["Forms.AddressLine1"]"
+                         Value="@GetTextValue("line1")"
+                         ValueChanged="@((string? v) => SetTextValueAsync(v, "line1"))"
+                         ValueExpression="@GetTextValueExpression("line1")" />
+            <SbTextField Label="@L["Forms.AddressLine2"]"
+                         Value="@GetTextValue("line2")"
+                         ValueChanged="@((string? v) => SetTextValueAsync(v, "line2"))"
+                         ValueExpression="@GetTextValueExpression("line2")" />
+            <SbStack Direction="SbStackDirection.Row" Gap="2">
+                <SbTextField Label="@L["Forms.City"]"
+                             Value="@GetTextValue("city")"
+                             ValueChanged="@((string? v) => SetTextValueAsync(v, "city"))"
+                             ValueExpression="@GetTextValueExpression("city")" />
+                <SbTextField Label="@L["Forms.State"]"
+                             Value="@GetTextValue("state")"
+                             ValueChanged="@((string? v) => SetTextValueAsync(v, "state"))"
+                             ValueExpression="@GetTextValueExpression("state")" />
+            </SbStack>
+            <SbStack Direction="SbStackDirection.Row" Gap="2">
+                <SbTextField Label="@L["Forms.PostalCode"]"
+                             Value="@GetTextValue("postalCode")"
+                             ValueChanged="@((string? v) => SetTextValueAsync(v, "postalCode"))"
+                             ValueExpression="@GetTextValueExpression("postalCode")" />
+                <SbTextField Label="@L["Forms.Country"]"
+                             Value="@GetTextValue("country")"
+                             ValueChanged="@((string? v) => SetTextValueAsync(v, "country"))"
+                             ValueExpression="@GetTextValueExpression("country")"
+                             Placeholder="IR" />
+            </SbStack>
+        </SbStack>
+        break;
+
+    case FormFieldType.Select:
+    case FormFieldType.Radio:
+    case FormFieldType.Status:
+    case FormFieldType.Priority:
+    case FormFieldType.Autocomplete:
+    case FormFieldType.Likert:
+        <SbSimpleSelect TValue="string"
+                        Value="@GetTextValue()"
+                        ValueChanged="@((string? v) => SetTextValueAsync(v))"
+                        Label="@Field.DisplayName">
+            <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["Forms.SelectOption"]" />
+            @foreach (var option in GetOptions())
+            {
+                <SbSelectOption TValue="string" Value="@option.Key" Text="@option.Label" />
+            }
+        </SbSimpleSelect>
+        break;
+
+    case FormFieldType.MultiSelect:
+    case FormFieldType.CheckboxGroup:
+    case FormFieldType.Ranking:
+        <SbStack Gap="2">
+            <SbText Variant="SbTextVariant.Caption" Weight="SbFontWeight.Medium">@Field.DisplayName</SbText>
+            @if (!GetOptions().Any())
+            {
+                <SbText Color="SbColor.Muted">@L["Forms.Options.NoChoices"]</SbText>
+            }
+            @foreach (var option in GetOptions())
+            {
+                var capturedKey = option.Key;
+                <SbCheckbox Label="@option.Label"
+                            Value="@IsMultiSelected(capturedKey)"
+                            ValueChanged="@((bool v) => ToggleMultiSelectAsync(capturedKey, v))" />
+            }
+        </SbStack>
+        break;
+
+    case FormFieldType.Tag:
+        <TagPicker Scope="@TagScope"
+                   Label="@Field.DisplayName"
+                   MaxTags="1"
+                   Required="@Field.IsRequired"
+                   SelectedItems="@GetTagSelectedItems()"
+                   SelectedItemsChanged="@((IReadOnlyList<TagDto> tags) => SetTagValueAsync(tags, false))" />
+        break;
+
+    case FormFieldType.Tags:
+        <TagPicker Scope="@TagScope"
+                   Label="@Field.DisplayName"
+                   Required="@Field.IsRequired"
+                   SelectedItems="@GetTagSelectedItems()"
+                   SelectedItemsChanged="@((IReadOnlyList<TagDto> tags) => SetTagValueAsync(tags, true))" />
+        break;
+
+    case FormFieldType.UserLookup:
+        <SufiUserSelect Label="@Field.DisplayName"
+                        UserId="@GetGuidValue()"
+                        UserIdChanged="@((Guid? v) => SetGuidValueAsync(v))" />
+        break;
+
+    case FormFieldType.UsersLookup:
+        <SufiUserMultiSelect Label="@Field.DisplayName"
+                             UserIds="@GetGuidListValue()"
+                             UserIdsChanged="@((IReadOnlyList<Guid> v) => SetGuidListValueAsync(v))" />
+        break;
+
+    case FormFieldType.OrganizationUnitLookup:
+        <SufiOrganizationUnitSelect Label="@Field.DisplayName"
+                                    OrganizationUnitId="@GetGuidValue()"
+                                    OrganizationUnitIdChanged="@((Guid? v) => SetGuidValueAsync(v))" />
+        break;
+
+    case FormFieldType.OrganizationUnitsLookup:
+        <GuidMultiLookupField Label="@Field.DisplayName"
+                              SelectedIds="@GetGuidListValue()"
+                              SelectedIdsChanged="@((IReadOnlyList<Guid> v) => SetGuidListValueAsync(v))"
+                              Mode="GuidMultiLookupMode.OrganizationUnit" />
+        break;
+
+    case FormFieldType.RoleLookup:
+        <SufiRoleSelect Label="@Field.DisplayName"
+                        RoleId="@GetGuidValue()"
+                        RoleIdChanged="@((Guid? v) => SetGuidValueAsync(v))" />
+        break;
+
+    case FormFieldType.RolesLookup:
+        <GuidMultiLookupField Label="@Field.DisplayName"
+                              SelectedIds="@GetGuidListValue()"
+                              SelectedIdsChanged="@((IReadOnlyList<Guid> v) => SetGuidListValueAsync(v))"
+                              Mode="GuidMultiLookupMode.Role" />
+        break;
+
+    case FormFieldType.EntityLookup:
+        <SbStack Gap="2">
+            <SbText Variant="SbTextVariant.Caption" Weight="SbFontWeight.Medium">@Field.DisplayName</SbText>
+            <SbTextField Label="@L["Forms.EntityType"]"
+                         Value="@GetTextValue("entityType")"
+                         ValueChanged="@((string? v) => SetTextValueAsync(v, "entityType"))"
+                         ValueExpression="@GetTextValueExpression("entityType")"
+                         Placeholder="@(Options.EntityType)" />
+            <SbTextField Label="@L["Forms.EntityId"]"
+                         Value="@GetTextValue("entityId")"
+                         ValueChanged="@((string? v) => SetTextValueAsync(v, "entityId"))"
+                         ValueExpression="@GetTextValueExpression("entityId")"
+                         Placeholder="@L["Forms.GuidPlaceholder"]" />
+        </SbStack>
+        break;
+
+    case FormFieldType.File:
+    case FormFieldType.Image:
+    case FormFieldType.Document:
+        <SbTextField Label="@Field.DisplayName"
+                     Value="@GetTextValue()"
+                     ValueChanged="@((string? v) => SetTextValueAsync(v))"
+                     ValueExpression="@GetTextValueExpression()"
+                     Placeholder="@GetPlaceholder(L["Forms.FileItemIdPlaceholder"])"
+                     HelperText="@(Options.Accept ?? GetHelperText())"
+                     Required="@Field.IsRequired" />
+        break;
+
+    case FormFieldType.Files:
+    case FormFieldType.Images:
+        <SbTextArea Label="@Field.DisplayName"
+                    Value="@GetTextValue()"
+                    ValueChanged="@((string? v) => SetTextValueAsync(v))"
+                    Rows="@GetTextAreaRows()"
+                    Placeholder="@GetPlaceholder(L["Forms.FileItemIdsPlaceholder"])"
+                    HelperText="@(Options.Accept ?? GetHelperText())" />
+        break;
+
+    case FormFieldType.StringList:
+    case FormFieldType.GuidList:
+        <SbTextArea Label="@Field.DisplayName"
+                    Value="@GetTextValue()"
+                    ValueChanged="@((string? v) => SetTextValueAsync(v))"
+                    Rows="@GetTextAreaRows()"
+                    Placeholder="@GetPlaceholder(L["Forms.ListPlaceholder"])"
+                    HelperText="@GetHelperText()" />
+        break;
+
+    case FormFieldType.IntegerList:
+    case FormFieldType.DecimalList:
+    case FormFieldType.DateList:
+        <SbTextArea Label="@Field.DisplayName"
+                    Value="@GetTextValue()"
+                    ValueChanged="@((string? v) => SetTextValueAsync(v))"
+                    Rows="@GetTextAreaRows()"
+                    Placeholder="@GetPlaceholder(L["Forms.NumberListPlaceholder"])"
+                    HelperText="@GetHelperText()" />
+        break;
+
+    case FormFieldType.ObjectList:
+    case FormFieldType.StringDictionary:
+    case FormFieldType.IntegerDictionary:
+    case FormFieldType.DecimalDictionary:
+    case FormFieldType.BooleanDictionary:
+    case FormFieldType.GuidDictionary:
+    case FormFieldType.ObjectDictionary:
+    case FormFieldType.LocalizedString:
+    case FormFieldType.Json:
+        <SbTextArea Label="@($"{Field.DisplayName} (JSON)")"
+                    Value="@GetTextValue("json")"
+                    ValueChanged="@((string? v) => SetTextValueAsync(v, "json"))"
+                    Rows="@GetTextAreaRows()"
+                    Placeholder="{}"
+                    HelperText="@GetHelperText()"
+                    dir="ltr" />
+        break;
+
+    default:
+        <SbTextField Label="@Field.DisplayName"
+                     Value="@GetTextValue()"
+                     ValueChanged="@((string? v) => SetTextValueAsync(v))"
+                     ValueExpression="@GetTextValueExpression()"
+                     Placeholder="@GetPlaceholder()"
+                     HelperText="@GetHelperText()"
+                     Required="@Field.IsRequired" />
+        break;
+}

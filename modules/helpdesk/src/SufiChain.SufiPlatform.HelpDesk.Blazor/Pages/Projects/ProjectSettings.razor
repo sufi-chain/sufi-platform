@@ -1,0 +1,486 @@
+@page "/panel/admin/helpdesk/projects/{ProjectId:guid}/settings"
+@page "/panel/admin/helpdesk/projects/{ProjectId:guid}/kb-settings"
+@page "/panel/admin/helpdesk/kb/projects/{ProjectId:guid}/categories"
+@attribute [Authorize(Policy = HelpDeskPermissions.Projects.Default)]
+@inherits HelpDeskComponentBase
+
+<SufiPageToolbar>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@BackAsync">
+        <StartIcon><SbIcon Name="arrow-left" Size="SbSize.Sm" Mirror="true" /></StartIcon>
+        <ChildContent>@L["Back"]</ChildContent>
+    </SbButton>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@RefreshAsync" Loading="@IsOperationLoading(LoadingKeys.Load)">
+        <StartIcon><SbIcon Name="refresh" Size="SbSize.Sm" /></StartIcon>
+        <ChildContent>@L["Refresh"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+@if (_redirecting || (IsOperationLoading(LoadingKeys.Load) && _project == null))
+{
+    <SbLoadingSkeleton Preset="SbLoadingSkeletonPreset.Table" Count="6" Label="@L["Loading"]" />
+}
+else if (_project == null)
+{
+    <SbAlert Severity="SbAlertSeverity.Warning">@L["KnowledgeBase:ProjectNotFound"]</SbAlert>
+}
+else
+{
+    <SbStack Direction="SbStackDirection.Column" Gap="4">
+        <SbCard>
+            <ChildContent>
+                <SbStack Direction="SbStackDirection.Row" Gap="3" Justify="SbJustify.SpaceBetween" Align="SbAlign.Center" Wrap="true">
+                    <SbStack Direction="SbStackDirection.Column" Gap="1">
+                        <SbText Weight="SbFontWeight.Semibold">@_project.Name</SbText>
+                        @if (!string.IsNullOrWhiteSpace(_project.Description))
+                        {
+                            <SbText Color="SbColor.Muted">@_project.Description</SbText>
+                        }
+                        <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true" Align="SbAlign.Center">
+                            <SbBadge Color="@(_project.IsActive ? SbColor.Success : SbColor.Muted)">
+                                @(_project.IsActive ? L["Active"] : L["Inactive"])
+                            </SbBadge>
+                            @if (ActiveChangeHint != null)
+                            {
+                                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Warning">@ActiveChangeHint</SbText>
+                            }
+                            <span title="@PublicStateTooltip">
+                                <SbBadge Color="@PublicStateColor">
+                                    <SbIcon Name="@PublicStateIcon" Size="SbSize.Sm" />
+                                    @PublicStateText
+                                </SbBadge>
+                            </span>
+                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted"><bdi dir="ltr">@_project.Slug</bdi></SbText>
+                        </SbStack>
+                    </SbStack>
+                    <SbStack Direction="SbStackDirection.Row" Gap="3" Wrap="true">
+                        <SbStack Direction="SbStackDirection.Column" Gap="0">
+                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["KnowledgeBase:DefaultLanguage"]</SbText>
+                            <SbText Weight="SbFontWeight.Medium"><bdi dir="ltr">@_project.DefaultLanguage</bdi></SbText>
+                        </SbStack>
+                        <SbStack Direction="SbStackDirection.Column" Gap="0">
+                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["KnowledgeBase:Storage"]</SbText>
+                            <SbText Weight="SbFontWeight.Medium">@L[$"StorageType:{_project.StorageType}"]</SbText>
+                        </SbStack>
+                    </SbStack>
+                </SbStack>
+            </ChildContent>
+        </SbCard>
+
+        <CascadingValue Value="_sectionActions" IsFixed="true">
+            <SbSettingsLayout @ref="_settingsLayout" @bind-ActiveSection="_activeSectionId" AriaLabel="@L["HelpDesk:ProjectSettings"]">
+                @foreach (var slot in OrderedSlots)
+                {
+                    @if (slot.Kind == ProjectSettingsSlotKind.General)
+                    {
+                        <SbSettingsSection Id="@ProjectSettingsSections.General"
+                                           Label="@L["HelpDesk:Section.General"]"
+                                           Title="@L["HelpDesk:Section.General"]"
+                                           Icon="settings"
+                                           Pending="@_sectionsPending"
+                                           ReadOnly="@(!CanEditProject)"
+                                           IsDirty="@GeneralIsDirty"
+                                           CanSave="@CanSaveGeneral"
+                                           OnSave="@SaveProjectAsync"
+                                           OnDiscard="@DiscardGeneralAsync">
+                            @if (CanEditProject)
+                            {
+                                <SbStack Direction="SbStackDirection.Column" Gap="3">
+                                    <SbTextField @bind-Value="_model.Name" Label="@L["Name"]" Required="true" aria-invalid="@(FieldInvalid("Name") ? "true" : null)" aria-errormessage="@(FieldInvalid("Name") ? "project-settings-name-error" : null)" />
+                                    @if (FieldError("Name") is { } nameError)
+                                    {
+                                        <div id="project-settings-name-error" role="alert">@nameError</div>
+                                    }
+                                    @if (string.IsNullOrEmpty(_project.Key))
+                                    {
+                                        <SbTextField @bind-Value="_model.Key" Label="@L["HelpDesk:ProjectKey"]" dir="ltr" aria-invalid="@(FieldInvalid("Key") ? "true" : null)" aria-errormessage="@(FieldInvalid("Key") ? "project-settings-key-error" : null)" />
+                                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["HelpDesk:ProjectKeyHint"]</SbText>
+                                        @if (FieldError("Key") is { } keyError)
+                                        {
+                                            <div id="project-settings-key-error" role="alert">@keyError</div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <SbStack Direction="SbStackDirection.Column" Gap="1">
+                                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["HelpDesk:ProjectKey"]</SbText>
+                                            <SbText><bdi dir="ltr">@_project.Key</bdi></SbText>
+                                        </SbStack>
+                                    }
+                                    <SbTextField @bind-Value="_model.Slug" Label="@L["Slug"]" dir="ltr" aria-invalid="@(FieldInvalid("Slug") ? "true" : null)" aria-errormessage="@(FieldInvalid("Slug") ? "project-settings-slug-error" : null)" />
+                                    @if (FieldError("Slug") is { } slugError)
+                                    {
+                                        <div id="project-settings-slug-error" role="alert">@slugError</div>
+                                    }
+                                    <SbTextArea @ref="_descriptionField" @bind-Value="_model.Description" Label="@L["Description"]" Rows="3" Error="@FieldInvalid("Description")" />
+                                    @if (FieldError("Description") is { } descriptionError)
+                                    {
+                                        <div id="project-settings-description-error" role="alert">@descriptionError</div>
+                                    }
+                                    <SbFormField ErrorText="@FieldError("StorageType")">
+                                        <SbSimpleSelect TValue="string" Value="@_storageType" ValueChanged="@((string? value) => _storageType = HelpDeskStorageTypeUiHelper.NormalizeSelection(value, _allowedStorageTypes))" Label="@L["HelpDesk:Storage"]">
+                                            @foreach (var storageType in _allowedStorageTypes)
+                                            {
+                                                <SbSelectOption TValue="string" Value="@storageType.ToString()">@L[$"StorageType:{storageType}"]</SbSelectOption>
+                                            }
+                                        </SbSimpleSelect>
+                                    </SbFormField>
+                                    <SbSwitch Value="@_model.IsActive" ValueChanged="@((bool value) => _model.IsActive = value)" Label="@L["Active"]" HelperText="@ActiveChangeHint" aria-invalid="@(FieldInvalid("IsActive") ? "true" : null)" />
+                                    @if (FieldError("IsActive") is { } activeError)
+                                    {
+                                        <div role="alert">@activeError</div>
+                                    }
+                                </SbStack>
+                            }
+                            else
+                            {
+                                <SbStack Direction="SbStackDirection.Column" Gap="3">
+                                    <SbStack Direction="SbStackDirection.Column" Gap="2">
+                                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Name"]</SbText>
+                                        <SbText>@_project.Name</SbText>
+                                    </SbStack>
+                                    <SbStack Direction="SbStackDirection.Column" Gap="2">
+                                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["HelpDesk:ProjectKey"]</SbText>
+                                        <SbText><bdi dir="ltr">@(string.IsNullOrEmpty(_project.Key) ? "—" : _project.Key)</bdi></SbText>
+                                    </SbStack>
+                                    <SbStack Direction="SbStackDirection.Column" Gap="2">
+                                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Slug"]</SbText>
+                                        <SbText><bdi dir="ltr">@_project.Slug</bdi></SbText>
+                                    </SbStack>
+                                    @if (!string.IsNullOrWhiteSpace(_project.Description))
+                                    {
+                                        <SbStack Direction="SbStackDirection.Column" Gap="2">
+                                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Description"]</SbText>
+                                            <SbText>@_project.Description</SbText>
+                                        </SbStack>
+                                    }
+                                    <SbStack Direction="SbStackDirection.Column" Gap="2">
+                                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["KnowledgeBase:Storage"]</SbText>
+                                        <SbText>@L[$"StorageType:{_project.StorageType}"]</SbText>
+                                    </SbStack>
+                                </SbStack>
+                            }
+                        </SbSettingsSection>
+                    }
+                    else if (slot.Kind == ProjectSettingsSlotKind.PublicAccess)
+                    {
+                        <SbSettingsSection Id="@ProjectSettingsSections.PublicAccess"
+                                           Label="@L["HelpDesk:Section.PublicAccess"]"
+                                           Title="@L["HelpDesk:PublicAccess"]"
+                                           Icon="globe"
+                                           Pending="@_sectionsPending"
+                                           ReadOnly="@(!CanEditProject)">
+                            <SbStack Direction="SbStackDirection.Column" Gap="3" Class="public-access-section">
+                                <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Wrap="true">
+                                    <span title="@PublicStateTooltip">
+                                        <SbBadge Color="@PublicStateColor">
+                                            <SbIcon Name="@PublicStateIcon" Size="SbSize.Sm" />
+                                            @PublicStateText
+                                        </SbBadge>
+                                    </span>
+                                </SbStack>
+                                <SbSwitch @key="@($"{_project.IsKnowledgeBasePublic}-{PublicSwitchGeneration}")"
+                                          Value="@_project.IsKnowledgeBasePublic"
+                                          ValueChanged="@OnPublicSwitchChanged"
+                                          Disabled="@(!CanEditProject)"
+                                          Label="@L["HelpDesk:KnowledgeBasePublicSwitch"]" />
+                                <SbText Color="SbColor.Muted">@L["HelpDesk:KnowledgeBasePublicHelp"]</SbText>
+                                @if (!string.IsNullOrWhiteSpace(PublicSwitchError))
+                                {
+                                    <div role="alert">
+                                        <SbAlert Severity="SbAlertSeverity.Danger">@PublicSwitchError</SbAlert>
+                                    </div>
+                                }
+                                @if (!HasPublicSlug)
+                                {
+                                    <SbAlert Severity="SbAlertSeverity.Info">
+                                        @L["HelpDesk:SlugRequiredForPublicUrl", L["HelpDesk:Section.General"]]
+                                        <SbButton Variant="SbButtonVariant.Link" Size="SbSize.Sm" OnClick="@SelectGeneralSection">@L["HelpDesk:GoToGeneralSection", L["HelpDesk:Section.General"]]</SbButton>
+                                    </SbAlert>
+                                }
+                                else
+                                {
+                                    <SbCard Outlined="true" Class="public-access-link-card">
+                                        <ChildContent>
+                                            <SbStack Direction="SbStackDirection.Column" Gap="2">
+                                                <bdi dir="ltr"><SbText>@DefaultPublicUrl</SbText></bdi>
+                                                <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true" Class="public-access-link-actions">
+                                                    <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" Href="@DefaultPublicUrl" Target="_blank" Disabled="@(!IsKnowledgeBaseLive)">
+                                                        <StartIcon><SbIcon Name="external-link" Size="SbSize.Sm" /></StartIcon>
+                                                        <ChildContent>@L["HelpDesk:OpenOnSite"]</ChildContent>
+                                                    </SbButton>
+                                                    <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => CopyAddressAsync(DefaultPublicUrl))">
+                                                        <StartIcon><SbIcon Name="copy" Size="SbSize.Sm" /></StartIcon>
+                                                        <ChildContent>@L["HelpDesk:CopyAddress"]</ChildContent>
+                                                    </SbButton>
+                                                </SbStack>
+                                                @if (!IsKnowledgeBaseLive)
+                                                {
+                                                    <SbText Color="SbColor.Muted">@L["HelpDesk:OpenAfterPublic"]</SbText>
+                                                }
+                                            </SbStack>
+                                        </ChildContent>
+                                    </SbCard>
+                                }
+                                <div class="public-access-languages">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">@L["Language"]</th>
+                                                <th scope="col">@L["HelpDesk:AddressColumn"]</th>
+                                                <th scope="col">@L["HelpDesk:PublicPublishedColumn"]</th>
+                                                <th scope="col"><span class="sb-sr-only">@L["HelpDesk:ActionsColumn"]</span></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var language in PublicVisibility.Languages)
+                                            {
+                                                <tr>
+                                                    <td data-label="@L["Language"]"><span lang="@language.LanguageCode">@language.DisplayName</span></td>
+                                                    <td data-label="@L["HelpDesk:AddressColumn"]"><bdi dir="ltr">@LanguageUrl(language.LanguageCode)</bdi></td>
+                                                    <td data-label="@L["HelpDesk:PublicPublishedColumn"]">
+                                                        <bdi>@FormatCount(language.PublicPublishedCount)</bdi>
+                                                        @if (language.PublicPublishedCount == 0)
+                                                        {
+                                                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["HelpDesk:NoPublicArticleYet"]</SbText>
+                                                        }
+                                                    </td>
+                                                    <td data-label="@L["HelpDesk:ActionsColumn"]">
+                                                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Ghost" Href="@AbsoluteLanguageUrl(language.LanguageCode)" Target="_blank" Disabled="@(!IsKnowledgeBaseLive)" aria-label="@OpenLanguageLabel(language.DisplayName)">
+                                                            <StartIcon><SbIcon Name="external-link" Size="SbSize.Sm" /></StartIcon>
+                                                        </SbButton>
+                                                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Ghost" OnClick="@(() => CopyAddressAsync(AbsoluteLanguageUrl(language.LanguageCode)))" aria-label="@CopyLanguageLabel(language.DisplayName)">
+                                                            <StartIcon><SbIcon Name="copy" Size="SbSize.Sm" /></StartIcon>
+                                                        </SbButton>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <SbText Weight="SbFontWeight.Medium">@PublicSummaryText</SbText>
+                                @if (!_project.IsKnowledgeBasePublic && PublicVisibility.PublicPublishedCount > 0)
+                                {
+                                    <SbAlert Severity="SbAlertSeverity.Info">@L["HelpDesk:WarningNotPublicWithArticles", FormatCount(PublicVisibility.PublicPublishedCount)]</SbAlert>
+                                }
+                                @if (_project.IsKnowledgeBasePublic && PublicVisibility.PublicPublishedCount == 0)
+                                {
+                                    <SbAlert Severity="SbAlertSeverity.Warning">
+                                        @L["HelpDesk:WarningPublicEmpty"]
+                                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@OpenArticleEditor">@L["HelpDesk:WriteArticle"]</SbButton>
+                                    </SbAlert>
+                                }
+                                @if (_project.IsKnowledgeBasePublic && !_project.IsActive)
+                                {
+                                    <SbAlert Severity="SbAlertSeverity.Warning">
+                                        @L["HelpDesk:WarningInactive"]
+                                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Link" OnClick="@SelectGeneralSection">@L["HelpDesk:GoToGeneralSection", L["HelpDesk:Section.General"]]</SbButton>
+                                    </SbAlert>
+                                }
+                                <SbAlert Severity="SbAlertSeverity.Info">@L["HelpDesk:WarningNeverInternal"]</SbAlert>
+                            </SbStack>
+                        </SbSettingsSection>
+                    }
+                    else if (slot.Kind == ProjectSettingsSlotKind.Access)
+                    {
+                        <SbSettingsSection Id="@ProjectSettingsSections.Access"
+                                           Label="@L["HelpDesk:Section.Access"]"
+                                           Title="@L["HelpDesk:ProjectAccess"]"
+                                           Icon="users"
+                                           Pending="@_sectionsPending"
+                                           ReadOnly="@(!CanEditProject)">
+                            <ProjectAccessSection ProjectId="@ProjectId" CanEdit="@CanEditProject" />
+                        </SbSettingsSection>
+                    }
+                    else if (slot.Kind == ProjectSettingsSlotKind.Languages)
+                    {
+                        <SbSettingsSection Id="@ProjectSettingsSections.Languages"
+                                           Label="@L["HelpDesk:Section.Languages"]"
+                                           Title="@L["KnowledgeBase:Languages"]"
+                                           Icon="file-text"
+                                           Pending="@_sectionsPending"
+                                           ReadOnly="@(!CanManageLanguages)">
+                            <SbGrid Gap="4">
+                                <SbGridItem Span="12" SpanLg="7">
+                                    <SbStack Direction="SbStackDirection.Column" Gap="3">
+                                        @if (!_project.Languages.Any())
+                                        {
+                                            <SbEmptyState Class="py-4" Title="@L["KnowledgeBase:Languages"]" Description="@L["KnowledgeBase:NoLanguagesConfigured"]" />
+                                        }
+                                        else
+                                        {
+                                            @foreach (var language in _project.Languages)
+                                            {
+                                                <SbCard Outlined="true">
+                                                    <ChildContent>
+                                                        <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.SpaceBetween" Align="SbAlign.Center" Wrap="true">
+                                                            <SbStack Direction="SbStackDirection.Column" Gap="1">
+                                                                <SbText Weight="SbFontWeight.Semibold">@language.DisplayName (<bdi dir="ltr">@language.LanguageCode</bdi>)</SbText>
+                                                                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+                                                                    @L[$"LanguageDirection:{language.Direction}"]
+                                                                    @(language.LanguageCode == _project.DefaultLanguage ? $" · {L["KnowledgeBase:DefaultLanguage"]}" : string.Empty)
+                                                                </SbText>
+                                                            </SbStack>
+                                                            @if (CanManageLanguages)
+                                                            {
+                                                                <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="2">
+                                                                    <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" Disabled="@(language.LanguageCode == _project.DefaultLanguage)" OnClick="@(() => SetDefaultLanguageAsync(language.LanguageCode))">@L["KnowledgeBase:SetDefault"]</SbButton>
+                                                                    <SbButton Size="SbSize.Sm" Color="SbColor.Danger" Variant="SbButtonVariant.Outline" Disabled="@(language.LanguageCode == _project.DefaultLanguage)" OnClick="@(() => RemoveLanguageAsync(language.LanguageCode))">@L["Delete"]</SbButton>
+                                                                </SbStack>
+                                                            }
+                                                        </SbStack>
+                                                    </ChildContent>
+                                                </SbCard>
+                                            }
+                                        }
+                                        <SbAlert Severity="SbAlertSeverity.Warning">@L["KnowledgeBase:RemoveLanguageWarning"]</SbAlert>
+                                    </SbStack>
+                                </SbGridItem>
+                                @if (CanManageLanguages)
+                                {
+                                    <SbGridItem Span="12" SpanLg="5">
+                                        <SbStack Direction="SbStackDirection.Column" Gap="3">
+                                            <SbHeading Level="3">@L["KnowledgeBase:AddLanguage"]</SbHeading>
+                                            <SbTextField @bind-Value="_languageModel.LanguageCode" Label="@L["Language"]" dir="ltr" />
+                                            <SbTextField @bind-Value="_languageModel.DisplayName" Label="@L["KnowledgeBase:LanguageDisplayName"]" />
+                                            <SbSimpleSelect TValue="string" Value="@_languageDirection" ValueChanged="@((string? value) => _languageDirection = value ?? LanguageDirection.LTR.ToString())" Label="@L["KnowledgeBase:Direction"]">
+                                                <SbSelectOption TValue="string" Value="@LanguageDirection.LTR.ToString()">@L["LanguageDirection:LTR"]</SbSelectOption>
+                                                <SbSelectOption TValue="string" Value="@LanguageDirection.RTL.ToString()">@L["LanguageDirection:RTL"]</SbSelectOption>
+                                            </SbSimpleSelect>
+                                            <SbButton Color="SbColor.Primary" OnClick="@AddLanguageAsync" Loading="@IsOperationLoading(LoadingKeys.SaveLanguage)">
+                                                <StartIcon><SbIcon Name="plus" Size="SbSize.Sm" /></StartIcon>
+                                                <ChildContent>@L["Add"]</ChildContent>
+                                            </SbButton>
+                                        </SbStack>
+                                    </SbGridItem>
+                                }
+                            </SbGrid>
+                        </SbSettingsSection>
+                    }
+                    else if (slot.Kind == ProjectSettingsSlotKind.AiWorkspaces)
+                    {
+                        <SbSettingsSection Id="@ProjectSettingsSections.AiWorkspaces"
+                                           Label="@L["HelpDesk:Section.AiWorkspaces"]"
+                                           Title="@L["KnowledgeBase:AIWorkspaces"]"
+                                           Icon="workspace"
+                                           Pending="@_sectionsPending"
+                                           ReadOnly="@(!CanManageAiWorkspaces)">
+                            <SbStack Direction="SbStackDirection.Column" Gap="3">
+                                <SbAlert Severity="SbAlertSeverity.Info">@L["KnowledgeBase:AIWorkspacesDescription"]</SbAlert>
+                                <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.SpaceBetween" Align="SbAlign.Center" Wrap="true">
+                                    <SbHeading Level="3">@L["KnowledgeBase:AssignedAiWorkspaces"]</SbHeading>
+                                    <SbBadge Color="SbColor.Primary">
+                                        @AiAssignmentCountText
+                                    </SbBadge>
+                                </SbStack>
+                                @foreach (var purpose in HelpDeskAiWorkspacePurposeHooshvareDefaults.AllPurposes)
+                                {
+                                    var assignment = GetAssignmentForPurpose(purpose);
+                                    var isConfigured = assignment != null;
+                                    var isEditing = CanManageAiWorkspaces && IsEditingPurpose(purpose);
+                                    <SbCard Outlined="true" Class="@GetAssignmentCardClass(purpose)">
+                                        <ChildContent>
+                                            <SbStack Direction="SbStackDirection.Column" Gap="3">
+                                                <SbStack Direction="SbStackDirection.Row" Gap="3" Justify="SbJustify.SpaceBetween" Align="SbAlign.Start" Wrap="true">
+                                                    <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="3" Align="SbAlign.Start">
+                                                        <SbIcon Name="@GetWorkspacePurposeIcon(purpose)" Size="SbSize.Md" Color="@(isConfigured || isEditing ? SbColor.Primary : SbColor.Muted)" />
+                                                        <SbStack Direction="SbStackDirection.Column" Gap="1">
+                                                            <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Wrap="true">
+                                                                <SbText Weight="SbFontWeight.Semibold">@GetWorkspacePurposeDisplayName(purpose)</SbText>
+                                                                <SbBadge Color="@(isConfigured ? SbColor.Success : SbColor.Muted)">
+                                                                    @(isConfigured ? L["KnowledgeBase:Configured"] : L["KnowledgeBase:NotConfigured"])
+                                                                </SbBadge>
+                                                            </SbStack>
+                                                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@GetWorkspacePurposeDescription(purpose)</SbText>
+                                                            @if (isConfigured && !isEditing)
+                                                            {
+                                                                <SbText Variant="SbTextVariant.BodySmall">@assignment!.HooshvareName</SbText>
+                                                            }
+                                                        </SbStack>
+                                                    </SbStack>
+                                                    @if (CanManageAiWorkspaces && !isEditing)
+                                                    {
+                                                        <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="2">
+                                                            <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => BeginAssignmentAsync(purpose, assignment))">
+                                                                @(isConfigured ? L["KnowledgeBase:ChangeAssignment"] : L["KnowledgeBase:AssignAiWorkspace"])
+                                                            </SbButton>
+                                                            @if (isConfigured)
+                                                            {
+                                                                <SbButton Size="SbSize.Sm" Color="SbColor.Danger" Variant="SbButtonVariant.Outline" OnClick="@(() => UnmapWorkspaceAsync(purpose))">@L["Delete"]</SbButton>
+                                                            }
+                                                        </SbStack>
+                                                    }
+                                                </SbStack>
+                                                @if (isEditing)
+                                                {
+                                                    <HooshvareSelector @key="_editingPurpose"
+                                                                       Value="@_selectedHooshvareId"
+                                                                       ValueChanged="@((Guid? value) => _selectedHooshvareId = value)"
+                                                                       SourceModulePrefix="@HelpDeskConsts.ModuleName"
+                                                                       Label="@L["KnowledgeBase:AiHooshvare"]" />
+                                                    <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End" Wrap="true">
+                                                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@CancelAssignmentEditAsync">@L["Cancel"]</SbButton>
+                                                        <SbButton Size="SbSize.Sm" Color="SbColor.Primary" OnClick="@MapWorkspaceAsync" Loading="@IsOperationLoading(LoadingKeys.SaveAi)" Disabled="@(!_selectedHooshvareId.HasValue)">
+                                                            <StartIcon><SbIcon Name="check" Size="SbSize.Sm" /></StartIcon>
+                                                            <ChildContent>@L["Save"]</ChildContent>
+                                                        </SbButton>
+                                                    </SbStack>
+                                                }
+                                            </SbStack>
+                                        </ChildContent>
+                                    </SbCard>
+                                }
+                                @if (_ragConsumers.Count > 0)
+                                {
+                                    <SbAccordion>
+                                        <SbAccordionItem Title="@RagConsumersTitle">
+                                            <SbStack Direction="SbStackDirection.Column" Gap="2">
+                                                @foreach (var consumer in _ragConsumers)
+                                                {
+                                                    <SbCard Outlined="true">
+                                                        <ChildContent>
+                                                            <SbStack Direction="SbStackDirection.Row" Gap="3" Justify="SbJustify.SpaceBetween" Align="SbAlign.Center" Wrap="true">
+                                                                <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center">
+                                                                    <SbIcon Name="bot" Color="SbColor.Primary" />
+                                                                    <SbText Weight="SbFontWeight.Semibold">@consumer.HooshvareName</SbText>
+                                                                </SbStack>
+                                                                <SbBadge Color="@(consumer.IsEnabled ? SbColor.Success : SbColor.Muted)">
+                                                                    @(consumer.IsEnabled ? L["Active"] : L["Inactive"])
+                                                                </SbBadge>
+                                                            </SbStack>
+                                                        </ChildContent>
+                                                    </SbCard>
+                                                }
+                                            </SbStack>
+                                        </SbAccordionItem>
+                                    </SbAccordion>
+                                }
+                            </SbStack>
+                        </SbSettingsSection>
+                    }
+                    else if (slot.Contributor != null)
+                    {
+                        <SbSettingsSection Id="@slot.Contributor.Id"
+                                           Label="@L[RailLabelKey(slot.Contributor)]"
+                                           Title="@L[slot.Contributor.TitleLocalizationKey]"
+                                           Icon="@slot.Contributor.Icon"
+                                           Pending="@_sectionsPending"
+                                           Disabled="@slot.Contributor.DisabledByEdition"
+                                           DisabledReason="@EditionDisabledReason(slot.Contributor)"
+                                           BarActions="@BarActionsFor(slot.Contributor.Id)">
+                            @if (!slot.Contributor.DisabledByEdition)
+                            {
+                                <DynamicComponent Type="slot.Contributor.ComponentType" Parameters="@ContributorParameters" />
+                            }
+                        </SbSettingsSection>
+                    }
+                }
+            </SbSettingsLayout>
+        </CascadingValue>
+    </SbStack>
+    <SbConfirmDialog @ref="_publicConfirm"
+                     Title="@PublicConfirmTitle"
+                     Message="@PublicConfirmMessage"
+                     ConfirmText="@PublicConfirmAction"
+                     CancelText="@L["HelpDesk:Cancel"]"
+                     Variant="@PublicConfirmVariant" />
+}

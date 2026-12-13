@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <RootNamespace>SufiChain.SufiPlatform.SufiForms</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SufiChain.SufiPlatform.SufiForms.Application.Tests" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Data\SufiChain.SufiPlatform.Data.csproj" />
+    <PackageReference Include="Volo.Abp.Caching" Version="$(AbpVersion)" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Features\SufiChain.SufiPlatform.Features.csproj" />
+    <PackageReference Include="Volo.Abp.Mapperly" Version="$(AbpVersion)" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Ddd.Application\SufiChain.SufiPlatform.Ddd.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.EventBus.Abstractions\SufiChain.SufiPlatform.EventBus.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.SufiAI.Abstractions\SufiChain.SufiPlatform.SufiAI.Abstractions.csproj" />
+    <PackageReference Include="Volo.Abp.BackgroundJobs" Version="$(AbpVersion)" />
+      <ProjectReference Include="..\..\..\settings\src\SufiChain.SufiPlatform.Settings.Domain\SufiChain.SufiPlatform.Settings.Domain.csproj" />
+</ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SufiChain.SufiPlatform.SufiForms.Domain\SufiChain.SufiPlatform.SufiForms.Domain.csproj" />
+    <ProjectReference Include="..\SufiChain.SufiPlatform.SufiForms.Application.Contracts\SufiChain.SufiPlatform.SufiForms.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\identity\src\SufiChain.SufiPlatform.Identity.Domain\SufiChain.SufiPlatform.Identity.Domain.csproj" />
+    <ProjectReference Include="..\..\..\identity\src\SufiChain.SufiPlatform.Identity.Application.Contracts\SufiChain.SufiPlatform.Identity.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\tags\src\SufiChain.SufiPlatform.Tags.Application.Contracts\SufiChain.SufiPlatform.Tags.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\tags\src\SufiChain.SufiPlatform.Tags.Application\SufiChain.SufiPlatform.Tags.Application.csproj" />
+    <ProjectReference Include="..\..\..\tags\src\SufiChain.SufiPlatform.Tags.Domain\SufiChain.SufiPlatform.Tags.Domain.csproj" />
+    <ProjectReference Include="..\..\..\file-manager\src\SufiChain.SufiPlatform.FileManager.Application.Contracts\SufiChain.SufiPlatform.FileManager.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\file-manager\src\SufiChain.SufiPlatform.FileManager.Application\SufiChain.SufiPlatform.FileManager.Application.csproj" />
+    <ProjectReference Include="..\..\..\file-manager\src\SufiChain.SufiPlatform.FileManager.Domain\SufiChain.SufiPlatform.FileManager.Domain.csproj" />
+    <ProjectReference Include="..\..\..\localization\src\SufiChain.SufiPlatform.Localization.Application.Contracts\SufiChain.SufiPlatform.Localization.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\ai-hooshvare\src\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.csproj" />
+    <ProjectReference Include="..\..\..\suficom\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.Application\SufiChain.SufiPlatform.SufiCom.Chat.Application.csproj" />
+    <ProjectReference Include="..\..\..\suficom\chat-bot\src\SufiChain.SufiPlatform.SufiCom.Chat.Bot.Application.Contracts\SufiChain.SufiPlatform.SufiCom.Chat.Bot.Application.Contracts.csproj" />
+  </ItemGroup>
+</Project>

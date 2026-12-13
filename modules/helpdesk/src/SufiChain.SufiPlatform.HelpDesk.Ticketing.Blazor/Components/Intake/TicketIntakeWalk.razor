@@ -1,0 +1,37 @@
+@inherits TicketingComponentBase
+
+@if (!string.IsNullOrWhiteSpace(_error))
+{
+    <SbAlert Color="SbColor.Danger">@_error</SbAlert>
+}
+@if (_pending)
+{
+    <SbStack Direction="SbStackDirection.Column" Gap="2">
+        @if (_progress is null || string.IsNullOrWhiteSpace(_progress.Prompt))
+        {
+            <SbProgress Indeterminate="true" />
+        }
+        else
+        {
+            <SbHeading Level="6">@_progress.Prompt</SbHeading>
+            @foreach (var option in _progress.Options)
+            {
+                var value = option.Value;
+                <SbButton Color="SbColor.Primary"
+                          Variant="SbButtonVariant.Outline"
+                          OnClick="@(() => ChooseAsync(value))">
+                    @option.Label
+                </SbButton>
+            }
+            @if (_progress.Options.Count == 0 || _progress.AllowCustomAnswer)
+            {
+                <SbTextField @bind-Value="_text" Label="@L["Ticketing:IntakeCustomAnswer"]" />
+                <SbButton Color="SbColor.Primary" OnClick="@SubmitTextAsync">@L["Ticketing:IntakeContinue"]</SbButton>
+            }
+            @if (!string.IsNullOrWhiteSpace(_error))
+            {
+                <SbAlert Color="SbColor.Danger">@_error</SbAlert>
+            }
+        }
+    </SbStack>
+}

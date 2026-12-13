@@ -1,0 +1,264 @@
+@inherits CMSComponentBase
+
+<SufiPageToolbar>
+    @if (CanCreate)
+    {
+        <SbButton Color="SbColor.Primary" OnClick="@OpenCreateAsync">
+            <StartIcon><SbIcon Name="plus" /></StartIcon>
+            <ChildContent>@L[$"CmsList:New:{ListKey}"]</ChildContent>
+        </SbButton>
+        @if (SectionTemplates)
+        {
+            <label class="cms-section-import">
+                <InputFile OnChange="@ImportSectionAsync" accept=".html,.htm,text/html" />
+                <span>@L["CmsSections:Import"]</span>
+            </label>
+            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsSections:ImportHint"]</SbText>
+        }
+    }
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@LoadAsync" Disabled="@IsLoading" Loading="@IsLoading">
+        <StartIcon><SbIcon Name="refresh" /></StartIcon>
+        <ChildContent>@L["Refresh"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+<SbCard>
+    <ChildContent>
+        <SbStack Direction="SbStackDirection.Column" Gap="3">
+            <SbGrid Columns="12" Gap="3">
+                <SbGridItem Span="12" SpanMd="6">
+                    <SbTextField @bind-Value="Filter" Label="@L["CmsPages:Search"]" Clearable="true" OnClear="@ApplyFiltersAsync">
+                        <EndAdornment>
+                            <SbIconButton Size="SbSize.Sm" AriaLabel="@L["CmsPages:Search"]" OnClick="@ApplyFiltersAsync">
+                                <Icon><SbIcon Name="search" /></Icon>
+                            </SbIconButton>
+                        </EndAdornment>
+                    </SbTextField>
+                </SbGridItem>
+                <SbGridItem Span="6" SpanMd="3">
+                    <SbSimpleSelect TValue="PageStatus?" Value="@StatusFilter" ValueChanged="@OnStatusFilterChangedAsync" Label="@L["CmsPages:Status"]" Clearable="true">
+                        @foreach (var status in Statuses)
+                        {
+                            <SbSelectOption TValue="PageStatus?" Value="@status" Text="@L[$"PageStatus:{status}"]" />
+                        }
+                    </SbSimpleSelect>
+                </SbGridItem>
+                <SbGridItem Span="6" SpanMd="3">
+                    <SbSimpleSelect TValue="PageReviewStatus?" Value="@ReviewFilter" ValueChanged="@OnReviewFilterChangedAsync" Label="@L["CmsPages:Review"]" Clearable="true">
+                        @foreach (var status in ReviewStatuses)
+                        {
+                            <SbSelectOption TValue="PageReviewStatus?" Value="@status" Text="@L[$"PageReviewStatus:{status}"]" />
+                        }
+                    </SbSimpleSelect>
+                </SbGridItem>
+            </SbGrid>
+
+            <SbDataGrid TItem="PageListItemDto"
+                        Items="@Items"
+                        Loading="@IsLoading"
+                        LoadFailed="@LoadFailed"
+                        OnLoadRetry="@LoadAsync"
+                        TotalCount="@TotalCount"
+                        PageIndex="@PageIndex"
+                        PageSize="@PageSize"
+                        PageIndexChanged="@OnPageIndexChangedAsync"
+                        PageSizeChanged="@OnPageSizeChangedAsync"
+                        KeySelector="@(item => item.Id.ToString())"
+                        OnRowClicked="@OpenEditor"
+                        EmptyText="@L[$"CmsList:Empty:{ListKey}"]">
+                <ChildContent>
+                    <SbColumn TItem="PageListItemDto" Title="@L["CmsPages:Title"]">
+                        <CellTemplate Context="cell">
+                            <SbStack Direction="SbStackDirection.Column" Gap="0">
+                                <SbStack Direction="SbStackDirection.Row" Gap="1" Align="SbAlign.Center">
+                                    <SbText Weight="SbFontWeight.Semibold">@cell.Item.Title</SbText>
+                                    @if (IsLockedByOther(cell.Item))
+                                    {
+                                        <SbTooltip Text="@string.Format(L["CmsPages:LockedBy"], cell.Item.EditLockUserName)">
+                                            <SbIcon Name="lock" Size="SbSize.Sm" />
+                                        </SbTooltip>
+                                    }
+                                </SbStack>
+                                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted"><bdi dir="ltr">@cell.Item.Slug</bdi></SbText>
+                            </SbStack>
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="PageListItemDto" Title="@L["CmsPages:Status"]" MinWidth="220px">
+                        <CellTemplate Context="cell">
+                            <SbStack Direction="SbStackDirection.Row" Gap="1" Wrap="true">
+                                <SbBadge Color="@CmsUi.StatusColor(cell.Item.Status)">@L[$"PageStatus:{cell.Item.Status}"]</SbBadge>
+                                @if (cell.Item.ScheduledAt is { } scheduled)
+                                {
+                                    <SbBadge Color="SbColor.Info">@string.Format(L["CmsPages:ScheduledFor"], scheduled.ToLocalTime().ToString("g"))</SbBadge>
+                                }
+                                @if (cell.Item.HasUnpublishedChanges)
+                                {
+                                    <SbBadge Color="SbColor.Warning">@L["CmsPages:UnpublishedChanges"]</SbBadge>
+                                }
+                                @if (cell.Item.ReviewStatus != PageReviewStatus.None)
+                                {
+                                    <SbBadge Color="@CmsUi.ReviewColor(cell.Item.ReviewStatus)">@L[$"PageReviewStatus:{cell.Item.ReviewStatus}"]</SbBadge>
+                                }
+                            </SbStack>
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="PageListItemDto" Title="@L["CmsPages:Cultures"]" MinWidth="140px">
+                        <CellTemplate Context="cell">
+                            <SbText Variant="SbTextVariant.Caption">@string.Join(", ", cell.Item.Cultures)</SbText>
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="PageListItemDto" Title="@L["CmsPages:LastModified"]" MinWidth="160px">
+                        <CellTemplate Context="cell">
+                            <SbText Variant="SbTextVariant.Caption">@FormatZoned(cell.Item.LastModificationTime)</SbText>
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="PageListItemDto" Title="@L["Actions"]" MinWidth="130px" Sortable="false">
+                        <CellTemplate Context="cell">
+                            <div @onclick:stopPropagation="true">
+                            <SbStack Direction="SbStackDirection.Row" Gap="1">
+                                <SbTooltip Text="@L["Edit"]">
+                                    <SbIconButton Size="SbSize.Sm" AriaLabel="@L["Edit"]" OnClick="@(() => OpenEditor(cell.Item))">
+                                        <Icon><SbIcon Name="edit" /></Icon>
+                                    </SbIconButton>
+                                </SbTooltip>
+                                @if (CanCreate)
+                                {
+                                    <SbTooltip Text="@L["CmsPages:Duplicate"]">
+                                        <SbIconButton Size="SbSize.Sm" AriaLabel="@L["CmsPages:Duplicate"]" OnClick="@(() => OpenDuplicate(cell.Item))">
+                                            <Icon><SbIcon Name="copy" /></Icon>
+                                        </SbIconButton>
+                                    </SbTooltip>
+                                }
+                                @if (CanDelete)
+                                {
+                                    <SbTooltip Text="@L["Delete"]">
+                                        <SbIconButton Size="SbSize.Sm" Color="SbColor.Danger" AriaLabel="@L["Delete"]" OnClick="@(() => DeleteAsync(cell.Item))">
+                                            <Icon><SbIcon Name="trash" /></Icon>
+                                        </SbIconButton>
+                                    </SbTooltip>
+                                }
+                            </SbStack>
+                            </div>
+                        </CellTemplate>
+                    </SbColumn>
+                </ChildContent>
+            </SbDataGrid>
+        </SbStack>
+    </ChildContent>
+</SbCard>
+
+<SbDialog @bind-Open="IsCreateOpen" Size="SbDialogSize.Lg" Title="@L[$"CmsList:New:{ListKey}"]">
+    <ChildContent>
+        <div @onkeydown="OnCreateKeyDown">
+        <SbStepper ActiveIndex="@CreateStep" Linear="true" ShowNavigation="false">
+            <SbStep Label="@L["CmsWizard:StepTopic"]">
+                <SbStack Gap="3">
+                    <SbRadioGroup TValue="bool"
+                                  Value="@WriteWithHooshvare"
+                                  ValueChanged="@SetWriteWithHooshvare"
+                                  AriaLabel="@L["CmsWizard:StepTopic"]"
+                                  Name="cms-create-mode">
+                        <SbRadio TValue="bool" Value="true" Label="@L["CmsWizard:WriteWithHooshvare"]" Class="cms-pages__choice" />
+                        <SbRadio TValue="bool" Value="false" Label="@L["CmsWizard:StartBlank"]" Class="cms-pages__choice" />
+                    </SbRadioGroup>
+                    @if (WriteWithHooshvare)
+                    {
+                        <SbTextArea @bind-Value="CreateBrief" Label="@L["CmsWizard:Brief"]" HelperText="@L["CmsWizard:BriefHelp"]" Rows="4" />
+                    }
+                    @if (Site != null && Site.EnabledCultures.Count > 1)
+                    {
+                        <SbSimpleSelect TValue="string" @bind-Value="NewPage.Culture" Label="@L["CmsPages:Culture"]">
+                            @foreach (var culture in Site.EnabledCultures)
+                            {
+                                <SbSelectOption TValue="string" Value="@culture.Name" Text="@culture.DisplayName" />
+                            }
+                        </SbSimpleSelect>
+                    }
+                </SbStack>
+            </SbStep>
+            <SbStep Label="@L["CmsWizard:StepName"]">
+                <SbStack Gap="3">
+                    @if (WriteWithHooshvare)
+                    {
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsWizard:NameOptional"]</SbText>
+                    }
+                    <SbTextField TValue="string" Value="@NewPage.Title" ValueChanged="@OnNewTitleChanged" ValueExpression="@(() => NewPage.Title)" Label="@L["CmsPages:Title"]" Required="@(!WriteWithHooshvare)" />
+                    <div @onfocusin="OnNewSlugFocused">
+                        <SbTextField TValue="string" Value="@NewPage.Slug" ValueChanged="@OnNewSlugChanged" ValueExpression="@(() => NewPage.Slug)" Label="@L["CmsPages:Slug"]" Required="@(!WriteWithHooshvare)" HelperText="@L[SlugHelpKey]" />
+                    </div>
+                    @if (CanStartFromSections)
+                    {
+                        <SbText Weight="SbFontWeight.Semibold">@L["CmsPages:StartFromSections"]</SbText>
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsPages:StartFromSectionsHelp"]</SbText>
+                        <div class="cms-pages__templates">
+                            @foreach (var template in SectionTemplatesList)
+                            {
+                                var selected = SelectedTemplateIds.Contains(template.Id);
+                                <SbCard Outlined="true" Class="@(selected ? "cms-pages__template cms-pages__template--selected" : "cms-pages__template")">
+                                    <ChildContent>
+                                        <CmsPreviewStage PageId="@template.Id" Compact="true" />
+                                        <SbCheckbox Value="@selected" ValueChanged="@(value => ToggleTemplate(template.Id, value))" Label="@template.Title" />
+                                    </ChildContent>
+                                </SbCard>
+                            }
+                        </div>
+                    }
+                    @if (!WriteWithHooshvare)
+                    {
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsPages:CreateHint"]</SbText>
+                    }
+                </SbStack>
+            </SbStep>
+            @if (WriteWithHooshvare)
+            {
+                <SbStep Label="@L["CmsWizard:StepWrite"]">
+                    <SbStack Gap="3">
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsWizard:WriteHelp"]</SbText>
+                        <SbText>@CreateBrief</SbText>
+                        @if (!string.IsNullOrWhiteSpace(WriteError))
+                        {
+                            <SbText Color="SbColor.Danger">@WriteError</SbText>
+                        }
+                    </SbStack>
+                </SbStep>
+            }
+        </SbStepper>
+        </div>
+    </ChildContent>
+    <Footer>
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => IsCreateOpen = false)" Disabled="@IsSaving">@L["Cancel"]</SbButton>
+            @if (CreateStep > 0)
+            {
+                <SbButton Variant="SbButtonVariant.Outline" OnClick="@BackCreateStep" Disabled="@IsSaving">@L["CmsWizard:Back"]</SbButton>
+            }
+            @if (CreateStep == 0 || (CreateStep == 1 && WriteWithHooshvare))
+            {
+                <SbButton Color="SbColor.Primary" OnClick="@NextCreateStepAsync" Disabled="@IsSaving">@L["CmsWizard:Next"]</SbButton>
+            }
+            else if (CreateStep == 1)
+            {
+                <SbButton Color="SbColor.Primary" OnClick="@CreateOrOpenAsync" Loading="@IsSaving" Disabled="@IsSaving">@L["CmsPages:CreateAndEdit"]</SbButton>
+            }
+            else
+            {
+                <SbButton Color="SbColor.Primary" OnClick="@WriteCreatedItemAsync" Loading="@IsSaving" Disabled="@IsSaving">@L["CmsWizard:Write"]</SbButton>
+            }
+        </SbStack>
+    </Footer>
+</SbDialog>
+
+<SbDialog @bind-Open="IsDuplicateOpen" Size="SbDialogSize.Md" Title="@L["CmsPages:Duplicate"]">
+    <ChildContent>
+        <SbStack Gap="3">
+            <SbTextField @bind-Value="DuplicateInput.Title" Label="@L["CmsPages:Title"]" />
+            <SbTextField @bind-Value="DuplicateInput.Slug" Label="@L["CmsPages:Slug"]" Required="true" />
+        </SbStack>
+    </ChildContent>
+    <Footer>
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => IsDuplicateOpen = false)">@L["Cancel"]</SbButton>
+            <SbButton Color="SbColor.Primary" OnClick="@DuplicateAsync" Loading="@IsSaving" Disabled="@IsSaving">@L["CmsPages:Duplicate"]</SbButton>
+        </SbStack>
+    </Footer>
+</SbDialog>

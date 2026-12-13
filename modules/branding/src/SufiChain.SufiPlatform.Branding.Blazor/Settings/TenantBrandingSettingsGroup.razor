@@ -1,0 +1,143 @@
+@using SufiChain.SufiPlatform.FileManager.Blazor.Public.Editors
+@using SufiChain.SufiPlatform.Branding.Blazor.Branding
+@inherits BrandingComponentBase
+
+<CascadingValue Value="SaveFieldErrors" IsFixed="false">
+<CascadingValue Value="_fileGalleryDialogService" Name="@FileGalleryDialogService.CascadeName">
+    <SbStack Gap="4" Class="tenant-branding-settings">
+        @if (IsOperationLoading(LoadingKeys.Load))
+        {
+            <div class="tenant-branding-settings__loading">
+                <SbProgress Indeterminate="true" aria-label="@L["Loading"]" Type="SbProgressType.Circular" />
+            </div>
+        }
+        else
+        {
+            <SbAlert Severity="SbAlertSeverity.Info">
+                @L["BrandingSettingsInfo"]
+            </SbAlert>
+
+            <div class="sb-settings-switch">
+                <SbToggleGroup TValue="string" @bind-Value="_section" Size="SbSize.Sm" Class="sb-toggle-group--track" AriaLabel="@L["BrandingSettingsInfo"]">
+                    <SbToggleItem Value="@("identity")" Text="@L["SettingsGroup:Identity"]" />
+                    <SbToggleItem Value="@("account")" Text="@L["SettingsGroup:AccountExperience"]" />
+                    <SbToggleItem Value="@("shell")" Text="@L["SettingsGroup:Shell"]" />
+                    <SbToggleItem Value="@("theme")" Text="@L["SettingsGroup:Theme"]" />
+                </SbToggleGroup>
+            </div>
+
+            @if (_section == "identity")
+            {
+            <SbCard>
+                <ChildContent>
+                    <SbStack Gap="4">
+                        <SbStack Gap="1">
+                            <SbHeading Level="3" Size="6">@L["SettingsGroup:Identity"]</SbHeading>
+                            <SbText Color="SbColor.Muted">@L["SettingsGroup:Identity:Hint"]</SbText>
+                        </SbStack>
+
+                        <SbTextField @bind-Value="_settings.AppName"
+                                     Label="@L["DisplayName:TenantBranding.AppName"]"
+                                     HelperText="@L["Description:TenantBranding.AppName"]" />
+
+                        <SbGrid Columns="1" ColumnsMd="2" Gap="4" Class="tenant-branding-settings__logo-grid">
+                            <SbGridItem>
+                                <BrandLogoField Label="@L["DisplayName:TenantBranding.LogoUrl"]"
+                                                HelperText="@L["Description:TenantBranding.LogoUrl"]"
+                                                Value="@_settings.LogoUrl"
+                                                ValueChanged="@(v => _settings.LogoUrl = v)" />
+                            </SbGridItem>
+                            <SbGridItem>
+                                <BrandLogoField Label="@L["DisplayName:TenantBranding.LogoReverseUrl"]"
+                                                HelperText="@L["Description:TenantBranding.LogoReverseUrl"]"
+                                                Value="@_settings.LogoReverseUrl"
+                                                ValueChanged="@(v => _settings.LogoReverseUrl = v)" />
+                            </SbGridItem>
+                        </SbGrid>
+
+                        <BrandLogoField Label="@L["DisplayName:TenantBranding.Favicon"]"
+                                        HelperText="@L["Description:TenantBranding.Favicon"]"
+                                        PreviewSize="BrandAssetPreviewSize.Favicon"
+                                        Value="@_settings.Favicon"
+                                        ValueChanged="@(v => _settings.Favicon = v)" />
+                    </SbStack>
+                </ChildContent>
+            </SbCard>
+            }
+
+            @if (_section == "account")
+            {
+            <SbCard>
+                <ChildContent>
+                    <SbStack Gap="4">
+                        <SbStack Gap="1">
+                            <SbHeading Level="3" Size="6">@L["SettingsGroup:AccountExperience"]</SbHeading>
+                            <SbText Color="SbColor.Muted">@L["SettingsGroup:AccountExperience:Hint"]</SbText>
+                        </SbStack>
+
+                        <BrandLogoField Label="@L["DisplayName:TenantBranding.AccountBackgroundUrl"]"
+                                        HelperText="@L["Description:TenantBranding.AccountBackgroundUrl"]"
+                                        PreviewSize="BrandAssetPreviewSize.Background"
+                                        Value="@_settings.AccountBackgroundUrl"
+                                        ValueChanged="@(v => _settings.AccountBackgroundUrl = v)" />
+
+                        <SbTextField @bind-Value="_settings.AccountWelcomeMessage"
+                                     Label="@L["DisplayName:TenantBranding.AccountWelcomeMessage"]"
+                                     HelperText="@L["Description:TenantBranding.AccountWelcomeMessage"]" />
+
+                        <SbTextField @bind-Value="_settings.Copyright"
+                                     Label="@L["DisplayName:TenantBranding.Copyright"]"
+                                     HelperText="@L["Description:TenantBranding.Copyright"]" />
+                    </SbStack>
+                </ChildContent>
+            </SbCard>
+            }
+
+            @if (_section == "shell")
+            {
+            <SbCard>
+                <ChildContent>
+                    <SbStack Gap="4">
+                        <SbStack Gap="1">
+                            <SbHeading Level="3" Size="6">@L["SettingsGroup:Shell"]</SbHeading>
+                            <SbText Color="SbColor.Muted">@L["SettingsGroup:Shell:Hint"]</SbText>
+                        </SbStack>
+
+                        <SbSimpleSelect TValue="string"
+                                        @bind-Value="_settings.PanelLayout"
+                                        Label="@L["DisplayName:TenantBranding.PanelLayout"]">
+                            <SbSelectOption TValue="string" Value="@("DualSidebar")">@L["PanelLayout:DualSidebar"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@("SideMenu")">@L["PanelLayout:SideMenu"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@("TopMenu")">@L["PanelLayout:TopMenu"]</SbSelectOption>
+                        </SbSimpleSelect>
+                        <SbText Color="SbColor.Muted">@L["Description:TenantBranding.PanelLayout"]</SbText>
+                    </SbStack>
+                </ChildContent>
+            </SbCard>
+            }
+
+            @if (_section == "theme")
+            {
+            <SbCard>
+                <ChildContent>
+                    <SbStack Gap="4">
+                        <SbStack Gap="1">
+                            <SbHeading Level="3" Size="6">@L["SettingsGroup:Theme"]</SbHeading>
+                            <SbText Color="SbColor.Muted">@L["SettingsGroup:Theme:Hint"]</SbText>
+                        </SbStack>
+
+                        <SbColorPicker @bind-Value="_settings.ThemeColor"
+                                       Label="@L["DisplayName:TenantBranding.ThemeColor"]"
+                                       Placeholder="@L["Description:TenantBranding.ThemeColor"]"
+                                       Presets="@BrandingBrandColorPresets.All"
+                                       Class="tenancy-branding-theme-color" />
+                    </SbStack>
+                </ChildContent>
+            </SbCard>
+            }
+        }
+    </SbStack>
+
+    <FileGalleryHost />
+</CascadingValue>
+</CascadingValue>

@@ -1,0 +1,54 @@
+.chat-messenger-page {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 7rem);
+    min-height: 0;
+}
+
+.chat-messenger-page .chat-messenger-shell {
+    flex: 1;
+    min-height: 0;
+}
+
+.chat-messenger-page--workspace {
+    box-sizing: border-box;
+    flex: 1 1 auto;
+    height: 100%;
+    min-height: 0;
+    padding:
+        env(safe-area-inset-top, 0)
+        env(safe-area-inset-right, 0)
+        env(safe-area-inset-bottom, 0)
+        env(safe-area-inset-left, 0);
+}
+
+.chat-messenger-page__list-header {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: 100%;
+    min-width: 0;
+}
+
+.chat-messenger-page__list-header ::deep .chat-messenger-page__list-title {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chat-messenger-page__header-actions {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+}
+
+@media (max-width: 479px) {
+    .chat-messenger-page {
+        height: calc(100dvh - 5.5rem);
+    }
+}

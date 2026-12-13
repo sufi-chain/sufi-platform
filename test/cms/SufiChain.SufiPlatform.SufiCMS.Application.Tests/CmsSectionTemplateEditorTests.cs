@@ -144,7 +144,7 @@ public class CmsSectionTemplateEditorTests
 
     private static List<string> ReadEditorPageTemplates()
     {
-        var path = FindWorkspaceFile("pro-modules/cms/src/SufiChain.SufiPlatform.SufiCMS.Blazor/Pages/CmsPageEditorPage.razor");
+        var path = FindWorkspaceFile("modules/cms/src/SufiChain.SufiPlatform.SufiCMS.Blazor/Pages/CmsPageEditorPage.razor");
         return File.ReadAllLines(path)
             .Select(line => line.Trim())
             .Where(line => line.StartsWith("@page ", StringComparison.Ordinal))

@@ -1,0 +1,19 @@
+@inherits CMSComponentBase
+
+<HooshvareChatWidget Open="@Open"
+                   OpenChanged="@SetOpenAsync"
+                   KeepPanelMounted="true"
+                   Class="hooshvare-chat-widget--wide"
+                   Title="@(Title ?? string.Empty)"
+                   LauncherAriaLabel="@Title"
+                   IsAvailable="true">
+    <PanelBody>
+        <CmsHooshvarePane @ref="_pane"
+                          Conversation="@_conversation"
+                          Title="@Title"
+                          EmptyText="@EmptyText"
+                          ShortcutPrompts="@Shortcuts"
+                          ContextProvider="@BuildContext"
+                          Class="cms-assistant-widget__pane" />
+    </PanelBody>
+</HooshvareChatWidget>

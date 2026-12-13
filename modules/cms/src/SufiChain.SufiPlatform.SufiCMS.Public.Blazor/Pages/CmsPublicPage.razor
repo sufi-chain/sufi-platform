@@ -1,0 +1,154 @@
+@page "/"
+@page "/p/{Slug}"
+@page "/blog"
+@page "/blog/{Slug}"
+@page "/search"
+@page "/{Culture}"
+@page "/{Culture}/p/{Slug}"
+@page "/{Culture}/blog"
+@page "/{Culture}/blog/{Slug}"
+@page "/{Culture}/search"
+@page "/cms/share/{Token}"
+@page "/cms/preview/{PageId:guid}"
+@inherits PublicCMSComponentBase
+
+<PageTitle>@PageTitleText</PageTitle>
+
+<HeadContent>
+    <CmsPublicFontLinks Culture="@ActiveCulture" />
+    @if (CurrentPage != null)
+    {
+        @if (!string.IsNullOrWhiteSpace(CurrentPage.MetaDescription))
+        {
+            <meta name="description" content="@CurrentPage.MetaDescription" />
+        }
+
+        @if (CurrentPage.NoIndex || IsDraft)
+        {
+            <meta name="robots" content="noindex, nofollow" />
+        }
+        else
+        {
+            <link rel="canonical" href="@AbsoluteUrl(CurrentPage.CanonicalUrl ?? CurrentPage.Url)" />
+            @foreach (var alternate in CurrentPage.Alternates)
+            {
+                <link rel="alternate" hreflang="@alternate.Culture" href="@AbsoluteUrl(alternate.Url)" />
+            }
+
+            @if (DefaultAlternateUrl != null && CurrentPage.Alternates.Count > 1)
+            {
+                <link rel="alternate" hreflang="x-default" href="@AbsoluteUrl(DefaultAlternateUrl)" />
+            }
+        }
+
+        <meta property="og:type" content="@(CurrentPage.Kind == PageKind.Post ? "article" : "website")" />
+        <meta property="og:title" content="@(CurrentPage.MetaTitle ?? CurrentPage.Title)" />
+        <meta property="og:url" content="@AbsoluteUrl(CurrentPage.CanonicalUrl ?? CurrentPage.Url)" />
+        <meta property="og:locale" content="@ActiveCulture.Replace('-', '_')" />
+        @if (!string.IsNullOrWhiteSpace(Site.Identity.Name))
+        {
+            <meta property="og:site_name" content="@Site.Identity.Name" />
+        }
+        @if (!string.IsNullOrWhiteSpace(CurrentPage.MetaDescription))
+        {
+            <meta property="og:description" content="@CurrentPage.MetaDescription" />
+        }
+        @if (!string.IsNullOrWhiteSpace(CurrentPage.OgImageUrl))
+        {
+            <meta property="og:image" content="@AbsoluteUrl(CurrentPage.OgImageUrl)" />
+            <meta name="twitter:card" content="summary_large_image" />
+        }
+        else
+        {
+            <meta name="twitter:card" content="summary" />
+        }
+        @if (CurrentPage.Kind == PageKind.Post && CurrentPage.PublishedAt.HasValue)
+        {
+            <meta property="article:published_time" content="@CurrentPage.PublishedAt.Value.ToString("O")" />
+        }
+    }
+    else
+    {
+        <meta name="robots" content="noindex" />
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Site.Identity.FaviconUrl))
+    {
+        <link rel="icon" href="@Site.Identity.FaviconUrl" />
+    }
+    @if (!string.IsNullOrWhiteSpace(Site.Identity.ThemeColor))
+    {
+        <meta name="theme-color" content="@Site.Identity.ThemeColor" />
+    }
+    @if (!IsDraft)
+    {
+        <link rel="alternate" type="application/rss+xml" href="@RssUrl" title="@Site.Identity.Name" />
+    }
+
+    @TokenStyle
+    @foreach (var stylesheet in Site.ExternalStylesheets)
+    {
+        <link rel="stylesheet" href="@stylesheet" />
+    }
+    @if (!string.IsNullOrWhiteSpace(Site.CssUrl))
+    {
+        <link rel="stylesheet" href="@Site.CssUrl" />
+    }
+    else if (!string.IsNullOrWhiteSpace(DraftSiteCss))
+    {
+        @((MarkupString)("<style data-cms-site-css>" + EscapeStyle(DraftSiteCss) + "</style>"))
+    }
+    @PreviewMenuHead
+    @if (CurrentPage != null)
+    {
+        @if (!string.IsNullOrWhiteSpace(CurrentPage.CssUrl))
+        {
+            <link rel="stylesheet" href="@CurrentPage.CssUrl" />
+        }
+        else if (!string.IsNullOrWhiteSpace(CurrentPage.Css))
+        {
+            @((MarkupString)("<style data-cms-page-css>" + EscapeStyle(CurrentPage.Css) + "</style>"))
+        }
+    }
+    @JsonLd
+    @((MarkupString)CmsPublicChrome.SeoBreadcrumbStyle)
+</HeadContent>
+
+<CascadingValue Value="RenderContext" IsFixed="true">
+    <div class="cms-site" lang="@ActiveCulture" dir="@(IsRightToLeft ? "rtl" : "ltr")" data-enhance-nav="false">
+        <CmsSegmentsView Segments="HeaderSegments" />
+        @if (PublicCrumbs.Count > 0)
+        {
+            <nav class="@BreadcrumbClass" aria-label="@L["Block:Breadcrumb:Label"]" itemscope itemtype="https://schema.org/BreadcrumbList">
+                <ol>
+                    @for (var i = 0; i < PublicCrumbs.Count; i++)
+                    {
+                        var crumb = PublicCrumbs[i];
+                        var last = i == PublicCrumbs.Count - 1;
+                        <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+                            @if (last)
+                            {
+                                <span itemprop="name" aria-current="page">@crumb.Name</span>
+                            }
+                            else
+                            {
+                                <a itemprop="item" href="@crumb.Url"><span itemprop="name">@crumb.Name</span></a>
+                            }
+                            <meta itemprop="position" content="@(i + 1)" />
+                        </li>
+                    }
+                </ol>
+            </nav>
+        }
+        <div data-cms-page-body style="display: contents">
+            <CmsSegmentsView Segments="BodySegments" />
+        </div>
+        <CmsSegmentsView Segments="FooterSegments" />
+    </div>
+    @if (ShowVisitorChatLauncher)
+    {
+        @((MarkupString)LiveChatPublicLauncherMarkup.Anchor(ActiveCulture))
+    }
+</CascadingValue>
+
+@BodyScripts

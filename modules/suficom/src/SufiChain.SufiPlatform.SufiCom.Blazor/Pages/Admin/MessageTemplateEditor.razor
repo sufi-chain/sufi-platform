@@ -1,0 +1,528 @@
+@page "/panel/admin/communications/providers/templates/create"
+
+@page "/panel/admin/communications/providers/templates/{TemplateId:guid}/edit"
+
+@using Microsoft.AspNetCore.Components.Routing
+
+@using Microsoft.AspNetCore.Authorization
+
+@using SufiChain.SufiPlatform.SufiCom.Permissions
+
+@using SufiChain.SufiPlatform.SufiCom.Templates
+
+@using SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Components
+
+@using SufiChain.SufiPlatform.FileManager.Blazor.Public.Editors
+
+@using SufiChain.SufiBlazor.Components.Forms
+
+@using SufiChain.SufiBlazor.Contracts.Editors
+
+@using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare
+
+@attribute [Authorize(SufiComPermissions.Admin.Templates.Default)]
+
+@inherits SufiComComponentBase
+
+
+
+<NavigationLock ConfirmExternalNavigation="@IsDirty" OnBeforeInternalNavigation="@ConfirmInternalNavigationAsync" />
+
+
+
+<SufiPageToolbar>
+
+    @if (CanSave)
+
+    {
+
+        <SbButton Color="SbColor.Primary" OnClick="@SaveAsync" Loading="@IsOperationLoading(LoadingKeys.Save)">
+
+            <StartIcon><SbIcon Name="save" /></StartIcon>
+
+            <ChildContent>@L["SaveConfiguration"]</ChildContent>
+
+        </SbButton>
+
+    }
+
+    @if (ShowCustomizeButton)
+
+    {
+
+        <SbButton Color="SbColor.Primary" Variant="SbButtonVariant.Outline" OnClick="@CustomizeAsync" Loading="@IsOperationLoading(LoadingKeys.Customize)">
+
+            <StartIcon><SbIcon Name="wand" /></StartIcon>
+
+            <ChildContent>@L["CustomizeTemplate"]</ChildContent>
+
+        </SbButton>
+
+    }
+
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@OpenPreviewDialogAsync" Loading="@IsOperationLoading(LoadingKeys.Preview)">
+
+        <StartIcon><SbIcon Name="eye" /></StartIcon>
+
+        <ChildContent>@L["PreviewTemplate"]</ChildContent>
+
+    </SbButton>
+
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@BackToListAsync">@L["Back"]</SbButton>
+
+</SufiPageToolbar>
+
+
+
+<div class="template-editor">
+
+    <SbCard Class="template-editor-metadata">
+
+        <ChildContent>
+
+            <SbGrid Gap="3">
+
+                @if (IsCreateMode)
+
+                {
+
+                    <SbGridItem Span="12" SpanMd="4">
+
+                        <SbTextField TValue="string"
+
+                                     Value="@_templateKey"
+
+                                     ValueChanged="@OnTemplateKeyChangedAsync"
+
+                                     ValueExpression="@(() => _templateKey)"
+
+                                     Label="@L["TemplateKey"]"
+
+                                     Required="true" />
+
+                    </SbGridItem>
+
+                    <SbGridItem Span="12" SpanMd="4">
+
+                        <SbTextField @bind-Value="_culture" Label="@L["Culture"]" Required="true" />
+
+                    </SbGridItem>
+
+                    <SbGridItem Span="12" SpanMd="4">
+
+                        <SbSimpleSelect TValue="MessageChannel" @bind-Value="_channel" Label="@L["Channel"]">
+
+                            @foreach (var channel in Enum.GetValues<MessageChannel>())
+
+                            {
+
+                                <SbSelectOption TValue="MessageChannel" Value="@channel">@L[$"Channel.{channel}"]</SbSelectOption>
+
+                            }
+
+                        </SbSimpleSelect>
+
+                    </SbGridItem>
+
+                }
+
+                else
+
+                {
+
+                    <SbGridItem Span="12" SpanMd="4">
+
+                        <SbStack Direction="SbStackDirection.Column" Gap="0">
+
+                            <SbText Variant="SbTextVariant.Body"><strong>@L["TemplateKey"]:</strong> @ResolveTemplateDisplayName(_templateKey)</SbText>
+
+                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@_templateKey</SbText>
+
+                        </SbStack>
+
+                    </SbGridItem>
+
+                    <SbGridItem Span="12" SpanMd="4">
+
+                        <SbText Variant="SbTextVariant.Body"><strong>@L["Culture"]:</strong> @_culture</SbText>
+
+                    </SbGridItem>
+
+                    <SbGridItem Span="12" SpanMd="4">
+
+                        <SbBadge Color="SbColor.Info">@L[$"Channel.{_channel}"]</SbBadge>
+
+                    </SbGridItem>
+
+                }
+
+                <SbGridItem Span="12">
+
+                    @if (_isSystemTemplate)
+
+                    {
+
+                        <SbTextField TValue="string"
+
+                                     Value="@(ResolveTemplateDescription(_templateKey, _description) ?? string.Empty)"
+
+                                     ValueExpression="@(() => _description)"
+
+                                     Label="@L["Description"]"
+
+                                     ReadOnly="true" />
+
+                    }
+
+                    else
+
+                    {
+
+                        <SbTextField @bind-Value="_description" Label="@L["Description"]" />
+
+                    }
+
+                </SbGridItem>
+
+            </SbGrid>
+
+        </ChildContent>
+
+    </SbCard>
+
+
+
+    <div class="@EditorShellClass">
+
+        <div class="template-editor-document">
+
+            <SbCard Class="template-editor-content" NoPadding="true">
+
+                <ChildContent>
+
+                    <div class="template-editor-canvas">
+
+                        <div class="template-editor-canvas__header">
+
+                            <SbHeading Level="6">@L["Content"]</SbHeading>
+
+                            <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center">
+
+                                <SbBadge Color="@GetFormatBadgeColor()">@GetFormatLabel()</SbBadge>
+
+                                <SbText Variant="SbTextVariant.Caption" Color="@(IsDirty ? SbColor.Warning : SbColor.Muted)">
+
+                                    @(IsDirty ? L["TemplateEditor:UnsavedChanges"] : L["TemplateEditor:SavedState"])
+
+                                </SbText>
+
+                            </SbStack>
+
+                        </div>
+
+
+
+                        @if (_isSystemTemplate)
+
+                        {
+
+                            <SbAlert Color="SbColor.Info">@L["SystemTemplatesAreReadOnly"]</SbAlert>
+
+                        }
+
+                        <FileGalleryHost />
+
+
+
+                        @if (_bodyEditorReady && IsHtmlCodeEditor)
+
+                        {
+
+                            <SbCodeEditor @ref="_codeEditor"
+
+                                          Value="@_content"
+
+                                          ValueChanged="@OnContentChangedAsync"
+
+                                          Language="@GetTemplateCodeLanguage()"
+
+                                          ReadOnly="@_isSystemTemplate"
+
+                                          RightToLeft="@ShouldUseRtlEditor"
+
+                                          HideToolbar="false"
+
+                                          UseToolbarContributors="true"
+
+                                          ToolbarScope="communication-template"
+
+                                          OnShortcut="@HandleEditorShortcutAsync" />
+
+                        }
+
+                        else if (_bodyEditorReady)
+
+                        {
+
+                            <SbRichTextEditor @ref="_richEditor"
+
+                                              Value="@_content"
+
+                                              ValueChanged="@OnContentChangedAsync"
+
+                                              ReadOnly="@_isSystemTemplate"
+
+                                              RightToLeft="@ShouldUseRtlEditor"
+
+                                              Mode="SbEditorMode.Wysiwyg"
+
+                                              ContentFormat="SbContentFormat.Markdown"
+
+                                              UseToolbarContributors="true"
+
+                                              IncludeDefaultToolbarItems="false"
+
+                                              ToolbarScope="communication-template"
+
+                                              AiHooshvareKey="@PlatformHooshvareKeys.SufiComTemplateEditor"
+
+                                              OnShortcut="@HandleEditorShortcutAsync" />
+
+                        }
+
+
+
+                        @if (_channel != MessageChannel.Email && !string.IsNullOrWhiteSpace(_content))
+
+                        {
+
+                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted" Class="template-editor-canvas__count">
+
+                                @L["CharacterCount"]: @_contentDraft.CharacterCount
+
+                            </SbText>
+
+                        }
+
+                    </div>
+
+                </ChildContent>
+
+            </SbCard>
+
+            @if (ShowHooshvare)
+
+            {
+
+                <HooshvareEditorBubble Class="template-editor-hooshvare-bubble"
+
+                                     Title="@_hooshvareDisplayName"
+
+                                     ConversationTitle="@GetConversationTitle()"
+
+                                     IsAvailable="@(_canUseAi && _aiAvailable)"
+
+                                     UnavailableMessage="@L["TemplateEditor:AiUnavailable"]"
+
+                                     State="@_hooshvareState"
+
+                                     ComposerSessionId="@GetComposerSessionId()"
+
+                                     HooshvareId="@(_hooshvareId ?? Guid.Empty)"
+
+                                     WorkspaceId="@(_workspaceId ?? Guid.Empty)"
+
+                                     AllowUserModelSelection="@_allowUserModelSelection"
+
+                                     AllowComposerEmoji="@_allowComposerEmoji"
+
+                                     AllowComposerAudio="@_allowComposerAudio"
+
+                                     AllowComposerAttachment="@_allowComposerAttachment"
+
+                                     ShowContextUsage="@_allowComposerContext"
+
+                                     ModelConfigurationId="@_modelConfigurationId"
+
+                                     ModelConfigurationIdChanged="@OnModelConfigurationIdChangedAsync"
+
+                                     HooshvareKey="@PlatformHooshvareKeys.SufiComTemplateEditor"
+
+                                     ShortcutPrompts="@_shortcutPrompts"
+
+                                     OnShortcutSelected="@ApplyHooshvareShortcutAsync"
+
+                                     ReplyPreview="@_hooshvareReplyPreview"
+
+                                     ReplyPreviewDismissed="@DismissHooshvareReplyPreviewAsync"
+
+                                     OnOpenConversation="@OpenHooshvareConversationAsync"
+
+                                     OnSendMessage="@SendHooshvareMessageAsync"
+
+                                     RequireSessionForRichActions="@_persistChatSession" />
+
+            }
+
+        </div>
+
+        @if (ShowHooshvare)
+
+        {
+
+            <HooshvareEditorRail Class="template-editor-hooshvare-rail"
+
+                               Title="@_hooshvareDisplayName"
+
+                               ConversationTitle="@GetConversationTitle()"
+
+                               ConfiguredWorkspaceName="@_configuredWorkspaceName"
+
+                               IsAvailable="@(_canUseAi && _aiAvailable)"
+
+                               UnavailableMessage="@L["TemplateEditor:AiUnavailable"]"
+
+                               State="@_hooshvareState"
+
+                               ComposerSessionId="@GetComposerSessionId()"
+
+                               Pinned="@_hooshvareRailPinned"
+
+                               PinnedChanged="@OnHooshvareRailPinnedChangedAsync"
+
+                               PinStorageKey="sufi-hooshvare-template-editor-rail-pinned"
+
+                               HooshvareId="@(_hooshvareId ?? Guid.Empty)"
+
+                               WorkspaceId="@(_workspaceId ?? Guid.Empty)"
+
+                               AllowUserModelSelection="@_allowUserModelSelection"
+
+                               ShowContextUsage="@_allowComposerContext"
+
+                               ModelConfigurationId="@_modelConfigurationId"
+
+                               ModelConfigurationIdChanged="@OnModelConfigurationIdChangedAsync"
+
+                               OnSendMessage="@SendHooshvareMessageAsync"
+
+                               RequireSessionForRichActions="@_persistChatSession"
+
+                               MessageContentTypeResolver="@ResolveHooshvareMessageComponentType"
+
+                               MessageContentParametersResolver="@ResolveHooshvareMessageComponentParameters"
+
+                               HideDefaultMessageBodyResolver="@ShouldHideDefaultHooshvareMessageBody"
+
+                               FullWidthMessageResolver="@IsFullWidthHooshvareMessage">
+
+                <TimelineHeaderActions>
+
+                    @if (_persistChatSession)
+
+                    {
+
+                        <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true" Align="SbAlign.Center">
+
+                            <SbSimpleSelect TValue="Guid?"
+
+                                            Value="@_selectedHooshvareSessionId"
+
+                                            ValueChanged="@SelectHooshvareSessionAsync"
+
+                                            Label="@L["Messenger:Conversations"]">
+
+                                <SbSelectOption TValue="Guid?" Value="@((Guid?)null)">@L["Select"]</SbSelectOption>
+
+                                @foreach (var session in _hooshvareState.Sessions)
+
+                                {
+
+                                    <SbSelectOption TValue="Guid?" Value="@session.Id">
+
+                                        @(session.Title ?? session.Id.ToString("D"))
+
+                                    </SbSelectOption>
+
+                                }
+
+                            </SbSimpleSelect>
+
+
+
+                            <SbButton Variant="SbButtonVariant.Outline" OnClick="@StartNewHooshvareSessionAsync">
+
+                                @L["TemplateEditor:AiNewSession"]
+
+                            </SbButton>
+
+                        </SbStack>
+
+                    }
+
+                    else if (!string.IsNullOrWhiteSpace(_sessionContextSummary))
+
+                    {
+
+                        <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">
+
+                            @_sessionContextSummary
+
+                        </SbText>
+
+                    }
+
+                </TimelineHeaderActions>
+
+            </HooshvareEditorRail>
+
+        }
+
+    </div>
+
+</div>
+
+
+
+<TemplatePreviewDialog Open="@_showPreviewDialog"
+
+                       OpenChanged="@OnPreviewDialogOpenChangedAsync"
+
+                       PreviewResult="@_previewResult"
+
+                       TestData="@_testData"
+
+                       TestDataChanged="@OnTestDataChangedAsync"
+
+                       Loading="@IsOperationLoading(LoadingKeys.Preview)"
+
+                       OnRefresh="@RefreshPreviewAsync" />
+
+
+
+<SbDialog Open="@_showVariablesDialog"
+
+          OpenChanged="@OnVariablesDialogOpenChangedAsync"
+
+          Size="SbDialogSize.Lg"
+
+          Title="@L["Variables"]">
+
+    <ChildContent>
+
+        <TemplateVariablesPanel Variables="@_documentedVariables"
+
+                                UndocumentedTokens="@_undocumentedTokens"
+
+                                AllowEditCatalog="@AllowVariableCatalogEdit"
+
+                                EditableVariables="@_editableVariables"
+
+                                EditableVariablesChanged="@OnEditableVariablesChangedAsync"
+
+                                OnInsertVariable="@InsertVariableFromDialogAsync" />
+
+    </ChildContent>
+
+</SbDialog>
+

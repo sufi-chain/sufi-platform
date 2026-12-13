@@ -1,0 +1,20 @@
+@namespace SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Components
+@inherits AIHooshvareComponentBase
+
+<SbStack Gap="1">
+    <SbSimpleSelect TValue="string"
+                    Value="@SelectedValue"
+                    ValueChanged="@OnValueChangedAsync"
+                    Label="@L["Hooshvare:RagSourceName"]"
+                    Disabled="@Disabled">
+        <SbSelectOption TValue="string" Value="@string.Empty" Text="@DefaultLabel">@DefaultLabel</SbSelectOption>
+        @foreach (var sourceName in HooshvareRagSourceNames.All)
+        {
+            var sourceLabel = GetSourceLabel(sourceName);
+            <SbSelectOption TValue="string" Value="@sourceName" Text="@sourceLabel">@sourceLabel</SbSelectOption>
+        }
+    </SbSimpleSelect>
+    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+        @L["Hooshvare:RagSourceNameHint"]
+    </SbText>
+</SbStack>

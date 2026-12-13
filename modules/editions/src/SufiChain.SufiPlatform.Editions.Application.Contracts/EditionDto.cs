@@ -21,7 +21,7 @@ public class EditionDto : ExtensibleEntityDto<Guid>, IHasConcurrencyStamp
     public bool IsActive { get; set; }
 
     /// <summary>
-    /// Filled by <see cref="IEditionDtoContributor"/> implementations (for example SufiSaas).
+    /// Filled by <see cref="IEditionDtoContributor"/> implementations in a commercial host.
     /// Null when no contributor attached a price.
     /// </summary>
     public EditionPriceSummary? PriceSummary { get; set; }

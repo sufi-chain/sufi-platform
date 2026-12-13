@@ -1,0 +1,99 @@
+@attribute [Authorize(Policy = TicketingPermissions.Tickets.Create)]
+@inherits TicketingComponentBase
+
+<SbStack Direction="SbStackDirection.Column" Gap="4">
+    <SbCard>
+        <ChildContent>
+            <SbStack Direction="SbStackDirection.Column" Gap="3">
+                @if (!Compact)
+                {
+                    <SbHeading Level="5">@L["Ticketing:CreateTicket"]</SbHeading>
+                }
+
+                <SbSimpleSelect TValue="string"
+                                Value="@_picker.ProjectId"
+                                ValueChanged="@OnProjectChanged"
+                                Disabled="@_picker.Loading"
+                                Label="@L["Ticketing:IntakeChooseProject"]">
+                    @if (_picker.Loading)
+                    {
+                        <SbSelectOption TValue="string" Value="@string.Empty" Disabled="true">@L["Ticketing:ProjectsLoading"]</SbSelectOption>
+                    }
+                    else if (_picker.AllowNoProject)
+                    {
+                        <SbSelectOption TValue="string" Value="@string.Empty">@L["Ticketing:NoProject"]</SbSelectOption>
+                    }
+                    @foreach (var project in _picker.Projects)
+                    {
+                        <SbSelectOption TValue="string" Value="@project.Id.ToString("D")">@project.Name</SbSelectOption>
+                    }
+                </SbSimpleSelect>
+                @if (_picker.ProjectRequired)
+                {
+                    <p role="alert">@L["Ticketing:ProjectRequired"]</p>
+                }
+                @if (!string.IsNullOrWhiteSpace(_picker.InitialStatusName))
+                {
+                    <p>@L["Ticketing:InitialStatus"]: @LocalizeStoredName(_picker.InitialStatusName)</p>
+                }
+                @if (!Compact)
+                {
+                    <TicketIntakeWalk ProjectId="@_selectedProjectId" PendingChanged="@OnIntakePending" DraftIdChanged="@OnIntakeDraft" />
+                }
+                @if (_selectedProjectId != Guid.Empty)
+                {
+                    <TicketIssueFields ProjectId="@_selectedProjectId"
+                                       @bind-IssueTypeId="_issueTypeId"
+                                       @bind-ParentTicketId="_parentId"
+                                       @bind-Fields="_issueFields" />
+                }
+
+                <CascadingValue Value="_fieldErrors">
+                    <SbTextField TValue="string" @ref="_subjectField" @bind-Value="_subject" Label="@L["Ticketing:Subject"]" Placeholder="@L["Ticketing:Subject"]" Required="true" />
+                    <SbTextArea @ref="_descriptionField" @bind-Value="_description" Label="@L["Ticketing:Description"]" Placeholder="@L["Ticketing:Description"]" Rows="6" Required="true" Error="@(_descriptionError != null)" ErrorMessage="@_descriptionError" />
+                </CascadingValue>
+                @if (_intakePending)
+                {
+                    <p role="alert">@L[TicketingErrorCodes.IntakeRequired]</p>
+                }
+
+                <SbSimpleSelect TValue="string"
+                                Value="@_priority"
+                                ValueChanged="@((string? v) => _priority = v ?? TicketPriority.Normal.ToString())"
+                                Label="@L["Ticketing:Priority"]">
+                    <SbSelectOption TValue="string" Value="@TicketPriority.Low.ToString()">@L["TicketPriority:Low"]</SbSelectOption>
+                    <SbSelectOption TValue="string" Value="@TicketPriority.Normal.ToString()">@L["TicketPriority:Normal"]</SbSelectOption>
+                    <SbSelectOption TValue="string" Value="@TicketPriority.High.ToString()">@L["TicketPriority:High"]</SbSelectOption>
+                    <SbSelectOption TValue="string" Value="@TicketPriority.Urgent.ToString()">@L["TicketPriority:Urgent"]</SbSelectOption>
+                    <SbSelectOption TValue="string" Value="@TicketPriority.Critical.ToString()">@L["TicketPriority:Critical"]</SbSelectOption>
+                </SbSimpleSelect>
+
+                <SufiUserSelector UserId="@RequesterUserId" UserIdChanged="OnRequesterUserChanged" Label="@L["Ticketing:Requester"]" />
+                @if (_canAssign)
+                {
+                    <SufiUserSelector UserId="@AssigneeUserId" UserIdChanged="OnAssigneeUserChanged" Label="@L["Ticketing:Assignee"]" />
+                }
+                @if (_selectedProjectId != Guid.Empty)
+                {
+                    <SufiOrganizationUnitSelect OrganizationUnitId="@_organizationUnitId" OrganizationUnitIdChanged="OnOrganizationUnitChanged" Label="@L["Ticketing:Team"]" />
+                    <TagPicker Scope="@TicketingConsts.TicketLabelScope"
+                               SelectedItems="_tags"
+                               SelectedItemsChanged="OnTagsChanged"
+                               Label="@L["Ticketing:BoardLabel"]" />
+                    <SbSimpleSelect TValue="string" @bind-Value="_sprintId" Label="@L["Ticketing:Sprint"]">
+                        <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["Ticketing:NoSprint"]">@L["Ticketing:NoSprint"]</SbSelectOption>
+                        @foreach (var sprint in _sprintsOpen)
+                        {
+                            <SbSelectOption TValue="string" Value="@sprint.Id.ToString()" Text="@sprint.Name">@sprint.Name</SbSelectOption>
+                        }
+                    </SbSimpleSelect>
+                }
+
+                <SbStack Direction="SbStackDirection.Row" Gap="2">
+                    <SbButton Color="SbColor.Primary" OnClick="@CreateAsync" Disabled="@_intakePending" Loading="@IsOperationLoading(LoadingKeys.Create)">@(Compact ? L["Create"] : L["Ticketing:CreateTicket"])</SbButton>
+                    <SbButton Variant="SbButtonVariant.Outline" OnClick="@CancelAsync">@(Compact ? L["Cancel"] : L["Ticketing:Cancel"])</SbButton>
+                </SbStack>
+            </SbStack>
+        </ChildContent>
+    </SbCard>
+</SbStack>

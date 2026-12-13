@@ -1,0 +1,89 @@
+@inherits PublicCMSComponentBase
+
+@if (Summary?.IsEnabled == true)
+{
+    <section class="cms-engagement">
+        @if (IsLoading)
+        {
+            <SbText>@L["Loading"]</SbText>
+        }
+        else
+        {
+            <SbStack Direction="SbStackDirection.Column" Gap="4">
+                <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true" Align="SbAlign.Center">
+                    <SbButton Variant="SbButtonVariant.Outline"
+                              Size="SbSize.Sm"
+                              Disabled="@IsSubmitting"
+                              OnClick="@(() => ReactAsync("like"))">
+                        👍 @GetReactionCount("like")
+                    </SbButton>
+                    <SbButton Variant="SbButtonVariant.Outline"
+                              Size="SbSize.Sm"
+                              Disabled="@IsSubmitting"
+                              OnClick="@(() => ReactAsync("love"))">
+                        ❤️ @GetReactionCount("love")
+                    </SbButton>
+                    <SbButton Variant="SbButtonVariant.Outline"
+                              Size="SbSize.Sm"
+                              Disabled="@IsSubmitting"
+                              OnClick="@(() => ReactAsync("clap"))">
+                        👏 @GetReactionCount("clap")
+                    </SbButton>
+                </SbStack>
+
+                <SbStack Direction="SbStackDirection.Column" Gap="2">
+                    @if (Summary.Rating.Count > 0)
+                    {
+                        <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">
+                            @L["Engagement.AverageRating"]: @Summary.Rating.Average.ToString("0.#") (@Summary.Rating.Count)
+                        </SbText>
+                    }
+
+                    <SbText Variant="SbTextVariant.BodySmall">@L["Engagement.SelectRating"]</SbText>
+                    <SbStack Direction="SbStackDirection.Row" Gap="1" Align="SbAlign.Center">
+                        @for (var star = 1; star <= 5; star++)
+                        {
+                            var value = star;
+                            <SbIconButton Color="@(SelectedRating >= value ? SbColor.Warning : SbColor.Default)"
+                                          Variant="SbButtonVariant.Ghost"
+                                          Size="SbSize.Sm"
+                                          Disabled="@IsSubmitting"
+                                          AriaLabel="@($"{value} {L["Engagement.Stars"]}")"
+                                          Title="@($"{value} {L["Engagement.Stars"]}")"
+                                          OnClick="@(() => RateAsync(value))">
+                                <Icon>★</Icon>
+                            </SbIconButton>
+                        }
+                    </SbStack>
+                </SbStack>
+
+                <ChatMessageTimeline Items="@ConversationMessages"
+                                     Layout="ChatTimelineLayoutKind.Comment"
+                                     EmptyText="@L["Engagement.NoComments"]"
+                                     Class="cms-engagement__comments" />
+
+                @if (!string.IsNullOrWhiteSpace(CommentPendingNotice))
+                {
+                    <SbText Class="cms-engagement__pending">@CommentPendingNotice</SbText>
+                }
+                <SbStack Direction="SbStackDirection.Column" Gap="2" Class="cms-engagement__comment-form">
+                    <SbTextField TValue="string"
+                                 @bind-Value="AuthorName"
+                                 @bind-Value:after="ClearPendingNotice"
+                                 Label="@L["Engagement.AuthorName"]"
+                                 Placeholder="@L["Engagement.AuthorName"]"
+                                 Disabled="@IsSubmitting" />
+                    <ChatComposer Profile="ChatComposerProfile.Comment"
+                                  RequireSessionForRichActions="false"
+                                  DraftMessage="@CommentBody"
+                                  Placeholder="@L["Engagement.CommentPlaceholder"]"
+                                  SendLabel="@L["Engagement.SubmitComment"]"
+                                  IsDisabled="@IsSubmitting"
+                                  TypingChanged="@OnCommentTypingAsync"
+                                  OnSend="@OnComposerSendAsync"
+                                  Class="cms-engagement__composer" />
+                </SbStack>
+            </SbStack>
+        }
+    </section>
+}

@@ -1,0 +1,53 @@
+@page "/panel/portal/helpdesk/my-tickets"
+@attribute [Authorize(Policy = TicketingPermissions.Tickets.My)]
+@inherits TicketingComponentBase
+
+<SbStack Direction="SbStackDirection.Column" Gap="4">
+    <div class="hd-portal-bar">
+        <SbTextField @bind-Value="_keyword"
+                     @bind-Value:after="ApplyFiltersAsync"
+                     Placeholder="@L["Ticketing:SearchTickets"]" />
+        <SbButton Color="SbColor.Primary" OnClick="@CreateTicketAsync">@L["Ticketing:CreateTicket"]</SbButton>
+    </div>
+
+    <SbCard>
+        <ChildContent>
+            <SbDataGrid TItem="TicketListDto"
+                        @ref="_gridRef"
+                        ItemsProvider="LoadTicketsDataAsync"
+                        Loading="@IsOperationLoading(LoadingKeys.LoadTickets)"
+                        PageIndex="@_pageIndex"
+                        PageSize="@_pageSize"
+                        TotalCount="@_totalCount"
+                        PageIndexChanged="@OnPageIndexChangedAsync"
+                        PageSizeChanged="@OnPageSizeChangedAsync"
+                        KeySelector="@(item => item.Id.ToString())"
+                        ShowFilterRow="false"
+                        ShowColumnChooser="false"
+                        SelectionMode="SbSelectionMode.None">
+                <ChildContent>
+                    <SbColumn TItem="TicketListDto" Field="Subject" Title="@L["Ticketing:Subject"]" Sortable="true" Filterable="true">
+                        <CellTemplate Context="cellContext">
+                            <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Wrap="true">
+                                <SbButton Variant="SbButtonVariant.Ghost" OnClick="@(() => OpenTicketAsync(cellContext.Item.Id))">@cellContext.Item.Subject</SbButton>
+                                <TicketPaymentStateBadge PaymentState="@cellContext.Item.PaymentState" />
+                            </SbStack>
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="TicketListDto" Field="Status" Title="@L["Ticketing:Status"]" MinWidth="150px" Sortable="true" Filterable="true">
+                        <CellTemplate Context="cellContext">
+                            <SbBadge Color="@TicketWorkflowStatusLook.Color(cellContext.Item)">@PortalStatusText(cellContext.Item)</SbBadge>
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="TicketListDto" Field="CreationTime" Title="@L["Ticketing:CreatedAt"]" MinWidth="160px" Sortable="true" Filterable="true">
+                        <CellTemplate Context="cellContext">
+                            <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">
+                                @FormatDisplayTime(cellContext.Item.CreationTime)
+                            </SbText>
+                        </CellTemplate>
+                    </SbColumn>
+                </ChildContent>
+            </SbDataGrid>
+        </ChildContent>
+    </SbCard>
+</SbStack>

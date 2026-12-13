@@ -1,0 +1,56 @@
+@page "/panel/portal/helpdesk/my-tickets/new"
+@attribute [Authorize(Policy = TicketingPermissions.Tickets.My)]
+@inherits TicketingComponentBase
+
+<SbStack Direction="SbStackDirection.Column" Gap="4">
+    <SbCard>
+        <ChildContent>
+            <SbStack Direction="SbStackDirection.Column" Gap="3">
+                <SbHeading Level="5">@L["Ticketing:CreateTicket"]</SbHeading>
+
+                <SbSimpleSelect TValue="string"
+                                Value="@_picker.ProjectId"
+                                ValueChanged="@OnProjectChanged"
+                                Disabled="@_picker.Loading"
+                                Label="@L["Ticketing:IntakeChooseProject"]">
+                    @if (_picker.Loading)
+                    {
+                        <SbSelectOption TValue="string" Value="@string.Empty" Disabled="true">@L["Ticketing:ProjectsLoading"]</SbSelectOption>
+                    }
+                    else if (_picker.AllowNoProject)
+                    {
+                        <SbSelectOption TValue="string" Value="@string.Empty">@L["Ticketing:NoProject"]</SbSelectOption>
+                    }
+                    @foreach (var project in _picker.Projects)
+                    {
+                        <SbSelectOption TValue="string" Value="@project.Id.ToString("D")">@project.Name</SbSelectOption>
+                    }
+                </SbSimpleSelect>
+                @if (_picker.ProjectRequired)
+                {
+                    <p role="alert">@L["Ticketing:ProjectRequired"]</p>
+                }
+                @if (!string.IsNullOrWhiteSpace(_picker.InitialStatusName))
+                {
+                    <p>@L["Ticketing:InitialStatus"]: @_picker.InitialStatusName</p>
+                }
+                <TicketIntakeWalk ProjectId="@_selectedProjectId" PendingChanged="@OnIntakePending" DraftIdChanged="@OnIntakeDraft" />
+
+                <CascadingValue Value="_fieldErrors">
+                    <SbTextField TValue="string" @ref="_subjectField" @bind-Value="_subject" Label="@L["Ticketing:Subject"]" Placeholder="@L["Ticketing:Subject"]" Required="true" />
+                    <SbTextArea @ref="_descriptionField" @bind-Value="_description" Label="@L["Ticketing:Description"]" Placeholder="@L["Ticketing:Description"]" Rows="6" Required="true" Error="@(_descriptionError != null)" ErrorMessage="@_descriptionError" />
+                </CascadingValue>
+                @if (_intakePending)
+                {
+                    <p role="alert">@L[TicketingErrorCodes.IntakeRequired]</p>
+                }
+                <TicketCommentComposer @ref="_attachments" AttachOnly="true" UsePortalApi="true" ShowInternalNoteToggle="false" AllowLocation="false" />
+
+                <SbStack Direction="SbStackDirection.Row" Gap="2">
+                    <SbButton Color="SbColor.Primary" OnClick="@CreateAsync" Disabled="@_intakePending" Loading="@IsOperationLoading(LoadingKeys.Create)">@L["Ticketing:CreateTicket"]</SbButton>
+                    <SbButton Variant="SbButtonVariant.Outline" OnClick="@CancelAsync">@L["Ticketing:Cancel"]</SbButton>
+                </SbStack>
+            </SbStack>
+        </ChildContent>
+    </SbCard>
+</SbStack>

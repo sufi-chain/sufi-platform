@@ -1,0 +1,87 @@
+@inherits KnowledgeBaseComponentBase
+
+<SbStack Direction="SbStackDirection.Column" Gap="3">
+    <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Justify="SbJustify.SpaceBetween">
+        <SbHeading Level="6">@L["KnowledgeBase:MediaGallery"]</SbHeading>
+        <AuthorizeView Policy="@KnowledgeBasePermissions.Articles.ManageAttachments">
+            <SbButton Variant="SbButtonVariant.Solid" 
+                      Size="SbSize.Sm" 
+                      OnClick="OpenUploadDialogAsync">
+                <StartIcon><SbIcon Name="upload" Size="SbSize.Sm" /></StartIcon>
+                <ChildContent>@L["KnowledgeBase:UploadFile"]</ChildContent>
+            </SbButton>
+        </AuthorizeView>
+    </SbStack>
+
+    @if (_attachments.Count == 0)
+    {
+        <SbCard Outlined="true">
+            <SbStack Direction="SbStackDirection.Column" Gap="2" Align="SbAlign.Center" Class="py-4">
+                <SbIcon Name="image" Size="SbSize.Xl" Color="SbColor.Muted" />
+                <SbText Color="SbColor.Muted">@L["KnowledgeBase:NoAttachments"]</SbText>
+            </SbStack>
+        </SbCard>
+    }
+    else
+    {
+        <SbGrid Columns="1" ColumnsSm="2" Gap="3">
+            @foreach (var attachment in _attachments)
+            {
+                <SbCard Outlined="true">
+                    <SbStack Direction="SbStackDirection.Column" Gap="2">
+                        <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center">
+                            <SbIcon Name="@GetFileIcon(attachment.MimeType)" Color="SbColor.Primary" />
+                            <div style="flex: 1; min-width: 0;">
+                                <SbText Weight="SbFontWeight.Medium" style="word-break: break-all;">
+                                    @attachment.FileName
+                                </SbText>
+                                <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">
+                                    @FormatFileSize(attachment.FileSize)
+                                </SbText>
+                            </div>
+                            <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => InsertMarkdownAsync(attachment))">
+                                @(IsImage(attachment.MimeType) ? L["KnowledgeBase:InsertImage"] : L["KnowledgeBase:InsertLink"])
+                            </SbButton>
+                            <AuthorizeView Policy="@KnowledgeBasePermissions.Articles.ManageAttachments">
+                                <SbIconButton AriaLabel="@L["Delete"]" 
+                                              OnClick="@(() => DeleteAttachmentAsync(attachment.FileId))"
+                                              Disabled="@IsOperationLoading($"delete-{attachment.FileId}")">
+                                    <Icon><SbIcon Name="trash" Size="SbSize.Sm" /></Icon>
+                                </SbIconButton>
+                            </AuthorizeView>
+                        </SbStack>
+                        
+                        @if (IsImage(attachment.MimeType) && !string.IsNullOrEmpty(attachment.Url))
+                        {
+                            <img src="@attachment.Url" 
+                                 alt="@attachment.FileName" 
+                                 style="max-width: 100%; height: auto; border-radius: 4px;" />
+                        }
+                    </SbStack>
+                </SbCard>
+            }
+        </SbGrid>
+    }
+</SbStack>
+
+<SbDialog Open="@_uploadDialogOpen" OpenChanged="@OnUploadDialogOpenChangedAsync" Size="SbDialogSize.Md" Title="@L["KnowledgeBase:UploadFile"]">
+    <ChildContent>
+        <PublicFileUploader StructureKey="@KnowledgeBaseConsts.ArticleAttachmentStructureKey"
+                            FolderPath="@HelpDeskConsts.ArticleFolderForProject(ProjectKey)"
+                            EntityType="@KnowledgeBaseConsts.ArticleAttachmentEntityType"
+                            EntityId="@ArticleId"
+                            AutoConfirm="true"
+                            AllowMultiple="true"
+                            MaxFileSize="@(100 * 1024 * 1024)"
+                            Title="@L["KnowledgeBase:SelectFile"]"
+                            Description="@L["KnowledgeBase:DragFilesHere"]"
+                            BrowseButtonText="@L["KnowledgeBase:BrowseFiles"]"
+                            Uploaded="OnFilesUploadedAsync"
+                            UploadFailed="OnFileUploadFailedAsync" />
+    </ChildContent>
+    <Footer>
+        <SbButton Variant="SbButtonVariant.Ghost" OnClick="CloseUploadDialogAsync">
+            @L["Close"]
+        </SbButton>
+    </Footer>
+</SbDialog>

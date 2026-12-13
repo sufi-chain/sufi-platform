@@ -1,0 +1,39 @@
+@inherits TicketingComponentBase
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.IssueTypes
+
+<SbStack Direction="SbStackDirection.Column" Gap="3">
+    <SbSimpleSelect TValue="string"
+                    Value="@IssueTypeId"
+                    ValueChanged="@OnTypeChanged"
+                    Disabled="@(!HasProject || _types.Count == 0)"
+                    Label="@L["Ticketing:IssueType"]">
+        <SbSelectOption TValue="string" Value="@string.Empty">@L["Ticketing:IssueType"]</SbSelectOption>
+        @foreach (var type in _types)
+        {
+            <SbSelectOption TValue="string" Value="@type.Id.ToString("D")">@IssueTypeLabels.Name(type, L)</SbSelectOption>
+        }
+    </SbSimpleSelect>
+
+    @if (_parentTypes.Count > 0)
+    {
+        <SbSimpleSelect TValue="string"
+                        Value="@ParentTicketId"
+                        ValueChanged="@OnParentChanged"
+                        Label="@L["Ticketing:ParentTicket"]">
+            <SbSelectOption TValue="string" Value="@string.Empty">@L["Ticketing:NoParent"]</SbSelectOption>
+            @foreach (var parent in _parents)
+            {
+                <SbSelectOption TValue="string" Value="@parent.Id.ToString("D")">@parent.Number — @parent.Subject</SbSelectOption>
+            }
+        </SbSimpleSelect>
+    }
+
+    @if (Fields.Count > 0)
+    {
+        <SbHeading Level="6">@L["Ticketing:CustomFields"]</SbHeading>
+        @foreach (var field in Fields)
+        {
+            <SbTextField TValue="string" @bind-Value="field.Value" Label="@field.Label" />
+        }
+    }
+</SbStack>

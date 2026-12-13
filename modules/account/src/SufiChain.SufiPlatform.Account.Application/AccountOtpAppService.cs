@@ -303,6 +303,7 @@ public class AccountOtpAppService : SufiApplicationService, IAccountOtpAppServic
             input.UserName,
             email,
             CurrentTenant.Id);
+        PortalUserClaims.Tag(user, GuidGenerator);
 
         await LazyServiceProvider.LazyGetRequiredService<IOptions<IdentityOptions>>().SetAsync();
         (await UserManager.CreateAsync(user, input.Password)).CheckErrors();

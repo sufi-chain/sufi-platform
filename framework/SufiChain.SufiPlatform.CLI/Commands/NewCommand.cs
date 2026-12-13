@@ -38,7 +38,7 @@ public class NewCommand : AsyncCommand<NewCommand.Settings>
         public string SolutionKindStr { get; set; } = "layered";
 
         [CommandOption("--multi-tenancy")]
-        [Description("Enable multi-tenancy (forces tenants module)")]
+        [Description("Ignored. Open-source hosts are single-organization. Multi-tenant onboarding is available at https://sufichain.com")]
         public bool MultiTenancy { get; set; }
 
         [CommandOption("--ef-provider")]
@@ -365,10 +365,9 @@ public class NewCommand : AsyncCommand<NewCommand.Settings>
             }
         }
         
-        // Step 4 -- Multi-tenancy
-        settings.MultiTenancy = AnsiConsole.Prompt(
-            new ConfirmationPrompt("[green]?[/] Enable multi-tenancy?")
-                { DefaultValue = true });
+        // Open-source hosts are single-organization. The wizard does not offer tenant onboarding.
+        settings.MultiTenancy = false;
+        AnsiConsole.MarkupLine("[grey]Open-source hosts run as a single organization. Multi-tenant onboarding is available through hosted Sufi Cloud SaaS or a custom Enterprise license at https://sufichain.com[/]");
 
         if (settings.Tiered)
         {
@@ -501,8 +500,8 @@ public class NewCommand : AsyncCommand<NewCommand.Settings>
         // AuthServer is implied by tiered
         var includeAuthServer = isTiered;
         
-        // Multi-tenancy
-        var isMultiTenancyEnabled = settings.MultiTenancy;
+        // Open-source generation stays host-only even when --multi-tenancy is passed.
+        var isMultiTenancyEnabled = false;
         
         // EF sub-provider
         EfProviderKind? efProvider = null;

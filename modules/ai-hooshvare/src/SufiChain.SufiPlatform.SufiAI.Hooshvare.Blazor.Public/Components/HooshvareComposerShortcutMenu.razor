@@ -1,0 +1,213 @@
+@using SufiChain.SufiBlazor.Components.Overlays
+
+@using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare
+
+@inherits AIHooshvarePublicComponentBase
+
+
+
+@if (ShowTrigger)
+
+{
+
+    <SbMenu @bind-Open="_open" Placement="SbPlacement.TopEnd" Class="hooshvare-composer-shortcut-menu">
+
+        <AnchorContent>
+
+            <SbIconButton Type="button"
+                          Class="hooshvare-composer-shortcut-button"
+                          Title="@L["Hooshvare:ShortcutPrompts"]"
+                          AriaLabel="@L["Hooshvare:ShortcutPrompts"]"
+                          aria-haspopup="menu"
+                          aria-expanded="@(_open ? "true" : "false")"
+                          Disabled="@Disabled"
+                          OnClick="Toggle">
+                <SbIcon Name="clipboard-list" Size="SbSize.Sm" />
+            </SbIconButton>
+
+        </AnchorContent>
+
+        <ChildContent>
+
+            @if (EffectiveShortcuts.Count == 0)
+
+            {
+
+                <div class="hooshvare-composer-shortcut-menu__empty">@L["Hooshvare:NoShortcuts"]</div>
+
+            }
+
+            else
+
+            {
+
+                @foreach (var shortcut in EffectiveShortcuts)
+
+                {
+
+                    <SbMenuItem @key="shortcut" Text="@shortcut" OnClick="@(() => SelectAsync(shortcut))" />
+
+                }
+
+            }
+
+
+
+            @if (CanManage)
+
+            {
+
+                <SbMenuItem Class="hooshvare-composer-shortcut-menu__manage"
+
+                            Text="@L["Hooshvare:ManageShortcuts"]"
+
+                            OnClick="OpenManage">
+
+                    <Icon><SbIcon Name="sliders" Size="SbSize.Sm" /></Icon>
+
+                </SbMenuItem>
+
+            }
+
+        </ChildContent>
+
+    </SbMenu>
+
+}
+
+
+
+<SbDialog Open="@_manageOpen"
+
+          OpenChanged="OnManageOpenChanged"
+
+          Title="@L["Hooshvare:ManageShortcuts"]"
+
+          Size="SbDialogSize.Md"
+
+          Class="hooshvare-composer-shortcut-manage">
+
+    <ChildContent>
+
+        <p class="hooshvare-composer-shortcut-manage__hint">@L["Hooshvare:ManageShortcutsHint"]</p>
+
+
+
+        @if (_draft.Count == 0)
+
+        {
+
+            <SbEmptyState Title="@L["Hooshvare:NoShortcuts"]"
+
+                          Description="@L["Hooshvare:NoShortcutsHint"]">
+
+                <Icon><SbIcon Name="sparkles" Size="SbSize.Lg" /></Icon>
+
+            </SbEmptyState>
+
+        }
+
+        else
+
+        {
+
+            <div class="hooshvare-composer-shortcut-manage__list" role="list">
+
+                @foreach (var item in _draft)
+
+                {
+
+                    <div @key="item" class="hooshvare-composer-shortcut-manage__row" role="listitem">
+
+                        <SbTextField TValue="string"
+
+                                     @bind-Value="item.Text"
+
+                                     Disabled="@_busy"
+
+                                     aria-label="@L["Hooshvare:ShortcutPrompt"]" />
+
+                        <SbIconButton AriaLabel="@L["Hooshvare:RemoveShortcut"]"
+
+                                      Disabled="@_busy"
+
+                                      OnClick="@(() => RemoveDraft(item))">
+
+                            <Icon><SbIcon Name="trash" Size="SbSize.Sm" /></Icon>
+
+                        </SbIconButton>
+
+                    </div>
+
+                }
+
+            </div>
+
+        }
+
+
+
+        <div class="hooshvare-composer-shortcut-manage__add">
+
+            <SbTextField TValue="string"
+
+                         @bind-Value="_newPrompt"
+
+                         Placeholder="@L["Hooshvare:ShortcutPromptsPlaceholder"]"
+
+                         Disabled="@(_busy || !CanAdd)"
+
+                         aria-label="@L["Hooshvare:AddShortcut"]" />
+
+            <SbButton Variant="SbButtonVariant.Outline"
+
+                      Disabled="@(_busy || !CanAdd || string.IsNullOrWhiteSpace(_newPrompt))"
+
+                      OnClick="AddDraft">
+
+                <StartIcon><SbIcon Name="plus" Size="SbSize.Sm" /></StartIcon>
+
+                <ChildContent>@L["Hooshvare:AddShortcut"]</ChildContent>
+
+            </SbButton>
+
+        </div>
+
+    </ChildContent>
+
+    <Footer>
+
+        @if (_isCustomized)
+
+        {
+
+            <SbButton Variant="SbButtonVariant.Ghost"
+
+                      Size="SbSize.Sm"
+
+                      Disabled="@_busy"
+
+                      OnClick="ResetManageAsync">
+
+                @L["Hooshvare:ResetShortcuts"]
+
+            </SbButton>
+
+        }
+
+        <SbButton Variant="SbButtonVariant.Outline" Size="SbSize.Sm" Disabled="@_busy" OnClick="CloseManage">
+
+            @L["Hooshvare:Close"]
+
+        </SbButton>
+
+        <SbButton Variant="SbButtonVariant.Solid" Size="SbSize.Sm" Disabled="@_busy" OnClick="SaveManageAsync">
+
+            @L["Hooshvare:SaveShortcuts"]
+
+        </SbButton>
+
+    </Footer>
+
+</SbDialog>
+

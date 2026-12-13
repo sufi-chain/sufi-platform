@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.HelpDesk.LiveChat</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.HelpDesk.LiveChat.HttpApi</PackageId>
+    <Description>HelpDesk LiveChat HTTP API.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.AspNetCore.Mvc\SufiChain.SufiPlatform.AspNetCore.Mvc.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../SufiChain.SufiPlatform.HelpDesk.LiveChat.Application.Contracts/SufiChain.SufiPlatform.HelpDesk.LiveChat.Application.Contracts.csproj" />
+    <ProjectReference Include="../../../suficom/chat/src/SufiChain.SufiPlatform.SufiCom.Chat.HttpApi/SufiChain.SufiPlatform.SufiCom.Chat.HttpApi.csproj" />
+  </ItemGroup>
+
+</Project>

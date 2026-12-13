@@ -1,0 +1,23 @@
+{
+  "--cms-color-primary": "#0067A5",
+  "--cms-color-on-primary": "#FFFFFF",
+  "--cms-color-text": "#102A3A",
+  "--cms-color-muted": "#52667A",
+  "--cms-color-background": "#FFFFFF",
+  "--cms-color-surface": "#EFF5F9",
+  "--cms-color-border": "#D6E2EA",
+  "--cms-font-body": "Vazirmatn, system-ui, -apple-system, \"Segoe UI\", Tahoma, sans-serif",
+  "--cms-font-heading": "Vazirmatn, system-ui, -apple-system, \"Segoe UI\", Tahoma, sans-serif",
+  "--cms-font-size-base": "1rem",
+  "--cms-font-size-lead": "1.25rem",
+  "--cms-font-size-hero": "clamp(2rem, 5vw, 3.25rem)",
+  "--cms-line-height": "1.65",
+  "--cms-radius": "0.75rem",
+  "--cms-shadow": "0 1px 2px rgba(16, 42, 58, 0.08)",
+  "--cms-container-width": "72rem",
+  "--cms-space-2": "0.5rem",
+  "--cms-space-3": "0.75rem",
+  "--cms-space-4": "1rem",
+  "--cms-space-5": "1.5rem",
+  "--cms-space-7": "4rem"
+}

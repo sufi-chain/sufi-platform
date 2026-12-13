@@ -1,0 +1,8 @@
+@inherits CmsBlockComponentBase
+
+@if (Segments.Count > 0)
+{
+    <CascadingValue Name="@DepthCascadeName" Value="Depth + 1" IsFixed="true">
+        <CmsSegmentsView Segments="Segments" />
+    </CascadingValue>
+}

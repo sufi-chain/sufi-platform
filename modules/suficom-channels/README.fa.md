@@ -27,4 +27,4 @@
 
 ## ماژول تجاری
 
-ارائه‌دهنده OTP تجاری جدا در `commercial-modules` است. برای نصب فقط OSS، OTP ورود را روی Kavenegar یا IdehPardazan بگذارید.
+برای نصب OSS، OTP ورود را روی Kavenegar یا IdehPardazan بگذارید.

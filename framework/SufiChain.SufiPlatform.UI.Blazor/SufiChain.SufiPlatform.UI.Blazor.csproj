@@ -31,7 +31,7 @@
 
 
   <ItemGroup Condition="Exists('..\..\..\independent-projects\sufi-blazor\src\SufiChain.SufiBlazor\SufiChain.SufiBlazor.csproj')">
-    <ProjectReference Include="..\..\..\independent-projects\sufi-blazor\src\SufiChain.SufiBlazor\SufiChain.SufiBlazor.csproj" />
+    <ProjectReference Include="../../../independent-projects/sufi-blazor/src/SufiChain.SufiBlazor/SufiChain.SufiBlazor.csproj" />
   </ItemGroup>
 
   <ItemGroup Condition="!Exists('..\..\..\independent-projects\sufi-blazor\src\SufiChain.SufiBlazor\SufiChain.SufiBlazor.csproj')">

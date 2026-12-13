@@ -1,0 +1,29 @@
+@namespace SufiChain.SufiPlatform.SufiCMS.Blazor.Settings
+@using SufiChain.SufiPlatform.Settings.Blazor.Settings
+@using SufiChain.SufiBlazor.Components.Feedback
+@using SufiChain.SufiBlazor.Components.Forms
+@using SufiChain.SufiBlazor.Components.Layout
+@using SufiChain.SufiPlatform.SufiCMS.Settings
+@inherits CMSComponentBase
+@implements IEditableSettingGroup
+
+<CascadingValue Value="SaveFieldErrors" IsFixed="false">
+    <SbStack Gap="4">
+        @if (IsOperationLoading(LoadingKeys.Load))
+        {
+            <div class="text-center py-4">
+                <SbProgress Indeterminate="true" aria-label="@L["Loading"]" Type="SbProgressType.Circular" />
+            </div>
+        }
+        else
+        {
+            <div class="sb-settings-fields">
+                <SbTextField @bind-Value="_settings.HooshvareSiteBuilder" Label="@L["Settings:Cms:SiteBuilder"]" dir="ltr" />
+                <SbTextField @bind-Value="_settings.HooshvareWriter" Label="@L["Settings:Cms:Writer"]" dir="ltr" />
+                <SbTextField @bind-Value="_settings.HooshvareSiteOps" Label="@L["Settings:Cms:SiteOps"]" dir="ltr" />
+                <SbSwitch @bind-Value="_settings.EngagementEnabled" Label="@L["Settings:Cms:Engagement"]" />
+                <SbSwitch @bind-Value="_settings.PublicHostTenantSites" Disabled="@CurrentTenant.IsAvailable" Label="@L["Settings:Cms:PublicHost"]" HelperText="@(CurrentTenant.IsAvailable ? L["Settings:Cms:PublicHost:HostOnly"].Value : string.Empty)" />
+            </div>
+        }
+    </SbStack>
+</CascadingValue>

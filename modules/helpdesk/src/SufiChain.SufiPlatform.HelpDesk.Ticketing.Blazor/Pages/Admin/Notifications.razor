@@ -1,0 +1,18 @@
+@attribute [Authorize(Policy = TicketingPermissions.ManageNotifications)]
+@inherits TicketingComponentBase
+
+<SufiPageToolbar>
+    <HelpDeskToolbarBack />
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@RefreshAsync">
+        <StartIcon><SbIcon Name="refresh" /></StartIcon>
+        <ChildContent>@L["Refresh"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+<SbStack Direction="SbStackDirection.Column" Gap="4">
+    @if (!HelpDeskEmbedded)
+    {
+        <SbAlert Severity="SbAlertSeverity.Info">@L["Ticketing:GlobalNotificationsDescription"]</SbAlert>
+    }
+    <NotificationPreferenceMatrix ProjectId="@null" ShowInheritedColumn="false" @ref="_matrix" />
+</SbStack>

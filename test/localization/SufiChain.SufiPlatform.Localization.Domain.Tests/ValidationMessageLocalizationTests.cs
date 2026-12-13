@@ -269,7 +269,7 @@ public class ValidationMessageLocalizationTests
         {
             var candidate = Path.Combine(
                 dir.FullName,
-                "pro-modules",
+                "modules",
                 "finance",
                 "src",
                 "SufiChain.SufiPlatform.SufiFinance.Domain.Shared",

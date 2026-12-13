@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.HelpDesk</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SufiChain.SufiPlatform.HelpDesk.TestBase/SufiChain.SufiPlatform.HelpDesk.TestBase.csproj" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.HelpDesk.MongoDB/SufiChain.SufiPlatform.HelpDesk.MongoDB.csproj" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.HelpDesk.Ticketing.MongoDB/SufiChain.SufiPlatform.HelpDesk.Ticketing.MongoDB.csproj" />
+    <PackageReference Include="Mongo2Go" Version="$(Mongo2GoVersion)" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNetTestSdkVersion)" />
+    <PackageReference Include="xunit" Version="$(XunitVersion)" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="$(XunitRunnerVisualStudioVersion)" PrivateAssets="All" />
+    <PackageReference Include="Shouldly" Version="$(ShouldlyVersion)" />
+  </ItemGroup>
+</Project>

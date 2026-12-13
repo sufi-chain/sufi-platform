@@ -1,0 +1,283 @@
+@inherits SufiFormsPublicComponentBase
+@using SufiChain.SufiBlazor.Utilities.DateUtils
+@using SufiChain.SufiPlatform.SufiForms.Enums
+@using SufiChain.SufiPlatform.SufiForms.Forms.Dtos
+@using SufiChain.SufiPlatform.Tags.Blazor.Components
+@using SufiChain.SufiPlatform.Tags.Tags
+@using SufiChain.SufiPlatform.Users.Blazor.Public.Components
+@using SufiChain.SufiPlatform.Identity.Blazor.Public.Components
+
+@switch (Field.FieldType)
+{
+    case FormFieldType.Section:
+        <SbHeading Level="6">@Field.DisplayName</SbHeading>
+        break;
+    case FormFieldType.Divider:
+        <hr />
+        break;
+    case FormFieldType.HelpText:
+        <SbText Color="SbColor.Info">@Field.DisplayName</SbText>
+        break;
+    case FormFieldType.PageBreak:
+        <hr style="border-top: 2px dashed;" />
+        break;
+
+    case FormFieldType.TextArea:
+        <SbTextArea Label="@Field.DisplayName"
+                    Value="@GetTextValue()"
+                    ValueChanged="@((string? v) => SetTextValueAsync(v))"
+                    ValueExpression="@GetTextValueExpression()"
+                    Rows="4"
+                    Required="@Field.IsRequired" />
+        break;
+    case FormFieldType.RichText:
+    case FormFieldType.Html:
+        <SbStack Gap="1">
+            <SbText Variant="SbTextVariant.Caption" Weight="SbFontWeight.Medium">@Field.DisplayName</SbText>
+            <SbRichTextEditor Value="@GetTextValue()"
+                              ValueChanged="@((string? v) => SetTextValueAsync(v))"
+                              ContentFormat="SbContentFormat.Html"
+                              Layout="SbEditorLayout.Compact"
+                              MinHeight="160px" />
+        </SbStack>
+        break;
+    case FormFieldType.Markdown:
+        <SbStack Gap="1">
+            <SbText Variant="SbTextVariant.Caption" Weight="SbFontWeight.Medium">@Field.DisplayName</SbText>
+            <SbRichTextEditor Value="@GetTextValue()"
+                              ValueChanged="@((string? v) => SetTextValueAsync(v))"
+                              ContentFormat="SbContentFormat.Markdown"
+                              Layout="SbEditorLayout.Compact"
+                              MinHeight="160px" />
+        </SbStack>
+        break;
+    case FormFieldType.Code:
+        <SbStack Gap="1">
+            <SbText Variant="SbTextVariant.Caption" Weight="SbFontWeight.Medium">@Field.DisplayName</SbText>
+            <SbCodeEditor Value="@(GetTextValue() ?? string.Empty)"
+                          ValueChanged="@((string v) => SetTextValueAsync(v))"
+                          Language="@ResolveCodeLanguage()"
+                          MinHeight="160px" />
+        </SbStack>
+        break;
+
+    case FormFieldType.Color:
+        <SbColorPicker Label="@Field.DisplayName"
+                       Value="@GetTextValue()"
+                       ValueChanged="@((string? v) => SetTextValueAsync(v))"
+                       Required="@Field.IsRequired" />
+        break;
+
+    case FormFieldType.Password:
+        <SbTextField Label="@Field.DisplayName"
+                     Value="@GetTextValue()"
+                     ValueChanged="@((string? v) => SetTextValueAsync(v))"
+                     ValueExpression="@GetTextValueExpression()"
+                     Type="password"
+                     Required="@Field.IsRequired" />
+        break;
+
+    case FormFieldType.Boolean:
+    case FormFieldType.Checkbox:
+    case FormFieldType.Switch:
+    case FormFieldType.Consent:
+        <SbCheckbox Label="@Field.DisplayName"
+                    Value="@GetBoolValue()"
+                    ValueChanged="@((bool v) => SetValueAsync(v))" />
+        break;
+
+    case FormFieldType.TriState:
+        <SbSimpleSelect TValue="string"
+                        Value="@GetTriStateValue()"
+                        ValueChanged="@((string? v) => SetTriStateValueAsync(v))"
+                        Label="@Field.DisplayName">
+            <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["Forms.Boolean.NotSet"]" />
+            <SbSelectOption TValue="string" Value="@("true")" Text="@L["Forms.Boolean.True"]" />
+            <SbSelectOption TValue="string" Value="@("false")" Text="@L["Forms.Boolean.False"]" />
+        </SbSimpleSelect>
+        break;
+
+    case FormFieldType.Date:
+    case FormFieldType.JalaliDate:
+        <SbDatePicker Label="@Field.DisplayName"
+                      Value="@GetDateOnlyValue()"
+                      ValueChanged="@SetDateOnlyValueAsync"
+                      CalendarSystem="@(Field.FieldType == FormFieldType.JalaliDate ? SbCalendarSystem.Persian : (SbCalendarSystem?)null)" />
+        break;
+
+    case FormFieldType.Time:
+        <SbTimePicker Label="@Field.DisplayName"
+                      Value="@GetTimeOnlyValue()"
+                      ValueChanged="@SetTimeOnlyValueAsync"
+                      Required="@Field.IsRequired" />
+        break;
+
+    case FormFieldType.DateTime:
+    case FormFieldType.JalaliDateTime:
+        <SbTextField Label="@Field.DisplayName"
+                     Value="@GetTextValue()"
+                     ValueChanged="@((string? v) => SetTextValueAsync(v))"
+                     ValueExpression="@GetTextValueExpression()"
+                     Type="datetime-local"
+                     Placeholder="@GetPlaceholder("YYYY-MM-DDTHH:mm")"
+                     Required="@Field.IsRequired" />
+        break;
+
+    case FormFieldType.Integer:
+    case FormFieldType.Year:
+        <SbNumberField TNumber="int"
+                       Label="@Field.DisplayName"
+                       Value="@GetIntValue()"
+                       ValueChanged="@((int v) => SetIntValueAsync(v))"
+                       Min="@GetIntMin()"
+                       Max="@GetIntMax()"
+                       Required="@Field.IsRequired" />
+        break;
+
+    case FormFieldType.Decimal:
+    case FormFieldType.Percentage:
+    case FormFieldType.Progress:
+    case FormFieldType.Rating:
+        @if (Field.FieldType == FormFieldType.Rating)
+        {
+            <SbNumberField TNumber="int"
+                           Label="@Field.DisplayName"
+                           Value="@GetIntValue()"
+                           ValueChanged="@((int v) => SetIntValueAsync(v))"
+                           Min="1"
+                           Max="@GetRatingMax()"
+                           Step="1"
+                           Required="@Field.IsRequired" />
+        }
+        else
+        {
+            <SbNumberField TNumber="decimal"
+                           Label="@Field.DisplayName"
+                           Value="@GetDecimalValue()"
+                           ValueChanged="@((decimal v) => SetDecimalValueAsync(v))"
+                           Min="@GetDecimalMin()"
+                           Max="@GetDecimalMax()"
+                           Step="@GetDecimalStep()"
+                           Required="@Field.IsRequired" />
+        }
+        break;
+
+    case FormFieldType.Email:
+        <SbTextField Label="@Field.DisplayName"
+                     Value="@GetTextValue()"
+                     ValueChanged="@((string? v) => SetTextValueAsync(v))"
+                     ValueExpression="@GetTextValueExpression()"
+                     Placeholder="user@example.com"
+                     Required="@Field.IsRequired" />
+        break;
+
+    case FormFieldType.Phone:
+        <SbTextField Label="@Field.DisplayName"
+                     Value="@GetTextValue()"
+                     ValueChanged="@((string? v) => SetTextValueAsync(v))"
+                     ValueExpression="@GetTextValueExpression()"
+                     Placeholder="+1234567890"
+                     Required="@Field.IsRequired" />
+        break;
+
+    case FormFieldType.Url:
+        <SbTextField Label="@Field.DisplayName"
+                     Value="@GetTextValue()"
+                     ValueChanged="@((string? v) => SetTextValueAsync(v))"
+                     ValueExpression="@GetTextValueExpression()"
+                     Placeholder="https://"
+                     Required="@Field.IsRequired" />
+        break;
+
+    case FormFieldType.Select:
+    case FormFieldType.Radio:
+    case FormFieldType.Status:
+        <SbSimpleSelect TValue="string"
+                        Value="@GetTextValue()"
+                        ValueChanged="@((string? v) => SetTextValueAsync(v))"
+                        Label="@Field.DisplayName">
+            <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["Forms.SelectOption"]" />
+            @foreach (var option in GetOptions())
+            {
+                <SbSelectOption TValue="string" Value="@option.Key" Text="@option.Label" />
+            }
+        </SbSimpleSelect>
+        break;
+
+    case FormFieldType.MultiSelect:
+    case FormFieldType.CheckboxGroup:
+        <SbStack Gap="2">
+            <SbText Variant="SbTextVariant.Caption" Weight="SbFontWeight.Medium">@Field.DisplayName</SbText>
+            @foreach (var option in GetOptions())
+            {
+                var capturedKey = option.Key;
+                <SbCheckbox Label="@option.Label"
+                            Value="@IsMultiSelected(capturedKey)"
+                            ValueChanged="@((bool v) => ToggleMultiSelectAsync(capturedKey, v))" />
+            }
+        </SbStack>
+        break;
+
+    case FormFieldType.Tag:
+        <TagPicker Scope="@TagScope"
+                   Label="@Field.DisplayName"
+                   MaxTags="1"
+                   Required="@Field.IsRequired"
+                   SelectedItems="@GetTagSelectedItems()"
+                   SelectedItemsChanged="@((IReadOnlyList<TagDto> tags) => SetTagValueAsync(tags, false))" />
+        break;
+
+    case FormFieldType.Tags:
+        <TagPicker Scope="@TagScope"
+                   Label="@Field.DisplayName"
+                   Required="@Field.IsRequired"
+                   SelectedItems="@GetTagSelectedItems()"
+                   SelectedItemsChanged="@((IReadOnlyList<TagDto> tags) => SetTagValueAsync(tags, true))" />
+        break;
+
+    case FormFieldType.UserLookup:
+        <SufiUserSelect Label="@Field.DisplayName"
+                        UserId="@GetGuidValue()"
+                        UserIdChanged="@((Guid? v) => SetGuidValueAsync(v))" />
+        break;
+
+    case FormFieldType.UsersLookup:
+        <SufiUserMultiSelect Label="@Field.DisplayName"
+                             UserIds="@GetGuidListValue()"
+                             UserIdsChanged="@((IReadOnlyList<Guid> v) => SetGuidListValueAsync(v))" />
+        break;
+
+    case FormFieldType.OrganizationUnitLookup:
+        <SufiOrganizationUnitSelect Label="@Field.DisplayName"
+                                    OrganizationUnitId="@GetGuidValue()"
+                                    OrganizationUnitIdChanged="@((Guid? v) => SetGuidValueAsync(v))" />
+        break;
+
+    case FormFieldType.OrganizationUnitsLookup:
+        <PublicGuidMultiLookupField Label="@Field.DisplayName"
+                                    SelectedIds="@GetGuidListValue()"
+                                    SelectedIdsChanged="@((IReadOnlyList<Guid> v) => SetGuidListValueAsync(v))"
+                                    Mode="PublicGuidMultiLookupMode.OrganizationUnit" />
+        break;
+
+    case FormFieldType.RoleLookup:
+        <SufiRoleSelect Label="@Field.DisplayName"
+                        RoleId="@GetGuidValue()"
+                        RoleIdChanged="@((Guid? v) => SetGuidValueAsync(v))" />
+        break;
+
+    case FormFieldType.RolesLookup:
+        <PublicGuidMultiLookupField Label="@Field.DisplayName"
+                                    SelectedIds="@GetGuidListValue()"
+                                    SelectedIdsChanged="@((IReadOnlyList<Guid> v) => SetGuidListValueAsync(v))"
+                                    Mode="PublicGuidMultiLookupMode.Role" />
+        break;
+
+    default:
+        <SbTextField Label="@Field.DisplayName"
+                     Value="@GetTextValue()"
+                     ValueChanged="@((string? v) => SetTextValueAsync(v))"
+                     ValueExpression="@GetTextValueExpression()"
+                     Required="@Field.IsRequired" />
+        break;
+}

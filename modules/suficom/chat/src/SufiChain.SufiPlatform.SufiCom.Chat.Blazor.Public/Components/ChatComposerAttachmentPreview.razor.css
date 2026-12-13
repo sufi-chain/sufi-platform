@@ -1,0 +1,46 @@
+.chat-composer-preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.chat-composer-preview__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: var(--sb-color-primary-50);
+    font-size: 0.8125rem;
+}
+
+.chat-composer-preview__remove {
+    line-height: 1;
+}
+
+.chat-composer-preview__voice {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.35rem 0.55rem;
+    border-radius: 0.75rem;
+    background: var(--sb-color-primary-50);
+}
+
+.chat-composer-preview__voice audio {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 2rem;
+}
+
+.chat-composer-preview__voice-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    font-size: 0.75rem;
+}
+
+.chat-composer-preview__hint {
+    color: var(--sb-color-text-muted);
+}

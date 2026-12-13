@@ -1,0 +1,96 @@
+@page "/panel/portal/finance/invoices"
+@attribute [Authorize(Policy = SufiFinanceInvoicingPermissions.Default)]
+@inherits SufiFinanceInvoicingComponentBase
+
+<SufiPageToolbar>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@RefreshAsync"><StartIcon><SbIcon Name="refresh" /></StartIcon><ChildContent>@L["Refresh"]</ChildContent></SbButton>
+</SufiPageToolbar>
+
+<SbStack Direction="SbStackDirection.Column" Gap="4">
+    <SbCard><ChildContent><SbStack Direction="SbStackDirection.Row" Gap="3" Align="SbAlign.End" Wrap="true">
+        <SbTextField @bind-Value="_filter" Label="@L["Search"]" />
+        <SufiFinanceCurrencySelect Value="@_currencyCode" ValueChanged="@OnCurrencyChangedAsync" Label="@L["Invoicing:Currency"]" AllowEmpty="true" />
+        <SbSimpleSelect TValue="string" Value="@_status" ValueChanged="@OnStatusChangedAsync" Label="@L["Status"]">
+            <SbSelectOption TValue="string" Value="@string.Empty">@L["All"]</SbSelectOption>
+            @foreach (var status in Enum.GetValues<InvoiceStatus>()) { <SbSelectOption TValue="string" Value="@status.ToString()">@L[$"InvoiceStatus:{status}"]</SbSelectOption> }
+        </SbSimpleSelect>
+        <SbButton Color="SbColor.Primary" OnClick="@ApplyFiltersAsync">@L["Filter"]</SbButton>
+    </SbStack></ChildContent></SbCard>
+    <SbCard><ChildContent>
+        <SbDataGrid TItem="InvoiceDto" @ref="_grid" ItemsProvider="@LoadAsync" Loading="@IsOperationLoading(LoadingKeys.Load)"
+                    PageIndex="@_pageIndex" PageSize="@_pageSize" PageSizeOptions="@(new[] { 5, 10, 20, 25, 50, 100 })" TotalCount="@_totalCount"
+                    PageIndexChanged="@OnPageChangedAsync" PageSizeChanged="@OnPageSizeChangedAsync" KeySelector="@(item => item.Id.ToString())"
+                        ShowFilterRow="false"
+                        ShowColumnChooser="true"
+                        SelectionMode="SbSelectionMode.None"
+                        EmptyText="@L["Invoicing:NoInvoices"]">
+            <ChildContent>
+                <SbColumn TItem="InvoiceDto" Title="@L["Actions"]" Width="110px" Sortable="false"><CellTemplate Context="cell"><SbStack Direction="SbStackDirection.Row" Gap="1">
+                    <SbTooltip Text="@L["Details"]"><SbIconButton Size="SbSize.Sm" Color="SbColor.Primary" AriaLabel="@L["Details"]" OnClick="@(() => ShowDetailsAsync(cell.Item.Id))"><Icon><SbIcon Name="eye" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip>
+                    @if (_printEnabled) { <span data-print-href="@($"/panel/portal/finance/invoices/{cell.Item.Id}/print")"><SbTooltip Text="@L["Invoicing:Print"]"><SbIconButton Size="SbSize.Sm" AriaLabel="@L["Invoicing:Print"]" OnClick="@(() => OpenPrintAsync(cell.Item.Id))"><Icon><SbIcon Name="printer" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip></span> }
+                    @if (cell.Item.CanContinueManualTransfer)
+                    {
+                        <SbTooltip Text="@L["Payments:ContinueBankTransfer"]"><SbIconButton Size="SbSize.Sm" Color="SbColor.Primary" Disabled="false" AriaLabel="@L["Payments:ContinueBankTransfer"]" OnClick="@(() => ContinueManualAsync(cell.Item))"><Icon><SbIcon Name="credit-card" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip>
+                    }
+                    else
+                    {
+                        <SbTooltip Text="@L["Invoicing:Pay"]"><SbIconButton Size="SbSize.Sm" Color="SbColor.Primary" Disabled="@(!IsPayable(cell.Item.Status))" AriaLabel="@L["Invoicing:Pay"]" OnClick="@(() => OpenPayAsync(cell.Item.Id))"><Icon><SbIcon Name="credit-card" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip>
+                    }
+                </SbStack></CellTemplate></SbColumn>
+                <SbColumn TItem="InvoiceDto" Field="InvoiceNumber" Title="@L["Invoicing:Number"]" Filterable="true" Sortable="true"/>
+                <SbColumn TItem="InvoiceDto" Field="Description" Title="@L["Description"]" Filterable="true" Sortable="true"/>
+                <SbColumn TItem="InvoiceDto" Field="TotalAmount" Title="@L["Invoicing:Total"]" Filterable="true" Sortable="true"><CellTemplate Context="cell">@FormatAmount(cell.Item.TotalAmount)</CellTemplate></SbColumn>
+                <SbColumn TItem="InvoiceDto" Field="CurrencyCode" Title="@L["Invoicing:Currency"]" Filterable="true" Sortable="true"/>
+                <SbColumn TItem="InvoiceDto" Title="@L["Status"]"><CellTemplate Context="cell"><SbBadge Color="@GetStatusColor(cell.Item.Status)">@L[$"InvoiceStatus:{cell.Item.Status}"]</SbBadge></CellTemplate></SbColumn>
+            </ChildContent>
+        </SbDataGrid>
+    </ChildContent></SbCard>
+</SbStack>
+
+<SbDialog Open="@_detailsOpen" OpenChanged="@OnDetailsOpenChangedAsync" Size="SbDialogSize.Lg" Title="@L["Invoicing:Details"]">
+    <ChildContent>@if (_selected is not null) {
+        <SbStack Direction="SbStackDirection.Column" Gap="3">
+            <SbStack Direction="SbStackDirection.Row" Justify="SbJustify.SpaceBetween" Wrap="true"><SbHeading Level="5">@_selected.InvoiceNumber</SbHeading><SbBadge Color="@GetStatusColor(_selected.Status)">@L[$"InvoiceStatus:{_selected.Status}"]</SbBadge></SbStack>
+            <SbText>@_selected.Description</SbText><SbText Color="SbColor.Muted">@L["Invoicing:DueDate"]: @_selected.DueDate</SbText>
+            <SbHeading Level="5">@L["Invoicing:Lines"]</SbHeading>
+            @foreach (var line in _selected.LineItems.OrderBy(item => item.SortOrder)) {
+                <SbCard Outlined="true"><SbStack Direction="SbStackDirection.Row" Justify="SbJustify.SpaceBetween" Wrap="true"><SbText>@line.Description — @FormatAmount(line.Quantity) × @FormatAmount(line.UnitPrice)</SbText><SbText Weight="SbFontWeight.Semibold">@FormatAmount(line.TotalAmount) @_selected.CurrencyCode</SbText></SbStack><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@L["Invoicing:Tax"]: @FormatAmount(line.TaxAmount)</SbText>@if (FormatFxLine(line, _selected.CurrencyCode) is string fxLine) { <SbText Variant="SbTextVariant.BodySmall">@fxLine</SbText> }</SbCard>
+            }
+            <SbText>@FormatVatSummary(_selected)</SbText>
+            @if (_selected.RefundDue)
+            {
+                <SbAlert Severity="SbAlertSeverity.Warning">@L["Invoicing:RefundDue"]</SbAlert>
+            }
+            <SbText Weight="SbFontWeight.Semibold">@L["Invoicing:Subtotal"]: @FormatAmount(_selected.Subtotal) · @L["Invoicing:Tax"]: @FormatAmount(_selected.TaxAmount) · @L["Invoicing:Total"]: @FormatAmount(_selected.TotalAmount) @_selected.CurrencyCode</SbText>
+            <SbHeading Level="5">@L["Invoicing:PaymentAttempts"]</SbHeading>
+            @if (_selected.PaymentAttempts.Count == 0) { <SbAlert Severity="SbAlertSeverity.Info">@L["Invoicing:NoPaymentAttempts"]</SbAlert> }
+            @foreach (var attempt in _selected.PaymentAttempts.OrderByDescending(item => item.OccurredAt)) {
+                <SbCard Outlined="true"><SbText>@L[$"InvoicePaymentMethod:{attempt.Method}"] — @FormatAttemptOutcome(attempt)</SbText><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@FormatWhen(attempt.OccurredAt) · @attempt.ProviderKey</SbText>@if (FormatFxAttempt(attempt, _selected.CurrencyCode) is string fxAttempt) { <SbText Variant="SbTextVariant.BodySmall">@fxAttempt</SbText> }</SbCard>
+            }
+        </SbStack>
+    }</ChildContent>
+    <Footer>@if (_printEnabled && _selected is not null) { <SbButton Color="SbColor.Primary" OnClick="@(() => OpenPrintAsync(_selected.Id))">@L["Invoicing:Print"]</SbButton> }<SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseDetailsAsync">@L["Close"]</SbButton></Footer>
+</SbDialog>
+
+<SbDialog Open="@_payOpen" OpenChanged="@OnPayOpenChangedAsync" Size="SbDialogSize.Lg" Title="@(_continuingManual ? L["Payments:ContinueBankTransfer"] : L["Invoicing:PayInvoice"])">
+    <ChildContent>@if (_continuingManual && _gatewayPayment is not null) {
+        <SbStack Direction="SbStackDirection.Column" Gap="3">
+            <SufiChain.SufiPlatform.SufiFinance.PaymentTransport.Components.SufiPaymentTransport Transport="@_gatewayPayment.Transport" PaymentId="@_gatewayPayment.Id" TransferSubmitted="@OnTransferSubmittedAsync" />
+            @if (string.IsNullOrWhiteSpace(_gatewayPayment.ManualTransferReference))
+            {
+                <SbButton Color="SbColor.Danger" Variant="SbButtonVariant.Outline" Loading="@IsOperationLoading(LoadingKeys.Pay)" OnClick="@CancelManualAsync">@L["Payments:CancelTransfer"]</SbButton>
+            }
+        </SbStack>
+    } else if (_paymentOptions is not null) {
+        <SbStack Direction="SbStackDirection.Column" Gap="3">
+            <SbAlert Severity="SbAlertSeverity.Info">@L["Invoicing:PayableAmount"]: @FormatAmount(_paymentOptions.Amount) @_paymentOptions.CurrencyCode</SbAlert>
+            <SbCard Outlined="true"><SbText>@L["Invoicing:WalletBalance"]: @FormatAmount(_paymentOptions.WalletBalance) @_paymentOptions.CurrencyCode</SbText><SbButton Color="SbColor.Primary" Disabled="@(!_paymentOptions.WalletAvailable)" Loading="@IsOperationLoading(LoadingKeys.Pay)" OnClick="@PayWithWalletAsync">@L["Invoicing:PayWithWallet"]</SbButton></SbCard>
+            @if (_paymentOptions.Gateways.Count > 0) {
+                <SbSimpleSelect TValue="Guid" Value="@_gatewayId" ValueChanged="@OnGatewayChangedAsync" Label="@L["Invoicing:Gateway"]">@foreach (var gateway in _paymentOptions.Gateways) { <SbSelectOption TValue="Guid" Value="@gateway.Id">@gateway.Name (@gateway.ProviderKey)</SbSelectOption> }</SbSimpleSelect>
+                <SbButton Color="SbColor.Primary" Disabled="@(_gatewayId == Guid.Empty)" Loading="@IsOperationLoading(LoadingKeys.Pay)" OnClick="@PayWithGatewayAsync">@L["Invoicing:PayWithGateway"]</SbButton>
+            } else { <SbAlert Severity="SbAlertSeverity.Warning">@L["Invoicing:NoGateways"]</SbAlert> }
+            @if (_gatewayPayment is not null) { <SufiChain.SufiPlatform.SufiFinance.PaymentTransport.Components.SufiPaymentTransport Transport="@_gatewayPayment.Transport" PaymentId="@_gatewayPayment.Id" TransferSubmitted="@OnTransferSubmittedAsync" /> }
+        </SbStack>
+    }</ChildContent>
+    <Footer><SbButton Variant="SbButtonVariant.Outline" OnClick="@ClosePayAsync">@L["Close"]</SbButton></Footer>
+</SbDialog>

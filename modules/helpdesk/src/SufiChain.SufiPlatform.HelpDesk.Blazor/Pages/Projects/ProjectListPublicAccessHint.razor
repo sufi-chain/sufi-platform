@@ -1,0 +1,9 @@
+@inherits HelpDeskComponentBase
+
+@if (ShowHint)
+{
+    <SbAlert Severity="SbAlertSeverity.Info">
+        @L["HelpDesk:PublicAccessListHint"]
+        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Ghost" OnClick="@DismissAsync">@L["HelpDesk:Dismiss"]</SbButton>
+    </SbAlert>
+}

@@ -1,0 +1,40 @@
+.ticket-comment-composer__shell-host {
+    position: relative;
+}
+
+.ticket-comment-composer__conversation ::deep .sb-conversation-composer__body,
+.ticket-comment-composer__conversation ::deep .sb-conversation-composer__actions {
+    flex-wrap: wrap;
+}
+
+.ticket-comment-composer__conversation ::deep .sb-conversation-composer__field {
+    order: -1;
+    flex: 1 0 100%;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.ticket-comment-composer__conversation ::deep .sb-conversation-composer__actions-start {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    max-width: calc(100% - 4.5rem);
+}
+
+.ticket-comment-composer__conversation ::deep .sb-conversation-composer__actions-end {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    margin-inline-start: auto;
+    justify-content: flex-end;
+}
+
+.ticket-comment-composer__shell-host .ticket-composer-popover-anchor {
+    position: relative;
+}
+
+.ticket-comment-composer__shell-host .ticket-composer-popover-anchor {
+    position: relative;
+}
+
+.ticket-comment-composer__hidden-input {
+    display: none;
+}

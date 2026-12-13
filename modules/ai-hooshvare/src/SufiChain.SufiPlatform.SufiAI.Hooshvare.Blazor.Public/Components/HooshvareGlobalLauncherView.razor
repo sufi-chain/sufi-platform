@@ -1,0 +1,68 @@
+@namespace SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Components
+@using SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Launchers
+
+@if (Visible)
+{
+    <div class="hooshvare-global-launcher @(DockLeft ? "hooshvare-global-launcher--left" : "hooshvare-global-launcher--right")">
+        @if (DrawerOpen)
+        {
+            <aside class="hooshvare-global-launcher__drawer" aria-label="@AgentsTitle">
+                <div class="hooshvare-global-launcher__toolbar">
+                    <strong>@(Selected?.DisplayName ?? AgentsTitle)</strong>
+                    @if (Selected != null && Agents.Count > 1)
+                    {
+                        <button type="button" class="hooshvare-global-launcher__full-page" @onclick="BackAsync">@BackLabel</button>
+                    }
+                </div>
+                @if (Loading)
+                {
+                    <p class="hooshvare-global-agents__empty">@LoadingLabel</p>
+                }
+                else if (Selected != null)
+                {
+                    <div class="hooshvare-global-launcher__chat">
+                        @Chat
+                    </div>
+                }
+                else
+                {
+                    <HooshvareGlobalAgentList Agents="Agents"
+                                              EmptyLabel="@EmptyLabel"
+                                              Loading="false"
+                                              LoadingLabel="@LoadingLabel"
+                                              OnSelect="OnSelect" />
+                }
+            </aside>
+        }
+        <button type="button"
+                class="hooshvare-global-launcher__button"
+                aria-label="@(DrawerOpen ? CloseLabel : OpenLabel)"
+                aria-expanded="@(DrawerOpen ? "true" : "false")"
+                @onclick="ToggleAsync">
+            <HooshvareLauncherIcon />
+        </button>
+    </div>
+}
+
+@code {
+    [Parameter] public bool Visible { get; set; }
+    [Parameter] public bool DockLeft { get; set; }
+    [Parameter] public bool DrawerOpen { get; set; }
+    [Parameter] public IReadOnlyList<GlobalAiAgentChoice> Agents { get; set; } = [];
+    [Parameter] public GlobalAiAgentChoice? Selected { get; set; }
+    [Parameter] public string OpenLabel { get; set; } = string.Empty;
+    [Parameter] public string CloseLabel { get; set; } = string.Empty;
+    [Parameter] public string AgentsTitle { get; set; } = string.Empty;
+    [Parameter] public string EmptyLabel { get; set; } = string.Empty;
+    [Parameter] public bool Loading { get; set; }
+    [Parameter] public string LoadingLabel { get; set; } = string.Empty;
+    [Parameter] public string BackLabel { get; set; } = string.Empty;
+    [Parameter] public EventCallback OnToggle { get; set; }
+    [Parameter] public EventCallback<Guid> OnSelect { get; set; }
+    [Parameter] public EventCallback OnBack { get; set; }
+    [Parameter] public RenderFragment? Chat { get; set; }
+
+    private Task ToggleAsync() => OnToggle.InvokeAsync();
+
+    private Task BackAsync() => OnBack.InvokeAsync();
+}

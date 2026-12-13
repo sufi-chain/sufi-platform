@@ -1,0 +1,15 @@
+@inherits CmsBlockComponentBase
+
+@if (PageId != Guid.Empty)
+{
+    <section class="cms-engagement" aria-label="@L["Block:Engagement:Label"]">
+        @if (Context.IsPreview)
+        {
+            <p class="cms-engagement__preview" role="note">@L["Block:Engagement:PreviewNote"]</p>
+        }
+        else
+        {
+            <CmsEngagementPanel PageId="PageId" />
+        }
+    </section>
+}

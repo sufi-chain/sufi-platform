@@ -1,0 +1,85 @@
+@using SufiChain.SufiBlazor.Components.Feedback
+@using SufiChain.SufiBlazor.Components.Forms
+@using SufiChain.SufiBlazor.Components.Layout
+@using SufiChain.SufiBlazor.Components.Overlays
+@namespace SufiChain.SufiPlatform.SufiCRM.Contacts.Components
+@inherits ContactsComponentBase
+
+<SbDialog Open="@Open"
+          OpenChanged="@OnOpenChangedAsync"
+          Size="SbDialogSize.Md"
+          Title="@L["ImportContacts"]"
+          AllowDropdownOverflow="true">
+    <ChildContent>
+        <SbStack Direction="SbStackDirection.Column" Gap="4">
+            <SbText Color="SbColor.Muted">@L["ImportContactsDescription"]</SbText>
+
+            <div class="sb-file-upload">
+                <label class="sb-file-upload__dropzone">
+                    <input @ref="_fileInput"
+                           type="file"
+                           class="sb-file-upload__input"
+                           accept=".csv" />
+                    <span class="sb-file-upload__text">
+                        <span>Drag and drop files here, or <strong>browse</strong></span>
+                    </span>
+                    <span class="sb-file-upload__text" style="font-size: var(--sb-font-size-xs);">Allowed: .csv</span>
+                </label>
+                @if (!string.IsNullOrEmpty(_fileName))
+                {
+                    <div class="sb-file-upload__list">
+                        <div class="sb-file-upload__item">
+                            <div class="sb-file-upload__item-info">
+                                <div class="sb-file-upload__item-name">@_fileName</div>
+                                <div class="sb-file-upload__item-size">@_fileSizeLabel</div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            @if (!string.IsNullOrEmpty(_fileError))
+            {
+                <SbAlert Severity="SbAlertSeverity.Danger">@_fileError</SbAlert>
+            }
+            else if (_result != null)
+            {
+                <SbAlert Severity="@(_result.SkippedCount > 0 ? SbAlertSeverity.Warning : SbAlertSeverity.Success)">
+                    <SbText>@string.Format(L["ContactsImportedSummary"], _result.ImportedCount, _result.SkippedCount)</SbText>
+                </SbAlert>
+
+                @if (_result.Errors.Count > 0)
+                {
+                    <SbCard Outlined="true">
+                        <SbStack Direction="SbStackDirection.Column" Gap="1">
+                            @foreach (var error in _result.Errors)
+                            {
+                                <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Danger">@error</SbText>
+                            }
+                        </SbStack>
+                    </SbCard>
+                }
+            }
+            else if (_csvContent != null)
+            {
+                <SbText Color="SbColor.Muted">@L["ContactImport"]: @PreviewRowCount(_csvContent)</SbText>
+            }
+        </SbStack>
+    </ChildContent>
+    <Footer>
+        <SbButton Variant="SbButtonVariant.Ghost" OnClick="DownloadTemplateAsync">@L["DownloadTemplate"]</SbButton>
+        <SbButton Variant="SbButtonVariant.Ghost" OnClick="CloseAsync">@L["Cancel"]</SbButton>
+        <SbButton Color="SbColor.Primary"
+                  OnClick="ImportAsync"
+                  Disabled="@(IsOperationLoading(LoadingKeys.Import) || string.IsNullOrEmpty(_csvContent) || !string.IsNullOrEmpty(_fileError))">
+            @if (IsOperationLoading(LoadingKeys.Import))
+            {
+                <SbProgress Size="SbSize.Sm" />
+            }
+            else
+            {
+                @L["ImportFromCsv"]
+            }
+        </SbButton>
+    </Footer>
+</SbDialog>

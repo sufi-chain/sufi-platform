@@ -1,0 +1,109 @@
+@page "/panel/crm/activities"
+@attribute [Authorize(Policy = CrmDealPermissions.Activities.Default)]
+@inherits SufiChain.SufiPlatform.SufiCRM.Components.CrmDealComponentBase
+
+<SufiPageToolbar>
+    <AuthorizeView Policy="@CrmDealPermissions.Activities.Create">
+        <SbButton Color="SbColor.Primary" OnClick="@OpenCreateAsync">
+            <StartIcon><SbIcon Name="plus" /></StartIcon>
+            <ChildContent>@L["NewActivity"]</ChildContent>
+        </SbButton>
+    </AuthorizeView>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@LoadAsync">@L["Refresh"]</SbButton>
+</SufiPageToolbar>
+
+<SbStack Direction="SbStackDirection.Column" Gap="4">
+    <SbText Weight="SbFontWeight.Semibold">@L["ActivityTimeline"]</SbText>
+    @if (_activities.Count == 0)
+    {
+        <SbEmptyState Title="@L["NoActivities"]" />
+    }
+    else
+    {
+        @foreach (var activity in _activities)
+        {
+            <SbCard>
+                <ChildContent>
+                    <SbStack Direction="SbStackDirection.Column" Gap="1">
+                        <SbText Weight="SbFontWeight.Medium">@activity.Subject</SbText>
+                        <SbText>@L[activity.Type.ToString()] · @FormatDisplayTime(activity.OccurredAt)</SbText>
+                        @if (activity.DealId is Guid dealId)
+                        {
+                            <a href="@($"/panel/crm/deals/{dealId}")">@DealName(dealId)</a>
+                        }
+                        @if (activity.CompanyId is Guid companyId)
+                        {
+                            <SbText>@CompanyName(companyId)</SbText>
+                        }
+                        @if (activity.ContactId is Guid contactId)
+                        {
+                            <SbText>@ContactName(contactId)</SbText>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(activity.Body))
+                        {
+                            <SbText>@activity.Body</SbText>
+                        }
+                    </SbStack>
+                </ChildContent>
+            </SbCard>
+        }
+    }
+</SbStack>
+
+<SbDialog Open="@_editorOpen" OpenChanged="@OnEditorOpenChangedAsync" Title="@L["NewActivity"]">
+    <ChildContent>
+        <SbStack Direction="SbStackDirection.Column" Gap="3">
+            <SbTextField TValue="string"
+                         @ref="_subjectField"
+                         @bind-Value="_subject"
+                         Label="@L["ActivitySubject"]"
+                         Required="true"
+                         maxlength="@CrmDealConsts.MaxActivitySubjectLength" />
+            <SbTextField TValue="string"
+                         @ref="_bodyField"
+                         @bind-Value="_body"
+                         Label="@L["ActivityBody"]"
+                         maxlength="@CrmDealConsts.MaxActivityBodyLength" />
+            <SbSimpleSelect TValue="string" @bind-Value="_type" Label="@L["Activities"]">
+                @foreach (var type in Enum.GetValues<ActivityType>())
+                {
+                    <SbSelectOption TValue="string" Value="@type.ToString()" Text="@L[type.ToString()]">@L[type.ToString()]</SbSelectOption>
+                }
+            </SbSimpleSelect>
+            <SbSimpleSelect TValue="Guid?"
+                            @bind-Value="_companyId"
+                            Label="@L["Company"]"
+                            Searchable="true"
+                            Clearable="true">
+                @foreach (var company in _companies)
+                {
+                    <SbSelectOption TValue="Guid?" Value="@((Guid?)company.Id)" Text="@company.Name">@company.Name</SbSelectOption>
+                }
+            </SbSimpleSelect>
+            <SbSimpleSelect TValue="Guid?"
+                            @bind-Value="_contactId"
+                            Label="@L["Contact"]"
+                            Searchable="true"
+                            Clearable="true">
+                @foreach (var contact in _contacts)
+                {
+                    <SbSelectOption TValue="Guid?" Value="@((Guid?)contact.Id)" Text="@contact.DisplayName">@contact.DisplayName</SbSelectOption>
+                }
+            </SbSimpleSelect>
+            <SbSimpleSelect TValue="Guid?"
+                            @bind-Value="_dealId"
+                            Label="@L["DealDetail"]"
+                            Searchable="true"
+                            Clearable="true">
+                @foreach (var deal in _deals)
+                {
+                    <SbSelectOption TValue="Guid?" Value="@((Guid?)deal.Id)" Text="@deal.Title">@deal.Title</SbSelectOption>
+                }
+            </SbSimpleSelect>
+        </SbStack>
+    </ChildContent>
+    <Footer>
+        <SbButton Variant="SbButtonVariant.Ghost" OnClick="@CloseEditorAsync">@L["Cancel"]</SbButton>
+        <SbButton Color="SbColor.Primary" OnClick="@SaveAsync">@L["Save"]</SbButton>
+    </Footer>
+</SbDialog>

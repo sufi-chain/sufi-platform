@@ -15,9 +15,9 @@ tags:
 Public (OSS) channel tests for Kavenegar SMS + Voice and IdehPardazan (SMS.ir).
 Project references stay inside `sufi-platform` only (Abstractionsions + the three OSS providers).
 
-The private commercial SMS OTP provider lives under `commercial-modules/sufi-channels-*`.
+These tests cover the open-source SMS channel providers.
 Email connector tests live in
-`pro-modules/suficom/channels/test/SufiChain.SufiPlatform.SufiCom.Channels.Email.Tests`.
+`modules/suficom/channels/test/SufiChain.SufiPlatform.SufiCom.Channels.Email.Tests`.
 
 ## Project metadata
 

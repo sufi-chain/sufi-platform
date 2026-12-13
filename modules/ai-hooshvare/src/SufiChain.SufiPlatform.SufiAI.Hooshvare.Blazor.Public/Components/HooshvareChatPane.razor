@@ -1,0 +1,165 @@
+@inherits AIHooshvarePublicComponentBase
+
+
+
+<div class="hooshvare-chat-pane @Class">
+
+    @if (ShowSessionHeader)
+
+    {
+
+        <div class="hooshvare-chat-pane__header">
+
+            @if (State.SelectedSession != null)
+
+            {
+
+                <ChatSessionHeader Session="@State.SelectedSession"
+
+                                   HeaderActions="@TimelineHeaderActions" />
+
+            }
+
+            else if (!string.IsNullOrWhiteSpace(ConversationTitle))
+
+            {
+
+                <SbStack Direction="SbStackDirection.Row"
+
+                         Justify="SbJustify.SpaceBetween"
+
+                         Align="SbAlign.Center"
+
+                         Wrap="true">
+
+                    <SbHeading Level="6">@ConversationTitle</SbHeading>
+
+                    @if (TimelineHeaderActions != null)
+
+                    {
+
+                        @TimelineHeaderActions
+
+                    }
+
+                </SbStack>
+
+            }
+
+        </div>
+
+    }
+
+
+
+    <div class="hooshvare-chat-pane__conversation">
+
+        @if (!HasActiveConversation && EmptyConversation != null)
+
+        {
+
+            <div class="hooshvare-chat-pane__empty">@EmptyConversation</div>
+
+        }
+
+        else
+
+        {
+
+        <ChatMessageTimeline Messages="@State.Messages"
+
+                             Layout="@TimelineLayout"
+
+                             MessengerState="@State"
+
+                             TranscriptVersion="@State.TranscriptVersion"
+
+                             EmptyText="@EmptyText"
+
+                             Session="@State.SelectedSession"
+
+                             IsLoading="@State.IsLoadingMessages"
+
+                             IsWaitingForAiResponse="@State.IsWaitingForAiResponse"
+
+                             AiProgressSteps="@State.AiProgressSteps"
+
+                             MessageContentTypeResolver="@MessageContentTypeResolver"
+
+                             MessageContentParametersResolver="@MessageContentParametersResolver"
+
+                             HideDefaultBodyResolver="@HideDefaultMessageBodyResolver"
+
+                             FullWidthMessageResolver="@FullWidthMessageResolver"
+
+                             MessageActions="@MessageActions"
+                             OnAnswerQuestion="@OnAnswerQuestion" />
+
+        }
+
+    </div>
+
+
+
+    <div class="hooshvare-chat-pane__composer-row">
+
+        <ChatComposer SessionId="@ComposerSessionId"
+
+                      Profile="ChatComposerProfile.Hooshvare"
+
+                      Capabilities="@State.ComposerCapabilities"
+
+                      IsAssistantConversation="true"
+
+                      DraftMessage="@State.DraftMessage"
+
+                      DraftMessageChanged="@OnDraftChangedAsync"
+
+                      DraftAttachmentFileIds="@State.DraftAttachmentFileIds"
+
+                      DraftAttachmentFileIdsChanged="@OnDraftAttachmentsChangedAsync"
+
+                      DraftMetadata="@State.DraftMetadata"
+
+                      DraftMetadataChanged="@OnDraftMetadataChangedAsync"
+
+                      OnSend="@OnSendAsync"
+
+                      OnStop="@OnStop"
+
+                      IsDisabled="@IsComposerDisabled"
+
+                      IsSending="@(State.IsSendingMessage || State.IsWaitingForAiResponse)"
+
+                      SignInUrl="@SignInUrl"
+
+                      ComposerToolbar="@EffectiveComposerToolbar"
+
+                      RequireSessionForRichActions="@RequireSessionForRichActions"
+
+                      HideEmoji="@(!AllowComposerEmoji)"
+
+                      HideVoice="@(!AllowComposerAudio)"
+
+                      HideAttachments="@(!AllowComposerAttachment)"
+                      ModelAcceptsImageInput="@RouteAcceptsImage"
+                      ModelAcceptsFileInput="@RouteAcceptsFile">
+
+            <TrailingActions>
+
+                <HooshvareComposerShortcutMenu Shortcuts="@ShortcutPrompts"
+
+                                             HooshvareKey="@HooshvareKey"
+
+                                             Disabled="@IsComposerDisabled"
+
+                                             OnSelected="SelectShortcutAsync" />
+
+            </TrailingActions>
+
+        </ChatComposer>
+
+    </div>
+
+</div>
+

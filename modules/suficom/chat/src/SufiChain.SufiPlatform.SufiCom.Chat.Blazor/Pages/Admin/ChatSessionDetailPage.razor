@@ -1,0 +1,215 @@
+@page "/panel/admin/communications/chat/sessions/{Id:guid}"
+@attribute [Authorize]
+@inherits ChatComponentBase
+@implements IAsyncDisposable
+
+@if (IsLoading)
+{
+    <SbProgress Type="SbProgressType.Circular" />
+}
+else if (Session != null)
+{
+    <SufiPageToolbar>
+        <SbButton Variant="SbButtonVariant.Outline"
+                  Size="SbSize.Sm"
+                  OnClick="BackToList">
+            <StartIcon><SbIcon Name="arrow-left" Size="SbSize.Sm" /></StartIcon>
+            <ChildContent>@L["Back"]</ChildContent>
+        </SbButton>
+        <SbButton Variant="SbButtonVariant.Outline"
+                  Size="SbSize.Sm"
+                  OnClick="ExportTranscriptAsync"
+                  Disabled="IsExporting">
+            <StartIcon><SbIcon Name="download" Size="SbSize.Sm" /></StartIcon>
+            <ChildContent>@L["ExportTranscript"]</ChildContent>
+        </SbButton>
+        @if (Session.Status == ChatSessionStatus.Open)
+        {
+            <SbButton Variant="SbButtonVariant.Outline"
+                      Size="SbSize.Sm"
+                      OnClick="OpenTransfer">
+                <StartIcon><SbIcon Name="arrow-right" Size="SbSize.Sm" /></StartIcon>
+                <ChildContent>@L["TransferConversation"]</ChildContent>
+            </SbButton>
+        }
+        @if (CanClose && Session.Status == ChatSessionStatus.Open)
+        {
+            <AuthorizeView Policy="@ChatPermissions.Sessions.Close">
+                <Authorized>
+                    <SbButton Color="SbColor.Danger"
+                              Size="SbSize.Sm"
+                              OnClick="CloseSessionAsync"
+                              Disabled="IsClosing">
+                        <StartIcon><SbIcon Name="x" Size="SbSize.Sm" /></StartIcon>
+                        <ChildContent>@L["CloseSession"]</ChildContent>
+                    </SbButton>
+                </Authorized>
+            </AuthorizeView>
+        }
+    </SufiPageToolbar>
+
+    <SbStack Gap="3" Class="chat-admin-session">
+        @* ---- Header summary card ---- *@
+        <SbCard>
+            <ChildContent>
+                <SbStack Gap="2">
+                    <SbStack Direction="SbStackDirection.Row" Gap="3" Align="SbAlign.Center" Wrap="true">
+                        <SbHeading Level="5">
+                            @(string.IsNullOrWhiteSpace(Session.Title) ? L["Untitled"] : Session.Title)
+                        </SbHeading>
+                        <SbChip Size="SbSize.Sm" Color="@GetStatusChipColor(Session.Status)">
+                            @L[$"SessionStatus:{Session.Status}"]
+                        </SbChip>
+                    </SbStack>
+
+                    <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true">
+                        <SbChip Size="SbSize.Sm" Variant="SbChipVariant.Outlined">
+                            @L[$"ConversationKind:{Session.ConversationKind}"]
+                        </SbChip>
+                        <SbChip Size="SbSize.Sm"
+                                Variant="SbChipVariant.Outlined"
+                                Color="@GetAccessModeChipColor(Session.AccessMode)">
+                            @L[$"AccessMode:{Session.AccessMode}"]
+                        </SbChip>
+                        <SbChip Size="SbSize.Sm" Variant="SbChipVariant.Outlined">
+                            @L[$"ChannelOrigin:{Session.ChannelOrigin}"]
+                        </SbChip>
+                        @if (!string.IsNullOrWhiteSpace(Session.ChannelName))
+                        {
+                            <SbChip Size="SbSize.Sm" Variant="SbChipVariant.Outlined">
+                                @L["BusinessChannel"]: @Session.ChannelName
+                            </SbChip>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Session.QueueName))
+                        {
+                            <SbChip Size="SbSize.Sm" Variant="SbChipVariant.Outlined">
+                                @L["OperatorQueue"]: @Session.QueueName
+                            </SbChip>
+                        }
+                        @if (Session.ContactId is Guid)
+                        {
+                            <SbChip Size="SbSize.Sm" Variant="SbChipVariant.Outlined">
+                                @(string.IsNullOrWhiteSpace(Session.ContactDisplayName)
+                                    ? L["LinkedContact"]
+                                    : $"{L["LinkedContact"]}: {Session.ContactDisplayName}")
+                            </SbChip>
+                        }
+                    </SbStack>
+
+                    @if (Session.Participants.Any())
+                    {
+                        <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true">
+                            @foreach (var participant in Session.Participants)
+                            {
+                                <SbChip Size="SbSize.Sm" Variant="SbChipVariant.Outlined">
+                                    <StartIcon>
+                                        <SbIcon Name="@GetParticipantIcon(participant.ParticipantKind)" Size="SbSize.Sm" />
+                                    </StartIcon>
+                                    <ChildContent>
+                                        @(participant.DisplayName ?? L[$"ParticipantKind:{participant.ParticipantKind}"])
+                                    </ChildContent>
+                                </SbChip>
+                            }
+                        </SbStack>
+                    }
+                </SbStack>
+            </ChildContent>
+        </SbCard>
+
+        @* ---- Live admin chat: reusable timeline + composer ---- *@
+        <SbCard Class="chat-admin-session__chat">
+            <ChildContent>
+                <SbStack Gap="2" Class="chat-admin-session__chat-stack">
+                    <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Justify="SbJustify.SpaceBetween">
+                        <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center">
+                            <SbHeading Level="6">@L["Messages"]</SbHeading>
+                            <SbChip Size="SbSize.Sm" Variant="SbChipVariant.Outlined">@Messages.Count</SbChip>
+                        </SbStack>
+                        @if (!CanSendMessages)
+                        {
+                            <SbChip Size="SbSize.Sm" Color="SbColor.Muted">
+                                <StartIcon><SbIcon Name="eye" Size="SbSize.Sm" /></StartIcon>
+                                <ChildContent>@L["Chat:ReadOnlyAccess"]</ChildContent>
+                            </SbChip>
+                        }
+                    </SbStack>
+
+                    <div class="chat-admin-session__timeline">
+                        <ChatMessageTimeline Messages="Messages"
+                                             Session="Session"
+                                             IsLoading="IsLoadingMessages"
+                                             IsWaitingForAiResponse="false" />
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(SendError))
+                    {
+                        <SbText Color="SbColor.Danger">@SendError</SbText>
+                    }
+
+                    <ChatComposer SessionId="Id"
+                                  Profile="ChatComposerProfile.Messenger"
+                                  Capabilities="ComposerCapabilities"
+                                  IsAssistantConversation="@(Session?.ConversationKind == ConversationKind.Assistant)"
+                                  DraftMessage="@DraftMessage"
+                                  DraftMessageChanged="OnDraftChangedAsync"
+                                  DraftAttachmentFileIds="DraftAttachmentFileIds"
+                                  DraftAttachmentFileIdsChanged="OnDraftAttachmentsChangedAsync"
+                                  DraftMetadata="DraftMetadata"
+                                  DraftMetadataChanged="OnDraftMetadataChangedAsync"
+                                  OnSend="OnSendMessageAsync"
+                                  IsDisabled="@IsComposerDisabled">
+                        <ComposerToolbar>
+                            @if (CanSendMessages)
+                            {
+                                <ChatOperatorComposerExtensions SessionId="Id"
+                                                                Capabilities="ComposerCapabilities"
+                                                                DraftText="@DraftMessage"
+                                                                DraftTextChanged="OnDraftChangedAsync"
+                                                                AttachmentFileIdsChanged="OnGalleryAttachmentsSelectedAsync" />
+                            }
+                        </ComposerToolbar>
+                    </ChatComposer>
+                </SbStack>
+            </ChildContent>
+        </SbCard>
+
+        @* ---- Conversation links ---- *@
+        @if (Links.Any())
+        {
+            <SbCard>
+                <ChildContent>
+                    <SbStack Gap="2">
+                        <SbHeading Level="6">@L["ConversationLinks"]</SbHeading>
+                        <SbStack Gap="1">
+                            @foreach (var link in Links)
+                            {
+                                <SbText>
+                                    <SbIcon Name="link" Size="SbSize.Sm" />
+                                    @link.LinkedEntityType · @link.LinkedEntityId
+                                </SbText>
+                            }
+                        </SbStack>
+                    </SbStack>
+                </ChildContent>
+            </SbCard>
+        }
+
+        @* ---- Transcript ---- *@
+        @if (!string.IsNullOrWhiteSpace(TranscriptText))
+        {
+            <SbCard>
+                <ChildContent>
+                    <SbStack Gap="2">
+                        <SbHeading Level="6">@L["Transcript"]</SbHeading>
+                        <pre class="chat-transcript">@TranscriptText</pre>
+                    </SbStack>
+                </ChildContent>
+            </SbCard>
+        }
+    </SbStack>
+
+    <ChatChannelTransferDialog Open="IsTransferOpen"
+                               OpenChanged="OnTransferOpenChanged"
+                               SessionId="Id"
+                               Transferred="OnTransferredAsync" />
+}

@@ -1,0 +1,87 @@
+@inherits TicketingComponentBase
+@using SufiChain.SufiBlazor.Components.Builder
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Collaboration
+
+<div class="hd-column">
+    <SbStack Direction="SbStackDirection.Column" Gap="2">
+        @if (Tickets.Count == 0)
+        {
+            <SbText Variant="SbTextVariant.Caption">@L["Ticketing:BoardColumnEmpty"]</SbText>
+        }
+        @for (var index = 0; index < Tickets.Count; index++)
+        {
+            var position = index;
+            var ticket = Tickets[position];
+            <div class="hd-card-slot" data-ticket-id="@ticket.Id" data-status-id="@StatusId">
+                @if (PendingTicketId == ticket.Id)
+                {
+                    <SbLoadingSkeleton Preset="SbLoadingSkeletonPreset.Cards"
+                                       Count="1"
+                                       Announce="false"
+                                       Label="@L["Loading"]"
+                                       Class="hd-card-skeleton" />
+                }
+                else if (Cards.TryGetValue(ticket.Id, out var card))
+                {
+                    <SbStack Direction="SbStackDirection.Row" Gap="1" Align="SbAlign.Start">
+                        <TicketBoardCard Card="@card" Layout="@Layout" OnOpen="@(() => OnOpen.InvokeAsync(ticket.Id))" />
+                        @if (!HelpDeskEmbedded)
+                        {
+                            <TicketBoardCardMenu TicketId="@ticket.Id" />
+                        }
+                    </SbStack>
+                }
+                else
+                {
+                    <SbText>@ticket.Number</SbText>
+                }
+                @if (!HelpDeskEmbedded)
+                {
+                    <SbStack Direction="SbStackDirection.Row" Gap="1" Wrap="true">
+                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Ghost" OnClick="@(() => OpenMoveAsync(ticket))">@L["Ticketing:BoardMove"]</SbButton>
+                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Ghost" Disabled="@(position == 0)" OnClick="@(() => NudgeAsync(ticket.Id, position, -1))">@L["Ticketing:BoardMoveUp"]</SbButton>
+                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Ghost" Disabled="@(position >= Tickets.Count - 1)" OnClick="@(() => NudgeAsync(ticket.Id, position, 1))">@L["Ticketing:BoardMoveDown"]</SbButton>
+                    </SbStack>
+                }
+            </div>
+        }
+        @if (HasMore)
+        {
+            <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Ghost" OnClick="OnLoadMore">@L["Ticketing:BoardLoadMore"]</SbButton>
+        }
+    </SbStack>
+</div>
+
+<SbDialog Open="_open" OpenChanged="OnDialogChangedAsync" Size="SbDialogSize.Md">
+    <Header>@L["Ticketing:BoardMoveTitle"]</Header>
+    <ChildContent>
+        <SbStack Direction="SbStackDirection.Column" Gap="2">
+            <SbSimpleSelect TValue="string" Value="_columnId" ValueChanged="OnColumnChangedAsync" Label="@L["Ticketing:BoardMoveColumn"]">
+                @foreach (var column in AllowedColumns())
+                {
+                    <SbSelectOption TValue="string" Value="@column.StatusId.ToString()" Text="@column.Name">@column.Name</SbSelectOption>
+                }
+            </SbSimpleSelect>
+            <SbSimpleSelect TValue="string" @bind-Value="_place" Label="@L["Ticketing:BoardMovePosition"]">
+                <SbSelectOption TValue="string" Value="@nameof(TicketBoardRankPlace.Start)" Text="@L["Ticketing:BoardMoveStart"]">@L["Ticketing:BoardMoveStart"]</SbSelectOption>
+                <SbSelectOption TValue="string" Value="@nameof(TicketBoardRankPlace.End)" Text="@L["Ticketing:BoardMoveEnd"]">@L["Ticketing:BoardMoveEnd"]</SbSelectOption>
+            </SbSimpleSelect>
+            @if (_screen?.RequireComment == true)
+            {
+                <SbTextField @bind-Value="_comment" Label="@L["Ticketing:BoardMoveComment"]" />
+            }
+            @foreach (var field in _fields)
+            {
+                <SbTextField @bind-Value="field.Text" Label="@field.Label" />
+            }
+            @if (_blocked)
+            {
+                <SbText Color="SbColor.Danger">@L["Ticketing:BoardMoveNotAllowed"]</SbText>
+            }
+        </SbStack>
+    </ChildContent>
+    <Footer>
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="CloseAsync">@L["Cancel"]</SbButton>
+        <SbButton Color="SbColor.Primary" Disabled="_blocked" OnClick="ApplyDialogAsync">@L["Ticketing:BoardMoveApply"]</SbButton>
+    </Footer>
+</SbDialog>

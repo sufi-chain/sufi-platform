@@ -1,0 +1,18 @@
+@page "/panel/ai/agents/new"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(SufiChain.SufiPlatform.SufiAI.Hooshvare.Permissions.AIHooshvarePermissions.Use)]
+@inherits SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.AIHooshvareComponentBase
+@using SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Launchers
+@inject NavigationManager Navigation
+
+<SufiPageToolbar>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="Back">
+        <StartIcon><SbIcon Name="arrow-left" Size="SbSize.Sm" Mirror="true" /></StartIcon>
+        <ChildContent>@L["Hooshvare:AgentBack"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+<SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Components.HooshvareGlobalAgentCreatePage />
+
+@code {
+    private void Back() => Navigation.NavigateTo(GlobalAiLauncherPolicy.FullPageRoute);
+}

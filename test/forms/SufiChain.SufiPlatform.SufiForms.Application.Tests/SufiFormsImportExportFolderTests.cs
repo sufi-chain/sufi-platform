@@ -37,7 +37,7 @@ public class SufiFormsImportExportFolderTests
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir != null)
         {
-            var candidate = Path.Combine(dir.FullName, "pro-modules/forms/src", relative);
+            var candidate = Path.Combine(dir.FullName, "modules/forms/src", relative);
             if (File.Exists(candidate))
             {
                 return File.ReadAllText(candidate);

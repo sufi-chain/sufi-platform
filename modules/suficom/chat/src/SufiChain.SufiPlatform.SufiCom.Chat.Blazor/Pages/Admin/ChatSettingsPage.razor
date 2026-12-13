@@ -1,0 +1,344 @@
+@attribute [Authorize(ChatPermissions.Settings.Manage)]
+@inherits ChatComponentBase
+
+@if (IsOperationLoading(LoadingKeys.Load))
+{
+    <SbProgress Indeterminate="true" aria-label="@L["Loading"]" Type="SbProgressType.Circular" />
+}
+else
+{
+    <div class="sb-settings-switch">
+        <SbToggleGroup TValue="string" @bind-Value="ActiveGroup" Size="SbSize.Sm" Class="sb-toggle-group--track" AriaLabel="@L["SettingsSection:Chat"]">
+            @if (CurrentTenant.Id.HasValue)
+            {
+                <SbToggleItem Value="@("general")" Text="@L["SettingsTab:General"]" />
+            }
+            <SbToggleItem Value="@("attachments")" Text="@L["SettingsTab:Attachments"]" />
+            <SbToggleItem Value="@("policies")" Text="@L["SettingsTab:UsagePolicies"]" />
+            <SbToggleItem Value="@("limits")" Text="@L["SettingsTab:RateLimits"]" />
+            <SbToggleItem Value="@("ai")" Text="@L["SettingsTab:AiQuotas"]" />
+        </SbToggleGroup>
+    </div>
+
+        @if (CurrentTenant.Id.HasValue && ActiveGroup == "general")
+        {
+                <SbStack Gap="3" Class="mt-3">
+                    <SbAlert Severity="SbAlertSeverity.Info">
+                        @L["SettingsTab:General:InfoBanner"]
+                    </SbAlert>
+
+                    <SbCard>
+                        <ChildContent>
+                            <SbStack Gap="3">
+                                <SbHeading Level="6">@L["SettingsGroup:TenantWide"]</SbHeading>
+                                <SbText Color="SbColor.Muted">@L["SettingsGroup:TenantWide:Hint"]</SbText>
+                                <SbNumberField TValue="int"
+                                               Value="@Settings.MaxConcurrentOpenSessions"
+                                               Label="@L["MaxConcurrentOpenSessions"]"
+                                               ReadOnly="true"
+                                               ShowSpinButtons="false" />
+                                <SbNumberField TValue="int"
+                                               Value="@Settings.MaxMessagesPerTenantPerDay"
+                                               Label="@L["MaxMessagesPerTenantPerDay"]"
+                                               ReadOnly="true"
+                                               ShowSpinButtons="false" />
+                            </SbStack>
+                        </ChildContent>
+                    </SbCard>
+
+                    <SbCard>
+                        <ChildContent>
+                            <SbStack Gap="3">
+                                <SbHeading Level="6">@L["SettingsGroup:Realtime"]</SbHeading>
+                                <SbText Color="SbColor.Muted">@L["SettingsGroup:Realtime:Hint"]</SbText>
+                                <SbCheckbox Value="@Settings.RealtimeEnabled"
+                                            Disabled="true"
+                                            Label="@L["RealtimeEnabled"]" />
+                            </SbStack>
+                        </ChildContent>
+                    </SbCard>
+
+                    <SbCard>
+                        <ChildContent>
+                            <SbStack Gap="3">
+                                <SbHeading Level="6">@L["SettingsTab:Retention"]</SbHeading>
+                                <SbNumberField TValue="int"
+                                               Value="@Settings.MessageRetentionDays"
+                                               Label="@L["MessageRetentionDays"]"
+                                               ReadOnly="true"
+                                               ShowSpinButtons="false"
+                                               HelpText="@L["MessageRetentionDays:Hint"]" />
+                                <SbNumberField TValue="int"
+                                               Value="@Settings.ClosedSessionRetentionDays"
+                                               Label="@L["ClosedSessionRetentionDays"]"
+                                               ReadOnly="true"
+                                               ShowSpinButtons="false"
+                                               HelpText="@L["ClosedSessionRetentionDays:Hint"]" />
+                                <SbNumberField TValue="int"
+                                               Value="@Settings.UsageRecordRetentionDays"
+                                               Label="@L["UsageRecordRetentionDays"]"
+                                               ReadOnly="true"
+                                               ShowSpinButtons="false"
+                                               HelpText="@L["UsageRecordRetentionDays:Hint"]" />
+                            </SbStack>
+                        </ChildContent>
+                    </SbCard>
+                </SbStack>
+        }
+
+        @if (ActiveGroup == "attachments")
+        {
+            <SbStack Gap="3" Class="mt-3">
+                <SbAlert Severity="SbAlertSeverity.Info">
+                    @L["SettingsTab:Attachments:InfoBanner"]
+                </SbAlert>
+
+                <SbCard>
+                    <ChildContent>
+                        <SbStack Gap="3">
+                            <SbHeading Level="6">@L["SettingsGroup:Attachments"]</SbHeading>
+                            <SbCheckbox @bind-Value="Settings.Attachments.EnableFileAttachments"
+                                        Label="@L["EnableFileAttachments"]" />
+                            <SbCheckbox @bind-Value="Settings.Attachments.EnableLocationSharing"
+                                        Label="@L["EnableLocationSharing"]" />
+                            <SbCheckbox @bind-Value="Settings.Attachments.EnableVoiceMessages"
+                                        Label="@L["EnableVoiceMessages"]" />
+                            <SbCheckbox @bind-Value="Settings.Attachments.EnableOperatorGallery"
+                                        Label="@L["EnableOperatorGallery"]" />
+                        </SbStack>
+                    </ChildContent>
+                </SbCard>
+
+                <SbCard>
+                    <ChildContent>
+                        <SbStack Gap="3">
+                            <SbHeading Level="6">@L["SettingsGroup:AttachmentLimits"]</SbHeading>
+                            <SbNumberField TValue="int"
+                                           @bind-Value="Settings.Attachments.MaxFilesPerMessage"
+                                           Label="@L["MaxFilesPerMessage"]"
+                                           Min="1" />
+                            <SbNumberField TValue="int"
+                                           @bind-Value="Settings.Attachments.MaxVoiceRecordingSeconds"
+                                           Label="@L["MaxVoiceRecordingSeconds"]"
+                                           Min="1" />
+                            <SbText Color="SbColor.Muted">@L["AllowedFileTypes"]</SbText>
+                            <SbCheckbox Value="@IsFileTypeAllowed(ChatAttachmentAllowedFileTypes.Image)"
+                                        ValueChanged="@(value => SetFileTypeAllowed(ChatAttachmentAllowedFileTypes.Image, value))"
+                                        Label="@L["AllowedFileType:Image"]" />
+                            <SbCheckbox Value="@IsFileTypeAllowed(ChatAttachmentAllowedFileTypes.Video)"
+                                        ValueChanged="@(value => SetFileTypeAllowed(ChatAttachmentAllowedFileTypes.Video, value))"
+                                        Label="@L["AllowedFileType:Video"]" />
+                            <SbCheckbox Value="@IsFileTypeAllowed(ChatAttachmentAllowedFileTypes.Document)"
+                                        ValueChanged="@(value => SetFileTypeAllowed(ChatAttachmentAllowedFileTypes.Document, value))"
+                                        Label="@L["AllowedFileType:Document"]" />
+                            <SbCheckbox Value="@IsFileTypeAllowed(ChatAttachmentAllowedFileTypes.Audio)"
+                                        ValueChanged="@(value => SetFileTypeAllowed(ChatAttachmentAllowedFileTypes.Audio, value))"
+                                        Label="@L["AllowedFileType:Audio"]" />
+                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+                                @L["SettingsTab:Attachments:UsagePoliciesHint"]
+                            </SbText>
+                        </SbStack>
+                    </ChildContent>
+                </SbCard>
+            </SbStack>
+        }
+
+        @if (ActiveGroup == "policies")
+        {
+            <SbStack Gap="3" Class="mt-3">
+                <SbAlert Severity="SbAlertSeverity.Info">
+                    @L["SettingsTab:UsagePolicies:InfoBanner"]
+                </SbAlert>
+
+                @foreach (var tier in TierEditors)
+                {
+                    <SbCard>
+                        <ChildContent>
+                            <SbStack Gap="3">
+                                <SbHeading Level="6">@L[tier.LabelKey]</SbHeading>
+                                <SbText Color="SbColor.Muted">@L[tier.HintKey]</SbText>
+
+                                <SbNumberField TValue="int"
+                                               @bind-Value="tier.Dto.MaxSessionsPerUserPerDay"
+                                               Label="@L["MaxSessionsPerUserPerDay"]"
+                                               Min="0" />
+                                <SbNumberField TValue="int"
+                                               @bind-Value="tier.Dto.MaxMessagesPerSession"
+                                               Label="@L["MaxMessagesPerSession"]"
+                                               Min="0" />
+                                <SbNumberField TValue="int"
+                                               @bind-Value="tier.Dto.MaxAttachmentsPerSession"
+                                               Label="@L["MaxAttachmentsPerSession"]"
+                                               Min="0" />
+                                <SbNumberField TValue="long"
+                                               @bind-Value="tier.Dto.MaxAttachmentBytesPerSession"
+                                               Label="@L["MaxAttachmentBytesPerSession"]"
+                                               Min="0"
+                                               HelpText="@L["MaxAttachmentBytesPerSession:Hint"]" />
+                                <SbSimpleSelect TValue="LimitExceededAction"
+                                                @bind-Value="tier.Dto.LimitExceededAction"
+                                                Label="@L["LimitExceededAction"]">
+                                    <SbSelectOption TValue="LimitExceededAction"
+                                                    Value="LimitExceededAction.BlockSend">
+                                        @L["LimitExceededAction:BlockSend"]
+                                    </SbSelectOption>
+                                    <SbSelectOption TValue="LimitExceededAction"
+                                                    Value="LimitExceededAction.CloseSession">
+                                        @L["LimitExceededAction:CloseSession"]
+                                    </SbSelectOption>
+                                    <SbSelectOption TValue="LimitExceededAction"
+                                                    Value="LimitExceededAction.RequireAuthentication">
+                                        @L["LimitExceededAction:RequireAuthentication"]
+                                    </SbSelectOption>
+                                </SbSimpleSelect>
+                            </SbStack>
+                        </ChildContent>
+                    </SbCard>
+                }
+            </SbStack>
+        }
+
+        @if (ActiveGroup == "limits")
+        {
+            <SbStack Gap="3" Class="mt-3">
+                <SbAlert Severity="SbAlertSeverity.Info">
+                    @L["SettingsTab:RateLimits:InfoBanner"]
+                </SbAlert>
+
+                <SbCard>
+                    <ChildContent>
+                        <SbStack Gap="3">
+                            <SbHeading Level="6">@L["AnonymousRateLimitsTitle"]</SbHeading>
+                            <SbText Color="SbColor.Muted">@L["AnonymousRateLimitsHint"]</SbText>
+                            <SbCheckbox @bind-Value="Settings.PublicAnonymous.EnableIpGuard"
+                                        Label="@L["EnableIpGuard"]" />
+                            <SbNumberField TValue="int"
+                                           @bind-Value="Settings.PublicAnonymous.MaxSessionsPerIpPerDay"
+                                           Label="@L["MaxSessionsPerIpPerDay"]"
+                                           Min="0" />
+                            <SbNumberField TValue="int"
+                                           @bind-Value="Settings.PublicAnonymous.MaxMessagesPerIpPerDay"
+                                           Label="@L["MaxMessagesPerIpPerDay"]"
+                                           Min="0" />
+                            <SbNumberField TValue="int"
+                                           @bind-Value="Settings.PublicAnonymous.MaxAiSessionsPerIpPerHour"
+                                           Label="@L["MaxAiSessionsPerIpPerHour"]"
+                                           Min="0" />
+                        </SbStack>
+                    </ChildContent>
+                </SbCard>
+
+                <SbCard>
+                    <ChildContent>
+                        <SbStack Gap="3">
+                            <SbHeading Level="6">@L["SignupGate"]</SbHeading>
+                            <SbText Color="SbColor.Muted">@L["SignupGate:Hint"]</SbText>
+                            <SbNumberField TValue="int"
+                                           @bind-Value="Settings.PublicAnonymous.MaxMessagesBeforeSignupRequired"
+                                           Label="@L["MaxMessagesBeforeSignupRequired"]"
+                                           Min="0" />
+                            <SbNumberField TValue="int"
+                                           @bind-Value="Settings.PublicAnonymous.MaxAiQuestionsBeforeSignupRequired"
+                                           Label="@L["MaxAiQuestionsBeforeSignupRequired"]"
+                                           Min="0" />
+                        </SbStack>
+                    </ChildContent>
+                </SbCard>
+            </SbStack>
+        }
+
+        @if (ActiveGroup == "ai")
+        {
+            <SbStack Gap="3" Class="mt-3">
+                <SbAlert Severity="SbAlertSeverity.Info">
+                    @L["SettingsTab:AiQuotas:InfoBanner"]
+                </SbAlert>
+
+                <SbCard>
+                    <ChildContent>
+                        <SbStack Gap="3">
+                            <SbHeading Level="6">@L["SettingsGroup:AiToggles"]</SbHeading>
+                            <SbCheckbox @bind-Value="Settings.AiEnabled"
+                                        Label="@L["AiEnabled"]" />
+                            <SbCheckbox @bind-Value="Settings.AiUsageGuardEnabled"
+                                        Label="@L["AiUsageGuardEnabled"]" />
+                        </SbStack>
+                    </ChildContent>
+                </SbCard>
+
+                <SbCard>
+                    <ChildContent>
+                        <SbStack Gap="3">
+                            <SbHeading Level="6">@L["SettingsGroup:InboxAssistants"]</SbHeading>
+                            <SbText Color="SbColor.Muted">@L["SettingsGroup:InboxAssistants:Hint"]</SbText>
+                            @if (Settings.AvailableInboxAssistants.Count == 0)
+                            {
+                                <SbAlert Severity="SbAlertSeverity.Info">
+                                    @L["InboxAssistants:Empty"]
+                                </SbAlert>
+                            }
+                            else
+                            {
+                                @foreach (var assistant in Settings.AvailableInboxAssistants)
+                                {
+                                    <SbCard Outlined="true">
+                                        <ChildContent>
+                                            <SbStack Gap="2">
+                                                <SbCheckbox Value="@IsInboxAssistantSelected(assistant.Key)"
+                                                            ValueChanged="@(value => SetInboxAssistantSelected(assistant.Key, value))"
+                                                            Label="@assistant.DisplayName" />
+                                                @if (IsInboxAssistantSelected(assistant.Key))
+                                                {
+                                                    <SbMultiSelect TItem="ChatRoleOptionDto"
+                                                                   TValue="Guid"
+                                                                   Items="@Settings.AvailableRoles"
+                                                                   Values="@GetInboxAssistantRoleIds(assistant.Key)"
+                                                                   ValuesChanged="@((IReadOnlyList<Guid> values) => SetInboxAssistantRoleIds(assistant.Key, values))"
+                                                                   TextField="@(role => GetRoleDisplayName(role))"
+                                                                   ValueField="@(role => role.Id)"
+                                                                   ItemDisabledField="@(role => IsRoleUnavailable(role))"
+                                                                   Label="@L["InboxAssistants:AllowedRoles"]"
+                                                                   Placeholder="@L["InboxAssistants:SelectRoles"]"
+                                                                   SearchPlaceholder="@L["InboxAssistants:SearchRoles"]"
+                                                                   Searchable="true" />
+                                                    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+                                                        @L["InboxAssistants:PublicAccessHint"]
+                                                    </SbText>
+                                                }
+                                            </SbStack>
+                                        </ChildContent>
+                                    </SbCard>
+                                }
+                            }
+                        </SbStack>
+                    </ChildContent>
+                </SbCard>
+
+                <SbCard>
+                    <ChildContent>
+                        <SbStack Gap="3">
+                            <SbHeading Level="6">@L["SettingsGroup:AiQuotas"]</SbHeading>
+                            <SbText Color="SbColor.Muted">@L["SettingsGroup:AiQuotas:Hint"]</SbText>
+                            <SbNumberField TValue="int"
+                                           @bind-Value="Settings.MaxRepliesPerSession"
+                                           Label="@L["MaxRepliesPerSession"]"
+                                           Min="0" />
+                            <SbNumberField TValue="int"
+                                           @bind-Value="Settings.MaxTokensPerSession"
+                                           Label="@L["MaxTokensPerSession"]"
+                                           Min="0" />
+                            <SbNumberField TValue="int"
+                                           @bind-Value="Settings.MaxTokensPerTenantPerDay"
+                                           Label="@L["MaxTokensPerTenantPerDay"]"
+                                           Min="0" />
+                            <SbNumberField TValue="int"
+                                           @bind-Value="Settings.MaxAnonymousAiSessionsPerHour"
+                                           Label="@L["MaxAnonymousAiSessionsPerHour"]"
+                                           Min="0" />
+                        </SbStack>
+                    </ChildContent>
+                </SbCard>
+
+            </SbStack>
+        }
+}

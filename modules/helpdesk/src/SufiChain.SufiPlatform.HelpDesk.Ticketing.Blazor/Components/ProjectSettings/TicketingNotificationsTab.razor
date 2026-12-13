@@ -1,0 +1,16 @@
+@inherits TicketingComponentBase
+
+@if (HelpDeskEmbeddedBack.HasDelegate)
+{
+    <SufiPageToolbar>
+        <HelpDeskToolbarBack />
+    </SufiPageToolbar>
+}
+
+<SbStack Direction="SbStackDirection.Column" Gap="3">
+    <SbAlert Severity="SbAlertSeverity.Info">@L["Ticketing:ProjectNotificationsDescription"]</SbAlert>
+    @if (ProjectId != Guid.Empty)
+    {
+        <NotificationPreferenceMatrix ProjectId="@ProjectId" ShowInheritedColumn="true" />
+    }
+</SbStack>

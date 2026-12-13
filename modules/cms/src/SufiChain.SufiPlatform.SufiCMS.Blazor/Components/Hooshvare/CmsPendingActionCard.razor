@@ -1,0 +1,253 @@
+@inherits CMSComponentBase
+
+@if (HideForOtherPage)
+{
+}
+else if (_action == null)
+{
+    @if (_loadError != null)
+    {
+        <SbAlert Severity="SbAlertSeverity.Danger" Dense="true">@_loadError</SbAlert>
+    }
+    else
+    {
+        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["PendingAction:Loading"]</SbText>
+    }
+}
+else
+{
+    <HooshvareTimelineActionMessage Title="@CardTitle"
+                                    Summary="@_action.Summary"
+                                    StatusText="@(IsVisualReview ? L["CmsReview:WaitingOnPage"] : L[$"PendingAction:Status:{EffectiveStatus}"])"
+                                    StatusColor="@StatusColor"
+                                    IsPending="@IsPending"
+                                    HideActions="@IsVisualReview"
+                                    IsBusy="@_busy"
+                                    CanConfirm="@CanConfirm"
+                                    ResultText="@ResultText"
+                                    ErrorText="@(_error ?? (string.IsNullOrWhiteSpace(_action.Error) ? null : L[_action.Error].Value))"
+                                    ConfirmText="@L["PendingAction:Confirm"]"
+                                    RejectText="@L["PendingAction:Reject"]"
+                                    OnConfirm="@ConfirmAsync"
+                                    OnReject="@RejectAsync">
+        <Details>
+            @switch (_action.Kind)
+            {
+                case CmsPendingActionKind.Upload:
+                    <SbStack Direction="SbStackDirection.Column" Gap="2">
+                        @if (!string.IsNullOrWhiteSpace(_upload.Purpose))
+                        {
+                            <SbText>@_upload.Purpose</SbText>
+                        }
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["PendingAction:Folder"]: @_upload.FolderPath</SbText>
+                        @if (IsPending)
+                        {
+                            @if (_uploadedFile == null)
+                            {
+                                <FileUploader StructureKey="@CMSConsts.MediaStructureKey"
+                                              FolderPath="@_upload.FolderPath"
+                                              AllowMultiple="false"
+                                              AutoConfirm="true"
+                                              ShowStorageQuota="false"
+                                              DropZoneTitle="@L["PendingAction:UploadHint"]"
+                                              OnUploadCompleted="@OnUploadCompletedAsync"
+                                              OnUploadError="@OnUploadErrorAsync" />
+                            }
+                            else
+                            {
+                                <SbText>@L["PendingAction:Uploaded"]: @_uploadedFile.OriginalName</SbText>
+                            }
+                        }
+                    </SbStack>
+                    break;
+
+                case CmsPendingActionKind.GenerateImage:
+                    <SbStack Direction="SbStackDirection.Column" Gap="2">
+                        <SbTextArea @bind-Value="_generate.Prompt" Label="@L["PendingAction:Prompt"]" Rows="4" Disabled="@(!IsPending)" />
+                        <SbSimpleSelect TValue="string" @bind-Value="_generate.Size" Label="@L["PendingAction:Size"]" Disabled="@(!IsPending)">
+                            @foreach (var size in ImageSizes)
+                            {
+                                <SbSelectOption TValue="string" Value="@size" Text="@size">@size</SbSelectOption>
+                            }
+                        </SbSimpleSelect>
+                        <SbTextField @bind-Value="_generate.Alt" Label="@L["PendingAction:Alt"]" Disabled="@(!IsPending)" />
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["PendingAction:Folder"]: @_generate.FolderPath</SbText>
+                    </SbStack>
+                    break;
+
+                case CmsPendingActionKind.PromoteAttachment:
+                    <SbStack Direction="SbStackDirection.Column" Gap="2">
+                        <SbText>@L["PendingAction:AttachmentNote"]</SbText>
+                        <SbTextField @bind-Value="_promote.Alt" Label="@L["PendingAction:Alt"]" Disabled="@(!IsPending)" />
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["PendingAction:Folder"]: @_promote.FolderPath</SbText>
+                    </SbStack>
+                    break;
+
+                case CmsPendingActionKind.StyleChange:
+                    <SbStack Direction="SbStackDirection.Column" Gap="2">
+                        @if (_style.AppliesToPage)
+                        {
+                            <SbText>@L["PendingAction:PageCssNote"]</SbText>
+                            @if (_site is { AllowPageLevelStyles: false })
+                            {
+                                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["PendingAction:PageCssEnables"]</SbText>
+                            }
+                        }
+                        @if (IsVisualReview)
+                        {
+                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsReview:OnPage"]</SbText>
+                        }
+                        <SbAccordion>
+                            <SbAccordionItem Title="@L["CmsReview:SeeCode"]">
+                                <SbStack Direction="SbStackDirection.Column" Gap="2">
+                                    @if (_style.Css != null)
+                                    {
+                                        <SbText Weight="SbFontWeight.Semibold">@(_style.AppliesToPage ? L["PendingAction:PageCss"] : L["PendingAction:Css"])</SbText>
+                                        <SbDocumentDiffEditor OriginalValue="@(_style.AppliesToPage ? _pageCss : (_site?.DraftCss ?? string.Empty))"
+                                                              SuggestedValue="@_style.Css"
+                                                              SuggestedValueChanged="@OnStyleCssChanged"
+                                                              ReadOnlySuggested="@(!IsPending)"
+                                                              Language="SbCodeLanguage.Css"
+                                                              MinHeight="240px"
+                                                              AriaLabel="@(_style.AppliesToPage ? L["PendingAction:PageCss"] : L["PendingAction:Css"])" />
+                                    }
+                                    @if (_style.DesignTokens != null)
+                                    {
+                                        <SbText Weight="SbFontWeight.Semibold">@L["PendingAction:DesignTokens"]</SbText>
+                                        <SbDocumentDiffEditor OriginalValue="@(_site?.DesignTokens ?? "{}")"
+                                                              SuggestedValue="@_style.DesignTokens"
+                                                              SuggestedValueChanged="@OnStyleTokensChanged"
+                                                              ReadOnlySuggested="@(!IsPending)"
+                                                              Language="SbCodeLanguage.Json"
+                                                              MinHeight="200px"
+                                                              AriaLabel="@L["PendingAction:DesignTokens"]" />
+                                    }
+                                </SbStack>
+                            </SbAccordionItem>
+                        </SbAccordion>
+                    </SbStack>
+                    break;
+
+                case CmsPendingActionKind.SectionPatch:
+                    <SbStack Direction="SbStackDirection.Column" Gap="2">
+                        @if (IsVisualReview)
+                        {
+                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsReview:OnPage"]</SbText>
+                        }
+                        <SbAccordion>
+                            <SbAccordionItem Title="@L["CmsReview:SeeCode"]">
+                                <SbDocumentDiffEditor OriginalValue="@_pageHtml"
+                                                      SuggestedValue="@_section.Html"
+                                                      ReadOnlySuggested="true"
+                                                      Language="SbCodeLanguage.Html"
+                                                      MinHeight="240px"
+                                                      AriaLabel="@L["PendingAction:Kind:SectionPatch"]" />
+                            </SbAccordionItem>
+                        </SbAccordion>
+                    </SbStack>
+                    break;
+
+                case CmsPendingActionKind.SiteDraft:
+                    <SbStack Direction="SbStackDirection.Column" Gap="2">
+                        @if (!string.IsNullOrWhiteSpace(_siteDraft.DesignNotes))
+                        {
+                            <SbText>@_siteDraft.DesignNotes</SbText>
+                        }
+                        @if (IsVisualReview)
+                        {
+                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsReview:OnPage"]</SbText>
+                        }
+                        <CmsPendingActionPageList Pages="@_siteDraft.Pages" />
+                        <SbAccordion>
+                            <SbAccordionItem Title="@L["CmsReview:SeeCode"]">
+                                <SbStack Direction="SbStackDirection.Column" Gap="2">
+                                    @if (_siteDraft.DesignTokens != null)
+                                    {
+                                        <SbText Weight="SbFontWeight.Semibold">@L["PendingAction:DesignTokens"]</SbText>
+                                        <SbDocumentDiffEditor OriginalValue="@(_site?.DesignTokens ?? "{}")"
+                                                              SuggestedValue="@_siteDraft.DesignTokens"
+                                                              ReadOnlySuggested="true"
+                                                              Language="SbCodeLanguage.Json"
+                                                              MinHeight="160px"
+                                                              AriaLabel="@L["PendingAction:DesignTokens"]" />
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(_siteDraft.Css))
+                                    {
+                                        <SbText Weight="SbFontWeight.Semibold">@L["PendingAction:Css"]</SbText>
+                                        <SbDocumentDiffEditor OriginalValue="@(_site?.DraftCss ?? string.Empty)"
+                                                              SuggestedValue="@_siteDraft.Css"
+                                                              ReadOnlySuggested="true"
+                                                              Language="SbCodeLanguage.Css"
+                                                              MinHeight="160px"
+                                                              AriaLabel="@L["PendingAction:Css"]" />
+                                    }
+                                    @foreach (var entry in _siteDraft.Pages)
+                                    {
+                                        <SbText Weight="SbFontWeight.Semibold">@entry.Title</SbText>
+                                        @if (!string.IsNullOrWhiteSpace(entry.Html))
+                                        {
+                                            <SbDocumentDiffEditor OriginalValue="@string.Empty"
+                                                                  SuggestedValue="@entry.Html"
+                                                                  ReadOnlySuggested="true"
+                                                                  Language="SbCodeLanguage.Html"
+                                                                  MinHeight="120px"
+                                                                  AriaLabel="@entry.Title" />
+                                        }
+                                    }
+                                </SbStack>
+                            </SbAccordionItem>
+                        </SbAccordion>
+                    </SbStack>
+                    break;
+
+                case CmsPendingActionKind.ImportSite:
+                    <SbStack Direction="SbStackDirection.Column" Gap="2">
+                        <SbText>@L["PendingAction:SourceUrl"]: @_import.SourceUrl</SbText>
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@string.Format(L["PendingAction:ImageCount"], _import.ImageUrls.Count)</SbText>
+                        @if (IsVisualReview)
+                        {
+                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsReview:OnPage"]</SbText>
+                        }
+                        <CmsPendingActionPageList Pages="@_import.Pages" />
+                        <SbAccordion>
+                            <SbAccordionItem Title="@L["CmsReview:SeeCode"]">
+                                <SbStack Direction="SbStackDirection.Column" Gap="2">
+                                    @foreach (var entry in _import.Pages)
+                                    {
+                                        <SbText Weight="SbFontWeight.Semibold">@entry.Title</SbText>
+                                        @if (!string.IsNullOrWhiteSpace(entry.Html))
+                                        {
+                                            <SbDocumentDiffEditor OriginalValue="@string.Empty"
+                                                                  SuggestedValue="@entry.Html"
+                                                                  ReadOnlySuggested="true"
+                                                                  Language="SbCodeLanguage.Html"
+                                                                  MinHeight="120px"
+                                                                  AriaLabel="@entry.Title" />
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(entry.Css))
+                                        {
+                                            <SbDocumentDiffEditor OriginalValue="@string.Empty"
+                                                                  SuggestedValue="@entry.Css"
+                                                                  ReadOnlySuggested="true"
+                                                                  Language="SbCodeLanguage.Css"
+                                                                  MinHeight="120px"
+                                                                  AriaLabel="@entry.Title" />
+                                        }
+                                    }
+                                </SbStack>
+                            </SbAccordionItem>
+                        </SbAccordion>
+                    </SbStack>
+                    break;
+
+                case CmsPendingActionKind.Redirect:
+                    <SbStack Direction="SbStackDirection.Column" Gap="1">
+                        <SbText>@L["PendingAction:From"]: <bdi>@_redirect.FromPath</bdi></SbText>
+                        <SbText>@L["PendingAction:To"]: <bdi>@_redirect.ToPath</bdi></SbText>
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L[$"RedirectType:{_redirect.Type}"]</SbText>
+                    </SbStack>
+                    break;
+            }
+        </Details>
+    </HooshvareTimelineActionMessage>
+}

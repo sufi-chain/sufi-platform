@@ -1,0 +1,102 @@
+.kb-menu-node {
+    position: relative;
+}
+
+.kb-menu-node--dragging {
+    opacity: 0.45;
+}
+
+.kb-menu-node--forbidden {
+    pointer-events: none;
+}
+
+.kb-menu-row {
+    display: flex;
+    align-items: center;
+    gap: var(--sb-space-2, 0.5rem);
+    min-height: 2.75rem;
+    padding-block: var(--sb-space-2, 0.5rem);
+    padding-inline: var(--sb-space-2, 0.5rem);
+    border-radius: var(--sb-radius-md, 0.5rem);
+    border: 1px solid transparent;
+    background: var(--sb-color-surface, transparent);
+}
+
+.kb-menu-row:hover,
+.kb-menu-row:focus-within {
+    background: var(--sb-color-surface-muted, var(--sb-color-bg-muted, transparent));
+}
+
+.kb-menu-row--drop-into {
+    border-color: var(--sb-color-primary);
+    background: color-mix(in srgb, var(--sb-color-primary) 12%, transparent);
+}
+
+.kb-menu-row__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+    flex: 1;
+}
+
+.kb-menu-row__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sb-space-1, 0.25rem);
+    margin-inline-start: auto;
+}
+
+.kb-menu-children {
+    margin-inline-start: 1.25rem;
+    padding-inline-start: 0.75rem;
+    border-inline-start: 1px solid var(--sb-border-color, var(--sb-color-border));
+}
+
+.kb-menu-drop {
+    min-height: 0.75rem;
+    border-radius: var(--sb-radius-sm, 0.25rem);
+    border: 2px dashed transparent;
+}
+
+.kb-menu-drop--active {
+    min-height: 1.75rem;
+    border-color: var(--sb-color-primary);
+    background: color-mix(in srgb, var(--sb-color-primary) 16%, transparent);
+}
+
+.kb-menu-handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    color: var(--sb-color-muted, var(--sb-color-text-muted));
+    cursor: grab;
+}
+
+.kb-menu-handle:focus-visible {
+    outline: 2px solid var(--sb-color-focus, var(--sb-color-primary));
+    outline-offset: 2px;
+}
+
+.kb-menu-action {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kb-menu-drop,
+    .kb-menu-row,
+    .kb-menu-node {
+        transition: none;
+    }
+}
+
+.kb-menu-row__body { overflow-wrap: anywhere; }
+@media (max-width: 639px) {
+    .kb-menu-row { flex-wrap: wrap; }
+    .kb-menu-row__body { flex-basis: calc(100% - 4rem); }
+    .kb-menu-row__actions { inline-size: 100%; justify-content: flex-end; }
+    .kb-menu-children { margin-inline-start: 0.5rem; padding-inline-start: 0.5rem; }
+}

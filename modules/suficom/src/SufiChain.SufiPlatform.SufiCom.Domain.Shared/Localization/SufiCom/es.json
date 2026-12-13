@@ -1,0 +1,1124 @@
+{
+
+  "Culture": "es",
+
+  "Texts": {
+
+    "Menu:SufiCom": "SufiCom",
+
+    "Menu:Communication": "Mensajería",
+
+    "Menu:Messages": "Mensajes",
+
+    "Menu:Providers": "Proveedores",
+
+    "Menu:ProviderConfiguration": "Configuración de proveedores",
+
+    "Menu:ProviderSms": "SMS",
+
+    "Menu:ProviderVoice": "Voz",
+
+    "Menu:ProviderEmail": "Correo electrónico",
+    "Menu:ProviderTicketEmail": "Correo de tickets",
+    "SettingsTab:TicketEmailConnector:InfoBanner": "El correo entrante de este buzón crea tickets de gestión de servicios y flujo de trabajo. Elija IMAP o POP3 para la entrada y SMTP para las respuestas. Por defecto se usa el SMTP de la plataforma.",
+    "EmailConnector:TicketProjectId": "Id. del proyecto de gestión de servicios y flujo de trabajo",
+    "Message:TicketEmailConfigurationSaved": "Se guardó la configuración del canal de correo de tickets.",
+
+    "Menu:Templates": "Plantillas de mensaje",
+
+    "Menu:MessageLogs": "Registros de mensajes",
+
+    "Permission:Communication": "Mensajería",
+
+    "Permission:AdminRoot": "Administración",
+
+    "Permission:Admin.Configuration": "Administración de configuración",
+
+    "Permission:Admin.Configuration.View": "Ver configuración",
+
+    "Permission:Admin.Configuration.Manage": "Administrar configuración",
+
+    "Permission:Admin.Configuration.Test": "Probar configuración",
+
+    "Permission:Admin.Logs": "Registros de mensajes",
+
+    "Permission:Admin.Logs.View": "Ver registros",
+
+    "Permission:Admin.Logs.ViewDetails": "Ver detalles del registro",
+
+    "Permission:Admin.Templates": "Plantillas de mensaje",
+
+    "Permission:Admin.Templates.Create": "Crear plantillas",
+
+    "Permission:Admin.Templates.Edit": "Editar plantillas",
+
+    "Permission:Admin.Templates.Delete": "Eliminar plantillas",
+
+    "Permission:Admin.Templates.ManageSystem": "Administrar plantillas del sistema",
+
+    "Permission:Admin.Templates.UseAiHooshvare": "Usar hooshvare de IA en el editor de plantillas",
+
+    "Permission:Logs": "Registros de mensajes (inquilino)",
+
+    "Permission:Logs.ViewDetails": "Ver detalles del registro (inquilino)",
+
+    "DisplayName:Phone": "Número de teléfono",
+
+    "DisplayName:Content": "Contenido",
+
+    "DisplayName:TemplateKey": "Clave de plantilla",
+
+    "DisplayName:Priority": "Prioridad",
+
+    "DisplayName:State": "Estado de entrega",
+
+    "DisplayName:ProviderCode": "Proveedor",
+
+    "DisplayName:SentAt": "Enviado el",
+
+    "DisplayName:DeliveredAt": "Entregado el",
+
+    "Priority.Low": "Baja",
+
+    "Priority.Normal": "Normal",
+
+    "Priority.High": "Alta",
+
+    "Priority.Critical": "Crítica",
+
+    "DeliveryState.Queued": "En cola",
+
+    "DeliveryState.Sending": "Enviando",
+
+    "DeliveryState.Sent": "Enviado",
+
+    "DeliveryState.Delivered": "Entregado",
+
+    "DeliveryState.Failed": "Fallido",
+
+    "DeliveryState.Expired": "Expirado",
+
+    "Communication:ProviderNotFound": "No se encontró el proveedor '{0}'",
+    "Communication:VoiceProviderRequired": "Se necesita un proveedor para habilitar la voz.",
+    "Communication:RequiredSetting": "{0} es obligatorio para habilitar la voz.",
+
+    "Communication:ProviderNotConfigured": "El proveedor '{0}' no está configurado correctamente",
+
+    "Communication:ProviderNotInstalled": "El proveedor '{0}' no está instalado",
+    "Communication:OtpProviderNotInstalled": "No se envió el código de un solo uso porque el proveedor SMS '{0}' no está instalado. Elija Kavenegar o IdehPardazan, o instale el módulo comercial.",
+    "Communication:ConfiguredProviderMissing": "El proveedor SMS guardado '{0}' no está instalado en este host. Seleccione Kavenegar o IdehPardazan, o instale el módulo comercial.",
+    "Communication:NoSmsProviderConfigured": "No hay ningún proveedor de SMS configurado para su cuenta. Contacte con el administrador.",
+
+    "Communication:InvalidPhoneNumber": "Número de teléfono no válido: {PhoneNumber}",
+
+    "Communication:TemplateNotFound": "No se encontró la plantilla de mensaje '{TemplateKey}'",
+
+    "Communication:TemplateRenderingFailed": "No se pudo renderizar la plantilla de mensaje: {Error}",
+
+    "Communication:TemplateVariableMissing": "Faltan variables obligatorias en la plantilla '{TemplateKey}': {MissingVariables}",
+
+    "Communication:InvalidTemplateKey": "Clave de plantilla no válida. {Reason}",
+
+    "Communication:TemplateAlreadyExists": "La plantilla '{TemplateKey}' ya existe para la cultura '{Culture}'",
+
+    "SufiCom:TemplateAlreadyExists": "La plantilla '{TemplateKey}' ya existe para la cultura '{Culture}'",
+
+    "Communication:CannotModifySystemTemplate": "No se puede modificar la plantilla del sistema '{TemplateKey}'",
+
+    "Communication:ProviderSendFailed": "El proveedor '{ProviderCode}' no pudo enviar el mensaje: {Error}",
+    "Communication:ProviderRequestFailed": "No se pudo completar la solicitud del proveedor.",
+    "Communication:ProviderRequestTimedOut": "El proveedor no respondió antes del tiempo de espera.",
+    "Communication:OtpInvalidPhone": "El número no es un móvil iraní. Use 09xxxxxxxxx o +989xxxxxxxxx.",
+    "Communication:KavenegarOtpRejected": "Kavenegar rechazó el código de un solo uso (estado {0}).",
+    "Communication:SmsIrOtpRejected": "SMS.ir rechazó el código de un solo uso (HTTP {0}, estado {1}).",
+
+    "Communication:AllProvidersFailed": "Todos los proveedores fallaron al enviar el mensaje",
+    "SufiCom:OtpProviderNotInstalled": "No se envió el código de un solo uso porque el proveedor SMS '{0}' no está instalado. Elija Kavenegar o IdehPardazan, o instale el módulo comercial.",
+    "SufiCom:ConfiguredProviderMissing": "El proveedor SMS guardado '{0}' no está instalado en este host. Seleccione Kavenegar o IdehPardazan, o instale el módulo comercial.",
+    "SufiCom:OtpRouteNotConfigured": "El código de un solo uso no se envió porque la ruta OTP del proveedor no está configurada.",
+    "SufiCom:TemplateParseFailed": "No se pudo leer la plantilla en la línea {Line}, columna {Column}: {Detail}",
+
+    "Communication:ProviderHealthCheckFailed": "La comprobación de estado del proveedor '{ProviderCode}' falló: {Error}",
+
+    "Communication:TestSmsSuccess": "¡SMS de prueba enviado correctamente!",
+
+    "Communication:TestSmsFailed": "No se pudo enviar el SMS de prueba",
+
+    "Communication:TestVoiceSuccess": "¡Llamada de voz de prueba iniciada correctamente!",
+
+    "Communication:TestVoiceFailed": "No se pudo iniciar la llamada de voz de prueba",
+
+    "Message:SmsSent": "SMS enviado correctamente",
+
+    "Message:VoiceCallSent": "Llamada de voz enviada correctamente",
+
+    "Message:MessageQueued": "Mensaje en cola para entrega",
+
+    "Message:ConfigurationSaved": "Configuración del proveedor de SMS guardada correctamente",
+
+    "Message:VoiceConfigurationSaved": "Configuración del proveedor de voz guardada correctamente",
+
+    "Message:ConfigurationDisabled": "Proveedor de SMS deshabilitado correctamente",
+
+    "Menu:SmsProviderConfiguration": "Configuración del proveedor de SMS",
+
+    "Menu:VoiceProviderConfiguration": "Configuración del proveedor de voz",
+
+    "SmsProviderConfiguration": "Configuración del proveedor de SMS",
+
+    "VoiceProviderConfiguration": "Configuración del proveedor de voz",
+
+    "Menu:EmailChannelConfiguration": "Configuración del canal de correo",
+
+    "EmailChannelConfiguration": "Configuración del canal de correo",
+
+    "Message:EmailChannelConfigurationSaved": "Configuración del canal de correo guardada correctamente",
+
+    "Feature:SufiCom.EmailChannel": "Canal de correo",
+
+    "Feature:SufiCom.EmailChannel.Description": "Habilita la integración del canal de correo entrante y saliente para el chat.",
+
+    "Communication:EmailChannelDisabled": "La función del canal de correo está deshabilitada.",
+
+    "SettingsTab:EmailConnector": "Canal de correo",
+
+    "SettingsTab:EmailConnector:InfoBanner": "Configure el buzón de soporte usado para correo entrante y respuestas del chat. Las respuestas salientes usan la configuración SMTP de la plataforma de forma predeterminada.",
+
+    "EmailConnector:Enabled": "Canal de correo habilitado",
+
+    "EmailConnector:InboundEnabled": "Sondeo de correo entrante habilitado para este inquilino",
+
+    "EmailConnector:UsePlatformSmtp": "Usar el SMTP de la plataforma para respuestas salientes",
+
+    "EmailConnector:PlatformSmtpConfigured": "El SMTP de la plataforma está configurado: {0}:{1}, remitente {2}.",
+
+    "EmailConnector:PlatformSmtpNotConfigured": "El SMTP de la plataforma no está configurado. Configure el correo saliente de la plataforma antes de habilitar este conector.",
+
+    "EmailConnector:PlatformSmtpManageHint": "El SMTP de la plataforma se administra en Administración > Configuración > Correo saliente de la plataforma.",
+
+    "EmailConnector:SmtpOverrideWarning": "Este conector usará su propia cuenta SMTP en lugar de la configuración de correo saliente de la plataforma.",
+
+    "EmailConnector:DefaultFromAddress": "Dirección de remitente predeterminada",
+
+    "EmailConnector:ReplyToAddress": "Dirección Reply-To",
+    "EmailSender:DisplayName": "Mensajes",
+    "EmailReply:Support": "Soporte",
+    "EmailReply:Conversation": "Conversación",
+    "EmailReply:SupportRequest": "Solicitud de soporte",
+
+    "EmailConnector:InboundProtocol": "Protocolo entrante",
+
+    "EmailConnector:InboundHost": "Host entrante",
+
+    "EmailConnector:InboundPort": "Puerto entrante",
+
+    "EmailConnector:InboundUseSsl": "Entrante usa SSL/TLS",
+
+    "EmailConnector:InboundUserName": "Nombre de usuario entrante",
+
+    "EmailConnector:InboundPassword": "Contraseña entrante",
+
+    "EmailConnector:InboundPasswordHint": "Déjelo en blanco para conservar la contraseña guardada.",
+
+    "EmailConnector:SmtpHost": "Host SMTP",
+
+    "EmailConnector:SmtpPort": "Puerto SMTP",
+
+    "EmailConnector:SmtpUseSsl": "SMTP usa SSL/TLS",
+
+    "EmailConnector:SmtpUserName": "Nombre de usuario SMTP",
+
+    "EmailConnector:SmtpPassword": "Contraseña SMTP",
+
+    "EmailConnector:SmtpPasswordHint": "Déjelo en blanco para conservar la contraseña guardada.",
+
+    "EmailConnector:TestRecipient": "Destinatario de prueba",
+
+    "EmailConnector:TestOutbound": "Enviar correo de prueba",
+
+    "EmailConnector:TestInbound": "Probar conexión entrante",
+
+    "EmailConnector:TestOutboundSuccess": "El correo de prueba saliente se envió correctamente.",
+
+    "EmailConnector:TestOutboundFailed": "La prueba de correo saliente falló.",
+
+    "EmailConnector:TestInboundSuccess": "La conexión y autenticación del buzón entrante se realizaron correctamente. No se leyó ni modificó ningún mensaje.",
+
+    "EmailConnector:TestInboundFailed": "La prueba de conexión del buzón entrante falló.",
+
+    "EmailConnector:TesterUnavailable": "El entorno de ejecución del canal de correo no está instalado en esta aplicación.",
+
+    "EmailConnector:TestedAt": "Probado el {0:g}",
+
+    "EmailConnector:PasswordConfigured": "Ya hay una contraseña guardada.",
+
+    "EmailConnector:ReplyTemplate": "Plantilla de respuesta de correo",
+
+    "EmailConnector:SecretsNote": "Las contraseñas se cifran en reposo y nunca se muestran de nuevo. Deje el campo de contraseña en blanco para conservar el valor guardado.",
+
+    "EmailConnector:Protocol:None": "Ninguno (deshabilitado)",
+
+    "EmailConnector:Protocol:Imap": "IMAP",
+
+    "EmailConnector:Protocol:Pop3": "POP3",
+
+    "SettingsGroup:EmailGeneral": "General",
+
+    "SettingsGroup:EmailInbound": "Entrante (IMAP / POP3)",
+
+    "SettingsGroup:EmailInbound:Hint": "Cuenta usada para consultar correos entrantes y enlazarlos a sesiones de chat.",
+
+    "SettingsGroup:EmailSmtp": "Saliente (SMTP)",
+
+    "SettingsGroup:EmailSmtp:Hint": "Las respuestas usan el correo saliente de la plataforma de forma predeterminada. Desactive esta opción solo si el buzón de soporte necesita una cuenta SMTP independiente.",
+
+    "SelectProvider": "Seleccionar proveedor de SMS",
+
+    "SelectVoiceProvider": "Seleccionar proveedor de voz",
+
+    "SelectProviderPlaceholder": "-- Seleccione un proveedor --",
+
+    "ProviderSettings": "Configuración del proveedor",
+
+    "ApiKey": "Clave API",
+
+    "SenderNumber": "Número remitente",
+
+    "TimeoutSeconds": "Tiempo de espera (segundos)",
+
+    "BaseUrl": "URL base",
+
+    "EnableProvider": "Habilitar envío de SMS",
+
+    "EnableVoiceProvider": "Habilitar llamadas de voz",
+
+    "DisableProvider": "Deshabilitar envío de SMS",
+
+    "TestProvider": "Probar proveedor",
+
+    "TestVoiceProvider": "Probar configuración de voz",
+
+    "TestPhoneNumber": "Número de teléfono de prueba",
+
+    "TestMessage": "Mensaje de prueba",
+
+    "TestVoiceMessage": "Mensaje de voz de prueba",
+
+    "SendTestSms": "Enviar SMS de prueba",
+    "SendTestOtp": "Enviar código de un solo uso de prueba",
+
+    "SendTestVoice": "Iniciar llamada de voz de prueba",
+
+    "LastTestResult": "Último resultado de prueba",
+
+    "TestedAt": "Probado el",
+
+    "TestSuccessful": "Prueba correcta",
+
+    "TestFailed": "Prueba fallida",
+
+    "NeverTested": "Nunca probado",
+
+    "SaveConfiguration": "Guardar configuración",
+
+    "NoProviderSelected": "Ningún proveedor seleccionado",
+
+    "ProviderName": "Nombre del proveedor",
+
+    "Priority": "Prioridad",
+
+    "SupportedFeatures": "Capacidades",
+
+    "ConfigurationHelp": "Configure los ajustes de su proveedor de SMS a continuación. Debe seleccionar un proveedor e introducir credenciales válidas antes de que funcione el envío de SMS.",
+
+    "TestHelp": "Envíe un SMS de prueba para verificar que la configuración funciona correctamente.",
+
+    "TestVoiceHelp": "Inicie una llamada de voz de prueba para verificar que la configuración funciona correctamente.",
+
+    "ProviderInfo": "Información del proveedor",
+
+    "Status": "Estado",
+
+    "ProviderWebsite": "Sitio web del proveedor",
+
+    "ProviderSelected": "Seleccionado",
+
+    "SelectProviderHelp": "Haga clic en una tarjeta de proveedor para seleccionarlo",
+
+    "Providers.Kavenegar.DisplayName": "Kavenegar",
+
+    "Providers.Kavenegar.Description": "Servicio SMS Kavenegar con capacidades de SMS y llamadas de voz",
+
+    "Providers.Kavenegar.Voice.DisplayName": "Voz de Kavenegar",
+
+    "Providers.Kavenegar.Voice.Description": "Servicio de llamadas de voz con texto a voz de Kavenegar",
+
+    "Providers.Kavenegar.ApiKey.Label": "Clave API",
+
+    "Providers.Kavenegar.ApiKey.Placeholder": "Introduzca su clave API",
+
+    "Providers.Kavenegar.ApiKey.HelpText": "Obtenga su clave API desde el panel de Kavenegar (console.kavenegar.com)",
+
+    "Providers.Kavenegar.SenderNumber.Label": "Línea remitente",
+
+    "Providers.Kavenegar.SenderNumber.Placeholder": "Ejemplo: 10004346",
+
+    "Providers.Kavenegar.SenderNumber.HelpText": "El número de línea remitente registrado en su panel de Kavenegar",
+
+    "Providers.Kavenegar.TimeoutSeconds.Label": "Tiempo de espera (segundos)",
+
+    "Providers.Kavenegar.TimeoutSeconds.Placeholder": "30",
+
+    "Providers.Kavenegar.TimeoutSeconds.HelpText": "Tiempo de espera de respuesta de la API (predeterminado: 30 segundos)",
+
+    "Providers.IdehPardazan.DisplayName": "Ideh Pardazan (SMS.ir)",
+
+    "Providers.IdehPardazan.Description": "Sistema inteligente de SMS Ideh Pardazan (SMS.ir) con varias funciones",
+
+    "Providers.IdehPardazan.ApiKey.Label": "Clave API",
+
+    "Providers.IdehPardazan.ApiKey.Placeholder": "Introduzca su clave API",
+
+    "Providers.IdehPardazan.ApiKey.HelpText": "Obtenga su clave API desde el panel de SMS.ir (panel.sms.ir)",
+
+    "Providers.IdehPardazan.SenderNumber.Label": "Línea remitente",
+
+    "Providers.IdehPardazan.SenderNumber.Placeholder": "Ejemplo: 30007732999999",
+
+    "Providers.IdehPardazan.SenderNumber.HelpText": "El número de línea remitente registrado en su panel de SMS.ir (debe ser numérico)",
+
+    "Providers.IdehPardazan.TimeoutSeconds.Label": "Tiempo de espera (segundos)",
+
+    "Providers.IdehPardazan.TimeoutSeconds.Placeholder": "30",
+
+    "Providers.IdehPardazan.TimeoutSeconds.HelpText": "Tiempo de espera de respuesta de la API (predeterminado: 30 segundos)",
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    "Providers.Otp.Template.Label": "Plantilla OTP",
+
+    "Providers.Otp.OtpTemplateLogin.Label": "Plantilla OTP de inicio de sesión",
+
+    "Providers.Otp.OtpTemplateRegistration.Label": "Plantilla OTP de registro",
+
+    "Providers.Otp.OtpTemplateTwoFactor.Label": "Plantilla OTP de dos factores",
+
+    "Providers.Otp.OtpTemplatePhoneConfirmation.Label": "Plantilla OTP de confirmación de teléfono",
+
+    "Providers.Otp.PurposeTemplate.HelpText": "Opcional. Sustituye la plantilla OTP solo para este uso; déjela vacía para usar la plantilla OTP.",
+
+    "Providers.Otp.TemplateRequired": "Defina una plantilla OTP en la configuración del proveedor. Los códigos de un solo uso solo se envían por la ruta OTP del proveedor.",
+
+    "Providers.Kavenegar.OtpTemplate.Placeholder": "Ejemplo: verify",
+
+    "Providers.Kavenegar.OtpTemplate.HelpText": "Nombre de una plantilla Verify Lookup aprobada en el panel de Kavenegar. El código se envía como %token. Obligatoria para enviar códigos de un solo uso.",
+
+    "Providers.Kavenegar.Voice.OtpTemplate.Placeholder": "Ejemplo: verify-call",
+
+    "Providers.Kavenegar.Voice.OtpTemplate.HelpText": "Nombre de una plantilla Verify Lookup aprobada y habilitada para llamadas de voz en el panel de Kavenegar. Obligatoria para códigos de un solo uso por voz.",
+
+    "Providers.IdehPardazan.OtpTemplate.Placeholder": "Ejemplo: 123456",
+
+    "Providers.IdehPardazan.OtpTemplate.HelpText": "Id numérico de una plantilla de verificación aprobada en el panel de SMS.ir. Obligatoria para enviar códigos de un solo uso.",
+
+    "Providers.IdehPardazan.OtpCodeParameterName.Label": "Nombre del parámetro del código",
+
+    "Providers.IdehPardazan.OtpCodeParameterName.Placeholder": "Code",
+
+    "Providers.IdehPardazan.OtpCodeParameterName.HelpText": "Variable de la plantilla que recibe el código, sin los signos #. Predeterminado: Code.",
+
+    "Templates": "Plantillas de mensaje",
+
+    "Template": "Plantilla",
+
+    "TemplateKey": "Clave de plantilla",
+
+    "Culture": "Cultura",
+
+    "Channel": "Canal",
+
+    "Channel.SMS": "SMS",
+
+    "Channel.Email": "Correo electrónico",
+
+    "Channel.Telegram": "Telegram",
+
+    "Channel.Voice": "Voz",
+
+    "Channel.Push": "Notificación push",
+
+    "Content": "Contenido",
+
+    "ContentPreview": "Vista previa del contenido",
+
+    "IsSystem": "Plantilla del sistema",
+
+    "Description": "Descripción",
+
+    "Variables": "Variables",
+
+    "VariableName": "Nombre de variable",
+
+    "IsRequired": "Obligatorio",
+
+    "DefaultValue": "Valor predeterminado",
+
+    "SampleValue": "Valor de muestra",
+
+    "CreateTemplate": "Crear plantilla",
+
+    "EditTemplate": "Editar plantilla",
+
+    "DeleteTemplate": "Eliminar plantilla",
+
+    "DuplicateTemplate": "Duplicar plantilla",
+
+    "PreviewTemplate": "Vista previa de plantilla",
+
+    "ResetToDefault": "Restablecer al valor predeterminado del sistema",
+
+    "TemplatePreview": "Vista previa de plantilla",
+
+    "RenderedContent": "Contenido renderizado",
+
+    "CharacterCount": "Número de caracteres",
+
+    "AvailableVariables": "Variables disponibles",
+
+    "ClickVariableToInsert": "Haga clic en una variable para insertarla en el contenido",
+
+    "Required": "Obligatorio",
+
+    "Example": "Ejemplo",
+
+    "SystemTemplatesAreReadOnly": "Las plantillas del sistema son de solo lectura hasta que se personalicen. Haga clic en 'Personalizar' para crear una anulación editable que se usará al enviar.",
+
+    "DuplicateAsCustom": "Duplicar como personalizada",
+
+    "CustomizeTemplate": "Personalizar",
+
+    "CustomizedTemplate": "Personalizada",
+
+    "CustomizedTemplateReady": "Esta plantilla ahora está personalizada. Su contenido editado reemplazará el valor predeterminado del sistema al enviar.",
+
+    "View": "Ver",
+
+    "TemplateKeyHelp": "Introduzca una clave única (por ejemplo, 'MyModule.MyTemplate'). Si coincide con una plantilla del sistema, se mostrarán las variables disponibles.",
+
+    "TestData": "Datos de prueba",
+
+    "SystemTemplates": "Plantillas del sistema",
+
+    "MyTemplates": "Mis plantillas",
+
+    "AllTemplates": "Todas las plantillas",
+
+    "SearchTemplates": "Buscar plantillas...",
+
+    "NewTemplateKey": "Nueva clave de plantilla",
+
+    "EnterNewKey": "Introduzca nueva clave de plantilla",
+
+    "Message:TemplateCreated": "Plantilla creada correctamente",
+
+    "Message:TemplateUpdated": "Plantilla actualizada correctamente",
+
+    "Message:TemplateDeleted": "Plantilla eliminada correctamente",
+
+    "Message:TemplateDuplicated": "Plantilla duplicada correctamente",
+
+    "Message:TemplateCustomized": "Plantilla personalizada correctamente",
+
+    "Message:TemplateReset": "Plantilla restablecida al valor predeterminado del sistema",
+
+    "SelectMessageTemplate": "Seleccionar plantilla de mensaje",
+
+    "SelectedTemplate": "Plantilla seleccionada",
+
+    "Select": "Seleccionar",
+
+    "Preview": "Vista previa",
+
+    "MessageLogs": "Registros de mensajes",
+
+    "MessageLogDetails": "Detalles del registro de mensaje",
+
+    "FilterLogs": "Filtrar registros",
+
+    "MessageType": "Tipo de mensaje",
+
+    "MessageType.Sms": "SMS",
+
+    "MessageType.Voice": "Voz",
+
+    "MessageType.Email": "Correo electrónico",
+
+    "MessageType.Telegram": "Telegram",
+
+    "MessageType.Push": "Push",
+
+    "AllTypes": "Todos los tipos",
+
+    "All": "Todo",
+
+    "AllMessages": "Todos los mensajes",
+
+    "SmsMessages": "Mensajes SMS",
+
+    "VoiceMessages": "Mensajes de voz",
+
+    "DeliveryStatus": "Estado de entrega",
+
+    "DateRange": "Rango de fechas",
+
+    "PhoneNumber": "Número de teléfono",
+
+    "ProviderCode": "Código de proveedor",
+
+    "ExternalId": "ID externo",
+
+    "ContentSearch": "Buscar contenido",
+
+    "StartDate": "Fecha inicial",
+
+    "EndDate": "Fecha final",
+
+    "ClearFilters": "Limpiar filtros",
+
+    "ApplyFilters": "Aplicar filtros",
+
+    "Cancel": "Cancelar",
+
+    "ViewDetails": "Ver detalles",
+
+    "Refresh": "Actualizar",
+
+    "RepeatCount": "Número de repeticiones",
+
+    "Duration": "Duración (segundos)",
+
+    "FailureReason": "Motivo del fallo",
+    "MessageLogs:Failure:FeatureDisabled": "Esta función está desactivada.",
+    "MessageLogs:Failure:NoRecipients": "No se indicó ningún destinatario.",
+    "MessageLogs:Failure:ProviderRequestFailed": "La solicitud al proveedor falló.",
+
+    "MetadataJson": "Metadatos",
+
+    "CreatedAt": "Creado el",
+
+    "NoLogsFound": "No se encontraron registros de mensajes",
+
+    "NoDataAvailable": "No hay datos disponibles",
+
+    "Loading": "Cargando...",
+
+    "SelectTenant": "Seleccionar inquilino",
+
+    "AllTenants": "Todos los inquilinos",
+
+    "TenantFilter": "Filtro de inquilino",
+
+    "Communication:UnauthorizedLogAccess": "No está autorizado para acceder a este registro",
+
+    "Communication:UnsupportedMessageType": "El tipo de mensaje '{MessageType}' no es compatible",
+
+    "Communication:FeatureDisabled": "La característica requerida está deshabilitada para esta edición.",
+
+    "Feature:SufiCom.Enable": "Mensajería",
+
+    "Feature:SufiCom.Enable.Description": "Habilitar el módulo de mensajería para esta edición.",
+
+    "Feature:SufiCom.Sms": "SMS",
+
+    "Feature:SufiCom.Sms.Description": "Habilitar envío de SMS.",
+
+    "Feature:SufiCom.Voice": "Llamadas de voz",
+
+    "Feature:SufiCom.Voice.Description": "Habilitar envío de llamadas de voz.",
+
+    "Feature:SufiCom.Email": "Correo electrónico (entrega por eventos)",
+
+    "Feature:SufiCom.Email.Description": "Habilitar la entrega de correo electrónico por eventos a través del módulo de mensajería.",
+
+    "Feature:SufiCom.Templates": "Plantillas de mensaje",
+
+    "Feature:SufiCom.Templates.Description": "Habilitar administración de plantillas de mensaje.",
+
+    "Feature:SufiCom.Logs": "Registros de mensajes",
+
+    "Feature:SufiCom.Logs.Description": "Habilitar visualización de registros de mensajes.",
+
+    "Setting:SufiCom.LogRetentionDays": "Retención de registros (días)",
+
+    "Setting:SufiCom.LogRetentionDays.Description": "Número de días para conservar los registros de mensajes.",
+
+    "Setting:SufiCom.DefaultTimeoutSeconds": "Tiempo de espera predeterminado (segundos)",
+
+    "Setting:SufiCom.DefaultTimeoutSeconds.Description": "Tiempo de espera predeterminado de la solicitud al proveedor, en segundos.",
+
+    "TemplateEditor:UnsavedChanges": "Cambios sin guardar",
+
+    "TemplateEditor:SavedState": "Guardado",
+
+    "TemplateEditor:DiscardUnsavedChanges": "Tiene cambios sin guardar. ¿Desea salir de esta página?",
+    "TemplateEditor:TransientContext": "Contexto transitorio: {0} mensajes",
+    "TemplateEditor:SessionContext": "Contexto de la sesión: {0} mensajes",
+    "TemplateEditor:SessionContextWithTokens": "Contexto de la sesión: {0} mensajes · {1} tokens",
+
+    "TemplateEditor:HtmlDirectionHint": "Las plantillas HTML usan un documento LTR. Agregue dir=\"rtl\" solo en elementos internos para texto RTL.",
+
+    "TemplateEditor:FormatHtml": "HTML",
+
+    "TemplateEditor:FormatPlainText": "Texto plano",
+
+    "TemplateEditor:FormatScriban": "Scriban",
+
+    "TemplateEditor:UndocumentedVariables": "Variables no documentadas en el contenido: {0}",
+
+    "TemplateEditor:BuiltinGlobals": "Globales integrados",
+
+    "TemplateEditor:CustomVariables": "Variables personalizadas",
+
+    "TemplateEditor:AddVariable": "Agregar variable",
+
+    "TemplateEditor:MissingPreviewVariables": "Faltan valores de vista previa para: {0}",
+
+    "TemplateEditor:PreviewEmptyState": "Haga clic en Vista previa para renderizar la plantilla con datos de prueba.",
+
+    "TemplateEditor:MailboxTab": "Buzón",
+
+    "TemplateEditor:MailboxEmailOnly": "La vista previa del buzón solo está disponible para plantillas de correo.",
+
+    "TemplateEditor:MailboxPreviewEmpty": "Previsualice la plantilla para ver el mock del buzón.",
+
+    "TemplateEditor:InboxPreview": "Bandeja de entrada",
+
+    "TemplateEditor:ReadingPane": "Panel de lectura",
+
+    "TemplateEditor:From": "De",
+
+    "TemplateEditor:Subject": "Asunto",
+
+    "TemplateEditor:AiHooshvare": "Hooshvare de IA",
+
+    "TemplateEditor:AiUnavailable": "El hooshvare de IA no está disponible. Configure el hooshvare del editor de plantillas de mensajería en Gestión de IA y conceda el permiso de hooshvare.",
+
+    "TemplateEditor:AiReplyFailed": "Lo siento, no pude generar una respuesta en este momento. Inténtelo de nuevo en un momento.",
+
+    "TemplateEditor:OpenDiffReview": "Revisar cambios",
+
+    "TemplateEditor:AiNewSession": "Nueva sesión",
+
+    "TemplateEditor:ApplySuggestion": "Aplicar sugerencia",
+
+    "TemplateEditor:ProposalReady": "Revisar propuesta",
+
+    "TemplateEditor:DiffReview": "Revisar propuesta",
+
+    "TemplateEditor:Proposal": "Propuesta",
+
+    "TemplateEditor:DiffReviewNote": "Compare la sugerencia de IA con su contenido actual. Aplique para reemplazar el contenido del editor o descarte para seguir editando.",
+
+    "TemplateEditor:ApplyChanges": "Aplicar cambios",
+
+    "TemplateEditor:DiscardProposal": "Descartar propuesta",
+
+    "TemplateEditor:ConfigureHooshvareWorkspace": "Configurar hooshvare",
+
+    "TemplateEditor:HooshvareWorkspaceDialogTitle": "Configurar espacio de trabajo del hooshvare de IA",
+
+    "TemplateEditor:HooshvareWorkspaceDialogDescription": "Seleccione el espacio de trabajo de AI que usará el asistente del editor de plantillas.",
+
+    "TemplateEditor:SelectHooshvareWorkspace": "Espacio de trabajo",
+
+    "TemplateEditor:NoHooshvareWorkspaces": "No se encontraron espacios de trabajo activos de AI. Cree uno en Gestión de IA primero.",
+
+    "TemplateEditor:HooshvareWorkspaceSaved": "Espacio de trabajo del hooshvare guardado.",
+
+    "TemplateEditor:ActiveHooshvareWorkspace": "Espacio de trabajo activo: {0}",
+
+    "ProviderCapabilities": "Capacidades",
+
+    "ProviderCapability:SMS": "SMS",
+
+    "ProviderCapability:Voice": "Voz",
+
+    "ProviderCapability:DeliveryReport": "Informe de entrega",
+
+    "ProviderCapability:Bulk": "Envío masivo",
+
+    "ProviderCapability:PeerToPeer": "Punto a punto",
+
+    "ProviderCapability:TTS": "Texto a voz",
+
+    "ProviderCapability:Repeat": "Repetir mensaje",
+    "ProviderCapability:Otp": "Ruta OTP transaccional",
+
+    "Menu:Inbox": "Bandeja de notificaciones",
+
+    "Inbox": "Bandeja de entrada",
+
+    "Notifications": "Notificaciones",
+
+    "UnreadNotifications": "Notificaciones no leídas",
+
+    "NoNotifications": "Sin notificaciones",
+
+    "InboxEmptyHint": "Cuando algo necesite tu atención, aparecerá aquí.",
+
+    "SearchNotifications": "Buscar notificaciones",
+
+    "MarkAsRead": "Marcar como leída",
+
+    "MarkAllAsRead": "Marcar todas como leídas",
+    "MarkAllAsReadConfirm": "¿Marcar todas las notificaciones como leídas?",
+
+    "DeleteNotification": "Eliminar notificación",
+
+    "ViewAllNotifications": "Ver todas",
+
+    "OnlyUnread": "No leídas",
+
+    "Category": "Categoría",
+
+    "AllCategories": "Todas las categorías",
+
+    "Severity": "Severidad",
+
+    "AllSeverities": "Todas las severidades",
+
+    "Source": "Origen",
+
+    "ReceivedAt": "Recibido",
+
+    "Severity.Info": "Información",
+
+    "Severity.Success": "Éxito",
+
+    "Severity.Warning": "Advertencia",
+
+    "Severity.Error": "Error",
+
+    "Permission:Inbox": "Bandeja de entrada",
+
+    "Permission:Inbox.Delete": "Eliminar notificaciones",
+
+    "Permission:Inbox.ManageAll": "Gestionar todas las notificaciones",
+
+    "Feature:SufiCom.Inbox": "Bandeja de entrada en la aplicación",
+
+    "Feature:SufiCom.Inbox.Description": "Habilitar la bandeja de notificaciones en la aplicación.",
+
+    "Message:NotificationMarkedAsRead": "Notificación marcada como leída",
+
+    "Message:AllNotificationsMarkedAsRead": "Todas las notificaciones marcadas como leídas",
+
+    "Message:NotificationDeleted": "Notificación eliminada",
+
+    "TextTemplate:Layout": "Diseño de mensaje estándar",
+
+    "TextTemplate:Message": "Mensaje estándar",
+
+    "TextTemplate:Chat.Email.Reply": "Respuesta de chat por correo",
+
+    "TextTemplate:Sufi.StandardMessageLayout": "Diseño de mensaje estándar",
+
+    "TextTemplate:Sufi.StandardMessageLayout:Description": "Diseño de correo compartido que envuelve mensajes estándar de la plataforma con marca, dirección de texto y espacios reutilizables de contenido.",
+
+    "TextTemplate:Sufi.StandardMessage": "Mensaje estándar",
+
+    "TextTemplate:Sufi.StandardMessage:Description": "Cuerpo de mensaje predeterminado y reutilizable para notificaciones generales por correo en el módulo de comunicaciones.",
+
+    "TextTemplate:Chat.Email.Reply:Description": "Respuesta por correo que un operador envía para continuar una conversación de cliente fuera del widget de chat en vivo.",
+
+    "TextTemplate:Sufi.Account.Layout": "Diseño de correo de cuenta",
+
+    "TextTemplate:Sufi.Account.Layout:Description": "Contenedor de correo de cuenta con marca para mensajes de identidad como confirmación, restablecimiento de contraseña y verificaciones.",
+
+    "TextTemplate:Sufi.Account.EmailConfirmation": "Confirmación de correo de cuenta",
+
+    "TextTemplate:Sufi.Account.EmailConfirmation:Description": "Correo enviado a usuarios nuevos o actualizados para confirmar la propiedad de su dirección y activar el acceso a la cuenta.",
+
+    "TextTemplate:Sufi.Account.PasswordReset": "Restablecimiento de contraseña de cuenta",
+
+    "TextTemplate:Sufi.Account.PasswordReset:Description": "Correo enviado cuando un usuario solicita un enlace seguro para restablecer la contraseña de su cuenta.",
+
+    "TextTemplate:Sufi.Account.VerificationCode": "Código de verificación de cuenta por correo",
+
+    "TextTemplate:Sufi.Account.VerificationCode:Description": "Correo con un código de verificación de corta duración para inicio de sesión, registro o confirmación de identidad.",
+
+    "TextTemplate:Sufi.Account.VerificationCode.Sms": "Código de verificación de cuenta por SMS",
+
+    "TextTemplate:Sufi.Account.VerificationCode.Sms:Description": "SMS con un código de verificación de corta duración para comprobaciones de identidad de cuenta.",
+
+    "TextTemplate:Sufi.Account.VerificationCode.Voice": "Código de verificación de cuenta por voz",
+
+    "TextTemplate:Sufi.Account.VerificationCode.Voice:Description": "Mensaje de llamada de voz que dicta un código de verificación de corta duración para comprobar la identidad de la cuenta.",
+
+    "TextTemplate:Sufi.Account.OtpCode.Sms": "Código SMS de acceso sin contraseña",
+
+    "TextTemplate:Sufi.Account.OtpCode.Sms:Description": "Código SMS de un solo uso para iniciar sesión o registrarse sin contraseña.",
+
+    "TextTemplate:Sufi.Account.OtpCode.Voice": "Código de voz de acceso sin contraseña",
+
+    "TextTemplate:Sufi.Account.OtpCode.Voice:Description": "Código de un solo uso por llamada de voz para iniciar sesión o registrarse sin contraseña.",
+
+    "TextTemplate:Sufi.Account.TwoFactorCode.Sms": "Código SMS de dos factores",
+
+    "TextTemplate:Sufi.Account.TwoFactorCode.Sms:Description": "Código SMS usado como segundo factor de autenticación durante el inicio de sesión.",
+
+    "TextTemplate:Sufi.Account.TwoFactorCode.Voice": "Código de voz de dos factores",
+
+    "TextTemplate:Sufi.Account.TwoFactorCode.Voice:Description": "Código por llamada de voz usado como segundo factor de autenticación durante el inicio de sesión.",
+
+    "TextTemplate:CRM.Contacts.Invitation": "Correo de invitación de contacto CRM",
+
+    "TextTemplate:CRM.Contacts.Invitation:Description": "Correo de invitación con un enlace de chat de incorporación personalizado para un contacto CRM.",
+
+    "TextTemplate:CRM.Contacts.Invitation.Sms": "SMS de invitación de contacto CRM",
+
+    "TextTemplate:CRM.Contacts.Invitation.Sms:Description": "SMS de invitación con un enlace de chat de incorporación personalizado para un contacto CRM.",
+
+    "TextTemplate:CRM.Contacts.Onboarding.Credentials": "SMS de credenciales de incorporación CRM",
+
+    "TextTemplate:CRM.Contacts.Onboarding.Credentials:Description": "SMS que entrega el usuario y la contraseña generados tras la incorporación de un contacto CRM.",
+
+    "TextTemplate:SufiSaas.TenantProvisioning.Completed.InApp": "Aprovisionamiento de espacio de trabajo completado",
+
+    "TextTemplate:SufiSaas.TenantProvisioning.Completed.InApp:Description": "Credenciales de aprovisionamiento del inquilino solo para el propietario",
+    "TelegramConnections:RolePlaceholder": "Soporte / Ventas",
+    "TelegramConnections:FloodWait": "Límite de envío",
+
+    "Feature:SufiCom.TelegramChannel": "Canal de Telegram",
+    "Feature:SufiCom.TelegramChannel.Description": "Activa las conexiones de cuenta de Telegram y el conector del bot. Las llamadas van directas salvo que este despliegue configure un relé ForeignHost.",
+    "Feature:SufiCom.TelegramStrictFirstContact": "Comprobación del primer contacto de Telegram",
+    "Feature:SufiCom.TelegramStrictFirstContact.Description": "Exige un primer contacto verificado antes de responder por Telegram.",
+    "Feature:SufiCom.VoiceChannel": "Canal de voz",
+    "Feature:SufiCom.VoiceChannel.Description": "Permite la voz como canal de comunicación.",
+    "Feature:SufiCom.Usage.MaxSmsPerMonth": "SMS al mes",
+    "Feature:SufiCom.Usage.MaxSmsPerMonth.Description": "Máximo de SMS al mes. Cero significa ninguno.",
+    "Feature:SufiCom.Usage.MaxEmailPerMonth": "Correos al mes",
+    "Feature:SufiCom.Usage.MaxEmailPerMonth.Description": "Máximo de correos al mes. Cero significa ninguno.",
+    "Feature:SufiCom.Usage.MaxVoicePerMonth": "Llamadas de voz al mes",
+    "Feature:SufiCom.Usage.MaxVoicePerMonth.Description": "Máximo de llamadas de voz al mes. Cero significa ninguna.",
+    "SufiCom:ExternalAccountAlreadyBound": "Esta cuenta externa ya pertenece a un canal.",
+    "Menu:Channels": "Canales",
+    "Channels:Title": "Canales",
+    "Channels:Create": "Crear canal",
+    "Channels:Edit": "Editar canal",
+    "Channels:Delete": "Eliminar",
+    "Channels:Empty": "Todavía no hay canales.",
+    "Channels:LoadFailed": "No se pudieron cargar los canales. Inténtelo de nuevo.",
+    "Channels:Name": "Nombre",
+    "Channels:DisplayName": "Nombre para mostrar",
+    "Channels:Signature": "Firma",
+    "Channels:OwningTeam": "Equipo responsable",
+    "Channels:DefaultQueue": "Cola predeterminada",
+    "Channels:Bot": "Bot",
+    "Channels:Enabled": "Activo",
+    "Channels:None": "Ninguno",
+    "Channels:NewQueue": "Nombre de la cola nueva",
+    "Channels:AddQueue": "Agregar cola",
+    "Channels:DeleteQueue": "Eliminar cola",
+    "Channels:DeleteConfirm": "¿Eliminar este canal?",
+    "Channels:TeamHint": "El equipo responsable es una unidad organizativa de este espacio de trabajo.",
+    "Channels:Connectors": "Cuentas conectadas",
+    "Channels:BindAccount": "Vincular cuenta",
+    "Channels:Unbind": "Desvincular",
+    "Channels:ConnectorType": "Tipo de cuenta",
+    "Channels:ExternalAccount": "Cuenta",
+    "Channels:TelegramUser": "Usuario de Telegram",
+    "Channels:TelegramBot": "Bot de Telegram",
+    "Channels:LiveChatInbox": "Bandeja de chat en vivo",
+    "Channels:EmailMailbox": "Buzón de correo",
+    "Channels:BotConnect": "Conectar un bot de Telegram",
+    "Channels:BotDisplayName": "Nombre del bot",
+    "Channels:BotToken": "Token del bot",
+    "Channels:BotHasToken": "Token guardado",
+    "Channels:BotUsername": "Usuario",
+    "SufiCom:ExternalAccountNotFound": "Esa cuenta no se encontró en este espacio de trabajo.",
+    "SufiCom:TelegramBotNotFound": "No se encontró el bot de Telegram.",
+    "SufiCom:TelegramBotTokenRequired": "Se requiere un token de bot.",
+    "SufiCom:TelegramBotRejected": "Telegram rechazó el token del bot o el webhook.",
+    "Feature:SufiCom.Channels": "Canales de negocio",
+    "Feature:SufiCom.Channels.Description": "Los canales de conversación con nombre están disponibles en todos los planes.",
+    "Permission:Admin.Channels": "Canales",
+    "Permission:Admin.Channels.Create": "Crear",
+    "Permission:Admin.Channels.Edit": "Editar",
+    "Permission:Admin.Channels.Delete": "Eliminar",
+    "SufiCom:ChannelNotFound": "No se encontró el canal en este espacio de trabajo.",
+    "SufiCom:OwningTeamNotFound": "No se encontró el equipo responsable en este espacio de trabajo.",
+    "SufiCom:DefaultQueueNotFound": "No se encontró la cola predeterminada en este espacio de trabajo.",
+    "SufiCom:ChannelBotNotFound": "No se encontró el bot en este espacio de trabajo.",
+    "SettingsSection:Communications": "Comunicaciones",
+    "SettingsSection:Communications:Description": "Proveedores de correo, SMS y voz, y la retención de registros.",
+    "SettingsSection:Communications:Empty": "No hay canales de comunicación habilitados.",
+    "Permission:SufiCom.Settings": "Ajustes de comunicaciones",
+    "Settings:SufiCom": "Comunicaciones",
+    "Settings:SufiCom:Tab": "Retención",
+    "Settings:SufiCom:Hint": "Cuánto se conservan los registros y el tiempo de espera predeterminado del canal.",
+    "Settings:SufiCom:LogRetentionDays": "Retención de registros (días)",
+    "Settings:SufiCom:DefaultTimeout": "Tiempo de espera predeterminado (segundos)",
+    "Settings:SufiCom:DefaultTimeout:Hint": "Cero sigue el valor configurado.",
+    "Settings:SufiCom:LogRetentionDays:Invalid": "Los días de retención del registro no pueden ser negativos.",
+    "Settings:SufiCom:DefaultTimeout:Invalid": "El tiempo de espera predeterminado debe estar entre 0 y 3600 segundos. Cero lee el valor configurado en tiempo de ejecución.",
+  
+    "AddRecipient": "Agregar destinatario",
+    "AddFromCrmContacts": "Agregar desde contactos de CRM",
+    "CrmContactSearch": "Buscar contactos",
+    "CrmContactStatus": "Estado",
+    "CrmStatus.All": "Todos",
+    "CrmStatus.Invited": "Invitados",
+    "CrmStatus.Onboarded": "Registrados",
+    "CrmStatus.NotInvited": "Sin invitación",
+    "Search": "Buscar",
+    "Previous": "Anterior",
+    "Next": "Siguiente",
+    "AddSelectedContacts": "Agregar seleccionados",
+    "CrmContactPage": "{0}–{1} de {2}",
+    "CrmContactsEmpty": "Ningún contacto coincide con esta búsqueda.",
+    "Composer:MissingEmail": "{0} de {1} contactos no tienen correo. El correo los omite.",
+    "Composer:MissingPhone": "{0} de {1} contactos no tienen móvil. SMS y voz los omiten.",
+    "Composer:MissingUser": "{0} de {1} contactos no tienen usuario. La app los omite.",
+    "Composer:MissingTelegram": "{0} de {1} contactos no tienen id de Telegram. Telegram los omite.",
+    "TemplateForChannel": "Plantilla de {0}",
+    "TelegramUser": "Telegram {0}",
+    "Composer.Step.Channels": "Canales",
+    "Composer.Step.Message": "Mensaje",
+    "Composer.Step.Audience": "Destinatarios",
+    "Composer.Step.Review": "Revisión",
+    "Composer.ChannelsLead": "Elija cada canal que debe usar esta notificación.",
+    "Composer.MessageLead": "Escriba el mensaje, o elija una plantilla para cada canal.",
+    "Composer.AudienceLead": "Agregue a las personas que deben recibirla.",
+    "Composer.ReviewLead": "Revise el resumen y luego envíe.",
+    "Composer.ChannelHint.InApp": "Aparece en la bandeja del usuario.",
+    "Composer.ChannelHint.Email": "Se envía a una dirección de correo.",
+    "Composer.ChannelHint.Sms": "Envía un texto a un número móvil.",
+    "Composer.ChannelHint.Voice": "Realiza una llamada de voz.",
+    "Composer.ChannelHint.Telegram": "Se envía solo cuando ya existe un chat de Telegram.",
+    "Composer.Back": "Atrás",
+    "Composer.Continue": "Continuar",
+    "Composer.MoreOptions": "Más opciones",
+    "Composer.Remove": "Quitar",
+    "Composer.SummaryChannels": "Canales",
+    "Composer.SummaryMessage": "Mensaje",
+    "Composer.SummaryAudience": "Destinatarios",
+    "Composer.AllUsers": "Todos los usuarios conectados, en la aplicación",
+    "Composer.RecipientCount": "{0} personas",
+    "Composer.LiteralMessage": "Mensaje escrito",
+    "Composer.NoTemplate": "Ninguna plantilla seleccionada",
+    "Composer.RecipientCard": "Destinatario {0}",
+    "AddVariable": "Agregar variable",
+    "Body": "Cuerpo",
+    "BodyPlaceholder": "Cuerpo del mensaje para bandeja de entrada, correo electrónico, SMS y contenido alternativo de voz",
+    "Channel.InApp": "En la aplicación",
+    "Channel.Sms": "SMS",
+    "ChannelBreakdown": "Desglose de canales",
+    "Communication:SmsChannelDisabled": "La función del canal SMS está deshabilitada.",
+    "Communication:VoiceChannelDisabled": "La función del canal de voz está desactivada.",
+    "ComposeNotification": "Redactar notificación",
+    "ConfirmSendNotification": "¿Enviar esta notificación ahora?",
+    "DeliveredOf": "{0:N0} entregado de {1:N0}",
+    "DisplayName": "Nombre para mostrar",
+    "Email": "Correo",
+    "Notification:EmailRequired": "Introduzca un correo cuando el canal de correo esté seleccionado.",
+    "Notification:EmailInvalid": "La dirección de correo no es válida.",
+    "FailedDescription": "Entregas fallidas en la ventana seleccionada",
+    "InAppFallbackHint": "Las plantillas se procesan mediante correo electrónico, SMS y controladores de canales de voz. Las notificaciones dentro de la aplicación utilizan los campos alternativos de título/cuerpo.",
+    "InAppReceived": "Recibido en la aplicación",
+    "InAppReceivedDescription": "Filas distribuidas en la bandeja de entrada creadas en la ventana seleccionada",
+    "LiteralContent": "Contenido literal",
+    "Menu:NotificationComposer": "Redactar notificación",
+    "Menu:NotificationDashboard": "Panel de notificaciones",
+    "Menu:Notifications": "Notificaciones",
+    "Menu:TelegramConnections": "Conexiones de telegramas",
+    "Message:NotificationComposerInvalid": "Seleccione canales, proporcione contenido y agregue al menos un destinatario o habilite la transmisión para todos los usuarios.",
+    "Message:NotificationSent": "Notificación en cola con ID de correlación {0}.",
+    "Message:SelectTemplateBeforePreview": "Seleccione una plantilla antes de obtener una vista previa.",
+    "MissingVariables": "Variables faltantes: {0}",
+    "NotificationComposer": "Compositor de notificaciones",
+    "NotificationContent": "Contenido de notificación",
+    "NotificationDashboard": "Panel de notificaciones",
+    "NotificationPreview": "Vista previa de notificación",
+    "NotificationUrl": "Notificación URL",
+    "Permission:Admin.Notifications": "Notificaciones",
+    "Permission:Admin.Notifications.Send": "Enviar notificaciones",
+    "Permission:Admin.Notifications.View": "Ver panel de notificaciones",
+    "Permission:Admin.TelegramConnections": "Conexiones de telegramas",
+    "Permission:Admin.TelegramConnections.Connect": "Conectar",
+    "Permission:Admin.TelegramConnections.Disconnect": "Desconectar",
+    "Permission:Admin.TelegramConnections.Manage": "Administrar",
+    "Permission:Admin.TelegramConnections.View": "Ver",
+    "Permission:SufiCom": "SufiCom",
+    "PlainTextPreview": "Vista previa de texto sin formato",
+    "PreviewNotification": "Notificación de vista previa",
+    "Read": "Lectura",
+    "ReadState": "Leer estado",
+    "RecentActivity": "Actividad reciente",
+    "RecentActivityDescription": "Últimas filas de notificaciones en la aplicación",
+    "Recipients": "Destinatarios",
+    "RecipientsHint": "Indique un usuario para la app, un correo, un teléfono para SMS o voz, o un contacto de CRM. Telegram solo llega a un contacto que ya tiene un chat.",
+    "SelectChannels": "Seleccionar canales",
+    "SendNotification": "Enviar notificación",
+    "NotificationComposer:NeedChannel": "Elige un canal.",
+    "NotificationComposer:NeedTemplate": "Elige una plantilla. Enviar sigue desactivado hasta que elijas una.",
+    "NotificationComposer:NeedTitleOrBody": "Escribe un título o un cuerpo.",
+    "NotificationComposer:NeedRecipient": "Añade un destinatario o envía a todos los usuarios.",
+    "NotificationComposer:PreviewIsTemplateOnly": "La vista previa solo está disponible cuando hay una plantilla seleccionada.",
+    "SendToAllUsers": "Enviar a todos los usuarios",
+    "SmsFailed": "SMS falló",
+    "SmsSent": "SMS enviado",
+    "Subject": "Asunto",
+    "TelegramConnections:AddConnection": "Agregar conexión",
+    "TelegramConnections:AuthState": "Estado",
+    "TelegramConnections:Code": "código de inicio de sesión",
+    "TelegramConnections:Connect": "Conectar",
+    "TelegramConnections:ConnectWizard": "conectar teléfono",
+    "TelegramConnections:DefaultOutbound": "Predeterminado",
+    "TelegramConnections:Disconnect": "Desconectar",
+    "TelegramConnections:DisplayName": "Nombre para mostrar",
+    "TelegramConnections:Empty": "Aún no hay conexiones de Telegram. Agregue un número de teléfono para comenzar.",
+    "TelegramConnections:Enabled": "Habilitado",
+    "TelegramConnections:Error": "Error de conexión.",
+    "TelegramConnections:Password": "Contraseña de la nube",
+    "TelegramConnections:PhoneNumber": "Teléfono",
+    "TelegramConnections:Prepare": "Preparar y enviar código",
+    "TelegramConnections:Ready": "La conexión está lista.",
+    "TelegramConnections:RoleLabel": "Etiqueta de rol",
+    "TelegramConnections:SubmitCode": "Enviar código",
+    "TelegramConnections:SubmitPassword": "Enviar contraseña",
+    "TelegramConnections:Title": "Conexiones de telegramas",
+    "TemplateVariables": "Variables de plantilla",
+    "TemplateVariablesHint": "Agregue valores de datos de plantilla por nombre de variable. Estos valores se pasan a los renderizadores del canal.",
+    "TitlePlaceholder": "Título de notificación breve",
+    "ToAllUsersHint": "La transmisión se aplica al canal dentro de la aplicación. Otros canales aún requieren direcciones de destinatarios explícitas.",
+    "TotalFailed": "Totalmente fallido",
+    "TotalReceived": "Total recibido",
+    "TotalSent": "Total enviado",
+    "Unread": "No leídas",
+    "UnreadDescription": "Notificaciones en la aplicación actualmente no leídas",
+    "UseTemplate": "Usar plantilla",
+    "UserId": "ID de usuario",
+    "VariableValue": "Valor variable",
+    "VoiceFailed": "Error de voz",
+    "VoiceSent": "Voz enviada"
+  }
+
+}
+

@@ -1,0 +1,234 @@
+.template-editor {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sb-space-3, 0.75rem);
+    min-width: 0;
+    min-height: 0;
+    height: calc(100dvh - 10.5rem);
+    max-height: calc(100dvh - 10.5rem);
+    overflow: hidden;
+}
+
+.template-editor-metadata {
+    flex: 0 0 auto;
+    min-width: 0;
+    overflow: auto;
+    max-height: min(36vh, 16rem);
+}
+
+.template-editor-shell {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+}
+
+.template-editor-document {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.template-editor-shell--with-hooshvare {
+    --template-hooshvare-rail-width: 3.75rem;
+    --template-hooshvare-panel-width: 26rem;
+    grid-template-columns: minmax(0, 1fr) var(--template-hooshvare-rail-width);
+    gap: 0.75rem;
+    overflow: hidden;
+}
+
+.template-editor-shell--with-hooshvare.template-editor-shell--rail-pinned {
+    grid-template-columns:
+        minmax(0, 1fr)
+        calc(var(--template-hooshvare-rail-width) + var(--template-hooshvare-panel-width));
+}
+
+.template-editor-shell--with-hooshvare > .template-editor-document,
+.template-editor-shell--with-hooshvare > ::deep .template-editor-hooshvare-rail {
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+}
+
+.template-editor-shell--with-hooshvare > ::deep .template-editor-hooshvare-rail {
+    overflow: visible;
+}
+
+.template-editor-document ::deep .template-editor-content,
+.template-editor-shell--with-hooshvare ::deep .template-editor-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.template-editor-document ::deep .template-editor-content > .sb-card__body,
+.template-editor-shell--with-hooshvare ::deep .template-editor-content > .sb-card__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+}
+
+.template-editor-canvas {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.template-editor-canvas__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sb-space-3, 0.75rem);
+    flex-shrink: 0;
+    padding: var(--sb-space-3, 0.75rem) var(--sb-space-4, 1rem) 0;
+}
+
+.template-editor-canvas__count {
+    flex-shrink: 0;
+    padding: 0 var(--sb-space-4, 1rem) var(--sb-space-2, 0.5rem);
+}
+
+.template-editor-document ::deep .template-editor-content .sb-editor-host,
+.template-editor-document ::deep .template-editor-content .sb-editor,
+.template-editor-document ::deep .template-editor-content .sb-code-editor,
+.template-editor-shell--with-hooshvare ::deep .template-editor-content .sb-editor-host,
+.template-editor-shell--with-hooshvare ::deep .template-editor-content .sb-editor,
+.template-editor-shell--with-hooshvare ::deep .template-editor-content .sb-code-editor {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+    max-height: 100%;
+    overflow: hidden;
+    border: none;
+    border-radius: 0;
+}
+
+.template-editor-document ::deep .template-editor-content .sb-editor__toolbar,
+.template-editor-document ::deep .template-editor-content .sb-editor__toolbar--main,
+.template-editor-shell--with-hooshvare ::deep .template-editor-content .sb-editor__toolbar,
+.template-editor-shell--with-hooshvare ::deep .template-editor-content .sb-editor__toolbar--main {
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.template-editor-document ::deep .template-editor-content .sb-editor__content,
+.template-editor-shell--with-hooshvare ::deep .template-editor-content .sb-editor__content {
+    flex: 1 1 auto;
+    min-height: 0 !important;
+    max-height: none;
+    overflow: auto;
+    padding: var(--sb-space-3, 0.75rem) var(--sb-space-4, 1rem);
+    padding-bottom: 7rem;
+}
+
+.template-editor-shell:not(.template-editor-shell--with-hooshvare) ::deep .template-editor-content .sb-editor__content {
+    padding-bottom: var(--sb-space-4, 1rem);
+}
+
+.template-editor-document > ::deep .template-editor-hooshvare-bubble {
+    z-index: 3;
+}
+
+@media (max-width: 1023px) {
+    .template-editor {
+        height: auto;
+        max-height: none;
+        overflow: visible;
+    }
+
+    .template-editor-shell--with-hooshvare,
+    .template-editor-shell--with-hooshvare.template-editor-shell--rail-pinned {
+        grid-template-columns: minmax(0, 1fr);
+        height: auto;
+        max-height: none;
+        min-height: 0;
+        overflow: visible;
+    }
+
+    .template-editor-shell--with-hooshvare > ::deep .template-editor-hooshvare-rail {
+        display: none;
+    }
+
+    .template-editor-shell--with-hooshvare > .template-editor-document {
+        height: auto;
+        min-height: 22rem;
+        max-height: min(70dvh, 36rem);
+    }
+}
+
+.communication-template-editor-host {
+    min-height: 420px;
+}
+
+.communication-template-editor {
+    min-height: 420px;
+    border: 1px solid var(--sb-color-border);
+    border-radius: var(--sb-radius-md, 8px);
+}
+
+.communication-template-editor-host--diff .communication-template-editor {
+    min-height: 360px;
+}
+
+.communication-template-preview-html,
+.communication-template-preview-frame {
+    width: 100%;
+    min-height: 320px;
+    border: 1px solid var(--sb-color-border);
+    border-radius: var(--sb-radius-md, 8px);
+    background: var(--sb-color-surface);
+}
+
+.communication-template-preview-plain {
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 0;
+    font-family: inherit;
+}
+
+.communication-template-variables {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sb-space-2);
+}
+
+.communication-template-variable-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sb-space-1);
+}
+
+.communication-template-variable-chip {
+    width: fit-content;
+    cursor: pointer;
+}
+
+.communication-template-hooshvare-proposal {
+    width: 100%;
+}
+
+.communication-template-hooshvare-proposal .communication-template-editor-host,
+.communication-template-hooshvare-proposal .communication-template-editor,
+.communication-template-hooshvare-proposal .sb-markdown-editor {
+    width: 100%;
+}

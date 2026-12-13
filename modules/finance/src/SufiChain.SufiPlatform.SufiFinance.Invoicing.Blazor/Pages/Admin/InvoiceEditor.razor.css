@@ -1,0 +1,30 @@
+.invoice-editor {
+    max-width: 72rem;
+}
+
+.invoice-editor__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sb-space-3, 0.75rem) var(--sb-space-4, 1rem);
+    align-items: start;
+}
+
+.invoice-editor__wide {
+    grid-column: 1 / -1;
+}
+
+.invoice-editor__footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin-top: var(--sb-space-2, 0.5rem);
+    padding: var(--sb-space-3, 0.75rem) 0;
+    background: var(--sb-color-surface, #fff);
+    border-top: 1px solid var(--sb-color-border, #e5e7eb);
+}
+
+@media (max-width: 720px) {
+    .invoice-editor__grid {
+        grid-template-columns: 1fr;
+    }
+}

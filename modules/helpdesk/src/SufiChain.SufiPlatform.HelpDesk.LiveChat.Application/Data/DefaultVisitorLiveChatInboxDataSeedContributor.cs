@@ -1,0 +1,162 @@
+using SufiChain.SufiPlatform.HelpDesk.Features;
+using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Projects;
+using SufiChain.SufiPlatform.HelpDesk.LiveChat.Handoff;
+using SufiChain.SufiPlatform.HelpDesk.LiveChat.Inboxes;
+using SufiChain.SufiPlatform.HelpDesk.LiveChat.Repositories;
+using SufiChain.SufiPlatform.HelpDesk.Projects;
+using SufiChain.SufiPlatform.HelpDesk.Settings;
+using SufiChain.SufiPlatform.Settings;
+using Volo.Abp.Data;
+using Volo.Abp.DependencyInjection;
+using Volo.Abp.Features;
+using Volo.Abp.Guids;
+using Volo.Abp.MultiTenancy;
+
+namespace SufiChain.SufiPlatform.HelpDesk.LiveChat.Data;
+
+/// <summary>
+/// Ensures a tokenless visitor inbox for the host and every tenant when LiveChat is on.
+/// <see cref="HelpDeskSettings.LiveChatDefaultInboxId"/> is the only public-launcher target.
+/// The seed writes that setting when it is empty, stale, or points at an inactive inbox;
+/// the value is the visitor-support inbox.
+/// </summary>
+public class DefaultVisitorLiveChatInboxDataSeedContributor : IDataSeedContributor, ITransientDependency
+{
+    protected IHelpDeskProjectRepository ProjectRepository { get; }
+    protected ILiveChatInboxConfigRepository InboxRepository { get; }
+    protected ISettingManager SettingManager { get; }
+    protected IFeatureChecker FeatureChecker { get; }
+    protected ICurrentTenant CurrentTenant { get; }
+    protected IGuidGenerator GuidGenerator { get; }
+
+    public DefaultVisitorLiveChatInboxDataSeedContributor(
+        IHelpDeskProjectRepository projectRepository,
+        ILiveChatInboxConfigRepository inboxRepository,
+        ISettingManager settingManager,
+        IFeatureChecker featureChecker,
+        ICurrentTenant currentTenant,
+        IGuidGenerator guidGenerator)
+    {
+        ProjectRepository = projectRepository;
+        InboxRepository = inboxRepository;
+        SettingManager = settingManager;
+        FeatureChecker = featureChecker;
+        CurrentTenant = currentTenant;
+        GuidGenerator = guidGenerator;
+    }
+
+    public virtual async Task SeedAsync(DataSeedContext context)
+    {
+        using (CurrentTenant.Change(context.TenantId))
+        {
+            if (!await FeatureChecker.IsEnabledAsync(HelpDeskFeatures.Names.LiveChat))
+            {
+                return;
+            }
+
+            if (await HasConfiguredInboxAsync(context.TenantId))
+            {
+                return;
+            }
+
+            var project = await EnsureProjectAsync(context.TenantId);
+            var inbox = await EnsureInboxAsync(project, context.TenantId);
+            if (inbox == null)
+            {
+                return;
+            }
+
+            await SaveSettingAsync(context.TenantId, inbox.Id);
+        }
+    }
+
+    /// <summary>
+    /// True only when the stored default inbox id still points at an active inbox.
+    /// A stale or inactive id must be reseeded so tokenless /support/chat can resolve again.
+    /// </summary>
+    protected virtual async Task<bool> HasConfiguredInboxAsync(Guid? tenantId)
+    {
+        var inboxId = LiveChatDefaultInboxSetting.Parse(await ReadSettingAsync(tenantId));
+        if (!inboxId.HasValue)
+        {
+            return false;
+        }
+
+        var inbox = await InboxRepository.FindAsync(inboxId.Value);
+        return inbox is { IsActive: true };
+    }
+
+    protected virtual async Task<HelpDeskProject> EnsureProjectAsync(Guid? tenantId)
+    {
+        var existing = await ProjectRepository.FindBySlugAsync(
+            HelpDeskVisitorSupport.ProjectSlug,
+            includeDetails: false);
+        if (existing != null)
+        {
+            return existing;
+        }
+
+        var project = new HelpDeskProject(
+            GuidGenerator.Create(),
+            HelpDeskVisitorSupport.ProjectName,
+            HelpDeskVisitorSupport.ProjectSlug,
+            tenantId);
+        project.SetDescription("Default visitor live-chat project.");
+        project.SetStorageType(StorageType.None);
+        project.SetDefaultLanguage("fa");
+        project.SetLanguages(
+        [
+            new HelpDeskProjectLanguageDto
+            {
+                LanguageCode = "fa",
+                DisplayName = "فارسی",
+                Direction = LanguageDirection.RTL
+            }
+        ]);
+        await ProjectRepository.InsertAsync(project, autoSave: true);
+        return project;
+    }
+
+    protected virtual async Task<LiveChatInboxConfig?> EnsureInboxAsync(HelpDeskProject project, Guid? tenantId)
+    {
+        var existing = await InboxRepository.FindBySlugAsync(project.Id, HelpDeskVisitorSupport.InboxSlug);
+        if (existing != null)
+        {
+            return existing.IsActive && existing.AllowAnonymous ? existing : null;
+        }
+
+        var inbox = new LiveChatInboxConfig(
+            GuidGenerator.Create(),
+            project.Id,
+            HelpDeskVisitorSupport.InboxName,
+            HelpDeskVisitorSupport.InboxSlug,
+            allowAnonymous: true,
+            aiEnabled: false,
+            tenantId);
+        inbox.SetRequireContactBeforeChat(false);
+        inbox.SetHandoffStrategy(
+            LiveChatInitialHandoffMode.StartWithQueue,
+            allowOperatorToAiHandoff: false,
+            allowAiToOperatorHandoff: true,
+            allowCreateTicket: true,
+            autoCreateTicketOnClose: false);
+        await InboxRepository.InsertAsync(inbox, autoSave: true);
+        return inbox;
+    }
+
+    protected virtual Task<string?> ReadSettingAsync(Guid? tenantId)
+    {
+        return SettingManager.GetOrNullAsync(
+            HelpDeskSettings.LiveChatDefaultInboxId,
+            tenantId,
+            fallback: false);
+    }
+
+    protected virtual Task SaveSettingAsync(Guid? tenantId, Guid inboxId)
+    {
+        var value = inboxId.ToString("D");
+        return tenantId.HasValue
+            ? SettingManager.SetForTenantAsync(tenantId.Value, HelpDeskSettings.LiveChatDefaultInboxId, value)
+            : SettingManager.SetGlobalAsync(HelpDeskSettings.LiveChatDefaultInboxId, value);
+    }
+}

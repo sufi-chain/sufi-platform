@@ -1,0 +1,41 @@
+@inherits ChatAssistantProgressComponentBase
+@if (VisibleProgressSteps.Count > 0)
+{
+    <SbConversationThinkingBubble Text="@GetProgressHeadline()"
+                                  AriaLabel="@L["Messenger:AiProgressRegionLabel"]">
+        <ul class="chat-message-timeline__progress-list">
+            @foreach (var step in VisibleProgressSteps)
+            {
+                <li class="@GetProgressStepClass(step)">
+                    <span class="chat-message-timeline__progress-marker" aria-hidden="true">
+                        @if (IsProgressSucceeded(step))
+                        {
+                            <SbIcon Name="check" Size="SbSize.Xs" />
+                        }
+                        else if (IsProgressFailed(step))
+                        {
+                            <SbIcon Name="alert-circle" Size="SbSize.Xs" />
+                        }
+                        else
+                        {
+                            <SbIcon Name="@GetProgressStageIcon(step)" Size="SbSize.Xs" />
+                        }
+                    </span>
+                    <span class="chat-message-timeline__progress-body">
+                        <span class="chat-message-timeline__progress-label">
+                            @GetProgressLabel(step)
+                        </span>
+                    </span>
+                    <span class="chat-message-timeline__progress-sr-only">
+                        @GetProgressStatusLabel(step)
+                    </span>
+                </li>
+            }
+        </ul>
+    </SbConversationThinkingBubble>
+}
+else
+{
+    <SbConversationThinkingBubble Text="@GetProgressHeadline()"
+                                  AriaLabel="@L["Messenger:AiProgressRegionLabel"]" />
+}

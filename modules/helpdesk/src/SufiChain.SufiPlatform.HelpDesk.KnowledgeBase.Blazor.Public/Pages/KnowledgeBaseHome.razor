@@ -1,0 +1,76 @@
+@page "/kb"
+@page "/kb/{ProjectKey}"
+@page "/kb/{ProjectKey}/{LanguageCode}"
+@inherits KnowledgeBasePublicComponentBase
+
+<PageTitle>@HomeTitle</PageTitle>
+
+<div class="kb-public kb-public-home" dir="@TextDirection">
+    @if (_emptyCatalog)
+    {
+        <section class="kb-public-not-found">
+            <SbHeading Level="2">@L["KnowledgeBase"]</SbHeading>
+            <SbAlert Color="SbColor.Info">@L["KnowledgeBase:NoPublicKnowledgeBase"]</SbAlert>
+        </section>
+    }
+    else if (_project == null)
+    {
+        <section class="kb-public-not-found">
+            <SbHeading Level="2">@L["KnowledgeBase"]</SbHeading>
+            <SbAlert Color="SbColor.Warning">@L["KnowledgeBase:PublicPageNotFound"]</SbAlert>
+        </section>
+    }
+    else
+    {
+        <section class="kb-public-hero">
+            <SbHeading Level="1">@_project.Name</SbHeading>
+            @if (!string.IsNullOrWhiteSpace(_project.Description))
+            {
+                <SbText Color="SbColor.Muted">@_project.Description</SbText>
+            }
+            <div class="kb-public-search-bar">
+                <SbTextField @bind-Value="_query" Placeholder="@L["KnowledgeBase:SearchArticles"]" />
+                <SbButton Color="SbColor.Primary" OnClick="@SearchAsync">@L["Search"]</SbButton>
+            </div>
+        </section>
+
+        @if (!_articles.Any())
+        {
+            <SbAlert Color="SbColor.Info">@L["KnowledgeBase:NoArticlesInLanguage"]</SbAlert>
+        }
+
+        @if (_categories.Any())
+        {
+            <section class="kb-public-home-categories" aria-labelledby="kb-categories-heading">
+                <h2 id="kb-categories-heading" class="kb-public-section-title">@L["KnowledgeBase:Contents"]</h2>
+                <div class="kb-public-category-grid">
+                    @foreach (var category in _categories)
+                    {
+                        <a class="kb-public-category-card" href="@BuildCategoryUrl(category)">
+                            <span class="kb-public-category-card__title">@category.DisplayName</span>
+                            @if (!string.IsNullOrWhiteSpace(category.Description))
+                            {
+                                <span class="kb-public-category-card__desc">@category.Description</span>
+                            }
+                        </a>
+                    }
+                </div>
+            </section>
+        }
+
+        @if (_articles.Any())
+        {
+            <section class="kb-public-home-recent" aria-labelledby="kb-recent-heading">
+                <h2 id="kb-recent-heading" class="kb-public-section-title">@L["KnowledgeBase:RecentArticles"]</h2>
+                <ul class="kb-public-article-list">
+                    @foreach (var article in _articles)
+                    {
+                        <li class="kb-public-list-item">
+                            <a class="kb-public-list-item__title" href="@BuildArticleUrl(article)">@article.Title</a>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    }
+</div>

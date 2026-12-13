@@ -74,7 +74,7 @@ The CLI supports both interactive and non-interactive generation. Running `sufi 
 sufi new
 ```
 
-Use this when you want the CLI wizard to guide you through the solution type, database provider, multi-tenancy, and optional module choices.
+Use this when you want the CLI wizard to guide you through the solution type, database provider, and optional module choices. Open-source hosts are single-organization. Multi-tenant onboarding is available through hosted Sufi Cloud SaaS or a custom Enterprise license at [sufichain.com](https://sufichain.com).
 
 ### Non-interactive path
 
@@ -84,7 +84,6 @@ sufi new MyCompany.MyProduct \
   --ef-provider postgresql \
   --solution-kind layered \
   --tiered \
-  --multi-tenancy \
   --output ./output
 ```
 
@@ -94,7 +93,7 @@ Common options:
 - `--ef-provider` chooses the EF provider when using `ef`
 - `--solution-kind` chooses `single` or `layered`
 - `--tiered` enables separate auth and API hosts for layered solutions
-- `--multi-tenancy` enables multi-tenant setup
+- `--multi-tenancy` is ignored. Generated hosts stay single-organization
 - `--modules` adds optional modules
 
 ## Start the infrastructure with Docker

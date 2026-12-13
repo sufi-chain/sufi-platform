@@ -1,0 +1,84 @@
+@page "/panel/admin/helpdesk/kb/import-review"
+@attribute [Authorize(Policy = KnowledgeBasePermissions.Articles.ImportFiles)]
+@inherits KnowledgeBaseComponentBase
+
+<SufiPageToolbar>
+    <SbButton Color="SbColor.Primary" OnClick="@OpenImportDialogAsync">@L["KnowledgeBase:ImportFile"]</SbButton>
+</SufiPageToolbar>
+
+<SbCard><ChildContent>
+    <SbStack Direction="SbStackDirection.Column" Gap="3">
+        <SbHeading Level="5">@L["KnowledgeBase:ImportQueueReview"]</SbHeading>
+        <SbAlert Color="SbColor.Info">@L["KnowledgeBase:ImportReviewDescription"]</SbAlert>
+        <SbGrid Gap="3">
+            <SbGridItem Span="6"><SbSimpleSelect TValue="string"
+                                                  Value="@_projectId"
+                                                  ValueChanged="@OnProjectChangedAsync"
+                                                  Label="@L["Project"]"
+                                                  Placeholder="@L["KnowledgeBase:SelectProject"]"
+                                                  Searchable="true">
+                <SbSelectOption TValue="string" Value="@((string?)null)" Text="@L["KnowledgeBase:SelectProject"]">@L["KnowledgeBase:SelectProject"]</SbSelectOption>
+                @foreach (var project in _projects)
+                {
+                    <SbSelectOption TValue="string" Value="@project.Id.ToString()" Text="@project.Name">@project.Name</SbSelectOption>
+                }
+            </SbSimpleSelect></SbGridItem>
+            <SbGridItem Span="6">
+                @if (SelectedProjectLanguages.Count > 0)
+                {
+                    <SbSimpleSelect TValue="string"
+                                    Value="@_languageCode"
+                                    ValueChanged="@((string? value) => _languageCode = value ?? string.Empty)"
+                                    Label="@L["Language"]"
+                                    Searchable="true">
+                        @if (SelectedLanguageMissing)
+                        {
+                            <SbSelectOption TValue="string" Value="@_languageCode">@_languageCode</SbSelectOption>
+                        }
+                        @foreach (var language in SelectedProjectLanguages)
+                        {
+                            <SbSelectOption TValue="string" Value="@language.LanguageCode">
+                                @(string.IsNullOrWhiteSpace(language.DisplayName) ? language.LanguageCode : $"{language.DisplayName} ({language.LanguageCode})")
+                            </SbSelectOption>
+                        }
+                    </SbSimpleSelect>
+                }
+                else
+                {
+                    <SbTextField @bind-Value="_languageCode" Label="@L["Language"]" />
+                }
+            </SbGridItem>
+            <SbGridItem Span="6"><SbSimpleSelect TValue="string"
+                                                  Value="@_categoryId"
+                                                  ValueChanged="@((string? value) => _categoryId = value)"
+                                                  Label="@L["Category"]"
+                                                  Placeholder="@L["KnowledgeBase:SelectCategory"]"
+                                                  Searchable="true">
+                <SbSelectOption TValue="string" Value="@((string?)null)" Text="@L["KnowledgeBase:SelectCategory"]">@L["KnowledgeBase:SelectCategory"]</SbSelectOption>
+                @foreach (var category in _categories)
+                {
+                    <SbSelectOption TValue="string" Value="@category.Id.ToString()" Text="@category.DisplayName">@category.DisplayName</SbSelectOption>
+                }
+            </SbSimpleSelect></SbGridItem>
+        </SbGrid>
+        @if (_drafts.Count == 0)
+        {
+            <SbText Color="SbColor.Muted">@L["KnowledgeBase:NoImportDrafts"]</SbText>
+        }
+        @foreach (var draft in _drafts)
+        {
+            <SbCard Outlined="true"><ChildContent>
+                <SbStack Direction="SbStackDirection.Column" Gap="2">
+                    <SbText Weight="SbFontWeight.Semibold">@draft.FileName</SbText>
+                    <pre style="max-height: 220px; overflow: auto; white-space: pre-wrap; direction: ltr; unicode-bidi: plaintext;">@draft.Markdown</pre>
+                    <SbStack Direction="SbStackDirection.Row" Gap="2">
+                        <SbButton Size="SbSize.Sm" Color="SbColor.Primary" OnClick="@(() => CreateArticleFromDraftAsync(draft))">@L["KnowledgeBase:CreateArticle"]</SbButton>
+                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => RemoveDraftAsync(draft))">@L["Delete"]</SbButton>
+                    </SbStack>
+                </SbStack>
+            </ChildContent></SbCard>
+        }
+    </SbStack>
+</ChildContent></SbCard>
+
+<FileImportDialog Open="@_importDialogOpen" OpenChanged="@OnImportDialogOpenChangedAsync" OnImported="@OnImportedAsync" />

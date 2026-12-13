@@ -1,0 +1,82 @@
+@inherits ChatComponentBase
+
+<div class="chat-contact-picker">
+    <SbTextField @bind-Value="FilterText"
+                 @bind-Value:after="OnFilterTextChangedAsync"
+                 Type="search"
+                 Placeholder="@L["SearchContacts"]"
+                 AutoComplete="off"
+                 Clearable="true" />
+
+    @if (AllowMultiple && SelectedContactList.Count > 0)
+    {
+        <div class="chat-contact-picker__chips" role="list">
+            @foreach (var contact in SelectedContactList)
+            {
+                <SbChip Size="SbSize.Sm"
+                        Variant="SbChipVariant.Filled"
+                        Color="SbColor.Primary"
+                        title="@L["RemoveSelectedContact", GetDisplayName(contact)]"
+                        OnRemove="@(() => RemoveSelectedAsync(contact))">
+                    <StartIcon>
+                        <span class="chat-contact-picker__chip-avatar" aria-hidden="true">@GetInitials(contact)</span>
+                    </StartIcon>
+                    <ChildContent>
+                        @GetDisplayName(contact)
+                    </ChildContent>
+                </SbChip>
+            }
+        </div>
+        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+            @L["SelectedGroupMembers", SelectedContactList.Count]
+        </SbText>
+    }
+
+    <div class="chat-contact-picker__list" role="listbox" aria-label="@L["SearchContacts"]">
+        @if (IsLoading)
+        {
+            <div class="chat-contact-picker__state">
+                <SbProgress Type="SbProgressType.Circular" />
+            </div>
+        }
+        else if (!CanSearch)
+        {
+            <div class="chat-contact-picker__state">
+                <SbText Color="SbColor.Muted">@L["SearchContactsMinLength"]</SbText>
+            </div>
+        }
+        else if (!VisibleContacts.Any())
+        {
+            <div class="chat-contact-picker__state">
+                <SbText Color="SbColor.Muted">@L["NoContactsFound"]</SbText>
+            </div>
+        }
+        else
+        {
+            @foreach (var contact in VisibleContacts)
+            {
+                var selected = IsSelected(contact);
+                <SbButton Type="button"
+                          Variant="SbButtonVariant.Ghost"
+                          Color="SbColor.Default"
+                          Class="@($"chat-contact-picker__row {(selected ? "chat-contact-picker__row--selected" : null)}")"
+                          role="option"
+                          aria-selected="@(selected ? "true" : "false")"
+                          OnClick="@(() => ActivateAsync(contact))">
+                    <span class="chat-contact-picker__avatar" aria-hidden="true">@GetInitials(contact)</span>
+                    <span class="chat-contact-picker__body">
+                        <span class="chat-contact-picker__name">@GetDisplayName(contact)</span>
+                        @if (!string.IsNullOrWhiteSpace(GetSecondaryText(contact)))
+                        {
+                            <span class="chat-contact-picker__meta">@GetSecondaryText(contact)</span>
+                        }
+                    </span>
+                    @if (AllowMultiple && selected)
+                    {
+                        <SbIcon Name="check" Size="SbSize.Sm" Class="chat-contact-picker__check" />
+                    }
+                </SbButton>
+            }
+        }
+    </div>
+</div>

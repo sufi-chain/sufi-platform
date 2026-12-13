@@ -1,0 +1,121 @@
+@page "/panel/portal/helpdesk/my-tickets/{TicketId:guid}"
+@attribute [Authorize(Policy = TicketingPermissions.Tickets.My)]
+@inherits TicketingComponentBase
+
+@if (_ticket == null)
+{
+    <SbStack Direction="SbStackDirection.Column" Gap="3" Align="SbAlign.Center" Class="py-5">
+       <SbIcon Name="file-text" Size="SbSize.Xl" Color="SbColor.Muted" />
+        <SbText Color="SbColor.Muted">@L[TicketingErrorCodes.TicketNotFound]</SbText>
+   </SbStack>
+}
+else
+{
+    <SufiPageToolbar>
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="@BackAsync">
+            <StartIcon><SbIcon Name="arrow-left" /></StartIcon>
+            <ChildContent>@L["Menu:MyTickets"]</ChildContent>
+        </SbButton>
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="@RefreshAsync" Loading="@IsOperationLoading(LoadingKeys.Load)">
+            <StartIcon><SbIcon Name="refresh" /></StartIcon>
+            <ChildContent>@L["Refresh"]</ChildContent>
+        </SbButton>
+    </SufiPageToolbar>
+
+    <SbStack Direction="SbStackDirection.Column" Gap="4">
+        <SbCard>
+            <ChildContent>
+                <SbStack Direction="SbStackDirection.Column" Gap="3">
+                    <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Wrap="true">
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@_ticket.Number</SbText>
+                        <SbBadge Color="@TicketWorkflowStatusLook.Color(_ticket)">@(string.IsNullOrWhiteSpace(_ticket.PortalLabel) ? LocalizeStoredName(_ticket.WorkflowStatusName) : _ticket.PortalLabel)</SbBadge>
+                        <SbBadge Color="@GetPriorityColor(_ticket.Priority)">@GetPriorityText(_ticket.Priority)</SbBadge>
+                        <TicketPaymentStateBadge PaymentState="@_ticket.PaymentState" />
+                    </SbStack>
+
+                    <SbHeading Level="4">@_ticket.Subject</SbHeading>
+
+                    @if (!string.IsNullOrWhiteSpace(_ticket.Description))
+                    {
+                        <SbSurface Elevation="0" Outlined="true" Padding="0.75rem">
+                            <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@_ticket.Description</SbText>
+                        </SbSurface>
+                    }
+
+                    <SbStack Direction="SbStackDirection.Row" Gap="3" Wrap="true">
+                        @if (!string.IsNullOrWhiteSpace(_ticket.IntakeOrganizationUnitName))
+                        {
+                            <SbStack Direction="SbStackDirection.Column" Gap="0">
+                                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Ticketing:IntakeOrganizationUnit"]</SbText>
+                                <SbText>@_ticket.IntakeOrganizationUnitName</SbText>
+                            </SbStack>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(_ticket.IntakeCategoryName))
+                        {
+                            <SbStack Direction="SbStackDirection.Column" Gap="0">
+                                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Ticketing:Category"]</SbText>
+                                <SbText>@_ticket.IntakeCategoryName</SbText>
+                            </SbStack>
+                        }
+                        @foreach (var line in _ticket.IntakeAnswers)
+                        {
+                            <SbStack Direction="SbStackDirection.Column" Gap="0">
+                                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@line.Label</SbText>
+                                <SbText>@line.Text</SbText>
+                            </SbStack>
+                        }
+                        <SbStack Direction="SbStackDirection.Column" Gap="0">
+                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Ticketing:Channel"]</SbText>
+                            <SbText>@L[$"TicketChannelOrigin:{_ticket.ChannelOrigin}"]</SbText>
+                        </SbStack>
+                        <SbStack Direction="SbStackDirection.Column" Gap="0">
+                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Ticketing:CreatedAt"]</SbText>
+                            <SbText>@FormatDisplayTime(_ticket.CreationTime)</SbText>
+                        </SbStack>
+                    </SbStack>
+                </SbStack>
+            </ChildContent>
+        </SbCard>
+
+        <SbCard Class="my-ticket-comments">
+            <Header>
+                <SbHeading Level="6">@L["Ticketing:Comments"]</SbHeading>
+            </Header>
+            <ChildContent>
+                <ChatMessageTimeline Items="@_conversationMessages"
+                                     Layout="ChatTimelineLayoutKind.Support"
+                                     IsLoading="@IsOperationLoading(LoadingKeys.Load)"
+                                     EmptyText="@L["Ticketing:NoComments"]">
+                    <ItemBody Context="item">
+                        @{
+                            var comment = item.Payload as TicketCommentDto;
+                        }
+                        @if (comment != null)
+                        {
+                            <TicketCommentContent Body="@comment.Body"
+                                                  Attachments="@comment.Attachments" />
+                        }
+                    </ItemBody>
+                </ChatMessageTimeline>
+            </ChildContent>
+        </SbCard>
+
+        @if (!_ticket.IsTerminal)
+        {
+            <SbCard>
+                <Header>
+                    <SbHeading Level="6">@L["Ticketing:PublicReply"]</SbHeading>
+                </Header>
+                <ChildContent>
+                    @* Same attach UX as chat inbox / admin ticket detail. *@
+                    <TicketCommentComposer TicketId="@TicketId"
+                                           UsePortalApi="true"
+                                           ShowInternalNoteToggle="false"
+                                           AllowAttachments="true"
+                                           AllowLocation="true"
+                                           OnSent="OnComposerSentAsync" />
+                </ChildContent>
+            </SbCard>
+        }
+    </SbStack>
+}

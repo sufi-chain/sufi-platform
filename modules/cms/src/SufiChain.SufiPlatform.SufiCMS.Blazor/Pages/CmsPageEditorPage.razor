@@ -1,0 +1,446 @@
+@page "/panel/admin/cms/content/{Id:guid}"
+@page "/panel/cms/content/{Id:guid}"
+@page "/panel/cms/pages/{Id:guid}"
+@page "/panel/admin/cms/section-templates/{Id:guid}"
+@attribute [Authorize(CMSPermissions.Pages.Default)]
+@using SufiChain.SufiPlatform.SufiCMS.Blazor.Editors
+@inherits CMSComponentBase
+
+@if (Page == null || Variant == null)
+{
+    <SufiPageToolbar>
+        <SbTooltip Text="@L["CmsEditor:Back"]">
+            <SbIconButton AriaLabel="@L["CmsEditor:Back"]" OnClick="@BackToListAsync">
+                <Icon><SbIcon Name="arrow-left" /></Icon>
+            </SbIconButton>
+        </SbTooltip>
+    </SufiPageToolbar>
+
+    @if (IsLoading)
+    {
+        <SbText Color="SbColor.Muted">@L["Loading"]</SbText>
+    }
+    else
+    {
+        <SbEmptyState Title="@L["CmsEditor:NotFound"]" />
+    }
+}
+else
+{
+    <SufiPageToolbar>
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Wrap="false" Class="cms-editor-chrome">
+            <SbBadge Color="SbColor.Secondary">@L[$"PageKind:{Page.Kind}"]</SbBadge>
+            <SbBadge Color="@CmsUi.StatusColor(Page.Status)">@L[$"PageStatus:{Page.Status}"]</SbBadge>
+            @if (Page.ScheduledAt is { } scheduled)
+            {
+                <SbBadge Color="SbColor.Info">@string.Format(L["CmsPages:ScheduledFor"], scheduled.ToLocalTime().ToString("g"))</SbBadge>
+            }
+            @if (Variant.HasUnpublishedChanges)
+            {
+                <SbBadge Color="SbColor.Warning">@L["CmsPages:UnpublishedChanges"]</SbBadge>
+            }
+            @if (Variant.ReviewStatus != PageReviewStatus.None)
+            {
+                <SbTooltip Text="@(Variant.ReviewNote ?? string.Empty)">
+                    <SbBadge Color="@CmsUi.ReviewColor(Variant.ReviewStatus)">@L[$"PageReviewStatus:{Variant.ReviewStatus}"]</SbBadge>
+                </SbTooltip>
+            }
+            @if (Variant.SourceChangedSinceTranslation)
+            {
+                <SbBadge Color="SbColor.Warning">@string.Format(L["CmsEditor:SourceChanged"], Variant.SourceCulture)</SbBadge>
+            }
+            <SbText Variant="SbTextVariant.Caption" Color="@SaveStateColor" Class="cms-editor-chrome__save" aria-live="polite">@SaveStateText</SbText>
+        </SbStack>
+    </SufiPageToolbar>
+
+    <div class="cms-editor">
+        @if (IsLockedByOther)
+        {
+            <SbAlert Severity="SbAlertSeverity.Warning" Dense="true">
+                <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Wrap="true">
+                    <SbText>@string.Format(L["CmsEditor:LockedBy"], Lock?.LockedByUserName ?? L["CmsEditor:AnotherUser"])</SbText>
+                    <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => AcquireLockAsync(takeOver: true))">@L["CmsEditor:TakeOver"]</SbButton>
+                </SbStack>
+            </SbAlert>
+        }
+        else if (!CanEdit || SharedHostTemplate)
+        {
+            <SbAlert Severity="SbAlertSeverity.Info" Dense="true">@L["CmsEditor:ReadOnly"]</SbAlert>
+        }
+
+        <CmsEditorWorkspace @ref="_workspace"
+                            Conversation="@ActiveConversation"
+                            Title="@ActiveAssistantTitle"
+                            Placeholder="@(_assistantKey == SufiCMSHooshvareKeys.Writer ? L["CmsHooshvare:WriterPlaceholder"] : L["CmsHooshvare:SiteBuilderPlaceholder"])"
+                            ShortcutPrompts="@ActiveShortcuts"
+                            ShortcutHandler="@HandleShortcutAsync"
+                            ContextProvider="@BuildHooshvareContextAsync"
+                            OnTurnCompleted="@ReloadDraftAsync"
+                            Enabled="@(!ReadOnly)"
+                            PinStorageKey="sufi-cms-page-editor-rail-pinned"
+                            BubbleHeader="@HooshvareTypeHeader">
+            <ComposerToolbar>
+                @if (_selectedSectionId != null || _selectedElementId != null)
+                {
+                    <SbChip Size="SbSize.Sm" Color="SbColor.Info" OnRemove="@ClearSelection">
+                        @string.Format(L["CmsEditor:SelectedTarget"], SelectionChipText)
+                    </SbChip>
+                }
+            </ComposerToolbar>
+            <ChildContent>
+                <div class="cms-editor__canvas">
+                    <div class="cms-editor__toolbar">
+                        <div class="cms-editor__toolbar-group">
+                            <SbTooltip Text="@L["CmsEditor:Back"]" Placement="SbPlacement.Bottom">
+                                <SbIconButton Size="SbSize.Sm" AriaLabel="@L["CmsEditor:Back"]" OnClick="@BackToListAsync">
+                                    <Icon><SbIcon Name="arrow-left" /></Icon>
+                                </SbIconButton>
+                            </SbTooltip>
+                            @if (Page.Variants.Count > 1 || HasMultipleCultures)
+                            {
+                                <div dir="ltr" class="cms-editor__culture-isolate">
+                                <SbSimpleSelect TValue="string" Class="cms-editor__culture" Value="@Culture" ValueChanged="@OnCultureChangedAsync">
+                                    @foreach (var variant in Page.Variants)
+                                    {
+                                        <SbSelectOption TValue="string" Value="@variant.Culture" Text="@variant.Culture" />
+                                    }
+                                </SbSimpleSelect>
+                                </div>
+                            }
+                        </div>
+                        <div class="cms-editor__toolbar-group cms-editor__toolbar-group--view">
+                            @if (!IsPost || _postPreview || OwnsChangeReview)
+                            {
+                                <div class="cms-editor__devices-menu">
+                                    <SbMenu @bind-Open="_deviceMenuOpen" Placement="SbPlacement.BottomStart">
+                                        <AnchorContent>
+                                            <SbTooltip Text="@L["CmsEditor:Device"]" Placement="SbPlacement.Bottom">
+                                                <SbIconButton Size="SbSize.Sm"
+                                                              Variant="SbButtonVariant.Outline"
+                                                              AriaLabel="@L["CmsEditor:Device"]"
+                                                              OnClick="@(() => _deviceMenuOpen = !_deviceMenuOpen)">
+                                                    <Icon><SbIcon Name="@DeviceIcon(Device)" /></Icon>
+                                                </SbIconButton>
+                                            </SbTooltip>
+                                        </AnchorContent>
+                                        <ChildContent>
+                                            @foreach (var device in Enum.GetValues<CmsPreviewDevice>())
+                                            {
+                                                var current = device;
+                                                <SbMenuItem Text="@L[$"CmsEditor:Device:{current}"]" OnClick="@(() => Device = current)">
+                                                    <Icon><SbIcon Name="@DeviceIcon(current)" /></Icon>
+                                                </SbMenuItem>
+                                            }
+                                        </ChildContent>
+                                    </SbMenu>
+                                </div>
+                                <div class="cms-editor__devices" role="group" aria-label="@L["CmsEditor:Device"]">
+                                    <SbStack Direction="SbStackDirection.Row" Gap="0">
+                                        @foreach (var device in Enum.GetValues<CmsPreviewDevice>())
+                                        {
+                                            var current = device;
+                                            <SbTooltip Text="@L[$"CmsEditor:Device:{current}"]" Placement="SbPlacement.Bottom">
+                                                <SbIconButton Size="SbSize.Sm"
+                                                              AriaLabel="@L[$"CmsEditor:Device:{current}"]"
+                                                              Variant="@(Device == current ? SbButtonVariant.Solid : SbButtonVariant.Ghost)"
+                                                              OnClick="@(() => Device = current)">
+                                                    <Icon><SbIcon Name="@DeviceIcon(current)" /></Icon>
+                                                </SbIconButton>
+                                            </SbTooltip>
+                                        }
+                                    </SbStack>
+                                </div>
+                            }
+                            @if (IsPost)
+                            {
+                                <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@TogglePostPreviewAsync">
+                                    <StartIcon><SbIcon Name="@(_postPreview ? "edit" : "eye")" /></StartIcon>
+                                    <ChildContent>@(_postPreview ? L["CmsEditor:BackToWriting"] : L["CmsEditor:Preview"])</ChildContent>
+                                </SbButton>
+                            }
+                        </div>
+                        <div class="cms-editor__toolbar-group">
+                            @if (!IsPost && !ReadOnly)
+                            {
+                                <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => OpenGallery(null))">
+                                    <StartIcon><SbIcon Name="plus" /></StartIcon>
+                                    <ChildContent>@L["CmsEditor:AddSection"]</ChildContent>
+                                </SbButton>
+                            }
+                            @if (StyleWarnings.Count > 0)
+                            {
+                                <SbTooltip Text="@string.Format(L["CmsEditor:StyleWarnings"], StyleWarnings.Count)" Placement="SbPlacement.Bottom">
+                                    <SbIconButton Size="SbSize.Sm"
+                                                  Color="SbColor.Warning"
+                                                  AriaLabel="@string.Format(L["CmsEditor:StyleWarnings"], StyleWarnings.Count)"
+                                                  OnClick="@(() => _warningsOpen = true)">
+                                        <Icon><SbIcon Name="warning" /></Icon>
+                                    </SbIconButton>
+                                </SbTooltip>
+                            }
+                            @if (CanEdit && !CanPublish && Variant.HasUnpublishedChanges
+                                 && (Variant.ReviewStatus == PageReviewStatus.None || Variant.ReviewStatus == PageReviewStatus.ChangesRequested))
+                            {
+                                <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => OpenReview(ReviewAction.Request))" Disabled="@ReadOnly">@L["CmsEditor:RequestReview"]</SbButton>
+                            }
+                            @if (CanReview && Variant.ReviewStatus == PageReviewStatus.InReview)
+                            {
+                                <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => OpenReview(ReviewAction.RequestChanges))">@L["CmsEditor:RequestChanges"]</SbButton>
+                                <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" Color="SbColor.Success" OnClick="@(() => OpenReview(ReviewAction.Approve))">@L["CmsEditor:Approve"]</SbButton>
+                            }
+                            @if (CanPublish)
+                            {
+                                <SbButton Size="SbSize.Sm" Color="SbColor.Primary" OnClick="@PublishAsync" Loading="@_busy" Disabled="@(!Variant.HasUnpublishedChanges && Variant.IsPublished)">
+                                    <StartIcon><SbIcon Name="send" /></StartIcon>
+                                    <ChildContent>@L["CmsEditor:Publish"]</ChildContent>
+                                </SbButton>
+                            }
+                            <SbMenu @bind-Open="_moreOpen" Placement="SbPlacement.BottomEnd">
+                                <AnchorContent>
+                                    <SbTooltip Text="@L["CmsEditor:More"]" Placement="SbPlacement.BottomEnd">
+                                        <SbIconButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" AriaLabel="@L["CmsEditor:More"]" OnClick="@(() => _moreOpen = !_moreOpen)">
+                                            <Icon><SbIcon Name="more-horizontal" /></Icon>
+                                        </SbIconButton>
+                                    </SbTooltip>
+                                </AnchorContent>
+                                <ChildContent>
+                                    @if (CanEdit && HasMultipleCultures)
+                                    {
+                                        <SbMenuItem Text="@L["CmsEditor:Translate"]" Disabled="@ReadOnly" OnClick="@OpenTranslate">
+                                            <Icon><SbIcon Name="globe" /></Icon>
+                                        </SbMenuItem>
+                                    }
+                                    <SbMenuItem Text="@L["CmsMeta:Title"]" OnClick="@(() => _metaOpen = true)">
+                                        <Icon><SbIcon Name="settings" /></Icon>
+                                    </SbMenuItem>
+                                    <SbMenuItem Text="@L["CmsCode:Title"]" OnClick="@(() => _codeOpen = true)">
+                                        <Icon><SbIcon Name="code" /></Icon>
+                                    </SbMenuItem>
+                                    <SbMenuItem Text="@L["CmsRevisions:Title"]" OnClick="@(() => _revisionsOpen = true)">
+                                        <Icon><SbIcon Name="history" /></Icon>
+                                    </SbMenuItem>
+                                    <SbMenuItem Text="@L["CmsEditor:CopyShareLink"]" OnClick="@CopyShareLinkAsync">
+                                        <Icon><SbIcon Name="link" /></Icon>
+                                    </SbMenuItem>
+                                    @if (LiveUrl != null)
+                                    {
+                                        <SbMenuItem Text="@L["CmsEditor:ViewLive"]" OnClick="@(() => JS.InvokeVoidAsync("open", LiveUrl, "_blank", "noopener").AsTask())">
+                                            <Icon><SbIcon Name="external-link" /></Icon>
+                                        </SbMenuItem>
+                                    }
+                                    @if (CanPublish)
+                                    {
+                                        <SbMenuItem Text="@L["CmsEditor:Schedule"]" OnClick="@OpenSchedule">
+                                            <Icon><SbIcon Name="calendar" /></Icon>
+                                        </SbMenuItem>
+                                        @if (Page.ScheduledAt != null)
+                                        {
+                                            <SbMenuItem Text="@L["CmsEditor:ClearSchedule"]" OnClick="@ClearScheduleAsync">
+                                                <Icon><SbIcon Name="calendar-x" /></Icon>
+                                            </SbMenuItem>
+                                        }
+                                        @if (Variant.IsPublished)
+                                        {
+                                            <SbMenuItem Text="@L["CmsEditor:Unpublish"]" OnClick="@UnpublishAsync">
+                                                <Icon><SbIcon Name="eye-off" /></Icon>
+                                            </SbMenuItem>
+                                        }
+                                    }
+                                </ChildContent>
+                            </SbMenu>
+                        </div>
+                    </div>
+                    <CmsChangeReviewHost />
+                    @if (OwnsChangeReview)
+                    {
+                        <CmsChangeReviewBar />
+                    }
+                    <CmsPublishReviewBar PageId="@Id" OnReviewed="@ReloadAfterPublishReviewAsync" />
+                    <div class="cms-editor__canvas-body">
+                        @if (IsPost && !_postPreview && !OwnsChangeReview)
+                        {
+                            <div class="cms-editor__document">
+                                <SbRichTextEditor @ref="_richEditor"
+                                                  Value="@_postHtml"
+                                                  ValueChanged="@OnPostHtmlChanged"
+                                                  ContentFormat="SbContentFormat.Html"
+                                                  ReadOnly="@ReadOnly"
+                                                  RightToLeft="@Variant.IsRightToLeft"
+                                                  Placeholder="@L["CmsEditor:PostPlaceholder"]"
+                                                  ShowWordCount="true"
+                                                  WordCountFormat="@L["CmsEditor:WordCount"]"
+                                                  EditorAriaLabel="@CmsSeedTitles.Localize(L, Variant.Title)"
+                                                  UseToolbarContributors="true"
+                                                  ToolbarScope="@CmsPostImageToolbarContributor.ScopeName"
+                                                  Class="cms-editor__rich" />
+                            </div>
+                        }
+                        else
+                        {
+                            <CmsPreviewStage @ref="_stage"
+                                             PageId="@Id"
+                                             Culture="@Culture"
+                                             Device="@Device"
+                                             Editable="@(!ReadOnly && !IsPost)"
+                                             Class="cms-preview-stage--embedded"
+                                             OnMessage="@OnEditorMessageAsync" />
+                        }
+                    </div>
+                </div>
+            </ChildContent>
+        </CmsEditorWorkspace>
+    </div>
+
+    <NavigationLock ConfirmExternalNavigation="@LeaveLocked" />
+    <CmsPageMetaPanel @bind-Open="_metaOpen" Page="@Page" Variant="@Variant" ReadOnly="@ReadOnly" CanPublish="@CanPublish" OnSaved="@ReloadDraftAsync" DirtyChanged="@OnMetaDirtyAsync" />
+
+    <CmsCodePanel @bind-Open="_codeOpen"
+                  Html="@Variant.DraftHtml"
+                  Css="@Variant.DraftCss"
+                  Js="@Variant.DraftJs"
+                  ReadOnly="@ReadOnly"
+                  CanEditScripts="@CanEditScripts"
+                  AllowPageStyles="@(Site?.AllowPageLevelStyles ?? false)"
+                  Saving="@_busy"
+                  OnSave="@SaveCodeAsync" />
+
+    <CmsRevisionsPanel @bind-Open="_revisionsOpen"
+                       PageId="@Id"
+                       Culture="@Culture"
+                       CurrentHtml="@Variant.DraftHtml"
+                       CurrentCss="@Variant.DraftCss"
+                       CurrentJs="@Variant.DraftJs"
+                       CanRestore="@(!ReadOnly)"
+                       OnRestored="@ReloadDraftAsync" />
+
+    <CmsSectionGallery @bind-Open="_galleryOpen"
+                       AssistantAvailable="@(!ReadOnly)"
+                       OnTemplateSelected="@InsertTemplateAsync"
+                       OnAskAssistant="@AskForSectionAsync" />
+
+    <CmsInsertImageDialog @bind-Open="_insertImageOpen" OnInsert="@InsertPostImageAsync" />
+
+    <CmsImageDialog @bind-Open="_imageOpen"
+                    Target="@_imageTarget"
+                    Saving="@_busy"
+                    CanGenerate="@(CanGenerateImages && !ReadOnly)"
+                    OnApply="@ApplyImageAsync"
+                    OnAskGenerate="@AskForImageAsync" />
+
+    <SbDialog @bind-Open="_saveTemplateOpen" Size="SbDialogSize.Md" Title="@L["CmsEditor:SaveAsTemplate"]">
+        <ChildContent>
+            <SbStack Gap="3">
+                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsEditor:SaveAsTemplateHint"]</SbText>
+                <SbTextField @bind-Value="_templateInput.Title" Label="@L["CmsPages:Title"]" Required="true" />
+                <SbTextField @bind-Value="_templateInput.Slug" Label="@L["CmsPages:Slug"]" Required="true" />
+            </SbStack>
+        </ChildContent>
+        <Footer>
+            <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+                <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => _saveTemplateOpen = false)">@L["Cancel"]</SbButton>
+                <SbButton Color="SbColor.Primary" OnClick="@SaveTemplateAsync" Loading="@_busy" Disabled="@(!CanCreate)">@L["Save"]</SbButton>
+            </SbStack>
+        </Footer>
+    </SbDialog>
+
+    <SbDialog @bind-Open="_scheduleOpen" Size="SbDialogSize.Md" Title="@L["CmsEditor:Schedule"]">
+        <ChildContent>
+            <SbStack Gap="3">
+                <SbDatePicker @bind-Value="_scheduleDate" Label="@L["CmsEditor:PublishDate"]" Min="@DateOnly.FromDateTime(DateTime.Today)" />
+                <SbTimePicker @bind-Value="_scheduleTime" Label="@L["CmsEditor:PublishTime"]" />
+                <SbDatePicker @bind-Value="_expiryDate" Label="@L["CmsEditor:ExpiryDate"]" />
+                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsEditor:ScheduleHint"]</SbText>
+            </SbStack>
+        </ChildContent>
+        <Footer>
+            <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+                <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => _scheduleOpen = false)">@L["Cancel"]</SbButton>
+                <SbButton Color="SbColor.Primary" OnClick="@ScheduleAsync" Loading="@_busy" Disabled="@(_scheduleDate == null)">@L["CmsEditor:Schedule"]</SbButton>
+            </SbStack>
+        </Footer>
+    </SbDialog>
+
+    <SbDialog @bind-Open="_translateOpen" Size="SbDialogSize.Md" Title="@L["CmsEditor:Translate"]">
+        <ChildContent>
+            <SbStack Gap="3">
+                <SbSimpleSelect TValue="string" @bind-Value="_translateTarget" Label="@L["CmsEditor:TargetCulture"]">
+                    @foreach (var culture in Site?.EnabledCultures.Where(c => !string.Equals(c.Name, Culture, StringComparison.OrdinalIgnoreCase)) ?? Enumerable.Empty<CmsCultureDto>())
+                    {
+                        <SbSelectOption TValue="string" Value="@culture.Name" Text="@($"{culture.DisplayName} ({culture.Name})")" />
+                    }
+                </SbSimpleSelect>
+                <SbCheckbox @bind-Value="_translateWithWriter" Label="@L["CmsEditor:TranslateWithWriter"]" />
+                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsEditor:TranslateHint"]</SbText>
+            </SbStack>
+        </ChildContent>
+        <Footer>
+            <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+                <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => _translateOpen = false)">@L["Cancel"]</SbButton>
+                <SbButton Color="SbColor.Primary" OnClick="@TranslateAsync" Loading="@_busy" Disabled="@string.IsNullOrWhiteSpace(_translateTarget)">@L["CmsEditor:Translate"]</SbButton>
+            </SbStack>
+        </Footer>
+    </SbDialog>
+
+    <SbDialog @bind-Open="_reviewOpen" Size="SbDialogSize.Md" Title="@L[$"CmsEditor:Review:{_reviewAction}"]">
+        <ChildContent>
+            <SbTextArea @bind-Value="_reviewNote" Label="@L["CmsEditor:ReviewNote"]" Rows="3" MaxLength="@CMSConsts.MaxReviewNoteLength" />
+        </ChildContent>
+        <Footer>
+            <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+                <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => _reviewOpen = false)">@L["Cancel"]</SbButton>
+                <SbButton Color="SbColor.Primary" OnClick="@SubmitReviewAsync" Loading="@_busy">@L[$"CmsEditor:Review:{_reviewAction}"]</SbButton>
+            </SbStack>
+        </Footer>
+    </SbDialog>
+
+    <SbDialog @bind-Open="_warningsOpen" Size="SbDialogSize.Lg" Title="@L["CmsEditor:StyleGuardTitle"]">
+        <ChildContent>
+            <SbStack Gap="2">
+                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsEditor:StyleGuardHint"]</SbText>
+                @foreach (var issue in StyleWarnings)
+                {
+                    <SbAlert Severity="@(issue.IsBlocking ? SbAlertSeverity.Danger : SbAlertSeverity.Warning)" Dense="true" Title="@L[$"StyleGuard:{issue.Code}"]">
+                        <bdi>@issue.Detail</bdi>
+                    </SbAlert>
+                }
+            </SbStack>
+        </ChildContent>
+    </SbDialog>
+}
+
+@code {
+    private RenderFragment HooshvareTypeHeader => HooshvareTypeHeaderContent;
+
+    private void ToggleHistory() => _workspace?.ToggleHistory();
+
+    private RenderFragment HooshvareTypeHeaderContent =>
+    @<div class="cms-hooshvare-type">
+        <SbButton Size="SbSize.Sm"
+                  Variant="SbButtonVariant.Ghost"
+                  Class="cms-hooshvare-type__history"
+                  AriaLabel="@L["CmsHooshvare:OpenHistory"]"
+                  title="@L["CmsHooshvare:OpenHistory"]"
+                  aria-expanded="@(_workspace?.IsHistoryOpen == true ? "true" : "false")"
+                  OnClick="@ToggleHistory">
+            <StartIcon><SbIcon Name="history" Size="SbSize.Sm" /></StartIcon>
+            <ChildContent>@L["CmsHooshvare:History"]</ChildContent>
+        </SbButton>
+        @if (!IsPost)
+        {
+        <div class="cms-hooshvare-type__choices" role="group" aria-label="@L["CmsHooshvare:Type"]">
+            <SbButton Size="SbSize.Sm"
+                      Variant="@(_assistantKey == SufiCMSHooshvareKeys.SiteBuilder ? SbButtonVariant.Solid : SbButtonVariant.Ghost)"
+                      aria-pressed="@(_assistantKey == SufiCMSHooshvareKeys.SiteBuilder ? "true" : "false")"
+                      OnClick="@(() => SelectAssistant(SufiCMSHooshvareKeys.SiteBuilder))">
+                @L["CmsHooshvare:SiteBuilder"]
+            </SbButton>
+            <SbButton Size="SbSize.Sm"
+                      Variant="@(_assistantKey == SufiCMSHooshvareKeys.Writer ? SbButtonVariant.Solid : SbButtonVariant.Ghost)"
+                      aria-pressed="@(_assistantKey == SufiCMSHooshvareKeys.Writer ? "true" : "false")"
+                      OnClick="@(() => SelectAssistant(SufiCMSHooshvareKeys.Writer))">
+                @L["CmsHooshvare:Writer"]
+            </SbButton>
+        </div>
+        }
+    </div>;
+}

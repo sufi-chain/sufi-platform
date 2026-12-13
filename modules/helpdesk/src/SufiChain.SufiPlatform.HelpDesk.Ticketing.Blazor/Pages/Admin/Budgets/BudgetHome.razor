@@ -1,0 +1,72 @@
+@page "/panel/helpdesk/budgets"
+@attribute [Authorize(Policy = HelpDeskPermissions.Budgets.Default)]
+@inherits TicketingComponentBase
+@using SufiChain.SufiPlatform.HelpDesk.Permissions
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Budgets
+@using SufiChain.SufiPlatform.UI.Layout
+
+<SufiPageToolbar>
+    <AuthorizeView Policy="@HelpDeskPermissions.Budgets.Manage">
+        <SbButton Color="SbColor.Primary" OnClick="@OpenAddAsync">
+            <StartIcon><SbIcon Name="plus" /></StartIcon>
+            <ChildContent>@L["Ticketing:BudgetAdd"]</ChildContent>
+        </SbButton>
+    </AuthorizeView>
+</SufiPageToolbar>
+
+@if (_projects.Count == 0)
+{
+    <SbEmptyState Title="@L["Ticketing:BudgetEmpty"]" />
+}
+else
+{
+    <SbGrid Columns="2" Gap="3">
+        @foreach (var project in _projects)
+        {
+            <SbCard>
+                <Header>
+                    <SbHeading Level="6">@project.Name</SbHeading>
+                </Header>
+                <ChildContent>
+                    <SbStack Direction="SbStackDirection.Column" Gap="2">
+                        <SbText>@L["Ticketing:BudgetPlanned"] @Money(project.PlannedMoney) @Currency(project.Currency)</SbText>
+                        <SbText>@L["Ticketing:BudgetActual"] @Money(project.ActualMoney) @Percent(project.ActualMoney, project.PlannedMoney)</SbText>
+                        <SbText>@L["Ticketing:BudgetForecast"] @Money(project.ForecastMoney) @Percent(project.ForecastMoney, project.PlannedMoney)</SbText>
+                        <SbText>@L["Ticketing:BudgetRemaining"] @Money(Remaining(project)) @Percent(Remaining(project), project.PlannedMoney)</SbText>
+                        <SbButton Color="SbColor.Primary" OnClick="@(() => OpenAsync(project.Id))">@L["Ticketing:BudgetOpen"]</SbButton>
+                    </SbStack>
+                </ChildContent>
+            </SbCard>
+        }
+    </SbGrid>
+}
+
+<AuthorizeView Policy="@HelpDeskPermissions.Budgets.Manage">
+    <SbDialog @bind-Open="_formOpen" Title="@L["Ticketing:BudgetAdd"]" Size="SbDialogSize.Md">
+        <ChildContent>
+            <SbStack Direction="SbStackDirection.Column" Gap="2">
+                <SbSimpleSelect TValue="string" @bind-Value="_projectKey" Label="@L["Ticketing:BudgetScopeProject"]">
+                    <SbSelectOption TValue="string" Value="@string.Empty">@L["Ticketing:BudgetChooseProject"]</SbSelectOption>
+                    @foreach (var project in _choices)
+                    {
+                        <SbSelectOption TValue="string" Value="@project.Id.ToString()">@project.Name</SbSelectOption>
+                    }
+                </SbSimpleSelect>
+                <SbCheckbox @bind-Value="_includeMoney" Label="@L["Ticketing:BudgetIncludeMoney"]" />
+                <SbNumberField TNumber="decimal" @bind-Value="_moneyAmount" Label="@L["Ticketing:BudgetMoney"]" />
+                <SbSimpleSelect TValue="string" @bind-Value="_currency" Label="@L["Ticketing:BudgetCurrency"]">
+                    <SbSelectOption TValue="string" Value="@("Irr")" Text="@L["Ticketing:BudgetIrr"]">@L["Ticketing:BudgetIrr"]</SbSelectOption>
+                    <SbSelectOption TValue="string" Value="@("Usd")" Text="@L["Ticketing:BudgetUsd"]">@L["Ticketing:BudgetUsd"]</SbSelectOption>
+                </SbSimpleSelect>
+                <SbCheckbox @bind-Value="_includeHours" Label="@L["Ticketing:BudgetIncludeHours"]" />
+                <SbNumberField TNumber="decimal" @bind-Value="_hourAmount" Label="@L["Ticketing:BudgetHours"]" />
+                <SbDatePicker @bind-Value="_periodStartOn" Label="@L["Ticketing:BudgetPeriodStart"]" />
+                <SbDatePicker @bind-Value="_periodEndOn" Label="@L["Ticketing:BudgetPeriodEnd"]" />
+            </SbStack>
+        </ChildContent>
+        <Footer>
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => _formOpen = false)">@L["Cancel"]</SbButton>
+            <SbButton Color="SbColor.Primary" OnClick="@AddBudgetAsync">@L["Ticketing:BudgetAdd"]</SbButton>
+        </Footer>
+    </SbDialog>
+</AuthorizeView>

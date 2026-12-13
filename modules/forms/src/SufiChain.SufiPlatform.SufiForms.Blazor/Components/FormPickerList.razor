@@ -1,0 +1,66 @@
+@namespace SufiChain.SufiPlatform.SufiForms.Blazor.Components
+@inherits SufiFormsComponentBase
+
+<div class="@RootCssClass">
+    @if (ShouldShowSearch)
+    {
+        <div class="forms-picker__search">
+            <SbTextField TValue="string"
+                         @bind-Value="SearchText"
+                         Placeholder="@L["Forms.SearchFormsPlaceholder"]"
+                         Clearable="true">
+                <StartAdornment>
+                    <SbIcon Name="search" Size="SbSize.Sm" />
+                </StartAdornment>
+            </SbTextField>
+        </div>
+    }
+
+    @if (FilteredForms.Count == 0)
+    {
+        <div class="forms-picker__empty">
+            <SbText Color="SbColor.Muted">@L["Forms.NoMatchingForms"]</SbText>
+        </div>
+    }
+    else
+    {
+        <div class="forms-picker__list"
+             role="listbox"
+             aria-label="@L["Forms.SelectForm"]">
+            @foreach (var form in FilteredForms)
+            {
+                var isSelected = string.Equals(form.Key, SelectedKey, StringComparison.Ordinal);
+                var publishColor = form.PublishState switch
+                {
+                    FormPublishState.Published => SbColor.Success,
+                    FormPublishState.Draft => SbColor.Warning,
+                    FormPublishState.Archived => SbColor.Secondary,
+                    _ => SbColor.Default
+                };
+
+                <SbButton Type="button"
+                          Variant="SbButtonVariant.Ghost"
+                          Color="SbColor.Default"
+                          Class="@GetItemCssClass(isSelected)"
+                          role="option"
+                          aria-selected="@(isSelected ? "true" : "false")"
+                          OnClick="@(() => SelectAsync(form))">
+                    <span class="forms-picker__item-body">
+                        <span class="forms-picker__item-title">@GetFormTitle(form)</span>
+                        <span class="forms-picker__item-meta">
+                            <span class="forms-picker__item-key">@form.Key</span>
+                            <span class="forms-picker__item-sep" aria-hidden="true">·</span>
+                            <span>@string.Format(L["Forms.FieldCountFormat"], form.FieldCount)</span>
+                        </span>
+                    </span>
+                    <span class="forms-picker__item-aside">
+                        <SbBadge Color="@publishColor">
+                            @L[$"Forms.PublishState.{form.PublishState}"]
+                        </SbBadge>
+                        <SbIcon Name="chevron-right" Size="SbSize.Sm" Class="forms-picker__item-chevron" />
+                    </span>
+                </SbButton>
+            }
+        </div>
+    }
+</div>

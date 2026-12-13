@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- Lock identity casing: lowercase ProjectReference paths on Windows otherwise
+         emit Blazor.Public.dll / _content/...public and the host styles bundle
+         (expecting Blazor.Public) silently drops scoped CSS + wwwroot JS. -->
+    <AssemblyName>SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public</AssemblyName>
+    <PackageId>SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public</PackageId>
+    <RootNamespace>SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public</RootNamespace>
+    <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Volo.Abp.Localization" Version="$(AbpVersion)" />
+    <PackageReference Include="Volo.Abp.MultiTenancy" Version="$(AbpVersion)" />
+    <ProjectReference Include="../../../../../framework/SufiChain.SufiPlatform.UI.Domain.Shared/SufiChain.SufiPlatform.UI.Domain.Shared.csproj" />
+    <ProjectReference Include="../../../../../../independent-projects/sufi-blazor/src/SufiChain.SufiBlazor/SufiChain.SufiBlazor.csproj" />
+    <ProjectReference Include="..\..\..\..\..\framework\SufiChain.SufiPlatform.SufiCom.Abstractions\SufiChain.SufiPlatform.SufiCom.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\..\..\framework\SufiChain.SufiPlatform.UI.Blazor\SufiChain.SufiPlatform.UI.Blazor.csproj" />
+    <ProjectReference Include="..\..\..\..\file-manager\src\SufiChain.SufiPlatform.FileManager.Blazor.Public\SufiChain.SufiPlatform.FileManager.Blazor.Public.csproj" />
+  </ItemGroup>
+<ItemGroup>
+    <!-- PrivateAssets keeps this compile reference off Blazor WASM, which has no AspNetCore.App runtime pack. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" PrivateAssets="All" Condition="'$(RuntimeIdentifier)' != 'browser-wasm'" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="$(AspNetCoreVersion)" />
+    <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="$(MicrosoftExtensionsFileProvidersEmbeddedVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Localization\ChatPublic\*.json" />
+    <Content Remove="Localization\ChatPublic\*.json" />
+  </ItemGroup>
+
+  <ItemGroup>    <ProjectReference Include="..\SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts\SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts.csproj" />
+    <ProjectReference Include="..\SufiChain.SufiPlatform.SufiCom.Chat.Domain.Shared\SufiChain.SufiPlatform.SufiCom.Chat.Domain.Shared.csproj" />
+  </ItemGroup>
+</Project>

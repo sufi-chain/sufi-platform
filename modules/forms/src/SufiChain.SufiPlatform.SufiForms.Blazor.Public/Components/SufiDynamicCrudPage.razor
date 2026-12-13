@@ -1,0 +1,154 @@
+@inherits SufiFormsPublicComponentBase
+@using SufiChain.SufiPlatform.SufiForms.Forms.Dtos
+@using SufiChain.SufiPlatform.SufiForms.Records
+@using SufiChain.SufiPlatform.SufiForms.Records.Dtos
+
+<SbStack Gap="4">
+    @if (ShowHeader && _definition != null)
+    {
+        <SbStack Gap="1">
+            <SbHeading Level="4">@_definition.DisplayName</SbHeading>
+            @if (!string.IsNullOrWhiteSpace(_definition.Description))
+            {
+                <SbText Color="SbColor.Muted">@_definition.Description</SbText>
+            }
+        </SbStack>
+    }
+
+    <SufiPageToolbar>
+        @if (AllowCreate)
+        {
+            <SbButton Color="SbColor.Primary" OnClick="@OpenCreateDialogAsync">
+                <StartIcon><SbIcon Name="plus" /></StartIcon>
+                <ChildContent>@L["Forms.CreateRecord"]</ChildContent>
+            </SbButton>
+        }
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="@LoadAsync" Disabled="@_isLoading">
+            <StartIcon><SbIcon Name="refresh" /></StartIcon>
+            <ChildContent>@L["Refresh"]</ChildContent>
+        </SbButton>
+    </SufiPageToolbar>
+
+    <SbCard>
+        <ChildContent>
+            <SbDataGrid TItem="FormRecordDto"
+                        Items="@_records"
+                        Loading="@_isLoading"
+                        PageIndex="@_pageIndex"
+                        PageSize="@_pageSize"
+                        TotalCount="@_totalCount"
+                        PageIndexChanged="@OnPageIndexChangedAsync"
+                        PageSizeChanged="@OnPageSizeChangedAsync"
+                        KeySelector="@(item => item.Id.ToString())"
+                        ShowFilterRow="true"
+                        ShowColumnChooser="true"
+                        SelectionMode="SbSelectionMode.MultipleRows">
+                <ChildContent>
+                    @if (AllowEdit || AllowDelete)
+                    {
+                        <SbColumn TItem="FormRecordDto" Title="@L["Actions"]" MinWidth="110px" Sortable="false">
+                            <CellTemplate Context="cellContext">
+                                <SbStack Direction="SbStackDirection.Row" Gap="1">
+                                    @if (AllowEdit)
+                                    {
+                                        <SbIconButton Size="SbSize.Sm" AriaLabel="@L["Edit"]" OnClick="@(() => OpenEditDialogAsync(cellContext.Item))">
+                                            <Icon><SbIcon Name="edit" /></Icon>
+                                        </SbIconButton>
+                                    }
+                                    @if (AllowDelete)
+                                    {
+                                        <SbIconButton Size="SbSize.Sm" Color="SbColor.Danger" AriaLabel="@L["Delete"]" OnClick="@(() => PromptDeleteAsync(cellContext.Item))">
+                                            <Icon><SbIcon Name="trash" /></Icon>
+                                        </SbIconButton>
+                                    }
+                                </SbStack>
+                            </CellTemplate>
+                        </SbColumn>
+                    }
+
+                    @if (_definition != null)
+                    {
+                        @foreach (var field in _definition.Fields.Where(f => !IsLayoutType(f.FieldType)).Take(5))
+                        {
+                            var capturedField = field;
+                            <SbColumn TItem="FormRecordDto" Title="@capturedField.DisplayName">
+                                <CellTemplate Context="cellContext">
+                                    @FormRecordLookupText.Format(cellContext.Item, capturedField.Name)
+                                </CellTemplate>
+                            </SbColumn>
+                        }
+                    }
+
+                    <SbColumn TItem="FormRecordDto" Title="@L["CreatedAt"]" MinWidth="150px">
+                        <CellTemplate Context="cellContext">
+                            @cellContext.Item.CreationTime.ToString("yyyy-MM-dd HH:mm")
+                        </CellTemplate>
+                    </SbColumn>
+                </ChildContent>
+            </SbDataGrid>
+        </ChildContent>
+    </SbCard>
+</SbStack>
+
+@if (_definition != null)
+{
+    <SbDialog @bind-Open="_isCreateDialogOpen"
+              OnCloseButtonClick="@CloseCreateDialogAsync"
+              Size="SbDialogSize.Lg"
+              Title="@L["Forms.CreateRecord"]"
+              AllowDropdownOverflow="true">
+        <ChildContent>
+            <SbStack @key="_createFormKey" Gap="3">
+                @foreach (var field in _definition.Fields.OrderBy(f => f.DisplayOrder))
+                {
+                    <PublicDynamicFieldEditor Field="@field"
+                                              Values="@_newValues"
+                                              ValuesChanged="@((v) => _newValues = v)" />
+                }
+            </SbStack>
+        </ChildContent>
+        <Footer>
+            <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+                <SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseCreateDialogAsync">@L["Cancel"]</SbButton>
+                <SbButton Variant="SbButtonVariant.Outline"
+                          OnClick="@CreateAndNextAsync"
+                          Loading="@_isSaving">
+                    @L["Forms.SaveAndNextRecord"]
+                </SbButton>
+                <SbButton Color="SbColor.Primary" OnClick="@CreateAsync" Loading="@_isSaving">@L["Save"]</SbButton>
+            </SbStack>
+        </Footer>
+    </SbDialog>
+
+    <SbDialog @bind-Open="_isEditDialogOpen"
+              OnCloseButtonClick="@CloseEditDialogAsync"
+              Size="SbDialogSize.Lg"
+              Title="@L["Forms.EditRecord"]"
+              AllowDropdownOverflow="true">
+        <ChildContent>
+            <SbStack Gap="3">
+                @foreach (var field in _definition.Fields.OrderBy(f => f.DisplayOrder))
+                {
+                    <PublicDynamicFieldEditor Field="@field"
+                                              Values="@_editValues"
+                                              ValuesChanged="@((v) => _editValues = v)" />
+                }
+            </SbStack>
+        </ChildContent>
+        <Footer>
+            <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+                <SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseEditDialogAsync">@L["Cancel"]</SbButton>
+                <SbButton Color="SbColor.Primary" OnClick="@UpdateAsync" Loading="@_isSaving">@L["Save"]</SbButton>
+            </SbStack>
+        </Footer>
+    </SbDialog>
+
+    <SbConfirmDialog @ref="_deleteConfirm"
+                     Title="@L["Delete"]"
+                     Message="@L["DeleteConfirmation"]"
+                     Variant="SbConfirmDialogVariant.Danger"
+                     ConfirmText="@L["Delete"]"
+                     CancelText="@L["Cancel"]"
+                     OnConfirm="DeleteConfirmedAsync"
+                     OnCancel="CancelDeleteAsync" />
+}

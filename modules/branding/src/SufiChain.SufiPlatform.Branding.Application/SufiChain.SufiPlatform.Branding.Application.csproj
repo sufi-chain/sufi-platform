@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <RootNamespace>SufiChain.SufiPlatform.Branding</RootNamespace>
+        <PackageId>SufiChain.SufiPlatform.Branding.Application</PackageId>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.Ddd.Application/SufiChain.SufiPlatform.Ddd.Application.csproj" />
+        <ProjectReference Include="../../../settings/src/SufiChain.SufiPlatform.Settings.Domain/SufiChain.SufiPlatform.Settings.Domain.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\SufiChain.SufiPlatform.Branding.Domain\SufiChain.SufiPlatform.Branding.Domain.csproj" />
+      <ProjectReference Include="..\SufiChain.SufiPlatform.Branding.Application.Contracts\SufiChain.SufiPlatform.Branding.Application.Contracts.csproj" />
+    </ItemGroup>
+</Project>

@@ -1,0 +1,40 @@
+@inherits CmsBlockComponentBase
+
+@if (Links.Count > 0)
+{
+    <link rel="stylesheet" href="@StylePath" />
+    <nav class="cms-language-switcher" aria-label="@L["Block:LanguageSwitcher:Label"]">
+        <SbButton Type="button"
+                  Variant="SbButtonVariant.Ghost"
+                  Color="SbColor.Default"
+                  Class="cms-language-switcher__toggle"
+                  popovertarget="@PanelId"
+                  aria-haspopup="true"
+                  aria-controls="@PanelId">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+                <ellipse cx="12" cy="12" rx="4" ry="9" fill="none" stroke="currentColor" stroke-width="1.6"></ellipse>
+                <path d="M3.5 12h17M4.8 8h14.4M4.8 16h14.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+            </svg>
+            <span class="cms-language-switcher__label">@L["Block:LanguageSwitcher:Label"]</span>
+        </SbButton>
+        <div id="@PanelId" class="cms-language-switcher__panel" popover="auto" aria-label="@L["Block:LanguageSwitcher:Label"]">
+            <ul>
+                @foreach (var link in Links)
+                {
+                    <li>
+                        @if (link.IsCurrent)
+                        {
+                            <span lang="@link.Culture" aria-current="true">@link.Name</span>
+                        }
+                        else
+                        {
+                            <a href="@link.Url" hreflang="@link.Culture" lang="@link.Culture">@link.Name</a>
+                        }
+                    </li>
+                }
+            </ul>
+        </div>
+    </nav>
+    @((MarkupString)ScriptTag)
+}

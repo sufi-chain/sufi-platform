@@ -1,0 +1,57 @@
+@inherits SufiComPublicComponentBase
+
+<SbCard Class="@GetCardClass()"
+        Outlined="true"
+        Elevation="0"
+        OnClick="@HandleClickAsync"
+        AdditionalAttributes="@CardAttributes">
+    <ChildContent>
+        <div class="provider-selection-card__layout">
+            <SbStack Direction="SbStackDirection.Row" Gap="3" Align="SbAlign.Start" Class="provider-selection-card__row">
+                <div class="provider-selection-card__brand">
+                    @if (ShowLogo)
+                    {
+                        <img src="@LogoUrl"
+                             alt=""
+                             class="provider-selection-card__logo"
+                             @onerror="OnLogoError" />
+                    }
+                    else
+                    {
+                        <div class="provider-selection-card__logo-fallback" aria-hidden="true">
+                            <SbIcon Name="@GetProviderFallbackIcon(ProviderCode)" Size="SbSize.Lg" />
+                        </div>
+                    }
+                </div>
+
+                <SbStack Gap="2" Class="provider-selection-card__content">
+                    <SbHeading Level="6" Class="provider-selection-card__title">@DisplayName</SbHeading>
+                    <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted" Class="provider-selection-card__description">
+                        @Description
+                    </SbText>
+
+                    @if (Capabilities.Count > 0)
+                    {
+                        <div class="provider-selection-card__capabilities" aria-label="@CapabilitiesAriaLabel">
+                            @foreach (var capability in Capabilities)
+                            {
+                                <span class="provider-selection-card__capability">
+                                    <SbIcon Name="@GetCapabilityIcon(capability)" Size="SbSize.Xs" />
+                                    <span>@GetCapabilityLabel(capability)</span>
+                                </span>
+                            }
+                        </div>
+                    }
+                </SbStack>
+
+                <span class="provider-selection-card__indicator @(IsSelected ? "provider-selection-card__indicator--selected" : string.Empty)"
+                      aria-hidden="true">
+                    @if (IsSelected)
+                    {
+                        <SbIcon Name="check" Size="SbSize.Sm" />
+                    }
+                </span>
+            </SbStack>
+        </div>
+    </ChildContent>
+</SbCard>

@@ -1,0 +1,44 @@
+@inherits CMSComponentBase
+
+@if (Review.Current is { } current)
+{
+    <div class="cms-change-review" role="region" aria-label="@L["CmsReview:Compare"]">
+        <SbText Class="cms-change-review__summary">@current.Summary</SbText>
+        @if (current.Pages.Count > 1)
+        {
+            <SbStack Direction="SbStackDirection.Row" Gap="1" Wrap="true">
+                @for (var i = 0; i < current.Pages.Count; i++)
+                {
+                    var index = i;
+                    var entry = current.Pages[index];
+                    <SbChip Size="SbSize.Sm"
+                            Variant="@(Review.PageIndex == index ? SbChipVariant.Filled : SbChipVariant.Outlined)"
+                            OnClick="@(() => Review.SetPageIndex(index))">@entry.Title</SbChip>
+                }
+            </SbStack>
+        }
+        <div class="cms-change-review__actions">
+            <SbStack Direction="SbStackDirection.Row" Gap="1" Align="SbAlign.Center" Wrap="true">
+                <div role="group" aria-label="@L["CmsReview:Compare"]">
+                    <SbButton Size="SbSize.Sm"
+                              Variant="@(!Review.ShowingAfter ? SbButtonVariant.Solid : SbButtonVariant.Ghost)"
+                              Disabled="@Review.IsBusy"
+                              OnClick="@(() => Review.SetShowingAfter(false))">@L["CmsReview:Before"]</SbButton>
+                    <SbButton Size="SbSize.Sm"
+                              Variant="@(Review.ShowingAfter ? SbButtonVariant.Solid : SbButtonVariant.Ghost)"
+                              Disabled="@Review.IsBusy"
+                              OnClick="@(() => Review.SetShowingAfter(true))">@L["CmsReview:After"]</SbButton>
+                </div>
+                <SbButton Size="SbSize.Sm"
+                          Variant="@(Review.ShowHover ? SbButtonVariant.Solid : SbButtonVariant.Outline)"
+                          Disabled="@(!Review.ShowingAfter || Review.IsBusy)"
+                          OnClick="@(() => Review.SetShowHover(!Review.ShowHover))">@L["CmsReview:ShowHover"]</SbButton>
+            </SbStack>
+            <SbStack Direction="SbStackDirection.Row" Gap="1" Align="SbAlign.Center" Wrap="true">
+                <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Ghost" Disabled="@Review.IsBusy" OnClick="@DiscardAsync">@L["CmsReview:Discard"]</SbButton>
+                <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" Disabled="@Review.IsBusy" OnClick="@ChangeAsync">@L["CmsReview:ChangeIt"]</SbButton>
+                <SbButton Size="SbSize.Sm" Color="SbColor.Primary" Disabled="@Review.IsBusy" Loading="@Review.IsBusy" OnClick="@KeepAsync">@L["CmsReview:Keep"]</SbButton>
+            </SbStack>
+        </div>
+    </div>
+}

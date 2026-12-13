@@ -1,0 +1,65 @@
+/* Matches the language switcher button. Loaded by the block so a site whose saved
+   stylesheet predates this control still places it beside the globe. */
+
+.cms-account-login {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--cms-radius, 0.5rem);
+  background: transparent;
+  color: var(--cms-color-text, inherit);
+  text-decoration: none;
+}
+
+.cms-account-login:hover,
+.cms-account-login:focus-visible {
+  background: var(--cms-color-surface, transparent);
+}
+
+.cms-account-login:focus-visible {
+  outline: 2px solid var(--cms-color-primary, currentColor);
+  outline-offset: 2px;
+}
+
+.cms-account-login svg {
+  display: block;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.cms-account-login__label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.cms-account-login.cms-account-login--signed-in {
+  inline-size: auto;
+  max-inline-size: 12rem;
+  padding-inline: 0.65rem;
+  gap: 0.4rem;
+}
+
+.cms-account-login--signed-in .cms-account-login__label {
+  position: static;
+  inline-size: auto;
+  block-size: auto;
+  margin: 0;
+  overflow: hidden;
+  clip: auto;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+}

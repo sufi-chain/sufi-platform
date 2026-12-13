@@ -1,0 +1,32 @@
+@namespace SufiChain.SufiPlatform.SufiCMS.Public.Blazor.Rendering
+
+<link rel="stylesheet" href="@StylesheetPath" />
+@if (PreloadRegular)
+{
+    <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="@RegularFontPath" />
+}
+
+@code {
+    public const string StylesheetPath = "/_content/SufiChain.SufiPlatform.SufiCMS.Public.Blazor/cms-public-fonts.css";
+    public const string RegularFontPath = "/_content/SufiChain.SufiPlatform.SufiCMS.Public.Blazor/fonts/vazirmatn-arabic-400.woff2";
+    public const string BoldFontPath = "/_content/SufiChain.SufiPlatform.SufiCMS.Public.Blazor/fonts/vazirmatn-arabic-700.woff2";
+
+    [Parameter] public string? Culture { get; set; }
+
+    private bool PreloadRegular
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(Culture))
+            {
+                return false;
+            }
+
+            var culture = Culture.Trim();
+            return culture.Equals("fa", StringComparison.OrdinalIgnoreCase)
+                || culture.Equals("ar", StringComparison.OrdinalIgnoreCase)
+                || culture.StartsWith("fa-", StringComparison.OrdinalIgnoreCase)
+                || culture.StartsWith("ar-", StringComparison.OrdinalIgnoreCase);
+        }
+    }
+}

@@ -1,0 +1,111 @@
+.hd-queue-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.hd-queue-bar ::deep .sb-button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.hd-queue-bar__presence {
+    flex: 0 0 10rem;
+    width: 10rem;
+    min-width: 0;
+}
+
+.hd-queue-bar__presence ::deep .sb-select-anchor {
+    width: 100%;
+}
+
+.hd-queue-pill {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    white-space: nowrap;
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+    background: var(--sb-color-surface-muted, transparent);
+    border: 1px solid var(--sb-color-border, transparent);
+    font-size: 0.85rem;
+}
+
+.hd-queue {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.hd-queue__col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    border-radius: var(--sb-radius-md, 0.75rem);
+    background: var(--sb-color-surface-muted, transparent);
+}
+
+.hd-queue__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.hd-queue__head h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.hd-queue__row,
+.hd-queue__open {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--sb-color-border, transparent);
+    border-radius: var(--sb-radius-sm, 0.55rem);
+    background: var(--sb-color-surface, transparent);
+    color: inherit;
+    text-align: start;
+    font: inherit;
+}
+
+.hd-queue__open {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    flex: 1 1 auto;
+    cursor: pointer;
+}
+
+.hd-queue__row {
+    cursor: pointer;
+}
+
+.hd-queue__key {
+    font-family: var(--sb-font-family-mono, ui-monospace, monospace);
+    font-size: 0.75rem;
+    color: var(--sb-color-text-muted, inherit);
+}
+
+.hd-queue__subject {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hd-queue__date {
+    font-size: 0.75rem;
+    color: var(--sb-color-text-muted, inherit);
+}
+
+@media (max-width: 800px) {
+    .hd-queue {
+        grid-template-columns: 1fr;
+    }
+}

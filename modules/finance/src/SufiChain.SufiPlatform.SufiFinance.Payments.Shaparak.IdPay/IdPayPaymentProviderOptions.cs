@@ -1,0 +1,1 @@
+namespace SufiChain.SufiPlatform.SufiFinance.Payments.Shaparak.IdPay; public class IdPayPaymentProviderOptions{public const string HttpClientName="SufiFinance.Payments.Shaparak.IdPay";public string ApiRequestUrl{get;set;}="https://api.idpay.ir/v1.1/payment";public string ApiVerificationUrl{get;set;}="https://api.idpay.ir/v1.1/payment/verify";}

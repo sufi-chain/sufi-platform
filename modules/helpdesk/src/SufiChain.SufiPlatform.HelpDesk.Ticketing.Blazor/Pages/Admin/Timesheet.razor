@@ -1,0 +1,83 @@
+@attribute [Authorize(Policy = TicketingPermissions.Tickets.Default)]
+@inherits TicketingComponentBase
+
+<SbStack Direction="SbStackDirection.Column" Gap="3">
+    <div class="hd-time-bar">
+        <div class="hd-time-bar__person">
+            <SufiUserSelector UserId="@_userId" UserIdChanged="OnUserChanged" SelectionOnButton="true" />
+        </div>
+        <div class="hd-time-bar__field">
+            <SbDatePicker @bind-Value="_fromOn" />
+        </div>
+        <div class="hd-time-bar__field">
+            <SbDatePicker @bind-Value="_toOn" />
+        </div>
+        <div class="hd-time-bar__field">
+            <SbSimpleSelect TValue="string" @bind-Value="_projectId">
+                <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["Ticketing:AnyProject"]">@L["Ticketing:AnyProject"]</SbSelectOption>
+                @foreach (var project in _projects)
+                {
+                    <SbSelectOption TValue="string" Value="@project.Id.ToString()" Text="@project.Name">@project.Name</SbSelectOption>
+                }
+            </SbSimpleSelect>
+        </div>
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="@LoadAsync">@L["Refresh"]</SbButton>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(_loadError))
+    {
+        <div role="alert"><SbText>@_loadError</SbText></div>
+    }
+
+    <div class="hd-time-cards">
+        <SbCard><ChildContent><SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Ticketing:TimesheetTotal"]</SbText><SbHeading Level="5">@Hours(_sheet.TotalMinutes)</SbHeading></ChildContent></SbCard>
+        <SbCard><ChildContent><SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Ticketing:TimesheetTickets"]</SbText><SbHeading Level="5">@_sheet.TicketCount</SbHeading></ChildContent></SbCard>
+        <SbCard><ChildContent><SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Ticketing:TimesheetAverage"]</SbText><SbHeading Level="5">@AverageHours()</SbHeading></ChildContent></SbCard>
+    </div>
+
+    @foreach (var series in _series)
+    {
+        <SbCard>
+            <Header>@series.Title</Header>
+            <ChildContent>
+                @if (series.Labels.Count > 3)
+                {
+                    <SbChart ChartType="SbChartType.Bar" Values="@series.Values" Labels="@series.Labels" AriaLabel="@series.Title" EmptyText="@L["NoDataAvailableInDatatable"].Value" Height="180" Width="640" />
+                }
+                else
+                {
+                    <ul class="hd-time-rows">
+                        @for (var index = 0; index < series.Labels.Count; index++)
+                        {
+                            <li>
+                                <span>@series.Labels[index]</span>
+                                <span>@series.Values[index].ToString("0.##")</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </ChildContent>
+        </SbCard>
+    }
+
+    <SbDataGrid TItem="TicketWorkLogDto"
+                Items="@_sheet.Rows"
+                ShowPagination="false"
+                EmptyText="@L["Ticketing:NoWorkLogs"].Value"
+                KeySelector="@(item => item.Id.ToString())"
+                ShowFilterRow="false"
+                ShowColumnChooser="false"
+                SelectionMode="SbSelectionMode.None">
+        <ChildContent>
+            <SbColumn TItem="TicketWorkLogDto" Field="WorkDate" Title="@L["Ticketing:WorkDate"]" Sortable="false">
+                <CellTemplate Context="cell">@cell.Item.WorkDate.ToString("yyyy-MM-dd")</CellTemplate>
+            </SbColumn>
+            <SbColumn TItem="TicketWorkLogDto" Field="TicketNumber" Title="@L["Ticketing:TicketNumber"]" Sortable="false">
+                <CellTemplate Context="cell">
+                    <button type="button" class="hd-list-open" @onclick="@(() => OpenTicket(cell.Item.TicketId))">@cell.Item.TicketNumber</button>
+                </CellTemplate>
+            </SbColumn>
+            <SbColumn TItem="TicketWorkLogDto" Field="Minutes" Title="@L["Ticketing:Minutes"]" Sortable="false" />
+            <SbColumn TItem="TicketWorkLogDto" Field="Note" Title="@L["Ticketing:WorkNote"]" Sortable="false" />
+        </ChildContent>
+    </SbDataGrid>
+</SbStack>

@@ -1,0 +1,54 @@
+@namespace SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Settings
+@using SufiChain.SufiPlatform.Settings.Blazor.Settings
+@using SufiChain.SufiBlazor.Components.Feedback
+@using SufiChain.SufiBlazor.Components.Forms
+@using SufiChain.SufiBlazor.Components.Layout
+@using SufiChain.SufiPlatform.SufiAI.Hooshvare.Settings
+@inherits AIHooshvareComponentBase
+@implements IEditableSettingGroup
+
+<CascadingValue Value="SaveFieldErrors" IsFixed="false">
+    <SbStack Gap="4">
+        @if (IsOperationLoading(LoadingKeys.Load))
+        {
+            <div class="text-center py-4">
+                <SbProgress Indeterminate="true" aria-label="@L["Loading"]" Type="SbProgressType.Circular" />
+            </div>
+        }
+        else
+        {
+            <div class="sb-settings-switch">
+                <SbToggleGroup TValue="string" @bind-Value="_section" Size="SbSize.Sm" Class="sb-toggle-group--track" AriaLabel="@L["Settings:Hooshvare:GroupRetry"]">
+                    <SbToggleItem Value="@("retry")" Text="@L["Settings:Hooshvare:GroupRetry"]" />
+                    <SbToggleItem Value="@("breaker")" Text="@L["Settings:Hooshvare:GroupBreaker"]" />
+                    <SbToggleItem Value="@("limits")" Text="@L["Settings:Hooshvare:GroupLimits"]" />
+                </SbToggleGroup>
+            </div>
+            @if (_section == "retry")
+            {
+                <div class="sb-settings-fields sb-settings-fields--halves">
+                    <SbNumberField TNumber="int" @bind-Value="_settings.MaxAttempts" Label="@L["Settings:Hooshvare:MaxAttempts"]" />
+                    <SbNumberField TNumber="int" @bind-Value="_settings.BaseDelayMs" Label="@L["Settings:Hooshvare:BaseDelay"]" />
+                    <SbNumberField TNumber="int" @bind-Value="_settings.MaxDelayMs" Label="@L["Settings:Hooshvare:MaxDelay"]" />
+                    <SbNumberField TNumber="int" @bind-Value="_settings.RetryBudgetPercent" Label="@L["Settings:Hooshvare:RetryBudget"]" />
+                </div>
+            }
+            else if (_section == "breaker")
+            {
+                <div class="sb-settings-fields sb-settings-fields--halves">
+                    <SbNumberField TNumber="int" @bind-Value="_settings.BreakerErrorRatePercent" Label="@L["Settings:Hooshvare:BreakerErrorRate"]" />
+                    <SbNumberField TNumber="int" @bind-Value="_settings.BreakerMinimumSamples" Label="@L["Settings:Hooshvare:BreakerSamples"]" />
+                    <SbNumberField TNumber="int" @bind-Value="_settings.BreakerWindow" Label="@L["Settings:Hooshvare:BreakerWindow"]" />
+                    <SbNumberField TNumber="int" @bind-Value="_settings.BreakerOpenSeconds" Label="@L["Settings:Hooshvare:BreakerOpen"]" />
+                </div>
+            }
+            else
+            {
+                <div class="sb-settings-fields sb-settings-fields--halves">
+                    <SbNumberField TNumber="int" @bind-Value="_settings.MaxToolRounds" Label="@L["Settings:Hooshvare:ToolRounds"]" />
+                    <SbNumberField TNumber="int" @bind-Value="_settings.MaxTurnSeconds" Label="@L["Settings:Hooshvare:MaxTurn"]" HelperText="@L["Settings:Hooshvare:MaxTurn:Hint"]" />
+                </div>
+            }
+        }
+    </SbStack>
+</CascadingValue>

@@ -1,0 +1,73 @@
+@page "/panel/finance/accounting"
+@page "/finance/dashboard"
+@attribute [Authorize(Policy = SufiFinanceAccountingPermissions.View)]
+@inherits SufiFinanceComponentBase
+
+<SufiPageToolbar>
+ <SbButton Variant="SbButtonVariant.Outline" OnClick="@RefreshAsync" Loading="@IsOperationLoading(LoadingKeys.Load)">
+  <StartIcon><SbIcon Name="refresh" /></StartIcon>
+  <ChildContent>@L["Refresh"]</ChildContent>
+ </SbButton>
+</SufiPageToolbar>
+
+<SbStack Direction="SbStackDirection.Column" Gap="4">
+ <SbCard>
+  <Header><SbHeading Level="5">@L["Accounting:Filters"]</SbHeading></Header>
+  <ChildContent>
+   <SbStack Direction="SbStackDirection.Column" Gap="3">
+    <SbText Color="SbColor.Muted">@L["Accounting:PostedEntriesOnly"]</SbText>
+    <SbStack Direction="SbStackDirection.Row" Gap="3" Align="SbAlign.End" Wrap="true">
+     <SbDatePicker @bind-Value="_fromDate" Label="@L["Accounting:FromDate"]" />
+     <SbDatePicker @bind-Value="_toDate" Label="@L["Accounting:ToDate"]" />
+     <SufiFinanceCurrencySelect Value="@_currencyCode" ValueChanged="@OnCurrencyChangedAsync" Label="@L["Accounting:Currency"]" AllowEmpty="true" />
+     <SbButton Color="SbColor.Primary" OnClick="@LoadBalanceSheetAsync" Loading="@IsOperationLoading(LoadingKeys.Load)">@L["Accounting:BalanceSheet"]</SbButton>
+     <SbButton Color="SbColor.Primary" Variant="SbButtonVariant.Outline" OnClick="@LoadProfitAndLossAsync" Loading="@IsOperationLoading(LoadingKeys.Load)">@L["Accounting:ProfitAndLoss"]</SbButton>
+     <SbButton Color="SbColor.Primary" Variant="SbButtonVariant.Outline" OnClick="@LoadCashFlowAsync" Loading="@IsOperationLoading(LoadingKeys.Load)">@L["Accounting:CashFlow"]</SbButton>
+     <SbButton Color="SbColor.Primary" Variant="SbButtonVariant.Outline" OnClick="@LoadFxGainLossAsync" Loading="@IsOperationLoading(LoadingKeys.Load)">@L["Accounting:FxGainLoss"]</SbButton>
+     <SbButton Color="SbColor.Primary" Variant="SbButtonVariant.Outline" OnClick="@LoadTrialBalanceAsync" Loading="@IsOperationLoading(LoadingKeys.Load)">@L["Accounting:TrialBalance"]</SbButton>
+    </SbStack>
+   </SbStack>
+  </ChildContent>
+ </SbCard>
+
+ @if (!string.IsNullOrWhiteSpace(_errorMessage))
+ {
+  <SbAlert Color="SbColor.Danger">@_errorMessage</SbAlert>
+ }
+
+ @if (_statement is not null)
+ {
+  <SbCard>
+   <ChildContent>
+    <SbStack Direction="SbStackDirection.Column" Gap="3">
+     <SbText Typo="SbTypo.H5">@StatementTitle</SbText>
+     @if (_statement.Lines.Count == 0)
+     {
+      <SbAlert Severity="SbAlertSeverity.Info">@L["Accounting:NoLines"]</SbAlert>
+     }
+     else
+     {
+      <SbDataGrid TItem="FinancialStatementLineDto" Items="@_statement.Lines" KeySelector="@(x => x.AccountId.ToString())"
+                  ShowColumnChooser="true"
+                  SelectionMode="SbSelectionMode.None"
+                  EmptyText="@L["Accounting:NoLines"]">
+       <ChildContent>
+        <SbColumn TItem="FinancialStatementLineDto" Field="AccountCode" Title="@L["Accounting:AccountCode"]" Sortable="true"/>
+        <SbColumn TItem="FinancialStatementLineDto" Field="AccountName" Title="@L["Accounting:AccountName"]" Sortable="true"/>
+        <SbColumn TItem="FinancialStatementLineDto" Field="CurrencyCode" Title="@L["Accounting:Currency"]" Sortable="true"/>
+        <SbColumn TItem="FinancialStatementLineDto" Field="DebitAmount" Title="@L["Accounting:Debit"]" Sortable="true"/>
+        <SbColumn TItem="FinancialStatementLineDto" Field="CreditAmount" Title="@L["Accounting:Credit"]" Sortable="true"/>
+        <SbColumn TItem="FinancialStatementLineDto" Field="BaseBalance" Title="@L["Accounting:BaseBalance"]" Sortable="true"/>
+       </ChildContent>
+      </SbDataGrid>
+     }
+     <SbText Color="SbColor.Muted">@($"{L["Accounting:BaseBalance"]}: {_statement.Totals.BaseBalance}")</SbText>
+    </SbStack>
+   </ChildContent>
+  </SbCard>
+ }
+ else if (string.IsNullOrWhiteSpace(_errorMessage))
+ {
+  <SbCard><ChildContent><SbText Color="SbColor.Muted">@L["Accounting:ChooseReport"]</SbText></ChildContent></SbCard>
+ }
+</SbStack>

@@ -1,0 +1,264 @@
+@attribute [Authorize(Policy = HelpDeskPermissions.Budgets.Default)]
+@inherits TicketingComponentBase
+@using SufiChain.SufiPlatform.HelpDesk.Permissions
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Blazor.Components
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Budgets
+@using SufiChain.SufiPlatform.UI.Layout
+@inject HelpDeskBudgetToolbarState ToolbarActions
+@implements IDisposable
+
+@if (_report != null)
+{
+    <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Wrap="true">
+        <SbHeading Level="5">@_report.ProjectName</SbHeading>
+        @if (_report.AnyOverBudget)
+        {
+            <SbBadge Color="SbColor.Danger">@L["Ticketing:BudgetOver"]</SbBadge>
+        }
+        else if (_report.AnyForecastOver)
+        {
+            <SbBadge Color="SbColor.Warning">@L["Ticketing:BudgetForecastOver"]</SbBadge>
+        }
+    </SbStack>
+
+    <SbGrid Columns="4" Gap="3" Class="mt-3">
+        <SbCard>
+            <ChildContent>
+                <SbText>@L["Ticketing:BudgetPlanned"]</SbText>
+                <SbHeading Level="5">@Money(PlannedTotal())</SbHeading>
+                <SbText Variant="SbTextVariant.Caption">@CurrencyLabel() · 100%</SbText>
+                <div class="hd-meter"><span style="width:100%"></span></div>
+            </ChildContent>
+        </SbCard>
+        <SbCard>
+            <ChildContent>
+                <SbText>@L["Ticketing:BudgetActual"]</SbText>
+                <SbHeading Level="5">@Money(ActualTotal())</SbHeading>
+                <SbText Variant="SbTextVariant.Caption">@CurrencyLabel() · @Percent(ActualTotal(), PlannedTotal())%</SbText>
+                <div class="hd-meter"><span style="width:@(Percent(ActualTotal(), PlannedTotal()))%"></span></div>
+            </ChildContent>
+        </SbCard>
+        <SbCard>
+            <ChildContent>
+                <SbText>@L["Ticketing:BudgetForecast"]</SbText>
+                <SbHeading Level="5">@Money(ForecastTotal())</SbHeading>
+                <SbText Variant="SbTextVariant.Caption">@CurrencyLabel() · @Percent(ForecastTotal(), PlannedTotal())%</SbText>
+                <div class="hd-meter"><span style="width:@(Percent(ForecastTotal(), PlannedTotal()))%"></span></div>
+            </ChildContent>
+        </SbCard>
+        <SbCard>
+            <ChildContent>
+                <SbText>@L["Ticketing:BudgetRemaining"]</SbText>
+                <SbHeading Level="5">@Money(RemainingTotal())</SbHeading>
+                <SbText Variant="SbTextVariant.Caption">@CurrencyLabel() · @Percent(RemainingTotal(), PlannedTotal())%</SbText>
+                <div class="hd-meter"><span style="width:@(Percent(RemainingTotal(), PlannedTotal()))%"></span></div>
+            </ChildContent>
+        </SbCard>
+    </SbGrid>
+
+    <SbTabs ActiveTab="@_section" ActiveTabChanged="OnSectionChanged">
+        <SbTab Id="budget" Label="@L["Ticketing:BudgetReport"]">
+            <SbCard Class="mt-3">
+                <Header>
+                    <SbHeading Level="6">@L["Ticketing:BudgetReport"]</SbHeading>
+                </Header>
+                <ChildContent>
+                    <table class="hd-budget-table">
+                        <thead>
+                            <tr>
+                                <th>@L["Ticketing:BudgetScopeProject"]</th>
+                                <th>@L["Ticketing:BudgetPeriodStart"]</th>
+                                <th>@L["Ticketing:BudgetCurrency"]</th>
+                                <th>@L["Ticketing:BudgetPlanned"]</th>
+                                <th>@L["Ticketing:BudgetActual"]</th>
+                                <th>@L["Ticketing:BudgetForecast"]</th>
+                                <th>@L["Ticketing:BudgetRemaining"]</th>
+                                <th>%</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in _report.Rows)
+                            {
+                                <tr>
+                                    <td>@Scope(row)</td>
+                                    <td>@Period(row)</td>
+                                    <td>@RowCurrency(row)</td>
+                                    <td>@Money(row.PlannedMoney)</td>
+                                    <td>@Money(row.ActualMoney)</td>
+                                    <td>@Money(row.ForecastMoney)</td>
+                                    <td>@Money(RowRemaining(row))</td>
+                                    <td>@Percent(row.ActualMoney, row.PlannedMoney ?? 0)%</td>
+                                    <td>
+                                        <AuthorizeView Policy="@HelpDeskPermissions.Budgets.Manage">
+                                            <SbButton Size="SbSize.Sm" Color="SbColor.Danger" Variant="SbButtonVariant.Ghost" OnClick="@(() => DeleteBudgetAsync(row.BudgetId))">@L["Delete"]</SbButton>
+                                        </AuthorizeView>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    <AuthorizeView Policy="@HelpDeskPermissions.Budgets.Manage">
+                        <SbCheckbox @bind-Value="_blockWorkLogs" Label="@L["Ticketing:BudgetBlockWorkLogs"]" Class="mt-3" />
+                    </AuthorizeView>
+                </ChildContent>
+            </SbCard>
+        </SbTab>
+        <SbTab Id="manual" Label="@L["Ticketing:BudgetManualCost"]">
+            <SbCard Class="mt-3">
+                <Header>
+                    <SbHeading Level="6">@L["Ticketing:BudgetManualCost"]</SbHeading>
+                </Header>
+                <ChildContent>
+                    @if (_report.ManualCosts.Count == 0)
+                    {
+                        <SbEmptyState Title="@L["Ticketing:BudgetManualEmpty"]" />
+                    }
+                    else
+                    {
+                        <table class="hd-budget-table">
+                            <thead>
+                                <tr>
+                                    <th>@L["Ticketing:BudgetDate"]</th>
+                                    <th>@L["Ticketing:BudgetAmount"]</th>
+                                    <th>@L["Ticketing:BudgetCurrency"]</th>
+                                    <th>@L["Ticketing:BudgetDescription"]</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var line in _report.ManualCosts)
+                                {
+                                    <tr>
+                                        <td>@line.CostDate.ToString("d")</td>
+                                        <td>@Money(line.Amount)</td>
+                                        <td>@line.Currency</td>
+                                        <td>@line.Description</td>
+                                        <td>
+                                            <AuthorizeView Policy="@HelpDeskPermissions.Budgets.Manage">
+                                                <SbButton Size="SbSize.Sm" Color="SbColor.Danger" Variant="SbButtonVariant.Ghost" OnClick="@(() => DeleteManualAsync(line.Id))">@L["Delete"]</SbButton>
+                                            </AuthorizeView>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </ChildContent>
+            </SbCard>
+        </SbTab>
+        <SbTab Id="rates" Label="@L["Ticketing:BudgetRoleRate"]">
+            <SbCard Class="mt-3">
+                <Header>
+                    <SbHeading Level="6">@L["Ticketing:BudgetRoleRate"]</SbHeading>
+                </Header>
+                <ChildContent>
+                    <SbText Variant="SbTextVariant.Caption">@L["Ticketing:BudgetRateHint"]</SbText>
+                    @foreach (var rate in _report.RoleRates)
+                    {
+                        <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true" Align="SbAlign.Center">
+                            <SbText>@SubjectName(rate.SubjectId) @Money(rate.HourlyAmount) @rate.Currency</SbText>
+                            <AuthorizeView Policy="@HelpDeskPermissions.Budgets.ManageRates">
+                                <SbButton Size="SbSize.Sm" Color="SbColor.Danger" Variant="SbButtonVariant.Ghost" OnClick="@(() => DeleteRoleRateAsync(rate.Id))">@L["Delete"]</SbButton>
+                            </AuthorizeView>
+                        </SbStack>
+                    }
+                </ChildContent>
+            </SbCard>
+            <SbCard Class="mt-3">
+                <Header>
+                    <SbHeading Level="6">@L["Ticketing:BudgetPersonRate"]</SbHeading>
+                </Header>
+                <ChildContent>
+                    @foreach (var rate in _report.PersonRates)
+                    {
+                        <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true" Align="SbAlign.Center">
+                            <SbText>@SubjectName(rate.SubjectId) @Money(rate.HourlyAmount) @rate.Currency</SbText>
+                            <AuthorizeView Policy="@HelpDeskPermissions.Budgets.ManageRates">
+                                <SbButton Size="SbSize.Sm" Color="SbColor.Danger" Variant="SbButtonVariant.Ghost" OnClick="@(() => DeletePersonRateAsync(rate.Id))">@L["Delete"]</SbButton>
+                            </AuthorizeView>
+                        </SbStack>
+                    }
+                </ChildContent>
+            </SbCard>
+        </SbTab>
+    </SbTabs>
+
+    <AuthorizeView Policy="@HelpDeskPermissions.Budgets.Manage">
+        <SbDialog @bind-Open="_budgetFormOpen" Title="@L["Ticketing:BudgetAdd"]" Size="SbDialogSize.Md">
+            <ChildContent>
+                <SbStack Direction="SbStackDirection.Column" Gap="2">
+                    <SbCheckbox @bind-Value="_includeMoney" Label="@L["Ticketing:BudgetIncludeMoney"]" />
+                    <SbNumberField TNumber="decimal" @bind-Value="_moneyAmount" Label="@L["Ticketing:BudgetMoney"]" />
+                    <SbSimpleSelect TValue="string" @bind-Value="_currency" Label="@L["Ticketing:BudgetCurrency"]">
+                        <SbSelectOption TValue="string" Value="@("Irr")" Text="@L["Ticketing:BudgetIrr"]">@L["Ticketing:BudgetIrr"]</SbSelectOption>
+                        <SbSelectOption TValue="string" Value="@("Usd")" Text="@L["Ticketing:BudgetUsd"]">@L["Ticketing:BudgetUsd"]</SbSelectOption>
+                    </SbSimpleSelect>
+                    <SbCheckbox @bind-Value="_includeHours" Label="@L["Ticketing:BudgetIncludeHours"]" />
+                    <SbNumberField TNumber="decimal" @bind-Value="_hourAmount" Label="@L["Ticketing:BudgetHours"]" />
+                    <SbDatePicker @bind-Value="_periodStartOn" Label="@L["Ticketing:BudgetPeriodStart"]" />
+                    <SbDatePicker @bind-Value="_periodEndOn" Label="@L["Ticketing:BudgetPeriodEnd"]" />
+                </SbStack>
+            </ChildContent>
+            <Footer>
+                <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => _budgetFormOpen = false)">@L["Cancel"]</SbButton>
+                <SbButton Color="SbColor.Primary" OnClick="@AddBudgetAsync">@L["Ticketing:BudgetAdd"]</SbButton>
+            </Footer>
+        </SbDialog>
+        <SbDialog @bind-Open="_manualFormOpen" Title="@L["Ticketing:BudgetManualCost"]" Size="SbDialogSize.Md">
+            <ChildContent>
+                <SbStack Direction="SbStackDirection.Column" Gap="2">
+                    <SbDatePicker @bind-Value="_manualOn" Label="@L["Ticketing:BudgetDate"]" />
+                    <SbNumberField TNumber="decimal" @bind-Value="_manualAmount" Label="@L["Ticketing:BudgetAmount"]" />
+                    <SbSimpleSelect TValue="string" @bind-Value="_manualCurrency" Label="@L["Ticketing:BudgetCurrency"]">
+                        <SbSelectOption TValue="string" Value="@("Irr")" Text="@L["Ticketing:BudgetIrr"]">@L["Ticketing:BudgetIrr"]</SbSelectOption>
+                        <SbSelectOption TValue="string" Value="@("Usd")" Text="@L["Ticketing:BudgetUsd"]">@L["Ticketing:BudgetUsd"]</SbSelectOption>
+                    </SbSimpleSelect>
+                    <SbTextField @bind-Value="_manualDescription" Label="@L["Ticketing:BudgetDescription"]" />
+                </SbStack>
+            </ChildContent>
+            <Footer>
+                <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => _manualFormOpen = false)">@L["Cancel"]</SbButton>
+                <SbButton Color="SbColor.Primary" OnClick="@AddManualAsync">@L["Ticketing:BudgetAddManual"]</SbButton>
+            </Footer>
+        </SbDialog>
+    </AuthorizeView>
+    <AuthorizeView Policy="@HelpDeskPermissions.Budgets.ManageRates">
+        <SbDialog @bind-Open="_roleFormOpen" Title="@L["Ticketing:BudgetRoleRate"]" Size="SbDialogSize.Md">
+            <ChildContent>
+                <SbStack Direction="SbStackDirection.Column" Gap="2">
+                    <SufiRoleSelect RoleId="@_roleId" RoleIdChanged="OnRoleChanged" Label="@L["Ticketing:BudgetRoleRate"]" />
+                    <SbNumberField TNumber="decimal" @bind-Value="_roleAmount" Label="@L["Ticketing:BudgetHourlyAmount"]" />
+                    <SbSimpleSelect TValue="string" @bind-Value="_roleCurrency" Label="@L["Ticketing:BudgetCurrency"]">
+                        <SbSelectOption TValue="string" Value="@("Irr")" Text="@L["Ticketing:BudgetIrr"]">@L["Ticketing:BudgetIrr"]</SbSelectOption>
+                        <SbSelectOption TValue="string" Value="@("Usd")" Text="@L["Ticketing:BudgetUsd"]">@L["Ticketing:BudgetUsd"]</SbSelectOption>
+                    </SbSimpleSelect>
+                    <SbDatePicker @bind-Value="_roleFromOn" Label="@L["Ticketing:BudgetEffectiveFrom"]" />
+                    <SbDatePicker @bind-Value="_roleToOn" Label="@L["Ticketing:BudgetEffectiveTo"]" />
+                </SbStack>
+            </ChildContent>
+            <Footer>
+                <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => _roleFormOpen = false)">@L["Cancel"]</SbButton>
+                <SbButton Color="SbColor.Primary" OnClick="@AddRoleRateAsync">@L["Ticketing:BudgetAddRate"]</SbButton>
+            </Footer>
+        </SbDialog>
+        <SbDialog @bind-Open="_personFormOpen" Title="@L["Ticketing:BudgetPersonRate"]" Size="SbDialogSize.Md">
+            <ChildContent>
+                <SbStack Direction="SbStackDirection.Column" Gap="2">
+                    <SufiUserSelector UserId="@_personId" UserIdChanged="OnPersonChanged" Label="@L["Ticketing:BudgetPersonRate"]" />
+                    <SbNumberField TNumber="decimal" @bind-Value="_personAmount" Label="@L["Ticketing:BudgetHourlyAmount"]" />
+                    <SbSimpleSelect TValue="string" @bind-Value="_personCurrency" Label="@L["Ticketing:BudgetCurrency"]">
+                        <SbSelectOption TValue="string" Value="@("Irr")" Text="@L["Ticketing:BudgetIrr"]">@L["Ticketing:BudgetIrr"]</SbSelectOption>
+                        <SbSelectOption TValue="string" Value="@("Usd")" Text="@L["Ticketing:BudgetUsd"]">@L["Ticketing:BudgetUsd"]</SbSelectOption>
+                    </SbSimpleSelect>
+                    <SbDatePicker @bind-Value="_personFromOn" Label="@L["Ticketing:BudgetEffectiveFrom"]" />
+                    <SbDatePicker @bind-Value="_personToOn" Label="@L["Ticketing:BudgetEffectiveTo"]" />
+                </SbStack>
+            </ChildContent>
+            <Footer>
+                <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => _personFormOpen = false)">@L["Cancel"]</SbButton>
+                <SbButton Color="SbColor.Primary" OnClick="@AddPersonRateAsync">@L["Ticketing:BudgetAddRate"]</SbButton>
+            </Footer>
+        </SbDialog>
+    </AuthorizeView>
+}

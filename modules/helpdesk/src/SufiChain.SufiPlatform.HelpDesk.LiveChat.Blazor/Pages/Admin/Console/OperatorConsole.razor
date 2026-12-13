@@ -1,0 +1,686 @@
+@page "/panel/helpdesk/livechat/console"
+@attribute [Authorize(Policy = LiveChatPermissions.Sessions.View)]
+@inherits LiveChatComponentBase
+@implements IAsyncDisposable
+
+<SufiPageToolbar>
+    <AuthorizeView Policy="@LiveChatPermissions.Handoff.Default">
+        <SbButton Color="SbColor.Primary" Disabled="@(_waiting.Count == 0)" OnClick="@TakeNextAsync">
+            <StartIcon><SbIcon Name="headphones" /></StartIcon>
+            <ChildContent>@L["LiveChat:TakeNext"]</ChildContent>
+        </SbButton>
+    </AuthorizeView>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@RefreshAsync">
+        <StartIcon><SbIcon Name="refresh" /></StartIcon>
+       <ChildContent>@L["Refresh"]</ChildContent>
+   </SbButton>
+    <AuthorizeView Policy="@LiveChatPermissions.Sessions.Close">
+        <SbButton Variant="SbButtonVariant.Outline" Color="SbColor.Danger" OnClick="@CloseOpenSessionsAsync">
+            <StartIcon><SbIcon Name="close" /></StartIcon>
+            <ChildContent>@L["LiveChat:CloseOpenSessions"]</ChildContent>
+        </SbButton>
+    </AuthorizeView>
+</SufiPageToolbar>
+
+<div class="livechat-operator-console @GetConsoleShellClass()">
+    @* ---- Column 1: Queues (start-side rail, pinned by default) ---- *@
+    <aside class="livechat-operator-console__queues">
+        <LiveChatConsoleRail Side="LiveChatConsoleRailSide.Start"
+                             Title="@L["LiveChat:Queues"].Value"
+                             ToggleIcon="layout-sidebar-left"
+                             PinStorageKey="sufi-livechat-queues-rail-pinned"
+                             Pinned="_queuesPinned"
+                             PinnedChanged="OnQueuesPinnedChangedAsync"
+                             Class="livechat-operator-console__queues-rail">
+            <div class="livechat-operator-console__pane-body">
+            <SbStack Direction="SbStackDirection.Column" Gap="3">
+                    <div class="livechat-operator-console__filters">
+                    <AuthorizeView Policy="@LiveChatPermissions.ManagePresence">
+                        <SbSimpleSelect TValue="string"
+                                        Value="@_presenceStatus"
+                                        ValueChanged="@OnPresenceStatusChangedAsync"
+                                        Label="@L["LiveChat:MyStatus"]"
+                                        Class="livechat-operator-console__presence">
+                            <SbSelectOption TValue="string" Value="@nameof(LiveChatOperatorPresenceStatus.Online)">@L["LiveChat:Online"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@nameof(LiveChatOperatorPresenceStatus.Away)">@L["LiveChat:Away"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@nameof(LiveChatOperatorPresenceStatus.Busy)">@L["LiveChat:Busy"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@nameof(LiveChatOperatorPresenceStatus.Offline)">@L["LiveChat:Offline"]</SbSelectOption>
+                        </SbSimpleSelect>
+                    </AuthorizeView>
+
+                    <SbSimpleSelect TValue="string"
+                                    Value="@_filterInboxId"
+                                    ValueChanged="@OnFilterInboxChangedAsync"
+                                    Label="@L["LiveChat:Inbox"]">
+                        <SbSelectOption TValue="string" Value="string.Empty">@L["LiveChat:AllInboxes"]</SbSelectOption>
+                        @foreach (var inbox in _inboxCache.Values.OrderBy(x => x.Name))
+                        {
+                            <SbSelectOption TValue="string" Value="@inbox.Id.ToString()">@inbox.Name</SbSelectOption>
+                        }
+                    </SbSimpleSelect>
+                    </div>
+
+                    <div class="livechat-queue-section">
+                        <SbStack Direction="SbStackDirection.Column" Gap="2">
+                            <SbText Variant="SbTextVariant.BodySmall" Weight="SbFontWeight.Medium">@L["LiveChat:ClosedSessions"]</SbText>
+                            @if (_closed.Count == 0)
+                            {
+                                <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@L["LiveChat:NoQueueItems"]</SbText>
+                            }
+                            else
+                            {
+                                @foreach (var closed in _closed)
+                                {
+                                    <SbText Variant="SbTextVariant.Caption">
+                                        @(closed.VisitorDisplayName ?? closed.ChatSessionId.ToString())
+                                        @if (closed.VisitorRating is int rating)
+                                        {
+                                            <span> · @rating</span>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(closed.VisitorRatingComment))
+                                        {
+                                            <span> · @closed.VisitorRatingComment</span>
+                                        }
+                                    </SbText>
+                                }
+                            }
+                        </SbStack>
+                    </div>
+
+                    @* Waiting queue *@
+                    <div class="livechat-queue-section">
+                    <SbStack Direction="SbStackDirection.Column" Gap="2">
+                        <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Class="livechat-queue-section__header">
+                            <SbText Variant="SbTextVariant.BodySmall" Weight="SbFontWeight.Medium">@L["LiveChat:WaitingQueue"]</SbText>
+                            <SbBadge Color="SbColor.Warning" Size="SbSize.Sm">@_waiting.Count</SbBadge>
+                        </SbStack>
+
+                        @if (IsOperationLoading(LoadingKeys.LoadQueue))
+                        {
+                            <SbProgress />
+                        }
+                        else if (_waiting.Count == 0)
+                        {
+                            <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted" Class="livechat-queue-section__empty">@L["LiveChat:NoQueueItems"]</SbText>
+                        }
+                        else
+                        {
+                            <div class="livechat-queue-list" role="list">
+                                @foreach (var item in _waiting)
+                                {
+                                    <div class="@GetQueueItemClass(item.Id, item.IsAwaitingWarning)"
+                                         role="listitem"
+                                         tabindex="0"
+                                         @onclick="@(() => SelectSessionAsync(item.Id))"
+                                         @onkeydown="@(e => OnQueueItemKeyDownAsync(e, item.Id))">
+                                        <div class="livechat-queue-item__avatar" aria-hidden="true">
+                                            @GetVisitorInitials(item.VisitorDisplayName, item.IsAnonymous)
+                                        </div>
+                                        <div class="livechat-queue-item__body">
+                                            <div class="livechat-queue-item__title">@GetVisitorLabel(item)</div>
+                                            <div class="livechat-queue-item__meta">@GetQueueItemMeta(item, includeWaitTime: true)</div>
+                                            @if (IsVisitorTyping(item.ChatSessionId))
+                                            {
+                                                <div class="livechat-queue-item__typing" role="status" aria-live="polite" data-livechat-typing="visitor">
+                                                    @L["LiveChat:VisitorTyping"]
+                                                </div>
+                                            }
+                                        </div>
+                                        <div class="livechat-queue-item__trailing" @onclick:stopPropagation="true">
+                                            <AuthorizeView Policy="@LiveChatPermissions.Handoff.Default">
+                                                <SbButton Size="SbSize.Sm"
+                                                          Color="SbColor.Primary"
+                                                          Class="livechat-queue-item__claim"
+                                                          OnClick="@(() => ClaimAsync(item.Id))">
+                                                    @L["LiveChat:Claim"]
+                                                </SbButton>
+                                            </AuthorizeView>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </SbStack>
+                    </div>
+
+                    <SbDivider />
+
+                    @* AI active *@
+                    <div class="livechat-queue-section">
+                    <SbStack Direction="SbStackDirection.Column" Gap="2">
+                        <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Class="livechat-queue-section__header">
+                            <SbText Variant="SbTextVariant.BodySmall" Weight="SbFontWeight.Medium">@L["LiveChat:AiActiveQueue"]</SbText>
+                            <SbBadge Color="SbColor.Primary" Size="SbSize.Sm">@_aiActive.Count</SbBadge>
+                        </SbStack>
+
+                        @if (IsOperationLoading(LoadingKeys.LoadAiActive))
+                        {
+                            <SbProgress />
+                        }
+                        else if (_aiActive.Count == 0)
+                        {
+                            <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted" Class="livechat-queue-section__empty">@L["LiveChat:NoAiSessions"]</SbText>
+                        }
+                        else
+                        {
+                            <div class="livechat-queue-list" role="list">
+                                @foreach (var item in _aiActive)
+                                {
+                                    <div class="@GetQueueItemClass(item.Id)"
+                                         role="listitem"
+                                         tabindex="0"
+                                         @onclick="@(() => SelectSessionAsync(item.Id))"
+                                         @onkeydown="@(e => OnQueueItemKeyDownAsync(e, item.Id))">
+                                        <div class="livechat-queue-item__avatar livechat-queue-item__avatar--ai" aria-hidden="true">
+                                            <SbIcon Name="cpu" Size="SbSize.Sm" />
+                                        </div>
+                                        <div class="livechat-queue-item__body">
+                                            <div class="livechat-queue-item__title">@GetVisitorLabel(item)</div>
+                                            <div class="livechat-queue-item__meta">@GetInboxName(item.InboxId)</div>
+                                            @if (IsVisitorTyping(item.ChatSessionId))
+                                            {
+                                                <div class="livechat-queue-item__typing" role="status" aria-live="polite" data-livechat-typing="visitor">
+                                                    @L["LiveChat:VisitorTyping"]
+                                                </div>
+                                            }
+                                        </div>
+                                        <div class="livechat-queue-item__trailing">
+                                            <SbBadge Color="@GetHandoffColor(item.HandoffMode)" Size="SbSize.Sm">@GetHandoffText(item.HandoffMode)</SbBadge>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </SbStack>
+                    </div>
+
+                    <SbDivider />
+
+                    @* My active *@
+                    <div class="livechat-queue-section">
+                    <SbStack Direction="SbStackDirection.Column" Gap="2">
+                        <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Class="livechat-queue-section__header">
+                            <SbText Variant="SbTextVariant.BodySmall" Weight="SbFontWeight.Medium">@L["LiveChat:ActiveQueue"]</SbText>
+                            <SbBadge Color="SbColor.Success" Size="SbSize.Sm">@_myActive.Count</SbBadge>
+                        </SbStack>
+
+                        @if (IsOperationLoading(LoadingKeys.LoadActive))
+                        {
+                            <SbProgress />
+                        }
+                        else if (_myActive.Count == 0)
+                        {
+                            <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted" Class="livechat-queue-section__empty">@L["LiveChat:NoActiveSessions"]</SbText>
+                        }
+                        else
+                        {
+                            <div class="livechat-queue-list" role="list">
+                                @foreach (var item in _myActive)
+                                {
+                                    <div class="@GetQueueItemClass(item.Id)"
+                                         role="listitem"
+                                         tabindex="0"
+                                         @onclick="@(() => SelectSessionAsync(item.Id))"
+                                         @onkeydown="@(e => OnQueueItemKeyDownAsync(e, item.Id))">
+                                        <div class="livechat-queue-item__avatar livechat-queue-item__avatar--mine" aria-hidden="true">
+                                            @GetVisitorInitials(item.VisitorDisplayName, item.IsAnonymous)
+                                        </div>
+                                        <div class="livechat-queue-item__body">
+                                            <div class="livechat-queue-item__title">@GetVisitorLabel(item)</div>
+                                            <div class="livechat-queue-item__meta">@GetInboxName(item.InboxId)</div>
+                                            @if (IsVisitorTyping(item.ChatSessionId))
+                                            {
+                                                <div class="livechat-queue-item__typing" role="status" aria-live="polite" data-livechat-typing="visitor">
+                                                    @L["LiveChat:VisitorTyping"]
+                                                </div>
+                                            }
+                                        </div>
+                                        <div class="livechat-queue-item__trailing">
+                                            <SbBadge Color="@GetHandoffColor(item.HandoffMode)" Size="SbSize.Sm">@GetHandoffText(item.HandoffMode)</SbBadge>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </SbStack>
+                    </div>
+
+                    @if (_waiting.Count == 0 && _myActive.Count == 0 && _aiActive.Count == 0)
+                    {
+                        <SbAlert Color="SbColor.Info">@L["LiveChat:OnboardingEmpty"]</SbAlert>
+                    }
+            </SbStack>
+            </div>
+        </LiveChatConsoleRail>
+    </aside>
+
+    @* ---- Column 2: Transcript + composer ---- *@
+    <section class="livechat-operator-console__transcript">
+                @if (_selected is null)
+                {
+                    <SbStack Direction="SbStackDirection.Column" Gap="3" Align="SbAlign.Center" Class="livechat-operator-console__empty">
+                        <SbIcon Name="message-circle" Size="SbSize.Lg" />
+                        <SbHeading Level="6">@L["LiveChat:Transcript"]</SbHeading>
+                        <SbText Variant="SbTextVariant.Body" Color="SbColor.Muted" Align="SbTextAlign.Center">
+                            @L["LiveChat:SelectSession"]
+                        </SbText>
+                    </SbStack>
+                }
+                else
+                {
+                    <div class="livechat-session-pane">
+                        <div class="livechat-session-pane__chrome">
+                            <button type="button" class="livechat-operator-console__queue-toggle" @onclick="ToggleQueue">
+                                @L["LiveChat:Queues"]
+                            </button>
+                            <header class="livechat-session-header">
+                                <div class="livechat-session-header__identity">
+                                    <div class="livechat-session-header__avatar" aria-hidden="true">
+                                        @GetVisitorInitials(_selected.VisitorDisplayName, _selected.IsAnonymous)
+                                    </div>
+                                    <div class="livechat-session-header__copy">
+                                        <SbHeading Level="6" Class="livechat-session-header__title">
+                                            @GetVisitorLabel(_selected)
+                                        </SbHeading>
+                                        @if (_visitorTyping)
+                                        {
+                                            <div class="livechat-session-header__typing" role="status" aria-live="polite" data-livechat-typing="visitor">
+                                                @L["LiveChat:VisitorTyping"]
+                                            </div>
+                                        }
+                                        <div class="livechat-session-header__badges">
+                                            <SbBadge Color="@GetHandoffColor(_selected.HandoffMode)" Size="SbSize.Sm">
+                                                @GetHandoffText(_selected.HandoffMode)
+                                            </SbBadge>
+                                            <SbBadge Color="@(_selected.IsAnonymous ? SbColor.Warning : SbColor.Info)" Size="SbSize.Sm">
+                                                @(_selected.IsAnonymous ? L["LiveChat:Anonymous"] : L["LiveChat:Authenticated"])
+                                            </SbBadge>
+                                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted" Class="livechat-session-header__inbox">
+                                                @GetInboxName(_selected.InboxId)
+                                            </SbText>
+                                            @if (_inboxAllowOperatorToAiHandoff
+                                                 && _selected.HandoffMode == HandoffMode.Operator
+                                                 && !string.IsNullOrWhiteSpace(_effectiveAiWorkspaceDisplayName))
+                                            {
+                                                <SbBadge Color="SbColor.Secondary" Size="SbSize.Sm" Class="livechat-session-header__ai-workspace">
+                                                    @L["LiveChat:AiWorkspace"]: @_effectiveAiWorkspaceDisplayName
+                                                </SbBadge>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="livechat-session-header__actions" role="toolbar" aria-label="@L["LiveChat:Transcript"]">
+                                    <div class="livechat-session-header__action-group">
+                                        @if (_selected.HandoffMode == HandoffMode.Ai)
+                                        {
+                                            <AuthorizeView Policy="@LiveChatPermissions.Handoff.TakeOver">
+                                                @{
+                                                    var takeOverTooltip = GetTakeOverTooltip();
+                                                }
+                                                @if (!string.IsNullOrEmpty(takeOverTooltip))
+                                                {
+                                                    <SbTooltip Text="@takeOverTooltip" Placement="SbPlacement.Bottom">
+                                                        <SbButton Size="SbSize.Sm" Color="SbColor.Primary" Disabled="true">
+                                                            <StartIcon><SbIcon Name="user-check" /></StartIcon>
+                                                            <ChildContent>@L["LiveChat:TakeOver"]</ChildContent>
+                                                        </SbButton>
+                                                    </SbTooltip>
+                                                }
+                                                else
+                                                {
+                                                    <SbButton Size="SbSize.Sm" Color="SbColor.Primary" OnClick="@TakeOverAsync">
+                                                        <StartIcon><SbIcon Name="user-check" /></StartIcon>
+                                                        <ChildContent>@L["LiveChat:TakeOver"]</ChildContent>
+                                                    </SbButton>
+                                                }
+                                            </AuthorizeView>
+                                        }
+
+                                        @if (_selected.HandoffMode == HandoffMode.Operator)
+                                        {
+                                            <AuthorizeView Policy="@LiveChatPermissions.Handoff.GiveToAi">
+                                                @{
+                                                    var giveToAiReason = GetGiveToAiTooltip();
+                                                    var giveToAiTooltip = giveToAiReason ?? L["LiveChat:GiveToAi"].Value;
+                                                }
+                                                <SbTooltip Text="@giveToAiTooltip" Placement="SbPlacement.Bottom">
+                                                    <SbIconButton Size="SbSize.Sm"
+                                                                  Variant="SbButtonVariant.Ghost"
+                                                                  Color="SbColor.Default"
+                                                                  AriaLabel="@L["LiveChat:GiveToAi"]"
+                                                                  Disabled="@(!string.IsNullOrEmpty(giveToAiReason))"
+                                                                  OnClick="@GiveToAiAsync">
+                                                        <Icon><SbIcon Name="cpu" /></Icon>
+                                                    </SbIconButton>
+                                                </SbTooltip>
+                                            </AuthorizeView>
+                                        }
+                                    </div>
+
+                                    <span class="livechat-session-header__action-sep" aria-hidden="true"></span>
+
+                                    <div class="livechat-session-header__action-group">
+                                        <AuthorizeView Policy="@LiveChatPermissions.Handoff.Transfer">
+                                            <SbTooltip Text="@L["LiveChat:TransferToOperator"]" Placement="SbPlacement.Bottom">
+                                                <SbIconButton Size="SbSize.Sm"
+                                                              Variant="SbButtonVariant.Ghost"
+                                                              Color="SbColor.Default"
+                                                              AriaLabel="@L["LiveChat:TransferToOperator"]"
+                                                              OnClick="@OpenTransferDialog">
+                                                    <Icon><SbIcon Name="users" /></Icon>
+                                                </SbIconButton>
+                                            </SbTooltip>
+                                        </AuthorizeView>
+
+                                        @if (_inboxAllowCreateTicket)
+                                        {
+                                            <AuthorizeView Policy="@LiveChatPermissions.CreateTicket">
+                                                @{
+                                                    var createTicketReason = GetCreateTicketTooltip();
+                                                    var createTicketTooltip = createTicketReason ?? L["LiveChat:CreateTicket"].Value;
+                                                }
+                                                <SbTooltip Text="@createTicketTooltip" Placement="SbPlacement.Bottom">
+                                                    <SbIconButton Size="SbSize.Sm"
+                                                                  Variant="SbButtonVariant.Ghost"
+                                                                  Color="SbColor.Default"
+                                                                  AriaLabel="@L["LiveChat:CreateTicket"]"
+                                                                  Disabled="@(!string.IsNullOrEmpty(createTicketReason))"
+                                                                  OnClick="@CreateTicketAsync">
+                                                        <Icon><SbIcon Name="file-text" /></Icon>
+                                                    </SbIconButton>
+                                                </SbTooltip>
+                                            </AuthorizeView>
+                                        }
+
+                                        <SbTooltip Text="@L["LiveChat:ShowInternalNotes"]" Placement="SbPlacement.Bottom">
+                                            <SbIconButton Size="SbSize.Sm"
+                                                          Variant="@(_showInternalNotes ? SbButtonVariant.Solid : SbButtonVariant.Ghost)"
+                                                          Color="@(_showInternalNotes ? SbColor.Warning : SbColor.Default)"
+                                                          AriaLabel="@L["LiveChat:ShowInternalNotes"]"
+                                                          OnClick="@(() => OnShowInternalNotesChangedAsync(!_showInternalNotes))">
+                                                <Icon><SbIcon Name="eye" /></Icon>
+                                            </SbIconButton>
+                                        </SbTooltip>
+
+                                        <SbMenu @bind-Open="_sessionActionsMenuOpen"
+                                                Placement="SbPlacement.BottomEnd"
+                                                Class="livechat-session-header__menu">
+                                            <AnchorContent>
+                                                <SbTooltip Text="@L["LiveChat:MoreActions"]" Placement="SbPlacement.Bottom">
+                                                    <SbIconButton Size="SbSize.Sm"
+                                                                  Variant="SbButtonVariant.Ghost"
+                                                                  Color="SbColor.Default"
+                                                                  AriaLabel="@L["LiveChat:MoreActions"]"
+                                                                  aria-expanded="@_sessionActionsMenuOpen"
+                                                                  aria-haspopup="menu"
+                                                                  OnClick="@(() => _sessionActionsMenuOpen = !_sessionActionsMenuOpen)">
+                                                        <Icon><SbIcon Name="more-vertical" /></Icon>
+                                                    </SbIconButton>
+                                                </SbTooltip>
+                                            </AnchorContent>
+                                            <ChildContent>
+                                                <AuthorizeView Policy="@LiveChatPermissions.Handoff.Default">
+                                                    <SbMenuItem OnClick="@ReturnToQueueFromMenuAsync">
+                                                        <Icon><SbIcon Name="list" /></Icon>
+                                                        <ChildContent>@L["LiveChat:ReturnToQueue"]</ChildContent>
+                                                    </SbMenuItem>
+                                                </AuthorizeView>
+                                                <AuthorizeView Policy="@LiveChatPermissions.Sessions.Close">
+                                                    <SbMenuItem OnClick="@CloseFromMenuAsync">
+                                                        <Icon><SbIcon Name="x" /></Icon>
+                                                        <ChildContent>@L["LiveChat:CloseSession"]</ChildContent>
+                                                    </SbMenuItem>
+                                                </AuthorizeView>
+                                            </ChildContent>
+                                        </SbMenu>
+                                    </div>
+                                </div>
+                            </header>
+
+                            @if (!string.IsNullOrEmpty(_aiDenyReason))
+                            {
+                                <SbAlert Color="SbColor.Warning">@_aiDenyReason</SbAlert>
+                            }
+                        </div>
+
+                        <div class="livechat-session-pane__scroll">
+                            <ChatMessageTimeline Messages="@_transcript.Messages"
+                                                 @key="_selected.Id"
+                                                 Session="@_transcript.Session"
+                                                 IsLoading="@IsOperationLoading(LoadingKeys.LoadTranscript)"
+                                                 Class="livechat-session-pane__timeline" />
+                            <div @ref="_timelineEndRef" class="livechat-session-pane__scroll-end" aria-hidden="true"></div>
+                        </div>
+
+                        <div class="livechat-operator-console__composer-host">
+                            @if (!IsComposerEnabled() && !string.IsNullOrEmpty(GetComposerHint()))
+                            {
+                                <SbText Variant="SbTextVariant.Caption"
+                                        Color="SbColor.Muted"
+                                        Class="livechat-operator-console__composer-hint">
+                                    @GetComposerHint()
+                                </SbText>
+                            }
+
+                            <OperatorReplyComposer CanReply="@_canReply"
+                                                   SessionKey="@_selected.Id"
+                                                   ChatSessionId="@_selected.ChatSessionId"
+                                                   DraftMessage="@_replyText"
+                                                   DraftMessageChanged="@OnReplyDraftChangedAsync"
+                                                   OnTyping="@OnOperatorTypingAsync"
+                                                   DraftAttachmentFileIds="@_replyAttachmentFileIds"
+                                                   DraftAttachmentFileIdsChanged="@OnReplyAttachmentsChangedAsync"
+                                                   DraftMetadata="@_replyMetadata"
+                                                   DraftMetadataChanged="@OnReplyMetadataChangedAsync"
+                                                   OnSend="@SendReplyAsync"
+                                                   Capabilities="@GetOperatorComposerCapabilities()"
+                                                   ComposerToolbar="@ComposerToolbarFragment"
+                                                   IsInternalNote="@_isInternalNote"
+                                                   IsInternalNoteChanged="@OnInternalNoteChangedAsync"
+                                                   IsDisabled="@(!IsComposerEnabled() || IsOperationLoading(LoadingKeys.Action))" />
+                        </div>
+                    </div>
+                }
+    </section>
+
+    @* ---- Column 3: Customer profile (end-side rail, collapsible) ---- *@
+    <aside class="livechat-operator-console__profile">
+        <LiveChatConsoleRail Side="LiveChatConsoleRailSide.End"
+                             Title="@L["LiveChat:CustomerProfile"].Value"
+                             ToggleIcon="layout-sidebar-right"
+                             PinStorageKey="sufi-livechat-profile-rail-pinned"
+                             Pinned="_profilePinned"
+                             PinnedChanged="OnProfilePinnedChangedAsync"
+                             Class="livechat-operator-console__profile-rail">
+                @if (_selected is null)
+                {
+                    <div class="livechat-profile livechat-profile--empty">
+                        <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@L["LiveChat:SelectSession"]</SbText>
+                    </div>
+                }
+                else
+                {
+                    <div class="livechat-profile">
+                        <div class="livechat-profile__hero">
+                            <div class="livechat-profile__avatar" aria-hidden="true">
+                                @GetVisitorInitials(_selected.VisitorDisplayName, _selected.IsAnonymous)
+                            </div>
+                            <div class="livechat-profile__hero-copy">
+                                <SbHeading Level="6" Class="livechat-profile__name">
+                                    @GetVisitorLabel(_selected)
+                                </SbHeading>
+                                <div class="livechat-profile__badges">
+                                    <SbBadge Color="@(_selected.IsAnonymous ? SbColor.Warning : SbColor.Info)" Size="SbSize.Sm">
+                                        @(_selected.IsAnonymous ? L["LiveChat:Anonymous"] : L["LiveChat:Authenticated"])
+                                    </SbBadge>
+                                    <SbBadge Color="@GetHandoffColor(_selected.HandoffMode)" Size="SbSize.Sm">
+                                        @GetHandoffText(_selected.HandoffMode)
+                                    </SbBadge>
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (_selected.ContactId.HasValue)
+                        {
+                            <section class="livechat-profile__section">
+                                <h3 class="livechat-profile__section-title">@L["LiveChat:CustomerProfile"]</h3>
+                                <dl class="livechat-profile__facts">
+                                    <div class="livechat-profile__fact">
+                                        <dt>@L["LiveChat:FirstName"]</dt>
+                                        <dd>@(_selected.ContactFirstName ?? "-")</dd>
+                                    </div>
+                                    <div class="livechat-profile__fact">
+                                        <dt>@L["LiveChat:Surname"]</dt>
+                                        <dd>@(_selected.ContactSurname ?? "-")</dd>
+                                    </div>
+                                    <div class="livechat-profile__fact">
+                                        <dt>@L["LiveChat:PhoneNumber"]</dt>
+                                        <dd dir="ltr">@(_selected.ContactPhoneNumber ?? "-")</dd>
+                                    </div>
+                                    <div class="livechat-profile__fact">
+                                        <dt>@L["LiveChat:ContactStatus"]</dt>
+                                        <dd>
+                                            <SbBadge Color="@(_selected.ContactIsOnboarded ? SbColor.Success : SbColor.Warning)" Size="SbSize.Sm">
+                                                @(_selected.ContactIsOnboarded ? L["LiveChat:ContactOnboarded"] : L["LiveChat:ContactPending"])
+                                            </SbBadge>
+                                        </dd>
+                                    </div>
+                                </dl>
+                                <AuthorizeView Policy="@LiveChatPermissions.Sessions.Manage">
+                                    <SbStack Direction="SbStackDirection.Column" Gap="2" Class="livechat-profile__actions">
+                                        <SbButton Size="SbSize.Sm"
+                                                  Variant="SbButtonVariant.Outline"
+                                                  Disabled="@IsOperationLoading(LoadingKeys.Action)"
+                                                  OnClick="@SendContactInvitationAsync">
+                                            @L["LiveChat:SendInvitation"]
+                                        </SbButton>
+                                        @if (!_selected.ContactIsOnboarded)
+                                        {
+                                            <SbButton Size="SbSize.Sm"
+                                                      Color="SbColor.Primary"
+                                                      Disabled="@IsOperationLoading(LoadingKeys.Action)"
+                                                      OnClick="@CreateContactUserAsync">
+                                                @L["LiveChat:CreateUserSendCredentials"]
+                                            </SbButton>
+                                        }
+                                    </SbStack>
+                                </AuthorizeView>
+                            </section>
+                        }
+
+                        @if (_canViewFormRecords && _selected.FormRecordId is Guid formRecordId && formRecordId != Guid.Empty)
+                        {
+                            <section class="livechat-profile__section" data-form-record>
+                                <h3 class="livechat-profile__section-title">@L["LiveChat:FormRecord"]</h3>
+                                <a href="@($"/panel/forms/records?record={formRecordId:D}")">@L["LiveChat:FormRecord"]</a>
+                            </section>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(_selected.VisitorLanguage) || _selected.IntakeAnswers.Count > 0)
+                        {
+                            <section class="livechat-profile__section">
+                                <h3 class="livechat-profile__section-title">@L["LiveChat:IntakeAnswers"]</h3>
+                                <dl class="livechat-profile__facts">
+                                    @if (!string.IsNullOrWhiteSpace(_selected.VisitorLanguage))
+                                    {
+                                        <div class="livechat-profile__fact">
+                                            <dt>@L["LiveChat:VisitorLanguage"]</dt>
+                                            <dd>@_selected.VisitorLanguage</dd>
+                                        </div>
+                                    }
+                                    @foreach (var answer in _selected.IntakeAnswers)
+                                    {
+                                        <div class="livechat-profile__fact">
+                                            <dt>@answer.FieldKey</dt>
+                                            <dd>@(answer.Value ?? "-")</dd>
+                                        </div>
+                                    }
+                                </dl>
+                            </section>
+                        }
+
+                        <section class="livechat-profile__section">
+                            <h3 class="livechat-profile__section-title">@L["LiveChat:SessionDetails"]</h3>
+                            <dl class="livechat-profile__facts">
+                                <div class="livechat-profile__fact">
+                                    <dt>@L["LiveChat:Inbox"]</dt>
+                                    <dd>@GetInboxName(_selected.InboxId)</dd>
+                                </div>
+                                <div class="livechat-profile__fact">
+                                    <dt>@L["LiveChat:Handoff"]</dt>
+                                    <dd>
+                                        <SbBadge Color="@GetHandoffColor(_selected.HandoffMode)" Size="SbSize.Sm">
+                                            @GetHandoffText(_selected.HandoffMode)
+                                        </SbBadge>
+                                    </dd>
+                                </div>
+                                @if (_selected.QueuedAt.HasValue)
+                                {
+                                    <div class="livechat-profile__fact">
+                                        <dt>@L["LiveChat:StartedAt"]</dt>
+                                        <dd>@FormatDisplayTime(_selected.QueuedAt.Value)</dd>
+                                    </div>
+                                }
+                                @if (_selected.FirstResponseAt.HasValue)
+                                {
+                                    <div class="livechat-profile__fact">
+                                        <dt>@L["LiveChat:FirstResponse"]</dt>
+                                        <dd>@FormatDisplayTime(_selected.FirstResponseAt.Value)</dd>
+                                    </div>
+                                }
+                                @if (_selected.AiWorkspaceId is Guid workspaceId && workspaceId != Guid.Empty)
+                                {
+                                    <div class="livechat-profile__fact">
+                                        <dt>@L["LiveChat:AiWorkspace"]</dt>
+                                        <dd>@(_selected.AiWorkspaceDisplayName ?? workspaceId.ToString("D"))</dd>
+                                    </div>
+                                }
+                            </dl>
+                        </section>
+
+                        @if (_selected.HandoffAudits.Count > 0)
+                        {
+                            <section class="livechat-profile__section">
+                                <h3 class="livechat-profile__section-title">@L["LiveChat:HandoffHistory"]</h3>
+                                <ol class="livechat-profile__history">
+                                    @foreach (var audit in _selected.HandoffAudits.OrderByDescending(x => x.OccurredAt))
+                                    {
+                                        <li class="livechat-profile__history-item">
+                                            <div class="livechat-profile__history-time">@FormatDisplayTime(audit.OccurredAt)</div>
+                                            <div class="livechat-profile__history-change">
+                                                @GetHandoffText(audit.FromMode)
+                                                <span class="livechat-profile__history-arrow" aria-hidden="true">→</span>
+                                                @GetHandoffText(audit.ToMode)
+                                            </div>
+                                            <SbBadge Color="SbColor.Muted" Size="SbSize.Sm">@GetHandoffReasonText(audit.Reason)</SbBadge>
+                                        </li>
+                                    }
+                                </ol>
+                            </section>
+                        }
+
+                        @if (RenderOperatorContextPanel != null)
+                        {
+                            <section class="livechat-profile__section">
+                                @RenderOperatorContextPanel
+                            </section>
+                        }
+                    </div>
+                }
+        </LiveChatConsoleRail>
+    </aside>
+</div>
+
+<SbDialog @bind-Open="_transferDialogOpen" Size="SbDialogSize.Md">
+    <Header>@L["LiveChat:TransferDialogTitle"]</Header>
+    <ChildContent>
+        <SufiUserSelect @bind-UserId="_transferOperatorUserId" Label="@L["LiveChat:Operator"]" />
+    </ChildContent>
+    <Footer>
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => _transferDialogOpen = false)">@L["Cancel"]</SbButton>
+        <SbButton Color="SbColor.Primary" Disabled="@(!_transferOperatorUserId.HasValue)" OnClick="@ConfirmTransferAsync">
+            @L["LiveChat:TransferConfirm"]
+        </SbButton>
+    </Footer>
+</SbDialog>

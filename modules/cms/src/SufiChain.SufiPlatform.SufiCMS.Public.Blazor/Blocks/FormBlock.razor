@@ -1,0 +1,26 @@
+@inherits CmsBlockComponentBase
+
+@if (!string.IsNullOrEmpty(FormKey))
+{
+    <section class="cms-form" data-cms-form="@FormKey">
+        @if (Context.IsPreview)
+        {
+            <p class="cms-form__preview" role="note">@L["Block:Form:PreviewNote", FormKey]</p>
+            @foreach (var field in PreviewFields)
+            {
+                <label class="cms-form__preview-field">
+                    <span>@field.DisplayName</span>
+                    <input type="text" disabled="disabled" aria-disabled="true" />
+                </label>
+            }
+        }
+        else
+        {
+            <SufiDynamicForm FormKey="@FormKey"
+                             ShowTitle="@BoolAttr("show-title", true)"
+                             ShowDescription="@BoolAttr("show-description", true)"
+                             SubmitLabel="@Attr("submit-label")"
+                             SuccessMessage="@Attr("success-message")" />
+        }
+    </section>
+}

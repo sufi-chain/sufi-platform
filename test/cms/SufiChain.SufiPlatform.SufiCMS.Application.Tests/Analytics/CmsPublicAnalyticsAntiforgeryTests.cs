@@ -25,7 +25,7 @@ public class CmsPublicAnalyticsAntiforgeryTests
     public void Analytics_script_sends_the_page_token_before_the_cookie()
     {
         var script = File.ReadAllText(FindWorkspaceFile(
-            "pro-modules/cms/src/SufiChain.SufiPlatform.SufiCMS.Public.Blazor/wwwroot/cms-analytics.js"));
+            "modules/cms/src/SufiChain.SufiPlatform.SufiCMS.Public.Blazor/wwwroot/cms-analytics.js"));
         var attribute = script.IndexOf(CmsPublicAnalyticsAntiforgery.ScriptAttributeName, StringComparison.Ordinal);
         var cookie = script.IndexOf("XSRF-TOKEN", StringComparison.Ordinal);
         var header = script.IndexOf(CmsPublicAnalyticsAntiforgery.HeaderName, StringComparison.Ordinal);

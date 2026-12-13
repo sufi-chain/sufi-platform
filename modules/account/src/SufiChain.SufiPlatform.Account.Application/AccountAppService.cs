@@ -79,6 +79,7 @@ public class AccountAppService : SufiApplicationService, IAccountAppService
             input.EmailAddress,
             CurrentTenant.Id
         );
+        PortalUserClaims.Tag(user, GuidGenerator);
 
         await IdentityOptions.SetAsync();
         (await UserManager.CreateAsync(user, input.Password)).CheckErrors();

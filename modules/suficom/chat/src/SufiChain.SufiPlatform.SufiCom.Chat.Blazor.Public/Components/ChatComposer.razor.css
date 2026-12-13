@@ -1,0 +1,121 @@
+.chat-composer {
+    --chat-composer-tool-size: 2.75rem;
+    --chat-composer-tool-gap: 0.5rem;
+    position: sticky;
+    bottom: var(--sufi-keyboard-inset, 0px);
+    z-index: 2;
+    flex-shrink: 0;
+    border-top: 1px solid var(--sb-color-border-subtle, var(--sb-color-border));
+    background: var(--sb-color-surface);
+    padding: 0.5rem 0.75rem;
+}
+
+@media (pointer: fine) {
+    .chat-composer {
+        --chat-composer-tool-size: 2rem;
+        --chat-composer-tool-gap: 0.375rem;
+    }
+}
+
+@media (any-pointer: coarse) {
+    .chat-composer {
+        --chat-composer-tool-size: 2.75rem;
+        --chat-composer-tool-gap: 0.5rem;
+    }
+}
+
+.chat-composer__conversation ::deep .sb-conversation-composer__body,
+.chat-composer__conversation ::deep .sb-conversation-composer__actions {
+    flex-wrap: wrap;
+}
+
+.chat-composer__conversation ::deep .sb-conversation-composer__field {
+    order: -1;
+    flex: 1 0 100%;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.chat-composer__conversation ::deep .sb-conversation-composer__actions-start,
+.chat-composer__conversation ::deep .sb-conversation-composer__actions-end {
+    gap: var(--chat-composer-tool-gap);
+}
+
+.chat-composer__conversation ::deep .sb-conversation-composer__actions-start {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    max-width: calc(100% - 4.5rem);
+}
+
+.chat-composer__conversation ::deep .sb-conversation-composer__actions-end {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    margin-inline-start: auto;
+    justify-content: flex-end;
+}
+
+.chat-composer__conversation ::deep .sb-icon-button--sm {
+    width: var(--chat-composer-tool-size);
+    height: var(--chat-composer-tool-size);
+    border-radius: var(--sb-radius-md);
+}
+
+.chat-composer__conversation ::deep .sb-conversation-composer__shell {
+    background: var(--sb-color-surface-variant, var(--sb-color-surface));
+    border-color: var(--sb-color-border-subtle, var(--sb-color-border));
+    color: var(--sb-color-text, inherit);
+}
+
+.chat-composer__conversation ::deep .sb-conversation-composer__textarea {
+    color: var(--sb-color-text, inherit);
+}
+
+.chat-composer ::deep .sb-conversation-composer--awaiting .sb-conversation-composer__textarea,
+.chat-composer ::deep .sb-conversation-composer__textarea:disabled {
+    color: var(--sb-color-text-muted);
+    -webkit-text-fill-color: var(--sb-color-text-muted);
+    opacity: 1;
+    cursor: default;
+}
+
+.chat-composer__conversation ::deep .sb-conversation-composer__textarea::placeholder {
+    color: var(--sb-color-text-muted);
+}
+
+.chat-composer__signup {
+    border: 1px solid var(--sb-color-border-subtle, var(--sb-color-border));
+    border-radius: 1.25rem;
+}
+
+.chat-composer__shell-host {
+    position: relative;
+}
+
+.chat-composer__shell-host .chat-composer-popover-anchor {
+    position: relative;
+}
+
+.chat-composer__hidden-input {
+    display: none;
+}
+
+.chat-operator-composer-ai {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: end;
+}
+
+.chat-operator-composer-popover {
+    position: absolute;
+    bottom: calc(100% + 0.5rem);
+    inset-inline-start: 0;
+    z-index: 20;
+    min-width: 15rem;
+    border: 1px solid var(--sb-color-border-subtle, var(--sb-color-border));
+    border-radius: 0.75rem;
+}
+
+.chat-operator-composer-popover--ai {
+    min-width: 18rem;
+}

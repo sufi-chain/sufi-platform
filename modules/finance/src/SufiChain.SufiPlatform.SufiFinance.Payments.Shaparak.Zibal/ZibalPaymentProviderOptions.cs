@@ -1,0 +1,2 @@
+namespace SufiChain.SufiPlatform.SufiFinance.Payments.Shaparak.Zibal;
+public class ZibalPaymentProviderOptions { public const string HttpClientName = "SufiFinance.Payments.Shaparak.Zibal"; public string ApiRequestUrl { get; set; } = "https://gateway.zibal.ir/v1/request"; public string ApiVerificationUrl { get; set; } = "https://gateway.zibal.ir/v1/verify"; public string PaymentPageUrl { get; set; } = "https://gateway.zibal.ir/start"; }

@@ -14,17 +14,7 @@ public class EditionsMenuContributor : IMenuContributor
 
         var l = context.GetLocalizer<EditionsResource>();
         var administration = context.Menu.GetAdministration();
-        var saas = administration.Items.FirstOrDefault(item => item.Name == "SufiSaas")
-            ?? new ApplicationMenuItem("SufiSaas", "SaaS", icon: "cloud", order: 3)
-            {
-                IsCollapsed = false
-            };
-        if (!administration.Items.Contains(saas))
-        {
-            administration.AddItem(saas);
-        }
-
-        saas.AddItem(new ApplicationMenuItem(
+        administration.AddItem(new ApplicationMenuItem(
             "SufiEditions.Editions",
             l["Menu:Editions"],
             url: "/panel/admin/editions",

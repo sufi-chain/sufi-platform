@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Payment provider plugin: depends on Payments.Domain (SPI) ONLY — see SUFIFINANCE-PAYMENTS-SPEC.md -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.SufiFinance.Payments.Manual</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.SufiFinance.Payments.Manual</PackageId>
+    <Description>SufiFinance payment provider: offline bank transfer.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Payments.Domain/SufiChain.SufiPlatform.SufiFinance.Payments.Domain.csproj" />
+  </ItemGroup>
+</Project>

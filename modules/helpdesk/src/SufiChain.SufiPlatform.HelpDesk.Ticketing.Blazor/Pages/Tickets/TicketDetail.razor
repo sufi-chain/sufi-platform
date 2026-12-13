@@ -1,0 +1,435 @@
+@page "/panel/helpdesk/tickets/{TicketId:guid}"
+@attribute [Authorize(Policy = TicketingPermissions.Tickets.Default)]
+@inherits TicketingComponentBase
+
+@if (!_loaded)
+{
+    <SbLoadingSkeleton Preset="SbLoadingSkeletonPreset.Text" Count="3" Announce="false" Label="@L["Ticketing:Loading"]" />
+}
+else if (_notFound)
+{
+    <SbStack Direction="SbStackDirection.Column" Gap="3" Align="SbAlign.Center" Class="ticket-detail-empty py-5">
+       <SbIcon Name="file-text" Size="SbSize.Xl" Color="SbColor.Muted" />
+        <SbText Color="SbColor.Muted">@L[TicketingErrorCodes.TicketNotFound]</SbText>
+   </SbStack>
+}
+else if (_loadFailed || _ticket == null)
+{
+    <div role="alert" class="ticket-detail-error">
+        <SbText>@L["Ticketing:TicketLoadFailed"]</SbText>
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="@LoadAsync">@L["Ticketing:Retry"]</SbButton>
+    </div>
+}
+else
+{
+    <div class="ticket-detail @(Panel ? "ticket-detail--panel" : null)">
+        <div class="ticket-detail__main">
+            <SbCard Class="ticket-detail-header">
+                <ChildContent>
+                    <SbStack Direction="SbStackDirection.Column" Gap="3">
+                        <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Wrap="true" Justify="SbJustify.SpaceBetween">
+                            <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Wrap="true">
+                                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted" Class="ticket-detail-header__number">@_ticket.Number</SbText>
+                                <SbBadge Color="@GetPriorityColor(_ticket.Priority)">@GetPriorityText(_ticket.Priority)</SbBadge>
+                                <TicketPaymentStateBadge PaymentState="@_ticket.PaymentState" />
+                                <SbStatusPill Status="@GetSlaStatusType(_ticket.SlaStatus)"
+                                              Label="@GetSlaText(_ticket.SlaStatus)"
+                                              Pulsing="@(_ticket.SlaStatus == TicketSlaStatus.Breached || _ticket.SlaStatus == TicketSlaStatus.AtRisk)" />
+                                <SbMenu @bind-Open="_statusMenuOpen">
+                                    <AnchorContent>
+                                        <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => _statusMenuOpen = !_statusMenuOpen)" Loading="@IsOperationLoading(LoadingKeys.Transition)">
+                                            @LocalizeStoredName(_ticket.WorkflowStatusName)
+                                        </SbButton>
+                                    </AnchorContent>
+                                    <ChildContent>
+                                        @if (_ticket.IsInitial)
+                                        {
+                                            <AuthorizeView Policy="@TicketingPermissions.Assign">
+                                                <SbMenuItem Text="@L["Ticketing:Claim"]" OnClick="@ClaimAsync" />
+                                            </AuthorizeView>
+                                        }
+                                        @foreach (var move in _transitions.Where(item => item.Name != "Cancel"))
+                                        {
+                                            var transition = move;
+                                            <SbMenuItem Text="@LocalizeStoredName(transition.ToStatusName)" OnClick="@(() => MoveAsync(transition))" />
+                                        }
+                                    </ChildContent>
+                                </SbMenu>
+                                <SbMenu @bind-Open="_moreMenuOpen">
+                                    <AnchorContent>
+                                        <SbButton Variant="SbButtonVariant.Ghost" OnClick="@(() => _moreMenuOpen = !_moreMenuOpen)">@L["Ticketing:More"]</SbButton>
+                                    </AnchorContent>
+                                    <ChildContent>
+                                        <SbMenuItem Text="@L["Ticketing:More"]" OnClick="@(() => _showMore = !_showMore)" />
+                                        <SbMenuItem Text="@(IsWatching ? L["Ticketing:Unwatch"] : L["Ticketing:Watch"])" OnClick="@ToggleWatchAsync" />
+                                        <SbMenuItem Text="@L["Refresh"]" OnClick="@RefreshAsync" />
+                                        @if (_canUseAi)
+                                        {
+                                            <SbMenuItem Text="@L["Ticketing:SuggestReply"]" OnClick="@SuggestReplyAsync" />
+                                            <SbMenuItem Text="@L["Ticketing:Summarize"]" OnClick="@SummarizeAsync" />
+                                            <SbMenuItem Text="@L["Ticketing:Triage"]" OnClick="@TriageAsync" />
+                                            <SbMenuItem Text="@L["Ticketing:DraftReply"]" OnClick="@DraftReplyAsync" />
+                                            <SbMenuItem Text="@L["Ticketing:SuggestAssignee"]" OnClick="@SuggestAssigneeAsync" />
+                                            <SbMenuItem Text="@L["Ticketing:SplitSubtasks"]" OnClick="@SplitSubtasksAsync" />
+                                            @if (_ticket.StopsSla || _ticket.IsFinal)
+                                            {
+                                                <SbMenuItem Text="@L["Ticketing:CreateKbDraft"]" OnClick="@CreateKbDraftAsync" />
+                                            }
+                                        }
+                                    </ChildContent>
+                                </SbMenu>
+                            </SbStack>
+                        </SbStack>
+
+                        <SbHeading Level="4" Class="ticket-detail-header__subject">@_ticket.Subject</SbHeading>
+
+                        @if (!string.IsNullOrWhiteSpace(_ticket.Description))
+                        {
+                            <SbText Variant="SbTextVariant.BodySmall">@_ticket.Description</SbText>
+                        }
+                    </SbStack>
+                </ChildContent>
+            </SbCard>
+
+            <SbCard Class="ticket-detail-conversation">
+                <Header>
+                    <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Justify="SbJustify.SpaceBetween">
+                        <SbHeading Level="6">@L["Ticketing:Comments"]</SbHeading>
+                        @if (_comments.Count > 0)
+                        {
+                            <SbBadge Color="SbColor.Muted" Value="@_comments.Count" AriaLabel="@L["Ticketing:Comments"]" />
+                        }
+                    </SbStack>
+                </Header>
+                <ChildContent>
+                    <SbStack Direction="SbStackDirection.Column" Gap="3">
+                        @if (_canCreateComments)
+                        {
+                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Ticketing:MentionHint"]</SbText>
+                            <div class="ticket-detail-composer-host">
+                                <TicketCommentComposer TicketId="@TicketId"
+                                                       ShowInternalNoteToggle="true"
+                                                       AllowAttachments="true"
+                                                       AllowLocation="true"
+                                                       Draft="@_newComment"
+                                                       DraftChanged="OnComposerDraftChanged"
+                                                       OnSent="OnComposerSentAsync"
+                                                       Class="ticket-detail-composer">
+                                    <OverflowActions>
+                                        @if (_canUseAi)
+                                        {
+                                            <AuthorizeView Policy="@TicketingPermissions.UseAiSuggestions" Context="aiAuth">
+                                                <SbIconButton Size="SbSize.Sm"
+                                                              Variant="SbButtonVariant.Ghost"
+                                                              Color="SbColor.Primary"
+                                                              Title="@(_suggestAvailable ? L["Ticketing:SuggestReply"].Value : AiReason(_suggestReason))"
+                                                              AriaLabel="@L["Ticketing:SuggestReply"]"
+                                                              Disabled="@(!_suggestAvailable || IsOperationLoading(LoadingKeys.Suggest))"
+                                                              OnClick="SuggestReplyIntoComposerAsync">
+                                                    <Icon><SbIcon Name="sparkles" Size="SbSize.Sm" /></Icon>
+                                                </SbIconButton>
+                                            </AuthorizeView>
+                                        }
+                                    </OverflowActions>
+                                </TicketCommentComposer>
+                            </div>
+                        }
+                        <ChatMessageTimeline Items="@_conversationMessages"
+                                             Layout="ChatTimelineLayoutKind.Support"
+                                             IsLoading="@IsOperationLoading(LoadingKeys.Load)"
+                                             EmptyText="@L["Ticketing:NoComments"]"
+                                             Class="ticket-detail-conversation__timeline">
+                            <ItemBody Context="item">
+                                @{
+                                    var comment = item.Payload as TicketCommentDto;
+                                }
+                                @if (comment != null)
+                                {
+                                    <TicketCommentContent Body="@comment.Body"
+                                                          Attachments="@comment.Attachments">
+                                        <AttachmentActions Context="att">
+                                            <AuthorizeView Policy="@TicketingPermissions.Comments.ManageAttachments">
+                                                <SbIconButton Size="SbSize.Sm"
+                                                              Variant="SbButtonVariant.Ghost"
+                                                              AriaLabel="@L["Delete"]"
+                                                              Title="@L["Delete"]"
+                                                              OnClick="@(() => DeleteAttachmentAsync(comment.Id, att.FileId))">
+                                                    <Icon><SbIcon Name="trash" Size="SbSize.Sm" /></Icon>
+                                                </SbIconButton>
+                                            </AuthorizeView>
+                                        </AttachmentActions>
+                                    </TicketCommentContent>
+                                }
+                            </ItemBody>
+                        </ChatMessageTimeline>
+                    </SbStack>
+                </ChildContent>
+            </SbCard>
+        </div>
+
+        <aside class="ticket-detail__aside">
+            <SbCard Class="ticket-detail-properties">
+                <Header>
+                    <SbHeading Level="6">@L["Ticketing:Properties"]</SbHeading>
+                </Header>
+                <ChildContent>
+                    <dl class="ticket-detail-meta">
+                        <div class="ticket-detail-meta__row">
+                            <dt>@L["Ticketing:Requester"]</dt>
+                            <dd><SufiUserSelector UserId="@_ticket.RequesterUserId" UserIdChanged="OnRequesterChangedAsync" /></dd>
+                        </div>
+                        <div class="ticket-detail-meta__row">
+                            <dt>@L["Ticketing:Assignee"]</dt>
+                            <dd>
+                                <SufiUserSelector UserId="@_ticket.AssignedAgentId"
+                                                  UserIdChanged="OnAssigneeUserChangedAsync"
+                                                  AllowClear="false"
+                                                  Disabled="@(!_canChangeAssignee)" />
+                            </dd>
+                        </div>
+                        <div class="ticket-detail-meta__row">
+                            <dt>@L["Ticketing:Team"]</dt>
+                            <dd>
+                                <SufiOrganizationUnitSelect OrganizationUnitId="@_ticket.OrganizationUnitId" OrganizationUnitIdChanged="OnTeamChangedAsync" />
+                            </dd>
+                        </div>
+                        <div class="ticket-detail-meta__row">
+                            <dt>@L["Ticketing:BoardLabel"]</dt>
+                            <dd class="ticket-detail-tags">
+                                <TagPicker Scope="@TicketingConsts.TicketLabelScope"
+                                           SelectedItems="_ticketTags"
+                                           SelectedItemsChanged="OnTicketTagsChangedAsync"
+                                           Placeholder="@(L["Ticketing:BoardLabel"].Value)" />
+                            </dd>
+                        </div>
+                        <div class="ticket-detail-meta__row">
+                            <dt>@L["Ticketing:Project"]</dt>
+                            <dd>@(string.IsNullOrWhiteSpace(_ticket.ProjectName) ? (_ticket.ProjectId.HasValue ? L["Ticketing:ProjectUnavailable"].Value : L["Ticketing:NoProject"].Value) : _ticket.ProjectName)</dd>
+                        </div>
+                        <div class="ticket-detail-meta__row @(IsDuePast(_ticket.ResponseDueAt) ? "ticket-detail-meta__row--overdue" : null)">
+                            <dt>@L["Ticketing:ResponseDue"]</dt>
+                            <dd>@FormatDate(_ticket.ResponseDueAt)</dd>
+                        </div>
+                        <div class="ticket-detail-meta__row @(IsDuePast(_ticket.ResolutionDueAt) ? "ticket-detail-meta__row--overdue" : null)">
+                            <dt>@L["Ticketing:ResolutionDue"]</dt>
+                            <dd>@FormatDate(_ticket.ResolutionDueAt)</dd>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(_ticket.IntakeOrganizationUnitName))
+                        {
+                            <div class="ticket-detail-meta__row">
+                                <dt>@L["Ticketing:IntakeOrganizationUnit"]</dt>
+                                <dd>@_ticket.IntakeOrganizationUnitName</dd>
+                            </div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(_ticket.IntakeCategoryName))
+                        {
+                            <div class="ticket-detail-meta__row">
+                                <dt>@L["Ticketing:Category"]</dt>
+                                <dd>@_ticket.IntakeCategoryName</dd>
+                            </div>
+                        }
+                        @foreach (var line in _ticket.IntakeAnswers)
+                        {
+                            <div class="ticket-detail-meta__row">
+                                <dt>@line.Label</dt>
+                                <dd>@line.Text</dd>
+                            </div>
+                        }
+                        <div class="ticket-detail-meta__row">
+                            <dt>@L["Ticketing:Channel"]</dt>
+                            <dd>@LocalizeStoredName($"TicketChannelOrigin:{_ticket.ChannelOrigin}")</dd>
+                        </div>
+                        <div class="ticket-detail-meta__row">
+                            <dt>@L["Ticketing:CreatedAt"]</dt>
+                            <dd>@FormatDate(_ticket.CreationTime)</dd>
+                        </div>
+                        @if (_ticket.PrimaryChatSessionId != null)
+                        {
+                            <div class="ticket-detail-meta__row">
+                                <dt>@L["Ticketing:OpenLinkedChat"]</dt>
+                                <dd>
+                                    <a href="@($"/panel/helpdesk/livechat/console?session={_ticket.PrimaryChatSessionId:D}")">@L["Ticketing:OpenLinkedChat"]</a>
+                                </dd>
+                            </div>
+                        }
+                    </dl>
+                </ChildContent>
+            </SbCard>
+
+            @if (_ticket.ProjectId is Guid issueProjectId && issueProjectId != Guid.Empty)
+            {
+                <SbCard>
+                    <Header>
+                        <SbHeading Level="6">@L["Ticketing:IssueType"]</SbHeading>
+                    </Header>
+                    <ChildContent>
+                        <TicketIssueFields ProjectId="@issueProjectId"
+                                           ExcludeTicketId="@_ticket.Id"
+                                           @bind-IssueTypeId="_issueTypeId"
+                                           @bind-IssueTypeId:after="SaveIssueAsync"
+                                           @bind-ParentTicketId="_parentId"
+                                           @bind-ParentTicketId:after="SaveIssueAsync"
+                                           @bind-Fields="_issueFields"
+                                           @bind-Fields:after="SaveIssueAsync" />
+                    </ChildContent>
+                </SbCard>
+            }
+            <SbCard Class="ticket-detail-watchers">
+                <Header>
+                    <SbHeading Level="6">@L["Ticketing:Watchers"]</SbHeading>
+                </Header>
+                <ChildContent>
+                    <SufiUserSelector Multiple="true"
+                                      UserIds="WatcherIds"
+                                      UserIdsChanged="OnWatchersChangedAsync" />
+                </ChildContent>
+            </SbCard>
+
+            @if (!string.IsNullOrWhiteSpace(_aiSuggestion))
+            {
+                <SbCard>
+                    <Header><SbHeading Level="6">@L["Ticketing:AiAssist"]</SbHeading></Header>
+                    <ChildContent><SbText>@_aiSuggestion</SbText></ChildContent>
+                </SbCard>
+            }
+
+            @if (_showMore)
+            {
+            <TicketIssueLinks TicketId="@TicketId" />
+
+            <TicketPlanningPanel TicketId="@TicketId" ProjectId="@_ticket.ProjectId" />
+
+            <SbCard Class="ticket-detail-status-history">
+                <Header>
+                    <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Justify="SbJustify.SpaceBetween">
+                        <SbHeading Level="6">@L["Ticketing:StatusHistory"]</SbHeading>
+                        @if (_statusHistoryTotal > 0)
+                        {
+                            <SbBadge Color="SbColor.Muted" Value="@(_statusHistoryTotal > int.MaxValue ? int.MaxValue : (int)_statusHistoryTotal)" AriaLabel="@L["Ticketing:StatusHistory"]" />
+                        }
+                    </SbStack>
+                </Header>
+                <ChildContent>
+                    @if (_statusHistory.Count == 0)
+                    {
+                        <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@L["Ticketing:StatusHistoryEmpty"]</SbText>
+                    }
+                    else
+                    {
+                        <ol class="ticket-timeline" aria-label="@L["Ticketing:StatusHistory"]">
+                            @foreach (var row in _statusHistory)
+                            {
+                                <li class="ticket-timeline__item ticket-timeline__item--primary">
+                                    <span class="ticket-timeline__marker" aria-hidden="true"></span>
+                                    <div class="ticket-timeline__content">
+                                        <SbText Variant="SbTextVariant.BodySmall" Weight="SbFontWeight.Medium">
+                                            @if (row.FromStatusId is null || row.FromStatusId == Guid.Empty)
+                                            {
+                                                @L["Ticketing:StatusHistoryOpened"]
+                                                <text> </text>
+                                                @StatusName(row.ToStatusName)
+                                            }
+                                            else
+                                            {
+                                                @StatusName(row.FromStatusName)
+                                                <text> </text>
+                                                @L["Ticketing:StatusHistoryTo"]
+                                                <text> </text>
+                                                @StatusName(row.ToStatusName)
+                                            }
+                                        </SbText>
+                                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+                                            @L["Ticketing:StatusHistoryBy"]
+                                            <text> </text>
+                                            @(string.IsNullOrWhiteSpace(row.ByUserName) ? L["Ticketing:StatusHistoryUnknownActor"] : row.ByUserName)
+                                        </SbText>
+                                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@FormatDate(row.At)</SbText>
+                                    </div>
+                                </li>
+                            }
+                        </ol>
+                        @if (_statusHistory.Count < _statusHistoryTotal)
+                        {
+                            <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@LoadMoreStatusHistoryAsync">
+                                @L["Ticketing:StatusHistoryLoadMore"]
+                            </SbButton>
+                        }
+                    }
+                </ChildContent>
+            </SbCard>
+
+            <SbCard Class="ticket-detail-timeline">
+                <Header>
+                    <SbHeading Level="6">@L["Ticketing:Timeline"]</SbHeading>
+                </Header>
+                <ChildContent>
+                    @if (_events.Count == 0)
+                    {
+                        <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@L["Ticketing:NoTimelineEvents"]</SbText>
+                    }
+                    else
+                    {
+                        <ol class="ticket-timeline" aria-label="@L["Ticketing:Timeline"]">
+                            @foreach (var evt in _events)
+                            {
+                                <li class="ticket-timeline__item ticket-timeline__item--@GetEventTone(evt.EventType)">
+                                    <span class="ticket-timeline__marker" aria-hidden="true"></span>
+                                    <div class="ticket-timeline__content">
+                                        <SbText Variant="SbTextVariant.BodySmall" Weight="SbFontWeight.Medium">@LocalizeStoredName($"TicketEventType:{evt.EventType}")</SbText>
+                                        @if (IssueLinkCaption(evt) is { Length: > 0 } linkCaption)
+                                        {
+                                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@linkCaption</SbText>
+                                        }
+                                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@FormatDate(evt.OccurredAt)</SbText>
+                                    </div>
+                                </li>
+                            }
+                        </ol>
+                    }
+                </ChildContent>
+            </SbCard>
+            }
+        </aside>
+    </div>
+
+    <SbDialog @bind-Open="_screenOpen" Size="SbDialogSize.Md" Title="@L["Ticketing:TransitionScreen"]">
+        <ChildContent>
+            <SbStack Direction="SbStackDirection.Column" Gap="3">
+                <SbTextField @bind-Value="_screenComment" Label="@(_screenRequireComment ? L["Ticketing:RequireComment"] : L["Ticketing:TransitionScreenComment"])" />
+                @foreach (var field in _screenFields)
+                {
+                    <SbTextField @bind-Value="field.Value" Label="@(field.IsRequired ? field.Label + " *" : field.Label)" />
+                }
+            </SbStack>
+        </ChildContent>
+        <Footer>
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => _screenOpen = false)">@L["Cancel"]</SbButton>
+            <SbButton Color="SbColor.Primary" OnClick="@ConfirmScreenAsync" Loading="@IsOperationLoading(LoadingKeys.Transition)">@L["Ticketing:ApplyScreen"]</SbButton>
+        </Footer>
+    </SbDialog>
+
+    <SbDialog @bind-Open="_reassignOpen" Size="SbDialogSize.Md" Title="@L["Ticketing:ReassignTicket"]">
+        <ChildContent>
+            <SufiUserSelector UserId="@_reassignUserId" UserIdChanged="OnReassignUserChanged" Label="@L["Ticketing:Assignee"]" AllowClear="false" />
+        </ChildContent>
+        <Footer>
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => _reassignOpen = false)">@L["Cancel"]</SbButton>
+            <SbButton Color="SbColor.Primary" OnClick="@ConfirmReassignAsync" Loading="@IsOperationLoading(LoadingKeys.Reassign)" Disabled="@(!CanConfirmReassign)">@L["Ticketing:Reassign"]</SbButton>
+        </Footer>
+    </SbDialog>
+
+    <SbDialog @bind-Open="_referOpen" Size="SbDialogSize.Md" Title="@L["Ticketing:ReferToOu"]">
+        <ChildContent>
+            <SbStack Direction="SbStackDirection.Column" Gap="3">
+                <SufiOrganizationUnitSelect OrganizationUnitId="@_referOrganizationUnitId"
+                                            OrganizationUnitIdChanged="@OnReferOrganizationUnitChangedAsync"
+                                            Label="@L["Ticketing:Team"]" />
+                <SbTextField @bind-Value="_referReason" Label="@L["Ticketing:ReferralReason"]" />
+            </SbStack>
+        </ChildContent>
+        <Footer>
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => _referOpen = false)">@L["Cancel"]</SbButton>
+            <SbButton Color="SbColor.Primary" OnClick="@ConfirmReferAsync" Loading="@IsOperationLoading(LoadingKeys.Refer)" Disabled="@(!CanConfirmRefer)">@L["Ticketing:ReferToOu"]</SbButton>
+        </Footer>
+    </SbDialog>
+}

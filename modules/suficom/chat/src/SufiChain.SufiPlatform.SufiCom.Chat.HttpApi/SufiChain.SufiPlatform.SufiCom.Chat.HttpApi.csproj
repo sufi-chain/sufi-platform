@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.SufiCom.Chat</RootNamespace>
+  </PropertyGroup>  <ItemGroup>
+        <ProjectReference Include="..\..\..\..\..\framework\SufiChain.SufiPlatform.AspNetCore.Mvc\SufiChain.SufiPlatform.AspNetCore.Mvc.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Volo.Abp.AspNetCore.SignalR" Version="$(AbpVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+        <ProjectReference Include="..\SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts\SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\src\SufiChain.SufiPlatform.SufiCom.Application.Contracts\SufiChain.SufiPlatform.SufiCom.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\src\SufiChain.SufiPlatform.SufiCom.Domain\SufiChain.SufiPlatform.SufiCom.Domain.csproj" />
+    <ProjectReference Include="..\..\..\channels\src\SufiChain.SufiPlatform.SufiCom.Channels\SufiChain.SufiPlatform.SufiCom.Channels.csproj" />
+  </ItemGroup>
+</Project>

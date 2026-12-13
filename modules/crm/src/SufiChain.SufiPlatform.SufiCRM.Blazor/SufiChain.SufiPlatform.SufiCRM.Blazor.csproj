@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.SufiCRM</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.SufiCRM.Blazor</PackageId>
+    <Description>SufiCRM Blazor admin UI.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Core\SufiChain.SufiPlatform.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.UI.Blazor\SufiChain.SufiPlatform.UI.Blazor.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiCRM.Application.Contracts/SufiChain.SufiPlatform.SufiCRM.Application.Contracts.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiCRM.Contacts.Blazor/SufiChain.SufiPlatform.SufiCRM.Contacts.Blazor.csproj" />
+  </ItemGroup>
+</Project>

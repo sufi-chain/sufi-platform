@@ -1,0 +1,112 @@
+@inherits AIHooshvarePublicComponentBase
+
+@if (Usage != null)
+{
+    <div class="@CssClass">
+        <div class="hooshvare-context-usage-panel__header">
+            <div class="hooshvare-context-usage-panel__title-block">
+                <SbText Weight="SbFontWeight.Semibold" Class="hooshvare-context-usage-panel__title">
+                    @L["Hooshvare:ContextUsage"]
+                </SbText>
+            </div>
+            @if (ShowCloseButton)
+            {
+                <SbIconButton Size="SbSize.Sm"
+                              Variant="SbButtonVariant.Ghost"
+                              Color="SbColor.Default"
+                              Class="hooshvare-context-usage-panel__close"
+                              Title="@L["Hooshvare:CloseContextUsage"]"
+                              AriaLabel="@L["Hooshvare:CloseContextUsage"]"
+                              OnClick="HandleCloseAsync"
+                              Disabled="@_isBusy">
+                    <Icon><SbIcon Name="x" Size="SbSize.Sm" /></Icon>
+                </SbIconButton>
+            }
+        </div>
+
+        <div class="hooshvare-context-usage-panel__hero">
+            <div class="hooshvare-context-usage-panel__hero-main">
+                <span class="hooshvare-context-usage-panel__percent">@FormatPercent(Usage.UsedPercent)</span>
+                <span class="hooshvare-context-usage-panel__percent-suffix">%</span>
+                <span class="hooshvare-context-usage-panel__full-label">@L["Hooshvare:ContextFullLabel"]</span>
+            </div>
+            <div class="hooshvare-context-usage-panel__tokens">@TokensLabel</div>
+        </div>
+
+        <div class="hooshvare-context-usage-panel__bar" role="img" aria-label="@PercentLabel">
+            @foreach (var segment in VisibleSegments)
+            {
+                <span class="hooshvare-context-usage-panel__bar-segment hooshvare-context-usage-panel__bar-segment--@GetSegmentModifier(segment.Key)"
+                      style="@GetSegmentBarStyle(segment)"
+                      title="@GetSegmentDisplayName(segment)"></span>
+            }
+        </div>
+
+        <div class="hooshvare-context-usage-panel__legend">
+            @foreach (var segment in VisibleSegments)
+            {
+                <div class="hooshvare-context-usage-panel__legend-row">
+                    <span class="hooshvare-context-usage-panel__swatch hooshvare-context-usage-panel__swatch--@GetSegmentModifier(segment.Key)"
+                          aria-hidden="true"></span>
+                    <span class="hooshvare-context-usage-panel__legend-label">@GetSegmentDisplayName(segment)</span>
+                    <span class="hooshvare-context-usage-panel__legend-value">@FormatTokenCount(segment.EstimatedTokens)</span>
+                </div>
+            }
+            @if (FreeCapacityTokens > 0)
+            {
+                <div class="hooshvare-context-usage-panel__legend-row hooshvare-context-usage-panel__legend-row--free">
+                    <span class="hooshvare-context-usage-panel__swatch hooshvare-context-usage-panel__swatch--free"
+                          aria-hidden="true"></span>
+                    <span class="hooshvare-context-usage-panel__legend-label">@L["Hooshvare:ContextFree"]</span>
+                    <span class="hooshvare-context-usage-panel__legend-value">@FormatTokenCount(FreeCapacityTokens)</span>
+                </div>
+            }
+        </div>
+
+        @if (Usage.SummarizationRecommended)
+        {
+            <SbAlert Severity="SbAlertSeverity.Warning" Dense="true" Class="hooshvare-context-usage-panel__alert">
+                @L["Hooshvare:SummarizationRecommended"]
+            </SbAlert>
+        }
+
+        @if (ShowActions)
+        {
+            <div class="hooshvare-context-usage-panel__actions">
+                <SbButton Size="SbSize.Sm"
+                          Variant="@SummarizeVariant"
+                          Color="@SummarizeColor"
+                          Class="hooshvare-context-usage-panel__action"
+                          Disabled="@(!CanSummarize && !IsSummarizing)"
+                          Loading="@IsSummarizing"
+                          OnClick="SummarizeAsync">
+                    @L["Hooshvare:SummarizeContext"]
+                </SbButton>
+                <SbButton Size="SbSize.Sm"
+                          Variant="SbButtonVariant.Outline"
+                          Color="SbColor.Secondary"
+                          Class="hooshvare-context-usage-panel__action hooshvare-context-usage-panel__action--reset"
+                          Disabled="@(!CanReset && !IsResetting)"
+                          Loading="@IsResetting"
+                          OnClick="ResetContextAsync">
+                    @L["Hooshvare:ResetContext"]
+                </SbButton>
+            </div>
+            <div class="hooshvare-context-usage-panel__actions-secondary">
+                <SbButton Size="SbSize.Sm"
+                          Variant="SbButtonVariant.Outline"
+                          Color="SbColor.Danger"
+                          Class="hooshvare-context-usage-panel__action hooshvare-context-usage-panel__action--clear"
+                          Disabled="@(!CanClearMessages && !IsClearingMessages)"
+                          Loading="@IsClearingMessages"
+                          OnClick="ClearAllMessagesAsync">
+                    @L["Hooshvare:ClearAllMessages"]
+                </SbButton>
+            </div>
+        }
+        @if (ShowTurns && !Compact)
+        {
+            <HooshvareContextTurnsTable Turns="@_turns" ShowAttributionHint="true" />
+        }
+    </div>
+}

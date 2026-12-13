@@ -1,0 +1,16 @@
+@inherits CMSComponentBase
+
+<SbDialog Open="@Open" OpenChanged="@OpenChanged" Size="SbDialogSize.Lg" Title="@L["CmsEditor:InsertImage"]">
+    <ChildContent>
+        <SbStack Direction="SbStackDirection.Column" Gap="3">
+            <CmsMediaPicker @ref="_picker" Value="@_fileId" ValueChanged="@OnFileChanged" />
+            <SbTextField @bind-Value="_alt" @bind-Value:after="MarkAltEdited" Label="@L["CmsEditor:AltText"]" HelperText="@L["CmsEditor:AltTextHelp"]" />
+        </SbStack>
+    </ChildContent>
+    <Footer>
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseAsync">@L["Cancel"]</SbButton>
+            <SbButton Color="SbColor.Primary" OnClick="@InsertAsync" Disabled="@(_fileId == null)">@L["CmsEditor:InsertImage"]</SbButton>
+        </SbStack>
+    </Footer>
+</SbDialog>

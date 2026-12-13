@@ -1,0 +1,24 @@
+@using SufiChain.SufiPlatform.Branding.Settings
+@inject Volo.Abp.Settings.ISettingProvider SettingProvider
+
+@if (!string.IsNullOrWhiteSpace(_css))
+{
+    <style>@((MarkupString)_css)</style>
+}
+
+@code {
+    private string? _css;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await RefreshAsync();
+    }
+
+    /// <summary>Refreshes token overrides after branding settings change.</summary>
+    public async Task RefreshAsync()
+    {
+        var themeColor = await SettingProvider.GetOrNullAsync(BrandingSettings.ThemeColor);
+        _css = BrandingThemeTokens.BuildOverrideStyles(themeColor);
+        await InvokeAsync(StateHasChanged);
+    }
+}

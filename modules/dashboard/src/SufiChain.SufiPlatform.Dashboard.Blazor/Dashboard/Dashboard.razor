@@ -1,0 +1,243 @@
+@page "/panel/dashboard"
+@attribute [Authorize]
+@inherits DashboardPageBase
+
+@if (CanViewDashboard)
+{
+    <SufiPageToolbar>
+        <SbSelect TItem="DateRangeOption"
+                  TValue="DashboardDateRange"
+                  Items="@DateRangeOptions"
+                  TextField="o => o.Label"
+                  ValueField="o => o.Value"
+                  Value="@DateRange"
+                  ValueChanged="OnDateRangeChanged"
+                  Placeholder="@L["Dashboard:Range"]"
+                  Class="sb-dashboard__toolbar-range"
+                  Disabled="IsLoadingStats" />
+    </SufiPageToolbar>
+}
+
+<div class="sb-dashboard">
+    <SbContainer MaxWidth="SbContainerMaxWidth.Xl">
+
+        <DashboardChatAgentChip />
+
+        @* ===== Shortcuts ===== *@
+        <section class="sb-dashboard__widgets" aria-labelledby="sb-dashboard-widgets-title">
+            <SbStack Direction="SbStackDirection.Row" Align="SbAlign.Center" Justify="SbJustify.SpaceBetween" Gap="3" Wrap="true" Class="sb-dashboard__widgets-header">
+                <SbStack Direction="SbStackDirection.Column" Gap="0">
+                    <SbHeading Level="2" Size="3" id="sb-dashboard-widgets-title">@L["Dashboard:Widgets"]</SbHeading>
+                    <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@L["Dashboard:Widgets:Hint"]</SbText>
+                </SbStack>
+                <SbButton Variant="SbButtonVariant.Outline" OnClick="OpenManageAsync">
+                    <StartIcon><SbIcon Name="sliders" Size="SbSize.Sm" /></StartIcon>
+                    <ChildContent>@L["Dashboard:ManageShortcuts"]</ChildContent>
+                </SbButton>
+            </SbStack>
+
+            @if (ShowShortcutsLoading)
+            {
+                <div class="sb-dashboard__widgets-list" aria-busy="true" aria-hidden="true">
+                    @for (int i = 0; i < 4; i++)
+                    {
+                        <SbSkeleton Variant="SbSkeletonVariant.Rounded" Width="148px" Height="56px" />
+                    }
+                </div>
+            }
+            else if (Shortcuts.Count == 0)
+            {
+                <div class="sb-dashboard__widgets-empty">
+                    <SbStack Direction="SbStackDirection.Row" Align="SbAlign.Center" Gap="3" Wrap="true">
+                        <SbIcon Name="bookmark" Size="SbSize.Md" Color="SbColor.Muted" />
+                        <SbStack Direction="SbStackDirection.Column" Gap="0" Class="sb-dashboard__widgets-empty-text">
+                            <SbText Variant="SbTextVariant.Body" Weight="SbFontWeight.Medium">@L["Dashboard:NoShortcuts"]</SbText>
+                            <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@L["Dashboard:NoShortcutsHint"]</SbText>
+                        </SbStack>
+                        <SbButton Variant="SbButtonVariant.Solid" OnClick="OpenManageAsync">
+                            <StartIcon><SbIcon Name="plus" Size="SbSize.Sm" /></StartIcon>
+                            <ChildContent>@L["Dashboard:AddShortcut"]</ChildContent>
+                        </SbButton>
+                    </SbStack>
+                </div>
+            }
+            else
+            {
+                <nav class="sb-dashboard__widgets-list" aria-label="@L["Dashboard:Widgets"]">
+                    @foreach (var shortcut in Shortcuts)
+                    {
+                        <DashboardShortcutTile Shortcut="shortcut" />
+                    }
+                </nav>
+            }
+        </section>
+
+        @* ===== Stats masonry (View permission only; users get shortcuts only) ===== *@
+        @if (CanViewDashboard)
+        {
+            <ErrorBoundary @ref="StatsErrorBoundary">
+                <ChildContent>
+                    @if (Stats == null && IsLoadingStats)
+                    {
+                        <div class="sb-dashboard__stats" aria-hidden="true">
+                            @for (int i = 0; i < 6; i++)
+                            {
+                                <div class="sb-dashboard__stats-item">
+                                    <SbCard Outlined="true" Class="sb-dashboard-tile__card">
+                                        <SbStack Wrap="true" Direction="SbStackDirection.Row" Align="SbAlign.Center" Gap="2">
+                                            <SbSkeleton Variant="SbSkeletonVariant.Rounded" Width="28px" Height="28px" />
+                                            <SbSkeleton Variant="SbSkeletonVariant.Text" Width="40%" />
+                                        </SbStack>
+                                        <div class="sb-dashboard-tile__metrics">
+                                            @for (int m = 0; m < 4; m++)
+                                            {
+                                                <SbStack Direction="SbStackDirection.Column" Gap="1">
+                                                    <SbSkeleton Variant="SbSkeletonVariant.Text" Width="70%" />
+                                                    <SbSkeleton Variant="SbSkeletonVariant.Text" Width="45%" Height="22px" />
+                                                </SbStack>
+                                            }
+                                        </div>
+                                    </SbCard>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else if (Stats == null || Stats.Modules.Count == 0)
+                    {
+                        <SbEmptyState Title="@L["Dashboard:NoStats"]"
+                                      Description="@L["Dashboard:NoStatsHint"]">
+                            <Icon><SbIcon Name="grid" Size="SbSize.Lg" /></Icon>
+                        </SbEmptyState>
+                    }
+                    else
+                    {
+                        <div class="sb-dashboard__stats">
+                            @foreach (var module in OrderedModules)
+                            {
+                                <div class="sb-dashboard__stats-item">
+                                    <DashboardTile Module="module" />
+                                </div>
+                            }
+                        </div>
+                    }
+                </ChildContent>
+                <ErrorContent Context="statsError">
+                    <SbEmptyState Title="@L["Dashboard:NoStats"]"
+                                  Description="@L["Dashboard:NoStatsHint"]">
+                        <Icon><SbIcon Name="grid" Size="SbSize.Lg" /></Icon>
+                    </SbEmptyState>
+                </ErrorContent>
+            </ErrorBoundary>
+        }
+
+    </SbContainer>
+</div>
+
+@* ===== Manage shortcuts dialog ===== *@
+<SbDialog Open="@IsManageOpen"
+          OpenChanged="OnManageOpenChanged"
+          Title="@L["Dashboard:ManageShortcuts"]"
+          Size="SbDialogSize.Md"
+          Class="sb-dashboard__manage-dialog">
+    <ChildContent>
+        <div class="sb-dashboard__manage">
+            <p class="sb-dashboard__manage-hint">@L["Dashboard:Widgets:Available"]</p>
+
+            @if (AvailableShortcuts.Count == 0)
+            {
+                <SbEmptyState Title="@L["Dashboard:NoAvailableShortcuts"]"
+                              Description="@L["Dashboard:NoAvailableShortcutsHint"]">
+                    <Icon><SbIcon Name="grid" Size="SbSize.Lg" /></Icon>
+                </SbEmptyState>
+            }
+            else
+            {
+                <div class="sb-dashboard__manage-search">
+                    <SbTextField TValue="string"
+                                 @bind-Value="ShortcutSearchQuery"
+                                 Placeholder="@L["Dashboard:SearchMenus"]"
+                                 Clearable="true"
+                                 ClearAriaLabel="@L["Dashboard:ClearSearch"]"
+                                 Class="sb-dashboard__manage-search-field"
+                                 aria-label="@L["Dashboard:SearchMenus"]"
+                                 Disabled="IsShortcutMutationBusy">
+                        <StartAdornment>
+                            <SbIcon Name="search" Size="SbSize.Sm" Color="SbColor.Muted" />
+                        </StartAdornment>
+                    </SbTextField>
+                </div>
+
+                @if (FilteredAvailableShortcuts.Count == 0)
+                {
+                    <SbEmptyState Title="@L["Dashboard:NoSearchResults"]"
+                                  Description="@L["Dashboard:NoSearchResultsHint"]">
+                        <Icon><SbIcon Name="search" Size="SbSize.Lg" /></Icon>
+                    </SbEmptyState>
+                }
+                else
+                {
+                    <div class="sb-dashboard__manage-list" role="list" aria-busy="@IsShortcutMutationBusy">
+                        @foreach (var item in FilteredAvailableShortcuts)
+                        {
+                            var pinnedShortcut = Shortcuts.FirstOrDefault(s => s.MenuKey == item.MenuKey);
+                            <div class="sb-dashboard__manage-row @(item.IsPinned ? "sb-dashboard__manage-row--pinned" : null)" role="listitem">
+                                <div class="sb-dashboard__manage-row-main">
+                                    <SbCheckbox Value="@item.IsPinned"
+                                                ValueChanged="@(v => OnPinToggled(item, v))"
+                                                Label="@item.DisplayName"
+                                                Disabled="IsShortcutMutationBusy" />
+                                </div>
+
+                                @if (item.IsPinned)
+                                {
+                                    <div class="sb-dashboard__manage-row-actions">
+                                        <SbIconButton AriaLabel="@L["Dashboard:MoveUp"]"
+                                                      Disabled="IsShortcutMutationBusy || pinnedShortcut == null"
+                                                      OnClick="() => MoveUpAsync(pinnedShortcut)">
+                                            <Icon><SbIcon Name="arrow-up" Size="SbSize.Sm" /></Icon>
+                                        </SbIconButton>
+                                        <SbIconButton AriaLabel="@L["Dashboard:MoveDown"]"
+                                                      Disabled="IsShortcutMutationBusy || pinnedShortcut == null"
+                                                      OnClick="() => MoveDownAsync(pinnedShortcut)">
+                                            <Icon><SbIcon Name="arrow-down" Size="SbSize.Sm" /></Icon>
+                                        </SbIconButton>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            }
+        </div>
+    </ChildContent>
+
+    <Footer>
+        <SbButton Variant="SbButtonVariant.Outline" Size="SbSize.Sm" OnClick="CloseManage">@L["Dashboard:Close"]</SbButton>
+    </Footer>
+</SbDialog>
+
+@code {
+    private async Task OnPinToggled(AvailableShortcutDto item, bool pinned)
+    {
+        await TogglePinAsync(item, pinned);
+    }
+
+    private void OnManageOpenChanged(bool open)
+    {
+        IsManageOpen = open;
+        if (!open)
+        {
+            ClearShortcutSearch();
+        }
+    }
+
+    private void CloseManage()
+    {
+        OnManageOpenChanged(false);
+    }
+
+    private void ClearShortcutSearch()
+    {
+        ShortcutSearchQuery = string.Empty;
+    }
+}

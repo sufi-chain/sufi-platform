@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.SufiCom</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.SufiCom.HttpApi</PackageId>
+    <Description>Communication HTTP API layer.</Description>
+  </PropertyGroup>  <ItemGroup>
+        <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Core\SufiChain.SufiPlatform.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.AspNetCore.Mvc\SufiChain.SufiPlatform.AspNetCore.Mvc.csproj" />
+  </ItemGroup>
+<ItemGroup>
+        <ProjectReference Include="../SufiChain.SufiPlatform.SufiCom.Application.Contracts/SufiChain.SufiPlatform.SufiCom.Application.Contracts.csproj" />
+  </ItemGroup>
+</Project>

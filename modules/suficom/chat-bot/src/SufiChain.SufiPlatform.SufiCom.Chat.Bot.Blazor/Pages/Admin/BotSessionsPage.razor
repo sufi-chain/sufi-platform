@@ -1,0 +1,52 @@
+@page "/panel/admin/communications/chat-bot/bots/{BotId:guid}/sessions"
+@attribute [Authorize(ChatBotPermissions.Sessions.View)]
+@inherits ChatBotComponentBase
+
+<div dir="@LayoutDir">
+    <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="Back">@L["Action:Back"]</SbButton>
+    <SbHeading Level="4">@L["Page:Sessions"]</SbHeading>
+    @if (_sessions.Count == 0)
+    {
+        <SbEmptyState Title="@L["Page:Sessions"]" Description="@L["Empty:Sessions"]" />
+    }
+    <SbDataGrid TItem="BotSessionStateDto"
+                Items="@_sessions"
+                PageIndex="0"
+                PageSize="@Math.Max(_sessions.Count, 1)"
+                TotalCount="@_sessions.Count"
+                KeySelector="@(item => item.Id.ToString())">
+        <ChildContent>
+            <SbColumn TItem="BotSessionStateDto" Title="@L["Field:Created"]">
+                <CellTemplate Context="cell">@cell.Item.CreationTime.ToLocalTime().ToString("g")</CellTemplate>
+            </SbColumn>
+            <SbColumn TItem="BotSessionStateDto" Title="@L["Field:Status"]">
+                <CellTemplate Context="cell">@L[$"Status:{cell.Item.Status}"]</CellTemplate>
+            </SbColumn>
+            <SbColumn TItem="BotSessionStateDto" Title="@L["Field:StepKey"]">
+                <CellTemplate Context="cell">@cell.Item.CurrentStepKey</CellTemplate>
+            </SbColumn>
+            <SbColumn TItem="BotSessionStateDto" Title="@L["Action:ViewConversation"]" Sortable="false">
+                <CellTemplate Context="cell">
+                    @if (cell.Item.ChatSessionId != Guid.Empty)
+                    {
+                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => OpenConversation(cell.Item.ChatSessionId))">
+                            @L["Action:ViewConversation"]
+                        </SbButton>
+                    }
+                </CellTemplate>
+            </SbColumn>
+            <SbColumn TItem="BotSessionStateDto" Title="@L["Action:Handoff"]" Sortable="false">
+                <CellTemplate Context="cell">
+                    @if (cell.Item.Status is not (BotSessionStatus.Completed or BotSessionStatus.Closed or BotSessionStatus.HandedOff))
+                    {
+                        <AuthorizeView Policy="@ChatBotPermissions.Sessions.Handoff">
+                            <Authorized>
+                                <SbButton Size="SbSize.Sm" OnClick="@(() => HandOffAsync(cell.Item.Id))">@L["Action:Handoff"]</SbButton>
+                            </Authorized>
+                        </AuthorizeView>
+                    }
+                </CellTemplate>
+            </SbColumn>
+        </ChildContent>
+    </SbDataGrid>
+</div>

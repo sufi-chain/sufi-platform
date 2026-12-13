@@ -1,0 +1,100 @@
+/*
+ * SbIconButton is a child component: scoped rules need ::deep or the
+ * composer tool chrome never overrides sb-icon-button--md sizing.
+ */
+::deep .hooshvare-composer-shortcut-button.sb-icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--chat-composer-tool-size, 2.75rem);
+    height: var(--chat-composer-tool-size, 2.75rem);
+    min-width: var(--chat-composer-tool-size, 2.75rem);
+    min-height: var(--chat-composer-tool-size, 2.75rem);
+    padding: 0;
+    border: none;
+    border-radius: var(--sb-radius-md, 0.5rem);
+    color: var(--sb-color-primary-text);
+    background: color-mix(in srgb, var(--sb-color-primary) 12%, transparent);
+    cursor: pointer;
+}
+
+@media (pointer: fine) {
+    ::deep .hooshvare-composer-shortcut-button.sb-icon-button {
+        width: 2rem;
+        height: 2rem;
+        min-width: 2rem;
+        min-height: 2rem;
+        border-radius: 999px;
+    }
+}
+
+::deep .hooshvare-composer-shortcut-button.sb-icon-button:hover:not(:disabled),
+::deep .hooshvare-composer-shortcut-button.sb-icon-button[aria-expanded="true"] {
+    background: color-mix(in srgb, var(--sb-color-primary) 22%, transparent);
+}
+
+::deep .hooshvare-composer-shortcut-button.sb-icon-button:focus-visible {
+    outline: 2px solid var(--sb-color-primary);
+    outline-offset: 2px;
+}
+
+::deep .hooshvare-composer-shortcut-button.sb-icon-button:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+::deep .hooshvare-composer-shortcut-menu {
+    min-width: 12rem;
+    max-width: 20rem;
+}
+
+.hooshvare-composer-shortcut-menu__empty {
+    padding: var(--sb-space-2) var(--sb-space-3);
+    color: var(--sb-color-muted);
+    font-size: var(--sb-font-size-sm);
+}
+
+::deep .sb-menu-item.hooshvare-composer-shortcut-menu__manage {
+    margin-block-start: var(--sb-space-2);
+    padding-block-start: var(--sb-space-2);
+    border-block-start: 1px solid var(--sb-color-border);
+    color: var(--sb-color-primary);
+    font-weight: var(--sb-font-weight-semibold, 600);
+}
+
+::deep .sb-menu-item.hooshvare-composer-shortcut-menu__manage .sb-menu-item__icon {
+    color: var(--sb-color-primary);
+}
+
+::deep .sb-menu-item.hooshvare-composer-shortcut-menu__manage:hover:not(.sb-menu-item--disabled),
+::deep .sb-menu-item.hooshvare-composer-shortcut-menu__manage:focus {
+    background: color-mix(in srgb, var(--sb-color-primary) 12%, transparent);
+}
+
+.hooshvare-composer-shortcut-manage__hint {
+    margin: 0 0 var(--sb-space-3);
+    color: var(--sb-color-muted);
+    font-size: var(--sb-font-size-sm);
+}
+
+.hooshvare-composer-shortcut-manage__list,
+.hooshvare-composer-shortcut-manage__add {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sb-space-2);
+}
+
+.hooshvare-composer-shortcut-manage__row,
+.hooshvare-composer-shortcut-manage__add {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--sb-space-2);
+}
+
+.hooshvare-composer-shortcut-manage__row ::deep .sb-text-field,
+.hooshvare-composer-shortcut-manage__add ::deep .sb-text-field {
+    flex: 1 1 auto;
+    min-width: 0;
+}

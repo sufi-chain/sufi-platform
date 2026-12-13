@@ -1,0 +1,90 @@
+.hooshvare-agent-form {
+    width: 100%;
+    min-height: calc(100dvh - 11rem);
+}
+
+.hooshvare-agent-form > ::deep .sb-card {
+    min-height: calc(100dvh - 11rem);
+}
+
+.hooshvare-agent-form ::deep .sb-stepper {
+    min-height: calc(100dvh - 14rem);
+}
+
+.hooshvare-agent-form ::deep .sb-text-field,
+.hooshvare-agent-form ::deep .sb-autocomplete,
+.hooshvare-agent-form ::deep .sb-time-picker,
+.hooshvare-agent-form ::deep .sb-textarea {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.hooshvare-agent-form__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.hooshvare-agent-form__error {
+    margin: 0.35rem 0 0;
+    color: var(--sb-color-danger, var(--sb-color-error));
+    font-size: 0.875rem;
+}
+
+@media (min-width: 64rem) {
+    .hooshvare-agent-form ::deep .sb-stepper {
+        display: grid;
+        grid-template-columns: 14rem minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) auto;
+        column-gap: 2rem;
+        align-items: stretch;
+    }
+
+    .hooshvare-agent-form ::deep .sb-stepper__steps {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.25rem;
+    }
+
+    .hooshvare-agent-form ::deep .sb-stepper__step {
+        flex: none;
+        flex-direction: row;
+        align-items: center;
+        width: 100%;
+    }
+
+    .hooshvare-agent-form ::deep .sb-stepper__step-button {
+        flex-direction: row;
+        align-items: center;
+        text-align: start;
+        width: 100%;
+    }
+
+    .hooshvare-agent-form ::deep .sb-stepper__connector {
+        display: none;
+    }
+
+    .hooshvare-agent-form ::deep .sb-stepper__content {
+        grid-column: 2;
+        grid-row: 1;
+        margin-top: 0;
+        min-width: 0;
+    }
+
+    .hooshvare-agent-form ::deep .sb-stepper__navigation {
+        grid-column: 2;
+        grid-row: 2;
+        margin-top: auto;
+    }
+}
+
+@media (min-width: 48rem) {
+    .hooshvare-agent-form__row--clock {
+        grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+        align-items: end;
+    }
+}

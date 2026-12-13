@@ -1,0 +1,20 @@
+@inherits CMSComponentBase
+
+@if (Review.Current != null && !Review.CanvasClaimed)
+{
+    <section class="cms-change-review-host" aria-label="@L["CmsReview:Compare"]">
+        <CmsChangeReviewBar />
+        @if (_previewPageId is Guid previewId)
+        {
+            <CmsPreviewStage @ref="_stage"
+                             @key="previewId"
+                             PageId="@previewId"
+                             Culture="@Review.Current.Culture"
+                             Class="cms-change-review-host__stage" />
+        }
+        else if (_resolved)
+        {
+            <SbText Color="SbColor.Muted" Class="cms-change-review-host__empty">@L["CmsReview:NoPreview"]</SbText>
+        }
+    </section>
+}

@@ -1,0 +1,38 @@
+@namespace SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Components
+@inherits AIHooshvarePublicComponentBase
+@implements IDisposable
+@using Microsoft.AspNetCore.Components.Authorization
+@using SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Launchers
+@using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare
+@using SufiChain.SufiPlatform.UI.Layout
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager Navigation
+@inject IHooshvareCatalogAppService Catalog
+@inject GlobalAiLauncherState LauncherState
+@inject IAiLauncherSuppression LauncherGate
+
+@if (_visible && _related.Count > 0)
+{
+    <HooshvareGlobalLauncherView Visible="true"
+                                 DockLeft="@_dockLeft"
+                                 DrawerOpen="@LauncherState.IsOpen"
+                                 Agents="@_related"
+                                 Selected="@_selected"
+                                 OpenLabel="@L["Hooshvare:GlobalLauncher"]"
+                                 CloseLabel="@L["Hooshvare:GlobalLauncherClose"]"
+                                 AgentsTitle="@L["Hooshvare:GlobalAgents"]"
+                                 EmptyLabel="@L["Hooshvare:GlobalAgentsEmpty"]"
+                                 Loading="@_loading"
+                                 LoadingLabel="@L["Hooshvare:GlobalAgentsLoading"]"
+                                 BackLabel="@L["Hooshvare:GlobalAllAgents"]"
+                                 OnToggle="Toggle"
+                                 OnSelect="Select"
+                                 OnBack="Back">
+        <Chat>
+            @if (_selected != null)
+            {
+                <HooshvareGlobalPageChat Hooshvare="_selected" PagePath="@_path" />
+            }
+        </Chat>
+    </HooshvareGlobalLauncherView>
+}

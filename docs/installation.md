@@ -43,7 +43,7 @@ Use the wizard to choose:
 - solution name, such as `MyCompany.MyProduct`
 - solution kind: single or layered
 - database provider: MongoDB or EF Core
-- multi-tenancy: yes or no
+- open-source hosts stay single-organization (the wizard does not ask about tenants)
 - optional modules
 
 ### Non-interactive mode
@@ -54,7 +54,6 @@ sufi new MyCompany.MyProduct \
   --database ef \
   --ef-provider postgresql \
   --tiered \
-  --multi-tenancy \
   --modules file-manager,audit-logging
 ```
 
@@ -100,7 +99,7 @@ dotnet run
 
 ## Step 5: Explore the generated project
 
-Most generated solutions include authentication, identity management, optional multi-tenancy, audit logging, settings, localization, Blazor UI with SufiTheme, and Docker support.
+Most generated solutions include authentication, identity management, audit logging, settings, localization, Blazor UI with SufiTheme, and Docker support. They run as one organization. Multi-tenant onboarding is available through hosted Sufi Cloud SaaS or a custom Enterprise license at [sufichain.com](https://sufichain.com).
 
 ## Common commands
 

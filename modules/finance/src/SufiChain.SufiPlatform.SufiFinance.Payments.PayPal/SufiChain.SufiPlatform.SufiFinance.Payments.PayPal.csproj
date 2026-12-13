@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Payment provider plugin: depends on Payments.Domain (SPI) ONLY — see SUFIFINANCE-PAYMENTS-SPEC.md -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.SufiFinance.Payments.PayPal</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.SufiFinance.Payments.PayPal</PackageId>
+    <Description>SufiFinance payment provider: PayPal.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Payments.Domain/SufiChain.SufiPlatform.SufiFinance.Payments.Domain.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="$(AspNetCoreVersion)" />
+  </ItemGroup>
+</Project>

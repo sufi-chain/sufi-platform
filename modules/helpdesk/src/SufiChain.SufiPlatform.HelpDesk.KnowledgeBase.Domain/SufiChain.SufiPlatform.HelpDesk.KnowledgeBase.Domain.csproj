@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.HelpDesk.KnowledgeBase</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Domain</PackageId>
+    <Description>KnowledgeBase domain layer.</Description>
+  </PropertyGroup>  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Core\SufiChain.SufiPlatform.Core.csproj" />
+    <PackageReference Include="Volo.Abp.Ddd.Domain" Version="$(AbpVersion)" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.SufiAI.Abstractions\SufiChain.SufiPlatform.SufiAI.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\tags\src\SufiChain.SufiPlatform.Tags.Domain\SufiChain.SufiPlatform.Tags.Domain.csproj" />
+    <ProjectReference Include="..\..\..\menus\src\SufiChain.SufiPlatform.Menus.Domain\SufiChain.SufiPlatform.Menus.Domain.csproj" />
+  </ItemGroup>
+<ItemGroup>
+    <PackageReference Include="LibGit2Sharp" Version="0.31.0" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.HelpDesk.Domain/SufiChain.SufiPlatform.HelpDesk.Domain.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Domain.Shared/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Domain.Shared.csproj" />
+  </ItemGroup>
+</Project>

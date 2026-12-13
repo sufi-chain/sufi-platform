@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.HelpDesk.KnowledgeBase</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.HttpApi</PackageId>
+    <Description>KnowledgeBase HTTP API.</Description>
+  </PropertyGroup>  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Core\SufiChain.SufiPlatform.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.AspNetCore.Mvc\SufiChain.SufiPlatform.AspNetCore.Mvc.csproj" />
+    <ProjectReference Include="..\..\..\tags\src\SufiChain.SufiPlatform.Tags.Application.Contracts\SufiChain.SufiPlatform.Tags.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\file-manager\src\SufiChain.SufiPlatform.FileManager.Application.Contracts\SufiChain.SufiPlatform.FileManager.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\menus\src\SufiChain.SufiPlatform.Menus.HttpApi\SufiChain.SufiPlatform.Menus.HttpApi.csproj" />
+  </ItemGroup>
+<ItemGroup>
+    <ProjectReference Include="../SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Application.Contracts/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Application.Contracts.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.HelpDesk.Application.Contracts/SufiChain.SufiPlatform.HelpDesk.Application.Contracts.csproj" />
+  </ItemGroup>
+</Project>

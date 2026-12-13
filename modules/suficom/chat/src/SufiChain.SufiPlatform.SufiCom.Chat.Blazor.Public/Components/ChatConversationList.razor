@@ -1,0 +1,113 @@
+@inherits ChatPublicComponentBase
+
+<div class="chat-conversation-list @Class">
+    @if (ListHeader != null)
+    {
+        <div class="chat-conversation-list__header">
+            @ListHeader
+        </div>
+    }
+    else
+    {
+        <div class="chat-conversation-list__header">
+            <SbHeading Level="6">@L["Messenger:Conversations"]</SbHeading>
+        </div>
+    }
+
+    @if (ConversationListSections != null)
+    {
+        <div class="chat-conversation-list__sections">
+            @ConversationListSections
+        </div>
+    }
+
+    @if (IsLoading)
+    {
+        <div class="chat-conversation-list__loading">
+            <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@L["Messenger:Loading"]</SbText>
+        </div>
+    }
+    else if (!Sessions.Any())
+    {
+        @if (EmptyTemplate != null)
+        {
+            @EmptyTemplate
+        }
+        else
+        {
+            <div class="chat-conversation-list__empty">
+                <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@L["Messenger:SelectConversationDescription"]</SbText>
+            </div>
+        }
+    }
+    else
+    {
+        <ul class="chat-conversation-list__items">
+            @foreach (var session in Sessions)
+            {
+                <li class="chat-conversation-list__item @(IsSelected(session) ? "chat-conversation-list__item--selected" : string.Empty)">
+                    <div class="chat-conversation-list__item-row">
+                        <SbButton Variant="SbButtonVariant.Ghost"
+                                  FullWidth="true"
+                                  Class="chat-conversation-list__item-button"
+                                  OnClick="@(() => SelectSessionAsync(session))">
+                            <div class="chat-conversation-list__item-layout">
+                                <div class="chat-conversation-list__item-avatar chat-conversation-list__item-avatar--@GetSessionAvatarVariant(session)"
+                                     aria-hidden="true">
+                                    @if (ShouldShowSessionIconAvatar(session))
+                                    {
+                                        <SbIcon Name="@GetSessionIconName(session)" Size="SbSize.Sm" />
+                                    }
+                                    else
+                                    {
+                                        <span class="chat-conversation-list__item-avatar-initials">@GetSessionInitials(session)</span>
+                                    }
+                                </div>
+
+                                @if (ItemTemplate != null)
+                                {
+                                    @ItemTemplate(session)
+                                }
+                                else
+                                {
+                                    <div class="chat-conversation-list__item-body">
+                                        <div class="chat-conversation-list__item-title">
+                                            <SbText Weight="SbFontWeight.Medium" Truncate="true" dir="auto">@GetSessionTitle(session)</SbText>
+                                        </div>
+                                        <div class="chat-conversation-list__item-meta">
+                                            @if (session.Status == ChatSessionStatus.Closed)
+                                            {
+                                                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted" dir="auto">
+                                                    @L["Messenger:ClosedSessionShort"]
+                                                </SbText>
+                                            }
+                                            else if (session.LastMessageTime.HasValue)
+                                            {
+                                                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted" dir="auto">
+                                                    @FormatDateTime(session.LastMessageTime.Value)
+                                                </SbText>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </SbButton>
+                        @if (ItemTrailing != null)
+                        {
+                            <div class="chat-conversation-list__item-trailing" @onclick:stopPropagation="true">
+                                @ItemTrailing(session)
+                            </div>
+                        }
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+
+    @if (ListFooter != null)
+    {
+        <div class="chat-conversation-list__footer">
+            @ListFooter
+        </div>
+    }
+</div>

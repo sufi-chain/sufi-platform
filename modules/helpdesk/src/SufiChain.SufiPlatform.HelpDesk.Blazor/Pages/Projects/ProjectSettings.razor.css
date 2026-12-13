@@ -1,0 +1,46 @@
+@media (max-width: 768px) {
+    .public-access-section {
+        min-width: 0;
+    }
+
+    .public-access-link-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .public-access-link-actions ::deep a,
+    .public-access-link-actions ::deep button {
+        width: 100%;
+    }
+
+    .public-access-languages table,
+    .public-access-languages tbody,
+    .public-access-languages tr,
+    .public-access-languages td {
+        display: block;
+        width: 100%;
+    }
+
+    .public-access-languages thead {
+        display: none;
+    }
+
+    .public-access-languages td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+
+    .public-access-languages tr {
+        border: 1px solid var(--sb-border-color, var(--sb-color-border));
+        border-radius: 0.5rem;
+        padding: 0.75rem;
+        margin-bottom: 0.75rem;
+    }
+}
+
+.project-settings-assignment--editing {
+    border-color: var(--sb-primary, var(--sb-color-primary));
+    box-shadow: 0 0 0 1px var(--sb-primary, var(--sb-color-primary));
+}

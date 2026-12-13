@@ -1,0 +1,37 @@
+@inherits ChatBotComponentBase
+
+<div dir="@LayoutDir">
+    @if (!string.IsNullOrWhiteSpace(_startError))
+    {
+        <SbText Color="SbColor.Danger">@_startError</SbText>
+    }
+    else if (_turn is { StepCount: > 0 })
+    {
+        <SbText Variant="SbTextVariant.Caption">@L["Step:Progress"] @_turn.StepNumber / @_turn.StepCount</SbText>
+    }
+    <SbStack Gap="3">
+        @if (_turn is { StepCount: > 0 })
+        {
+            @foreach (var item in _turn.Transcript)
+            {
+                @if (item.Card != null)
+                {
+                    <InteractionCard Prompt="@item.Card.Prompt"
+                                     MessageId="@item.Card.MessageId"
+                                     AllowCustomAnswer="@item.Card.AllowCustomAnswer"
+                                     FileId="@(item.Card.StepType == BotIntakeStepType.FileUpload)"
+                                     IsAnswered="@item.Card.IsAnswered"
+                                     SelectedReplyValue="@item.Card.SelectedReplyValue"
+                                     AnswerText="@item.Card.AnswerText"
+                                     Replies="@ToReplies(item.Card)"
+                                     Disabled="@item.Card.IsAnswered"
+                                     OnAnswer="@(answer => AnswerAsync(item.Card, answer))" />
+                }
+                else if (!string.IsNullOrWhiteSpace(item.Body))
+                {
+                    <SbText Color="@(item.FromVisitor ? SbColor.Primary : SbColor.Default)">@item.Body</SbText>
+                }
+            }
+        }
+    </SbStack>
+</div>

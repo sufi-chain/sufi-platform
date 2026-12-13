@@ -1,0 +1,95 @@
+using SufiChain.SufiPlatform.HelpDesk.Features;
+using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Hooshvare;
+using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
+using SufiChain.SufiPlatform.Data;
+using SufiChain.SufiPlatform.Localization;
+using Volo.Abp.Data;
+using Volo.Abp.DependencyInjection;
+
+namespace SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Data;
+
+public class HelpDeskKbDraftHooshvareDataSeedContributor : IDataSeedContributor, ITransientDependency, IPlatformHooshvareSeedSource
+{
+    protected IPlatformHooshvareDefinitionSeeder Seeder { get; }
+    protected HooshvareLocalizedShortcutPromptsBuilder ShortcutPromptsBuilder { get; }
+    protected ILocalizationTextSeeder LocalizationTextSeeder { get; }
+
+    public HelpDeskKbDraftHooshvareDataSeedContributor(
+        IPlatformHooshvareDefinitionSeeder seeder,
+        HooshvareLocalizedShortcutPromptsBuilder shortcutPromptsBuilder,
+        ILocalizationTextSeeder localizationTextSeeder)
+    {
+        Seeder = seeder;
+        ShortcutPromptsBuilder = shortcutPromptsBuilder;
+        LocalizationTextSeeder = localizationTextSeeder;
+    }
+
+    public virtual IReadOnlyList<PlatformHooshvareSeedSnapshot> GetSnapshots()
+    {
+        var hooshvareKey = HelpDeskKbDraftHooshvareKeys.Key;
+        var shortcutKeys = HelpDeskKbDraftHooshvareKeys.ShortcutIds
+            .Select(id => BusinessLocalizationKeys.HooshvareShortcut(hooshvareKey, id))
+            .ToList();
+
+        return
+        [
+            new PlatformHooshvareSeedSnapshot
+            {
+                Key = hooshvareKey,
+                Texts = HelpDeskKbDraftHooshvareSeedTexts.Texts,
+                Definition = new PlatformHooshvareSeedDefinition
+        {
+            Key = hooshvareKey,
+            SourceModule = "HelpDesk.KnowledgeBase",
+            RequiredFeatureName = HelpDeskFeatures.Names.TicketingAiSuggestions,
+            DefaultEnabled = true,
+            LocalizationResourceName = HelpDeskKbDraftHooshvareKeys.LocalizationResourceName,
+            DisplayName = BusinessLocalizationKeys.HooshvareDisplayName(hooshvareKey),
+            Kind = HooshvareKind.Copilot,
+            Purpose = "KbDraft",
+            PersistChatSession = false,
+            IsPublic = false,
+            EntityVersion = HelpDeskKbDraftHooshvareKeys.EntityVersion,
+            SystemPrompt = BusinessLocalizationKeys.HooshvareSystemPrompt(hooshvareKey),
+            RuntimeOptions = new HooshvareRuntimeOptions
+            {
+                UseRag = true,
+                RagTopK = 5,
+                RagSourceName = HooshvareRagSourceNames.HelpDeskKnowledgeBase,
+                RagFilterByProjectId = true,
+                UseMcpTools = false
+            },
+            ShortcutPromptsJson = ShortcutPromptsBuilder.BuildKeysJson(
+                HelpDeskKbDraftHooshvareKeys.LocalizationResourceName,
+                shortcutKeys,
+                defaultCulture: "fa"),
+            ShortcutCapabilities = shortcutKeys.ToDictionary(
+                key => key,
+                _ => HooshvareShortcutCapability.Rag,
+                StringComparer.Ordinal),
+            RequiredContextKeys =
+            [
+                HelpDeskKbDraftHooshvareKeys.Context.ProjectId,
+                HelpDeskKbDraftHooshvareKeys.Context.TicketId,
+                HelpDeskKbDraftHooshvareKeys.Context.Subject,
+                HelpDeskKbDraftHooshvareKeys.Context.Thread
+            ]
+                }
+            }
+        ];
+    }
+
+    public virtual async Task SeedAsync(DataSeedContext context)
+    {
+        foreach (var snapshot in GetSnapshots())
+        {
+            await PlatformHooshvareLocalizationSeeder.SeedAsync(
+                LocalizationTextSeeder,
+                snapshot.Definition.LocalizationResourceName!,
+                snapshot.Key,
+                snapshot.Texts!,
+                context.TenantId);
+            await Seeder.SeedAsync(snapshot.Definition, context);
+        }
+    }
+}

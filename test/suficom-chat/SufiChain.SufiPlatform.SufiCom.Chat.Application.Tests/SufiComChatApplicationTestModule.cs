@@ -5,6 +5,9 @@ using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
+using SufiChain.SufiPlatform.SufiAI;
+using SufiChain.SufiPlatform.SufiAI.EntityFrameworkCore;
+using SufiChain.SufiPlatform.SufiAI.Hooshvare.EntityFrameworkCore;
 using SufiChain.SufiPlatform.SufiCom.Channels;
 using SufiChain.SufiPlatform.SufiCom.Channels.Telegram;
 using SufiChain.SufiPlatform.SufiCom.Chat.Application.Messages;
@@ -27,6 +30,8 @@ namespace SufiChain.SufiPlatform.SufiCom.Chat;
     typeof(SufiComChatTestBaseModule),
     typeof(SufiComChatApplicationModule),
     typeof(SufiComChatEntityFrameworkCoreModule),
+    typeof(SufiAIHooshvareEntityFrameworkCoreModule),
+    typeof(SufiAIEntityFrameworkCoreModule),
     typeof(SufiComChannelsModule),
     typeof(SufiComChannelsTelegramModule),
     typeof(AbpEntityFrameworkCoreSqliteModule),
@@ -48,6 +53,14 @@ public class SufiComChatApplicationTestModule : AbpModule
                 configuration.DbContextOptions.UseSqlite(_sqliteConnection, contextOwnsConnection: false);
             });
             options.Configure<SettingsDbContext>(configuration =>
+            {
+                configuration.DbContextOptions.UseSqlite(_sqliteConnection, contextOwnsConnection: false);
+            });
+            options.Configure<AIHooshvareDbContext>(configuration =>
+            {
+                configuration.DbContextOptions.UseSqlite(_sqliteConnection, contextOwnsConnection: false);
+            });
+            options.Configure<AIDbContext>(configuration =>
             {
                 configuration.DbContextOptions.UseSqlite(_sqliteConnection, contextOwnsConnection: false);
             });
@@ -95,6 +108,20 @@ public class SufiComChatApplicationTestModule : AbpModule
 
         using var settingsContext = new SettingsDbContext(settingsOptions);
         settingsContext.GetService<IRelationalDatabaseCreator>().CreateTables();
+
+        var hooshvareOptions = new DbContextOptionsBuilder<AIHooshvareDbContext>()
+            .UseSqlite(connection, contextOwnsConnection: false)
+            .Options;
+
+        using var hooshvareContext = new AIHooshvareDbContext(hooshvareOptions);
+        hooshvareContext.GetService<IRelationalDatabaseCreator>().CreateTables();
+
+        var aiOptions = new DbContextOptionsBuilder<AIDbContext>()
+            .UseSqlite(connection, contextOwnsConnection: false)
+            .Options;
+
+        using var aiContext = new AIDbContext(aiOptions);
+        aiContext.GetService<IRelationalDatabaseCreator>().CreateTables();
 
         return connection;
     }

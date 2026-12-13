@@ -1,0 +1,47 @@
+@inherits CMSComponentBase
+
+<SbDrawer Open="@Open" OpenChanged="@OnDrawerOpenChanged" Placement="SbDrawerPlacement.End" Width="min(56rem, 100vw)" Title="@L["CmsCode:Title"]">
+    <ChildContent>
+        @if (_draft.MountEditors)
+        {
+            <SbStack Direction="SbStackDirection.Column" Gap="2">
+                <SbTabs ActiveTab="@_draft.Tab" ActiveTabChanged="@OnTabChanged">
+                    <SbTab Id="html" Label="@L["CmsCode:Html"]" />
+                    <SbTab Id="css" Label="@L["CmsCode:Css"]" />
+                    <SbTab Id="js" Label="@L["CmsCode:Js"]" />
+                </SbTabs>
+
+                @switch (_draft.Tab)
+                {
+                    case "css":
+                        @if (!AllowPageStyles)
+                        {
+                            <SbAlert Severity="SbAlertSeverity.Info" Dense="true">@L["CmsCode:PageStylesDisabled"]</SbAlert>
+                        }
+                        <SbCodeEditor @key="@($"css-{_draft.EditorSession}")" Value="@_draft.Css" ValueChanged="@OnCssChanged" Language="SbCodeLanguage.Css" ReadOnly="@(ReadOnly || !AllowPageStyles)" MinHeight="60vh" EditorAriaLabel="@L["CmsCode:Css"]" />
+                        break;
+                    case "js":
+                        @if (!CanEditScripts)
+                        {
+                            <SbAlert Severity="SbAlertSeverity.Info" Dense="true">@L["CmsCode:ScriptsReadOnly"]</SbAlert>
+                        }
+                        <SbCodeEditor @key="@($"js-{_draft.EditorSession}")" Value="@_draft.Js" ValueChanged="@OnJsChanged" Language="SbCodeLanguage.JavaScript" ReadOnly="@(ReadOnly || !CanEditScripts)" MinHeight="60vh" EditorAriaLabel="@L["CmsCode:Js"]" />
+                        break;
+                    default:
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsCode:HtmlHint"]</SbText>
+                        <SbCodeEditor @key="@($"html-{_draft.EditorSession}")" Value="@_draft.Html" ValueChanged="@OnHtmlChanged" Language="SbCodeLanguage.Html" AutoCloseTags="false" ReadOnly="@ReadOnly" WordWrap="true" MinHeight="60vh" EditorAriaLabel="@L["CmsCode:Html"]" />
+                        break;
+                }
+            </SbStack>
+        }
+    </ChildContent>
+    <Footer>
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseAsync">@L["Close"]</SbButton>
+            @if (!ReadOnly)
+            {
+                <SbButton Color="SbColor.Primary" OnClick="@SaveAsync" Loading="@Saving" Disabled="@(!IsDirty)">@L["CmsCode:SaveDraft"]</SbButton>
+            }
+        </SbStack>
+    </Footer>
+</SbDrawer>

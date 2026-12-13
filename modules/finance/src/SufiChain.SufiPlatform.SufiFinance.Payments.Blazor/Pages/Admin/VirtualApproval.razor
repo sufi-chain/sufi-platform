@@ -1,0 +1,22 @@
+@page "/panel/admin/finance/payments/virtual"
+@attribute [Authorize(Policy = SufiFinancePaymentsPermissions.Admin)]
+@inherits SufiFinancePaymentsComponentBase
+
+<SbContainer MaxWidth="SbContainerMaxWidth.Md">
+    <SbCard>
+        <Header><SbHeading Level="4">@L["Payments:VirtualApproval"]</SbHeading></Header>
+        <ChildContent>
+            <SbStack Direction="SbStackDirection.Column" Gap="3">
+                <SbTextField @bind-Value="_trackingNumberText" Label="@L["Payments:TrackingNumber"]" />
+                <SbStack Direction="SbStackDirection.Row" Gap="2">
+                    <SbButton Color="SbColor.Success" OnClick="@ApproveAsync" Loading="@IsOperationLoading(LoadingKeys.Decide)">@L["Payments:Approve"]</SbButton>
+                    <SbButton Color="SbColor.Danger" Variant="SbButtonVariant.Outline" OnClick="@RejectAsync" Loading="@IsOperationLoading(LoadingKeys.Decide)">@L["Payments:Reject"]</SbButton>
+                </SbStack>
+                @if (_payment is not null)
+                {
+                    <SbAlert Severity="@GetSeverity(_payment.Status)">@L[$"PaymentStatus:{_payment.Status}"]</SbAlert>
+                }
+            </SbStack>
+        </ChildContent>
+    </SbCard>
+</SbContainer>

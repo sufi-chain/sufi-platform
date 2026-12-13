@@ -1,0 +1,8 @@
+@inherits AIHooshvarePublicComponentBase
+
+@if (Usage != null && !HideWhenNormal)
+{
+    <SbBadge Color="@BadgeColor" Size="SbSize.Sm">
+        @L["Hooshvare:ContextShort"] @Usage.UsedPercent.ToString("0.#")%
+    </SbBadge>
+}

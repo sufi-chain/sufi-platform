@@ -1,0 +1,118 @@
+@inherits TicketingComponentBase
+@using SufiChain.SufiBlazor.Components.Conversation
+@using SufiChain.SufiBlazor.Components.Maps
+
+<div class="ticket-comment-composer @Class">
+    @if (AttachOnly)
+    {
+        <div @ref="_shellRef" class="ticket-comment-composer__shell-host">
+            @if (ShowFileAttach)
+            {
+                <TicketComposerAttachmentMenu ShellRef="_shellRef"
+                                              PhotoInputId="@_photoInputId"
+                                              DocumentInputId="@_documentInputId"
+                                              AllowFiles="true"
+                                              AllowLocation="false"
+                                              OnLocationRequested="@ShareLocationAsync" />
+            }
+            @if (_pendingUiItems.Count > 0)
+            {
+                <div class="sb-conversation-composer__pending">
+                    @foreach (var item in _pendingUiItems)
+                    {
+                        <span class="sb-conversation-composer__chip">
+                            <span>@item.Label</span>
+                            <button type="button"
+                                    class="sb-conversation-composer__chip-remove"
+                                    @onclick="() => OnRemovePendingAsync(item)">
+                                ×
+                            </button>
+                        </span>
+                    }
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+    <div @ref="_shellRef" class="ticket-comment-composer__shell-host">
+        <SbConversationComposer Value="@_draft"
+                                ValueChanged="OnDraftChangedAsync"
+                                Placeholder="@(IsInternalNote ? L["Ticketing:InternalNote"] : L["Ticketing:PublicReply"])"
+                                IsDisabled="@IsDisabled"
+                                CanSend="@CanSend"
+                                ShowDefaultSend="true"
+                                SendLabel="@(IsInternalNote ? L["Ticketing:InternalNote"] : L["Ticketing:PublicReply"])"
+                                PendingItems="@_pendingUiItems"
+                                OnRemovePending="OnRemovePendingAsync"
+                                OnSend="OnShellSendAsync"
+                                Class="ticket-comment-composer__conversation">
+            <StartActions>
+                @if (ShowInternalNoteToggle)
+                {
+                    <SbIconButton Size="SbSize.Sm"
+                                  Variant="@(IsInternalNote ? SbButtonVariant.Solid : SbButtonVariant.Ghost)"
+                                  Color="@(IsInternalNote ? SbColor.Warning : SbColor.Default)"
+                                  Title="@L["Ticketing:InternalNote"]"
+                                  AriaLabel="@L["Ticketing:InternalNote"]"
+                                  OnClick="ToggleInternalNoteAsync">
+                        <Icon><SbIcon Name="lock" Size="SbSize.Sm" /></Icon>
+                    </SbIconButton>
+                }
+                @if (ShowFileAttach || AllowLocation)
+                {
+                    <TicketComposerAttachmentMenu ShellRef="_shellRef"
+                                                  PhotoInputId="@_photoInputId"
+                                                  DocumentInputId="@_documentInputId"
+                                                  AllowFiles="@ShowFileAttach"
+                                                  AllowLocation="@AllowLocation"
+                                                  OnLocationRequested="@ShareLocationAsync" />
+                }
+            </StartActions>
+            <OverflowActions>
+                @OverflowActions
+            </OverflowActions>
+            <EndActions>
+                @TrailingActions
+            </EndActions>
+            <FooterContent>
+                @if (_isBusy)
+                {
+                    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+                        @L["Ticketing:ComposerWorking"]
+                    </SbText>
+                }
+            </FooterContent>
+        </SbConversationComposer>
+    </div>
+    }
+
+    @if (!AttachOnly)
+    {
+        <SbMapPicker @bind-Open="_locationPickerOpen"
+                     Value="_locationDraft"
+                     ValueChanged="OnLocationDraftChangedAsync"
+                     OnConfirm="HandleLocationConfirmedAsync"
+                     Title="@L["Ticketing:Location"]"
+                     ConfirmText="@L["Ticketing:ShareLocation"]"
+                     ShowSearch="true"
+                     ShowGeolocate="true" />
+    }
+</div>
+
+<input type="file"
+       id="@_photoInputId"
+       @ref="_photoInputRef"
+       accept="image/*,video/*"
+       class="ticket-comment-composer__hidden-input"
+       hidden
+       multiple
+       @onchange="OnPhotoInputChangedAsync" />
+<input type="file"
+       id="@_documentInputId"
+       @ref="_documentInputRef"
+       accept=".pdf,.doc,.docx,.txt,.md,application/pdf"
+       class="ticket-comment-composer__hidden-input"
+       hidden
+       multiple
+       @onchange="OnDocumentInputChangedAsync" />

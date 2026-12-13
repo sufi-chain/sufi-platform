@@ -1,0 +1,116 @@
+@inherits LiveChatComponentBase
+@using Microsoft.Extensions.Localization
+@using SufiChain.SufiBlazor.Localization
+@inject IStringLocalizer<SufiBlazorResource> BlazorText
+
+<div class="livechat-inboxes-tab">
+<SbStack Direction="SbStackDirection.Column" Gap="3">
+    @if (!_loaded)
+    {
+        <SbLoadingSkeleton Preset="SbLoadingSkeletonPreset.Cards" Count="3" Label="@L["Loading"]" />
+    }
+    else if (_loadFailed)
+    {
+        <div role="alert">
+            <span>@L["DataLoadFailed"]</span>
+            <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@LoadAsync">@L["Retry"]</SbButton>
+        </div>
+    }
+    else if (Inboxes.Count == 0)
+    {
+        <SbEmptyState Title="@L["LiveChat:InboxesEmptyTitle"]" Description="@L["LiveChat:InboxesEmptyDescription"]">
+            <Icon>
+                <SbIcon Name="chat" Size="SbSize.Lg" />
+            </Icon>
+            <Actions>
+                <AuthorizeView Policy="@LiveChatPermissions.ManageInboxes">
+                    <SbButton Color="SbColor.Primary" OnClick="@OpenCreate">
+                        <StartIcon><SbIcon Name="plus" Size="SbSize.Sm" /></StartIcon>
+                        <ChildContent>@L["LiveChat:AddInbox"]</ChildContent>
+                    </SbButton>
+                </AuthorizeView>
+            </Actions>
+        </SbEmptyState>
+    }
+    else
+    {
+    @if (SectionActions == null)
+    {
+        <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.End">
+            <AuthorizeView Policy="@LiveChatPermissions.ManageInboxes">
+                <SbButton Color="SbColor.Primary" OnClick="@OpenCreate">
+                    <StartIcon><SbIcon Name="plus" /></StartIcon>
+                    <ChildContent>@L["LiveChat:AddInbox"]</ChildContent>
+                </SbButton>
+            </AuthorizeView>
+        </SbStack>
+    }
+
+    <SbDataGrid TItem="LiveChatInboxConfigDto"
+                Items="@Inboxes"
+                Loading="@IsOperationLoading(LoadingKeys.Load)"
+                ShowPagination="false"
+                EmptyText="@BlazorText["NoResultsFound"]"
+                KeySelector="@(item => item.Id.ToString())"
+                        ShowFilterRow="true"
+                        ShowColumnChooser="true"
+                        SelectionMode="SbSelectionMode.MultipleRows">
+        <ChildContent>
+            <SbColumn TItem="LiveChatInboxConfigDto" Title="@L["Actions"]" Width="120px" Sortable="false">
+                <CellTemplate Context="cell">
+                    <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="1">
+                        <SbTooltip Text="@L["Edit"]"><SbIconButton Size="SbSize.Sm" AriaLabel="@L["Edit"]" OnClick="@(() => OpenEdit(cell.Item))"><Icon><SbIcon Name="edit" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip>
+                        <SbTooltip Text="@L["LiveChat:RotateEmbedToken"]"><SbIconButton Size="SbSize.Sm" Color="SbColor.Warning" AriaLabel="@L["LiveChat:RotateEmbedToken"]" OnClick="@(() => RotateTokenAsync(cell.Item.Id))"><Icon><SbIcon Name="refresh" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip>
+                        <SbTooltip Text="@L["LiveChat:TestChat"]"><SbIconButton Size="SbSize.Sm" Color="SbColor.Primary" AriaLabel="@L["LiveChat:TestChat"]" OnClick="@(() => OpenVisitorPageAsync(cell.Item))"><Icon><SbIcon Name="external-link" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip>
+                        <SbTooltip Text="@L["Delete"]"><SbIconButton Size="SbSize.Sm" Color="SbColor.Danger" AriaLabel="@L["Delete"]" OnClick="@(() => DeleteAsync(cell.Item))"><Icon><SbIcon Name="trash" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip>
+                    </SbStack>
+                </CellTemplate>
+            </SbColumn>
+            <SbColumn TItem="LiveChatInboxConfigDto" Field="Name" Title="@L["LiveChat:InboxName"]" Sortable="true" Filterable="true">
+                <CellTemplate Context="cell">
+                    <SbStack Direction="SbStackDirection.Column" Gap="1">
+                        <span>@cell.Item.Name</span>
+                        @if (cell.Item.IsDefaultForPublicPage)
+                        {
+                            <SbBadge Color="SbColor.Primary">@L["LiveChat:DefaultForPublicPage"]</SbBadge>
+                            <SbText Variant="SbTextVariant.Caption" dir="ltr">@L["LiveChat:TokenlessPublicUrl", LiveChatEmbedSnippet.PublicPagePath]</SbText>
+                        }
+                    </SbStack>
+                </CellTemplate>
+            </SbColumn>
+            <SbColumn TItem="LiveChatInboxConfigDto" Field="Slug" Title="@L["LiveChat:InboxSlug"]" Filterable="true" Sortable="true"/>
+            <SbColumn TItem="LiveChatInboxConfigDto" Title="@L["Active"]" Width="110px">
+                <CellTemplate Context="cell">
+                    <SbBadge Color="@(cell.Item.IsActive ? SbColor.Success : SbColor.Muted)">
+                        @(cell.Item.IsActive ? L["Active"].Value : L["Inactive"].Value)
+                    </SbBadge>
+                </CellTemplate>
+            </SbColumn>
+            <SbColumn TItem="LiveChatInboxConfigDto" Title="@L["LiveChat:AiEnabled"]" Width="160px">
+                <CellTemplate Context="cell">
+                    @if (cell.Item.AiEnabled && cell.Item.AiReachability == LiveChatAiReachability.Unreachable)
+                    {
+                        <span title="@L[$"LiveChat:AiReachability:{cell.Item.AiReachabilityReason}"].Value">
+                            <SbBadge Color="SbColor.Warning">@L["LiveChat:AiEnabledNotReachable"]</SbBadge>
+                        </span>
+                    }
+                    else
+                    {
+                        <SbBadge Color="@(cell.Item.AiEnabled ? SbColor.Success : SbColor.Muted)">
+                            @(cell.Item.AiEnabled ? L["Yes"].Value : L["No"].Value)
+                        </SbBadge>
+                    }
+                </CellTemplate>
+            </SbColumn>
+            <SbColumn TItem="LiveChatInboxConfigDto" Title="@L["LiveChat:AllowAnonymous"]" Width="120px">
+                <CellTemplate Context="cell">
+                    <SbBadge Color="@(cell.Item.AllowAnonymous ? SbColor.Success : SbColor.Muted)">
+                        @(cell.Item.AllowAnonymous ? L["Yes"].Value : L["No"].Value)
+                    </SbBadge>
+                </CellTemplate>
+            </SbColumn>
+        </ChildContent>
+    </SbDataGrid>
+    }
+</SbStack>
+</div>

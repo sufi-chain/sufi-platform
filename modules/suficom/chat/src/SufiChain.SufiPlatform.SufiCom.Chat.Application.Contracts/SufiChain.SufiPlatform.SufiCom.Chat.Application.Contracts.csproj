@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+        <TargetFrameworks>netstandard2.1;net10.0</TargetFrameworks>
+    <RootNamespace>SufiChain.SufiPlatform.SufiCom.Chat</RootNamespace>
+  </PropertyGroup>  <ItemGroup>
+        <ProjectReference Include="..\..\..\..\..\framework\SufiChain.SufiPlatform.Ddd.Application.Contracts\SufiChain.SufiPlatform.Ddd.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\..\..\framework\SufiChain.SufiPlatform.Authorization\SufiChain.SufiPlatform.Authorization.csproj" />
+    <ProjectReference Include="..\..\..\..\..\framework\SufiChain.SufiPlatform.FileManager.Abstractions\SufiChain.SufiPlatform.FileManager.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\..\file-manager\src\SufiChain.SufiPlatform.FileManager.Application.Contracts\SufiChain.SufiPlatform.FileManager.Application.Contracts.csproj" />
+  </ItemGroup>
+<ItemGroup>
+        <ProjectReference Include="..\..\..\src\SufiChain.SufiPlatform.SufiCom.Domain.Shared\SufiChain.SufiPlatform.SufiCom.Domain.Shared.csproj" />
+        <ProjectReference Include="..\SufiChain.SufiPlatform.SufiCom.Chat.Domain.Shared\SufiChain.SufiPlatform.SufiCom.Chat.Domain.Shared.csproj" />
+  </ItemGroup>
+</Project>

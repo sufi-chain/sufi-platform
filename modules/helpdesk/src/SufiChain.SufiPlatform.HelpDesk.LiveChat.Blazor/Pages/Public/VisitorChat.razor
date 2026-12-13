@@ -1,0 +1,324 @@
+@page "/support/chat"
+@layout LiveChatEmbedLayout
+@using SufiChain.SufiPlatform.Account
+@using SufiChain.SufiPlatform.Account.Blazor.Components
+@using SufiChain.SufiPlatform.Captcha
+@using SufiChain.SufiPlatform.SufiCRM.Contacts.Onboarding
+@inherits LiveChatComponentBase
+@implements IAsyncDisposable
+
+<div class="livechat-visitor-shell @BrandClass" style="@BrandStyle" dir="@VisitorTextDirection">
+    @if (!_inboxLoadFailed)
+    {
+    <header class="livechat-visitor-shell__header">
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.SpaceBetween" Align="SbAlign.Center">
+            @if (HasResolvedAgent)
+            {
+                <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center">
+                    <div class="livechat-visitor-shell__agent-avatar @GetAgentAvatarClass()" aria-hidden="true">
+                        @if (_agent.IsAi)
+                        {
+                            <SbIcon Name="cpu" Size="SbSize.Sm" />
+                        }
+                        else
+                        {
+                            @GetAgentInitials(_agent.DisplayName)
+                        }
+                        <span class="livechat-visitor-shell__presence-dot livechat-visitor-shell__presence-dot--@GetPresenceCssClass()"></span>
+                    </div>
+                    <SbStack Direction="SbStackDirection.Column" Gap="0">
+                        <SbHeading Level="6">@GetAgentTitle()</SbHeading>
+                        @if (!string.IsNullOrWhiteSpace(_statusText))
+                        {
+                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@_statusText</SbText>
+                        }
+                        else if (_agent.IsAi)
+                        {
+                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["HandoffMode:Ai"]</SbText>
+                        }
+                    </SbStack>
+                </SbStack>
+                <SbBadge Color="@GetPresenceBadgeColor()" Size="SbSize.Sm">@GetPresenceLabel()</SbBadge>
+            }
+            else
+            {
+                <SbHeading Level="6">@L["LiveChat"]</SbHeading>
+            }
+            @if (IsEmbedded)
+            {
+                <button type="button"
+                        class="livechat-visitor-shell__close"
+                        aria-label="@L["LiveChat:CloseChat"]"
+                        title="@L["LiveChat:CloseChat"]"
+                        @onclick="RequestHostCloseAsync">
+                    <SbIcon Name="x" Size="SbSize.Sm" />
+                </button>
+            }
+        </SbStack>
+    </header>
+    }
+
+    <div class="livechat-visitor-shell__body">
+        @if (_invitationInvalid)
+        {
+            <SbAlert Color="SbColor.Warning">@L["LiveChat:InvitationInvalid"]</SbAlert>
+        }
+        @if (_inboxLoadFailed)
+        {
+            <SbAlert Color="SbColor.Warning">@L["LiveChat:ChatUnavailable"]</SbAlert>
+        }
+        else if (_inbox is null)
+        {
+            @* Init still in flight — avoid an empty-looking error flash. *@
+        }
+        else if (_session is null && RequiresLanguageStep)
+        {
+            <div class="livechat-visitor-shell__start">
+                <SbStack Direction="SbStackDirection.Column" Gap="3" Align="SbAlign.Stretch" Justify="SbJustify.Center" Style="max-width: 22rem; width: 100%; margin-inline: auto;">
+                    <SbHeading Level="6">@L["LiveChat:ChooseLanguage"]</SbHeading>
+                    <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@L["LiveChat:ChooseLanguageHint"]</SbText>
+                    @foreach (var language in _inbox.OfferedLanguages)
+                    {
+                        <SbButton Color="SbColor.Primary"
+                                  Variant="SbButtonVariant.Outline"
+                                  OnClick="@(() => ChooseLanguageAsync(language))">
+                            @LanguageLabel(language)
+                        </SbButton>
+                    }
+                </SbStack>
+            </div>
+        }
+        else if (_session is null && RequiresContactForm)
+        {
+            <div class="livechat-visitor-shell__start">
+                <SbStack Direction="SbStackDirection.Column" Gap="3" Align="SbAlign.Stretch" Justify="SbJustify.Center" Style="max-width: 22rem; width: 100%; margin-inline: auto;">
+                    @if (ShowOfflineNote)
+                    {
+                        <SbAlert Color="SbColor.Info" Class="livechat-visitor-shell__offline-note">@L["LiveChat:OfflineNote"]</SbAlert>
+                    }
+                    <SbHeading Level="6">@ContactFormTitleText</SbHeading>
+                    <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@ContactFormHintText</SbText>
+                    <div class="livechat-visitor-shell__name-row">
+                        <SbTextField @bind-Value="_contactFirstName" Label="@L["LiveChat:FirstName"]" />
+                        <SbTextField @bind-Value="_contactSurname" Label="@L["LiveChat:Surname"]" />
+                    </div>
+                    <SbTextField @bind-Value="_contactPhone" Label="@L["LiveChat:PhoneNumber"]" Type="tel" InputMode="tel" dir="ltr" />
+                    @if (!string.IsNullOrWhiteSpace(_contactFormError))
+                    {
+                        <SbAlert Color="SbColor.Danger">@_contactFormError</SbAlert>
+                    }
+                    <SbButton Color="SbColor.Primary"
+                              OnClick="@SubmitContactAndStartAsync"
+                              Disabled="@IsOperationLoading(LoadingKeys.Init)">
+                        @L["LiveChat:StartChat"]
+                    </SbButton>
+                </SbStack>
+            </div>
+        }
+        else if (_session is null && RequiresTicketIntake)
+        {
+            <div class="livechat-visitor-shell__start">
+                <SbStack Direction="SbStackDirection.Column" Gap="3" Align="SbAlign.Stretch" Justify="SbJustify.Center" Style="max-width: 22rem; width: 100%; margin-inline: auto;">
+                    @if (!string.IsNullOrWhiteSpace(_ticketIntakeError) && _ticketIntake is null)
+                    {
+                        <SbAlert Color="SbColor.Danger">@_ticketIntakeError</SbAlert>
+                    }
+                    else if (_ticketIntake is null || string.IsNullOrWhiteSpace(_ticketIntake.Prompt))
+                    {
+                        <SbProgress Indeterminate="true" />
+                    }
+                    else
+                    {
+                        <SbHeading Level="6">@_ticketIntake.Prompt</SbHeading>
+                        @foreach (var option in _ticketIntake.Options)
+                        {
+                            var value = option.Value;
+                            <SbButton Color="SbColor.Primary"
+                                      Variant="SbButtonVariant.Outline"
+                                      OnClick="@(() => SubmitTicketIntakeOptionAsync(value))">
+                                @option.Label
+                            </SbButton>
+                        }
+                        @if (_ticketIntake.Options.Count == 0 || _ticketIntake.AllowCustomAnswer)
+                        {
+                            <SbTextField @bind-Value="_ticketIntakeText" Label="@L["LiveChat:IntakeAnswer"]" />
+                            <SbButton Color="SbColor.Primary" OnClick="@SubmitTicketIntakeTextAsync">
+                                @L["LiveChat:IntakeContinue"]
+                            </SbButton>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(_ticketIntakeError))
+                        {
+                            <SbAlert Color="SbColor.Danger">@_ticketIntakeError</SbAlert>
+                        }
+                    }
+                </SbStack>
+            </div>
+        }
+        else if (_session is null && RequiresIntakeStep)
+        {
+            <div class="livechat-visitor-shell__start">
+                <SbStack Direction="SbStackDirection.Column" Gap="3" Align="SbAlign.Stretch" Justify="SbJustify.Center" Style="max-width: 22rem; width: 100%; margin-inline: auto;">
+                    @if (!string.IsNullOrWhiteSpace(_intakeError) && _intakeQuestion is null)
+                    {
+                        <SbAlert Color="SbColor.Danger">@_intakeError</SbAlert>
+                    }
+                    else if (_intakeQuestion is null)
+                    {
+                        <SbProgress Indeterminate="true" />
+                    }
+                    else
+                    {
+                        <SbHeading Level="6">@_intakeQuestion.Prompt</SbHeading>
+                        @foreach (var option in _intakeQuestion.Options)
+                        {
+                            <SbButton Color="SbColor.Primary"
+                                      Variant="SbButtonVariant.Outline"
+                                      OnClick="@(() => SubmitIntakeOptionAsync(option.Key))">
+                                @option.Label
+                            </SbButton>
+                        }
+                        @if (_intakeQuestion.Options.Count == 0 || _intakeQuestion.AllowCustomAnswer)
+                        {
+                            <SbTextField @bind-Value="_intakeText" Label="@L["LiveChat:IntakeAnswer"]" />
+                            <SbButton Color="SbColor.Primary" OnClick="@SubmitIntakeTextAsync">
+                                @L["LiveChat:IntakeContinue"]
+                            </SbButton>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(_intakeError))
+                        {
+                            <SbAlert Color="SbColor.Danger">@_intakeError</SbAlert>
+                        }
+                    }
+                </SbStack>
+            </div>
+        }
+        else if (_session is null)
+        {
+            <div class="livechat-visitor-shell__start">
+                <SbStack Direction="SbStackDirection.Column" Gap="3" Align="SbAlign.Center" Justify="SbJustify.Center">
+                    @if (ShowOfflineNote)
+                    {
+                        <SbAlert Color="SbColor.Info" Class="livechat-visitor-shell__offline-note">@L["LiveChat:OfflineNote"]</SbAlert>
+                    }
+                    <SbIcon Name="message-circle" Size="SbSize.Lg" />
+                    <SbHeading Level="6">@L["LiveChat:StartConversation"]</SbHeading>
+                    @if (!string.IsNullOrWhiteSpace(_statusText))
+                    {
+                        <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@_statusText</SbText>
+                    }
+                    @if (_showPostCloseRating)
+                    {
+                        <SbStack Direction="SbStackDirection.Column" Gap="2" Align="SbAlign.Center">
+                            <SbText Variant="SbTextVariant.BodySmall">@L["LiveChat:RateThisChat"]</SbText>
+                            <SbStack Direction="SbStackDirection.Row" Gap="1">
+                                @for (var star = 1; star <= 5; star++)
+                                {
+                                    var value = star;
+                                    <SbButton Variant="SbButtonVariant.Outline"
+                                              Color="@(_ratingValue == value ? SbColor.Primary : SbColor.Muted)"
+                                              OnClick="@(() => _ratingValue = value)">@value</SbButton>
+                                }
+                            </SbStack>
+                            <SbTextField @bind-Value="_ratingComment" Label="@L["LiveChat:RatingComment"]" />
+                            <SbStack Direction="SbStackDirection.Row" Gap="2">
+                                <SbButton Color="SbColor.Primary" OnClick="@SubmitPostCloseRatingAsync">@L["LiveChat:SubmitRating"]</SbButton>
+                                <SbButton Variant="SbButtonVariant.Outline" OnClick="@SkipPostCloseRating">@L["LiveChat:SkipRating"]</SbButton>
+                            </SbStack>
+                        </SbStack>
+                    }
+                    <SbButton Color="SbColor.Primary" OnClick="@StartSessionAsync" Disabled="@IsOperationLoading(LoadingKeys.Init)">
+                        @L["LiveChat:StartChat"]
+                    </SbButton>
+                </SbStack>
+            </div>
+        }
+        else
+        {
+            <div class="livechat-visitor-shell__scroll">
+                @if (ShowOfflineNote)
+                {
+                    <SbAlert Color="SbColor.Info" Class="livechat-visitor-shell__offline-note">@L["LiveChat:OfflineNote"]</SbAlert>
+                }
+                <LiveChatPlainWelcome Text="@VisibleStaticWelcome" />
+                <ChatMessageTimeline Messages="@_messengerState.Messages"
+                                     VisitorToken="@_anonymousVisitorId"
+                                     Session="@_messengerState.SelectedSession"
+                                     IsLoading="@_messengerState.IsLoadingMessages"
+                                     IsWaitingForAiResponse="@_messengerState.IsWaitingForAiResponse"
+                                     AiProgressSteps="@_messengerState.AiProgressSteps"
+                                     EmptyText="@TimelineEmptyText"
+                                     Class="livechat-visitor-shell__timeline" />
+            </div>
+        }
+    </div>
+
+    @if (_session is not null)
+    {
+        <div class="livechat-visitor-shell__dock">
+            @if (ShowOnboardingCaptcha)
+            {
+                <div class="livechat-visitor-shell__captcha">
+                    <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@L["LiveChat:OnboardingCaptchaHint"]</SbText>
+                    <SufiCaptcha @bind-CaptchaChallengeId="_captchaChallengeId"
+                                 @bind-CaptchaAnswer="_captchaAnswer"
+                                 @bind-CaptchaToken="_captchaToken"
+                                 Purpose="CaptchaPurpose.OtpSend"
+                                 ResetVersion="_captchaResetVersion" />
+                    @if (!string.IsNullOrWhiteSpace(_captchaMessage))
+                    {
+                        <SbAlert Color="@(_captchaAccepted ? SbColor.Success : SbColor.Danger)">@_captchaMessage</SbAlert>
+                    }
+                    <SbButton Color="SbColor.Primary"
+                              OnClick="@SubmitOnboardingCaptchaAsync"
+                              Disabled="@(_captchaBusy || _captchaAccepted)">
+                        @L["LiveChat:ConfirmSecurityCheck"]
+                    </SbButton>
+                </div>
+            }
+            @if (_session.HandoffMode == (int)HandoffMode.Ai)
+            {
+                <SbButton Color="SbColor.Secondary"
+                          Variant="SbButtonVariant.Outline"
+                          OnClick="@RequestHumanAsync"
+                          Disabled="@_requestingHuman">
+                    @L["LiveChat:TalkToPerson"]
+                </SbButton>
+            }
+            @if (_operatorTyping)
+            {
+                <div class="livechat-visitor-shell__typing" role="status" aria-live="polite" data-livechat-typing="operator">
+                    @L["LiveChat:OperatorTyping"]
+                </div>
+            }
+            <div class="livechat-visitor-shell__composer-host">
+                @* sufi-chain#386: no IsDisabled while a message is sending. The composer guards its own
+                   in-flight send; disabling the field dropped whatever the visitor typed meanwhile. *@
+                <ChatComposer SessionId="@_messengerState.SelectedSessionId"
+                              AnonymousVisitorId="@_anonymousVisitorId"
+                              Profile="ChatComposerProfile.LiveChatVisitor"
+                              Capabilities="@_messengerState.ComposerCapabilities"
+                              HideEmoji="@HideVisitorEmoji"
+                              HideVoice="@HideVisitorVoice"
+                              HideAttachments="@HideVisitorAttachments"
+                              ComposerToolbar="@ComposerToolbarFragment"
+                              DraftMessage="@_messengerState.DraftMessage"
+                              DraftMessageChanged="@OnDraftChangedAsync"
+                              TypingChanged="@OnVisitorTypingAsync"
+                              DraftAttachmentFileIds="@_messengerState.DraftAttachmentFileIds"
+                              DraftAttachmentFileIdsChanged="@OnDraftAttachmentsChangedAsync"
+                              DraftMetadata="@_messengerState.DraftMetadata"
+                              DraftMetadataChanged="@OnDraftMetadataChangedAsync"
+                              OnSend="@SendAsync">
+                    <TrailingActions>
+                        @if (_inbox?.ShortcutPrompts.Count > 0)
+                        {
+                            <HooshvareComposerShortcutMenu Shortcuts="@_inbox.ShortcutPrompts"
+                                                           Disabled="@_messengerState.IsSendingMessage"
+                                                           OnSelected="OnVisitorShortcutSelectedAsync" />
+                        }
+                    </TrailingActions>
+                </ChatComposer>
+            </div>
+        </div>
+    }
+</div>

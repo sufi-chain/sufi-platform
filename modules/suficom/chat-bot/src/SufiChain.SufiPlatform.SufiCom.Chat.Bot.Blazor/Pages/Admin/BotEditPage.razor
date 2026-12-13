@@ -1,0 +1,36 @@
+@page "/panel/admin/communications/chat-bot/bots/{BotId:guid}"
+@attribute [Authorize(ChatBotPermissions.Bots.Manage)]
+@inherits ChatBotComponentBase
+
+<div dir="@LayoutDir">
+    <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="Back">@L["Action:Back"]</SbButton>
+    <SbHeading Level="4">@L["Page:BotEdit"]</SbHeading>
+    @if (_model != null)
+    {
+        <SbStack Gap="3">
+            <SbTextField @bind-Value="_model.Name" Label="@L["Field:Name"]" />
+            <SbTextField @bind-Value="_model.Slug" Label="@L["Field:Slug"]" />
+            <SbTextArea @bind-Value="_model.WelcomeMessage" Label="@L["Field:Welcome"]" Rows="3" />
+            <SbTextArea @bind-Value="_model.CompletionMessage" Label="@L["Field:Completion"]" Rows="3" />
+            <SbSimpleSelect TValue="BotHandoffMode" Value="_model.HandoffMode" ValueChanged="OnHandoffChanged" Label="@L["Field:Handoff"]">
+                @foreach (var mode in Enum.GetValues<BotHandoffMode>())
+                {
+                    <SbSelectOption TValue="BotHandoffMode" Value="mode">@L[$"Handoff:{mode}"]</SbSelectOption>
+                }
+            </SbSimpleSelect>
+            <SbTextField @bind-Value="_model.DefaultAccessMode" Label="@L["Field:AccessMode"]" />
+            <SbTextField @bind-Value="_model.DefaultConversationKind" Label="@L["Field:ConversationKind"]" />
+            @if (_aiReplies)
+            {
+                <SbCheckbox @bind-Value="_model.AiEnabled" Label="@L["Field:AiEnabled"]" />
+                <SbTextField @bind-Value="_model.AiWorkspaceName" Label="@L["Field:Workspace"]" />
+                <SbAlert Severity="SbAlertSeverity.Info">@L["Ai:Later"]</SbAlert>
+            }
+            <SbStack Direction="SbStackDirection.Row" Gap="2">
+                <SbButton Color="SbColor.Primary" OnClick="SaveAsync">@L["Action:Save"]</SbButton>
+                <SbButton Variant="SbButtonVariant.Outline" OnClick="ToggleAsync">@(_savedEnabled ? L["Action:Disable"] : L["Action:Enable"])</SbButton>
+                <SbButton Color="SbColor.Danger" Variant="SbButtonVariant.Outline" OnClick="DeleteAsync">@L["Action:Delete"]</SbButton>
+            </SbStack>
+        </SbStack>
+    }
+</div>

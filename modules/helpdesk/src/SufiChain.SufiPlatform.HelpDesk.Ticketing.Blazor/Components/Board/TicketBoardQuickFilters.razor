@@ -1,0 +1,65 @@
+@inherits TicketingComponentBase
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Boards
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Tickets
+
+<SbStack Direction="SbStackDirection.Column" Gap="2">
+    <SbText Weight="SbFontWeight.Semibold">@L["Ticketing:BoardQuickFilters"]</SbText>
+    <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true" Align="SbAlign.End">
+        <SbCheckbox @bind-Value="Filter.MyIssues" @bind-Value:after="NotifyAsync" Label="@L["Ticketing:BoardMyIssues"]" />
+        <SbCheckbox @bind-Value="Filter.DueSoon" @bind-Value:after="NotifyAsync" Label="@L["Ticketing:BoardDueSoon"]" />
+        <SbSimpleSelect TValue="string" Value="@_assigneeMode" ValueChanged="@OnAssigneeModeAsync" Label="@L["Ticketing:Assignee"]">
+            <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["All"]">@L["All"]</SbSelectOption>
+            <SbSelectOption TValue="string" Value="@AssigneeMe" Text="@L["Ticketing:AssigneeMe"]">@L["Ticketing:AssigneeMe"]</SbSelectOption>
+            <SbSelectOption TValue="string" Value="@AssigneeUnassigned" Text="@L["Ticketing:Unassigned"]">@L["Ticketing:Unassigned"]</SbSelectOption>
+            <SbSelectOption TValue="string" Value="@AssigneeSpecific" Text="@L["Ticketing:SpecificAgent"]">@L["Ticketing:SpecificAgent"]</SbSelectOption>
+        </SbSimpleSelect>
+        <SbSimpleSelect TValue="string" Value="@_label" ValueChanged="@OnLabelAsync" Label="@L["Ticketing:BoardLabel"]">
+            <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["All"]">@L["All"]</SbSelectOption>
+            @foreach (var label in Labels)
+            {
+                <SbSelectOption TValue="string" Value="@label.Id.ToString()" Text="@label.Name">@label.Name</SbSelectOption>
+            }
+        </SbSimpleSelect>
+        <SbSimpleSelect TValue="string" Value="@_issueType" ValueChanged="@OnIssueTypeAsync" Label="@L["Ticketing:IssueType"]">
+            <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["All"]">@L["All"]</SbSelectOption>
+            @foreach (var type in IssueTypes)
+            {
+                <SbSelectOption TValue="string" Value="@type.Id.ToString()" Text="@type.Name">@type.Name</SbSelectOption>
+            }
+        </SbSimpleSelect>
+        <SbSimpleSelect TValue="string" Value="@_epic" ValueChanged="@OnEpicAsync" Label="@L["Ticketing:BoardEpic"]">
+            <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["All"]">@L["All"]</SbSelectOption>
+            @foreach (var epic in Epics)
+            {
+                <SbSelectOption TValue="string" Value="@epic.Id.ToString()" Text="@epic.Name">@epic.Name</SbSelectOption>
+            }
+        </SbSimpleSelect>
+        <SbSimpleSelect TValue="string" Value="@_priority" ValueChanged="@OnPriorityAsync" Label="@L["Ticketing:Priority"]">
+            <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["All"]">@L["All"]</SbSelectOption>
+            <SbSelectOption TValue="string" Value="@TicketPriority.Low.ToString()" Text="@L["TicketPriority:Low"]">@L["TicketPriority:Low"]</SbSelectOption>
+            <SbSelectOption TValue="string" Value="@TicketPriority.Normal.ToString()" Text="@L["TicketPriority:Normal"]">@L["TicketPriority:Normal"]</SbSelectOption>
+            <SbSelectOption TValue="string" Value="@TicketPriority.High.ToString()" Text="@L["TicketPriority:High"]">@L["TicketPriority:High"]</SbSelectOption>
+            <SbSelectOption TValue="string" Value="@TicketPriority.Urgent.ToString()" Text="@L["TicketPriority:Urgent"]">@L["TicketPriority:Urgent"]</SbSelectOption>
+            <SbSelectOption TValue="string" Value="@TicketPriority.Critical.ToString()" Text="@L["TicketPriority:Critical"]">@L["TicketPriority:Critical"]</SbSelectOption>
+        </SbSimpleSelect>
+        <SbButton Variant="SbButtonVariant.Ghost" OnClick="@ClearAsync" Disabled="@(!Filter.HasAny)">@L["Ticketing:BoardQuickFilterClear"]</SbButton>
+        @if (CanSave)
+        {
+            <SbButton Color="SbColor.Primary" OnClick="@OnSave">@L["Ticketing:BoardQuickFilterSave"]</SbButton>
+        }
+    </SbStack>
+    @if (_assigneeMode == AssigneeSpecific)
+    {
+        <SufiUserSelector UserId="@_agentId" UserIdChanged="@OnAgentChangedAsync" Label="@L["Ticketing:SpecificAgent"]" />
+    }
+    @if (Statuses.Count > 0)
+    {
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true" Align="SbAlign.Center">
+            <SbText Variant="SbTextVariant.Caption">@L["Ticketing:Status"]</SbText>
+            @foreach (var status in _statuses)
+            {
+                <SbCheckbox @bind-Value="status.Selected" @bind-Value:after="OnStatusChangedAsync" Label="@status.Name" />
+            }
+        </SbStack>
+    }
+</SbStack>

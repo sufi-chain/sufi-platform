@@ -27,12 +27,12 @@ public class FormUploadAndRecordTimeTests
     [Fact]
     public void RecordsGrid_FaCulture_CreatedAtHeaderLocalized_AndUserTime()
     {
-        var page = Read("pro-modules/forms/src/SufiChain.SufiPlatform.SufiForms.Blazor/Pages/DynamicFormRecordsPage.razor");
+        var page = Read("modules/forms/src/SufiChain.SufiPlatform.SufiForms.Blazor/Pages/DynamicFormRecordsPage.razor");
         page.ShouldContain("SufiUserTime");
         page.ShouldNotContain("CreationTime.ToString(\"yyyy-MM-dd HH:mm\")");
-        Read("pro-modules/forms/src/SufiChain.SufiPlatform.SufiForms.Domain.Shared/Localization/SufiForms/fa.json")
+        Read("modules/forms/src/SufiChain.SufiPlatform.SufiForms.Domain.Shared/Localization/SufiForms/fa.json")
             .ShouldContain("\"CreatedAt\": \"تاریخ ایجاد\"");
-        Read("pro-modules/forms/src/SufiChain.SufiPlatform.SufiForms.Domain.Shared/Localization/SufiForms/en.json")
+        Read("modules/forms/src/SufiChain.SufiPlatform.SufiForms.Domain.Shared/Localization/SufiForms/en.json")
             .ShouldContain("\"CreatedAt\":");
     }
 

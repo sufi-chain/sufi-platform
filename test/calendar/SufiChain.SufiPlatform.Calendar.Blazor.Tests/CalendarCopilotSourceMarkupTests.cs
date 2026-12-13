@@ -39,7 +39,8 @@ public class CalendarCopilotSourceMarkupTests
         end.ShouldBeGreaterThan(start);
         var permissionCheck = code[start..end];
         permissionCheck.ShouldContain("CalendarFeatures.Assistant");
-        permissionCheck.ShouldContain("LicenseProducts.Calendar");
+        permissionCheck.ShouldNotContain("LicenseProducts");
+        permissionCheck.ShouldNotContain("ILicenseGate");
         permissionCheck.ShouldNotContain("CreateAsync");
         permissionCheck.ShouldNotContain("ChatSessionAppService");
     }
@@ -47,7 +48,7 @@ public class CalendarCopilotSourceMarkupTests
     [Fact]
     public void Shim_Still_Registers_The_Assistant_Router_And_Menu()
     {
-        var shim = Read("pro-modules/calendar-hooshvare/src/SufiChain.SufiPlatform.Calendar.Hooshvare.Blazor/CalendarHooshvareBlazorModule.cs");
+        var shim = Read("modules/calendar-hooshvare/src/SufiChain.SufiPlatform.Calendar.Hooshvare.Blazor/CalendarHooshvareBlazorModule.cs");
         var assistant = Read("modules/calendar/src/SufiChain.SufiPlatform.Calendar.Assistant.Blazor/SufiCalendarAssistantBlazorModule.cs");
         var page = Read("modules/calendar/src/SufiChain.SufiPlatform.Calendar.Assistant.Blazor/Pages/CalendarHooshvarePage.razor");
 

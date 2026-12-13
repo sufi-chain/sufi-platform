@@ -1,0 +1,42 @@
+@attribute [Authorize(Policy = TicketingPermissions.ManageIssueTypes)]
+@inherits TicketingComponentBase
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.IssueTypes
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Workflows
+
+@if (_input != null)
+{
+    <SbCard>
+        <ChildContent>
+            <SbStack Direction="SbStackDirection.Column" Gap="3">
+                <SbTextField TValue="string" @bind-Value="_input.Key" Label="@L["Ticketing:IssueTypeKey"]" Required="true" />
+                <SbTextField TValue="string" @bind-Value="_input.Name" Label="@L["Ticketing:IssueTypeName"]" Required="true" />
+                <SbTextArea @bind-Value="_description" Label="@L["Ticketing:Description"]" Rows="3" />
+                <SbTextField TValue="string" @bind-Value="_icon" Label="@L["Ticketing:IssueTypeIcon"]" />
+                <SbTextField TValue="string" @bind-Value="_color" Label="@L["Ticketing:IssueTypeColor"]" />
+                <SbSimpleSelect TValue="string" Value="@_level" ValueChanged="@OnLevelChanged" Label="@L["Ticketing:IssueTypeLevel"]">
+                    <SbSelectOption TValue="string" Value="@TicketIssueTypeLevel.Epic.ToString()">@L["Ticketing:IssueTypeLevel:Epic"]</SbSelectOption>
+                    <SbSelectOption TValue="string" Value="@TicketIssueTypeLevel.Story.ToString()">@L["Ticketing:IssueTypeLevel:Story"]</SbSelectOption>
+                    <SbSelectOption TValue="string" Value="@TicketIssueTypeLevel.Subtask.ToString()">@L["Ticketing:IssueTypeLevel:Subtask"]</SbSelectOption>
+                </SbSimpleSelect>
+                <SbSimpleSelect TValue="string" Value="@_workflowId" ValueChanged="@OnWorkflowChanged" Label="@L["Ticketing:DefaultWorkflow"]">
+                    <SbSelectOption TValue="string" Value="@string.Empty">@L["Ticketing:AnyStatus"]</SbSelectOption>
+                    @foreach (var workflow in _workflows)
+                    {
+                        <SbSelectOption TValue="string" Value="@workflow.Id.ToString("D")">@workflow.Name</SbSelectOption>
+                    }
+                </SbSimpleSelect>
+                <SbSimpleSelect TValue="string" Value="@_formKey" ValueChanged="@OnFormChanged" Label="@L["Ticketing:CustomFieldForm"]">
+                    <SbSelectOption TValue="string" Value="@string.Empty">@L["Ticketing:NoCustomFields"]</SbSelectOption>
+                    @foreach (var form in _forms)
+                    {
+                        <SbSelectOption TValue="string" Value="@form.Key">@form.DisplayName</SbSelectOption>
+                    }
+                </SbSimpleSelect>
+                <SbStack Direction="SbStackDirection.Row" Gap="2">
+                    <SbButton Color="SbColor.Primary" OnClick="@SaveAsync">@L["Ticketing:Save"]</SbButton>
+                    <SbButton Variant="SbButtonVariant.Outline" Color="SbColor.Danger" OnClick="@DeleteAsync">@L["Ticketing:Delete"]</SbButton>
+                </SbStack>
+            </SbStack>
+        </ChildContent>
+    </SbCard>
+}

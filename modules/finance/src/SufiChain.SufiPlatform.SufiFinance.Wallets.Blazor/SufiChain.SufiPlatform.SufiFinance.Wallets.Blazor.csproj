@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.SufiFinance.Wallets</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.SufiFinance.Wallets.Blazor</PackageId>
+    <Description>SufiFinance Wallets Blazor layer.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.Core/SufiChain.SufiPlatform.Core.csproj" />
+    <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.UI.Blazor/SufiChain.SufiPlatform.UI.Blazor.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Blazor/SufiChain.SufiPlatform.SufiFinance.Blazor.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Wallets.Application.Contracts/SufiChain.SufiPlatform.SufiFinance.Wallets.Application.Contracts.csproj" />
+    <ProjectReference Include="../../../../../independent-projects/sufi-blazor/src/SufiChain.SufiBlazor/SufiChain.SufiBlazor.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\ai-hooshvare\src\SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public\SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.csproj" />
+  </ItemGroup>
+</Project>

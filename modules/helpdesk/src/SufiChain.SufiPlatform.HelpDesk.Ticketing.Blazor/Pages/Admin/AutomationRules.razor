@@ -1,0 +1,186 @@
+@attribute [Authorize(Policy = TicketingPermissions.ManageAutomation)]
+@inherits TicketingComponentBase
+
+<SufiPageToolbar>
+    <AuthorizeView Policy="@TicketingPermissions.ManageAutomation">
+        <SbButton Color="SbColor.Primary" OnClick="@OpenCreateAsync">
+            <StartIcon><SbIcon Name="plus" /></StartIcon>
+            <ChildContent>@L["Add"]</ChildContent>
+        </SbButton>
+    </AuthorizeView>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@RefreshAsync">
+        <StartIcon><SbIcon Name="refresh" /></StartIcon>
+        <ChildContent>@L["Refresh"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+<SbStack Direction="SbStackDirection.Column" Gap="4">
+    <SbAlert Severity="SbAlertSeverity.Info">@L["Ticketing:AutomationDescription"]</SbAlert>
+    <SbCard>
+        <ChildContent>
+            <SbDataGrid TItem="TicketAutomationRuleDto"
+                        Items="@_items"
+                        Loading="@IsOperationLoading(LoadingKeys.Load)"
+                        ShowPagination="false"
+                        EmptyText="@L["NoDataAvailableInDatatable"].Value"
+                        KeySelector="@(item => item.Id.ToString())"
+                        ShowFilterRow="true"
+                        ShowColumnChooser="true"
+                        SelectionMode="SbSelectionMode.MultipleRows">
+                <ChildContent>
+                    <SbColumn TItem="TicketAutomationRuleDto" Title="@L["Actions"]" MinWidth="120px" Sortable="false">
+                        <CellTemplate Context="cell">
+                            <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="1">
+                                <SbTooltip Text="@L["Edit"]"><SbIconButton Size="SbSize.Sm" AriaLabel="@L["Edit"]" OnClick="@(() => OpenEditAsync(cell.Item))"><Icon><SbIcon Name="edit" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip>
+                                <SbTooltip Text="@L["Ticketing:AutomationLog"]"><SbIconButton Size="SbSize.Sm" AriaLabel="@L["Ticketing:AutomationLog"]" OnClick="@(() => OpenLogAsync(cell.Item))"><Icon><SbIcon Name="list" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip>
+                                <SbTooltip Text="@L["Delete"]"><SbIconButton Size="SbSize.Sm" Color="SbColor.Danger" AriaLabel="@L["Delete"]" OnClick="@(() => DeleteAsync(cell.Item.Id))"><Icon><SbIcon Name="trash" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip>
+                            </SbStack>
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="TicketAutomationRuleDto" Field="Name" Title="@L["Ticketing:WorkflowName"]" Sortable="true" Filterable="true" />
+                    <SbColumn TItem="TicketAutomationRuleDto" Field="Trigger" Title="@L["Ticketing:AutomationTrigger"]" Sortable="true">
+                        <CellTemplate Context="cell">@L[$"AutomationTrigger:{cell.Item.Trigger}"]</CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="TicketAutomationRuleDto" Field="SortOrder" Title="@L["Ticketing:Order"]" Sortable="true" />
+                    <SbColumn TItem="TicketAutomationRuleDto" Title="@L["Ticketing:Status"]">
+                        <CellTemplate Context="cell">
+                            <SbBadge Color="@(cell.Item.IsEnabled ? SbColor.Success : SbColor.Muted)">
+                                @(cell.Item.IsEnabled ? L["Enabled"] : L["Disabled"])
+                            </SbBadge>
+                        </CellTemplate>
+                    </SbColumn>
+                </ChildContent>
+            </SbDataGrid>
+        </ChildContent>
+    </SbCard>
+</SbStack>
+
+<SbDialog Open="_dialogOpen" OpenChanged="OnDialogOpenChangedAsync" Size="SbDialogSize.Lg">
+    <Header>@L["Menu:TicketingAutomationRules"]</Header>
+    <ChildContent>
+        <SbStack Direction="SbStackDirection.Column" Gap="3">
+            <SbTextField @bind-Value="_edit.Name" Label="@L["Ticketing:WorkflowName"]" />
+            <SbTextField @bind-Value="_edit.Description" Label="@L["Ticketing:Description"]" />
+            <SbCheckbox @bind-Value="_edit.IsEnabled" Label="@L["Enabled"]" />
+            <SbSimpleSelect TValue="string" Value="@_edit.Trigger.ToString()" ValueChanged="OnTriggerChanged" Label="@L["Ticketing:AutomationTrigger"]">
+                @foreach (var trigger in Enum.GetValues<TicketAutomationTriggerKind>())
+                {
+                    <SbSelectOption TValue="string" Value="@trigger.ToString()">@L[$"AutomationTrigger:{trigger}"]</SbSelectOption>
+                }
+            </SbSimpleSelect>
+            @if (_edit.Trigger == TicketAutomationTriggerKind.Transitioned)
+            {
+                <SbTextField @bind-Value="_fromStatus" Label="@L["Ticketing:FromStatus"]" />
+                <SbTextField @bind-Value="_toStatus" Label="@L["Ticketing:ToStatus"]" />
+            }
+            @if (_edit.Trigger == TicketAutomationTriggerKind.FieldChanged)
+            {
+                <SbSimpleSelect TValue="string" Value="@(_edit.ChangedField?.ToString() ?? nameof(TicketAutomationField.Priority))" ValueChanged="OnChangedField" Label="@L["Ticketing:AutomationField"]">
+                    @foreach (var field in Enum.GetValues<TicketAutomationField>())
+                    {
+                        <SbSelectOption TValue="string" Value="@field.ToString()">@L[$"AutomationField:{field}"]</SbSelectOption>
+                    }
+                </SbSimpleSelect>
+            }
+            @if (_edit.Trigger == TicketAutomationTriggerKind.Scheduled)
+            {
+                <SbNumberField TNumber="int" @bind-Value="_interval" Label="@L["Ticketing:AutomationScheduleMinutes"]" />
+            }
+            <SbNumberField TNumber="int" @bind-Value="_edit.SortOrder" Label="@L["Ticketing:Order"]" />
+            <SbHeading Level="6">@L["Ticketing:AutomationConditions"]</SbHeading>
+            @foreach (var condition in _edit.Conditions)
+            {
+                <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true">
+                    <SbSimpleSelect TValue="string" Value="@condition.Field.ToString()" ValueChanged="@(value => condition.Field = Enum.Parse<TicketAutomationField>(value ?? nameof(TicketAutomationField.Priority)))" Label="@L["Ticketing:AutomationField"]">
+                        @foreach (var field in Enum.GetValues<TicketAutomationField>())
+                        {
+                            <SbSelectOption TValue="string" Value="@field.ToString()">@L[$"AutomationField:{field}"]</SbSelectOption>
+                        }
+                    </SbSimpleSelect>
+                    <SbSimpleSelect TValue="string" Value="@condition.Operator.ToString()" ValueChanged="@(value => condition.Operator = Enum.Parse<TicketAutomationOperator>(value ?? nameof(TicketAutomationOperator.Equals)))" Label="@L["Ticketing:AutomationOperator"]">
+                        @foreach (var op in Enum.GetValues<TicketAutomationOperator>())
+                        {
+                            <SbSelectOption TValue="string" Value="@op.ToString()">@L[$"AutomationOperator:{op}"]</SbSelectOption>
+                        }
+                    </SbSimpleSelect>
+                    <SbTextField @bind-Value="condition.Value" Label="@L["Ticketing:AutomationValue"]" />
+                    <SbIconButton AriaLabel="@L["Delete"]" OnClick="@(() => RemoveCondition(condition))"><Icon><SbIcon Name="trash" /></Icon></SbIconButton>
+                </SbStack>
+            }
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="AddCondition">@L["Ticketing:AutomationAddCondition"]</SbButton>
+            <SbHeading Level="6">@L["Ticketing:AutomationActions"]</SbHeading>
+            @foreach (var action in _actions)
+            {
+                <SbStack Direction="SbStackDirection.Column" Gap="2">
+                    <SbSimpleSelect TValue="string" Value="@action.Kind.ToString()" ValueChanged="@(value => action.Kind = Enum.Parse<TicketAutomationActionKind>(value ?? nameof(TicketAutomationActionKind.Comment)))" Label="@L["Ticketing:AutomationActionKind"]">
+                        @foreach (var kind in Enum.GetValues<TicketAutomationActionKind>())
+                        {
+                            <SbSelectOption TValue="string" Value="@kind.ToString()">@L[$"AutomationAction:{kind}"]</SbSelectOption>
+                        }
+                    </SbSimpleSelect>
+                    @if (action.Kind == TicketAutomationActionKind.Transition)
+                    {
+                        <SbTextField @bind-Value="action.ToStatusId" Label="@L["Ticketing:ToStatus"]" />
+                    }
+                    @if (action.Kind == TicketAutomationActionKind.Assign)
+                    {
+                        <SufiUserSelector UserId="@OptionalUser(action.AssigneeUserId)" UserIdChanged="@(id => SetUserAsync(value => action.AssigneeUserId = value, id))" Label="@L["Ticketing:Assignee"]" />
+                    }
+                    @if (action.Kind == TicketAutomationActionKind.Comment)
+                    {
+                        <SbTextField @bind-Value="action.CommentBody" Label="@L["Ticketing:AutomationComment"]" />
+                        <SbCheckbox @bind-Value="action.CommentIsInternal" Label="@L["Ticketing:AutomationInternalNote"]" />
+                    }
+                    @if (action.Kind == TicketAutomationActionKind.SetField)
+                    {
+                        <SbSimpleSelect TValue="string" Value="@action.SetField.ToString()" ValueChanged="@(value => action.SetField = Enum.Parse<TicketAutomationField>(value ?? nameof(TicketAutomationField.Priority)))" Label="@L["Ticketing:AutomationField"]">
+                            @foreach (var field in Enum.GetValues<TicketAutomationField>())
+                            {
+                                <SbSelectOption TValue="string" Value="@field.ToString()">@L[$"AutomationField:{field}"]</SbSelectOption>
+                            }
+                        </SbSimpleSelect>
+                        <SbTextField @bind-Value="action.SetFieldValue" Label="@L["Ticketing:AutomationValue"]" />
+                    }
+                    @if (action.Kind == TicketAutomationActionKind.Notify)
+                    {
+                        <SbSimpleSelect TValue="string" Value="@action.NotifyAudience.ToString()" ValueChanged="@(value => action.NotifyAudience = Enum.Parse<TicketAutomationNotifyAudience>(value ?? nameof(TicketAutomationNotifyAudience.Assignee)))" Label="@L["Ticketing:AutomationNotifyAudience"]">
+                            @foreach (var audience in Enum.GetValues<TicketAutomationNotifyAudience>())
+                            {
+                                <SbSelectOption TValue="string" Value="@audience.ToString()">@L[$"AutomationAudience:{audience}"]</SbSelectOption>
+                            }
+                        </SbSimpleSelect>
+                        <SufiUserSelector UserId="@OptionalUser(action.NotifyUserId)" UserIdChanged="@(id => SetUserAsync(value => action.NotifyUserId = value, id))" Label="@L["Ticketing:AutomationNotifyUser"]" />
+                        <SbTextField @bind-Value="action.NotifyMessage" Label="@L["Ticketing:AutomationNotifyMessage"]" />
+                    }
+                    <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => RemoveAction(action))">@L["Delete"]</SbButton>
+                </SbStack>
+            }
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="AddAction">@L["Ticketing:AutomationAddAction"]</SbButton>
+        </SbStack>
+    </ChildContent>
+    <Footer>
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="RequestCloseAsync">@L["Cancel"]</SbButton>
+        <SbButton Color="SbColor.Primary" OnClick="@SaveAsync" Loading="@IsOperationLoading(LoadingKeys.Save)">@L["Save"]</SbButton>
+    </Footer>
+</SbDialog>
+
+<SbDialog Open="_logOpen" OpenChanged="OnLogOpenChanged" Size="SbDialogSize.Lg">
+    <Header>@L["Ticketing:AutomationLog"]</Header>
+    <ChildContent>
+        <SbDataGrid TItem="TicketAutomationRuleRunDto"
+                    Items="@_runs"
+                    ShowPagination="false"
+                    EmptyText="@L["NoDataAvailableInDatatable"].Value"
+                    KeySelector="@(item => item.Id.ToString())">
+            <ChildContent>
+                <SbColumn TItem="TicketAutomationRuleRunDto" Field="StartedAt" Title="@L["Ticketing:AutomationStarted"]" />
+                <SbColumn TItem="TicketAutomationRuleRunDto" Field="Outcome" Title="@L["Ticketing:AutomationOutcome"]">
+                    <CellTemplate Context="cell">@L[$"AutomationOutcome:{cell.Item.Outcome}"]</CellTemplate>
+                </SbColumn>
+                <SbColumn TItem="TicketAutomationRuleRunDto" Field="Depth" Title="@L["Ticketing:AutomationDepth"]" />
+                <SbColumn TItem="TicketAutomationRuleRunDto" Field="ActionsApplied" Title="@L["Ticketing:AutomationActions"]" />
+                <SbColumn TItem="TicketAutomationRuleRunDto" Field="Message" Title="@L["Ticketing:Description"]" />
+            </ChildContent>
+        </SbDataGrid>
+    </ChildContent>
+</SbDialog>

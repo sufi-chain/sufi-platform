@@ -1,0 +1,45 @@
+@inherits TicketingComponentBase
+
+<SbStack Direction="SbStackDirection.Column" Gap="3">
+    <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End" Wrap="true">
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="@ResetAsync" Loading="@IsOperationLoading(LoadingKeys.Reset)">
+            @L["Ticketing:ResetMatrix"]
+        </SbButton>
+        <SbButton Color="SbColor.Primary" OnClick="@SaveAsync" Loading="@IsOperationLoading(LoadingKeys.Save)">
+            @L["Ticketing:SaveMatrix"]
+        </SbButton>
+    </SbStack>
+
+    <SbAlert Severity="SbAlertSeverity.Info">@L["Ticketing:NotificationMatrixHint"]</SbAlert>
+
+    @if (_loadFailed)
+    {
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="@LoadAsync">@L["Refresh"]</SbButton>
+    }
+    <div class="hd-notes">
+        <div class="hd-notes__head">
+            <span>@L["Ticketing:NotificationEvent"]</span>
+            <span>@L["Ticketing:Channel.InApp"]</span>
+            <span>@L["Ticketing:Channel.Email"]</span>
+            <span>@L["Ticketing:Channel.Sms"]</span>
+            <span>@L["Ticketing:Channel.Voice"]</span>
+        </div>
+        @foreach (var row in _rows)
+        {
+            <div class="hd-notes__row">
+                <span>@L[$"TicketEventType:{row.EventName}"]</span>
+                <SbCheckbox Value="@HasChannel(row, TicketingNotificationChannels.InApp)"
+                            ValueChanged="@(enabled => SetChannel(row, TicketingNotificationChannels.InApp, enabled))" />
+                <SbCheckbox Value="@HasChannel(row, TicketingNotificationChannels.Email)"
+                            ValueChanged="@(enabled => SetChannel(row, TicketingNotificationChannels.Email, enabled))"
+                            Disabled="@(!_emailEnabled)" />
+                <SbCheckbox Value="@HasChannel(row, TicketingNotificationChannels.Sms)"
+                            ValueChanged="@(enabled => SetChannel(row, TicketingNotificationChannels.Sms, enabled))"
+                            Disabled="@(!_smsEnabled)" />
+                <SbCheckbox Value="@HasChannel(row, TicketingNotificationChannels.Voice)"
+                            ValueChanged="@(enabled => SetChannel(row, TicketingNotificationChannels.Voice, enabled))"
+                            Disabled="@(!_voiceEnabled)" />
+            </div>
+        }
+    </div>
+</SbStack>

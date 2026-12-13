@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Server/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Server.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.WebAssembly/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.WebAssembly.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.Shared/SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.Shared.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain/SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiAI.Hooshvare.EntityFrameworkCore/SufiChain.SufiPlatform.SufiAI.Hooshvare.EntityFrameworkCore.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiAI.Hooshvare.HttpApi.Client/SufiChain.SufiPlatform.SufiAI.Hooshvare.HttpApi.Client.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiAI.Hooshvare.HttpApi/SufiChain.SufiPlatform.SufiAI.Hooshvare.HttpApi.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiAI.Hooshvare.MongoDB/SufiChain.SufiPlatform.SufiAI.Hooshvare.MongoDB.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="../../test/ai-hooshvare/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Tests/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Tests.csproj" />
+    <Project Path="../../test/ai-hooshvare/SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.Tests/SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.Tests.csproj" />
+    <Project Path="test/SufiChain.SufiPlatform.SufiAI.Hooshvare.AgentFoundations.Domain.Tests/SufiChain.SufiPlatform.SufiAI.Hooshvare.AgentFoundations.Domain.Tests.csproj" />
+  </Folder>
+</Solution>

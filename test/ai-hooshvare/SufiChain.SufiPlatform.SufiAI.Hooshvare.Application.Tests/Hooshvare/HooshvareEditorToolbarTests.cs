@@ -8,7 +8,7 @@ public class HooshvareEditorToolbarTests
     [Fact]
     public void HooshvareEditor_RegistersSaveAndLeaveInPageToolbar()
     {
-        var source = Read("pro-modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor/Pages/AI/Hooshvare/HooshvareEditorPage.razor");
+        var source = Read("modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor/Pages/AI/Hooshvare/HooshvareEditorPage.razor");
         source.ShouldContain("<SufiPageToolbar>");
         source.ShouldContain("OnClick=\"@SaveAsync\"");
         source.ShouldContain("Hooshvare:Leave");

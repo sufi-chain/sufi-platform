@@ -1,0 +1,333 @@
+.crm-board-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sb-space-3, 0.75rem);
+    min-width: 0;
+    flex: 1 1 auto;
+    height: calc(
+        100dvh
+        - var(--sufi-shell-header-offset, 60px)
+        - (2 * var(--sb-space-2, 0.5rem))
+        - var(--sb-space-6, 1.5rem)
+        - var(--sufi-footer-height, 50px)
+    );
+    min-height: 0;
+    overflow: hidden;
+}
+
+.crm-board-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--sb-space-2, 0.5rem);
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+}
+
+.crm-board-bar__field {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.crm-board-bar__field ::deep .sb-select-anchor,
+.crm-board-bar__field ::deep .sb-text-field-wrapper {
+    width: 100%;
+    max-width: none;
+}
+
+.crm-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex: 0 0 auto;
+    padding: 0.2rem;
+    border: 1px solid var(--sb-color-border, var(--sb-color-outline, transparent));
+    border-radius: var(--sb-radius-md, 0.75rem);
+    background: var(--sb-color-surface-muted, var(--sb-color-surface, transparent));
+}
+
+.crm-status__tab {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--sb-color-text, inherit);
+    border-radius: var(--sb-radius-sm, 0.5rem);
+    padding: 0.4rem 0.9rem;
+    cursor: pointer;
+    font: inherit;
+}
+
+.crm-status__tab--on {
+    background: var(--sb-color-primary, #3b82f6);
+    color: var(--sb-color-on-primary, #fff);
+}
+
+.crm-board {
+    display: flex;
+    align-items: stretch;
+    flex: 1 1 auto;
+    gap: var(--sb-space-3, 0.75rem);
+    min-width: 0;
+    min-height: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sb-color-border, var(--sb-color-outline, transparent)) transparent;
+}
+
+.crm-board::-webkit-scrollbar {
+    height: 0.5rem;
+}
+
+.crm-board::-webkit-scrollbar-thumb {
+    background: var(--sb-color-border, var(--sb-color-outline, transparent));
+    border-radius: var(--sb-radius-full, 999px);
+}
+
+.crm-col {
+    flex: 0 0 18rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sb-space-2, 0.5rem);
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden;
+    padding: var(--sb-space-2, 0.5rem);
+    border-radius: var(--sb-radius-md, 0.75rem);
+    background: var(--sb-color-surface-muted, var(--sb-color-surface, transparent));
+}
+
+.crm-col__head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 0 0 auto;
+}
+
+.crm-col__rule {
+    width: 0.45rem;
+    height: 1.1rem;
+    border-radius: 999px;
+    flex: 0 0 auto;
+}
+
+.crm-col__name {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.crm-col__count {
+    margin-inline-start: auto;
+    color: var(--sb-color-text-muted, inherit);
+    font-size: 0.8rem;
+}
+
+.crm-col ::deep .sb-dropzone {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+.crm-column {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sb-color-border, var(--sb-color-outline, transparent)) transparent;
+}
+
+.crm-column::-webkit-scrollbar {
+    width: 0.45rem;
+}
+
+.crm-column::-webkit-scrollbar-thumb {
+    background: var(--sb-color-border, var(--sb-color-outline, transparent));
+    border-radius: var(--sb-radius-full, 999px);
+}
+
+.crm-column__empty {
+    margin: 0.75rem 0.25rem;
+    color: var(--sb-color-text-muted, inherit);
+    font-size: 0.8rem;
+}
+
+.crm-card-slot {
+    width: 100%;
+}
+
+.crm-card-slot ::deep .crm-card-skeleton {
+    width: 100%;
+    padding: 0;
+    gap: 0;
+}
+
+.crm-card-slot ::deep .crm-card-skeleton .sb-loading-skeleton__label {
+    display: none;
+}
+
+.crm-card-slot ::deep .crm-card-skeleton .sb-skeleton {
+    width: 100%;
+    height: 5.5rem;
+}
+
+.crm-card {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 0.35rem;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.55rem 0.55rem 0.55rem 0.7rem;
+    border-radius: 0.55rem;
+    background: var(--sb-color-surface, #fff);
+    border: 1px solid var(--sb-color-border, transparent);
+    box-shadow: 0 1px 1px rgb(9 30 66 / 12%);
+    cursor: pointer;
+    user-select: none;
+}
+
+.crm-card ::deep .sb-draggable-item {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: stretch;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.crm-card-handle {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    margin-inline-start: -0.15rem;
+    padding-inline: 0.15rem;
+    color: var(--sb-color-text-muted, #64748b);
+    cursor: grab;
+    touch-action: none;
+}
+
+.crm-card-handle:active {
+    cursor: grabbing;
+}
+
+.crm-card-handle__grip {
+    width: 0.7rem;
+    height: 1.05rem;
+    background-image: radial-gradient(circle, currentColor 1.15px, transparent 1.25px);
+    background-size: 0.35rem 0.35rem;
+    background-repeat: space;
+}
+
+.crm-card__main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.crm-card,
+.crm-card * {
+    user-select: none;
+}
+
+.crm-card__title {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    font-weight: 600;
+}
+
+.crm-card__labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.crm-card__label {
+    max-width: 100%;
+    padding: 0.05rem 0.35rem;
+    border-radius: 0.25rem;
+    background: var(--sb-color-surface-muted, transparent);
+    color: var(--sb-color-text, inherit);
+    font-size: 0.7rem;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.crm-card__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.crm-card__key {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 0;
+    font-size: 0.75rem;
+    color: var(--sb-color-text-muted, inherit);
+}
+
+.crm-card__initials {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    background: var(--sb-color-primary, #3b82f6);
+    color: var(--sb-color-on-primary, #fff);
+    font-size: 0.68rem;
+    flex: 0 0 auto;
+}
+
+.crm-card__dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 999px;
+    flex: 0 0 auto;
+}
+
+.crm-card__actions {
+    display: none;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.crm-card:hover .crm-card__actions,
+.crm-card:focus-within .crm-card__actions {
+    display: flex;
+}
+
+.crm-card__action {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--sb-color-text-muted, inherit);
+    padding: 0;
+    font: inherit;
+    font-size: 0.75rem;
+    cursor: pointer;
+}
+
+.crm-card__action:hover {
+    color: var(--sb-color-text, inherit);
+}

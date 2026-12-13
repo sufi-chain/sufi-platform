@@ -1,0 +1,108 @@
+@inherits KnowledgeBaseComponentBase
+
+<div class="kb-menu-node @(IsDragging ? "kb-menu-node--dragging" : null) @(IsForbidden ? "kb-menu-node--forbidden" : null)">
+    @if (ShowDropZones)
+    {
+        <div class="kb-menu-drop kb-menu-drop--before @(_hoverPosition == MenuDropPosition.Before ? "kb-menu-drop--active" : null)"
+             role="button"
+             aria-label="@L["KnowledgeBase:DropBefore"]"
+             @ondragenter:preventDefault="true"
+             @ondragover:preventDefault="true"
+             @ondragenter="@(() => SetHover(MenuDropPosition.Before))"
+             @ondragleave="@ClearHover"
+             @ondrop:preventDefault="true"
+             @ondrop:stopPropagation="true"
+             @ondrop="@(() => DropAsync(MenuDropPosition.Before))">
+        </div>
+    }
+
+    <div class="kb-menu-row @(_hoverPosition == MenuDropPosition.Into ? "kb-menu-row--drop-into" : null)"
+         role="treeitem"
+         aria-label="@Item.DisplayName"
+         aria-expanded="@(Item.Children.Count > 0 ? "true" : null)"
+         aria-grabbed="@(IsDragging ? "true" : "false")"
+         @ondragenter:preventDefault="true"
+         @ondragover:preventDefault="true"
+         @ondragenter="@(() => { if (ShowDropZones) SetHover(MenuDropPosition.Into); })"
+         @ondragleave="@ClearHover"
+         @ondrop:preventDefault="true"
+         @ondrop:stopPropagation="true"
+         @ondrop="@(() => DropAsync(MenuDropPosition.Into))">
+        <SbDragHandle Class="kb-menu-handle"
+                      AriaLabel="@L["KnowledgeBase:DragToReorder"]"
+                      OnDragStarted="@StartDragAsync"
+                      OnDragEnded="@EndDragAsync"
+                      OnMoveUp="@MoveUpAsync"
+                      OnMoveDown="@MoveDownAsync">
+            <SbIcon Name="move" Size="SbSize.Sm" />
+        </SbDragHandle>
+
+        <div class="kb-menu-row__body">
+            <SbText Weight="SbFontWeight.Semibold">@Item.DisplayName</SbText>
+            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted" dir="ltr">@Item.Slug</SbText>
+        </div>
+
+        <div class="kb-menu-row__actions">
+            <SbTooltip Text="@L["KnowledgeBase:AddChildMenuItem"]">
+                <SbIconButton Size="SbSize.Sm" Class="kb-menu-action" AriaLabel="@L["KnowledgeBase:AddChildMenuItem"]" OnClick="@AddChildAsync">
+                    <Icon><SbIcon Name="plus" Size="SbSize.Sm" /></Icon>
+                </SbIconButton>
+            </SbTooltip>
+            <SbTooltip Text="@L["Edit"]">
+                <SbIconButton Size="SbSize.Sm" Class="kb-menu-action" AriaLabel="@L["Edit"]" OnClick="@EditAsync">
+                    <Icon><SbIcon Name="edit" Size="SbSize.Sm" /></Icon>
+                </SbIconButton>
+            </SbTooltip>
+            <SbTooltip Text="@L["KnowledgeBase:MoveCategoryUp"]">
+                <SbIconButton Size="SbSize.Sm" Class="kb-menu-action" AriaLabel="@L["KnowledgeBase:MoveCategoryUp"]" OnClick="@MoveUpAsync">
+                    <Icon><SbIcon Name="arrow-up" Size="SbSize.Sm" /></Icon>
+                </SbIconButton>
+            </SbTooltip>
+            <SbTooltip Text="@L["KnowledgeBase:MoveCategoryDown"]">
+                <SbIconButton Size="SbSize.Sm" Class="kb-menu-action" AriaLabel="@L["KnowledgeBase:MoveCategoryDown"]" OnClick="@MoveDownAsync">
+                    <Icon><SbIcon Name="arrow-down" Size="SbSize.Sm" /></Icon>
+                </SbIconButton>
+            </SbTooltip>
+            <SbTooltip Text="@L["Delete"]">
+                <SbIconButton Size="SbSize.Sm" Class="kb-menu-action" Color="SbColor.Danger" AriaLabel="@L["Delete"]" OnClick="@DeleteAsync">
+                    <Icon><SbIcon Name="trash" Size="SbSize.Sm" /></Icon>
+                </SbIconButton>
+            </SbTooltip>
+        </div>
+    </div>
+
+    @if (Item.Children.Count > 0)
+    {
+        <div class="kb-menu-children" role="group">
+            @foreach (var child in Item.Children)
+            {
+                <CategoryTreeNode Item="@child"
+                                  DraggingId="@DraggingId"
+                                  ForbiddenDropIds="@ForbiddenDropIds"
+                                  OnDragStart="@OnDragStart"
+                                  OnDragEnd="@OnDragEnd"
+                                  OnDrop="@OnDrop"
+                                  OnAdd="@OnAdd"
+                                  OnEdit="@OnEdit"
+                                  OnMoveUp="@OnMoveUp"
+                                  OnMoveDown="@OnMoveDown"
+                                  OnDelete="@OnDelete" />
+            }
+        </div>
+    }
+
+    @if (ShowDropZones)
+    {
+        <div class="kb-menu-drop kb-menu-drop--after @(_hoverPosition == MenuDropPosition.After ? "kb-menu-drop--active" : null)"
+             role="button"
+             aria-label="@L["KnowledgeBase:DropAfter"]"
+             @ondragenter:preventDefault="true"
+             @ondragover:preventDefault="true"
+             @ondragenter="@(() => SetHover(MenuDropPosition.After))"
+             @ondragleave="@ClearHover"
+             @ondrop:preventDefault="true"
+             @ondrop:stopPropagation="true"
+             @ondrop="@(() => DropAsync(MenuDropPosition.After))">
+        </div>
+    }
+</div>

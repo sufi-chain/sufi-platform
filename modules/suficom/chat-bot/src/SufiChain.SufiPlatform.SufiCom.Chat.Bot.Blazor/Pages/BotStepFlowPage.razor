@@ -1,0 +1,8 @@
+@page "/bot/{BindingKey}"
+@attribute [AllowAnonymous]
+@inherits ChatBotComponentBase
+
+<div dir="@LayoutDir">
+    <SbHeading Level="4">@L["Page:StepFlow"]</SbHeading>
+    <BotConversationPane BindingKey="@BindingKey" FormDefinitionId="@Form" ModeName="@Mode" />
+</div>

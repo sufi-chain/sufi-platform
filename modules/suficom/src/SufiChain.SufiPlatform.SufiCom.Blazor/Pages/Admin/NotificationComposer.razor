@@ -1,0 +1,434 @@
+@page "/panel/communications/providers/notifications/compose"
+@page "/panel/crm/notifications/compose"
+@using SufiChain.SufiPlatform.SufiCom.Permissions
+@attribute [Authorize(SufiComPermissions.Admin.Notifications.Send)]
+@using SufiChain.SufiPlatform.SufiCom.Notifications
+@using SufiChain.SufiPlatform.SufiCom.Templates
+@using SufiChain.SufiPlatform.SufiCom.Blazor.Public.Components
+@using SufiChain.SufiPlatform.Users.Blazor.Public.Components
+@using Microsoft.AspNetCore.Authorization
+@inherits SufiComComponentBase
+
+<SufiPageToolbar>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@NavigateToDashboardAsync">
+        <StartIcon><SbIcon Name="arrow-left" /></StartIcon>
+        <ChildContent>@L["NotificationDashboard"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+<div class="notification-composer">
+    <SbCard>
+        <ChildContent>
+            <SbStepper ActiveIndex="_step" ActiveIndexChanged="@OnStepChangedAsync" Linear="true" ShowNavigation="false">
+                <SbStep Label="@L["Composer.Step.Channels"]">
+                    <SbStack Direction="SbStackDirection.Column" Gap="4">
+                        <SbText Color="SbColor.Muted">@L["Composer.ChannelsLead"]</SbText>
+                        <div class="notification-composer__channels">
+                            <button type="button"
+                                    class="notification-composer__channel @(_useInApp ? "notification-composer__channel--selected" : null)"
+                                    aria-pressed="@(_useInApp ? "true" : "false")"
+                                    @onclick="@(() => ToggleChannel(NotificationChannels.InApp, !_useInApp))">
+                                <span class="notification-composer__channel-title">@L["Channel.InApp"]</span>
+                                <span class="notification-composer__channel-hint">@L["Composer.ChannelHint.InApp"]</span>
+                            </button>
+                            <button type="button"
+                                    class="notification-composer__channel @(_useEmail ? "notification-composer__channel--selected" : null)"
+                                    aria-pressed="@(_useEmail ? "true" : "false")"
+                                    @onclick="@(() => ToggleChannel(NotificationChannels.Email, !_useEmail))">
+                                <span class="notification-composer__channel-title">@L["Channel.Email"]</span>
+                                <span class="notification-composer__channel-hint">@L["Composer.ChannelHint.Email"]</span>
+                            </button>
+                            <button type="button"
+                                    class="notification-composer__channel @(_useSms ? "notification-composer__channel--selected" : null)"
+                                    aria-pressed="@(_useSms ? "true" : "false")"
+                                    @onclick="@(() => ToggleChannel(NotificationChannels.Sms, !_useSms))">
+                                <span class="notification-composer__channel-title">@L["Channel.Sms"]</span>
+                                <span class="notification-composer__channel-hint">@L["Composer.ChannelHint.Sms"]</span>
+                            </button>
+                            <button type="button"
+                                    class="notification-composer__channel @(_useVoice ? "notification-composer__channel--selected" : null)"
+                                    aria-pressed="@(_useVoice ? "true" : "false")"
+                                    @onclick="@(() => ToggleChannel(NotificationChannels.Voice, !_useVoice))">
+                                <span class="notification-composer__channel-title">@L["Channel.Voice"]</span>
+                                <span class="notification-composer__channel-hint">@L["Composer.ChannelHint.Voice"]</span>
+                            </button>
+                            <button type="button"
+                                    class="notification-composer__channel @(_useTelegram ? "notification-composer__channel--selected" : null)"
+                                    aria-pressed="@(_useTelegram ? "true" : "false")"
+                                    @onclick="@(() => ToggleChannel(NotificationChannels.Telegram, !_useTelegram))">
+                                <span class="notification-composer__channel-title">@L["Channel.Telegram"]</span>
+                                <span class="notification-composer__channel-hint">@L["Composer.ChannelHint.Telegram"]</span>
+                            </button>
+                        </div>
+                    </SbStack>
+                </SbStep>
+
+                <SbStep Label="@L["Composer.Step.Message"]">
+                    <SbStack Direction="SbStackDirection.Column" Gap="4">
+                        <SbText Color="SbColor.Muted">@L["Composer.MessageLead"]</SbText>
+                        <SbSwitch Value="@_useTemplate" ValueChanged="@(v => OnUseTemplateChanged(v))" Label="@L["UseTemplate"]" />
+
+                        @if (_useTemplate)
+                        {
+                            @if (ContentChannels().Count > 1)
+                            {
+                                @foreach (var channel in ContentChannels())
+                                {
+                                    var selectedChannel = channel;
+                                    <SbStack Direction="SbStackDirection.Column" Gap="1">
+                                        <SbText Variant="SbTextVariant.BodySmall" Weight="SbFontWeight.Semibold">@L["TemplateForChannel", L[$"Channel.{ChannelLabel(selectedChannel)}"]]</SbText>
+                                        <MessageTemplateLookup CurrentTemplateKey="@TemplateKeyFor(selectedChannel)"
+                                                               DefaultChannel="@MessageChannelFor(selectedChannel)"
+                                                               OnTemplateSelected="@(key => OnChannelTemplateSelectedAsync(selectedChannel, key))" />
+                                    </SbStack>
+                                }
+                            }
+                            else
+                            {
+                                <MessageTemplateLookup CurrentTemplateKey="@_input.TemplateName"
+                                                       DefaultChannel="@SingleContentChannel()"
+                                                       OnTemplateSelected="@OnTemplateSelectedAsync" />
+                            }
+
+                            <SbTextField TValue="string"
+                                         @bind-Value="_input.Culture"
+                                         Label="@L["Culture"]"
+                                         Placeholder="en" />
+
+                            @if (_useInApp)
+                            {
+                                <SbAlert Color="SbColor.Info">@L["InAppFallbackHint"]</SbAlert>
+                            }
+
+                            <SbTextField TValue="string"
+                                         @bind-Value="_input.Title"
+                                         Label="@L["Title"]"
+                                         Placeholder="@L["TitlePlaceholder"]" />
+                            <SbTextArea @bind-Value="_input.Body"
+                                        Label="@L["Body"]"
+                                        Placeholder="@L["BodyPlaceholder"]"
+                                        Rows="4" />
+
+                            @if (!string.IsNullOrEmpty(_input.TemplateName))
+                            {
+                                <SbStack Direction="SbStackDirection.Column" Gap="2">
+                                    <SbText Variant="SbTextVariant.BodySmall" Weight="SbFontWeight.Semibold">@L["TemplateVariables"]</SbText>
+                                    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["TemplateVariablesHint"]</SbText>
+                                    @foreach (var variable in _templateVariables.ToList())
+                                    {
+                                        <div class="notification-composer__recipient-fields">
+                                            <SbTextField TValue="string"
+                                                         @bind-Value="variable.Key"
+                                                         Label="@L["VariableName"]" />
+                                            <SbTextField TValue="string"
+                                                         @bind-Value="variable.Value"
+                                                         Label="@L["VariableValue"]" />
+                                            <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Ghost" Color="SbColor.Danger" OnClick="@(() => RemoveTemplateVariable(variable))">
+                                                @L["Composer.Remove"]
+                                            </SbButton>
+                                        </div>
+                                    }
+                                    <SbStack Direction="SbStackDirection.Row" Justify="SbJustify.Start">
+                                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@AddTemplateVariable">@L["AddVariable"]</SbButton>
+                                    </SbStack>
+                                </SbStack>
+                            }
+                        }
+                        else
+                        {
+                            <SbTextField TValue="string"
+                                         @bind-Value="_input.Title"
+                                         Label="@L["Title"]"
+                                         Placeholder="@L["TitlePlaceholder"]" />
+                            <SbTextArea @bind-Value="_input.Body"
+                                        Label="@L["Body"]"
+                                        Placeholder="@L["BodyPlaceholder"]"
+                                        Rows="6" />
+                        }
+
+                        <SbStack Direction="SbStackDirection.Row" Justify="SbJustify.Start">
+                            <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Ghost" OnClick="@(() => _showMessageDetails = !_showMessageDetails)">
+                                @L["Composer.MoreOptions"]
+                            </SbButton>
+                        </SbStack>
+                        @if (_showMessageDetails)
+                        {
+                            <div class="notification-composer__recipient-fields">
+                                <SbSimpleSelect TValue="NotificationSeverity"
+                                                Value="@_input.Severity"
+                                                ValueChanged="@(v => _input.Severity = v)"
+                                                Label="@L["Severity"]">
+                                    @foreach (var severity in Enum.GetValues<NotificationSeverity>())
+                                    {
+                                        <SbSelectOption TValue="NotificationSeverity" Value="@severity">@L[$"Severity.{severity}"]</SbSelectOption>
+                                    }
+                                </SbSimpleSelect>
+                                <SbTextField TValue="string"
+                                             @bind-Value="_input.Category"
+                                             Label="@L["Category"]" />
+                                <SbTextField TValue="string"
+                                             @bind-Value="_input.Url"
+                                             Type="url"
+                                             Label="@L["NotificationUrl"]" />
+                            </div>
+                        }
+                    </SbStack>
+                </SbStep>
+
+                <SbStep Label="@L["Composer.Step.Audience"]">
+                    <SbStack Direction="SbStackDirection.Column" Gap="4">
+                        <SbText Color="SbColor.Muted">@L["Composer.AudienceLead"]</SbText>
+                        @if (_useInApp)
+                        {
+                            <SbSwitch Value="@_input.ToAllUsers" ValueChanged="@(v => _input.ToAllUsers = v)" Label="@L["SendToAllUsers"]" />
+                        }
+                        @if (_input.ToAllUsers)
+                        {
+                            <SbAlert Color="SbColor.Info">@L["ToAllUsersHint"]</SbAlert>
+                        }
+                        @if (ShowRecipientList)
+                        {
+                            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["RecipientsHint"]</SbText>
+                            @if (_crmSourceName != null)
+                            {
+                                <SbStack Direction="SbStackDirection.Row" Justify="SbJustify.Start">
+                                    <SbButton Variant="SbButtonVariant.Outline" OnClick="@OpenCrmContactsAsync">
+                                        <StartIcon><SbIcon Name="users" /></StartIcon>
+                                        <ChildContent>@L["AddFromCrmContacts"]</ChildContent>
+                                    </SbButton>
+                                </SbStack>
+                            }
+                            @if (AudienceGaps().MissingEmail > 0)
+                            {
+                                <SbAlert Color="SbColor.Warning">@L["Composer:MissingEmail", AudienceGaps().MissingEmail, AudienceGaps().Total]</SbAlert>
+                            }
+                            @if (AudienceGaps().MissingPhone > 0)
+                            {
+                                <SbAlert Color="SbColor.Warning">@L["Composer:MissingPhone", AudienceGaps().MissingPhone, AudienceGaps().Total]</SbAlert>
+                            }
+                            @if (AudienceGaps().MissingUser > 0)
+                            {
+                                <SbAlert Color="SbColor.Warning">@L["Composer:MissingUser", AudienceGaps().MissingUser, AudienceGaps().Total]</SbAlert>
+                            }
+                            @if (AudienceGaps().MissingTelegram > 0)
+                            {
+                                <SbAlert Color="SbColor.Warning">@L["Composer:MissingTelegram", AudienceGaps().MissingTelegram, AudienceGaps().Total]</SbAlert>
+                            }
+                            @if (EmailChannelError() is string emailError)
+                            {
+                                <SbAlert Color="SbColor.Danger">@emailError</SbAlert>
+                            }
+                            @foreach (var recipient in _input.Recipients.ToList())
+                            {
+                                var index = _input.Recipients.IndexOf(recipient);
+                                <section class="notification-composer__recipient">
+                                    <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.SpaceBetween">
+                                        <SbText Weight="SbFontWeight.Semibold">@L["Composer.RecipientCard", index + 1]</SbText>
+                                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Ghost" Color="SbColor.Danger" OnClick="@(() => RemoveRecipient(index))">
+                                            @L["Composer.Remove"]
+                                        </SbButton>
+                                    </SbStack>
+                                    <div class="notification-composer__recipient-fields">
+                                        <SbTextField TValue="string"
+                                                     @bind-Value="recipient.DisplayName"
+                                                     Label="@L["DisplayName"]" />
+                                        @if (ShowUserField)
+                                        {
+                                            <SufiUserSelect UserId="@recipient.UserId"
+                                                            UserIdChanged="@(v => recipient.UserId = v)"
+                                                            SelectedUserChanged="@(u => OnRecipientUserSelected(recipient, u))"
+                                                            Label="@L["UserId"]" />
+                                        }
+                                        @if (_useEmail)
+                                        {
+                                            <SbTextField TValue="string"
+                                                         @bind-Value="recipient.Email"
+                                                         Type="email"
+                                                         Label="@L["Email"]" />
+                                        }
+                                        @if (_useSms || _useVoice)
+                                        {
+                                            <SbTextField TValue="string"
+                                                         @bind-Value="recipient.PhoneNumber"
+                                                         Type="tel"
+                                                         InputMode="tel"
+                                                         Label="@L["PhoneNumber"]" />
+                                        }
+                                    </div>
+                                    @if (_useTelegram && !string.IsNullOrWhiteSpace(recipient.TelegramUserId))
+                                    {
+                                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["TelegramUser", recipient.TelegramUserId]</SbText>
+                                    }
+                                </section>
+                            }
+                            <SbStack Direction="SbStackDirection.Row" Justify="SbJustify.Start">
+                                <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@AddRecipient">
+                                    <StartIcon><SbIcon Name="plus" /></StartIcon>
+                                    <ChildContent>@L["AddRecipient"]</ChildContent>
+                                </SbButton>
+                            </SbStack>
+                        }
+                    </SbStack>
+                </SbStep>
+
+                <SbStep Label="@L["Composer.Step.Review"]">
+                    <SbStack Direction="SbStackDirection.Column" Gap="4">
+                        <SbText Color="SbColor.Muted">@L["Composer.ReviewLead"]</SbText>
+                        <dl class="notification-composer__summary">
+                            <div>
+                                <dt>@L["Composer.SummaryChannels"]</dt>
+                                <dd>@SelectedChannelSummary()</dd>
+                            </div>
+                            <div>
+                                <dt>@L["Composer.SummaryMessage"]</dt>
+                                <dd>@MessageSummary()</dd>
+                            </div>
+                            <div>
+                                <dt>@L["Composer.SummaryAudience"]</dt>
+                                <dd>@AudienceSummary()</dd>
+                            </div>
+                        </dl>
+                        @if (AudienceGaps().MissingEmail > 0)
+                        {
+                            <SbAlert Color="SbColor.Warning">@L["Composer:MissingEmail", AudienceGaps().MissingEmail, AudienceGaps().Total]</SbAlert>
+                        }
+                        @if (AudienceGaps().MissingPhone > 0)
+                        {
+                            <SbAlert Color="SbColor.Warning">@L["Composer:MissingPhone", AudienceGaps().MissingPhone, AudienceGaps().Total]</SbAlert>
+                        }
+                        @if (AudienceGaps().MissingUser > 0)
+                        {
+                            <SbAlert Color="SbColor.Warning">@L["Composer:MissingUser", AudienceGaps().MissingUser, AudienceGaps().Total]</SbAlert>
+                        }
+                        @if (AudienceGaps().MissingTelegram > 0)
+                        {
+                            <SbAlert Color="SbColor.Warning">@L["Composer:MissingTelegram", AudienceGaps().MissingTelegram, AudienceGaps().Total]</SbAlert>
+                        }
+                        @if (EmailChannelError() is string reviewEmailError)
+                        {
+                            <SbAlert Color="SbColor.Danger">@reviewEmailError</SbAlert>
+                        }
+                        <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End" Wrap="true">
+                            <SbButton Variant="SbButtonVariant.Outline" OnClick="@PreviewAsync" Disabled="@(!CanPreview)">
+                                <StartIcon><SbIcon Name="eye" /></StartIcon>
+                                <ChildContent>@L["PreviewNotification"]</ChildContent>
+                            </SbButton>
+                            <SbButton Color="SbColor.Primary" OnClick="@SendAsync" Disabled="@(!CanSend)">
+                                <StartIcon><SbIcon Name="send" /></StartIcon>
+                                <ChildContent>@L["SendNotification"]</ChildContent>
+                            </SbButton>
+                        </SbStack>
+                    </SbStack>
+                </SbStep>
+            </SbStepper>
+        </ChildContent>
+        <Footer>
+            <div class="notification-composer__footer">
+                <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.SpaceBetween" Wrap="true">
+                    <SbButton Variant="SbButtonVariant.Outline" OnClick="@Back" Disabled="@(_step == 0)">@L["Composer.Back"]</SbButton>
+                    @if (_step < 3)
+                    {
+                        <SbButton Color="SbColor.Primary" OnClick="@Continue" Disabled="@(!CanContinue)">@L["Composer.Continue"]</SbButton>
+                    }
+                </SbStack>
+            </div>
+        </Footer>
+    </SbCard>
+</div>
+
+<SbDialog Open="@_crmOpen"
+          OpenChanged="@(v => _crmOpen = v)"
+          Size="SbDialogSize.Lg"
+          Title="@L["AddFromCrmContacts"]">
+    <ChildContent>
+        <SbStack Direction="SbStackDirection.Column" Gap="3">
+            <SbGrid Columns="12" Gap="2">
+                <SbGridItem Span="12" SpanMd="6">
+                    <SbTextField TValue="string" @bind-Value="_crmKeyword" Label="@L["CrmContactSearch"]" />
+                </SbGridItem>
+                <SbGridItem Span="12" SpanMd="4">
+                    <SbSimpleSelect TValue="string"
+                                    Value="@_crmStatus"
+                                    ValueChanged="@(v => _crmStatus = v)"
+                                    Label="@L["CrmContactStatus"]">
+                        <SbSelectOption TValue="string" Value="@("all")">@L["CrmStatus.All"]</SbSelectOption>
+                        <SbSelectOption TValue="string" Value="@("invited")">@L["CrmStatus.Invited"]</SbSelectOption>
+                        <SbSelectOption TValue="string" Value="@("onboarded")">@L["CrmStatus.Onboarded"]</SbSelectOption>
+                        <SbSelectOption TValue="string" Value="@("notinvited")">@L["CrmStatus.NotInvited"]</SbSelectOption>
+                    </SbSimpleSelect>
+                </SbGridItem>
+                <SbGridItem Span="12" SpanMd="2" Style="align-self: end">
+                    <SbButton Variant="SbButtonVariant.Outline" OnClick="@SearchCrmContactsFromStartAsync">@L["Search"]</SbButton>
+                </SbGridItem>
+            </SbGrid>
+            @foreach (var hit in _crmHits)
+            {
+                var contactId = hit.ContactId ?? Guid.Empty;
+                <SbCheckbox Value="@_crmSelected.Contains(contactId)"
+                            ValueChanged="@(v => ToggleCrmSelection(contactId, v))"
+                            Label="@CrmHitLabel(hit)" />
+            }
+            <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.SpaceBetween">
+                @if (_crmHits.Count == 0)
+                {
+                    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CrmContactsEmpty"]</SbText>
+                }
+                else
+                {
+                    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CrmContactPage", _crmSkip + 1, _crmSkip + _crmHits.Count, _crmTotal]</SbText>
+                }
+                <SbStack Direction="SbStackDirection.Row" Gap="2">
+                    <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" Disabled="@(_crmSkip <= 0)" OnClick="@CrmPreviousAsync">@L["Previous"]</SbButton>
+                    <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" Disabled="@(_crmSkip + _crmHits.Count >= _crmTotal)" OnClick="@CrmNextAsync">@L["Next"]</SbButton>
+                </SbStack>
+            </SbStack>
+        </SbStack>
+    </ChildContent>
+    <Footer>
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => _crmOpen = false)">@L["Cancel"]</SbButton>
+            <SbButton Color="SbColor.Primary" OnClick="@AddSelectedCrmContacts" Disabled="@(_crmSelected.Count == 0)">@L["AddSelectedContacts"]</SbButton>
+        </SbStack>
+    </Footer>
+</SbDialog>
+
+@if (_showPreview)
+{
+    <SbDialog Open="@_showPreview"
+              OpenChanged="@(v => _showPreview = v)"
+              Size="SbDialogSize.Lg"
+              Title="@L["NotificationPreview"]">
+        <ChildContent>
+            <SbStack Direction="SbStackDirection.Column" Gap="3">
+                @if (_preview != null)
+                {
+                    @if (_preview.HasMissingVariables)
+                    {
+                        <SbAlert Color="SbColor.Warning">@L["MissingVariables", string.Join(", ", _preview.MissingVariables)]</SbAlert>
+                    }
+                    <SbText Variant="SbTextVariant.BodySmall" Weight="SbFontWeight.Semibold">@L["RenderedContent"]</SbText>
+                    <SbCard>
+                        <ChildContent>
+                            <SbText Variant="SbTextVariant.Body">@_preview.RenderedContent</SbText>
+                        </ChildContent>
+                    </SbCard>
+                    @if (!string.IsNullOrEmpty(_preview.SubjectPreview))
+                    {
+                        <SbText Variant="SbTextVariant.BodySmall" Weight="SbFontWeight.Semibold">@L["Subject"]</SbText>
+                        <SbText Variant="SbTextVariant.Body">@_preview.SubjectPreview</SbText>
+                    }
+                    @if (!string.IsNullOrEmpty(_preview.PlainTextPreview))
+                    {
+                        <SbText Variant="SbTextVariant.BodySmall" Weight="SbFontWeight.Semibold">@L["PlainTextPreview"]</SbText>
+                        <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@_preview.PlainTextPreview</SbText>
+                    }
+                }
+            </SbStack>
+        </ChildContent>
+        <Footer>
+            <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+                <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => _showPreview = false)">@L["Close"]</SbButton>
+            </SbStack>
+        </Footer>
+    </SbDialog>
+}

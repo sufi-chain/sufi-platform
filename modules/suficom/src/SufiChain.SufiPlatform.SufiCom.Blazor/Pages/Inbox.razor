@@ -1,0 +1,259 @@
+@page "/panel/portal/communications/inbox"
+@page "/panel/portal/communications/inbox/mobile"
+@using Microsoft.AspNetCore.Authorization
+@using SufiChain.SufiPlatform.SufiCom.Inbox
+@using SufiChain.SufiPlatform.SufiCom.Permissions
+@attribute [Authorize(SufiComPermissions.Inbox.Default)]
+@inherits SufiComComponentBase
+
+<SufiPageToolbar>
+    <SbButton Color="SbColor.Primary"
+              Variant="SbButtonVariant.Outline"
+              Loading="@IsOperationLoading(LoadingKeys.MarkAllAsRead)"
+              OnClick="@MarkAllAsReadAsync">
+        <StartIcon><SbIcon Name="check" /></StartIcon>
+        <ChildContent>@L["MarkAllAsRead"]</ChildContent>
+    </SbButton>
+    <SbButton Color="SbColor.Primary"
+              Variant="SbButtonVariant.Outline"
+              Loading="@IsOperationLoading(LoadingKeys.LoadNotifications)"
+              OnClick="@RefreshAsync">
+        <StartIcon><SbIcon Name="refresh" /></StartIcon>
+        <ChildContent>@L["Refresh"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+<div class="inbox-center @(IsMobileWorkspacePage ? "inbox-center--workspace" : null)">
+    <aside class="inbox-center__sidebar" aria-label="@L["Inbox"]">
+        <div class="inbox-center__sidebar-section">
+            <SbText Variant="SbTextVariant.Caption" Weight="SbFontWeight.Semibold" Color="SbColor.Muted" Class="inbox-center__sidebar-label">
+                @L["Notifications"]
+            </SbText>
+            <nav class="inbox-center__nav" aria-label="@L["Notifications"]">
+                <SbButton Type="button"
+                          Variant="SbButtonVariant.Ghost"
+                          Color="SbColor.Default"
+                          Class="@($"inbox-center__nav-item {(!_onlyUnread ? "inbox-center__nav-item--active" : null)}")"
+                          OnClick="@(() => SetUnreadFilterAsync(false))">
+                    <SbIcon Name="inbox" Size="SbSize.Sm" />
+                    <span>@L["All"]</span>
+                </SbButton>
+                <SbButton Type="button"
+                          Variant="SbButtonVariant.Ghost"
+                          Color="SbColor.Default"
+                          Class="@($"inbox-center__nav-item {(_onlyUnread ? "inbox-center__nav-item--active" : null)}")"
+                          OnClick="@(() => SetUnreadFilterAsync(true))">
+                    <SbIcon Name="mail" Size="SbSize.Sm" />
+                    <span>@InboxUnreadFilter.Label(L["OnlyUnread"], _unreadCount)</span>
+                </SbButton>
+            </nav>
+        </div>
+
+        <div class="inbox-center__sidebar-section">
+            <SbText Variant="SbTextVariant.Caption" Weight="SbFontWeight.Semibold" Color="SbColor.Muted" Class="inbox-center__sidebar-label">
+                @L["Category"]
+            </SbText>
+            <nav class="inbox-center__nav" aria-label="@L["Category"]">
+                <SbButton Type="button"
+                          Variant="SbButtonVariant.Ghost"
+                          Color="SbColor.Default"
+                          Class="@($"inbox-center__nav-item {(IsAllCategoriesSelected ? "inbox-center__nav-item--active" : null)}")"
+                          OnClick="@(() => OnCategoryChangedAsync(null))">
+                    <span class="inbox-center__nav-swatch inbox-center__nav-swatch--all" aria-hidden="true"></span>
+                    <span>@L["AllCategories"]</span>
+                </SbButton>
+                @foreach (var category in _categories)
+                {
+                    var selected = IsCategorySelected(category.Name);
+                    <SbButton Type="button"
+                              Variant="SbButtonVariant.Ghost"
+                              Color="SbColor.Default"
+                              Class="@($"inbox-center__nav-item {(selected ? "inbox-center__nav-item--active" : null)}")"
+                              OnClick="@(() => OnCategoryChangedAsync(category.Name))">
+                        <span class="inbox-center__nav-swatch"
+                              style="@GetCategorySwatchStyle(category.Color)"
+                              aria-hidden="true"></span>
+                        <span class="inbox-center__nav-text">@category.DisplayName</span>
+                    </SbButton>
+                }
+            </nav>
+        </div>
+
+        <div class="inbox-center__sidebar-section">
+            <SbText Variant="SbTextVariant.Caption" Weight="SbFontWeight.Semibold" Color="SbColor.Muted" Class="inbox-center__sidebar-label">
+                @L["Severity"]
+            </SbText>
+            <nav class="inbox-center__nav" aria-label="@L["Severity"]">
+                <SbButton Type="button"
+                          Variant="SbButtonVariant.Ghost"
+                          Color="SbColor.Default"
+                          Class="@($"inbox-center__nav-item {(!_severityFilter.HasValue ? "inbox-center__nav-item--active" : null)}")"
+                          OnClick="@(() => OnSeverityChangedAsync(null))">
+                    <SbIcon Name="layers" Size="SbSize.Sm" />
+                    <span>@L["AllSeverities"]</span>
+                </SbButton>
+                @foreach (var severity in Enum.GetValues<InboxNotificationSeverity>())
+                {
+                    var selected = _severityFilter == severity;
+                    <SbButton Type="button"
+                              Variant="SbButtonVariant.Ghost"
+                              Color="SbColor.Default"
+                              Class="@($"inbox-center__nav-item {(selected ? "inbox-center__nav-item--active" : null)}")"
+                              OnClick="@(() => OnSeverityChangedAsync(severity))">
+                        <SbIcon Name="@GetSeverityIcon(severity)" Size="SbSize.Sm" />
+                        <span>@L[$"Severity.{severity}"]</span>
+                    </SbButton>
+                }
+            </nav>
+        </div>
+
+        @if (HasActiveFilters)
+        {
+            <div class="inbox-center__sidebar-footer">
+                <SbButton Variant="SbButtonVariant.Ghost" Size="SbSize.Sm" FullWidth="true" OnClick="@ClearFiltersAsync">
+                    <StartIcon><SbIcon Name="x" /></StartIcon>
+                    <ChildContent>@L["ClearFilters"]</ChildContent>
+                </SbButton>
+            </div>
+        }
+    </aside>
+
+    <div class="inbox-center__main">
+        <div class="inbox-center__toolbar">
+            <div class="inbox-center__search" @onkeydown="HandleSearchKeyDown">
+                <SbTextField TValue="string"
+                             @bind-Value="_textFilter"
+                             @bind-Value:after="OnTextFilterChangedAsync"
+                             Placeholder="@L["SearchNotifications"]"
+                             Clearable="true"
+                             Style="width: 100%;" />
+            </div>
+        </div>
+
+        <div class="inbox-center__feed" aria-busy="@ShowFeedSkeleton">
+            @if (ShowFeedSkeleton)
+            {
+                <SbStack Gap="3" Class="inbox-center__skeleton">
+                    @for (var i = 0; i < 4; i++)
+                    {
+                        <div class="inbox-card inbox-card--skeleton">
+                            <SbSkeleton Variant="SbSkeletonVariant.Circular" Width="2.5rem" Height="2.5rem" />
+                            <div class="inbox-card__body">
+                                <SbSkeleton Variant="SbSkeletonVariant.Text" Width="40%" />
+                                <SbSkeleton Variant="SbSkeletonVariant.Text" Width="70%" />
+                                <SbSkeleton Variant="SbSkeletonVariant.Text" Width="30%" />
+                            </div>
+                        </div>
+                    }
+                </SbStack>
+            }
+            else if (ShowFeedEmpty)
+            {
+                <SbEmptyState Class="inbox-center__empty"
+                              Title="@L["NoNotifications"]"
+                              Description="@L["InboxEmptyHint"]">
+                    <Icon><SbIcon Name="inbox" Size="SbSize.Xl" /></Icon>
+                </SbEmptyState>
+            }
+            else
+            {
+                <ul class="inbox-center__list">
+                    @foreach (var item in _items)
+                    {
+                        var isUnread = !item.IsRead;
+                        var cardClass = isUnread ? "inbox-card inbox-card--unread" : "inbox-card";
+                        var severityClass = $"inbox-card__severity inbox-card__severity--{item.Severity.ToString().ToLowerInvariant()}";
+
+                        <li class="@cardClass">
+                            <div class="@severityClass" aria-hidden="true">
+                                <SbIcon Name="@GetSeverityIcon(item.Severity)" Size="SbSize.Md" />
+                            </div>
+
+                            <div class="inbox-card__body">
+                                <div class="inbox-card__header">
+                                    <SbText Variant="SbTextVariant.Body"
+                                            Weight="@(isUnread ? SbFontWeight.Semibold : SbFontWeight.Medium)"
+                                            Class="inbox-card__title">
+                                        @if (isUnread)
+                                        {
+                                            <span class="inbox-card__unread-dot" aria-hidden="true"></span>
+                                        }
+                                        @item.Title
+                                    </SbText>
+                                    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted" Class="inbox-card__time">
+                                        @FormatDateTime(item.CreationTime)
+                                    </SbText>
+                                </div>
+
+                                @if (!string.IsNullOrWhiteSpace(item.Body))
+                                {
+                                    <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted" Class="inbox-card__preview">
+                                        @TruncateBody(item.Body)
+                                    </SbText>
+                                }
+
+                                <div class="inbox-card__meta">
+                                    <SbBadge Color="@GetSeverityColor(item.Severity)">
+                                        @L[$"Severity.{item.Severity}"]
+                                    </SbBadge>
+                                    @if (!string.IsNullOrWhiteSpace(item.Category))
+                                    {
+                                        <SbBadge Style="@GetCategoryStyle(item.Category)">
+                                            @GetCategoryDisplayName(item.Category)
+                                        </SbBadge>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(item.Source))
+                                    {
+                                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@item.Source</SbText>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="inbox-card__actions">
+                                @if (isUnread)
+                                {
+                                    <SbIconButton Size="SbSize.Sm"
+                                                  AriaLabel="@L["MarkAsRead"]"
+                                                  Title="@L["MarkAsRead"]"
+                                                  OnClick="@(() => MarkAsReadAsync(item))">
+                                        <Icon><SbIcon Name="check" /></Icon>
+                                    </SbIconButton>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(item.Url))
+                                {
+                                    <SbIconButton Size="SbSize.Sm"
+                                                  AriaLabel="@L["ViewDetails"]"
+                                                  Title="@L["ViewDetails"]"
+                                                  OnClick="@(() => OpenNotificationAsync(item))">
+                                        <Icon><SbIcon Name="external-link" /></Icon>
+                                    </SbIconButton>
+                                }
+                                @if (_canDelete)
+                                {
+                                    <SbIconButton Size="SbSize.Sm"
+                                                  AriaLabel="@L["DeleteNotification"]"
+                                                  Title="@L["DeleteNotification"]"
+                                                  OnClick="@(() => DeleteAsync(item))">
+                                        <Icon><SbIcon Name="trash" /></Icon>
+                                    </SbIconButton>
+                                }
+                            </div>
+                        </li>
+                    }
+                </ul>
+
+                @if (_totalCount > _pageSize)
+                {
+                    <div class="inbox-center__pager">
+                        <SbPagination PageIndex="_pageIndex"
+                                      PageIndexChanged="OnPageIndexChangedAsync"
+                                      PageSize="_pageSize"
+                                      PageSizeChanged="OnPageSizeChangedAsync"
+                                      TotalCount="_totalCount"
+                                      PageSizeOptions="@(new[] { 10, 20, 50 })" />
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>

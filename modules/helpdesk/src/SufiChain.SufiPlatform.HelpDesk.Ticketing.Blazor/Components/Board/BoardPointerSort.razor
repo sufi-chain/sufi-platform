@@ -1,0 +1,69 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+<div @ref="_root" class="hd-board-sort">
+    @ChildContent
+</div>
+
+@code {
+    private ElementReference _root;
+    private bool _started;
+    private IJSObjectReference? _module;
+    private IJSObjectReference? _session;
+    private DotNetObjectReference<BoardPointerSort>? _self;
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public EventCallback<BoardPointerDrop> Dropped { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_started)
+        {
+            return;
+        }
+
+        _started = true;
+        _self = DotNetObjectReference.Create(this);
+        _module = await JS.InvokeAsync<IJSObjectReference>(
+            "import",
+            "./_content/SufiChain.SufiPlatform.HelpDesk.Ticketing.Blazor/js/board-sort.js");
+        _session = await _module.InvokeAsync<IJSObjectReference>("attach", _root, _self);
+    }
+
+    [JSInvokable]
+    public Task OnSorted(string ticketId, string statusId, string? beforeId)
+    {
+        if (!Guid.TryParse(ticketId, out var ticket) || !Guid.TryParse(statusId, out var status))
+        {
+            return Task.CompletedTask;
+        }
+
+        Guid? before = Guid.TryParse(beforeId, out var beforeTicket) ? beforeTicket : null;
+        return Dropped.InvokeAsync(new BoardPointerDrop(ticket, status, before));
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (_session != null)
+            {
+                await _session.InvokeVoidAsync("dispose");
+                await _session.DisposeAsync();
+            }
+
+            if (_module != null)
+            {
+                await _module.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+
+        _self?.Dispose();
+    }
+}

@@ -1,0 +1,87 @@
+@namespace SufiChain.SufiPlatform.SufiCom.Blazor.Toolbars
+@using Microsoft.AspNetCore.Components.Authorization
+@using SufiChain.SufiPlatform.SufiCom.Inbox
+@inherits SufiComComponentBase
+
+@if (IsVisible)
+{
+    <AuthorizeView Policy="@SufiComPermissions.Inbox.Default">
+        <Authorized>
+            <SbMenu Open="@_isOpen"
+                    OpenChanged="@HandleOpenChangedAsync"
+                    Placement="SbPlacement.BottomEnd"
+                    CloseOnItemClick="false"
+                    Class="inbox-bell-menu">
+                <AnchorContent>
+                    <span class="inbox-bell-anchor">
+                        <SbButton Variant="SbButtonVariant.Ghost"
+                                  Size="SbSize.Sm"
+                                  Class="inbox-bell-btn"
+                                  OnClick="@ToggleAsync"
+                                  title="@L["Notifications"]">
+                            <SbIcon Name="bell" Size="SbSize.Md" />
+                        </SbButton>
+                        @if (_unreadCountLoaded && _unreadCount > 0)
+                        {
+                            <span class="inbox-bell-badge">@FormatBadge(_unreadCount)</span>
+                        }
+                    </span>
+                </AnchorContent>
+                <ChildContent>
+                    <div class="inbox-bell-panel">
+                        <SbStack Direction="SbStackDirection.Row" Justify="SbJustify.SpaceBetween" Align="SbAlign.Center" Class="inbox-bell-panel-header">
+                            <SbText Variant="SbTextVariant.BodySmall" Weight="SbFontWeight.Semibold">@L["Notifications"]</SbText>
+                            @if (_unreadCountLoaded && _unreadCount > 0)
+                            {
+                                <SbButton Variant="SbButtonVariant.Ghost"
+                                          Size="SbSize.Sm"
+                                          Loading="@IsOperationLoading(LoadingKeys.MarkAllAsRead)"
+                                          OnClick="@MarkAllAsReadAsync">
+                                    @L["MarkAllAsRead"]
+                                </SbButton>
+                            }
+                        </SbStack>
+                        @if (ShowRecentSkeleton)
+                        {
+                            <div class="inbox-bell-empty" aria-busy="true">
+                                <SbProgress Indeterminate="true" aria-label="@L["Loading"]" Type="SbProgressType.Circular" />
+                            </div>
+                        }
+                        else if (ShowRecentEmpty)
+                        {
+                            <div class="inbox-bell-empty">
+                                <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@L["NoNotifications"]</SbText>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="inbox-bell-list">
+                                @foreach (var item in _recent)
+                                {
+                                    <div class="inbox-bell-item @(item.IsRead ? string.Empty : "inbox-bell-item--unread")"
+                                         @onclick="@(() => OpenNotificationAsync(item))">
+                                        <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center">
+                                            <SbIcon Name="@GetSeverityIcon(item.Severity)" Size="SbSize.Sm" />
+                                            <SbStack Gap="1" Class="inbox-bell-item-texts">
+                                                <SbText Variant="SbTextVariant.BodySmall" Weight="SbFontWeight.Medium">@item.Title</SbText>
+                                                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@FormatDateTime(item.CreationTime)</SbText>
+                                            </SbStack>
+                                        </SbStack>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        <div class="inbox-bell-panel-footer">
+                            <a class="inbox-bell-view-all"
+                               href="/panel/portal/communications/inbox"
+                               data-enhance-nav="false">
+                                <SbIcon Name="inbox" Size="SbSize.Sm" />
+                                @L["ViewAllNotifications"]
+                            </a>
+                        </div>
+                    </div>
+                </ChildContent>
+            </SbMenu>
+        </Authorized>
+    </AuthorizeView>
+}

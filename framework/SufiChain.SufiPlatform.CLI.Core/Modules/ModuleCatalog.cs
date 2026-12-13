@@ -99,20 +99,6 @@ internal static class ModuleCatalog
             mongoNamespace: "SufiChain.SufiPlatform.SufiForms.MongoDB",
             mongoTypeSuffix: "MongoDb");
 
-        yield return FullStack(
-            "saas",
-            "SufiSaaS",
-            "SaaS editions and tenant subscription management",
-            "SufiChain.SufiPlatform.SufiSaas",
-            "SufiChain.SufiPlatform.SufiSaas",
-            "SufiSaas",
-            ["tenants", "features", "editions"],
-            blazorPackage: "SufiChain.SufiPlatform.SufiSaas.Blazor",
-            blazorType: "SufiChain.SufiPlatform.SufiSaas.Blazor.SufiSaasBlazorModule",
-            entityFrameworkCoreNamespace: "SufiChain.SufiPlatform.SufiSaas.EntityFrameworkCore",
-            mongoNamespace: "SufiChain.SufiPlatform.SufiSaas.MongoDB",
-            mongoTypeSuffix: "MongoDb");
-
         yield return Feature(
             "helpdesk",
             "HelpDesk Suite",

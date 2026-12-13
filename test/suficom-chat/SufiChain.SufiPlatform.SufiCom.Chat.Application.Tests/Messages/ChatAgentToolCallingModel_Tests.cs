@@ -21,7 +21,7 @@ public class ChatAgentToolCallingModel_Tests
         es.ShouldContain("llamadas a herramientas");
 
         var handler = File.ReadAllText(FindRepoFile(
-            "pro-modules", "suficom", "chat", "src",
+            "modules", "suficom", "chat", "src",
             "SufiChain.SufiPlatform.SufiCom.Chat.Application", "Messages",
             "ChatAssistantMessageHandler.cs"));
         var emptyBody = handler.IndexOf("throw new BusinessException(ChatErrorCodes.AiUnavailable)", StringComparison.Ordinal);
@@ -35,7 +35,7 @@ public class ChatAgentToolCallingModel_Tests
     private static string Read(string fileName)
     {
         var path = FindRepoFile(
-            "pro-modules", "suficom", "chat", "src",
+            "modules", "suficom", "chat", "src",
             "SufiChain.SufiPlatform.SufiCom.Chat.Domain.Shared", "Localization", "Chat", fileName);
         using var document = JsonDocument.Parse(File.ReadAllText(path));
         return document.RootElement.GetProperty("texts").GetProperty("Chat:AgentNeedsToolCallingModel").GetString()!;

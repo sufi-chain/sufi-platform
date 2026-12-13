@@ -1,0 +1,43 @@
+@inherits ChatPublicComponentBase
+
+@if (Items.Any())
+{
+    <div class="chat-composer-preview">
+        @foreach (var item in Items)
+        {
+            @if (item.Kind == ChatComposerPendingKind.Voice && item.IsLocalPreview)
+            {
+                <div class="chat-composer-preview__voice">
+                    <audio controls src="@item.PreviewObjectUrl" preload="metadata"></audio>
+                    <div class="chat-composer-preview__voice-meta">
+                        <span>@item.Label</span>
+                        @if (IsAssistantConversation)
+                        {
+                            <span class="chat-composer-preview__hint">@L["Composer:VoiceWillBeTranscribed"]</span>
+                        }
+                    </div>
+                    <SbIconButton Size="SbSize.Xs"
+                                  Color="SbColor.Default"
+                                  Class="chat-composer-preview__remove"
+                                  AriaLabel="@L["Composer:CancelRecording"]"
+                                  OnClick="@(() => OnRemove.InvokeAsync(item))">
+                        <Icon><SbIcon Name="x" Size="SbSize.Xs" /></Icon>
+                    </SbIconButton>
+                </div>
+            }
+            else
+            {
+                <div class="chat-composer-preview__chip">
+                    <span>@item.Label</span>
+                    <SbIconButton Size="SbSize.Xs"
+                                  Color="SbColor.Default"
+                                  Class="chat-composer-preview__remove"
+                                  AriaLabel="@L["Composer:RemoveAttachment"]"
+                                  OnClick="@(() => OnRemove.InvokeAsync(item))">
+                        <Icon><SbIcon Name="x" Size="SbSize.Xs" /></Icon>
+                    </SbIconButton>
+                </div>
+            }
+        }
+    </div>
+}

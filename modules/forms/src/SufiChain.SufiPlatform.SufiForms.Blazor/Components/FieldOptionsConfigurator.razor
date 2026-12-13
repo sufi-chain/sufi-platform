@@ -1,0 +1,271 @@
+@inherits SufiFormsComponentBase
+@using SufiChain.SufiPlatform.SufiForms.Enums
+@using SufiChain.SufiPlatform.SufiForms.Forms.Dtos
+
+@if (FieldType == FormFieldType.Checkbox)
+{
+    <SbAlert Severity="SbAlertSeverity.Info">
+        @L["Forms.Options.CheckboxHint"]
+    </SbAlert>
+}
+
+@if (ShowAnySection)
+{
+    <SbStack Gap="4">
+        <SbHeading Level="6">@L["Forms.Options.Title"]</SbHeading>
+
+        @if (ShowPlaceholder || ShowHelpText || ShowConsentLabel)
+        {
+            <SbStack Gap="2">
+                <SbHeading Level="6">@L["Forms.Options.Display"]</SbHeading>
+                @if (ShowPlaceholder)
+                {
+                    <SbTextField TValue="string"
+                                 Value="@Options.Placeholder"
+                                 ValueChanged="@((string? v) => SetStringAsync(x => x.Placeholder = v, v))"
+                                 ValueExpression="@(() => Options.Placeholder)"
+                                 Label="@L["Forms.Options.Placeholder"]" />
+                }
+
+                @if (ShowHelpText)
+                {
+                    <SbTextArea Value="@Options.HelpText"
+                                ValueChanged="@((string? v) => SetStringAsync(x => x.HelpText = v, v))"
+                                Label="@L["Forms.Options.HelpText"]"
+                                Rows="2" />
+                }
+
+                @if (ShowConsentLabel)
+                {
+                    <SbTextField TValue="string"
+                                 Value="@Options.ConsentLabel"
+                                 ValueChanged="@((string? v) => SetStringAsync(x => x.ConsentLabel = v, v))"
+                                 ValueExpression="@(() => Options.ConsentLabel)"
+                                 Label="@L["Forms.Options.ConsentLabel"]" />
+                }
+            </SbStack>
+        }
+
+        @if (ShowTextConstraints || ShowRows || ShowLanguage)
+        {
+            <SbStack Gap="2">
+                <SbHeading Level="6">@L["Forms.Options.TextConstraints"]</SbHeading>
+                @if (ShowTextConstraints)
+                {
+                    <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="2">
+                        <SbTextField TValue="string"
+                                     Value="@MaxLengthText"
+                                     ValueChanged="@OnMaxLengthChanged"
+                                     ValueExpression="@(() => MaxLengthText)"
+                                     Label="@L["Forms.Options.MaxLength"]"
+                                     Placeholder="255" />
+                        <SbTextField TValue="string"
+                                     Value="@Options.Pattern"
+                                     ValueChanged="@((string? v) => SetStringAsync(x => x.Pattern = v, v))"
+                                     ValueExpression="@(() => Options.Pattern)"
+                                     Label="@L["Forms.Options.Pattern"]"
+                                     Placeholder="^[a-zA-Z0-9]+$" />
+                    </SbStack>
+                }
+
+                @if (ShowRows)
+                {
+                    <SbTextField TValue="string"
+                                 Value="@RowsText"
+                                 ValueChanged="@OnRowsChanged"
+                                 ValueExpression="@(() => RowsText)"
+                                 Label="@L["Forms.Options.Rows"]"
+                                 Placeholder="4" />
+                }
+
+                @if (ShowLanguage)
+                {
+                    <SbTextField TValue="string"
+                                 Value="@Options.Language"
+                                 ValueChanged="@((string? v) => SetStringAsync(x => x.Language = v, v))"
+                                 ValueExpression="@(() => Options.Language)"
+                                 Label="@L["Forms.Options.Language"]"
+                                 Placeholder="csharp" />
+                }
+            </SbStack>
+        }
+
+        @if (ShowNumericBounds)
+        {
+            <SbStack Gap="2">
+                <SbHeading Level="6">@L["Forms.Options.NumericBounds"]</SbHeading>
+                <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="2">
+                    <SbNumberField TNumber="decimal"
+                                   Value="@(Options.Min ?? 0m)"
+                                   ValueChanged="@OnMinValueChangedAsync"
+                                   Label="@L["Forms.Options.Min"]"
+                                   Max="@Options.Max"
+                                   Step="@Options.Step" />
+                    <SbNumberField TNumber="decimal"
+                                   Value="@(Options.Max ?? 0m)"
+                                   ValueChanged="@OnMaxValueChangedAsync"
+                                   Label="@L["Forms.Options.Max"]"
+                                   Min="@Options.Min"
+                                   Step="@Options.Step" />
+                    <SbTextField TValue="string"
+                                 Value="@StepText"
+                                 ValueChanged="@OnStepChanged"
+                                 ValueExpression="@(() => StepText)"
+                                 Label="@L["Forms.Options.Step"]" />
+                </SbStack>
+                @if (FieldType == FormFieldType.Rating)
+                {
+                    <SbTextField TValue="string"
+                                 Value="@MaxStarsText"
+                                 ValueChanged="@OnMaxStarsChanged"
+                                 ValueExpression="@(() => MaxStarsText)"
+                                 Label="@L["Forms.Options.MaxStars"]"
+                                 Placeholder="5" />
+                }
+                @if (FieldType == FormFieldType.Percentage)
+                {
+                    <SbCheckbox Value="@Options.PercentageAsFraction"
+                                ValueChanged="@((bool v) => OnPercentageAsFractionChanged(v))"
+                                Label="@L["Forms.Options.PercentageAsFraction"]" />
+                }
+            </SbStack>
+        }
+
+        @if (FieldType == FormFieldType.Currency)
+        {
+            <SbStack Gap="2">
+                <SbHeading Level="6">@L["Forms.Options.DefaultCurrencyCode"]</SbHeading>
+                <SbTextField Value="@Options.DefaultCurrencyCode"
+                             ValueChanged="@((string? v) => SetStringAsync(x => x.DefaultCurrencyCode = v, v))"
+                             ValueExpression="@(() => Options.DefaultCurrencyCode)"
+                             Label="@L["Forms.Options.DefaultCurrencyCode"]"
+                             Placeholder="@L["Forms.Options.DefaultCurrencyCodePlaceholder"]"
+                             HelperText="@L["Forms.Options.DefaultCurrencyCodeHint"]"
+                             maxlength="3"
+                             dir="ltr"
+                             Style="max-width: 9rem" />
+            </SbStack>
+        }
+
+        @if (ShowChoiceOptions)
+        {
+            <SbStack Gap="2">
+                <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.SpaceBetween" Align="SbAlign.Center">
+                    <SbHeading Level="6">@L["Forms.Options.Choices"]</SbHeading>
+                    <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@AddOptionAsync">
+                        <StartIcon><SbIcon Name="plus" /></StartIcon>
+                        <ChildContent>@L["Forms.Options.AddChoice"]</ChildContent>
+                    </SbButton>
+                </SbStack>
+
+                @if (Options.Options.Count == 0)
+                {
+                    <SbText Color="SbColor.Muted">@L["Forms.Options.NoChoices"]</SbText>
+                }
+
+                @for (var i = 0; i < Options.Options.Count; i++)
+                {
+                    var index = i;
+                    var item = Options.Options[index];
+                    <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.End">
+                        <SbTextField Value="@item.Key"
+                                     ValueChanged="@((string? v) => OnOptionKeyChangedAsync(index, v))"
+                                     ValueExpression="@(() => Options.Options[index].Key)"
+                                     Label="@(index == 0 ? L["Forms.Options.ChoiceKey"].Value : null)"
+                                     Placeholder="key" />
+                        <SbTextField Value="@item.Label"
+                                     ValueChanged="@((string? v) => OnOptionLabelChangedAsync(index, v))"
+                                     ValueExpression="@(() => Options.Options[index].Label)"
+                                     Label="@(index == 0 ? L["Forms.Options.ChoiceLabel"].Value : null)"
+                                     Placeholder="@L["Forms.Options.ChoiceLabel"]" />
+                        @if (FieldType is FormFieldType.Status or FormFieldType.Priority)
+                        {
+                            <SbColorPicker Value="@item.Color"
+                                           ValueChanged="@((string? v) => OnOptionColorChangedAsync(index, v))"
+                                           Label="@(index == 0 ? L["Forms.Options.ChoiceColor"].Value : null)" />
+                        }
+                        <SbIconButton Size="SbSize.Sm"
+                                      Color="SbColor.Danger"
+                                      AriaLabel="@L["Delete"]"
+                                      OnClick="@(() => RemoveOptionAsync(index))">
+                            <Icon><SbIcon Name="trash" /></Icon>
+                        </SbIconButton>
+                    </SbStack>
+                }
+            </SbStack>
+        }
+
+        @if (FieldType == FormFieldType.CascadingSelect
+             || FieldType is FormFieldType.EntityLookup or FormFieldType.EntityLookups
+             || FieldType is FormFieldType.FormRecordLookup or FormFieldType.FormRecordLookups)
+        {
+            <SbStack Gap="2">
+                <SbHeading Level="6">@L["Forms.Options.Lookup"]</SbHeading>
+                @if (FieldType == FormFieldType.CascadingSelect)
+                {
+                    <SbTextField Value="@Options.ParentFieldName"
+                                 ValueChanged="@((string? v) => SetStringAsync(x => x.ParentFieldName = v, v))"
+                                 ValueExpression="@(() => Options.ParentFieldName)"
+                                 Label="@L["Forms.Options.ParentFieldName"]" />
+                }
+
+                @if (FieldType is FormFieldType.EntityLookup or FormFieldType.EntityLookups)
+                {
+                    <SbTextField Value="@Options.EntityType"
+                                 ValueChanged="@((string? v) => SetStringAsync(x => x.EntityType = v, v))"
+                                 ValueExpression="@(() => Options.EntityType)"
+                                 Label="@L["Forms.Options.EntityType"]"
+                                 Placeholder="@L["Forms.Options.EntityTypePlaceholder"]" />
+                }
+
+                @if (FieldType is FormFieldType.FormRecordLookup or FormFieldType.FormRecordLookups)
+                {
+                    <SbTextField Value="@Options.FormKey"
+                                 ValueChanged="@((string? v) => SetStringAsync(x => x.FormKey = v, v))"
+                                 ValueExpression="@(() => Options.FormKey)"
+                                 Label="@L["Forms.Options.FormKey"]" />
+                }
+            </SbStack>
+        }
+
+        @if (FieldType is FormFieldType.File or FormFieldType.Files or FormFieldType.Image
+             or FormFieldType.Images or FormFieldType.Document or FormFieldType.Video
+             or FormFieldType.Audio or FormFieldType.Signature)
+        {
+            <SbStack Gap="2">
+                <SbHeading Level="6">@L["Forms.Options.Files"]</SbHeading>
+                <SbTextField Value="@Options.Accept"
+                             ValueChanged="@((string? v) => SetStringAsync(x => x.Accept = v, v))"
+                             ValueExpression="@(() => Options.Accept)"
+                             Label="@L["Forms.Options.Accept"]"
+                             Placeholder="@L["Forms.Options.AcceptPlaceholder"]" />
+            </SbStack>
+        }
+
+        @if (FieldType is FormFieldType.Columns)
+        {
+            <SbStack Gap="2">
+                <SbHeading Level="6">@L["Forms.Options.LayoutContent"]</SbHeading>
+                <SbTextField Value="@ColumnCountText"
+                             ValueChanged="@((string? v) => OnColumnCountChanged(v))"
+                             ValueExpression="@(() => ColumnCountText)"
+                             Label="@L["Forms.Options.ColumnCount"]" />
+            </SbStack>
+        }
+
+        @if (FieldType is FormFieldType.HelpText or FormFieldType.Section or FormFieldType.WizardStep)
+        {
+            <SbStack Gap="2">
+                <SbHeading Level="6">@L["Forms.Options.LayoutContent"]</SbHeading>
+                <SbTextArea Value="@Options.HelpText"
+                            ValueChanged="@((string? v) => SetStringAsync(x => x.HelpText = v, v))"
+                            Label="@L["Forms.Options.LayoutContent"]"
+                            Rows="3" />
+            </SbStack>
+        }
+    </SbStack>
+}
+else
+{
+    <SbText Color="SbColor.Muted">@L["Forms.Options.NoneRequired"]</SbText>
+}

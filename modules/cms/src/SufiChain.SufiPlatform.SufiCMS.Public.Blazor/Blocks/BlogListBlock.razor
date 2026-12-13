@@ -1,0 +1,52 @@
+@inherits CmsBlockComponentBase
+
+<section class="cms-blog-list" aria-labelledby="cms-blog-list-heading">
+    @if (HeadingLevel <= 1)
+    {
+        <h1 id="cms-blog-list-heading" class="cms-blog-list__title">@L["Block:BlogList:Label"]</h1>
+    }
+    else if (HeadingLevel == 3)
+    {
+        <h3 id="cms-blog-list-heading" class="cms-blog-list__title">@L["Block:BlogList:Label"]</h3>
+    }
+    else
+    {
+        <h2 id="cms-blog-list-heading" class="cms-blog-list__title">@L["Block:BlogList:Label"]</h2>
+    }
+    @if (!string.IsNullOrEmpty(ActiveTag))
+    {
+        <p class="cms-blog-list__filter">
+            @L["Block:BlogList:TaggedWith", ActiveTag]
+            <a href="@BlogUrl">@L["Block:BlogList:ClearFilter"]</a>
+        </p>
+    }
+
+    @if (Result.Items.Count == 0)
+    {
+        <p class="cms-blog-list__empty">@L["Block:BlogList:Empty"]</p>
+    }
+    else
+    {
+        <div class="cms-blog-list__items">
+            @foreach (var post in Result.Items)
+            {
+                <CmsPostCard Post="post" BlogUrl="@BlogUrl" HeadingLevel="HeadingLevel" ShowCover="ShowCover" FormattedDate="@FormatDate(post.PublishedAt)" />
+            }
+        </div>
+    }
+
+    @if (TotalPages > 1)
+    {
+        <nav class="cms-pagination" aria-label="@L["Block:Pagination:Label"]">
+            @if (CurrentPageNumber > 1)
+            {
+                <a class="cms-pagination__prev" rel="prev" href="@PageUrl(CurrentPageNumber - 1)">@L["Block:Pagination:Previous"]</a>
+            }
+            <span class="cms-pagination__status">@L["Block:Pagination:Status", CurrentPageNumber, TotalPages]</span>
+            @if (CurrentPageNumber < TotalPages)
+            {
+                <a class="cms-pagination__next" rel="next" href="@PageUrl(CurrentPageNumber + 1)">@L["Block:Pagination:Next"]</a>
+            }
+        </nav>
+    }
+</section>

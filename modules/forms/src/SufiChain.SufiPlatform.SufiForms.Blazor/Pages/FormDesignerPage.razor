@@ -1,0 +1,182 @@
+@page "/panel/admin/forms/designer/{DefinitionId:guid}"
+@attribute [Authorize(SufiFormsPermissions.Forms.Edit)]
+@inherits SufiFormsComponentBase
+@using SufiChain.SufiPlatform.SufiForms.Permissions
+@using SufiChain.SufiPlatform.SufiForms.Enums
+@using SufiChain.SufiPlatform.SufiForms.Forms.Dtos
+@using SufiChain.SufiPlatform.SufiForms.Blazor.Components
+@using Microsoft.AspNetCore.Authorization
+
+@if (Definition == null)
+{
+    <SbStack Align="SbAlign.Center">
+        <SbText Color="SbColor.Muted">@L["Loading"]</SbText>
+    </SbStack>
+}
+else
+{
+    <SufiPageToolbar>
+        <SbButton Color="SbColor.Primary" OnClick="@SaveAsync" Loading="@IsSaving">
+            <StartIcon><SbIcon Name="save" /></StartIcon>
+            <ChildContent>@L["Save"]</ChildContent>
+        </SbButton>
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="@AddFieldDialogOpenAsync">
+            <StartIcon><SbIcon Name="plus" /></StartIcon>
+            <ChildContent>@L["Forms.AddField"]</ChildContent>
+        </SbButton>
+        @if (HasPublishPermission && Definition.PublishState == FormPublishState.Draft)
+        {
+            <SbButton Color="SbColor.Success" OnClick="@PublishAsync" Loading="@IsPublishing" aria-label="@L["Forms.Publish"]">
+                <StartIcon><SbIcon Name="send" /></StartIcon>
+                <ChildContent>@L["Forms.Publish"]</ChildContent>
+            </SbButton>
+        }
+        @if (HasPublishPermission && Definition.PublishState == FormPublishState.Published)
+        {
+            <SbButton Color="SbColor.Warning" OnClick="@UnpublishAsync" Loading="@IsPublishing" aria-label="@L["Forms.Unpublish"]">
+                <StartIcon><SbIcon Name="eye-off" /></StartIcon>
+                <ChildContent>@L["Forms.Unpublish"]</ChildContent>
+            </SbButton>
+        }
+        @{
+            var publishStateColor = Definition.PublishState switch
+            {
+                FormPublishState.Published => SbColor.Success,
+                FormPublishState.Draft => SbColor.Warning,
+                FormPublishState.Archived => SbColor.Secondary,
+                _ => SbColor.Default
+            };
+        }
+        <SbBadge Color="@publishStateColor" AriaLabel="@L["Forms.PublishState"]">@L[$"Forms.PublishState.{Definition.PublishState}"]</SbBadge>
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => NavigationManager.NavigateTo("/panel/admin/forms/definitions"))">
+            <StartIcon><SbIcon Name="arrow-left" /></StartIcon>
+            <ChildContent>@L["Back"]</ChildContent>
+        </SbButton>
+    </SufiPageToolbar>
+
+    <SbStack Gap="4">
+        <SbCard>
+            <ChildContent>
+                <SbStack Gap="2">
+                    <SbHeading Level="5">@Definition.DisplayName</SbHeading>
+                    <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@Definition.Key &nbsp;·&nbsp; v@(Definition.SchemaVersion) &nbsp;·&nbsp; @L[$"Forms.PublishState.{Definition.PublishState}"]</SbText>
+                    @if (!string.IsNullOrWhiteSpace(Definition.Description))
+                    {
+                        <SbText Color="SbColor.Muted">@Definition.Description</SbText>
+                    }
+                </SbStack>
+            </ChildContent>
+        </SbCard>
+
+        <SbCard>
+            <ChildContent>
+                @if (!Fields.Any())
+                {
+                    <SbStack Align="SbAlign.Center" Gap="2">
+                        <SbText Color="SbColor.Muted">@L["Forms.NoFieldsYet"]</SbText>
+                        <SbButton Color="SbColor.Primary" OnClick="@AddFieldDialogOpenAsync">
+                            <StartIcon><SbIcon Name="plus" /></StartIcon>
+                            <ChildContent>@L["Forms.AddField"]</ChildContent>
+                        </SbButton>
+                    </SbStack>
+                }
+                else
+                {
+                    <SbDataGrid TItem="CreateUpdateFormFieldDto"
+                                Items="@Fields"
+                                Loading="false"
+                                KeySelector="@(f => f.Name)">
+                        <ChildContent>
+                            <SbColumn TItem="CreateUpdateFormFieldDto" Title="@L["Actions"]" MinWidth="130px" Sortable="false">
+                                <CellTemplate Context="cellContext">
+                                    <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="1">
+                                        <SbTooltip Text="@L["Edit"]">
+                                            <SbIconButton Size="SbSize.Sm" AriaLabel="@L["Edit"]" OnClick="@(() => OpenEditFieldDialogAsync(cellContext.Item))">
+                                                <Icon><SbIcon Name="edit" /></Icon>
+                                            </SbIconButton>
+                                        </SbTooltip>
+                                        <SbTooltip Text="@L["Forms.MoveUp"]">
+                                            <SbIconButton Size="SbSize.Sm" AriaLabel="@L["Forms.MoveUp"]" OnClick="@(() => MoveFieldUp(cellContext.Item))">
+                                                <Icon><SbIcon Name="arrow-up" /></Icon>
+                                            </SbIconButton>
+                                        </SbTooltip>
+                                        <SbTooltip Text="@L["Forms.MoveDown"]">
+                                            <SbIconButton Size="SbSize.Sm" AriaLabel="@L["Forms.MoveDown"]" OnClick="@(() => MoveFieldDown(cellContext.Item))">
+                                                <Icon><SbIcon Name="arrow-down" /></Icon>
+                                            </SbIconButton>
+                                        </SbTooltip>
+                                        <SbTooltip Text="@L["Delete"]">
+                                            <SbIconButton Size="SbSize.Sm" Color="SbColor.Danger" AriaLabel="@L["Delete"]" OnClick="@(() => RemoveField(cellContext.Item))">
+                                                <Icon><SbIcon Name="trash" /></Icon>
+                                            </SbIconButton>
+                                        </SbTooltip>
+                                    </SbStack>
+                                </CellTemplate>
+                            </SbColumn>
+                            <SbColumn TItem="CreateUpdateFormFieldDto" Title="@L["Forms.Field"]">
+                                <CellTemplate Context="cellContext">
+                                    <SbStack Direction="SbStackDirection.Column" Gap="1">
+                                        <SbText Weight="SbFontWeight.Semibold">@cellContext.Item.DisplayName</SbText>
+                                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@cellContext.Item.Name</SbText>
+                                    </SbStack>
+                                </CellTemplate>
+                            </SbColumn>
+                            <SbColumn TItem="CreateUpdateFormFieldDto" Title="@L["Forms.FieldType"]" MinWidth="160px">
+                                <CellTemplate Context="cellContext">
+                                    @GetFieldTypeDisplayName(cellContext.Item.FieldType)
+                                </CellTemplate>
+                            </SbColumn>
+                            <SbColumn TItem="CreateUpdateFormFieldDto" Title="@L["Forms.Required"]" MinWidth="100px">
+                                <CellTemplate Context="cellContext">
+                                    @(cellContext.Item.IsRequired ? L["Yes"] : L["No"])
+                                </CellTemplate>
+                            </SbColumn>
+                            <SbColumn TItem="CreateUpdateFormFieldDto" Title="@L["Forms.Indexable"]" MinWidth="100px">
+                                <CellTemplate Context="cellContext">
+                                    @(cellContext.Item.IsIndexable ? L["Yes"] : L["No"])
+                                </CellTemplate>
+                            </SbColumn>
+                            <SbColumn TItem="CreateUpdateFormFieldDto" Title="@L["Forms.Order"]" MinWidth="80px">
+                                <CellTemplate Context="cellContext">
+                                    @cellContext.Item.DisplayOrder
+                                </CellTemplate>
+                            </SbColumn>
+                        </ChildContent>
+                    </SbDataGrid>
+                }
+            </ChildContent>
+        </SbCard>
+    </SbStack>
+}
+
+<SbDialog @bind-Open="IsFieldDialogOpen" OnCloseButtonClick="@CloseFieldDialogAsync" Size="SbDialogSize.Lg" Title="@FieldDialogTitle" AllowDropdownOverflow="true">
+    <ChildContent>
+        <SbForm Model="@EditingField">
+            <SbStack Gap="3">
+                <SbTextField @bind-Value="EditingField.Name" Label="@L["Forms.FieldName"]" Required="true" ReadOnly="@IsEditingExistingField" />
+                <SbTextField @bind-Value="EditingField.DisplayName" Label="@L["Forms.DisplayName"]" Required="true" />
+                <SbTextField @bind-Value="EditingField.DisplayNameKey" Label="@L["Forms.DisplayNameKey"]" />
+                <SbSimpleSelect TValue="FormFieldType"
+                                Value="@EditingField.FieldType"
+                                ValueChanged="@OnFieldTypeChangedAsync"
+                                Label="@L["Forms.FieldType"]">
+                    @foreach (var ft in AllFieldTypes)
+                    {
+                        <SbSelectOption TValue="FormFieldType" Value="@ft" Text="@GetFieldTypeDisplayName(ft)" />
+                    }
+                </SbSimpleSelect>
+                <SbCheckbox @bind-Value="EditingField.IsRequired" Label="@L["Forms.Required"]" />
+                <SbCheckbox @bind-Value="EditingField.IsIndexable" Label="@L["Forms.Indexable"]" />
+                <FieldOptionsConfigurator FieldType="@EditingField.FieldType"
+                                          OptionsJson="@EditingField.OptionsJson"
+                                          OptionsJsonChanged="@OnOptionsJsonChangedAsync" />
+            </SbStack>
+        </SbForm>
+    </ChildContent>
+    <Footer>
+        <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseFieldDialogAsync">@L["Cancel"]</SbButton>
+            <SbButton Color="SbColor.Primary" OnClick="@SaveFieldAsync">@L["Save"]</SbButton>
+        </SbStack>
+    </Footer>
+</SbDialog>

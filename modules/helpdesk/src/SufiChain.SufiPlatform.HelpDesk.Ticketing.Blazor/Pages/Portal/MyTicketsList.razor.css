@@ -1,0 +1,9 @@
+.hd-portal-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.hd-portal-bar > :first-child {
+    flex: 1 1 auto;
+}

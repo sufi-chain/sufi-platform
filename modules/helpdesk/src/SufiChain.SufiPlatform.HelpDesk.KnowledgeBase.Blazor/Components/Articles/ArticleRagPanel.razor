@@ -1,0 +1,41 @@
+@inherits KnowledgeBaseComponentBase
+
+<SbStack Direction="SbStackDirection.Column" Gap="3">
+    <SbHeading Level="6">@L["KnowledgeBase:Rag"]</SbHeading>
+    @if (Article == null)
+    {
+        <SbText Color="SbColor.Muted">@L["KnowledgeBase:SaveBeforeRagStatus"]</SbText>
+    }
+    else
+    {
+        <SbBadge Color="@(Article.IsIndexed ? SbColor.Success : SbColor.Warning)">
+            @(Article.IsIndexed ? L["KnowledgeBase:Indexed"] : L["KnowledgeBase:NotIndexed"])
+        </SbBadge>
+        <SbText Variant="SbTextVariant.BodySmall">@L["KnowledgeBase:LastIndexed"]: @(Article.LastIndexedTime?.ToString("yyyy-MM-dd HH:mm") ?? L["Never"])</SbText>
+        <a href="/panel/admin/ai/indexing-status">@L["KnowledgeBase:OpenAiIndexingStatus"]</a>
+        @if (!string.IsNullOrWhiteSpace(Article.IndexingError))
+        {
+            <SbAlert Color="SbColor.Danger">@Article.IndexingError</SbAlert>
+        }
+        @if (SmokeResult != null)
+        {
+            <SbAlert Color="@(SmokeResult.IsReady ? SbColor.Success : SbColor.Warning)">
+                @(SmokeResult.IsReady ? L["KnowledgeBase:RagSmokeReady"] : SmokeResult.FailureReason ?? L["KnowledgeBase:RagSmokeNotReady"])
+                @if (!string.IsNullOrWhiteSpace(SmokeResult.ReasonCode))
+                {
+                    <SbText Variant="SbTextVariant.BodySmall">@L["KnowledgeBase:RagReasonCode", SmokeResult.ReasonCode]</SbText>
+                }
+            </SbAlert>
+        }
+        <AuthorizeView Policy="@KnowledgeBasePermissions.Articles.Index">
+            <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true">
+                <SbButton Color="SbColor.Primary" Variant="SbButtonVariant.Outline" OnClick="@OnRetry" Loading="@Loading">
+                    @L["KnowledgeBase:Reindex"]
+                </SbButton>
+                <SbButton Variant="SbButtonVariant.Outline" OnClick="@OnSmokeTest" Loading="@SmokeLoading">
+                    @L["KnowledgeBase:RunRagSmokeTest"]
+                </SbButton>
+            </SbStack>
+        </AuthorizeView>
+    }
+</SbStack>

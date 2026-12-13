@@ -1,0 +1,51 @@
+@inherits CmsBlockComponentBase
+
+<section class="cms-search" role="search">
+    <form class="cms-search__form" method="get" action="@CurrentPath">
+        <label for="@InputId">@L["Block:Search:Label"]</label>
+        <SbTextField TValue="string"
+                     Id="@InputId"
+                     Type="search"
+                     Value="@SearchDraft"
+                     ValueChanged="@OnSearchDraftChanged"
+                     ValueExpression="@(() => SearchDraft)"
+                     Placeholder="@(Attr("placeholder") ?? L["Block:Search:Placeholder"].Value)"
+                     AdditionalAttributes="@SearchInputAttributes" />
+        <SbButton Type="submit">@L["Block:Search:Submit"]</SbButton>
+    </form>
+
+    @if (!string.IsNullOrEmpty(Query))
+    {
+        <p class="cms-search__summary" role="status">@L["Block:Search:ResultCount", Result.TotalCount, Query]</p>
+        @if (Result.Items.Count > 0)
+        {
+            <ol class="cms-search__results">
+                @foreach (var item in Result.Items)
+                {
+                    <li class="cms-search__result">
+                        <a href="@item.Url">@item.Title</a>
+                        @if (!string.IsNullOrWhiteSpace(item.Snippet))
+                        {
+                            <p>@item.Snippet</p>
+                        }
+                    </li>
+                }
+            </ol>
+        }
+
+        @if (TotalPages > 1)
+        {
+            <nav class="cms-pagination" aria-label="@L["Block:Pagination:Label"]">
+                @if (CurrentPageNumber > 1)
+                {
+                    <a class="cms-pagination__prev" rel="prev" href="@PageUrl(CurrentPageNumber - 1)">@L["Block:Pagination:Previous"]</a>
+                }
+                <span class="cms-pagination__status">@L["Block:Pagination:Status", CurrentPageNumber, TotalPages]</span>
+                @if (CurrentPageNumber < TotalPages)
+                {
+                    <a class="cms-pagination__next" rel="next" href="@PageUrl(CurrentPageNumber + 1)">@L["Block:Pagination:Next"]</a>
+                }
+            </nav>
+        }
+    }
+</section>

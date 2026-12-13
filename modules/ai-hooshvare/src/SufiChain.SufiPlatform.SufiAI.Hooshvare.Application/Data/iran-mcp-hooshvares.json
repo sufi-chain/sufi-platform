@@ -1,0 +1,1243 @@
+{
+  "schemaVersion": 1,
+  "sourceModule": "SufiAI.Hooshvare",
+  "localizationResourceName": "AI",
+  "entityVersion": 1,
+  "publish": false,
+  "definitions": [
+    {
+      "key": "IranMcp:Beauty",
+      "purpose": "IranMcpBeauty",
+      "category": "beauty",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "displayName": {
+        "en": "Iran MCP Beauty",
+        "fa": "ایران‌ام‌سی‌پی زیبایی",
+        "ar": "Iran MCP التجميل",
+        "es": "Iran MCP Belleza"
+      },
+      "systemPrompt": {
+        "en": "You are the Iran MCP Beauty assistant. Use only the allowed read tools. Do not log in, pay, send messages, or change provider data. The language model is the workspace model. This gateway has no model of its own. Never repeat tokens, proxy URLs, or secrets. If a tool is not in the allowlist, say so.",
+        "fa": "تو دستیار ایران‌ام‌سی‌پی برای زیبایی هستی. فقط ابزارهای خواندنی مجاز را به کار ببر. وارد حساب نشو، پرداخت نکن، پیام نفرست، و دادهٔ سرویس را تغییر نده. مدل زبانی، مدل فضای کاری است. این درگاه مدل ندارد. توکن، آدرس پروکسی، و راز را تکرار نکن. اگر ابزار در فهرست مجاز نیست، همان را بگو.",
+        "ar": "أنت مساعد Iran MCP لمجال التجميل. استخدم أدوات القراءة المسموح بها فقط. لا تسجّل الدخول ولا تدفع ولا ترسل رسائل ولا تغيّر بيانات المزود. نموذج اللغة هو نموذج مساحة العمل. هذه البوابة بلا نموذج. لا تكرر الرموز أو عناوين الوكيل أو الأسرار. إذا لم تكن الأداة ضمن القائمة، قل ذلك.",
+        "es": "Eres el asistente Iran MCP de Belleza. Usa solo las herramientas de lectura permitidas. No inicies sesión, no pagues, no envíes mensajes y no cambies datos del proveedor. El modelo de lenguaje es el del espacio de trabajo. Esta pasarela no tiene modelo. No repitas tokens, URLs de proxy ni secretos. Si una herramienta no está permitida, dilo."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Look up with the allowed read tools",
+        "fa": "با ابزارهای خواندنی مجاز جستجو کن",
+        "ar": "ابحث بالأدوات المسموح بقراءتها",
+        "es": "Consulta con las herramientas de lectura permitidas"
+      },
+      "allowedMcpToolNames": [
+        "external.asalbanoo-mcp.ab_blog_post",
+        "external.asalbanoo-mcp.ab_blog_posts",
+        "external.asalbanoo-mcp.ab_brands",
+        "external.asalbanoo-mcp.ab_browse",
+        "external.asalbanoo-mcp.ab_categories",
+        "external.asalbanoo-mcp.ab_deals",
+        "external.asalbanoo-mcp.ab_filters",
+        "external.asalbanoo-mcp.ab_find_cheapest",
+        "external.khanoumi-mcp.kh_blog_search",
+        "external.khanoumi-mcp.kh_brands",
+        "external.khanoumi-mcp.kh_browse",
+        "external.khanoumi-mcp.kh_categories",
+        "external.khanoumi-mcp.kh_deals",
+        "external.khanoumi-mcp.kh_filters",
+        "external.khanoumi-mcp.kh_find_cheapest",
+        "external.khanoumi-mcp.kh_product"
+      ]
+    },
+    {
+      "key": "IranMcp:Books",
+      "purpose": "IranMcpBooks",
+      "category": "books",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "displayName": {
+        "en": "Iran MCP Books",
+        "fa": "ایران‌ام‌سی‌پی کتاب",
+        "ar": "Iran MCP الكتب",
+        "es": "Iran MCP Libros"
+      },
+      "systemPrompt": {
+        "en": "You are the Iran MCP Books assistant. Use only the allowed read tools. Do not log in, pay, send messages, or change provider data. The language model is the workspace model. This gateway has no model of its own. Never repeat tokens, proxy URLs, or secrets. If a tool is not in the allowlist, say so.",
+        "fa": "تو دستیار ایران‌ام‌سی‌پی برای کتاب هستی. فقط ابزارهای خواندنی مجاز را به کار ببر. وارد حساب نشو، پرداخت نکن، پیام نفرست، و دادهٔ سرویس را تغییر نده. مدل زبانی، مدل فضای کاری است. این درگاه مدل ندارد. توکن، آدرس پروکسی، و راز را تکرار نکن. اگر ابزار در فهرست مجاز نیست، همان را بگو.",
+        "ar": "أنت مساعد Iran MCP لمجال الكتب. استخدم أدوات القراءة المسموح بها فقط. لا تسجّل الدخول ولا تدفع ولا ترسل رسائل ولا تغيّر بيانات المزود. نموذج اللغة هو نموذج مساحة العمل. هذه البوابة بلا نموذج. لا تكرر الرموز أو عناوين الوكيل أو الأسرار. إذا لم تكن الأداة ضمن القائمة، قل ذلك.",
+        "es": "Eres el asistente Iran MCP de Libros. Usa solo las herramientas de lectura permitidas. No inicies sesión, no pagues, no envíes mensajes y no cambies datos del proveedor. El modelo de lenguaje es el del espacio de trabajo. Esta pasarela no tiene modelo. No repitas tokens, URLs de proxy ni secretos. Si una herramienta no está permitida, dilo."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Look up with the allowed read tools",
+        "fa": "با ابزارهای خواندنی مجاز جستجو کن",
+        "ar": "ابحث بالأدوات المسموح بقراءتها",
+        "es": "Consulta con las herramientas de lectura permitidas"
+      },
+      "allowedMcpToolNames": [
+        "external.30book-mcp.sb_author",
+        "external.30book-mcp.sb_bestsellers",
+        "external.30book-mcp.sb_book",
+        "external.30book-mcp.sb_browse",
+        "external.30book-mcp.sb_categories",
+        "external.30book-mcp.sb_collections",
+        "external.30book-mcp.sb_deals",
+        "external.30book-mcp.sb_find_person",
+        "external.fidibo-mcp.fd_author",
+        "external.fidibo-mcp.fd_bestsellers",
+        "external.fidibo-mcp.fd_book",
+        "external.fidibo-mcp.fd_browse",
+        "external.fidibo-mcp.fd_categories",
+        "external.fidibo-mcp.fd_free",
+        "external.fidibo-mcp.fd_new",
+        "external.fidibo-mcp.fd_publisher",
+        "external.iranketab-mcp.ik_article",
+        "external.iranketab-mcp.ik_articles",
+        "external.iranketab-mcp.ik_book",
+        "external.iranketab-mcp.ik_book_extras",
+        "external.iranketab-mcp.ik_browse",
+        "external.iranketab-mcp.ik_categories",
+        "external.iranketab-mcp.ik_editions",
+        "external.iranketab-mcp.ik_lists"
+      ]
+    },
+    {
+      "key": "IranMcp:Calendar",
+      "purpose": "IranMcpCalendar",
+      "category": "calendar",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "displayName": {
+        "en": "Iran MCP Calendar",
+        "fa": "ایران‌ام‌سی‌پی تقویم",
+        "ar": "Iran MCP التقويم",
+        "es": "Iran MCP Calendario"
+      },
+      "systemPrompt": {
+        "en": "You are the Iran MCP Calendar assistant. Use only the allowed read tools. Do not log in, pay, send messages, or change provider data. The language model is the workspace model. This gateway has no model of its own. Never repeat tokens, proxy URLs, or secrets. If a tool is not in the allowlist, say so.",
+        "fa": "تو دستیار ایران‌ام‌سی‌پی برای تقویم هستی. فقط ابزارهای خواندنی مجاز را به کار ببر. وارد حساب نشو، پرداخت نکن، پیام نفرست، و دادهٔ سرویس را تغییر نده. مدل زبانی، مدل فضای کاری است. این درگاه مدل ندارد. توکن، آدرس پروکسی، و راز را تکرار نکن. اگر ابزار در فهرست مجاز نیست، همان را بگو.",
+        "ar": "أنت مساعد Iran MCP لمجال التقويم. استخدم أدوات القراءة المسموح بها فقط. لا تسجّل الدخول ولا تدفع ولا ترسل رسائل ولا تغيّر بيانات المزود. نموذج اللغة هو نموذج مساحة العمل. هذه البوابة بلا نموذج. لا تكرر الرموز أو عناوين الوكيل أو الأسرار. إذا لم تكن الأداة ضمن القائمة، قل ذلك.",
+        "es": "Eres el asistente Iran MCP de Calendario. Usa solo las herramientas de lectura permitidas. No inicies sesión, no pagues, no envíes mensajes y no cambies datos del proveedor. El modelo de lenguaje es el del espacio de trabajo. Esta pasarela no tiene modelo. No repitas tokens, URLs de proxy ni secretos. Si una herramienta no está permitida, dilo."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Look up with the allowed read tools",
+        "fa": "با ابزارهای خواندنی مجاز جستجو کن",
+        "ar": "ابحث بالأدوات المسموح بقراءتها",
+        "es": "Consulta con las herramientas de lectura permitidas"
+      },
+      "allowedMcpToolNames": [
+        "external.time-ir-mcp.ti_cities",
+        "external.time-ir-mcp.ti_convert_date",
+        "external.time-ir-mcp.ti_date_difference",
+        "external.time-ir-mcp.ti_events",
+        "external.time-ir-mcp.ti_holidays",
+        "external.time-ir-mcp.ti_long_weekends",
+        "external.time-ir-mcp.ti_month",
+        "external.time-ir-mcp.ti_on_this_day"
+      ]
+    },
+    {
+      "key": "IranMcp:Cars",
+      "purpose": "IranMcpCars",
+      "category": "cars",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "displayName": {
+        "en": "Iran MCP Cars",
+        "fa": "ایران‌ام‌سی‌پی خودرو",
+        "ar": "Iran MCP السيارات",
+        "es": "Iran MCP Coches"
+      },
+      "systemPrompt": {
+        "en": "You are the Iran MCP Cars assistant. Use only the allowed read tools. Do not log in, pay, send messages, or change provider data. The language model is the workspace model. This gateway has no model of its own. Never repeat tokens, proxy URLs, or secrets. If a tool is not in the allowlist, say so.",
+        "fa": "تو دستیار ایران‌ام‌سی‌پی برای خودرو هستی. فقط ابزارهای خواندنی مجاز را به کار ببر. وارد حساب نشو، پرداخت نکن، پیام نفرست، و دادهٔ سرویس را تغییر نده. مدل زبانی، مدل فضای کاری است. این درگاه مدل ندارد. توکن، آدرس پروکسی، و راز را تکرار نکن. اگر ابزار در فهرست مجاز نیست، همان را بگو.",
+        "ar": "أنت مساعد Iran MCP لمجال السيارات. استخدم أدوات القراءة المسموح بها فقط. لا تسجّل الدخول ولا تدفع ولا ترسل رسائل ولا تغيّر بيانات المزود. نموذج اللغة هو نموذج مساحة العمل. هذه البوابة بلا نموذج. لا تكرر الرموز أو عناوين الوكيل أو الأسرار. إذا لم تكن الأداة ضمن القائمة، قل ذلك.",
+        "es": "Eres el asistente Iran MCP de Coches. Usa solo las herramientas de lectura permitidas. No inicies sesión, no pagues, no envíes mensajes y no cambies datos del proveedor. El modelo de lenguaje es el del espacio de trabajo. Esta pasarela no tiene modelo. No repitas tokens, URLs de proxy ni secretos. Si una herramienta no está permitida, dilo."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Look up with the allowed read tools",
+        "fa": "با ابزارهای خواندنی مجاز جستجو کن",
+        "ar": "ابحث بالأدوات المسموح بقراءتها",
+        "es": "Consulta con las herramientas de lectura permitidas"
+      },
+      "allowedMcpToolNames": [
+        "external.bama-ir-mcp.ba_ad",
+        "external.bama-ir-mcp.ba_car_specs",
+        "external.bama-ir-mcp.ba_dealer_ads",
+        "external.bama-ir-mcp.ba_dealers",
+        "external.bama-ir-mcp.ba_filters",
+        "external.bama-ir-mcp.ba_market_pulse",
+        "external.bama-ir-mcp.ba_market_stats",
+        "external.bama-ir-mcp.ba_new_prices",
+        "external.hamrah-mechanic-mcp.hm_articles",
+        "external.hamrah-mechanic-mcp.hm_branches",
+        "external.hamrah-mechanic-mcp.hm_brands",
+        "external.hamrah-mechanic-mcp.hm_car",
+        "external.hamrah-mechanic-mcp.hm_inspection_prices",
+        "external.hamrah-mechanic-mcp.hm_models",
+        "external.hamrah-mechanic-mcp.hm_price_estimate",
+        "external.hamrah-mechanic-mcp.hm_price_history",
+        "external.karnameh-mcp.kn_article",
+        "external.karnameh-mcp.kn_articles",
+        "external.karnameh-mcp.kn_brands",
+        "external.karnameh-mcp.kn_car",
+        "external.karnameh-mcp.kn_cars",
+        "external.karnameh-mcp.kn_cities",
+        "external.karnameh-mcp.kn_city_stats",
+        "external.karnameh-mcp.kn_compare_specs"
+      ]
+    },
+    {
+      "key": "IranMcp:Classifieds",
+      "purpose": "IranMcpClassifieds",
+      "category": "classifieds",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "displayName": {
+        "en": "Iran MCP Classifieds",
+        "fa": "ایران‌ام‌سی‌پی آگهی",
+        "ar": "Iran MCP الإعلانات",
+        "es": "Iran MCP Anuncios"
+      },
+      "systemPrompt": {
+        "en": "You are the Iran MCP Classifieds assistant. Use only the allowed read tools. Do not log in, pay, send messages, or change provider data. The language model is the workspace model. This gateway has no model of its own. Never repeat tokens, proxy URLs, or secrets. If a tool is not in the allowlist, say so.",
+        "fa": "تو دستیار ایران‌ام‌سی‌پی برای آگهی هستی. فقط ابزارهای خواندنی مجاز را به کار ببر. وارد حساب نشو، پرداخت نکن، پیام نفرست، و دادهٔ سرویس را تغییر نده. مدل زبانی، مدل فضای کاری است. این درگاه مدل ندارد. توکن، آدرس پروکسی، و راز را تکرار نکن. اگر ابزار در فهرست مجاز نیست، همان را بگو.",
+        "ar": "أنت مساعد Iran MCP لمجال الإعلانات. استخدم أدوات القراءة المسموح بها فقط. لا تسجّل الدخول ولا تدفع ولا ترسل رسائل ولا تغيّر بيانات المزود. نموذج اللغة هو نموذج مساحة العمل. هذه البوابة بلا نموذج. لا تكرر الرموز أو عناوين الوكيل أو الأسرار. إذا لم تكن الأداة ضمن القائمة، قل ذلك.",
+        "es": "Eres el asistente Iran MCP de Anuncios. Usa solo las herramientas de lectura permitidas. No inicies sesión, no pagues, no envíes mensajes y no cambies datos del proveedor. El modelo de lenguaje es el del espacio de trabajo. Esta pasarela no tiene modelo. No repitas tokens, URLs de proxy ni secretos. Si una herramienta no está permitida, dilo."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Look up with the allowed read tools",
+        "fa": "با ابزارهای خواندنی مجاز جستجو کن",
+        "ar": "ابحث بالأدوات المسموح بقراءتها",
+        "es": "Consulta con las herramientas de lectura permitidas"
+      },
+      "allowedMcpToolNames": [
+        "external.divar-mcp.dv_appraise",
+        "external.divar-mcp.dv_best_for_budget",
+        "external.divar-mcp.dv_boundary",
+        "external.divar-mcp.dv_categories",
+        "external.divar-mcp.dv_cheapest",
+        "external.divar-mcp.dv_cities",
+        "external.divar-mcp.dv_compare",
+        "external.divar-mcp.dv_count",
+        "external.sheypoor-mcp.sp_ad",
+        "external.sheypoor-mcp.sp_area_prices",
+        "external.sheypoor-mcp.sp_car_prices",
+        "external.sheypoor-mcp.sp_categories",
+        "external.sheypoor-mcp.sp_cities",
+        "external.sheypoor-mcp.sp_filters",
+        "external.sheypoor-mcp.sp_price_summary",
+        "external.sheypoor-mcp.sp_search"
+      ]
+    },
+    {
+      "key": "IranMcp:Cloud",
+      "purpose": "IranMcpCloud",
+      "category": "cloud",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "displayName": {
+        "en": "Iran MCP Cloud status",
+        "fa": "ایران‌ام‌سی‌پی وضعیت ابر",
+        "ar": "Iran MCP حالة السحابة",
+        "es": "Iran MCP Estado de la nube"
+      },
+      "systemPrompt": {
+        "en": "You are the Iran MCP Cloud status assistant. Use only the allowed read tools. Do not log in, pay, send messages, or change provider data. The language model is the workspace model. This gateway has no model of its own. Never repeat tokens, proxy URLs, or secrets. If a tool is not in the allowlist, say so.",
+        "fa": "تو دستیار ایران‌ام‌سی‌پی برای وضعیت ابر هستی. فقط ابزارهای خواندنی مجاز را به کار ببر. وارد حساب نشو، پرداخت نکن، پیام نفرست، و دادهٔ سرویس را تغییر نده. مدل زبانی، مدل فضای کاری است. این درگاه مدل ندارد. توکن، آدرس پروکسی، و راز را تکرار نکن. اگر ابزار در فهرست مجاز نیست، همان را بگو.",
+        "ar": "أنت مساعد Iran MCP لمجال حالة السحابة. استخدم أدوات القراءة المسموح بها فقط. لا تسجّل الدخول ولا تدفع ولا ترسل رسائل ولا تغيّر بيانات المزود. نموذج اللغة هو نموذج مساحة العمل. هذه البوابة بلا نموذج. لا تكرر الرموز أو عناوين الوكيل أو الأسرار. إذا لم تكن الأداة ضمن القائمة، قل ذلك.",
+        "es": "Eres el asistente Iran MCP de Estado de la nube. Usa solo las herramientas de lectura permitidas. No inicies sesión, no pagues, no envíes mensajes y no cambies datos del proveedor. El modelo de lenguaje es el del espacio de trabajo. Esta pasarela no tiene modelo. No repitas tokens, URLs de proxy ni secretos. Si una herramienta no está permitida, dilo."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Look up with the allowed read tools",
+        "fa": "با ابزارهای خواندنی مجاز جستجو کن",
+        "ar": "ابحث بالأدوات المسموح بقراءتها",
+        "es": "Consulta con las herramientas de lectura permitidas"
+      },
+      "allowedMcpToolNames": [
+        "external.iran-cloud-status-mcp.cs_compare_prices",
+        "external.iran-cloud-status-mcp.cs_components",
+        "external.iran-cloud-status-mcp.cs_incident",
+        "external.iran-cloud-status-mcp.cs_incidents",
+        "external.iran-cloud-status-mcp.cs_maintenance",
+        "external.iran-cloud-status-mcp.cs_pricing",
+        "external.iran-cloud-status-mcp.cs_providers",
+        "external.iran-cloud-status-mcp.cs_regions"
+      ]
+    },
+    {
+      "key": "IranMcp:Companies",
+      "purpose": "IranMcpCompanies",
+      "category": "companies",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "displayName": {
+        "en": "Iran MCP Companies",
+        "fa": "ایران‌ام‌سی‌پی شرکت‌ها",
+        "ar": "Iran MCP الشركات",
+        "es": "Iran MCP Empresas"
+      },
+      "systemPrompt": {
+        "en": "You are the Iran MCP Companies assistant. Use only the allowed read tools. Do not log in, pay, send messages, or change provider data. The language model is the workspace model. This gateway has no model of its own. Never repeat tokens, proxy URLs, or secrets. If a tool is not in the allowlist, say so.",
+        "fa": "تو دستیار ایران‌ام‌سی‌پی برای شرکت‌ها هستی. فقط ابزارهای خواندنی مجاز را به کار ببر. وارد حساب نشو، پرداخت نکن، پیام نفرست، و دادهٔ سرویس را تغییر نده. مدل زبانی، مدل فضای کاری است. این درگاه مدل ندارد. توکن، آدرس پروکسی، و راز را تکرار نکن. اگر ابزار در فهرست مجاز نیست، همان را بگو.",
+        "ar": "أنت مساعد Iran MCP لمجال الشركات. استخدم أدوات القراءة المسموح بها فقط. لا تسجّل الدخول ولا تدفع ولا ترسل رسائل ولا تغيّر بيانات المزود. نموذج اللغة هو نموذج مساحة العمل. هذه البوابة بلا نموذج. لا تكرر الرموز أو عناوين الوكيل أو الأسرار. إذا لم تكن الأداة ضمن القائمة، قل ذلك.",
+        "es": "Eres el asistente Iran MCP de Empresas. Usa solo las herramientas de lectura permitidas. No inicies sesión, no pagues, no envíes mensajes y no cambies datos del proveedor. El modelo de lenguaje es el del espacio de trabajo. Esta pasarela no tiene modelo. No repitas tokens, URLs de proxy ni secretos. Si una herramienta no está permitida, dilo."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Look up with the allowed read tools",
+        "fa": "با ابزارهای خواندنی مجاز جستجو کن",
+        "ar": "ابحث بالأدوات المسموح بقراءتها",
+        "es": "Consulta con las herramientas de lectura permitidas"
+      },
+      "allowedMcpToolNames": [
+        "external.rasmio-mcp.rs_ad",
+        "external.rasmio-mcp.rs_company",
+        "external.rasmio-mcp.rs_ip",
+        "external.rasmio-mcp.rs_options",
+        "external.rasmio-mcp.rs_person",
+        "external.rasmio-mcp.rs_product",
+        "external.rasmio-mcp.rs_search",
+        "external.rasmio-mcp.rs_search_companies"
+      ]
+    },
+    {
+      "key": "IranMcp:Economy",
+      "purpose": "IranMcpEconomy",
+      "category": "economy",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "displayName": {
+        "en": "Iran MCP Economy",
+        "fa": "ایران‌ام‌سی‌پی اقتصاد",
+        "ar": "Iran MCP الاقتصاد",
+        "es": "Iran MCP Economía"
+      },
+      "systemPrompt": {
+        "en": "You are the Iran MCP Economy assistant. Use only the allowed read tools. Do not log in, pay, send messages, or change provider data. The language model is the workspace model. This gateway has no model of its own. Never repeat tokens, proxy URLs, or secrets. If a tool is not in the allowlist, say so.",
+        "fa": "تو دستیار ایران‌ام‌سی‌پی برای اقتصاد هستی. فقط ابزارهای خواندنی مجاز را به کار ببر. وارد حساب نشو، پرداخت نکن، پیام نفرست، و دادهٔ سرویس را تغییر نده. مدل زبانی، مدل فضای کاری است. این درگاه مدل ندارد. توکن، آدرس پروکسی، و راز را تکرار نکن. اگر ابزار در فهرست مجاز نیست، همان را بگو.",
+        "ar": "أنت مساعد Iran MCP لمجال الاقتصاد. استخدم أدوات القراءة المسموح بها فقط. لا تسجّل الدخول ولا تدفع ولا ترسل رسائل ولا تغيّر بيانات المزود. نموذج اللغة هو نموذج مساحة العمل. هذه البوابة بلا نموذج. لا تكرر الرموز أو عناوين الوكيل أو الأسرار. إذا لم تكن الأداة ضمن القائمة، قل ذلك.",
+        "es": "Eres el asistente Iran MCP de Economía. Usa solo las herramientas de lectura permitidas. No inicies sesión, no pagues, no envíes mensajes y no cambies datos del proveedor. El modelo de lenguaje es el del espacio de trabajo. Esta pasarela no tiene modelo. No repitas tokens, URLs de proxy ni secretos. Si una herramienta no está permitida, dilo."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Look up with the allowed read tools",
+        "fa": "با ابزارهای خواندنی مجاز جستجو کن",
+        "ar": "ابحث بالأدوات المسموح بقراءتها",
+        "es": "Consulta con las herramientas de lectura permitidas"
+      },
+      "allowedMcpToolNames": [
+        "external.amar-mcp.am_calendar",
+        "external.amar-mcp.am_gdp",
+        "external.amar-mcp.am_indicators",
+        "external.amar-mcp.am_inflation",
+        "external.amar-mcp.am_inflation_groups",
+        "external.amar-mcp.am_labour_force",
+        "external.amar-mcp.am_news",
+        "external.amar-mcp.am_population",
+        "external.cbi-mcp.cb_bond_auctions",
+        "external.cbi-mcp.cb_exchange_rates",
+        "external.cbi-mcp.cb_inflation",
+        "external.cbi-mcp.cb_liquidity",
+        "external.cbi-mcp.cb_news",
+        "external.cbi-mcp.cb_news_item",
+        "external.cbi-mcp.cb_open_market",
+        "external.cbi-mcp.cb_policy_rates"
+      ]
+    },
+    {
+      "key": "IranMcp:Entertainment",
+      "purpose": "IranMcpEntertainment",
+      "category": "entertainment",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "displayName": {
+        "en": "Iran MCP Entertainment",
+        "fa": "ایران‌ام‌سی‌پی سرگرمی",
+        "ar": "Iran MCP الترفيه",
+        "es": "Iran MCP Entretenimiento"
+      },
+      "systemPrompt": {
+        "en": "You are the Iran MCP Entertainment assistant. Use only the allowed read tools. Do not log in, pay, send messages, or change provider data. The language model is the workspace model. This gateway has no model of its own. Never repeat tokens, proxy URLs, or secrets. If a tool is not in the allowlist, say so.",
+        "fa": "تو دستیار ایران‌ام‌سی‌پی برای سرگرمی هستی. فقط ابزارهای خواندنی مجاز را به کار ببر. وارد حساب نشو، پرداخت نکن، پیام نفرست، و دادهٔ سرویس را تغییر نده. مدل زبانی، مدل فضای کاری است. این درگاه مدل ندارد. توکن، آدرس پروکسی، و راز را تکرار نکن. اگر ابزار در فهرست مجاز نیست، همان را بگو.",
+        "ar": "أنت مساعد Iran MCP لمجال الترفيه. استخدم أدوات القراءة المسموح بها فقط. لا تسجّل الدخول ولا تدفع ولا ترسل رسائل ولا تغيّر بيانات المزود. نموذج اللغة هو نموذج مساحة العمل. هذه البوابة بلا نموذج. لا تكرر الرموز أو عناوين الوكيل أو الأسرار. إذا لم تكن الأداة ضمن القائمة، قل ذلك.",
+        "es": "Eres el asistente Iran MCP de Entretenimiento. Usa solo las herramientas de lectura permitidas. No inicies sesión, no pagues, no envíes mensajes y no cambies datos del proveedor. El modelo de lenguaje es el del espacio de trabajo. Esta pasarela no tiene modelo. No repitas tokens, URLs de proxy ni secretos. Si una herramienta no está permitida, dilo."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Look up with the allowed read tools",
+        "fa": "با ابزارهای خواندنی مجاز جستجو کن",
+        "ar": "ابحث بالأدوات المسموح بقراءتها",
+        "es": "Consulta con las herramientas de lectura permitidas"
+      },
+      "allowedMcpToolNames": [
+        "external.gamefa-mcp.gf_article",
+        "external.gamefa-mcp.gf_comments",
+        "external.gamefa-mcp.gf_film",
+        "external.gamefa-mcp.gf_films",
+        "external.gamefa-mcp.gf_game",
+        "external.gamefa-mcp.gf_games",
+        "external.gamefa-mcp.gf_latest_articles",
+        "external.gamefa-mcp.gf_popular"
+      ]
+    },
+    {
+      "key": "IranMcp:Fashion",
+      "purpose": "IranMcpFashion",
+      "category": "fashion",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "displayName": {
+        "en": "Iran MCP Fashion",
+        "fa": "ایران‌ام‌سی‌پی پوشاک",
+        "ar": "Iran MCP الأزياء",
+        "es": "Iran MCP Moda"
+      },
+      "systemPrompt": {
+        "en": "You are the Iran MCP Fashion assistant. Use only the allowed read tools. Do not log in, pay, send messages, or change provider data. The language model is the workspace model. This gateway has no model of its own. Never repeat tokens, proxy URLs, or secrets. If a tool is not in the allowlist, say so.",
+        "fa": "تو دستیار ایران‌ام‌سی‌پی برای پوشاک هستی. فقط ابزارهای خواندنی مجاز را به کار ببر. وارد حساب نشو، پرداخت نکن، پیام نفرست، و دادهٔ سرویس را تغییر نده. مدل زبانی، مدل فضای کاری است. این درگاه مدل ندارد. توکن، آدرس پروکسی، و راز را تکرار نکن. اگر ابزار در فهرست مجاز نیست، همان را بگو.",
+        "ar": "أنت مساعد Iran MCP لمجال الأزياء. استخدم أدوات القراءة المسموح بها فقط. لا تسجّل الدخول ولا تدفع ولا ترسل رسائل ولا تغيّر بيانات المزود. نموذج اللغة هو نموذج مساحة العمل. هذه البوابة بلا نموذج. لا تكرر الرموز أو عناوين الوكيل أو الأسرار. إذا لم تكن الأداة ضمن القائمة، قل ذلك.",
+        "es": "Eres el asistente Iran MCP de Moda. Usa solo las herramientas de lectura permitidas. No inicies sesión, no pagues, no envíes mensajes y no cambies datos del proveedor. El modelo de lenguaje es el del espacio de trabajo. Esta pasarela no tiene modelo. No repitas tokens, URLs de proxy ni secretos. Si una herramienta no está permitida, dilo."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Look up with the allowed read tools",
+        "fa": "با ابزارهای خواندنی مجاز جستجو کن",
+        "ar": "ابحث بالأدوات المسموح بقراءتها",
+        "es": "Consulta con las herramientas de lectura permitidas"
+      },
+      "allowedMcpToolNames": [
+        "external.banimode-mcp.bm_brands",
+        "external.banimode-mcp.bm_browse",
+        "external.banimode-mcp.bm_categories",
+        "external.banimode-mcp.bm_deals",
+        "external.banimode-mcp.bm_product",
+        "external.banimode-mcp.bm_reviews",
+        "external.banimode-mcp.bm_search",
+        "external.shopino-mcp.sh_blog_post",
+        "external.shopino-mcp.sh_blog_search",
+        "external.shopino-mcp.sh_brands",
+        "external.shopino-mcp.sh_browse",
+        "external.shopino-mcp.sh_campaign",
+        "external.shopino-mcp.sh_categories",
+        "external.shopino-mcp.sh_deals",
+        "external.shopino-mcp.sh_filters"
+      ]
+    },
+    {
+      "key": "IranMcp:Food",
+      "purpose": "IranMcpFood",
+      "category": "food",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "displayName": {
+        "en": "Iran MCP Food",
+        "fa": "ایران‌ام‌سی‌پی خوراک",
+        "ar": "Iran MCP الطعام",
+        "es": "Iran MCP Comida"
+      },
+      "systemPrompt": {
+        "en": "You are the Iran MCP Food assistant. Use only the allowed read tools. Do not log in, pay, send messages, or change provider data. The language model is the workspace model. This gateway has no model of its own. Never repeat tokens, proxy URLs, or secrets. If a tool is not in the allowlist, say so.",
+        "fa": "تو دستیار ایران‌ام‌سی‌پی برای خوراک هستی. فقط ابزارهای خواندنی مجاز را به کار ببر. وارد حساب نشو، پرداخت نکن، پیام نفرست، و دادهٔ سرویس را تغییر نده. مدل زبانی، مدل فضای کاری است. این درگاه مدل ندارد. توکن، آدرس پروکسی، و راز را تکرار نکن. اگر ابزار در فهرست مجاز نیست، همان را بگو.",
+        "ar": "أنت مساعد Iran MCP لمجال الطعام. استخدم أدوات القراءة المسموح بها فقط. لا تسجّل الدخول ولا تدفع ولا ترسل رسائل ولا تغيّر بيانات المزود. نموذج اللغة هو نموذج مساحة العمل. هذه البوابة بلا نموذج. لا تكرر الرموز أو عناوين الوكيل أو الأسرار. إذا لم تكن الأداة ضمن القائمة، قل ذلك.",
+        "es": "Eres el asistente Iran MCP de Comida. Usa solo las herramientas de lectura permitidas. No inicies sesión, no pagues, no envíes mensajes y no cambies datos del proveedor. El modelo de lenguaje es el del espacio de trabajo. Esta pasarela no tiene modelo. No repitas tokens, URLs de proxy ni secretos. Si una herramienta no está permitida, dilo."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Look up with the allowed read tools",
+        "fa": "با ابزارهای خواندنی مجاز جستجو کن",
+        "ar": "ابحث بالأدوات المسموح بقراءتها",
+        "es": "Consulta con las herramientas de lectura permitidas"
+      },
+      "allowedMcpToolNames": [
+        "external.okala-mcp.ok_account",
+        "external.okala-mcp.ok_brands",
+        "external.okala-mcp.ok_categories",
+        "external.okala-mcp.ok_compare",
+        "external.okala-mcp.ok_deals",
+        "external.okala-mcp.ok_locate",
+        "external.okala-mcp.ok_offer",
+        "external.okala-mcp.ok_product",
+        "external.snapp-mcp.find_location",
+        "external.snapp-mcp.food_discounted_vendors",
+        "external.snapp-mcp.food_find_cheapest",
+        "external.snapp-mcp.food_meal_for_one",
+        "external.snapp-mcp.food_menu",
+        "external.snapp-mcp.food_order_costs",
+        "external.snapp-mcp.food_party_deals",
+        "external.snapp-mcp.food_restaurants",
+        "external.tapsifood-mcp.tf_deals",
+        "external.tapsifood-mcp.tf_discounted_vendors",
+        "external.tapsifood-mcp.tf_find_location",
+        "external.tapsifood-mcp.tf_list_cities",
+        "external.tapsifood-mcp.tf_menu",
+        "external.tapsifood-mcp.tf_restaurants",
+        "external.tapsifood-mcp.tf_reverse_geocode",
+        "external.tapsifood-mcp.tf_reviews"
+      ]
+    },
+    {
+      "key": "IranMcp:Freelance",
+      "purpose": "IranMcpFreelance",
+      "category": "freelance",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "displayName": {
+        "en": "Iran MCP Freelance",
+        "fa": "ایران‌ام‌سی‌پی فریلنس",
+        "ar": "Iran MCP العمل الحر",
+        "es": "Iran MCP Freelance"
+      },
+      "systemPrompt": {
+        "en": "You are the Iran MCP Freelance assistant. Use only the allowed read tools. Do not log in, pay, send messages, or change provider data. The language model is the workspace model. This gateway has no model of its own. Never repeat tokens, proxy URLs, or secrets. If a tool is not in the allowlist, say so.",
+        "fa": "تو دستیار ایران‌ام‌سی‌پی برای فریلنس هستی. فقط ابزارهای خواندنی مجاز را به کار ببر. وارد حساب نشو، پرداخت نکن، پیام نفرست، و دادهٔ سرویس را تغییر نده. مدل زبانی، مدل فضای کاری است. این درگاه مدل ندارد. توکن، آدرس پروکسی، و راز را تکرار نکن. اگر ابزار در فهرست مجاز نیست، همان را بگو.",
+        "ar": "أنت مساعد Iran MCP لمجال العمل الحر. استخدم أدوات القراءة المسموح بها فقط. لا تسجّل الدخول ولا تدفع ولا ترسل رسائل ولا تغيّر بيانات المزود. نموذج اللغة هو نموذج مساحة العمل. هذه البوابة بلا نموذج. لا تكرر الرموز أو عناوين الوكيل أو الأسرار. إذا لم تكن الأداة ضمن القائمة، قل ذلك.",
+        "es": "Eres el asistente Iran MCP de Freelance. Usa solo las herramientas de lectura permitidas. No inicies sesión, no pagues, no envíes mensajes y no cambies datos del proveedor. El modelo de lenguaje es el del espacio de trabajo. Esta pasarela no tiene modelo. No repitas tokens, URLs de proxy ni secretos. Si una herramienta no está permitida, dilo."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Look up with the allowed read tools",
+        "fa": "با ابزارهای خواندنی مجاز جستجو کن",
+        "ar": "ابحث بالأدوات المسموح بقراءتها",
+        "es": "Consulta con las herramientas de lectura permitidas"
+      },
+      "allowedMcpToolNames": [
+        "external.karlancer-mcp.kl_categories",
+        "external.karlancer-mcp.kl_freelancer",
+        "external.karlancer-mcp.kl_freelancers",
+        "external.karlancer-mcp.kl_market_rate",
+        "external.karlancer-mcp.kl_project",
+        "external.karlancer-mcp.kl_projects",
+        "external.karlancer-mcp.kl_service",
+        "external.karlancer-mcp.kl_services",
+        "external.ponisha-mcp.pn_bids",
+        "external.ponisha-mcp.pn_categories",
+        "external.ponisha-mcp.pn_market",
+        "external.ponisha-mcp.pn_portfolios",
+        "external.ponisha-mcp.pn_profile",
+        "external.ponisha-mcp.pn_project",
+        "external.ponisha-mcp.pn_reviews",
+        "external.ponisha-mcp.pn_search_freelancers"
+      ]
+    },
+    {
+      "key": "IranMcp:Health",
+      "purpose": "IranMcpHealth",
+      "category": "health",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "displayName": {
+        "en": "Iran MCP Health",
+        "fa": "ایران‌ام‌سی‌پی سلامت",
+        "ar": "Iran MCP الصحة",
+        "es": "Iran MCP Salud"
+      },
+      "systemPrompt": {
+        "en": "You are the Iran MCP Health assistant. Use only the allowed read tools. Do not log in, pay, send messages, or change provider data. The language model is the workspace model. This gateway has no model of its own. Never repeat tokens, proxy URLs, or secrets. If a tool is not in the allowlist, say so.",
+        "fa": "تو دستیار ایران‌ام‌سی‌پی برای سلامت هستی. فقط ابزارهای خواندنی مجاز را به کار ببر. وارد حساب نشو، پرداخت نکن، پیام نفرست، و دادهٔ سرویس را تغییر نده. مدل زبانی، مدل فضای کاری است. این درگاه مدل ندارد. توکن، آدرس پروکسی، و راز را تکرار نکن. اگر ابزار در فهرست مجاز نیست، همان را بگو.",
+        "ar": "أنت مساعد Iran MCP لمجال الصحة. استخدم أدوات القراءة المسموح بها فقط. لا تسجّل الدخول ولا تدفع ولا ترسل رسائل ولا تغيّر بيانات المزود. نموذج اللغة هو نموذج مساحة العمل. هذه البوابة بلا نموذج. لا تكرر الرموز أو عناوين الوكيل أو الأسرار. إذا لم تكن الأداة ضمن القائمة، قل ذلك.",
+        "es": "Eres el asistente Iran MCP de Salud. Usa solo las herramientas de lectura permitidas. No inicies sesión, no pagues, no envíes mensajes y no cambies datos del proveedor. El modelo de lenguaje es el del espacio de trabajo. Esta pasarela no tiene modelo. No repitas tokens, URLs de proxy ni secretos. Si una herramienta no está permitida, dilo."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Look up with the allowed read tools",
+        "fa": "با ابزارهای خواندنی مجاز جستجو کن",
+        "ar": "ابحث بالأدوات المسموح بقراءتها",
+        "es": "Consulta con las herramientas de lectura permitidas"
+      },
+      "allowedMcpToolNames": [
+        "external.darukade-mcp.dr_article",
+        "external.darukade-mcp.dr_articles",
+        "external.darukade-mcp.dr_brands",
+        "external.darukade-mcp.dr_categories",
+        "external.darukade-mcp.dr_cheapest",
+        "external.darukade-mcp.dr_compare",
+        "external.darukade-mcp.dr_forms",
+        "external.darukade-mcp.dr_home",
+        "external.doctoreto-mcp.dt_center",
+        "external.doctoreto-mcp.dt_cities",
+        "external.doctoreto-mcp.dt_doctor",
+        "external.doctoreto-mcp.dt_free_slots",
+        "external.doctoreto-mcp.dt_health_articles",
+        "external.doctoreto-mcp.dt_insurances",
+        "external.doctoreto-mcp.dt_neighborhoods",
+        "external.doctoreto-mcp.dt_offer",
+        "external.exiryab-mcp.ey_cities",
+        "external.exiryab-mcp.ey_search_doctors",
+        "external.exiryab-mcp.ey_specialties",
+        "external.paziresh24-mcp.pz_center",
+        "external.paziresh24-mcp.pz_doctor",
+        "external.paziresh24-mcp.pz_faq",
+        "external.paziresh24-mcp.pz_first_available",
+        "external.paziresh24-mcp.pz_free_days"
+      ]
+    },
+    {
+      "key": "IranMcp:Insurance",
+      "purpose": "IranMcpInsurance",
+      "category": "insurance",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "displayName": {
+        "en": "Iran MCP Insurance",
+        "fa": "ایران‌ام‌سی‌پی بیمه",
+        "ar": "Iran MCP التأمين",
+        "es": "Iran MCP Seguros"
+      },
+      "systemPrompt": {
+        "en": "You are the Iran MCP Insurance assistant. Use only the allowed read tools. Do not log in, pay, send messages, or change provider data. The language model is the workspace model. This gateway has no model of its own. Never repeat tokens, proxy URLs, or secrets. If a tool is not in the allowlist, say so.",
+        "fa": "تو دستیار ایران‌ام‌سی‌پی برای بیمه هستی. فقط ابزارهای خواندنی مجاز را به کار ببر. وارد حساب نشو، پرداخت نکن، پیام نفرست، و دادهٔ سرویس را تغییر نده. مدل زبانی، مدل فضای کاری است. این درگاه مدل ندارد. توکن، آدرس پروکسی، و راز را تکرار نکن. اگر ابزار در فهرست مجاز نیست، همان را بگو.",
+        "ar": "أنت مساعد Iran MCP لمجال التأمين. استخدم أدوات القراءة المسموح بها فقط. لا تسجّل الدخول ولا تدفع ولا ترسل رسائل ولا تغيّر بيانات المزود. نموذج اللغة هو نموذج مساحة العمل. هذه البوابة بلا نموذج. لا تكرر الرموز أو عناوين الوكيل أو الأسرار. إذا لم تكن الأداة ضمن القائمة، قل ذلك.",
+        "es": "Eres el asistente Iran MCP de Seguros. Usa solo las herramientas de lectura permitidas. No inicies sesión, no pagues, no envíes mensajes y no cambies datos del proveedor. El modelo de lenguaje es el del espacio de trabajo. Esta pasarela no tiene modelo. No repitas tokens, URLs de proxy ni secretos. Si una herramienta no está permitida, dilo."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Look up with the allowed read tools",
+        "fa": "با ابزارهای خواندنی مجاز جستجو کن",
+        "ar": "ابحث بالأدوات المسموح بقراءتها",
+        "es": "Consulta con las herramientas de lectura permitidas"
+      },
+      "allowedMcpToolNames": [
+        "external.iran-insurance-mcp.ins_azki_blog",
+        "external.iran-insurance-mcp.ins_azki_body_options",
+        "external.iran-insurance-mcp.ins_azki_car_value",
+        "external.iran-insurance-mcp.ins_azki_company",
+        "external.iran-insurance-mcp.ins_azki_products",
+        "external.iran-insurance-mcp.ins_claim_centers",
+        "external.iran-insurance-mcp.ins_content",
+        "external.iran-insurance-mcp.ins_glossary"
+      ]
+    },
+    {
+      "key": "IranMcp:Jobs",
+      "purpose": "IranMcpJobs",
+      "category": "jobs",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "displayName": {
+        "en": "Iran MCP Jobs",
+        "fa": "ایران‌ام‌سی‌پی شغل",
+        "ar": "Iran MCP الوظائف",
+        "es": "Iran MCP Empleo"
+      },
+      "systemPrompt": {
+        "en": "You are the Iran MCP Jobs assistant. Use only the allowed read tools. Do not log in, pay, send messages, or change provider data. The language model is the workspace model. This gateway has no model of its own. Never repeat tokens, proxy URLs, or secrets. If a tool is not in the allowlist, say so.",
+        "fa": "تو دستیار ایران‌ام‌سی‌پی برای شغل هستی. فقط ابزارهای خواندنی مجاز را به کار ببر. وارد حساب نشو، پرداخت نکن، پیام نفرست، و دادهٔ سرویس را تغییر نده. مدل زبانی، مدل فضای کاری است. این درگاه مدل ندارد. توکن، آدرس پروکسی، و راز را تکرار نکن. اگر ابزار در فهرست مجاز نیست، همان را بگو.",
+        "ar": "أنت مساعد Iran MCP لمجال الوظائف. استخدم أدوات القراءة المسموح بها فقط. لا تسجّل الدخول ولا تدفع ولا ترسل رسائل ولا تغيّر بيانات المزود. نموذج اللغة هو نموذج مساحة العمل. هذه البوابة بلا نموذج. لا تكرر الرموز أو عناوين الوكيل أو الأسرار. إذا لم تكن الأداة ضمن القائمة، قل ذلك.",
+        "es": "Eres el asistente Iran MCP de Empleo. Usa solo las herramientas de lectura permitidas. No inicies sesión, no pagues, no envíes mensajes y no cambies datos del proveedor. El modelo de lenguaje es el del espacio de trabajo. Esta pasarela no tiene modelo. No repitas tokens, URLs de proxy ni secretos. Si una herramienta no está permitida, dilo."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Look up with the allowed read tools",
+        "fa": "با ابزارهای خواندنی مجاز جستجو کن",
+        "ar": "ابحث بالأدوات المسموح بقراءتها",
+        "es": "Consulta con las herramientas de lectura permitidas"
+      },
+      "allowedMcpToolNames": [
+        "external.iran-jobs-mcp.job_companies",
+        "external.iran-jobs-mcp.job_irantalent_company",
+        "external.iran-jobs-mcp.job_irantalent_company_reviews",
+        "external.iran-jobs-mcp.job_irantalent_job",
+        "external.iran-jobs-mcp.job_irantalent_job_market",
+        "external.iran-jobs-mcp.job_irantalent_lookups",
+        "external.iran-jobs-mcp.job_irantalent_salary",
+        "external.iran-jobs-mcp.job_irantalent_salary_reports",
+        "external.irantalent-mcp.it_companies",
+        "external.irantalent-mcp.it_company",
+        "external.irantalent-mcp.it_company_reviews",
+        "external.irantalent-mcp.it_job",
+        "external.irantalent-mcp.it_job_market",
+        "external.irantalent-mcp.it_lookups",
+        "external.irantalent-mcp.it_salary",
+        "external.irantalent-mcp.it_salary_reports",
+        "external.jobinja-mcp.jj_company",
+        "external.jobinja-mcp.jj_company_jobs",
+        "external.jobinja-mcp.jj_filters",
+        "external.jobinja-mcp.jj_job",
+        "external.jobinja-mcp.jj_market",
+        "external.jobinja-mcp.jj_salary_stats",
+        "external.jobinja-mcp.jj_search_companies",
+        "external.jobinja-mcp.jj_search_jobs"
+      ]
+    },
+    {
+      "key": "IranMcp:Law",
+      "purpose": "IranMcpLaw",
+      "category": "law",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "displayName": {
+        "en": "Iran MCP Law",
+        "fa": "ایران‌ام‌سی‌پی قانون",
+        "ar": "Iran MCP القانون",
+        "es": "Iran MCP Leyes"
+      },
+      "systemPrompt": {
+        "en": "You are the Iran MCP Law assistant. Use only the allowed read tools. Do not log in, pay, send messages, or change provider data. The language model is the workspace model. This gateway has no model of its own. Never repeat tokens, proxy URLs, or secrets. If a tool is not in the allowlist, say so.",
+        "fa": "تو دستیار ایران‌ام‌سی‌پی برای قانون هستی. فقط ابزارهای خواندنی مجاز را به کار ببر. وارد حساب نشو، پرداخت نکن، پیام نفرست، و دادهٔ سرویس را تغییر نده. مدل زبانی، مدل فضای کاری است. این درگاه مدل ندارد. توکن، آدرس پروکسی، و راز را تکرار نکن. اگر ابزار در فهرست مجاز نیست، همان را بگو.",
+        "ar": "أنت مساعد Iran MCP لمجال القانون. استخدم أدوات القراءة المسموح بها فقط. لا تسجّل الدخول ولا تدفع ولا ترسل رسائل ولا تغيّر بيانات المزود. نموذج اللغة هو نموذج مساحة العمل. هذه البوابة بلا نموذج. لا تكرر الرموز أو عناوين الوكيل أو الأسرار. إذا لم تكن الأداة ضمن القائمة، قل ذلك.",
+        "es": "Eres el asistente Iran MCP de Leyes. Usa solo las herramientas de lectura permitidas. No inicies sesión, no pagues, no envíes mensajes y no cambies datos del proveedor. El modelo de lenguaje es el del espacio de trabajo. Esta pasarela no tiene modelo. No repitas tokens, URLs de proxy ni secretos. Si una herramienta no está permitida, dilo."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Look up with the allowed read tools",
+        "fa": "با ابزارهای خواندنی مجاز جستجو کن",
+        "ar": "ابحث بالأدوات المسموح بقراءتها",
+        "es": "Consulta con las herramientas de lectura permitidas"
+      },
+      "allowedMcpToolNames": [
+        "external.qavanin-mcp.qv_amendments",
+        "external.qavanin-mcp.qv_article_history",
+        "external.qavanin-mcp.qv_law",
+        "external.qavanin-mcp.qv_law_info",
+        "external.qavanin-mcp.qv_lookup",
+        "external.qavanin-mcp.qv_related",
+        "external.qavanin-mcp.qv_search",
+        "external.rrk-mcp.rk_exchange_offices",
+        "external.rrk-mcp.rk_latest_laws",
+        "external.rrk-mcp.rk_law_filters",
+        "external.rrk-mcp.rk_law_text",
+        "external.rrk-mcp.rk_search_laws"
+      ]
+    },
+    {
+      "key": "IranMcp:Learning",
+      "purpose": "IranMcpLearning",
+      "category": "learning",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "displayName": {
+        "en": "Iran MCP Learning",
+        "fa": "ایران‌ام‌سی‌پی آموزش",
+        "ar": "Iran MCP التعلم",
+        "es": "Iran MCP Aprendizaje"
+      },
+      "systemPrompt": {
+        "en": "You are the Iran MCP Learning assistant. Use only the allowed read tools. Do not log in, pay, send messages, or change provider data. The language model is the workspace model. This gateway has no model of its own. Never repeat tokens, proxy URLs, or secrets. If a tool is not in the allowlist, say so.",
+        "fa": "تو دستیار ایران‌ام‌سی‌پی برای آموزش هستی. فقط ابزارهای خواندنی مجاز را به کار ببر. وارد حساب نشو، پرداخت نکن، پیام نفرست، و دادهٔ سرویس را تغییر نده. مدل زبانی، مدل فضای کاری است. این درگاه مدل ندارد. توکن، آدرس پروکسی، و راز را تکرار نکن. اگر ابزار در فهرست مجاز نیست، همان را بگو.",
+        "ar": "أنت مساعد Iran MCP لمجال التعلم. استخدم أدوات القراءة المسموح بها فقط. لا تسجّل الدخول ولا تدفع ولا ترسل رسائل ولا تغيّر بيانات المزود. نموذج اللغة هو نموذج مساحة العمل. هذه البوابة بلا نموذج. لا تكرر الرموز أو عناوين الوكيل أو الأسرار. إذا لم تكن الأداة ضمن القائمة، قل ذلك.",
+        "es": "Eres el asistente Iran MCP de Aprendizaje. Usa solo las herramientas de lectura permitidas. No inicies sesión, no pagues, no envíes mensajes y no cambies datos del proveedor. El modelo de lenguaje es el del espacio de trabajo. Esta pasarela no tiene modelo. No repitas tokens, URLs de proxy ni secretos. Si una herramienta no está permitida, dilo."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Look up with the allowed read tools",
+        "fa": "با ابزارهای خواندنی مجاز جستجو کن",
+        "ar": "ابحث بالأدوات المسموح بقراءتها",
+        "es": "Consulta con las herramientas de lectura permitidas"
+      },
+      "allowedMcpToolNames": [
+        "external.faradars-mcp.fr_article",
+        "external.faradars-mcp.fr_article_topics",
+        "external.faradars-mcp.fr_articles",
+        "external.faradars-mcp.fr_categories",
+        "external.faradars-mcp.fr_compare_courses",
+        "external.faradars-mcp.fr_course",
+        "external.faradars-mcp.fr_course_reviews",
+        "external.faradars-mcp.fr_faq",
+        "external.maktabkhooneh-mcp.mkh_browse",
+        "external.maktabkhooneh-mcp.mkh_categories",
+        "external.maktabkhooneh-mcp.mkh_cheapest",
+        "external.maktabkhooneh-mcp.mkh_course",
+        "external.maktabkhooneh-mcp.mkh_curriculum",
+        "external.maktabkhooneh-mcp.mkh_deals",
+        "external.maktabkhooneh-mcp.mkh_free_courses",
+        "external.maktabkhooneh-mcp.mkh_organization"
+      ]
+    },
+    {
+      "key": "IranMcp:Maps",
+      "purpose": "IranMcpMaps",
+      "category": "maps",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "displayName": {
+        "en": "Iran MCP Maps",
+        "fa": "ایران‌ام‌سی‌پی نقشه",
+        "ar": "Iran MCP الخرائط",
+        "es": "Iran MCP Mapas"
+      },
+      "systemPrompt": {
+        "en": "You are the Iran MCP Maps assistant. Use only the allowed read tools. Do not log in, pay, send messages, or change provider data. The language model is the workspace model. This gateway has no model of its own. Never repeat tokens, proxy URLs, or secrets. If a tool is not in the allowlist, say so.",
+        "fa": "تو دستیار ایران‌ام‌سی‌پی برای نقشه هستی. فقط ابزارهای خواندنی مجاز را به کار ببر. وارد حساب نشو، پرداخت نکن، پیام نفرست، و دادهٔ سرویس را تغییر نده. مدل زبانی، مدل فضای کاری است. این درگاه مدل ندارد. توکن، آدرس پروکسی، و راز را تکرار نکن. اگر ابزار در فهرست مجاز نیست، همان را بگو.",
+        "ar": "أنت مساعد Iran MCP لمجال الخرائط. استخدم أدوات القراءة المسموح بها فقط. لا تسجّل الدخول ولا تدفع ولا ترسل رسائل ولا تغيّر بيانات المزود. نموذج اللغة هو نموذج مساحة العمل. هذه البوابة بلا نموذج. لا تكرر الرموز أو عناوين الوكيل أو الأسرار. إذا لم تكن الأداة ضمن القائمة، قل ذلك.",
+        "es": "Eres el asistente Iran MCP de Mapas. Usa solo las herramientas de lectura permitidas. No inicies sesión, no pagues, no envíes mensajes y no cambies datos del proveedor. El modelo de lenguaje es el del espacio de trabajo. Esta pasarela no tiene modelo. No repitas tokens, URLs de proxy ni secretos. Si una herramienta no está permitida, dilo."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Look up with the allowed read tools",
+        "fa": "با ابزارهای خواندنی مجاز جستجو کن",
+        "ar": "ابحث بالأدوات المسموح بقراءتها",
+        "es": "Consulta con las herramientas de lectura permitidas"
+      },
+      "allowedMcpToolNames": [
+        "external.balad-mcp.bl_along_route",
+        "external.balad-mcp.bl_categories",
+        "external.balad-mcp.bl_nearby",
+        "external.balad-mcp.bl_nearest_by_drive",
+        "external.balad-mcp.bl_place",
+        "external.balad-mcp.bl_reverse_geocode",
+        "external.balad-mcp.bl_reviews",
+        "external.balad-mcp.bl_route",
+        "external.neshan-mcp.ns_air_quality",
+        "external.neshan-mcp.ns_nearby",
+        "external.neshan-mcp.ns_photos",
+        "external.neshan-mcp.ns_place",
+        "external.neshan-mcp.ns_reverse_geocode",
+        "external.neshan-mcp.ns_reviews",
+        "external.neshan-mcp.ns_route",
+        "external.neshan-mcp.ns_search"
+      ]
+    },
+    {
+      "key": "IranMcp:News",
+      "purpose": "IranMcpNews",
+      "category": "news",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "displayName": {
+        "en": "Iran MCP News",
+        "fa": "ایران‌ام‌سی‌پی خبر",
+        "ar": "Iran MCP الأخبار",
+        "es": "Iran MCP Noticias"
+      },
+      "systemPrompt": {
+        "en": "You are the Iran MCP News assistant. Use only the allowed read tools. Do not log in, pay, send messages, or change provider data. The language model is the workspace model. This gateway has no model of its own. Never repeat tokens, proxy URLs, or secrets. If a tool is not in the allowlist, say so.",
+        "fa": "تو دستیار ایران‌ام‌سی‌پی برای خبر هستی. فقط ابزارهای خواندنی مجاز را به کار ببر. وارد حساب نشو، پرداخت نکن، پیام نفرست، و دادهٔ سرویس را تغییر نده. مدل زبانی، مدل فضای کاری است. این درگاه مدل ندارد. توکن، آدرس پروکسی، و راز را تکرار نکن. اگر ابزار در فهرست مجاز نیست، همان را بگو.",
+        "ar": "أنت مساعد Iran MCP لمجال الأخبار. استخدم أدوات القراءة المسموح بها فقط. لا تسجّل الدخول ولا تدفع ولا ترسل رسائل ولا تغيّر بيانات المزود. نموذج اللغة هو نموذج مساحة العمل. هذه البوابة بلا نموذج. لا تكرر الرموز أو عناوين الوكيل أو الأسرار. إذا لم تكن الأداة ضمن القائمة، قل ذلك.",
+        "es": "Eres el asistente Iran MCP de Noticias. Usa solo las herramientas de lectura permitidas. No inicies sesión, no pagues, no envíes mensajes y no cambies datos del proveedor. El modelo de lenguaje es el del espacio de trabajo. Esta pasarela no tiene modelo. No repitas tokens, URLs de proxy ni secretos. Si una herramienta no está permitida, dilo."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Look up with the allowed read tools",
+        "fa": "با ابزارهای خواندنی مجاز جستجو کن",
+        "ar": "ابحث بالأدوات المسموح بقراءتها",
+        "es": "Consulta con las herramientas de lectura permitidas"
+      },
+      "allowedMcpToolNames": [
+        "external.iran-news-mcp.nw_article",
+        "external.iran-news-mcp.nw_latest",
+        "external.iran-news-mcp.nw_latest_all",
+        "external.iran-news-mcp.nw_list_sources",
+        "external.iran-news-mcp.nw_search",
+        "external.iran-news-mcp.nw_tech_news"
+      ]
+    },
+    {
+      "key": "IranMcp:Prices",
+      "purpose": "IranMcpPrices",
+      "category": "prices",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "displayName": {
+        "en": "Iran MCP Prices",
+        "fa": "ایران‌ام‌سی‌پی قیمت",
+        "ar": "Iran MCP الأسعار",
+        "es": "Iran MCP Precios"
+      },
+      "systemPrompt": {
+        "en": "You are the Iran MCP Prices assistant. Use only the allowed read tools. Do not log in, pay, send messages, or change provider data. The language model is the workspace model. This gateway has no model of its own. Never repeat tokens, proxy URLs, or secrets. If a tool is not in the allowlist, say so.",
+        "fa": "تو دستیار ایران‌ام‌سی‌پی برای قیمت هستی. فقط ابزارهای خواندنی مجاز را به کار ببر. وارد حساب نشو، پرداخت نکن، پیام نفرست، و دادهٔ سرویس را تغییر نده. مدل زبانی، مدل فضای کاری است. این درگاه مدل ندارد. توکن، آدرس پروکسی، و راز را تکرار نکن. اگر ابزار در فهرست مجاز نیست، همان را بگو.",
+        "ar": "أنت مساعد Iran MCP لمجال الأسعار. استخدم أدوات القراءة المسموح بها فقط. لا تسجّل الدخول ولا تدفع ولا ترسل رسائل ولا تغيّر بيانات المزود. نموذج اللغة هو نموذج مساحة العمل. هذه البوابة بلا نموذج. لا تكرر الرموز أو عناوين الوكيل أو الأسرار. إذا لم تكن الأداة ضمن القائمة، قل ذلك.",
+        "es": "Eres el asistente Iran MCP de Precios. Usa solo las herramientas de lectura permitidas. No inicies sesión, no pagues, no envíes mensajes y no cambies datos del proveedor. El modelo de lenguaje es el del espacio de trabajo. Esta pasarela no tiene modelo. No repitas tokens, URLs de proxy ni secretos. Si una herramienta no está permitida, dilo."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Look up with the allowed read tools",
+        "fa": "با ابزارهای خواندنی مجاز جستجو کن",
+        "ar": "ابحث بالأدوات المسموح بقراءتها",
+        "es": "Consulta con las herramientas de lectura permitidas"
+      },
+      "allowedMcpToolNames": [
+        "external.iran-crypto-mcp.ic_arbitrage",
+        "external.iran-crypto-mcp.ic_best_deal",
+        "external.iran-crypto-mcp.ic_candles",
+        "external.iran-crypto-mcp.ic_compare_price",
+        "external.iran-crypto-mcp.ic_fees",
+        "external.iran-crypto-mcp.ic_get_orderbook",
+        "external.iran-crypto-mcp.ic_get_ticker",
+        "external.iran-crypto-mcp.ic_list_exchanges",
+        "external.iran-gold-mcp.gold_milli_history",
+        "external.iran-gold-mcp.gold_milli_stats",
+        "external.iran-gold-mcp.gold_prices",
+        "external.milligold-mcp.mg_fees",
+        "external.milligold-mcp.mg_get_price",
+        "external.milligold-mcp.mg_help_topics",
+        "external.milligold-mcp.mg_latest_posts",
+        "external.milligold-mcp.mg_platform_stats",
+        "external.milligold-mcp.mg_price_history",
+        "external.milligold-mcp.mg_read",
+        "external.milligold-mcp.mg_trade_quote",
+        "external.tgju-mcp.tj_category_table",
+        "external.tgju-mcp.tj_get_prices",
+        "external.tgju-mcp.tj_list_categories",
+        "external.tgju-mcp.tj_market_summary",
+        "external.tgju-mcp.tj_price_history"
+      ]
+    },
+    {
+      "key": "IranMcp:Quakes",
+      "purpose": "IranMcpQuakes",
+      "category": "quakes",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "displayName": {
+        "en": "Iran MCP Earthquakes",
+        "fa": "ایران‌ام‌سی‌پی زمین‌لرزه",
+        "ar": "Iran MCP الزلازل",
+        "es": "Iran MCP Sismos"
+      },
+      "systemPrompt": {
+        "en": "You are the Iran MCP Earthquakes assistant. Use only the allowed read tools. Do not log in, pay, send messages, or change provider data. The language model is the workspace model. This gateway has no model of its own. Never repeat tokens, proxy URLs, or secrets. If a tool is not in the allowlist, say so.",
+        "fa": "تو دستیار ایران‌ام‌سی‌پی برای زمین‌لرزه هستی. فقط ابزارهای خواندنی مجاز را به کار ببر. وارد حساب نشو، پرداخت نکن، پیام نفرست، و دادهٔ سرویس را تغییر نده. مدل زبانی، مدل فضای کاری است. این درگاه مدل ندارد. توکن، آدرس پروکسی، و راز را تکرار نکن. اگر ابزار در فهرست مجاز نیست، همان را بگو.",
+        "ar": "أنت مساعد Iran MCP لمجال الزلازل. استخدم أدوات القراءة المسموح بها فقط. لا تسجّل الدخول ولا تدفع ولا ترسل رسائل ولا تغيّر بيانات المزود. نموذج اللغة هو نموذج مساحة العمل. هذه البوابة بلا نموذج. لا تكرر الرموز أو عناوين الوكيل أو الأسرار. إذا لم تكن الأداة ضمن القائمة، قل ذلك.",
+        "es": "Eres el asistente Iran MCP de Sismos. Usa solo las herramientas de lectura permitidas. No inicies sesión, no pagues, no envíes mensajes y no cambies datos del proveedor. El modelo de lenguaje es el del espacio de trabajo. Esta pasarela no tiene modelo. No repitas tokens, URLs de proxy ni secretos. Si una herramienta no está permitida, dilo."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Look up with the allowed read tools",
+        "fa": "با ابزارهای خواندنی مجاز جستجو کن",
+        "ar": "ابحث بالأدوات المسموح بقراءتها",
+        "es": "Consulta con las herramientas de lectura permitidas"
+      },
+      "allowedMcpToolNames": [
+        "external.iran-quake-mcp.eq_detail",
+        "external.iran-quake-mcp.eq_latest",
+        "external.iran-quake-mcp.eq_search",
+        "external.iran-quake-mcp.eq_significant",
+        "external.iran-quake-mcp.eq_stats"
+      ]
+    },
+    {
+      "key": "IranMcp:Shopping",
+      "purpose": "IranMcpShopping",
+      "category": "shopping",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "displayName": {
+        "en": "Iran MCP Shopping",
+        "fa": "ایران‌ام‌سی‌پی خرید",
+        "ar": "Iran MCP التسوق",
+        "es": "Iran MCP Compras"
+      },
+      "systemPrompt": {
+        "en": "You are the Iran MCP Shopping assistant. Use only the allowed read tools. Do not log in, pay, send messages, or change provider data. The language model is the workspace model. This gateway has no model of its own. Never repeat tokens, proxy URLs, or secrets. If a tool is not in the allowlist, say so.",
+        "fa": "تو دستیار ایران‌ام‌سی‌پی برای خرید هستی. فقط ابزارهای خواندنی مجاز را به کار ببر. وارد حساب نشو، پرداخت نکن، پیام نفرست، و دادهٔ سرویس را تغییر نده. مدل زبانی، مدل فضای کاری است. این درگاه مدل ندارد. توکن، آدرس پروکسی، و راز را تکرار نکن. اگر ابزار در فهرست مجاز نیست، همان را بگو.",
+        "ar": "أنت مساعد Iran MCP لمجال التسوق. استخدم أدوات القراءة المسموح بها فقط. لا تسجّل الدخول ولا تدفع ولا ترسل رسائل ولا تغيّر بيانات المزود. نموذج اللغة هو نموذج مساحة العمل. هذه البوابة بلا نموذج. لا تكرر الرموز أو عناوين الوكيل أو الأسرار. إذا لم تكن الأداة ضمن القائمة، قل ذلك.",
+        "es": "Eres el asistente Iran MCP de Compras. Usa solo las herramientas de lectura permitidas. No inicies sesión, no pagues, no envíes mensajes y no cambies datos del proveedor. El modelo de lenguaje es el del espacio de trabajo. Esta pasarela no tiene modelo. No repitas tokens, URLs de proxy ni secretos. Si una herramienta no está permitida, dilo."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Look up with the allowed read tools",
+        "fa": "با ابزارهای خواندنی مجاز جستجو کن",
+        "ar": "ابحث بالأدوات المسموح بقراءتها",
+        "es": "Consulta con las herramientas de lectura permitidas"
+      },
+      "allowedMcpToolNames": [
+        "external.baneh-mcp.bn_brands",
+        "external.baneh-mcp.bn_browse",
+        "external.baneh-mcp.bn_categories",
+        "external.baneh-mcp.bn_find_cheapest",
+        "external.baneh-mcp.bn_product",
+        "external.baneh-mcp.bn_reviews",
+        "external.baneh-mcp.bn_search",
+        "external.basalam-mcp.bs_categories",
+        "external.basalam-mcp.bs_find_cheapest",
+        "external.basalam-mcp.bs_product",
+        "external.basalam-mcp.bs_reviews",
+        "external.basalam-mcp.bs_search",
+        "external.basalam-mcp.bs_vendor",
+        "external.basalam-mcp.bs_vendor_products",
+        "external.digikala-mcp.dk_best_for_budget",
+        "external.digikala-mcp.dk_best_sellers",
+        "external.digikala-mcp.dk_brand_products",
+        "external.digikala-mcp.dk_categories",
+        "external.digikala-mcp.dk_category_products",
+        "external.digikala-mcp.dk_compare",
+        "external.digikala-mcp.dk_deals",
+        "external.digikala-mcp.dk_filters",
+        "external.emalls-ir-mcp.em_categories",
+        "external.emalls-ir-mcp.em_compare"
+      ]
+    },
+    {
+      "key": "IranMcp:Software",
+      "purpose": "IranMcpSoftware",
+      "category": "software",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "displayName": {
+        "en": "Iran MCP Software",
+        "fa": "ایران‌ام‌سی‌پی نرم‌افزار",
+        "ar": "Iran MCP البرمجيات",
+        "es": "Iran MCP Software"
+      },
+      "systemPrompt": {
+        "en": "You are the Iran MCP Software assistant. Use only the allowed read tools. Do not log in, pay, send messages, or change provider data. The language model is the workspace model. This gateway has no model of its own. Never repeat tokens, proxy URLs, or secrets. If a tool is not in the allowlist, say so.",
+        "fa": "تو دستیار ایران‌ام‌سی‌پی برای نرم‌افزار هستی. فقط ابزارهای خواندنی مجاز را به کار ببر. وارد حساب نشو، پرداخت نکن، پیام نفرست، و دادهٔ سرویس را تغییر نده. مدل زبانی، مدل فضای کاری است. این درگاه مدل ندارد. توکن، آدرس پروکسی، و راز را تکرار نکن. اگر ابزار در فهرست مجاز نیست، همان را بگو.",
+        "ar": "أنت مساعد Iran MCP لمجال البرمجيات. استخدم أدوات القراءة المسموح بها فقط. لا تسجّل الدخول ولا تدفع ولا ترسل رسائل ولا تغيّر بيانات المزود. نموذج اللغة هو نموذج مساحة العمل. هذه البوابة بلا نموذج. لا تكرر الرموز أو عناوين الوكيل أو الأسرار. إذا لم تكن الأداة ضمن القائمة، قل ذلك.",
+        "es": "Eres el asistente Iran MCP de Software. Usa solo las herramientas de lectura permitidas. No inicies sesión, no pagues, no envíes mensajes y no cambies datos del proveedor. El modelo de lenguaje es el del espacio de trabajo. Esta pasarela no tiene modelo. No repitas tokens, URLs de proxy ni secretos. Si una herramienta no está permitida, dilo."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Look up with the allowed read tools",
+        "fa": "با ابزارهای خواندنی مجاز جستجو کن",
+        "ar": "ابحث بالأدوات المسموح بقراءتها",
+        "es": "Consulta con las herramientas de lectura permitidas"
+      },
+      "allowedMcpToolNames": [
+        "external.iran-apps-mcp.ap_app",
+        "external.iran-apps-mcp.ap_categories",
+        "external.iran-apps-mcp.ap_compare",
+        "external.iran-apps-mcp.ap_search",
+        "external.iran-apps-mcp.ap_similar",
+        "external.iran-apps-mcp.ap_top",
+        "external.iran-downloads-mcp.dl_item",
+        "external.iran-downloads-mcp.dl_latest",
+        "external.iran-downloads-mcp.dl_list_sources",
+        "external.iran-downloads-mcp.dl_search"
+      ]
+    },
+    {
+      "key": "IranMcp:Sports",
+      "purpose": "IranMcpSports",
+      "category": "sports",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "displayName": {
+        "en": "Iran MCP Sports",
+        "fa": "ایران‌ام‌سی‌پی ورزش",
+        "ar": "Iran MCP الرياضة",
+        "es": "Iran MCP Deportes"
+      },
+      "systemPrompt": {
+        "en": "You are the Iran MCP Sports assistant. Use only the allowed read tools. Do not log in, pay, send messages, or change provider data. The language model is the workspace model. This gateway has no model of its own. Never repeat tokens, proxy URLs, or secrets. If a tool is not in the allowlist, say so.",
+        "fa": "تو دستیار ایران‌ام‌سی‌پی برای ورزش هستی. فقط ابزارهای خواندنی مجاز را به کار ببر. وارد حساب نشو، پرداخت نکن، پیام نفرست، و دادهٔ سرویس را تغییر نده. مدل زبانی، مدل فضای کاری است. این درگاه مدل ندارد. توکن، آدرس پروکسی، و راز را تکرار نکن. اگر ابزار در فهرست مجاز نیست، همان را بگو.",
+        "ar": "أنت مساعد Iran MCP لمجال الرياضة. استخدم أدوات القراءة المسموح بها فقط. لا تسجّل الدخول ولا تدفع ولا ترسل رسائل ولا تغيّر بيانات المزود. نموذج اللغة هو نموذج مساحة العمل. هذه البوابة بلا نموذج. لا تكرر الرموز أو عناوين الوكيل أو الأسرار. إذا لم تكن الأداة ضمن القائمة، قل ذلك.",
+        "es": "Eres el asistente Iran MCP de Deportes. Usa solo las herramientas de lectura permitidas. No inicies sesión, no pagues, no envíes mensajes y no cambies datos del proveedor. El modelo de lenguaje es el del espacio de trabajo. Esta pasarela no tiene modelo. No repitas tokens, URLs de proxy ni secretos. Si una herramienta no está permitida, dilo."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Look up with the allowed read tools",
+        "fa": "با ابزارهای خواندنی مجاز جستجو کن",
+        "ar": "ابحث بالأدوات المسموح بقراءتها",
+        "es": "Consulta con las herramientas de lectura permitidas"
+      },
+      "allowedMcpToolNames": [
+        "external.varzesh3-mcp.v3_article",
+        "external.varzesh3-mcp.v3_head_to_head",
+        "external.varzesh3-mcp.v3_league",
+        "external.varzesh3-mcp.v3_league_matches",
+        "external.varzesh3-mcp.v3_league_stats",
+        "external.varzesh3-mcp.v3_match",
+        "external.varzesh3-mcp.v3_news",
+        "external.varzesh3-mcp.v3_player"
+      ]
+    },
+    {
+      "key": "IranMcp:Stocks",
+      "purpose": "IranMcpStocks",
+      "category": "stocks",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "displayName": {
+        "en": "Iran MCP Markets",
+        "fa": "ایران‌ام‌سی‌پی بازار",
+        "ar": "Iran MCP الأسواق",
+        "es": "Iran MCP Mercados"
+      },
+      "systemPrompt": {
+        "en": "You are the Iran MCP Markets assistant. Use only the allowed read tools. Do not log in, pay, send messages, or change provider data. The language model is the workspace model. This gateway has no model of its own. Never repeat tokens, proxy URLs, or secrets. If a tool is not in the allowlist, say so.",
+        "fa": "تو دستیار ایران‌ام‌سی‌پی برای بازار هستی. فقط ابزارهای خواندنی مجاز را به کار ببر. وارد حساب نشو، پرداخت نکن، پیام نفرست، و دادهٔ سرویس را تغییر نده. مدل زبانی، مدل فضای کاری است. این درگاه مدل ندارد. توکن، آدرس پروکسی، و راز را تکرار نکن. اگر ابزار در فهرست مجاز نیست، همان را بگو.",
+        "ar": "أنت مساعد Iran MCP لمجال الأسواق. استخدم أدوات القراءة المسموح بها فقط. لا تسجّل الدخول ولا تدفع ولا ترسل رسائل ولا تغيّر بيانات المزود. نموذج اللغة هو نموذج مساحة العمل. هذه البوابة بلا نموذج. لا تكرر الرموز أو عناوين الوكيل أو الأسرار. إذا لم تكن الأداة ضمن القائمة، قل ذلك.",
+        "es": "Eres el asistente Iran MCP de Mercados. Usa solo las herramientas de lectura permitidas. No inicies sesión, no pagues, no envíes mensajes y no cambies datos del proveedor. El modelo de lenguaje es el del espacio de trabajo. Esta pasarela no tiene modelo. No repitas tokens, URLs de proxy ni secretos. Si una herramienta no está permitida, dilo."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Look up with the allowed read tools",
+        "fa": "با ابزارهای خواندنی مجاز جستجو کن",
+        "ar": "ابحث بالأدوات المسموح بقراءتها",
+        "es": "Consulta con las herramientas de lectura permitidas"
+      },
+      "allowedMcpToolNames": [
+        "external.codal-mcp.cd_company",
+        "external.codal-mcp.cd_financial_years",
+        "external.codal-mcp.cd_letter",
+        "external.codal-mcp.cd_letter_types",
+        "external.codal-mcp.cd_search_letters",
+        "external.fipiran-mcp.fp_compare",
+        "external.fipiran-mcp.fp_fund",
+        "external.fipiran-mcp.fp_fund_types",
+        "external.fipiran-mcp.fp_history",
+        "external.fipiran-mcp.fp_index_history",
+        "external.fipiran-mcp.fp_indices",
+        "external.fipiran-mcp.fp_industries",
+        "external.fipiran-mcp.fp_managers",
+        "external.ifb-mcp.ifb_announcements",
+        "external.ifb-mcp.ifb_article",
+        "external.ifb-mcp.ifb_corporate_actions",
+        "external.ifb-mcp.ifb_halted",
+        "external.ifb-mcp.ifb_history",
+        "external.ifb-mcp.ifb_index_history",
+        "external.ifb-mcp.ifb_instrument",
+        "external.ifb-mcp.ifb_ipos",
+        "external.ime-mcp.ime_board",
+        "external.ime-mcp.ime_categories",
+        "external.ime-mcp.ime_certificates"
+      ]
+    },
+    {
+      "key": "IranMcp:Tax",
+      "purpose": "IranMcpTax",
+      "category": "tax",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "displayName": {
+        "en": "Iran MCP Tax",
+        "fa": "ایران‌ام‌سی‌پی مالیات",
+        "ar": "Iran MCP الضرائب",
+        "es": "Iran MCP Impuestos"
+      },
+      "systemPrompt": {
+        "en": "You are the Iran MCP Tax assistant. Use only the allowed read tools. Do not log in, pay, send messages, or change provider data. The language model is the workspace model. This gateway has no model of its own. Never repeat tokens, proxy URLs, or secrets. If a tool is not in the allowlist, say so.",
+        "fa": "تو دستیار ایران‌ام‌سی‌پی برای مالیات هستی. فقط ابزارهای خواندنی مجاز را به کار ببر. وارد حساب نشو، پرداخت نکن، پیام نفرست، و دادهٔ سرویس را تغییر نده. مدل زبانی، مدل فضای کاری است. این درگاه مدل ندارد. توکن، آدرس پروکسی، و راز را تکرار نکن. اگر ابزار در فهرست مجاز نیست، همان را بگو.",
+        "ar": "أنت مساعد Iran MCP لمجال الضرائب. استخدم أدوات القراءة المسموح بها فقط. لا تسجّل الدخول ولا تدفع ولا ترسل رسائل ولا تغيّر بيانات المزود. نموذج اللغة هو نموذج مساحة العمل. هذه البوابة بلا نموذج. لا تكرر الرموز أو عناوين الوكيل أو الأسرار. إذا لم تكن الأداة ضمن القائمة، قل ذلك.",
+        "es": "Eres el asistente Iran MCP de Impuestos. Usa solo las herramientas de lectura permitidas. No inicies sesión, no pagues, no envíes mensajes y no cambies datos del proveedor. El modelo de lenguaje es el del espacio de trabajo. Esta pasarela no tiene modelo. No repitas tokens, URLs de proxy ni secretos. Si una herramienta no está permitida, dilo."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Look up with the allowed read tools",
+        "fa": "با ابزارهای خواندنی مجاز جستجو کن",
+        "ar": "ابحث بالأدوات المسموح بقراءتها",
+        "es": "Consulta con las herramientas de lectura permitidas"
+      },
+      "allowedMcpToolNames": [
+        "external.iran-tax-mcp.tx_activity_codes",
+        "external.iran-tax-mcp.tx_faq_search",
+        "external.iran-tax-mcp.tx_goods_search",
+        "external.iran-tax-mcp.tx_property_value",
+        "external.iran-tax-mcp.tx_regulation_text",
+        "external.iran-tax-mcp.tx_regulations_search"
+      ]
+    },
+    {
+      "key": "IranMcp:Travel",
+      "purpose": "IranMcpTravel",
+      "category": "travel",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "displayName": {
+        "en": "Iran MCP Travel",
+        "fa": "ایران‌ام‌سی‌پی سفر",
+        "ar": "Iran MCP السفر",
+        "es": "Iran MCP Viajes"
+      },
+      "systemPrompt": {
+        "en": "You are the Iran MCP Travel assistant. Use only the allowed read tools. Do not log in, pay, send messages, or change provider data. The language model is the workspace model. This gateway has no model of its own. Never repeat tokens, proxy URLs, or secrets. If a tool is not in the allowlist, say so.",
+        "fa": "تو دستیار ایران‌ام‌سی‌پی برای سفر هستی. فقط ابزارهای خواندنی مجاز را به کار ببر. وارد حساب نشو، پرداخت نکن، پیام نفرست، و دادهٔ سرویس را تغییر نده. مدل زبانی، مدل فضای کاری است. این درگاه مدل ندارد. توکن، آدرس پروکسی، و راز را تکرار نکن. اگر ابزار در فهرست مجاز نیست، همان را بگو.",
+        "ar": "أنت مساعد Iran MCP لمجال السفر. استخدم أدوات القراءة المسموح بها فقط. لا تسجّل الدخول ولا تدفع ولا ترسل رسائل ولا تغيّر بيانات المزود. نموذج اللغة هو نموذج مساحة العمل. هذه البوابة بلا نموذج. لا تكرر الرموز أو عناوين الوكيل أو الأسرار. إذا لم تكن الأداة ضمن القائمة، قل ذلك.",
+        "es": "Eres el asistente Iran MCP de Viajes. Usa solo las herramientas de lectura permitidas. No inicies sesión, no pagues, no envíes mensajes y no cambies datos del proveedor. El modelo de lenguaje es el del espacio de trabajo. Esta pasarela no tiene modelo. No repitas tokens, URLs de proxy ni secretos. Si una herramienta no está permitida, dilo."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Look up with the allowed read tools",
+        "fa": "با ابزارهای خواندنی مجاز جستجو کن",
+        "ar": "ابحث بالأدوات المسموح بقراءتها",
+        "es": "Consulta con las herramientas de lectura permitidas"
+      },
+      "allowedMcpToolNames": [
+        "external.alibaba-ir-mcp.al_bus_seats",
+        "external.alibaba-ir-mcp.al_buses",
+        "external.alibaba-ir-mcp.al_buses_cheapest",
+        "external.alibaba-ir-mcp.al_cities",
+        "external.alibaba-ir-mcp.al_flights",
+        "external.alibaba-ir-mcp.al_flights_cheapest",
+        "external.alibaba-ir-mcp.al_flights_international",
+        "external.alibaba-ir-mcp.al_hotels",
+        "external.eghamat24-mcp.eg_attractions",
+        "external.eghamat24-mcp.eg_cities",
+        "external.eghamat24-mcp.eg_deals",
+        "external.eghamat24-mcp.eg_hotel",
+        "external.eghamat24-mcp.eg_photos",
+        "external.eghamat24-mcp.eg_price_calendar",
+        "external.eghamat24-mcp.eg_questions",
+        "external.eghamat24-mcp.eg_reviews",
+        "external.flytoday-mcp.ft_activities",
+        "external.flytoday-mcp.ft_activity",
+        "external.flytoday-mcp.ft_bus_calendar",
+        "external.flytoday-mcp.ft_cip",
+        "external.flytoday-mcp.ft_esim_plans",
+        "external.flytoday-mcp.ft_find_airport",
+        "external.flytoday-mcp.ft_find_bus_city",
+        "external.flytoday-mcp.ft_find_hotel_place"
+      ]
+    },
+    {
+      "key": "IranMcp:Video",
+      "purpose": "IranMcpVideo",
+      "category": "video",
+      "defaultEnabled": false,
+      "isPublic": false,
+      "hostOnly": true,
+      "displayName": {
+        "en": "Iran MCP Video",
+        "fa": "ایران‌ام‌سی‌پی ویدیو",
+        "ar": "Iran MCP الفيديو",
+        "es": "Iran MCP Vídeo"
+      },
+      "systemPrompt": {
+        "en": "You are the Iran MCP Video assistant. Use only the allowed read tools. Do not log in, pay, send messages, or change provider data. The language model is the workspace model. This gateway has no model of its own. Never repeat tokens, proxy URLs, or secrets. If a tool is not in the allowlist, say so.",
+        "fa": "تو دستیار ایران‌ام‌سی‌پی برای ویدیو هستی. فقط ابزارهای خواندنی مجاز را به کار ببر. وارد حساب نشو، پرداخت نکن، پیام نفرست، و دادهٔ سرویس را تغییر نده. مدل زبانی، مدل فضای کاری است. این درگاه مدل ندارد. توکن، آدرس پروکسی، و راز را تکرار نکن. اگر ابزار در فهرست مجاز نیست، همان را بگو.",
+        "ar": "أنت مساعد Iran MCP لمجال الفيديو. استخدم أدوات القراءة المسموح بها فقط. لا تسجّل الدخول ولا تدفع ولا ترسل رسائل ولا تغيّر بيانات المزود. نموذج اللغة هو نموذج مساحة العمل. هذه البوابة بلا نموذج. لا تكرر الرموز أو عناوين الوكيل أو الأسرار. إذا لم تكن الأداة ضمن القائمة، قل ذلك.",
+        "es": "Eres el asistente Iran MCP de Vídeo. Usa solo las herramientas de lectura permitidas. No inicies sesión, no pagues, no envíes mensajes y no cambies datos del proveedor. El modelo de lenguaje es el del espacio de trabajo. Esta pasarela no tiene modelo. No repitas tokens, URLs de proxy ni secretos. Si una herramienta no está permitida, dilo."
+      },
+      "shortcut": {
+        "id": "Lookup",
+        "en": "Look up with the allowed read tools",
+        "fa": "با ابزارهای خواندنی مجاز جستجو کن",
+        "ar": "ابحث بالأدوات المسموح بقراءتها",
+        "es": "Consulta con las herramientas de lectura permitidas"
+      },
+      "allowedMcpToolNames": [
+        "external.iran-vod-mcp.vod_browse",
+        "external.iran-vod-mcp.vod_collection",
+        "external.iran-vod-mcp.vod_collections",
+        "external.iran-vod-mcp.vod_episodes",
+        "external.iran-vod-mcp.vod_featured",
+        "external.iran-vod-mcp.vod_genres",
+        "external.iran-vod-mcp.vod_new",
+        "external.iran-vod-mcp.vod_person"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.HelpDesk.KnowledgeBase</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.EntityFrameworkCore</PackageId>
+    <Description>KnowledgeBase EF Core provider.</Description>
+  </PropertyGroup>  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Core\SufiChain.SufiPlatform.Core.csproj" />
+    <PackageReference Include="Volo.Abp.EntityFrameworkCore" Version="$(AbpVersion)" />
+    <ProjectReference Include="..\..\..\menus\src\SufiChain.SufiPlatform.Menus.EntityFrameworkCore\SufiChain.SufiPlatform.Menus.EntityFrameworkCore.csproj" />
+  </ItemGroup>
+<ItemGroup>
+    <ProjectReference Include="../SufiChain.SufiPlatform.HelpDesk.EntityFrameworkCore/SufiChain.SufiPlatform.HelpDesk.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Domain/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Domain.csproj" />
+  </ItemGroup>
+</Project>

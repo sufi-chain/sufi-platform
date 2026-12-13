@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.1;net10.0</TargetFrameworks>
+    <RootNamespace>SufiChain.SufiPlatform.SufiFinance.Payments</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.SufiFinance.Payments.Application.Contracts</PackageId>
+    <Description>SufiFinance Payments Application.Contracts layer.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.Core/SufiChain.SufiPlatform.Core.csproj" />
+    <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.Ddd.Application.Contracts/SufiChain.SufiPlatform.Ddd.Application.Contracts.csproj" />
+    <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.Authorization/SufiChain.SufiPlatform.Authorization.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Application.Contracts/SufiChain.SufiPlatform.SufiFinance.Application.Contracts.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Payments.Domain.Shared/SufiChain.SufiPlatform.SufiFinance.Payments.Domain.Shared.csproj" />
+  </ItemGroup>
+</Project>

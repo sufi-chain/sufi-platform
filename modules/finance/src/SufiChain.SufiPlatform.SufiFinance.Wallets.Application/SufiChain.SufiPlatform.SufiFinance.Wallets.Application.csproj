@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.SufiFinance.Wallets</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.SufiFinance.Wallets.Application</PackageId>
+    <Description>SufiFinance Wallets Application layer.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.Core/SufiChain.SufiPlatform.Core.csproj" />
+    <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.Ddd.Application/SufiChain.SufiPlatform.Ddd.Application.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Application/SufiChain.SufiPlatform.SufiFinance.Application.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Domain.Shared/SufiChain.SufiPlatform.SufiFinance.Domain.Shared.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Wallets.Domain/SufiChain.SufiPlatform.SufiFinance.Wallets.Domain.csproj" />
+    <ProjectReference Include="../../../identity/src/SufiChain.SufiPlatform.Identity.Domain/SufiChain.SufiPlatform.Identity.Domain.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Wallets.Application.Contracts/SufiChain.SufiPlatform.SufiFinance.Wallets.Application.Contracts.csproj" />
+    <ProjectReference Include="../../../ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Payments.Domain.Shared/SufiChain.SufiPlatform.SufiFinance.Payments.Domain.Shared.csproj" />
+    <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.EventBus.Abstractions/SufiChain.SufiPlatform.EventBus.Abstractions.csproj" />
+    <PackageReference Include="Volo.Abp.BackgroundWorkers" Version="$(AbpVersion)" />
+  </ItemGroup>
+</Project>

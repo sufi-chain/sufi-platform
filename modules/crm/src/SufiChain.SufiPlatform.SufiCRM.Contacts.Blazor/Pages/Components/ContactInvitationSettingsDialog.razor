@@ -1,0 +1,150 @@
+@using SufiChain.SufiBlazor.Components.Forms
+@using SufiChain.SufiBlazor.Components.Layout
+@using SufiChain.SufiPlatform.SufiCom.Templates
+@using SufiChain.SufiPlatform.HelpDesk.Projects
+@using SufiChain.SufiPlatform.HelpDesk.LiveChat.Inboxes
+@namespace SufiChain.SufiPlatform.SufiCRM.Contacts.Components
+@inherits ContactsComponentBase
+
+@if (_settings == null)
+{
+    <SbLoadingSkeleton Preset="SbLoadingSkeletonPreset.Table" />
+}
+else
+{
+    <SbStack Direction="SbStackDirection.Column" Gap="4">
+        <SbCheckbox @bind-Value="_settings.Enabled" Label="@L["DisplayName:SufiCRM.Contacts.Invitation.Enabled"]" />
+
+        <SbGrid Columns="12" Gap="4">
+            <SbGridItem Span="12" SpanMd="6">
+                <SbMultiSelect TItem="InvitationChannelOptionDto"
+                               TValue="string"
+                               Items="@_channelOptions"
+                               Values="@_selectedChannels"
+                               ValuesChanged="@OnChannelsChangedAsync"
+                               TextField="@(c => L[$"Channel.{c.Name}"].Value)"
+                               ValueField="@(c => c.Name)"
+                               ItemDisabledField="@(c => !c.IsAvailable)"
+                               Label="@L["InvitationChannels"]"
+                               Searchable="true">
+                    <ItemTemplate Context="channel">
+                        <SbStack Direction="SbStackDirection.Column" Gap="0">
+                            <SbText>@L[$"Channel.{channel.Name}"]</SbText>
+                            @if (!channel.IsAvailable)
+                            {
+                                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["ChannelProviderUnavailable"]</SbText>
+                            }
+                        </SbStack>
+                    </ItemTemplate>
+                </SbMultiSelect>
+            </SbGridItem>
+            <SbGridItem Span="12" SpanMd="6">
+                <SbNumberField TNumber="int" @bind-Value="_expirationDays" Label="@L["InvitationExpirationDays"]" Min="1" Step="1" />
+            </SbGridItem>
+        </SbGrid>
+
+        @if (_selectedChannels.Count > 0)
+        {
+            <SbText Weight="SbFontWeight.Semibold">@L["InvitationChannelTemplates"]</SbText>
+            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["InvitationChannelTemplatesHint"]</SbText>
+
+            @foreach (var channel in _selectedChannels)
+            {
+                var channelName = channel;
+                var selectedTemplateId = GetSelectedTemplateId(channelName);
+                <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.End">
+                    <div class="flex-1">
+                        <SbSelect TItem="MessageTemplateLookupDto"
+                                  TValue="string"
+                                  Items="@GetTemplatesForChannel(channelName)"
+                                  Value="@GetChannelTemplate(channelName)"
+                                  ValueChanged="@(value => OnChannelTemplateChangedAsync(channelName, value))"
+                                  TextField="@GetTemplateDisplayName"
+                                  ValueField="@(t => t.TemplateKey)"
+                                  Label="@L["InvitationTemplateForChannel", L[$"Channel.{channelName}"].Value]"
+                                  Placeholder="@L["SearchTemplates"]"
+                                  SearchPlaceholder="@L["SearchTemplates"]"
+                                  Searchable="true"
+                                  Clearable="true">
+                            <SelectedValueTemplate Context="template">
+                                <SbText Weight="SbFontWeight.Medium">@GetTemplateDisplayName(template)</SbText>
+                            </SelectedValueTemplate>
+                            <ItemTemplate Context="template">
+                                <SbStack Direction="SbStackDirection.Column" Gap="0">
+                                    <SbText Weight="SbFontWeight.Medium">@GetTemplateDisplayName(template)</SbText>
+                                    @{
+                                        var description = GetTemplateDescription(template);
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(description))
+                                    {
+                                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@description</SbText>
+                                    }
+                                </SbStack>
+                            </ItemTemplate>
+                        </SbSelect>
+                    </div>
+                    <SbButton Variant="SbButtonVariant.Outline"
+                              Disabled="@(selectedTemplateId == null)"
+                              OnClick="@(() => OpenTemplateEditorAsync(selectedTemplateId))">
+                        <StartIcon><SbIcon Name="external-link" /></StartIcon>
+                        <ChildContent>@L["EditTemplate"]</ChildContent>
+                    </SbButton>
+                </SbStack>
+            }
+        }
+
+        <SbDivider />
+
+        <SbText Weight="SbFontWeight.Semibold">@L["OnboardingInbox"]</SbText>
+        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["OnboardingInboxBinderHint"]</SbText>
+
+        <SbGrid Columns="12" Gap="4">
+            <SbGridItem Span="12" SpanMd="6">
+                <SbSelect TItem="HelpDeskProjectListDto"
+                          TValue="Guid?"
+                          Items="@_projects"
+                          Value="@_selectedProjectId"
+                          ValueChanged="@OnProjectChangedAsync"
+                          TextField="@(p => p.Name)"
+                          ValueField="@(p => (Guid?)p.Id)"
+                          Label="@L["OnboardingHelpDeskProject"]"
+                          Placeholder="@L["SelectHelpDeskProject"]"
+                          Searchable="true"
+                          Clearable="true" />
+            </SbGridItem>
+            <SbGridItem Span="12" SpanMd="6">
+                <SbSelect TItem="LiveChatInboxConfigDto"
+                          TValue="Guid?"
+                          Items="@_inboxes"
+                          Value="@_selectedInboxId"
+                          ValueChanged="@OnInboxChangedAsync"
+                          TextField="@(i => i.Name)"
+                          ValueField="@(i => (Guid?)i.Id)"
+                          Label="@L["OnboardingLiveChatInbox"]"
+                          Placeholder="@L["SelectLiveChatInbox"]"
+                          Searchable="true"
+                          Clearable="true"
+                          Disabled="@(!_selectedProjectId.HasValue)" />
+            </SbGridItem>
+        </SbGrid>
+
+        @if (_selectedInbox != null)
+        {
+            <SbTextField @bind-Value="_selectedInboxName" Label="@L["OnboardingInboxName"]" ReadOnly="true" />
+            <SbTextField @bind-Value="_selectedEmbedToken" Label="@L["OnboardingInboxEmbedToken"]" ReadOnly="true" />
+            <SbTextField @bind-Value="_publicPageUrl" Label="@L["InvitationLink"]" Type="url" ReadOnly="true" />
+        }
+        else
+        {
+            <SbText Color="SbColor.Muted">@L["OnboardingInboxNotConfigured"]</SbText>
+        }
+
+        @if (_selectedProjectId.HasValue)
+        {
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@OpenHelpDeskInboxSettingsAsync">
+                <StartIcon><SbIcon Name="external-link" /></StartIcon>
+                <ChildContent>@L["ManageInboxInHelpDesk"]</ChildContent>
+            </SbButton>
+        }
+    </SbStack>
+}

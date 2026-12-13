@@ -6,7 +6,7 @@ namespace SufiChain.SufiPlatform.Editions;
 
 /// <summary>
 /// Lets the edition editor save a commercial price without the Editions module referencing
-/// the module that owns plans (SufiSaas).
+/// the commercial module that owns plans.
 /// </summary>
 public interface IEditionPriceSaver : ITransientDependency
 {

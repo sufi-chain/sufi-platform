@@ -1,0 +1,46 @@
+@inherits ChatPublicComponentBase
+
+<div class="chat-question-card" dir="@Dir">
+    @if (ShowPrompt && !string.IsNullOrWhiteSpace(Prompt))
+    {
+        <SbText>@Prompt</SbText>
+    }
+
+    @if (IsAnswered)
+    {
+        <SbChip Size="SbSize.Sm" Variant="SbChipVariant.Outlined">
+            @(string.IsNullOrWhiteSpace(AnswerText) ? SelectedLabel : AnswerText)
+        </SbChip>
+        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["QuestionCard:Answered"]</SbText>
+    }
+    else
+    {
+        @if (Replies.Count > 0)
+        {
+            <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true">
+                @foreach (var reply in Replies)
+                {
+                    <SbButton Size="SbSize.Sm"
+                              Variant="SbButtonVariant.Outline"
+                              Disabled="@(!CanAnswer)"
+                              OnClick="@(() => ChooseAsync(reply.Value))">
+                        @reply.Label
+                    </SbButton>
+                }
+            </SbStack>
+        }
+
+        @if (AllowCustomAnswer || Replies.Count == 0)
+        {
+            <SbTextField @bind-Value="_custom"
+                         Label="@(FileId ? L["QuestionCard:FileId"] : L["QuestionCard:CustomAnswer"])"
+                         Disabled="@(!CanAnswer)" />
+            <SbButton Size="SbSize.Sm"
+                      Color="SbColor.Primary"
+                      Disabled="@(!CanAnswer)"
+                      OnClick="SendCustomAsync">
+                @(Replies.Count == 0 && !AllowCustomAnswer ? L["QuestionCard:Continue"] : L["QuestionCard:Send"])
+            </SbButton>
+        }
+    }
+</div>

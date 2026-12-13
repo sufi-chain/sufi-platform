@@ -1,0 +1,108 @@
+@page "/panel/portal/finance/wallets"
+@attribute [Authorize(Policy = SufiFinanceWalletsPermissions.Default)]
+@inherits SufiFinanceWalletsComponentBase
+
+<SufiPageToolbar>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@RefreshAsync">
+        <StartIcon><SbIcon Name="refresh" /></StartIcon>
+        <ChildContent>@L["Refresh"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+<SbStack Direction="SbStackDirection.Column" Gap="4">
+    <SbCard>
+        <ChildContent>
+            <SbStack Direction="SbStackDirection.Row" Gap="3" Align="SbAlign.End" Wrap="true">
+                <SbTextField @bind-Value="_filter" Label="@L["Search"]" />
+                <SufiFinanceCurrencySelect Value="@_currencyCode" ValueChanged="@OnCurrencyChangedAsync" Label="@L["Wallets:Currency"]" AllowEmpty="true" />
+                <SbButton Color="SbColor.Primary" OnClick="@ApplyFiltersAsync">@L["Filter"]</SbButton>
+            </SbStack>
+        </ChildContent>
+    </SbCard>
+
+    <SbCard>
+        <ChildContent>
+            <SbDataGrid TItem="WalletDto" @ref="_grid" ItemsProvider="@LoadAsync" Loading="@IsOperationLoading(LoadingKeys.Load)"
+                        PageIndex="@_pageIndex" PageSize="@_pageSize" TotalCount="@_totalCount"
+                        PageIndexChanged="@OnPageChangedAsync" PageSizeChanged="@OnPageSizeChangedAsync"
+                        KeySelector="@(item => item.Id.ToString())"
+                        ShowFilterRow="false"
+                        ShowColumnChooser="true"
+                        SelectionMode="SbSelectionMode.None"
+                        EmptyText="@L["Wallets:NoWallets"]">
+                <ChildContent>
+                    <SbColumn TItem="WalletDto" Title="@L["Actions"]" Width="50px" Sortable="false">
+                        <CellTemplate Context="cell">
+                            <SbTooltip Text="@L["Details"]"><SbIconButton Size="SbSize.Sm" Color="SbColor.Primary" AriaLabel="@L["Details"]" OnClick="@(() => ShowDetailsAsync(cell.Item.Id))"><Icon><SbIcon Name="eye" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip>
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="WalletDto" Field="CurrencyCode" Title="@L["Wallets:Currency"]" Filterable="true" Sortable="true"/>
+                    <SbColumn TItem="WalletDto" Field="Balance" Title="@L["Wallets:Balance"]" Filterable="true" Sortable="true"><CellTemplate Context="cell">@FormatAmount(cell.Item.Balance)</CellTemplate></SbColumn>
+                    <SbColumn TItem="WalletDto" Field="ReservedAmount" Title="@L["Wallets:Reserved"]" Filterable="true" Sortable="true"><CellTemplate Context="cell">@FormatAmount(cell.Item.ReservedAmount)</CellTemplate></SbColumn>
+                    <SbColumn TItem="WalletDto" Field="AvailableBalance" Title="@L["Wallets:Available"]" Filterable="true" Sortable="true"><CellTemplate Context="cell">@FormatAmount(cell.Item.AvailableBalance)</CellTemplate></SbColumn>
+                    <SbColumn TItem="WalletDto" Title="@L["Status"]">
+                        <CellTemplate Context="cell"><SbBadge Color="@GetWalletStatusColor(cell.Item.Status)">@L[$"WalletStatus:{cell.Item.Status}"]</SbBadge></CellTemplate>
+                    </SbColumn>
+                </ChildContent>
+            </SbDataGrid>
+        </ChildContent>
+    </SbCard>
+</SbStack>
+
+<SbDialog Open="@_detailsOpen" OpenChanged="@OnDetailsOpenChangedAsync" Size="SbDialogSize.Lg" Title="@L["Wallets:Statement"]">
+    <ChildContent>
+        @if (_selected is not null)
+        {
+            <SbStack Direction="SbStackDirection.Column" Gap="4">
+                <SbGrid Columns="1" ColumnsMd="3" Gap="3">
+                    <SbCard Outlined="true"><SbText Color="SbColor.Muted">@L["Wallets:Balance"]</SbText><SbHeading Level="5">@FormatAmount(_selected.Balance) @_selected.CurrencyCode</SbHeading></SbCard>
+                    <SbCard Outlined="true"><SbText Color="SbColor.Muted">@L["Wallets:Reserved"]</SbText><SbHeading Level="5">@FormatAmount(_selected.ReservedAmount) @_selected.CurrencyCode</SbHeading></SbCard>
+                    <SbCard Outlined="true"><SbText Color="SbColor.Muted">@L["Wallets:Available"]</SbText><SbHeading Level="5">@FormatAmount(_selected.AvailableBalance) @_selected.CurrencyCode</SbHeading></SbCard>
+                </SbGrid>
+                <SbHeading Level="5">@L["Wallets:Entries"]</SbHeading>
+                @if (_selected.Entries.Count == 0)
+                {
+                    <SbAlert Severity="SbAlertSeverity.Info">@L["Wallets:NoEntries"]</SbAlert>
+                }
+                else
+                {
+                    @foreach (var entry in FilteredEntries)
+                    {
+                        <SbCard Outlined="true">
+                            <SbStack Direction="SbStackDirection.Row" Gap="3" Align="SbAlign.Center" Justify="SbJustify.SpaceBetween" Wrap="true">
+                                <SbStack Direction="SbStackDirection.Column" Gap="1">
+                                    <SbText Weight="SbFontWeight.Medium">@L[$"WalletEntryType:{entry.EntryType}"] — @FormatAmount(entry.Amount) @_selected.CurrencyCode</SbText>
+                                    <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@FormatPortalSource(entry.OccurredAt, entry.SourceType, entry.SourceId, entry.Description, L[$"WalletEntryType:{entry.EntryType}"])</SbText>
+                                    @if (ShowPortalSourceDetail(entry.SourceType, entry.Description)) { <SbText Variant="SbTextVariant.BodySmall">@entry.Description</SbText> }
+                                </SbStack>
+                                <SbText>@L["Wallets:BalanceAfter"]: @FormatAmount(entry.BalanceAfter)</SbText>
+                            </SbStack>
+                        </SbCard>
+                    }
+                }
+                <SbHeading Level="5">@L["Wallets:Reservations"]</SbHeading>
+                @if (_selected.Reservations.Count == 0)
+                {
+                    <SbAlert Severity="SbAlertSeverity.Info">@L["Wallets:NoReservations"]</SbAlert>
+                }
+                else
+                {
+                    @foreach (var reservation in _selected.Reservations.OrderByDescending(item => item.CreatedAt))
+                    {
+                        <SbCard Outlined="true">
+                            <SbStack Direction="SbStackDirection.Row" Gap="3" Align="SbAlign.Center" Justify="SbJustify.SpaceBetween" Wrap="true">
+                                <SbStack Direction="SbStackDirection.Column" Gap="1">
+                                    <SbText Weight="SbFontWeight.Medium">@FormatAmount(reservation.Amount) @_selected.CurrencyCode · @L[$"FundReservationStatus:{reservation.Status}"]</SbText>
+                                    <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@FormatPortalSource(reservation.CreatedAt, reservation.SourceType, reservation.SourceId, reservation.Reason, L[$"FundReservationStatus:{reservation.Status}"])</SbText>
+                                    @if (ShowPortalSourceDetail(reservation.SourceType, reservation.Reason)) { <SbText Variant="SbTextVariant.BodySmall">@reservation.Reason</SbText> }
+                                </SbStack>
+                                <SbText>@L["Wallets:Remaining"]: @FormatAmount(reservation.RemainingAmount)</SbText>
+                            </SbStack>
+                        </SbCard>
+                    }
+                }
+            </SbStack>
+        }
+    </ChildContent>
+    <Footer><SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseDetailsAsync">@L["Close"]</SbButton></Footer>
+</SbDialog>

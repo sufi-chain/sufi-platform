@@ -1,0 +1,20 @@
+.hd-plan-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.hd-plan-col h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.hd-plan-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.7rem;
+    border-radius: var(--sb-radius-sm, 0.55rem);
+    background: var(--sb-color-surface, transparent);
+    border: 1px solid var(--sb-color-border, transparent);
+}

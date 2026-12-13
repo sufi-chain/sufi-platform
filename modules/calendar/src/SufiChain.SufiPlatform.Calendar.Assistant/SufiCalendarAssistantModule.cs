@@ -1,5 +1,4 @@
 using SufiChain.SufiPlatform.Ddd;
-using SufiChain.SufiPlatform.Licensing;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare;
 using Volo.Abp.Modularity;
 
@@ -9,8 +8,7 @@ namespace SufiChain.SufiPlatform.Calendar;
     typeof(SufiCalendarAIModule),
     typeof(SufiCalendarDomainSharedModule),
     typeof(SufiAIHooshvareApplicationModule),
-    typeof(SufiDddApplicationModule),
-    typeof(SufiLicensingRuntimeModule))]
+    typeof(SufiDddApplicationModule))]
 public class SufiCalendarAssistantModule : AbpModule
 {
 }

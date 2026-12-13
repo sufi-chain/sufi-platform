@@ -13,14 +13,14 @@ public class FinanceProjectBoundaryTests
              directory != null;
              directory = directory.Parent)
         {
-            var candidate = Path.Combine(directory.FullName, "pro-modules", "finance", "src");
+            var candidate = Path.Combine(directory.FullName, "modules", "finance", "src");
             if (Directory.Exists(candidate))
             {
                 return candidate;
             }
         }
 
-        throw new DirectoryNotFoundException("The pro-modules/finance/src directory was not found from the test output directory.");
+        throw new DirectoryNotFoundException("The modules/finance/src directory was not found from the test output directory.");
     }
 
     [Fact]

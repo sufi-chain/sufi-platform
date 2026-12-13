@@ -239,7 +239,7 @@ public class MessageTemplateAppServiceTests : SufiComTestBase<SufiComApplication
         {
             var path = Path.Combine(
                 dir.FullName,
-                "pro-modules", "suficom", "src",
+                "modules", "suficom", "src",
                 "SufiChain.SufiPlatform.SufiCom.Domain.Shared",
                 "Localization", "SufiCom", culture + ".json");
             if (File.Exists(path))

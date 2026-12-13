@@ -1,0 +1,54 @@
+.hd-time-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--sb-space-2, 0.5rem);
+    flex-wrap: wrap;
+}
+
+.hd-time-bar__person {
+    flex: 0 0 auto;
+}
+
+.hd-time-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.hd-time-rows li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    border-top: 1px solid var(--sb-color-border, #e6edf5);
+}
+
+.hd-time-bar__field {
+    flex: 1 1 10rem;
+    min-width: 8rem;
+}
+
+.hd-time-bar__field ::deep .sb-select-anchor,
+.hd-time-bar__field ::deep .sb-text-field {
+    width: 100%;
+}
+
+.hd-time-bar ::deep .sb-button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.hd-time-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sb-space-3, 0.75rem);
+}
+
+.hd-list-open {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--sb-color-primary, #3b82f6);
+    font: inherit;
+    cursor: pointer;
+}

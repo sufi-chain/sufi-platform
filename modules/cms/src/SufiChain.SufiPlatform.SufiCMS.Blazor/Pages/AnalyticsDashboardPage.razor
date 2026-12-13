@@ -1,0 +1,174 @@
+@page "/panel/cms/analytics"
+@attribute [Authorize(CMSPermissions.Analytics.Default)]
+@inherits CMSComponentBase
+
+<SufiPageToolbar>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@LoadAsync" Disabled="@IsLoading" Loading="@IsLoading">
+        <StartIcon><SbIcon Name="refresh" /></StartIcon>
+        <ChildContent>@L["Refresh"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+<CmsChangeReviewHost />
+
+<SbCard>
+    <ChildContent>
+        <SbGrid Columns="12" Gap="3">
+            <SbGridItem Span="12" SpanMd="3">
+                <SbDatePicker @bind-Value="FilterFrom" Label="@L["Analytics.From"]" />
+            </SbGridItem>
+            <SbGridItem Span="12" SpanMd="3">
+                <SbDatePicker @bind-Value="FilterTo" Label="@L["Analytics.To"]" />
+            </SbGridItem>
+            <SbGridItem Span="12" SpanMd="4">
+                <SbTextField @bind-Value="FilterRoute" Label="@L["Analytics.FilterRoute"]" />
+            </SbGridItem>
+            <SbGridItem Span="12" SpanMd="2">
+                <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.Start">
+                    <SbButton Color="SbColor.Primary" OnClick="@ApplyFiltersAsync" Loading="@IsLoading">
+                        <StartIcon><SbIcon Name="search" /></StartIcon>
+                        <ChildContent>@L["Analytics.ApplyFilters"]</ChildContent>
+                    </SbButton>
+                </SbStack>
+            </SbGridItem>
+        </SbGrid>
+    </ChildContent>
+</SbCard>
+
+@if (IsLoading && Dashboard == null)
+{
+    <SbText>@L["Loading"]</SbText>
+}
+else if (Dashboard == null)
+{
+    <SbText Color="SbColor.Muted">@L["Analytics.Empty"]</SbText>
+}
+else
+{
+    <SbGrid Columns="12" Gap="4">
+        <SbGridItem Span="12" SpanMd="4">
+            <SbCard>
+                <ChildContent>
+                    <SbStack Direction="SbStackDirection.Column" Gap="1">
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Analytics.Views"]</SbText>
+                        <SbHeading Level="4">@Dashboard.TotalViews.ToString("N0")</SbHeading>
+                    </SbStack>
+                </ChildContent>
+            </SbCard>
+        </SbGridItem>
+        <SbGridItem Span="12" SpanMd="4">
+            <SbCard>
+                <ChildContent>
+                    <SbStack Direction="SbStackDirection.Column" Gap="1">
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Analytics.Clicks"]</SbText>
+                        <SbHeading Level="4">@Dashboard.TotalClicks.ToString("N0")</SbHeading>
+                    </SbStack>
+                </ChildContent>
+            </SbCard>
+        </SbGridItem>
+        <SbGridItem Span="12" SpanMd="4">
+            <SbCard>
+                <ChildContent>
+                    <SbStack Direction="SbStackDirection.Column" Gap="1">
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Analytics.Scrolls"]</SbText>
+                        <SbHeading Level="4">@Dashboard.TotalScrolls.ToString("N0")</SbHeading>
+                    </SbStack>
+                </ChildContent>
+            </SbCard>
+        </SbGridItem>
+    </SbGrid>
+
+    <SbCard>
+        <ChildContent>
+            <SbHeading Level="5">@L["Analytics.Timeline"]</SbHeading>
+            @if (Dashboard.Timeline.Count == 0)
+            {
+                <SbText Color="SbColor.Muted">@L["Analytics.Empty"]</SbText>
+            }
+            else
+            {
+                <SbDataGrid TItem="AnalyticsMetricPointDto"
+                            Items="@Dashboard.Timeline"
+                            Loading="@IsLoading"
+                            KeySelector="@(item => item.PeriodStart.ToString("O"))"
+                            ShowFilterRow="true"
+                            ShowColumnChooser="true"
+                            SelectionMode="SbSelectionMode.MultipleRows">
+                    <ChildContent>
+                        <SbColumn TItem="AnalyticsMetricPointDto" Title="@L["Analytics.Period"]">
+                            <CellTemplate Context="cellContext">
+                                <bdi dir="ltr">@FormatZoned(cellContext.Item.PeriodStart, "yyyy-MM-dd")</bdi>
+                            </CellTemplate>
+                        </SbColumn>
+                        <SbColumn TItem="AnalyticsMetricPointDto" Title="@L["Analytics.Views"]">
+                            <CellTemplate Context="cellContext">
+                                @cellContext.Item.Views.ToString("N0")
+                            </CellTemplate>
+                        </SbColumn>
+                        <SbColumn TItem="AnalyticsMetricPointDto" Title="@L["Analytics.Clicks"]">
+                            <CellTemplate Context="cellContext">
+                                @cellContext.Item.Clicks.ToString("N0")
+                            </CellTemplate>
+                        </SbColumn>
+                        <SbColumn TItem="AnalyticsMetricPointDto" Title="@L["Analytics.Scrolls"]">
+                            <CellTemplate Context="cellContext">
+                                @cellContext.Item.Scrolls.ToString("N0")
+                            </CellTemplate>
+                        </SbColumn>
+                    </ChildContent>
+                </SbDataGrid>
+            }
+        </ChildContent>
+    </SbCard>
+
+    <SbCard>
+        <ChildContent>
+            <SbHeading Level="5">@L["Analytics.TopPages"]</SbHeading>
+            @if (Dashboard.TopPages.Count == 0)
+            {
+                <SbText Color="SbColor.Muted">@L["Analytics.Empty"]</SbText>
+            }
+            else
+            {
+                <SbDataGrid TItem="AnalyticsPageSummaryDto"
+                            Items="@Dashboard.TopPages"
+                            Loading="@IsLoading"
+                            KeySelector="@(item => item.Route)"
+                        ShowFilterRow="true"
+                        ShowColumnChooser="true"
+                        SelectionMode="SbSelectionMode.MultipleRows">
+                    <ChildContent>
+                        <SbColumn TItem="AnalyticsPageSummaryDto" Title="@L["Analytics.Route"]">
+                            <CellTemplate Context="cellContext">
+                                @cellContext.Item.Route
+                            </CellTemplate>
+                        </SbColumn>
+                        <SbColumn TItem="AnalyticsPageSummaryDto" Title="@L["Analytics.Views"]">
+                            <CellTemplate Context="cellContext">
+                                @cellContext.Item.Views.ToString("N0")
+                            </CellTemplate>
+                        </SbColumn>
+                        <SbColumn TItem="AnalyticsPageSummaryDto" Title="@L["Analytics.Clicks"]">
+                            <CellTemplate Context="cellContext">
+                                @cellContext.Item.Clicks.ToString("N0")
+                            </CellTemplate>
+                        </SbColumn>
+                        <SbColumn TItem="AnalyticsPageSummaryDto" Title="@L["Analytics.Scrolls"]">
+                            <CellTemplate Context="cellContext">
+                                @cellContext.Item.Scrolls.ToString("N0")
+                            </CellTemplate>
+                        </SbColumn>
+                    </ChildContent>
+                </SbDataGrid>
+            }
+        </ChildContent>
+    </SbCard>
+}
+
+<CmsAssistantWidget @bind-Open="_assistantOpen"
+                    HooshvareKey="@SufiCMSHooshvareKeys.SiteOps"
+                    Surface="@SufiCMSHooshvareKeys.Context.Surfaces.Analytics"
+                    Title="@L["CmsHooshvare:SiteOps"]"
+                    EmptyText="@L["CmsAnalytics:AssistantEmpty"]"
+                    ShortcutIds="@(new[] { SufiCMSHooshvareKeys.Shortcuts.SiteOps.ExplainTrend, SufiCMSHooshvareKeys.Shortcuts.SiteOps.AuditSite })"
+                    ContextProvider="@BuildAssistantContext" />

@@ -45,7 +45,7 @@ public class SmsProviderConfigurationUiContractTests
         {
             var candidate = Path.Combine(
                 directory.FullName,
-                "pro-modules",
+                "modules",
                 "suficom",
                 "src",
                 "SufiChain.SufiPlatform.SufiCom.Blazor",

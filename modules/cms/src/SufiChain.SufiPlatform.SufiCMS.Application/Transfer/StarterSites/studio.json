@@ -1,0 +1,256 @@
+{
+  "version": 1,
+  "name": "Creative studio",
+  "description": "A darker portfolio look.",
+  "exportedAt": "2026-09-23T00:00:00Z",
+  "site": {
+    "designTokens": "{\"--cms-color-primary\":\"#E8B86D\",\"--cms-color-on-primary\":\"#1A140C\",\"--cms-color-text\":\"#F4EFE6\",\"--cms-color-muted\":\"#C4B8A4\",\"--cms-color-background\":\"#1A140C\",\"--cms-color-surface\":\"#2A2118\",\"--cms-color-border\":\"#3D3224\",\"--cms-font-body\":\"system-ui, -apple-system, \\\"Segoe UI\\\", Vazirmatn, Tahoma, sans-serif\",\"--cms-font-heading\":\"system-ui, -apple-system, \\\"Segoe UI\\\", Vazirmatn, Tahoma, sans-serif\",\"--cms-font-size-base\":\"1rem\",\"--cms-font-size-lead\":\"1.25rem\",\"--cms-font-size-hero\":\"clamp(2rem, 5vw, 3.25rem)\",\"--cms-line-height\":\"1.65\",\"--cms-radius\":\"0.75rem\",\"--cms-shadow\":\"0 1px 2px rgba(16, 42, 58, 0.08)\",\"--cms-container-width\":\"72rem\",\"--cms-space-2\":\"0.5rem\",\"--cms-space-3\":\"0.75rem\",\"--cms-space-4\":\"1rem\",\"--cms-space-5\":\"1.5rem\",\"--cms-space-7\":\"4rem\"}",
+    "designNotes": "Bold headings, short punchy copy, dark surfaces. Photography should feel editorial, not stock.",
+    "allowPageLevelStyles": false,
+    "css": "*, *::before, *::after { box-sizing: border-box; }\n\nbody.cms-site, .cms-site {\n  margin: 0;\n  font-family: var(--cms-font-body);\n  font-size: var(--cms-font-size-base);\n  line-height: var(--cms-line-height);\n  color: var(--cms-color-text);\n  background: var(--cms-color-background);\n}\n\n.cms-site :where(h1, h2, h3, h4) {\n  font-family: var(--cms-font-heading);\n  line-height: 1.15;\n  text-wrap: balance;\n  margin-block: 0 var(--cms-space-3);\n}\n\n.cms-site p { margin-block: 0 var(--cms-space-3); }\n.cms-site a { color: var(--cms-color-primary); }\n.cms-site a:hover { text-decoration: none; }\n.cms-site img { max-inline-size: 100%; block-size: auto; }\n\n.cms-container {\n  inline-size: 100%;\n  max-inline-size: var(--cms-container-width);\n  margin-inline: auto;\n  padding-inline: var(--cms-space-4);\n}\n\n.cms-section { padding-block: var(--cms-space-7); }\n.cms-section--muted { background: var(--cms-color-surface); }\n\n.cms-kicker {\n  margin: 0 0 var(--cms-space-3);\n  color: var(--cms-color-primary);\n  font-size: 0.8125rem;\n  font-weight: 700;\n  letter-spacing: 0.06em;\n  text-transform: uppercase;\n}\n\n.cms-lead,\n.cms-section__head p {\n  color: var(--cms-color-muted);\n  font-size: var(--cms-font-size-lead);\n  max-inline-size: 40rem;\n}\n\n.cms-section__head { max-inline-size: 40rem; margin-block-end: var(--cms-space-5); }\n.cms-section__head :where(h1, h2) { margin-block-end: var(--cms-space-3); }\n\n.cms-stack > * + * { margin-block-start: var(--cms-space-3); }\n\n.cms-split,\n.cms-hero__layout,\n.cms-footer__grid {\n  display: grid;\n  gap: var(--cms-space-5);\n  align-items: center;\n}\n\n.cms-hero__layout { grid-template-columns: minmax(0, 1.25fr) minmax(16rem, 0.75fr); }\n.cms-split { align-items: start; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }\n.cms-footer__grid { align-items: start; grid-template-columns: minmax(0, 1.4fr) minmax(12rem, 0.6fr); }\n\n.cms-grid,\n.cms-blog-list__items,\n.cms-blog-related__items {\n  display: grid;\n  gap: var(--cms-space-5);\n  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));\n}\n\n.cms-card,\n.cms-post-card,\n.cms-hero__panel,\n.cms-author-card,\nblockquote.cms-card { margin: 0; }\n\n.cms-card,\n.cms-post-card,\n.cms-hero__panel,\n.cms-author-card {\n  padding: var(--cms-space-5);\n  border: 1px solid var(--cms-color-border);\n  border-radius: var(--cms-radius);\n  background: var(--cms-color-background);\n  box-shadow: var(--cms-shadow);\n}\n\n.cms-card > p:last-child,\n.cms-post-card__excerpt { margin: 0; color: var(--cms-color-muted); }\n.cms-card h3 { margin-block-end: var(--cms-space-2); }\nblockquote.cms-card > p { margin: 0; color: var(--cms-color-text); font-size: var(--cms-font-size-lead); }\n\n.cms-card > .cms-card__mark {\n  display: inline-flex;\n  margin: 0 0 var(--cms-space-4);\n  color: var(--cms-color-primary);\n  font-size: 0.8125rem;\n  font-weight: 700;\n  letter-spacing: 0.08em;\n}\n\n.cms-hero {\n  background: linear-gradient(180deg, var(--cms-color-surface), var(--cms-color-background) 72%);\n}\n\n.cms-hero__title { font-size: var(--cms-font-size-hero); letter-spacing: -0.02em; }\n.cms-hero__lead { font-size: var(--cms-font-size-lead); color: var(--cms-color-muted); max-inline-size: 38rem; }\n\n.cms-hero__panel { background: var(--cms-color-background); }\n.cms-hero__panel .cms-kicker { margin-block-end: var(--cms-space-4); }\n\n.cms-steps {\n  list-style: none;\n  margin: 0;\n  padding: 0;\n  display: grid;\n  gap: var(--cms-space-3);\n  counter-reset: cms-step;\n}\n\n.cms-steps li {\n  display: flex;\n  gap: var(--cms-space-3);\n  align-items: baseline;\n  margin: 0;\n}\n\n.cms-steps li::before {\n  content: counter(cms-step, decimal-leading-zero);\n  counter-increment: cms-step;\n  flex: 0 0 auto;\n  color: var(--cms-color-primary);\n  font-size: 0.8125rem;\n  font-weight: 700;\n  letter-spacing: 0.04em;\n}\n\n.cms-hero--center { text-align: center; }\n.cms-hero--center .cms-hero__lead,\n.cms-hero--center .cms-section__head,\n.cms-hero--center .cms-search { margin-inline: auto; }\n.cms-hero--center .cms-actions { justify-content: center; }\n\n.cms-actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--cms-space-3);\n  margin-block-start: var(--cms-space-5);\n}\n\n.cms-button,\n.cms-site a.cms-button,\n.cms-search button,\n.cms-cookie-consent button {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: var(--cms-space-2);\n  padding-block: 0.7rem;\n  padding-inline: var(--cms-space-5);\n  border: 1px solid var(--cms-color-primary);\n  border-radius: var(--cms-radius);\n  background: var(--cms-color-primary);\n  color: var(--cms-color-on-primary);\n  text-decoration: none;\n  font: inherit;\n  font-weight: 600;\n  cursor: pointer;\n}\n\n.cms-site a.cms-button:hover,\n.cms-button:hover,\n.cms-search button:hover { filter: brightness(1.08); text-decoration: none; }\n\n.cms-button--secondary,\n.cms-site a.cms-button--secondary {\n  background: transparent;\n  color: var(--cms-color-primary);\n}\n\n.cms-site a.cms-button--secondary:hover { background: var(--cms-color-surface); filter: none; }\n\n.cms-button:focus-visible,\n.cms-search button:focus-visible,\n.cms-search input:focus-visible,\n.cms-site a:focus-visible {\n  outline: 2px solid var(--cms-color-primary);\n  outline-offset: 2px;\n}\n\n.cms-band { background: var(--cms-color-primary); color: var(--cms-color-on-primary); }\n.cms-band__inner { max-inline-size: 40rem; margin-inline: auto; text-align: center; }\n.cms-band .cms-kicker,\n.cms-band p { color: inherit; }\n.cms-band .cms-kicker { opacity: 0.82; }\n.cms-band .cms-actions { justify-content: center; }\n.cms-band .cms-button,\n.cms-site .cms-band a.cms-button {\n  background: var(--cms-color-on-primary);\n  color: var(--cms-color-primary);\n  border-color: transparent;\n}\n\n.cms-header,\n.cms-footer { padding-block: var(--cms-space-4); }\n.cms-header {\n  position: sticky;\n  inset-block-start: 0;\n  z-index: 2;\n  background: var(--cms-color-background);\n  background: color-mix(in srgb, var(--cms-color-background) 92%, transparent);\n  border-block-end: 1px solid var(--cms-color-border);\n  backdrop-filter: blur(10px);\n}\n.cms-footer {\n  background: var(--cms-color-surface);\n  color: var(--cms-color-muted);\n}\n.cms-header__inner,\n.cms-header__tools {\n  display: flex;\n  align-items: center;\n  gap: var(--cms-space-4);\n}\n.cms-header__inner { justify-content: space-between; }\n.cms-header__tools { margin-inline-start: auto; }\n\n.cms-brand,\n.cms-site-brand,\n.cms-site a.cms-site-brand {\n  display: inline-flex;\n  align-items: center;\n  gap: var(--cms-space-2);\n  color: var(--cms-color-text);\n  font-weight: 700;\n  letter-spacing: -0.02em;\n  text-decoration: none;\n}\n.cms-brand img,\n.cms-site-brand__logo { block-size: 2rem; inline-size: auto; }\n\n.cms-nav ul,\n.cms-menu ul,\n.cms-breadcrumb ol,\n.cms-post-header__tags,\n.cms-post-card__tags,\n.cms-tag-cloud ul {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--cms-space-3) var(--cms-space-4);\n  list-style: none;\n  margin: 0;\n  padding: 0;\n}\n\n.cms-nav a,\n.cms-menu a,\n.cms-site .cms-nav a,\n.cms-site .cms-menu a {\n  color: var(--cms-color-text);\n  text-decoration: none;\n  font-weight: 600;\n}\n.cms-nav a:hover,\n.cms-menu a:hover,\n.cms-nav a[aria-current=\"page\"],\n.cms-menu a[aria-current=\"page\"] { color: var(--cms-color-primary); }\n\n.cms-nav--stack ul,\n.cms-nav--stack .cms-menu > ul { flex-direction: column; align-items: flex-start; gap: var(--cms-space-2); }\n.cms-menu ul ul { flex-direction: column; gap: var(--cms-space-2); margin-block-start: var(--cms-space-2); padding-inline-start: var(--cms-space-3); }\n\n.cms-language-switcher { display: inline-flex; flex: 0 0 auto; align-items: center; }\n\n.cms-language-switcher__toggle {\n  anchor-name: --cms-language-switcher;\n  display: inline-flex;\n  flex: 0 0 auto;\n  align-items: center;\n  justify-content: center;\n  inline-size: 2.5rem;\n  block-size: 2.5rem;\n  margin: 0;\n  padding: 0;\n  border: 0;\n  border-radius: var(--cms-radius);\n  background: transparent;\n  color: var(--cms-color-text);\n  cursor: pointer;\n}\n.cms-language-switcher__toggle:hover,\n.cms-language-switcher__toggle:focus-visible { background: var(--cms-color-surface); }\n.cms-language-switcher__toggle:focus-visible {\n  outline: 2px solid var(--cms-color-primary);\n  outline-offset: 2px;\n}\n.cms-language-switcher__toggle svg { display: block; inline-size: 1.25rem; block-size: 1.25rem; }\n.cms-language-switcher__label {\n  position: absolute;\n  inline-size: 1px;\n  block-size: 1px;\n  padding: 0;\n  margin: -1px;\n  overflow: hidden;\n  clip: rect(0, 0, 0, 0);\n  white-space: nowrap;\n  border: 0;\n}\n\n.cms-language-switcher__panel {\n  position: fixed;\n  inset: auto;\n  margin: 0;\n  inline-size: max-content;\n  min-inline-size: 10rem;\n  padding: var(--cms-space-2);\n  border: 1px solid var(--cms-color-border);\n  border-radius: var(--cms-radius);\n  background: var(--cms-color-background);\n  color: var(--cms-color-text);\n  box-shadow: 0 0.5rem 1.5rem rgba(16, 42, 58, 0.16);\n  position-anchor: --cms-language-switcher;\n  inset-block-start: calc(anchor(bottom) + var(--cms-space-2));\n  inset-inline-end: anchor(end);\n}\n.cms-language-switcher .cms-language-switcher__panel > ul {\n  display: flex;\n  flex-flow: column nowrap;\n  gap: var(--cms-space-2);\n  margin: 0;\n  padding: 0;\n  list-style: none;\n  position: static;\n  inset: auto;\n}\n.cms-language-switcher .cms-language-switcher__panel a,\n.cms-language-switcher .cms-language-switcher__panel [aria-current=\"true\"] {\n  display: flex;\n  padding: var(--cms-space-2) var(--cms-space-3);\n  border-radius: var(--cms-radius);\n  color: var(--cms-color-text);\n  text-decoration: none;\n  font-weight: 600;\n}\n.cms-language-switcher .cms-language-switcher__panel a:hover,\n.cms-language-switcher .cms-language-switcher__panel [aria-current=\"true\"] { background: var(--cms-color-surface); }\n.cms-language-switcher .cms-language-switcher__panel [aria-current=\"true\"] { font-weight: 700; }\n\n.cms-footer__bar {\n  display: flex;\n  flex-wrap: wrap;\n  justify-content: space-between;\n  gap: var(--cms-space-3);\n  margin-block-start: var(--cms-space-5);\n  padding-block-start: var(--cms-space-4);\n  border-block-start: 1px solid var(--cms-color-border);\n}\n.cms-footer__bar p { margin: 0; }\n\n.cms-post { max-inline-size: 46rem; margin-inline: auto; }\n.cms-post__meta,\n.cms-post-header__meta,\n.cms-post-card__date,\n.cms-blog-list__filter,\n.cms-author-card__label { color: var(--cms-color-muted); font-size: 0.875rem; }\n.cms-post-header__meta { display: flex; flex-wrap: wrap; gap: var(--cms-space-2) var(--cms-space-4); margin: 0; }\n.cms-post-header__title { font-size: var(--cms-font-size-hero); letter-spacing: -0.02em; }\n.cms-post-header__cover,\n.cms-post__cover { margin-block: var(--cms-space-5) 0; border-radius: var(--cms-radius); overflow: hidden; }\n.cms-post-header__cover img { display: block; inline-size: 100%; max-block-size: 28rem; object-fit: cover; }\n.cms-post-header__tags { margin-block-start: var(--cms-space-4); }\n.cms-post-header__tags a,\n.cms-post-card__tags a,\n.cms-tag-cloud a,\n.cms-site .cms-post-header__tags a,\n.cms-site .cms-post-card__tags a,\n.cms-site .cms-tag-cloud a {\n  display: inline-flex;\n  align-items: center;\n  gap: var(--cms-space-2);\n  padding: 0.15rem 0.65rem;\n  border-radius: var(--cms-radius);\n  background: var(--cms-color-surface);\n  color: var(--cms-color-text);\n  text-decoration: none;\n  font-size: 0.875rem;\n}\n\n.cms-prose { max-inline-size: 44rem; }\n.cms-prose > * + * { margin-block-start: var(--cms-space-4); }\n.cms-prose :where(ul, ol) { margin: 0; padding-inline-start: 1.25rem; }\n\n.cms-post-card { display: flex; flex-direction: column; gap: var(--cms-space-2); }\n.cms-post-card__cover {\n  display: block;\n  margin-block-start: calc(var(--cms-space-5) * -1);\n  margin-inline: calc(var(--cms-space-5) * -1);\n  margin-block-end: var(--cms-space-2);\n  overflow: hidden;\n  border-start-start-radius: var(--cms-radius);\n  border-start-end-radius: var(--cms-radius);\n}\n.cms-post-card__cover img { display: block; inline-size: 100%; aspect-ratio: 16 / 9; object-fit: cover; }\n.cms-post-card__title { margin: 0; font-size: 1.25rem; }\n.cms-post-card__title a,\n.cms-site .cms-post-card__title a { color: var(--cms-color-text); text-decoration: none; }\n.cms-post-card__title a:hover,\n.cms-site .cms-post-card__title a:hover { color: var(--cms-color-primary); }\n.cms-post-card__date,\n.cms-post-card__tags { margin: 0; }\n.cms-blog-list__empty,\n.cms-form__preview,\n.cms-engagement__preview {\n  margin: 0;\n  padding: var(--cms-space-5);\n  border: 1px dashed var(--cms-color-border);\n  border-radius: var(--cms-radius);\n  background: var(--cms-color-surface);\n  color: var(--cms-color-muted);\n}\n.cms-blog-related__title { margin-block-end: var(--cms-space-5); }\n\n.cms-breadcrumb { margin-block-end: var(--cms-space-4); }\n.cms-breadcrumb a,\n.cms-site .cms-breadcrumb a { color: var(--cms-color-muted); text-decoration: none; }\n.cms-breadcrumb [aria-current=\"page\"] { color: var(--cms-color-text); font-weight: 600; }\n.cms-breadcrumb li:not(:last-child)::after {\n  content: \"/\";\n  margin-inline-start: var(--cms-space-3);\n  color: var(--cms-color-border);\n}\n\n.cms-author-card { margin-block-start: var(--cms-space-5); background: var(--cms-color-surface); }\n.cms-author-card__label,\n.cms-author-card__name { margin: 0; }\n.cms-author-card__name { margin-block-start: var(--cms-space-2); font-weight: 700; color: var(--cms-color-text); }\n\n.cms-search__form {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto;\n  gap: var(--cms-space-3);\n  align-items: center;\n}\n.cms-search__form label { grid-column: 1 / -1; font-weight: 600; }\n.cms-search input {\n  inline-size: 100%;\n  padding: 0.7rem var(--cms-space-4);\n  border: 1px solid var(--cms-color-border);\n  border-radius: var(--cms-radius);\n  background: var(--cms-color-background);\n  color: var(--cms-color-text);\n  font: inherit;\n}\n.cms-search__summary { color: var(--cms-color-muted); }\n.cms-search__results { display: grid; gap: var(--cms-space-4); margin: var(--cms-space-4) 0 0; padding: 0; list-style: none; }\n.cms-search__result {\n  padding: var(--cms-space-4);\n  border: 1px solid var(--cms-color-border);\n  border-radius: var(--cms-radius);\n  background: var(--cms-color-background);\n}\n.cms-search__result p { margin: var(--cms-space-2) 0 0; color: var(--cms-color-muted); }\n\n.cms-pagination {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: var(--cms-space-3);\n  margin-block-start: var(--cms-space-5);\n}\n.cms-pagination a,\n.cms-site .cms-pagination a {\n  padding: 0.35rem 0.75rem;\n  border: 1px solid var(--cms-color-border);\n  border-radius: var(--cms-radius);\n  color: var(--cms-color-text);\n  text-decoration: none;\n  background: var(--cms-color-background);\n}\n.cms-pagination__status { color: var(--cms-color-muted); }\n\n.cms-tag-cloud__count { color: var(--cms-color-muted); font-size: 0.75rem; }\n\n.cms-cookie-consent {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: var(--cms-space-3);\n  margin-block-start: var(--cms-space-4);\n  padding: var(--cms-space-4);\n  border: 1px solid var(--cms-color-border);\n  border-radius: var(--cms-radius);\n  background: var(--cms-color-background);\n  color: var(--cms-color-text);\n}\n.cms-cookie-consent[hidden] { display: none; }\n.cms-cookie-consent__message { margin: 0; flex: 1 1 16rem; }\n.cms-cookie-consent__actions { display: flex; flex-wrap: wrap; gap: var(--cms-space-2); }\n.cms-cookie-consent button[data-cms-consent=\"denied\"] {\n  background: transparent;\n  color: var(--cms-color-text);\n  border-color: var(--cms-color-border);\n}\n\n.cms-visually-hidden {\n  position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden;\n  clip: rect(0 0 0 0); white-space: nowrap;\n}\n\n/* cms-mobile-nav */\n.cms-nav-toggle {\n  display: flex;\n  align-items: center;\n}\n.cms-nav-toggle > summary {\n  display: none;\n}\n.cms-nav-toggle > .cms-nav {\n  display: block;\n  content-visibility: visible;\n}\n.cms-nav-toggle__icon {\n  display: block;\n  inline-size: 1.25rem;\n  block-size: 1.25rem;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 2;\n  stroke-linecap: round;\n}\n.cms-nav-toggle__icon--open { display: none; }\n\n@media (max-width: 52rem) {\n  .cms-hero__layout,\n  .cms-split,\n  .cms-footer__grid,\n  .cms-search__form { grid-template-columns: 1fr; }\n  .cms-header__inner,\n  .cms-header__tools { flex-wrap: nowrap; }\n  .cms-header__tools { flex: 0 0 auto; }\n  .cms-site-brand { min-inline-size: 0; }\n  .cms-site-brand__name {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n  }\n  .cms-nav-toggle > summary {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    inline-size: 2.75rem;\n    block-size: 2.75rem;\n    border-radius: var(--cms-radius);\n    color: var(--cms-color-text);\n    cursor: pointer;\n    list-style: none;\n  }\n  .cms-nav-toggle > summary::-webkit-details-marker { display: none; }\n  .cms-nav-toggle > summary::marker { content: \"\"; }\n  .cms-nav-toggle > summary:hover,\n  .cms-nav-toggle > summary:focus-visible { background: var(--cms-color-surface); }\n  .cms-nav-toggle > summary:focus-visible {\n    outline: 2px solid var(--cms-color-primary);\n    outline-offset: 2px;\n  }\n  .cms-nav-toggle[open] > summary .cms-nav-toggle__icon--closed { display: none; }\n  .cms-nav-toggle[open] > summary .cms-nav-toggle__icon--open { display: block; }\n  .cms-nav-toggle:not([open]) > .cms-nav { display: none; }\n  .cms-nav-toggle[open] > .cms-nav {\n    position: absolute;\n    inset-inline: 0;\n    inset-block-start: 100%;\n    z-index: 3;\n    display: block;\n    content-visibility: visible;\n    padding: var(--cms-space-3) var(--cms-space-4) var(--cms-space-4);\n    background: var(--cms-color-background);\n    border-block-end: 1px solid var(--cms-color-border);\n    box-shadow: 0 0.75rem 1.5rem rgba(16, 42, 58, 0.12);\n  }\n  .cms-nav-toggle[open] > .cms-nav .cms-menu > ul {\n    flex-direction: column;\n    align-items: stretch;\n    gap: var(--cms-space-2);\n  }\n  .cms-nav-toggle[open] > .cms-nav .cms-menu a {\n    display: flex;\n    padding-block: var(--cms-space-2);\n    padding-inline: var(--cms-space-2);\n    border-radius: var(--cms-radius);\n  }\n  .cms-nav-toggle[open] > .cms-nav .cms-menu a:hover { background: var(--cms-color-surface); }\n  .cms-search button { inline-size: 100%; }\n}\n/* /cms-mobile-nav */\n",
+    "js": null,
+    "externalStylesheets": [],
+    "externalScripts": [],
+    "defaultCulture": "en",
+    "cultures": [
+      "en"
+    ],
+    "headerSlug": "site-header",
+    "footerSlug": "site-footer",
+    "notFoundSlug": "not-found"
+  },
+  "pages": [
+    {
+      "kind": 3,
+      "slug": "site-header",
+      "defaultCulture": "en",
+      "isSectionTemplate": false,
+      "showInNavigation": false,
+      "navigationOrder": 0,
+      "variants": [
+        {
+          "culture": "en",
+          "title": "Site header",
+          "excerpt": null,
+          "html": "<header class=\"cms-header\">\n  <div class=\"cms-container cms-header__inner\">\n    <cms-block name=\"site.brand\"></cms-block>\n    <div class=\"cms-header__tools\">\n      <details class=\"cms-nav-toggle\">\n        <summary class=\"cms-nav-toggle__button\" aria-label=\"Open menu\">\n          <svg class=\"cms-nav-toggle__icon cms-nav-toggle__icon--closed\" viewBox=\"0 0 24 24\" aria-hidden=\"true\">\n            <path d=\"M4 7h16M4 12h16M4 17h16\"></path>\n          </svg>\n          <svg class=\"cms-nav-toggle__icon cms-nav-toggle__icon--open\" viewBox=\"0 0 24 24\" aria-hidden=\"true\">\n            <path d=\"M6 6l12 12M18 6L6 18\"></path>\n          </svg>\n        </summary>\n        <nav class=\"cms-nav\" aria-label=\"Main\">\n          <cms-block name=\"menu\"></cms-block>\n        </nav>\n      </details>\n      <cms-block name=\"language.switcher\"></cms-block>\n    </div>\n  </div>\n</header>\n",
+          "css": null,
+          "js": null,
+          "metaTitle": "Site header",
+          "metaDescription": null,
+          "noIndex": false
+        }
+      ]
+    },
+    {
+      "kind": 3,
+      "slug": "site-footer",
+      "defaultCulture": "en",
+      "isSectionTemplate": false,
+      "showInNavigation": false,
+      "navigationOrder": 0,
+      "variants": [
+        {
+          "culture": "en",
+          "title": "Site footer",
+          "excerpt": null,
+          "html": "<footer class=\"cms-footer\">\n  <div class=\"cms-container cms-footer__grid\">\n    <div class=\"cms-stack\">\n      <cms-block name=\"site.brand\"></cms-block>\n      <p>A place for your story, your work, and the people you serve.</p>\n    </div>\n    <nav class=\"cms-nav cms-nav--stack\" aria-label=\"Footer\">\n      <cms-block name=\"menu\"></cms-block>\n    </nav>\n  </div>\n  <div class=\"cms-container cms-footer__bar\">\n    <p>All rights reserved.</p>\n    <cms-block name=\"cookie.consent\"></cms-block>\n  </div>\n</footer>\n",
+          "css": null,
+          "js": null,
+          "metaTitle": "Site footer",
+          "metaDescription": null,
+          "noIndex": false
+        }
+      ]
+    },
+    {
+      "kind": 0,
+      "slug": "home",
+      "defaultCulture": "en",
+      "isSectionTemplate": false,
+      "showInNavigation": true,
+      "navigationOrder": 1,
+      "variants": [
+        {
+          "culture": "en",
+          "title": "Home",
+          "excerpt": "Welcome.",
+          "html": "<section class=\"cms-section cms-hero\">\n  <div class=\"cms-container cms-hero__layout\">\n    <div class=\"cms-hero__copy\">\n      <p class=\"cms-kicker\">Your website</p>\n      <h1 class=\"cms-hero__title\">Welcome to your new website</h1>\n      <p class=\"cms-hero__lead\">Edit this text directly in the preview, or ask the site builder to shape the page for your business.</p>\n      <div class=\"cms-actions\">\n        <a class=\"cms-button\" href=\"/p/about\">About us</a>\n        <a class=\"cms-button cms-button--secondary\" href=\"/blog\">Read the blog</a>\n      </div>\n    </div>\n    <aside class=\"cms-hero__panel\">\n      <p class=\"cms-kicker\">In the editor</p>\n      <ol class=\"cms-steps\">\n        <li>Click any sentence to rewrite it.</li>\n        <li>Add a section from the library.</li>\n        <li>Ask the assistant to reshape the page.</li>\n      </ol>\n    </aside>\n  </div>\n</section>\n<section class=\"cms-section\">\n  <div class=\"cms-container\">\n    <div class=\"cms-section__head\">\n      <p class=\"cms-kicker\">What you offer</p>\n      <h2>Why people choose you</h2>\n      <p>Three short points. Replace them with the outcomes your visitors care about.</p>\n    </div>\n    <div class=\"cms-grid\">\n      <article class=\"cms-card\">\n        <p class=\"cms-card__mark\">01</p>\n        <h3>A clear offer</h3>\n        <p>Say what you do in one sentence a visitor can repeat.</p>\n      </article>\n      <article class=\"cms-card\">\n        <p class=\"cms-card__mark\">02</p>\n        <h3>Proof it works</h3>\n        <p>Show a result, a promise, or the people you already help.</p>\n      </article>\n      <article class=\"cms-card\">\n        <p class=\"cms-card__mark\">03</p>\n        <h3>A next step</h3>\n        <p>Tell visitors exactly what happens when they get in touch.</p>\n      </article>\n    </div>\n  </div>\n</section>\n<section class=\"cms-section cms-section--muted\">\n  <div class=\"cms-container\">\n    <div class=\"cms-section__head\">\n      <p class=\"cms-kicker\">Journal</p>\n      <h2>Latest posts</h2>\n      <p>Stories and updates appear here once you publish them.</p>\n    </div>\n    <cms-block name=\"blog.list\" count=\"3\"></cms-block>\n  </div>\n</section>\n<section class=\"cms-section cms-band\">\n  <div class=\"cms-container cms-band__inner\">\n    <p class=\"cms-kicker\">Next step</p>\n    <h2>Ready to talk?</h2>\n    <p>Tell visitors what happens after they click.</p>\n    <div class=\"cms-actions\">\n      <a class=\"cms-button\" href=\"/p/contact\">Contact us</a>\n    </div>\n  </div>\n</section>\n",
+          "css": null,
+          "js": null,
+          "metaTitle": "Home",
+          "metaDescription": "Welcome.",
+          "noIndex": false
+        }
+      ]
+    },
+    {
+      "kind": 0,
+      "slug": "about",
+      "defaultCulture": "en",
+      "isSectionTemplate": false,
+      "showInNavigation": true,
+      "navigationOrder": 2,
+      "variants": [
+        {
+          "culture": "en",
+          "title": "About",
+          "excerpt": "Who we are.",
+          "html": "<section class=\"cms-section cms-hero\">\n  <div class=\"cms-container cms-hero__layout\">\n    <div class=\"cms-hero__copy\">\n      <p class=\"cms-kicker\">About</p>\n      <h1 class=\"cms-hero__title\">About us</h1>\n      <p class=\"cms-hero__lead\">Tell visitors who you are and why the work matters.</p>\n      <div class=\"cms-actions\">\n        <a class=\"cms-button\" href=\"/p/contact\">Work with us</a>\n        <a class=\"cms-button cms-button--secondary\" href=\"/blog\">Read the blog</a>\n      </div>\n    </div>\n    <aside class=\"cms-hero__panel\">\n      <p class=\"cms-kicker\">In short</p>\n      <ol class=\"cms-steps\">\n        <li>Who you serve.</li>\n        <li>How you work with them.</li>\n        <li>Where people can find you.</li>\n      </ol>\n    </aside>\n  </div>\n</section>\n<section class=\"cms-section\">\n  <div class=\"cms-container cms-split\">\n    <div>\n      <p class=\"cms-kicker\">The story</p>\n      <h2>Why this work exists</h2>\n      <p class=\"cms-lead\">A short origin. What changed, who it is for, and what you refuse to compromise.</p>\n    </div>\n    <blockquote class=\"cms-card\">\n      <p>A sentence visitors should remember after they leave the page.</p>\n    </blockquote>\n  </div>\n</section>\n<section class=\"cms-section cms-section--muted\">\n  <div class=\"cms-container\">\n    <div class=\"cms-section__head\">\n      <p class=\"cms-kicker\">How you help</p>\n      <h2>What people come here for</h2>\n      <p>Name the three things you want this page to prove.</p>\n    </div>\n    <div class=\"cms-grid\">\n      <article class=\"cms-card\">\n        <p class=\"cms-card__mark\">01</p>\n        <h3>The people</h3>\n        <p>Who you work with, in their own words.</p>\n      </article>\n      <article class=\"cms-card\">\n        <p class=\"cms-card__mark\">02</p>\n        <h3>The work</h3>\n        <p>What a typical engagement actually includes.</p>\n      </article>\n      <article class=\"cms-card\">\n        <p class=\"cms-card__mark\">03</p>\n        <h3>The result</h3>\n        <p>What is different when the work is done.</p>\n      </article>\n    </div>\n  </div>\n</section>\n<section class=\"cms-section cms-band\">\n  <div class=\"cms-container cms-band__inner\">\n    <p class=\"cms-kicker\">Next step</p>\n    <h2>Ready to talk?</h2>\n    <p>Invite the right visitor to start a conversation.</p>\n    <div class=\"cms-actions\">\n      <a class=\"cms-button\" href=\"/p/contact\">Contact us</a>\n    </div>\n  </div>\n</section>\n",
+          "css": null,
+          "js": null,
+          "metaTitle": "About",
+          "metaDescription": "Who we are.",
+          "noIndex": false
+        }
+      ]
+    },
+    {
+      "kind": 0,
+      "slug": "contact",
+      "defaultCulture": "en",
+      "isSectionTemplate": false,
+      "showInNavigation": true,
+      "navigationOrder": 3,
+      "variants": [
+        {
+          "culture": "en",
+          "title": "Contact",
+          "excerpt": "Get in touch.",
+          "html": "<section class=\"cms-section\">\n  <div class=\"cms-container cms-split\">\n    <div>\n      <p class=\"cms-kicker\">Contact</p>\n      <h1>Contact us</h1>\n      <p class=\"cms-lead\">Send a message. The form is published when you choose a form in this block.</p>\n      <ol class=\"cms-steps\">\n        <li>What you need help with.</li>\n        <li>When you would like to start.</li>\n        <li>The best way to reply.</li>\n      </ol>\n    </div>\n    <div class=\"cms-card\">\n      <cms-block name=\"form\"></cms-block>\n    </div>\n  </div>\n</section>\n",
+          "css": null,
+          "js": null,
+          "metaTitle": "Contact",
+          "metaDescription": "Get in touch.",
+          "noIndex": false
+        }
+      ]
+    },
+    {
+      "kind": 0,
+      "slug": "blog",
+      "defaultCulture": "en",
+      "isSectionTemplate": false,
+      "showInNavigation": true,
+      "navigationOrder": 4,
+      "variants": [
+        {
+          "culture": "en",
+          "title": "Blog",
+          "excerpt": null,
+          "html": "<section class=\"cms-section\">\n  <div class=\"cms-container\">\n    <div class=\"cms-section__head\">\n      <p class=\"cms-kicker\">Journal</p>\n      <h1>Blog</h1>\n      <p>Notes, announcements, and longer reads from the site.</p>\n    </div>\n    <cms-block name=\"blog.list\"></cms-block>\n  </div>\n</section>\n",
+          "css": null,
+          "js": null,
+          "metaTitle": "Blog",
+          "metaDescription": null,
+          "noIndex": false
+        }
+      ]
+    },
+    {
+      "kind": 2,
+      "slug": "blog-post-template",
+      "defaultCulture": "en",
+      "isSectionTemplate": false,
+      "showInNavigation": false,
+      "navigationOrder": 0,
+      "variants": [
+        {
+          "culture": "en",
+          "title": "Blog post template",
+          "excerpt": null,
+          "html": "<article class=\"cms-section\">\n  <div class=\"cms-container cms-post\">\n    <cms-block name=\"breadcrumb\"></cms-block>\n    <cms-block name=\"blog.post\"></cms-block>\n    <div class=\"cms-prose\">\n      <cms-block name=\"page.content\"></cms-block>\n    </div>\n    <cms-block name=\"author.card\"></cms-block>\n    <cms-block name=\"engagement\"></cms-block>\n  </div>\n</article>\n<section class=\"cms-section cms-section--muted\">\n  <div class=\"cms-container\">\n    <cms-block name=\"blog.related\" count=\"3\"></cms-block>\n  </div>\n</section>\n",
+          "css": null,
+          "js": null,
+          "metaTitle": "Blog post template",
+          "metaDescription": null,
+          "noIndex": false
+        }
+      ]
+    },
+    {
+      "kind": 0,
+      "slug": "not-found",
+      "defaultCulture": "en",
+      "isSectionTemplate": false,
+      "showInNavigation": false,
+      "navigationOrder": 0,
+      "variants": [
+        {
+          "culture": "en",
+          "title": "Not found",
+          "excerpt": null,
+          "html": "<section class=\"cms-section cms-hero cms-hero--center\">\n  <div class=\"cms-container cms-stack\">\n    <p class=\"cms-kicker\">404</p>\n    <h1 class=\"cms-hero__title\">Page not found</h1>\n    <p class=\"cms-hero__lead\">The page you are looking for does not exist or has moved.</p>\n    <cms-block name=\"search\"></cms-block>\n    <div class=\"cms-actions\">\n      <a class=\"cms-button\" href=\"/\">Back to home</a>\n    </div>\n  </div>\n</section>\n",
+          "css": null,
+          "js": null,
+          "metaTitle": "Not found",
+          "metaDescription": null,
+          "noIndex": true
+        }
+      ]
+    },
+    {
+      "kind": 3,
+      "slug": "section-hero",
+      "defaultCulture": "en",
+      "isSectionTemplate": true,
+      "showInNavigation": false,
+      "navigationOrder": 0,
+      "variants": [
+        {
+          "culture": "en",
+          "title": "Hero section",
+          "excerpt": null,
+          "html": "<section class=\"cms-section cms-hero\">\n  <div class=\"cms-container cms-hero__layout\">\n    <div class=\"cms-hero__copy\">\n      <p class=\"cms-kicker\">Your offer</p>\n      <h1 class=\"cms-hero__title\">A clear headline for your offer</h1>\n      <p class=\"cms-hero__lead\">One or two sentences that explain what you do and who it is for.</p>\n      <div class=\"cms-actions\">\n        <a class=\"cms-button\" href=\"#\">Get started</a>\n        <a class=\"cms-button cms-button--secondary\" href=\"#\">Learn more</a>\n      </div>\n    </div>\n    <aside class=\"cms-hero__panel\">\n      <p class=\"cms-kicker\">At a glance</p>\n      <ol class=\"cms-steps\">\n        <li>Who this is for.</li>\n        <li>The result they can expect.</li>\n        <li>How soon they can start.</li>\n      </ol>\n    </aside>\n  </div>\n</section>\n",
+          "css": null,
+          "js": null,
+          "metaTitle": "Hero section",
+          "metaDescription": null,
+          "noIndex": false
+        }
+      ]
+    },
+    {
+      "kind": 3,
+      "slug": "section-features",
+      "defaultCulture": "en",
+      "isSectionTemplate": true,
+      "showInNavigation": false,
+      "navigationOrder": 0,
+      "variants": [
+        {
+          "culture": "en",
+          "title": "Features section",
+          "excerpt": null,
+          "html": "<section class=\"cms-section\">\n  <div class=\"cms-container\">\n    <div class=\"cms-section__head\">\n      <p class=\"cms-kicker\">What you offer</p>\n      <h2>Why people choose you</h2>\n      <p>Three short points. Replace them with the outcomes your visitors care about.</p>\n    </div>\n    <div class=\"cms-grid\">\n      <article class=\"cms-card\">\n        <p class=\"cms-card__mark\">01</p>\n        <h3>A clear offer</h3>\n        <p>Say what you do in one sentence a visitor can repeat.</p>\n      </article>\n      <article class=\"cms-card\">\n        <p class=\"cms-card__mark\">02</p>\n        <h3>Proof it works</h3>\n        <p>Show a result, a promise, or the people you already help.</p>\n      </article>\n      <article class=\"cms-card\">\n        <p class=\"cms-card__mark\">03</p>\n        <h3>A next step</h3>\n        <p>Tell visitors exactly what happens when they get in touch.</p>\n      </article>\n    </div>\n  </div>\n</section>\n",
+          "css": null,
+          "js": null,
+          "metaTitle": "Features section",
+          "metaDescription": null,
+          "noIndex": false
+        }
+      ]
+    },
+    {
+      "kind": 3,
+      "slug": "section-cta",
+      "defaultCulture": "en",
+      "isSectionTemplate": true,
+      "showInNavigation": false,
+      "navigationOrder": 0,
+      "variants": [
+        {
+          "culture": "en",
+          "title": "Call to action",
+          "excerpt": null,
+          "html": "<section class=\"cms-section cms-band\">\n  <div class=\"cms-container cms-band__inner\">\n    <p class=\"cms-kicker\">Next step</p>\n    <h2>Ready to talk?</h2>\n    <p>Tell visitors what happens after they click.</p>\n    <div class=\"cms-actions\">\n      <a class=\"cms-button\" href=\"/p/contact\">Contact us</a>\n    </div>\n  </div>\n</section>\n",
+          "css": null,
+          "js": null,
+          "metaTitle": "Call to action",
+          "metaDescription": null,
+          "noIndex": false
+        }
+      ]
+    }
+  ],
+  "media": []
+}

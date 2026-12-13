@@ -1,0 +1,115 @@
+.form-create-wizard { display: flex; flex-direction: column; gap: 1rem; min-inline-size: 0; padding-block-end: 0.25rem; }
+.form-create-wizard__steps-shell { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+.form-create-wizard__conversation {
+    display: flex;
+    min-block-size: 22rem;
+    block-size: min(55vh, 38rem);
+    min-inline-size: 0;
+    overflow: visible;
+    position: relative;
+}
+.form-create-wizard__conversation ::deep .hooshvare-chat-pane { flex: 1; min-inline-size: 0; }
+.form-create-wizard__result { display: grid; justify-items: center; align-content: center; min-block-size: 20rem; text-align: center; gap: 1rem; }
+
+/* Review step mirrors the KB article editor layout: a bounded pane where the
+   proposal editor scrolls internally under a sticky toolbar, while the hooshvare
+   composer floats above the bottom edge of the document. */
+.form-create-wizard__review {
+    display: flex;
+    min-inline-size: 0;
+    gap: 1rem;
+    min-block-size: 22rem;
+    block-size: min(55vh, 38rem);
+}
+
+.form-create-wizard__document {
+    position: relative;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    min-block-size: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.form-create-wizard__review ::deep .hooshvare-editor-rail { min-block-size: 0; }
+
+.form-create-wizard__editor {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+    flex: 1 1 auto;
+    min-block-size: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.form-create-wizard__editor[disabled] { pointer-events: none; opacity: .7; }
+
+/* SbRichTextEditor lives in a child scope; ::deep must precede the editor
+   classes or the flex height chain never applies (same as the KB editor). */
+.form-create-wizard__editor ::deep .sb-editor-host,
+.form-create-wizard__editor ::deep .sb-editor {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-block-size: 0;
+    block-size: 100%;
+    overflow: hidden;
+}
+
+.form-create-wizard__editor ::deep .sb-editor__toolbar,
+.form-create-wizard__editor ::deep .sb-editor__toolbar--main {
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.form-create-wizard__editor ::deep .sb-editor__content {
+    flex: 1 1 auto;
+    min-block-size: 0 !important;
+    max-block-size: none;
+    overflow: auto;
+    /* Smooth cursor-follow scrolling while typing in TipTap. */
+    scroll-behavior: smooth;
+    overscroll-behavior: contain;
+    padding: var(--sb-space-3, .75rem) var(--sb-space-4, 1rem);
+    /* Room so the floating composer never covers the last lines. */
+    padding-bottom: 7rem;
+    /* TipTap scroll-to-cursor must also clear the floating composer. */
+    scroll-padding-bottom: 7.5rem;
+}
+
+.form-create-wizard__editor ::deep .ProseMirror,
+.form-create-wizard__editor ::deep .tiptap {
+    min-block-size: 12rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .form-create-wizard__editor ::deep .sb-editor__content { scroll-behavior: auto; }
+}
+
+/* The composer fills the document pane and pins its own card to the bottom. */
+.form-create-wizard__document > ::deep .hooshvare-editor-bubble {
+    z-index: 3;
+}
+
+@media (max-width: 48rem) {
+    .form-create-wizard__review {
+        flex-direction: column;
+        min-block-size: 0;
+        block-size: auto;
+    }
+
+    .form-create-wizard__document {
+        min-block-size: 22rem;
+        max-block-size: min(70dvh, 36rem);
+    }
+
+    .form-create-wizard__review ::deep .hooshvare-editor-rail {
+        block-size: auto;
+        max-block-size: 16rem;
+        overflow: auto;
+    }
+}

@@ -1,0 +1,47 @@
+@inherits LayoutComponentBase
+
+<div class="kb-public-layout" lang="@DocumentLanguage" dir="@TextDirection">
+    <a class="kb-public-skip" href="#kb-main">@L["KnowledgeBase:SkipToContent"]</a>
+    <header class="kb-public-header">
+        <a class="kb-public-logo" href="@HomeHref">
+            @if (!string.IsNullOrWhiteSpace(LogoUrl))
+            {
+                <img src="@LogoUrl" alt="" width="28" height="28" />
+            }
+            <span>@BrandName</span>
+        </a>
+        @if (!string.IsNullOrWhiteSpace(SearchAction))
+        {
+            <form class="kb-public-header-search" method="get" action="@SearchAction" data-enhance="false">
+                <label class="kb-public-visually-hidden" for="kb-header-search">@L["KnowledgeBase:SearchArticles"]</label>
+                <input id="kb-header-search" type="search" name="q" value="@_query" placeholder="@L["KnowledgeBase:SearchArticles"]" />
+                <button type="submit">@L["Search"]</button>
+            </form>
+        }
+        <div class="kb-public-header-tools">
+            @if (Languages.Count > 1)
+            {
+                <nav class="kb-public-lang-switch" aria-label="@L["KnowledgeBase:Languages"]">
+                    @foreach (var language in Languages)
+                    {
+                        var isCurrent = string.Equals(language.LanguageCode, ActiveLanguage, StringComparison.OrdinalIgnoreCase);
+                        <a class="kb-public-lang-switch__btn @(isCurrent ? "is-active" : null)"
+                           href="@LanguageHref(language.LanguageCode)"
+                           data-enhance-nav="false"
+                           aria-current="@(isCurrent ? "true" : null)"
+                           hreflang="@language.LanguageCode">
+                            @language.DisplayName
+                        </a>
+                    }
+                </nav>
+            }
+            <a class="kb-public-console" href="/panel" data-enhance-nav="false">@L["KnowledgeBase:Console"]</a>
+        </div>
+    </header>
+    <main id="kb-main" class="kb-public-layout__content" tabindex="-1">
+        @Body
+    </main>
+    <footer class="kb-public-footer">
+        <p>@BrandName</p>
+    </footer>
+</div>

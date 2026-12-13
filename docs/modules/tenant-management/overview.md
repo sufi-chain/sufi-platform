@@ -11,7 +11,7 @@ The Tenant Management module provides the main administrative workflow for manag
 
 ## How it fits the platform
 
-Tenant Management sits at the center of multi-tenant operations. It collaborates closely with Feature Management and Setting Management, which is why its UI composition is especially important for host applications.
+Tenant Management stores tenants for a host that enables ABP multi-tenancy. Open-source templates leave that switch off and do not show tenant administration. Multi-tenant onboarding is available through hosted Sufi Cloud SaaS or a custom Enterprise license at [sufichain.com](https://sufichain.com). The module collaborates with Feature Management and Setting Management when a host turns tenancy on.
 
 ## Where to start in source
 

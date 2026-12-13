@@ -1,0 +1,114 @@
+@namespace SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Components
+@inherits AIHooshvarePublicComponentBase
+@using SufiChain.SufiPlatform.SufiAI.Hooshvare.Agents
+@using SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Launchers
+@using SufiChain.SufiPlatform.SufiAI.Hooshvare.Features
+@using SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public.Components
+@using SufiChain.SufiPlatform.SufiCom.Chat.Permissions
+@using SufiChain.SufiPlatform.UI.Layout
+@using Volo.Abp.Features
+@inject IChatAgentDeskAppService Desk
+@inject IAgentMemoryAppService Memory
+@inject IFeatureChecker FeatureChecker
+@inject NavigationManager Navigation
+@inject IPageLayout PageLayout
+@inject IPageTrail PageTrail
+
+@if (_loading)
+{
+    <p class="hooshvare-global-agents__empty">@L["Hooshvare:GlobalAgentsLoading"]</p>
+}
+else if (_agent == null)
+{
+    <p class="hooshvare-global-agents__empty">@L["Hooshvare:GlobalAgentsEmpty"]</p>
+}
+else
+{
+    <div class="hooshvare-agent-page">
+        <HooshvareGlobalAgentChat Agent="_agent" AgentKey="@AgentKey" PagePath="@_path" OwnPage="true" AgentProfileId="_profileId" Title="@_title" />
+        <ChatContextRail Items="_rail" @bind-ActiveItemKey="_section" PanelTitle="@SectionTitle" Pinned="true" AllowUnpin="false" PinStorageKey="">
+            <HeaderActions>
+                <SbButton Variant="SbButtonVariant.Ghost" Size="SbSize.Sm" Color="SbColor.Primary" OnClick="OpenEdit">@L["Hooshvare:AgentEdit"]</SbButton>
+            </HeaderActions>
+            <ChildContent>
+                @if (!string.IsNullOrWhiteSpace(_deskError))
+                {
+                    <p class="hooshvare-agent-page__error" role="alert">@_deskError</p>
+                }
+                @if (_section == "project")
+                {
+                    @if (_workspace.HelpDeskProjectId == null)
+                    {
+                        <p>@L["Hooshvare:AgentProjectEmpty"]</p>
+                    }
+                    else
+                    {
+                        <p><strong>@_workspace.HelpDeskProjectName</strong></p>
+                        @if (!string.IsNullOrWhiteSpace(_workspace.HelpDeskProjectKey))
+                        {
+                            <p>@_workspace.HelpDeskProjectKey</p>
+                        }
+                        <p>@L["Hooshvare:AgentProjectOnlyOne"]</p>
+                    }
+                }
+                else if (_section == "calendar")
+                {
+                    @if (_workspace.Calendars.Count == 0)
+                    {
+                        <p>@L["Hooshvare:AgentCalendarEmpty"]</p>
+                    }
+                    else
+                    {
+                        <ul>
+                            @foreach (var calendar in _workspace.Calendars)
+                            {
+                                <li>
+                                    @calendar.Name
+                                    @if (calendar.IsDefault)
+                                    {
+                                        <span> · @L["Hooshvare:AgentDefaultCalendar"]</span>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    }
+                }
+                else if (_section == "routine")
+                {
+                    @if (_routines.Count == 0)
+                    {
+                        <p>@L["Hooshvare:AgentRoutineEmpty"]</p>
+                    }
+                    else
+                    {
+                        <ul>
+                            @foreach (var routine in _routines)
+                            {
+                                <li>
+                                    <div>@routine.Instruction</div>
+                                    <div>@RoutineWhen(routine)</div>
+                                </li>
+                            }
+                        </ul>
+                    }
+                }
+                else
+                {
+                    @if (_memory.Count == 0)
+                    {
+                        <p>@L["Hooshvare:AgentMemoryEmpty"]</p>
+                    }
+                    else
+                    {
+                        <ul>
+                            @foreach (var note in _memory)
+                            {
+                                <li>@note.Text</li>
+                            }
+                        </ul>
+                    }
+                }
+            </ChildContent>
+        </ChatContextRail>
+    </div>
+}

@@ -1,0 +1,102 @@
+@page "/panel/crm/companies"
+@attribute [Authorize(Policy = CrmDealPermissions.Companies.Default)]
+@inherits SufiChain.SufiPlatform.SufiCRM.Components.CrmDealComponentBase
+
+<SufiPageToolbar>
+    <AuthorizeView Policy="@CrmDealPermissions.Companies.Create">
+        <SbButton Color="SbColor.Primary" OnClick="@OpenCreateAsync">
+            <StartIcon><SbIcon Name="plus" /></StartIcon>
+            <ChildContent>@L["NewCompany"]</ChildContent>
+        </SbButton>
+    </AuthorizeView>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@LoadAsync">
+        <StartIcon><SbIcon Name="refresh" /></StartIcon>
+        <ChildContent>@L["Refresh"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+<SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.End" Wrap="true">
+    <SbTextField @bind-Value="_keyword" Label="@L["Search"]" />
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@LoadAsync">@L["Search"]</SbButton>
+</SbStack>
+
+@if (_companies.Count == 0)
+{
+    <SbEmptyState Title="@L["NoCompanies"]" />
+}
+else
+{
+    <SbStack Direction="SbStackDirection.Column" Gap="3">
+        @foreach (var company in _companies)
+        {
+            <SbCard>
+                <ChildContent>
+                    <SbStack Direction="SbStackDirection.Row" Gap="3" Justify="SbJustify.SpaceBetween" Align="SbAlign.Center" Wrap="true">
+                        <SbStack Direction="SbStackDirection.Column" Gap="1">
+                            <SbText Weight="SbFontWeight.Semibold">@company.Name</SbText>
+                            <SbText>@(company.Email ?? company.PhoneNumber ?? company.Website ?? "-")</SbText>
+                            @foreach (var link in LinksFor(company.Id))
+                            {
+                                <SbText>@ContactName(link.ContactId)@(string.IsNullOrWhiteSpace(link.JobTitle) ? "" : $" · {link.JobTitle}")</SbText>
+                            }
+                        </SbStack>
+                        <SbStack Direction="SbStackDirection.Row" Gap="1">
+                            <AuthorizeView Policy="@CrmDealPermissions.Companies.Edit">
+                                <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => OpenEditAsync(company))">@L["Edit"]</SbButton>
+                            </AuthorizeView>
+                            <AuthorizeView Policy="@CrmDealPermissions.Companies.Delete">
+                                <SbButton Size="SbSize.Sm" Color="SbColor.Danger" Variant="SbButtonVariant.Outline" OnClick="@(() => DeleteAsync(company))">@L["Delete"]</SbButton>
+                            </AuthorizeView>
+                        </SbStack>
+                    </SbStack>
+                </ChildContent>
+            </SbCard>
+        }
+    </SbStack>
+}
+
+<SbDialog Open="@_editorOpen" OpenChanged="@OnEditorOpenChangedAsync" Title="@(_editingId.HasValue ? L["EditCompany"] : L["NewCompany"])">
+    <ChildContent>
+        <SbStack Direction="SbStackDirection.Column" Gap="3">
+            <SbTextField @bind-Value="_model.Name" Label="@L["CompanyName"]" Required="true" />
+            <SbTextField @bind-Value="_model.Website" Label="@L["Website"]" />
+            <SbTextField @bind-Value="_model.Email" Label="@L["Email"]" />
+            <SbTextField @bind-Value="_model.PhoneNumber" Label="@L["PhoneNumber"]" />
+            @if (_editingId.HasValue)
+            {
+                <SbText Weight="SbFontWeight.Semibold">@L["LinkedContacts"]</SbText>
+                @if (_links.Count == 0)
+                {
+                    <SbText>@L["NoLinkedContacts"]</SbText>
+                }
+                else
+                {
+                    @foreach (var link in _links)
+                    {
+                        <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Justify="SbJustify.SpaceBetween">
+                            <SbText>@ContactName(link.ContactId) @(string.IsNullOrWhiteSpace(link.JobTitle) ? "" : $"({link.JobTitle})")</SbText>
+                            <AuthorizeView Policy="@CrmDealPermissions.Companies.Edit">
+                                <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Ghost" OnClick="@(() => UnlinkAsync(link))">@L["Unlink"]</SbButton>
+                            </AuthorizeView>
+                        </SbStack>
+                    }
+                }
+                <AuthorizeView Policy="@CrmDealPermissions.Companies.Edit">
+                    <SbSimpleSelect TValue="string" @bind-Value="_selectedContactId" Label="@L["Contact"]">
+                        <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["Contact"]">@L["Contact"]</SbSelectOption>
+                        @foreach (var contact in _contacts)
+                        {
+                            <SbSelectOption TValue="string" Value="@contact.Id.ToString()" Text="@contact.DisplayName">@contact.DisplayName</SbSelectOption>
+                        }
+                    </SbSimpleSelect>
+                    <SbTextField @bind-Value="_jobTitle" Label="@L["JobTitle"]" />
+                    <SbButton Variant="SbButtonVariant.Outline" OnClick="@LinkAsync">@L["LinkContact"]</SbButton>
+                </AuthorizeView>
+            }
+        </SbStack>
+    </ChildContent>
+    <Footer>
+        <SbButton Variant="SbButtonVariant.Ghost" OnClick="@CloseEditorAsync">@L["Cancel"]</SbButton>
+        <SbButton Color="SbColor.Primary" OnClick="@SaveAsync">@L["Save"]</SbButton>
+    </Footer>
+</SbDialog>

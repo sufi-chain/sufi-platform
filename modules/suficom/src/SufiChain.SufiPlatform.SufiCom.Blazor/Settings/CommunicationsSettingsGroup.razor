@@ -1,0 +1,75 @@
+@namespace SufiChain.SufiPlatform.SufiCom.Blazor.Settings
+@using SufiChain.SufiPlatform.Settings.Blazor.Settings
+@using SufiChain.SufiPlatform.SufiCom.Blazor.Pages.Admin
+@inherits SufiComComponentBase
+@implements IEditableSettingGroup
+
+@if (_tabs.Count == 0)
+{
+    <SbAlert Severity="SbAlertSeverity.Info">@L["SettingsSection:Communications:Empty"]</SbAlert>
+}
+else
+{
+    @if (_tabs.Count > 1)
+    {
+        <div class="sb-settings-switch">
+            <SbToggleGroup TValue="string"
+                           @bind-Value="ActiveTab"
+                           Size="SbSize.Sm"
+                           Class="sb-toggle-group--track"
+                           AriaLabel="@L["SettingsSection:Communications"]">
+                @if (_tabs.Contains(CommunicationsSettingsSection.EmailTab))
+                {
+                    <SbToggleItem Value="@CommunicationsSettingsSection.EmailTab" Text="@L["Menu:ProviderEmail"]" />
+                }
+                @if (_tabs.Contains(CommunicationsSettingsSection.TicketEmailTab))
+                {
+                    <SbToggleItem Value="@CommunicationsSettingsSection.TicketEmailTab" Text="@L["Menu:ProviderTicketEmail"]" />
+                }
+                @if (_tabs.Contains(CommunicationsSettingsSection.SmsTab))
+                {
+                    <SbToggleItem Value="@CommunicationsSettingsSection.SmsTab" Text="@L["Menu:ProviderSms"]" />
+                }
+                @if (_tabs.Contains(CommunicationsSettingsSection.VoiceTab))
+                {
+                    <SbToggleItem Value="@CommunicationsSettingsSection.VoiceTab" Text="@L["Menu:ProviderVoice"]" />
+                }
+                @if (_tabs.Contains(CommunicationsSettingsSection.RetentionTab))
+                {
+                    <SbToggleItem Value="@CommunicationsSettingsSection.RetentionTab" Text="@L["Settings:SufiCom:Tab"]" />
+                }
+            </SbToggleGroup>
+        </div>
+    }
+
+    @if (_tabs.Contains(CommunicationsSettingsSection.EmailTab))
+    {
+        <div hidden="@(ActiveTab != CommunicationsSettingsSection.EmailTab)">
+            <EmailChannelConfiguration @ref="_email" />
+        </div>
+    }
+    @if (_tabs.Contains(CommunicationsSettingsSection.TicketEmailTab))
+    {
+        <div hidden="@(ActiveTab != CommunicationsSettingsSection.TicketEmailTab)">
+            <TicketEmailConfiguration @ref="_ticketEmail" />
+        </div>
+    }
+    @if (_tabs.Contains(CommunicationsSettingsSection.SmsTab))
+    {
+        <div hidden="@(ActiveTab != CommunicationsSettingsSection.SmsTab)">
+            <SmsProviderConfiguration @ref="_sms" />
+        </div>
+    }
+    @if (_tabs.Contains(CommunicationsSettingsSection.VoiceTab))
+    {
+        <div hidden="@(ActiveTab != CommunicationsSettingsSection.VoiceTab)">
+            <VoiceProviderConfiguration @ref="_voice" />
+        </div>
+    }
+    @if (_tabs.Contains(CommunicationsSettingsSection.RetentionTab))
+    {
+        <div hidden="@(ActiveTab != CommunicationsSettingsSection.RetentionTab)">
+            <SufiComSettingsGroup @ref="_retention" />
+        </div>
+    }
+}

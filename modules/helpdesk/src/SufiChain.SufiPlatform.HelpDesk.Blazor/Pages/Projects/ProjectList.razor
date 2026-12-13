@@ -1,0 +1,135 @@
+@page "/panel/admin/helpdesk/projects"
+@attribute [Authorize(Policy = HelpDeskPermissions.Projects.Default)]
+@inherits HelpDeskComponentBase
+
+<SufiPageToolbar>
+    <AuthorizeView Policy="@HelpDeskPermissions.Projects.Create">
+        <SbButton Color="SbColor.Primary" OnClick="@OpenCreateAsync">
+            <StartIcon><SbIcon Name="plus" /></StartIcon>
+            <ChildContent>@L["HelpDesk:CreateProject"]</ChildContent>
+        </SbButton>
+    </AuthorizeView>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@RefreshAsync">
+        <StartIcon><SbIcon Name="refresh" /></StartIcon>
+        <ChildContent>@L["Refresh"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+<SbStack Direction="SbStackDirection.Column" Gap="4">
+    @if (ShowInboxesMovedNotice)
+    {
+        <SbAlert Severity="SbAlertSeverity.Info">@L["HelpDesk:InboxesMovedNotice"]</SbAlert>
+    }
+    <ProjectListPublicAccessHint />
+    <SbCard>
+        <ChildContent>
+            <div class="hd-project-filters">
+                <div class="hd-project-filters__search">
+                    <SbTextField @bind-Value="_keyword" Label="@L["Search"]" Placeholder="@L["HelpDesk:SearchProjects"]" />
+                </div>
+                <div class="hd-project-filters__select">
+                    <SbSimpleSelect TValue="string" Value="@_activeFilter" ValueChanged="@((string? value) => _activeFilter = value ?? string.Empty)" Label="@L["Status"]">
+                        <SbSelectOption TValue="string" Value="@string.Empty">@L["All"]</SbSelectOption>
+                        <SbSelectOption TValue="string" Value="@true.ToString()">@L["Active"]</SbSelectOption>
+                        <SbSelectOption TValue="string" Value="@false.ToString()">@L["Inactive"]</SbSelectOption>
+                    </SbSimpleSelect>
+                </div>
+                @if (_knowledgeBaseEnabled)
+                {
+                    <div class="hd-project-filters__select">
+                        <SbSimpleSelect TValue="string" Value="@_publicFilter" ValueChanged="@((string? value) => _publicFilter = value ?? string.Empty)" Label="@L["HelpDesk:KnowledgeBaseColumn"]">
+                            <SbSelectOption TValue="string" Value="@string.Empty">@L["All"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@true.ToString()">@L["HelpDesk:KnowledgeBasePublicBadge"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@false.ToString()">@L["HelpDesk:KnowledgeBaseNotPublic"]</SbSelectOption>
+                        </SbSimpleSelect>
+                    </div>
+                }
+                <div class="hd-project-filters__action">
+                    <SbButton Color="SbColor.Primary" Variant="SbButtonVariant.Outline" OnClick="@ApplyFiltersAsync">@L["Filter"]</SbButton>
+                </div>
+            </div>
+        </ChildContent>
+    </SbCard>
+
+    @if (_projects.Count == 0 && !IsOperationLoading(LoadingKeys.Load))
+    {
+        <SbEmptyState Title="@L["HelpDesk:SearchProjects"]" />
+    }
+    <SbGrid Columns="3" Gap="3">
+        @foreach (var project in _projects)
+        {
+            <SbCard>
+                <Header>
+                    <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Justify="SbJustify.SpaceBetween">
+                        <SbButton Variant="SbButtonVariant.Ghost" OnClick="@(() => OpenHome(project.Id))">@project.Name</SbButton>
+                        <SbBadge Color="@(project.IsActive ? SbColor.Success : SbColor.Muted)">@(project.IsActive ? L["Active"] : L["Inactive"])</SbBadge>
+                    </SbStack>
+                </Header>
+                <ChildContent>
+                    <SbStack Direction="SbStackDirection.Column" Gap="2">
+                        <SbText Variant="SbTextVariant.Caption">@project.Slug</SbText>
+                        @if (!string.IsNullOrWhiteSpace(project.Description))
+                        {
+                            <SbText>@project.Description</SbText>
+                        }
+                        @if (_knowledgeBaseEnabled)
+                        {
+                            <span title="@PublicStateTooltip(project)">
+                                <SbText Variant="SbTextVariant.Caption">@L["HelpDesk:KnowledgeBaseColumn"]</SbText>
+                                <SbBadge Color="@PublicStateColor(project)">
+                                    <SbIcon Name="@PublicStateIcon(project)" Size="SbSize.Sm" />
+                                    @PublicStateText(project)
+                                </SbBadge>
+                            </span>
+                        }
+                        <SbStack Direction="SbStackDirection.Row" Gap="1" Wrap="true" Align="SbAlign.Center">
+                            <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" Href="@($"/panel/helpdesk/work?projectId={project.Id:D}")">@WorkLabel</SbButton>
+                            <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" Href="@($"/panel/admin/helpdesk/projects/{project.Id}?tab=plan")">@PlanLabel</SbButton>
+                            @if (_canBudgets && _budgetProjectIds.Contains(project.Id))
+                            {
+                                <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" Href="@($"/panel/helpdesk/budgets/{project.Id}")">@L["Menu:HelpDeskBudgets"]</SbButton>
+                            }
+                            <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => OpenSettingsAsync(project.Id))">@L["HelpDesk:ProjectSettings"]</SbButton>
+                            @if (_knowledgeBaseEnabled && IsKnowledgeBaseLive(project))
+                            {
+                                <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" Href="@PublicKnowledgeBaseUrl(project)" Target="_blank" aria-label="@L["HelpDesk:OpenOnSite"]">
+                                    <StartIcon><SbIcon Name="external-link" Size="SbSize.Sm" /></StartIcon>
+                                </SbButton>
+                            }
+                            <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" Color="SbColor.Warning" aria-label="@(project.IsActive ? L["Deactivate"] : L["Activate"])" OnClick="@(() => ToggleActiveAsync(project))">
+                                <StartIcon><SbIcon Name="power" Size="SbSize.Sm" /></StartIcon>
+                            </SbButton>
+                        </SbStack>
+                    </SbStack>
+                </ChildContent>
+            </SbCard>
+        }
+    </SbGrid>
+    <SbPagination PageIndex="@_pageIndex"
+                  PageSize="@_pageSize"
+                  TotalCount="@_totalCount"
+                  PageIndexChanged="@OnPageIndexChangedAsync"
+                  PageSizeChanged="@OnPageSizeChangedAsync" />
+</SbStack>
+
+<SbDialog Open="@_dialogOpen" OpenChanged="@OnDialogOpenChangedAsync" Title="@L["HelpDesk:CreateProject"]" Size="SbDialogSize.Md" AllowDropdownOverflow="true">
+    <ChildContent>
+        <SbStack Direction="SbStackDirection.Column" Gap="3">
+            <SbTextField @bind-Value="_model.Name" Label="@L["Name"]" Required="true" />
+            <SbTextField @bind-Value="_model.Key" Label="@L["HelpDesk:ProjectKey"]" Required="true" dir="ltr" />
+            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["HelpDesk:ProjectKeyHint"]</SbText>
+            <SbTextField @bind-Value="_model.Slug" Label="@L["Slug"]" />
+            <SbTextArea @ref="_descriptionField" @bind-Value="_model.Description" Label="@L["Description"]" Rows="3" />
+            <SbSimpleSelect TValue="string" Value="@_storageType" ValueChanged="@((string? value) => _storageType = HelpDeskStorageTypeUiHelper.NormalizeSelection(value, _allowedStorageTypes))" Label="@L["HelpDesk:Storage"]">
+                @foreach (var storageType in _allowedStorageTypes)
+                {
+                    <SbSelectOption TValue="string" Value="@storageType.ToString()">@L[$"StorageType:{storageType}"]</SbSelectOption>
+                }
+            </SbSimpleSelect>
+        </SbStack>
+    </ChildContent>
+    <Footer>
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="@CloseDialogAsync">@L["Cancel"]</SbButton>
+        <SbButton Color="SbColor.Primary" OnClick="@SaveProjectAsync" Disabled="@_saving" Loading="@IsOperationLoading(LoadingKeys.Save)">@L["Save"]</SbButton>
+    </Footer>
+</SbDialog>

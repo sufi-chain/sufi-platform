@@ -1,0 +1,182 @@
+@page "/panel/crm/deals"
+@attribute [Authorize(Policy = CrmDealPermissions.Deals.Default)]
+@inherits SufiChain.SufiPlatform.SufiCRM.Components.CrmDealComponentBase
+
+<SufiPageToolbar>
+    <AuthorizeView Policy="@CrmDealPermissions.Deals.Create">
+        <SbButton Color="SbColor.Primary" OnClick="@OpenCreateAsync" Disabled="@(_board is null)">
+            <StartIcon><SbIcon Name="plus" /></StartIcon>
+            <ChildContent>@L["NewDeal"]</ChildContent>
+        </SbButton>
+    </AuthorizeView>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@LoadAsync">@L["Refresh"]</SbButton>
+</SufiPageToolbar>
+
+@if (_pipelines.Count == 0)
+{
+    <SbEmptyState Title="@L["NoPipeline"]" />
+}
+else
+{
+    <div class="crm-board-page">
+        <div class="crm-board-bar">
+            <div class="crm-board-bar__field">
+                <SbTextField @bind-Value="_keyword" Placeholder="@L["Search"]" />
+            </div>
+            <div class="crm-board-bar__field">
+                <SbSimpleSelect TValue="string" Value="@_pipelineId" ValueChanged="@OnPipelineChangedAsync" Placeholder="@L["Pipeline"]">
+                    @foreach (var pipeline in _pipelines)
+                    {
+                        <SbSelectOption TValue="string" Value="@pipeline.Id.ToString()" Text="@pipeline.Name">@pipeline.Name</SbSelectOption>
+                    }
+                </SbSimpleSelect>
+            </div>
+            <div class="crm-status" role="tablist">
+                <button type="button" class="crm-status__tab @StatusClass(DealStatus.Open)" @onclick="@(() => OnStatusChangedAsync(DealStatus.Open))">@L["Open"]</button>
+                <button type="button" class="crm-status__tab @StatusClass(DealStatus.Won)" @onclick="@(() => OnStatusChangedAsync(DealStatus.Won))">@L["Won"]</button>
+                <button type="button" class="crm-status__tab @StatusClass(DealStatus.Lost)" @onclick="@(() => OnStatusChangedAsync(DealStatus.Lost))">@L["Lost"]</button>
+            </div>
+        </div>
+        <CascadingValue Value="_dragSession" IsFixed="true">
+            <div class="crm-board">
+                @{
+                    var columnIndex = 0;
+                }
+                @foreach (var column in _board?.Columns ?? new List<DealBoardColumnDto>())
+                {
+                    var stageIndex = columnIndex++;
+                    var deals = VisibleDeals(column);
+                    <section class="crm-col" data-stage-id="@column.StageId">
+                        <header class="crm-col__head">
+                            <span class="crm-col__rule" style="background:@ColumnColor(stageIndex)"></span>
+                            <h3 class="crm-col__name">@column.StageName</h3>
+                            <span class="crm-col__count">@deals.Count</span>
+                        </header>
+                        <SbDropZone Class="sb-dropzone--plain"
+                                    AcceptedTypes="_dealDragTypes"
+                                    OnItemDropped="@(args => OnDealDroppedAsync(column.StageId, args))"
+                                    OnDropRejected="@OnDealDropRejectedAsync">
+                            <div class="crm-column">
+                                @if (deals.Count == 0)
+                                {
+                                    <p class="crm-column__empty">@L["BoardColumnEmpty"]</p>
+                                }
+                                @foreach (var deal in deals)
+                                {
+                                    <div class="crm-card-slot" data-deal-id="@deal.Id">
+                                        @if (_pendingDealId == deal.Id)
+                                        {
+                                            <SbLoadingSkeleton Preset="SbLoadingSkeletonPreset.Cards" Count="1" Class="crm-card-skeleton" />
+                                        }
+                                        else
+                                        {
+                                            <article class="crm-card" @onclick="@(() => OpenDeal(deal.Id))">
+                                                <SbDraggableItem Class="sb-draggable-item--plain"
+                                                                 Data="@deal.Id"
+                                                                 ItemType="@_dealDragTypes[0]"
+                                                                 Disabled="@(!_canMoveDeals)">
+                                                    <span class="crm-card-handle" title="@L["DragDeal"]" aria-label="@L["DragDeal"]" @onclick:stopPropagation="true">
+                                                        <span class="crm-card-handle__grip" aria-hidden="true"></span>
+                                                    </span>
+                                                </SbDraggableItem>
+                                                <div class="crm-card__main">
+                                                    <h3 class="crm-card__title">@deal.Title</h3>
+                                                    <div class="crm-card__labels">
+                                                        <span class="crm-card__label">@(deal.CompanyName ?? "-")</span>
+                                                    </div>
+                                                    <div class="crm-card__foot">
+                                                        <span class="crm-card__key">
+                                                            <span class="crm-card__dot" style="background:@ColumnColor(stageIndex)"></span>
+                                                            @if (deal.Amount.HasValue)
+                                                            {
+                                                                @FormatMoney(deal.Amount, deal.Currency)
+                                                            }
+                                                        </span>
+                                                        @if (ContactName(deal.ContactId) is string contactName)
+                                                        {
+                                                            <span class="crm-card__initials" title="@contactName">@Initials(contactName)</span>
+                                                        }
+                                                    </div>
+                                                    @if (_canMoveDeals)
+                                                    {
+                                                        <div class="crm-card__actions">
+                                                            @if (_boardStatus == DealStatus.Open)
+                                                            {
+                                                                <button type="button" class="crm-card__action" @onclick="@(() => SetDealStatusAsync(deal, DealStatus.Won))" @onclick:stopPropagation="true">@L["Won"]</button>
+                                                                <button type="button" class="crm-card__action" @onclick="@(() => SetDealStatusAsync(deal, DealStatus.Lost))" @onclick:stopPropagation="true">@L["Lost"]</button>
+                                                            }
+                                                            <button type="button" class="crm-card__action" @onclick="@(() => OpenMove(deal))" @onclick:stopPropagation="true">@L["MoveToStage"]</button>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </article>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </SbDropZone>
+                    </section>
+                }
+            </div>
+        </CascadingValue>
+    </div>
+}
+
+<SbDialog Open="@_editorOpen" OpenChanged="@OnEditorOpenChangedAsync" Title="@L["NewDeal"]">
+    <ChildContent>
+        <SbStack Direction="SbStackDirection.Column" Gap="3">
+            <SbTextField @bind-Value="_model.Title" Label="@L["DealTitle"]" Required="true" />
+            <SbSimpleSelect TValue="Guid?"
+                            Id="crm-deal-company"
+                            @bind-Value="_model.CompanyId"
+                            Label="@L["Company"]"
+                            Placeholder="@L["OptionalCompany"]"
+                            Searchable="true"
+                            Clearable="true">
+                @foreach (var company in _companies)
+                {
+                    <SbSelectOption TValue="Guid?" Value="@((Guid?)company.Id)" Text="@company.Name">@company.Name</SbSelectOption>
+                }
+            </SbSimpleSelect>
+            <SbSimpleSelect TValue="Guid?"
+                            Id="crm-deal-contact"
+                            @bind-Value="_model.ContactId"
+                            Label="@L["Contact"]"
+                            Placeholder="@L["NoContact"]"
+                            Searchable="true"
+                            Clearable="true">
+                @foreach (var contact in _contacts)
+                {
+                    <SbSelectOption TValue="Guid?" Value="@((Guid?)contact.Id)" Text="@contact.DisplayName">@contact.DisplayName</SbSelectOption>
+                }
+            </SbSimpleSelect>
+            <SbTextField @bind-Value="_amountText" Label="@L["Amount"]" />
+            <SbTextField @bind-Value="_model.Currency" Label="@L["Currency"]" />
+            <SbSimpleSelect TValue="string" @bind-Value="_stageId" Label="@L["Stage"]">
+                @foreach (var stage in _stages)
+                {
+                    <SbSelectOption TValue="string" Value="@stage.Id.ToString()" Text="@stage.Name">@stage.Name</SbSelectOption>
+                }
+            </SbSimpleSelect>
+        </SbStack>
+    </ChildContent>
+    <Footer>
+        <SbButton Variant="SbButtonVariant.Ghost" OnClick="@CloseEditorAsync">@L["Cancel"]</SbButton>
+        <SbButton Color="SbColor.Primary" OnClick="@SaveAsync">@L["Save"]</SbButton>
+    </Footer>
+</SbDialog>
+
+<SbDialog Open="@_moveOpen" OpenChanged="@OnMoveOpenChangedAsync" Title="@L["MoveToStage"]">
+    <ChildContent>
+        <SbSimpleSelect TValue="string" @bind-Value="_moveStageId" Label="@L["Stage"]">
+            @foreach (var stage in _stages)
+            {
+                <SbSelectOption TValue="string" Value="@stage.Id.ToString()" Text="@stage.Name">@stage.Name</SbSelectOption>
+            }
+        </SbSimpleSelect>
+    </ChildContent>
+    <Footer>
+        <SbButton Variant="SbButtonVariant.Ghost" OnClick="@CloseMoveAsync">@L["Cancel"]</SbButton>
+        <SbButton Color="SbColor.Primary" OnClick="@ApplyMoveAsync">@L["MoveToStage"]</SbButton>
+    </Footer>
+</SbDialog>

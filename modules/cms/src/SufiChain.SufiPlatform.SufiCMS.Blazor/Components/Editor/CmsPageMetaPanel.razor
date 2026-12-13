@@ -1,0 +1,93 @@
+@inherits CMSComponentBase
+
+<SbDrawer Open="@Open" OpenChanged="@OnDrawerOpenChanged" Placement="SbDrawerPlacement.End" Width="min(30rem, 100vw)" Title="@L["CmsMeta:Title"]">
+    <ChildContent>
+        @if (Page != null && Variant != null)
+        {
+            <SbTabs @bind-ActiveTab="_tab">
+                <SbTab Id="general" Label="@L["CmsMeta:General"]" />
+                <SbTab Id="seo" Label="@L["CmsMeta:Seo"]" />
+            </SbTabs>
+            @if (!CanPublish)
+            {
+                <p class="text-muted mt-2">@L["CmsMeta:AppliesOnPublish"]</p>
+            }
+
+            @if (_tab == "general")
+            {
+                <SbStack Direction="SbStackDirection.Column" Gap="3">
+                    <SbTextField TValue="string" Value="@_title" ValueChanged="@OnTitleChanged" ValueExpression="@(() => _title)" Label="@L["CmsPages:Title"]" Required="true" Disabled="@ReadOnly" />
+                    <div dir="ltr">
+                    <SbTextField TValue="string" Value="@_page.Slug" ValueChanged="@OnSlugChanged" ValueExpression="@(() => _page.Slug)" Label="@L["CmsPages:Slug"]" Required="true" Disabled="@ReadOnly" HelperText="@L["CmsPages:SlugHelp"]" />
+                    </div>
+                    @if (Page.Kind is PageKind.Page or PageKind.Post)
+                    {
+                        <SbTextArea Value="@_excerpt" ValueChanged="@OnExcerptChanged" Label="@L["CmsMeta:Excerpt"]" Rows="3" Disabled="@ReadOnly" />
+                        <CmsMediaPicker @bind-Value="_coverImageFileId" Label="@L["CmsMeta:CoverImage"]" Disabled="@ReadOnly" />
+                    }
+                    @if (IsPost)
+                    {
+                        <TagPicker Scope="@CMSConsts.TagScope"
+                                   @bind-SelectedItems="_tags"
+                                   SearchFunc="@SearchTagsAsync"
+                                   OnCreateAsync="@CreateTagAsync"
+                                   Label="@L["CmsMeta:Tags"]"
+                                   Disabled="@ReadOnly" />
+                    }
+                    @if (CanUseTemplate && _templates.Count > 0)
+                    {
+                        <SbSimpleSelect TValue="Guid?" @bind-Value="_page.TemplateId" Label="@L["CmsMeta:Template"]" Clearable="true" Disabled="@ReadOnly">
+                            @foreach (var template in _templates)
+                            {
+                                <SbSelectOption TValue="Guid?" Value="@template.Id" Text="@template.Title" />
+                            }
+                        </SbSimpleSelect>
+                    }
+                    @if (Page.Kind == PageKind.Page)
+                    {
+                        <SbCheckbox @bind-Value="_page.ShowInNavigation" Label="@L["CmsMeta:ShowInNavigation"]" Disabled="@ReadOnly" />
+                        @if (_page.ShowInNavigation)
+                        {
+                            <SbNumberField TNumber="int" @bind-Value="_page.NavigationOrder" Label="@L["CmsMeta:NavigationOrder"]" Min="0" Disabled="@ReadOnly" />
+                        }
+                    }
+                    @if (Page.Kind is PageKind.Page or PageKind.Post)
+                    {
+                        <SbCheckbox @bind-Value="_page.ShowBreadcrumb" @bind-Value:after="NotifyDirtyAsync" Label="@L["CmsMeta:ShowBreadcrumb"]" Disabled="@ReadOnly" />
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["CmsMeta:ShowBreadcrumbHelp"]</SbText>
+                    }
+                    @if (Page.Kind == PageKind.Partial)
+                    {
+                        <SbCheckbox @bind-Value="_page.IsSectionTemplate" Label="@L["CmsMeta:IsSectionTemplate"]" Disabled="@ReadOnly" />
+                    }
+                </SbStack>
+            }
+            else
+            {
+                <SbStack Direction="SbStackDirection.Column" Gap="3">
+                    <div class="cms-meta__serp" aria-label="@L["CmsMeta:SearchPreview"]">
+                        <div class="cms-meta__serp-title">@CmsUi.Truncate(SerpTitle, 60)</div>
+                        <div class="cms-meta__serp-url"><bdi>@CmsUrls.Page(Page.Kind, _page.Slug, Variant.Culture, Page.DefaultCulture)</bdi></div>
+                        <div class="cms-meta__serp-description">@CmsUi.Truncate(SerpDescription, 160)</div>
+                    </div>
+                    <SbTextField @bind-Value="_seo.MetaTitle" Label="@L["CmsMeta:MetaTitle"]" Disabled="@ReadOnly"
+                                 HelperText="@string.Format(L["CmsMeta:CharacterCount"], _seo.MetaTitle?.Length ?? 0, 60)" />
+                    <SbTextArea @bind-Value="_seo.MetaDescription" Label="@L["CmsMeta:MetaDescription"]" Rows="3" Disabled="@ReadOnly"
+                                HelperText="@string.Format(L["CmsMeta:CharacterCount"], _seo.MetaDescription?.Length ?? 0, 160)" />
+                    <CmsMediaPicker @bind-Value="_seo.OgImageFileId" Label="@L["CmsMeta:OgImage"]" Disabled="@ReadOnly" />
+                    <SbTextField @bind-Value="_seo.CanonicalUrl" Label="@L["CmsMeta:CanonicalUrl"]" Disabled="@ReadOnly" />
+                    <SbCheckbox @bind-Value="_seo.NoIndex" Label="@L["CmsMeta:NoIndex"]" Disabled="@ReadOnly" />
+                </SbStack>
+            }
+        }
+    </ChildContent>
+    <Footer>
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@RequestCloseAsync">@L["Close"]</SbButton>
+            @if (!ReadOnly)
+            {
+                <SbButton Color="SbColor.Primary" OnClick="@SaveAsync" Loading="@_saving">@L["Save"]</SbButton>
+            }
+        </SbStack>
+    </Footer>
+</SbDrawer>

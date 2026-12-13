@@ -1,0 +1,54 @@
+@attribute [Authorize(Policy = TicketingPermissions.ManageBoards)]
+@inherits TicketingComponentBase
+@using SufiChain.SufiPlatform.HelpDesk.Projects
+@using SufiChain.SufiPlatform.HelpDesk.Ticketing.Boards
+
+<SufiPageToolbar>
+    <HelpDeskToolbarBack />
+    <SbButton Color="SbColor.Primary" OnClick="@CreateAsync">
+        <StartIcon><SbIcon Name="plus" /></StartIcon>
+        <ChildContent>@L["Ticketing:CardLayoutAdd"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+<SbCard>
+    <ChildContent>
+        <SbStack Direction="SbStackDirection.Column" Gap="2">
+            @if (_canListProjects && HelpDeskProjectId is null)
+            {
+                <SbSimpleSelect TValue="string" @bind-Value="ProjectId" Label="@L["Ticketing:CardLayoutProject"]">
+                    @foreach (var project in _projectsList)
+                    {
+                        <SbSelectOption TValue="string" Value="@project.Id.ToString()" Text="@project.Name">@project.Name</SbSelectOption>
+                    }
+                </SbSimpleSelect>
+            }
+            else if (string.IsNullOrEmpty(_projectId))
+            {
+                <SbText>@L["Ticketing:BoardNoProjects"]</SbText>
+            }
+            <SbTextField @bind-Value="_name" Label="@L["Ticketing:CardLayoutName"]" />
+            <SbSimpleSelect TValue="string" @bind-Value="_boardId" Label="@L["Ticketing:CardLayoutBoardId"]">
+                @foreach (var board in _boards)
+                {
+                    <SbSelectOption TValue="string" Value="@board.Id.ToString()" Text="@board.Name">@board.Name</SbSelectOption>
+                }
+            </SbSimpleSelect>
+            <SbText Variant="SbTextVariant.Caption">@L["Ticketing:CardLayoutBoardIdHint"]</SbText>
+            @if (_items.Count == 0)
+            {
+                <SbText>@L["Ticketing:CardLayoutEmpty"]</SbText>
+            }
+            @foreach (var item in _items)
+            {
+                <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Justify="SbJustify.SpaceBetween" Wrap="true">
+                    <SbButton Variant="SbButtonVariant.Ghost" OnClick="@(() => OpenAsync(item.Id))">@item.DisplayName</SbButton>
+                </SbStack>
+            }
+        </SbStack>
+    </ChildContent>
+</SbCard>
+@if (_editorId is Guid editorId)
+{
+    <BoardCardLayoutEditor LayoutId="editorId" />
+}

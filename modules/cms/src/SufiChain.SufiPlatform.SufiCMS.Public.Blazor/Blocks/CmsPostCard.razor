@@ -1,0 +1,28 @@
+<article class="cms-post-card">
+    @if (ShowCover && !string.IsNullOrWhiteSpace(Post.CoverImageUrl))
+    {
+        <a class="cms-post-card__cover" href="@Post.Url" tabindex="-1" aria-hidden="true">
+            <img src="@Post.CoverImageUrl" alt="" loading="lazy" decoding="async" />
+        </a>
+    }
+    <HeadingTag Level="HeadingLevel" Class="cms-post-card__title">
+        <a href="@Post.Url">@Post.Title</a>
+    </HeadingTag>
+    @if (Post.PublishedAt.HasValue)
+    {
+        <time class="cms-post-card__date" datetime="@IsoDate">@FormattedDate</time>
+    }
+    @if (!string.IsNullOrWhiteSpace(Post.Excerpt))
+    {
+        <p class="cms-post-card__excerpt">@Post.Excerpt</p>
+    }
+    @if (ShowTags && Post.Tags.Count > 0)
+    {
+        <ul class="cms-post-card__tags">
+            @foreach (var tag in Post.Tags)
+            {
+                <li><a href="@TagUrl(tag)" rel="tag">@tag</a></li>
+            }
+        </ul>
+    }
+</article>
