@@ -12,7 +12,6 @@
   <!-- Sufi Platform Package Versions -->
   <PropertyGroup>
     <SufiVersion>0.1.0-beta.14.0.0</SufiVersion>
-    <SufiThemeVersion>0.1.0-beta.14.0.0</SufiThemeVersion>
     <SufiBlazorVersion>0.1.0-beta.14.0.0</SufiBlazorVersion>
   </PropertyGroup>
 

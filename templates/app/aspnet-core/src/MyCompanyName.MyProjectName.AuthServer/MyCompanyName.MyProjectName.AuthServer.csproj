@@ -31,7 +31,7 @@
 <!-- Framework Sufi Platform Account controller (complete-login, OIDC Login/Logout) -->
     <ProjectReference Include="..\..\..\..\..\framework\SufiChain.SufiPlatform.AspNetCore.Authentication.Server\SufiChain.SufiPlatform.AspNetCore.Authentication.Server.csproj" />
     <!-- Blazor Server theme for rendering auth UI pages -->
-    <ProjectReference Include="../../../../../../independent-projects/sufi-theme/src/SufiChain.SufiTheme.Blazor.Server/SufiChain.SufiTheme.Blazor.Server.csproj" />
+    <ProjectReference Include="../../../../../framework/SufiChain.SufiTheme.Blazor.Server/SufiChain.SufiTheme.Blazor.Server.csproj" />
     <!-- SufiBlazor: required for Account Blazor (Login, Register, AccountLayout) -->
     <ProjectReference Include="../../../../../../independent-projects/sufi-blazor/src/SufiChain.SufiBlazor/SufiChain.SufiBlazor.csproj" />
     <ProjectReference Include="..\..\..\..\..\modules\account\src\SufiChain.SufiPlatform.Account.Blazor\SufiChain.SufiPlatform.Account.Blazor.csproj" />
@@ -59,7 +59,7 @@
   <ItemGroup>
     <PackageReference Include="SufiChain.SufiPlatform.AspNetCore.Authentication.OpenIdConnect" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.AspNetCore.Authentication.Server" Version="$(SufiVersion)" />
-    <PackageReference Include="SufiChain.SufiTheme.Blazor.Server" Version="$(SufiThemeVersion)" />
+    <PackageReference Include="SufiChain.SufiTheme.Blazor.Server" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiBlazor" Version="$(SufiBlazorVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.Account.Blazor" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.Identity.Application" Version="$(SufiVersion)" />
