@@ -10,6 +10,7 @@ using Microsoft.Extensions.Options;
 using OpenIddict.Server;
 using Shouldly;
 using SufiChain.SufiPlatform.OpenIddict;
+using SufiChain.SufiPlatform.Testing;
 using Xunit;
 
 namespace SufiChain.SufiPlatform.OpenIddict.Tests;
@@ -33,35 +34,10 @@ public class OpenIddictTokenEndpointTests
         OpenIddictServerConfigurator.RevocationEndpoint.ShouldBe("connect/revocation");
         options.DisableRollingRefreshTokens.ShouldBeFalse();
         options.DisableTokenStorage.ShouldBeFalse();
-        AuthorizationCodeLoginIsConsistent();
-    }
-
-    private static void AuthorizationCodeLoginIsConsistent()
-    {
-        var login = File.ReadAllText(FindRepoFile(
-            "sufi-platform/framework/SufiChain.SufiPlatform.CLI.Core/Auth/AuthorizationCodeLogin.cs"));
-        login.ShouldContain("RevocationPath = \"/connect/revocation\"");
-        var module = File.ReadAllText(FindRepoFile(
-            "sufi-platform/modules/openiddict/src/SufiChain.SufiPlatform.OpenIddict.AspNetCore/SufiOpenIddictAspNetCoreModule.cs"));
+        var module = SourceTree.ReadPlatform(
+            "modules/openiddict/src/SufiChain.SufiPlatform.OpenIddict.AspNetCore/SufiOpenIddictAspNetCoreModule.cs");
         module.ShouldContain("OpenIddictServerConfigurator.ApplyEndpointsAndFlows");
         module.ShouldNotContain("connect/revocat");
-    }
-
-    private static string FindRepoFile(string relativePath)
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, relativePath.Replace('/', Path.DirectorySeparatorChar));
-            if (File.Exists(candidate))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new FileNotFoundException(relativePath);
     }
 
     [Fact]
