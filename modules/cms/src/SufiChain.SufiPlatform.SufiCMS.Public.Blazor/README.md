@@ -44,7 +44,7 @@ The project source is `modules/cms/src/SufiChain.SufiPlatform.SufiCMS.Public.Bla
 
 | Target framework(s) | `net10.0` |
 
-| Project references | ../../../../independent-projects/sufi-theme/src/SufiChain.SufiTheme.Blazor/SufiChain.SufiTheme.Blazor.csproj,../../../../sufi-platform/framework/SufiChain.SufiPlatform.UI.Blazor/SufiChain.SufiPlatform.UI.Blazor.csproj ../../../../sufi-platform/modules/menus/src/SufiChain.SufiPlatform.Menus.Application.Contracts/SufiChain.SufiPlatform.Menus.Application.Contracts.csproj,../SufiChain.SufiPlatform.SufiCMS.Domain.Shared/SufiChain.SufiPlatform.SufiCMS.Domain.Shared.csproj ../SufiChain.SufiPlatform.SufiCMS.Application.Contracts/SufiChain.SufiPlatform.SufiCMS.Application.Contracts.csproj,../../../forms/src/SufiChain.SufiPlatform.SufiForms.Blazor.Public/SufiChain.SufiPlatform.SufiForms.Blazor.Public.csproj |
+| Project references | ../../../../framework/SufiChain.SufiTheme.Blazor/SufiChain.SufiTheme.Blazor.csproj,../../../../sufi-platform/framework/SufiChain.SufiPlatform.UI.Blazor/SufiChain.SufiPlatform.UI.Blazor.csproj ../../../../sufi-platform/modules/menus/src/SufiChain.SufiPlatform.Menus.Application.Contracts/SufiChain.SufiPlatform.Menus.Application.Contracts.csproj,../SufiChain.SufiPlatform.SufiCMS.Domain.Shared/SufiChain.SufiPlatform.SufiCMS.Domain.Shared.csproj ../SufiChain.SufiPlatform.SufiCMS.Application.Contracts/SufiChain.SufiPlatform.SufiCMS.Application.Contracts.csproj,../../../forms/src/SufiChain.SufiPlatform.SufiForms.Blazor.Public/SufiChain.SufiPlatform.SufiForms.Blazor.Public.csproj |
 
 
 

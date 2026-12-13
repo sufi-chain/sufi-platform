@@ -56,7 +56,7 @@ public class AssistantLauncherFocusTests
         var css = Read("modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public/Components/HooshvareChatWidget.razor.css");
         var phone = MediaBlock(css, "@media (max-width: 768px)");
         var app = Read("hosts/SufiChane.SufiPlatform/src/SufiChane.SufiPlatform.Blazor.WebApp/App.razor");
-        var viewport = Read("independent-projects/sufi-theme/src/SufiChain.SufiTheme.Blazor/wwwroot/sufi-theme-viewport.js");
+        var viewport = Read("framework/SufiChain.SufiTheme.Blazor/wwwroot/sufi-theme-viewport.js");
 
         Assert.Contains("var(--sufi-keyboard-inset, 0px)", phone, StringComparison.Ordinal);
         Assert.Contains("viewport-fit=cover", app, StringComparison.Ordinal);
@@ -84,20 +84,20 @@ public class AssistantLauncherFocusTests
     [Fact]
     public void Landscape_rule_starts_at_769_and_uses_the_wide_toast_offset()
     {
-        var theme = Read("independent-projects/sufi-theme/src/SufiChain.SufiTheme.Blazor/wwwroot/sufi-theme.css");
+        var theme = Read("framework/SufiChain.SufiTheme.Blazor/wwwroot/sufi-theme.css");
         var landscape = MediaBlock(theme, "@media (min-width: 769px) and (max-width: 932px) and (max-height: 500px)");
 
         Assert.DoesNotContain("@media (max-width: 932px) and (max-height: 500px)", theme, StringComparison.Ordinal);
         Assert.Contains("--sufi-assistant-toast-bottom", landscape, StringComparison.Ordinal);
         Assert.Contains("--sufi-phone-content-bottom", theme, StringComparison.Ordinal);
-        Assert.Contains("MobileBreakpointPx = 768", Read("independent-projects/sufi-theme/src/SufiChain.SufiTheme.Blazor/Layouts/DualSidebarLayout.razor"), StringComparison.Ordinal);
+        Assert.Contains("MobileBreakpointPx = 768", Read("framework/SufiChain.SufiTheme.Blazor/Layouts/DualSidebarLayout.razor"), StringComparison.Ordinal);
     }
 
     [Fact]
     public void Layout_script_counts_768_as_phone()
     {
-        var viewport = Read("independent-projects/sufi-theme/src/SufiChain.SufiTheme.Blazor/wwwroot/sufi-theme-viewport.js");
-        var theme = Read("independent-projects/sufi-theme/src/SufiChain.SufiTheme.Blazor/wwwroot/sufi-theme.css");
+        var viewport = Read("framework/SufiChain.SufiTheme.Blazor/wwwroot/sufi-theme-viewport.js");
+        var theme = Read("framework/SufiChain.SufiTheme.Blazor/wwwroot/sufi-theme.css");
 
         Assert.Contains("window.innerWidth <= (bp || 768)", viewport, StringComparison.Ordinal);
         Assert.DoesNotContain("window.innerWidth < (bp || 768)", viewport, StringComparison.Ordinal);
@@ -109,7 +109,7 @@ public class AssistantLauncherFocusTests
     [Fact]
     public void Phone_toast_offset_includes_the_settings_toast()
     {
-        var theme = Read("independent-projects/sufi-theme/src/SufiChain.SufiTheme.Blazor/wwwroot/sufi-theme.css");
+        var theme = Read("framework/SufiChain.SufiTheme.Blazor/wwwroot/sufi-theme.css");
         var phone = string.Concat(AllMediaBlocks(theme, "@media (max-width: 768px)"));
 
         Assert.Contains(".sb-settings-toast", phone, StringComparison.Ordinal);
@@ -119,7 +119,7 @@ public class AssistantLauncherFocusTests
     [Fact]
     public void Open_desktop_panel_lifts_bottom_toasts_above_the_composer()
     {
-        var theme = Read("independent-projects/sufi-theme/src/SufiChain.SufiTheme.Blazor/wwwroot/sufi-theme.css");
+        var theme = Read("framework/SufiChain.SufiTheme.Blazor/wwwroot/sufi-theme.css");
         var desktop = MediaBlock(theme, "@media (min-width: 769px)");
 
         Assert.Contains("--sufi-assistant-open-toast-bottom", theme, StringComparison.Ordinal);
@@ -130,7 +130,7 @@ public class AssistantLauncherFocusTests
     [Fact]
     public void Phone_bottom_nav_keeps_both_logical_insets()
     {
-        var layout = Read("independent-projects/sufi-theme/src/SufiChain.SufiTheme.Blazor/Layouts/MobileLayout.razor.css");
+        var layout = Read("framework/SufiChain.SufiTheme.Blazor/Layouts/MobileLayout.razor.css");
         var menu = RuleBlock(layout, ".sufi-mobile-layout ::deep .sufi-mobile-bottom-menu");
 
         Assert.Contains("inset-inline-start: 0;", menu, StringComparison.Ordinal);

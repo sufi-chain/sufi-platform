@@ -1,0 +1,112 @@
+@using SufiChain.SufiPlatform.UI.Authentication
+@using SufiChain.SufiTheme.Blazor.Components.User
+@inject IMenuManager MenuManager
+@inject NavigationManager NavigationManager
+@inject ICurrentUser CurrentUser
+@inject IOptions<AuthenticationOptions> AuthenticationOptions
+@implements IDisposable
+
+@if (CurrentUser.IsAuthenticated)
+{
+    <SbMenu Open="@_menuOpen" OpenChanged="@OnMenuOpenChanged">
+        <AnchorContent>
+            <SbButton Variant="SbButtonVariant.Ghost" Size="SbSize.Sm" 
+                      OnClick="ToggleMenu"
+                      title="@CurrentUser.UserName">
+                <SbIcon Name="user" Size="SbSize.Md" />
+                @CurrentUser.UserName
+            </SbButton>
+        </AnchorContent>
+        <ChildContent>
+            @if (_userMenu != null)
+            {
+                @foreach (var item in _userMenu.Items)
+                {
+                    var menuItem = item;
+                    if (BackToHostNavigation.IsBackToHost(menuItem.Url))
+                    {
+                        <BackToHostSubmit>
+                            <Icon>
+                                @if (!string.IsNullOrEmpty(menuItem.Icon))
+                                {
+                                    <SbIcon Name="@menuItem.Icon" />
+                                }
+                            </Icon>
+                            <ChildContent>@menuItem.DisplayName</ChildContent>
+                        </BackToHostSubmit>
+                    }
+                    else
+                    {
+                        <SbMenuItem OnClick="() => NavigateTo(menuItem.Url)">
+                            @if (!string.IsNullOrEmpty(menuItem.Icon))
+                            {
+                                <SbIcon Name="@menuItem.Icon" />
+                            }
+                            @menuItem.DisplayName
+                        </SbMenuItem>
+                    }
+                }
+            }
+            <SbMenuItem OnClick="Logout">
+                <SbIcon Name="log-out" />
+                Logout
+            </SbMenuItem>
+        </ChildContent>
+    </SbMenu>
+}
+else
+{
+    <SbButton Variant="SbButtonVariant.Solid" Size="SbSize.Sm" OnClick="Login" title="Login">
+        <SbIcon Name="log-in" Size="SbSize.Md" />
+        Login
+    </SbButton>
+}
+
+@code {
+    private ApplicationMenu? _userMenu;
+    private bool _menuOpen;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _userMenu = await MenuManager.GetAsync(StandardMenus.User);
+        NavigationManager.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnMenuOpenChanged(bool open)
+    {
+        _menuOpen = open;
+    }
+
+    private void ToggleMenu()
+    {
+        _menuOpen = !_menuOpen;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void NavigateTo(string? url)
+    {
+        if (!string.IsNullOrEmpty(url))
+        {
+            NavigationManager.NavigateTo(url);
+        }
+    }
+
+    private void Login()
+    {
+        NavigationManager.NavigateTo(AuthenticationOptions.Value.LoginUrl, forceLoad: true);
+    }
+
+    private void Logout()
+    {
+        NavigationManager.NavigateTo(AuthenticationOptions.Value.LogoutUrl, forceLoad: true);
+    }
+
+    public void Dispose()
+    {
+        NavigationManager.LocationChanged -= OnLocationChanged;
+    }
+}

@@ -8,7 +8,7 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../../../independent-projects/sufi-theme/src/SufiChain.SufiTheme.Blazor/SufiChain.SufiTheme.Blazor.csproj" />
+    <ProjectReference Include="../../../../framework/SufiChain.SufiTheme.Blazor/SufiChain.SufiTheme.Blazor.csproj" />
     <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.UI.Blazor\SufiChain.SufiPlatform.UI.Blazor.csproj" />
     <ProjectReference Include="..\SufiChain.SufiPlatform.SufiForms.Domain.Shared\SufiChain.SufiPlatform.SufiForms.Domain.Shared.csproj" />
     <ProjectReference Include="..\SufiChain.SufiPlatform.SufiForms.Application.Contracts\SufiChain.SufiPlatform.SufiForms.Application.Contracts.csproj" />

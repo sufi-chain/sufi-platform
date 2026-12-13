@@ -21,7 +21,7 @@ The project source is `sufi-platform/templates/app/aspnet-core/src/MyCompanyName
 | --- | --- |
 | Project file | `sufi-platform/templates/app/aspnet-core/src/MyCompanyName.MyProjectName.Blazor.WebSite.Client/MyCompanyName.MyProjectName.Blazor.WebSite.Client.csproj` |
 | Target framework(s) | `net10.0` |
-| Project references | ../../../../../framework/SufiChain.SufiPlatform.Core/SufiChain.SufiPlatform.Core.csproj,../../../../../independent-projects/sufi-theme/src/SufiChain.SufiTheme.Blazor.WebAssembly/SufiChain.SufiTheme.Blazor.WebAssembly.csproj ../../../../../modules/file-manager/src/SufiChain.SufiPlatform.FileManager.Blazor/SufiChain.SufiPlatform.FileManager.Blazor.csproj,../../../../../modules/file-manager/src/SufiChain.SufiPlatform.FileManager.Blazor.WebAssembly/SufiChain.SufiPlatform.FileManager.Blazor.WebAssembly.csproj ../MyCompanyName.MyProjectName.HttpApi.Client/MyCompanyName.MyProjectName.HttpApi.Client.csproj |
+| Project references | ../../../../../framework/SufiChain.SufiPlatform.Core/SufiChain.SufiPlatform.Core.csproj,../../../../../framework/SufiChain.SufiTheme.Blazor.WebAssembly/SufiChain.SufiTheme.Blazor.WebAssembly.csproj ../../../../../modules/file-manager/src/SufiChain.SufiPlatform.FileManager.Blazor/SufiChain.SufiPlatform.FileManager.Blazor.csproj,../../../../../modules/file-manager/src/SufiChain.SufiPlatform.FileManager.Blazor.WebAssembly/SufiChain.SufiPlatform.FileManager.Blazor.WebAssembly.csproj ../MyCompanyName.MyProjectName.HttpApi.Client/MyCompanyName.MyProjectName.HttpApi.Client.csproj |
 
 ## Developer wiki
 

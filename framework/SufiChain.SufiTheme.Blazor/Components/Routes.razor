@@ -1,0 +1,68 @@
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.Extensions.Localization
+@using SufiChain.SufiPlatform.UI.Blazor.Components
+@using SufiChain.SufiPlatform.UI.Layout
+@using SufiChain.SufiPlatform.UI.Localization
+@using SufiChain.SufiTheme.Blazor.Layouts
+@inject IStringLocalizer<SufiFrameworkResource> L
+@inject NavigationManager Navigation
+@inject IPageLayoutNavigation LayoutNavigation
+@implements IDisposable
+
+<Router AppAssembly="@typeof(Routes).Assembly" AdditionalAssemblies="@AdditionalAssemblies">
+    <Found Context="routeData">
+        <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@DefaultLayout">
+            <Authorizing>
+                <SufiRoutePending ResourceKey="Authorizing" />
+            </Authorizing>
+            <NotAuthorized>
+                @if (context.User.Identity?.IsAuthenticated != true)
+                {
+                    <RedirectToLogin />
+                }
+                else
+                {
+                    <LayoutView Layout="@DefaultLayout">
+                        <SufiErrorPage StatusCode="403" Title="@L["NotAuthorized"]" Message="@L["NotAuthorizedMessage"]" />
+                    </LayoutView>
+                }
+            </NotAuthorized>
+        </AuthorizeRouteView>
+        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+        <PageTitle>@L["PageNotFound"]</PageTitle>
+        <LayoutView Layout="@DefaultLayout">
+            <SufiErrorPage StatusCode="404" Title="@L["PageNotFound"]" Message="@L["PageNotFoundMessage"]" />
+        </LayoutView>
+    </NotFound>
+</Router>
+
+@code {
+    protected override void OnInitialized()
+    {
+        Navigation.LocationChanged += OnLayoutNavigation;
+    }
+
+    private void OnLayoutNavigation(object? sender, LocationChangedEventArgs e)
+    {
+        LayoutNavigation.BeginNavigation();
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLayoutNavigation;
+    }
+
+    /// <summary>
+    /// Additional assemblies to scan for routable components.
+    /// </summary>
+    [Parameter]
+    public IEnumerable<System.Reflection.Assembly>? AdditionalAssemblies { get; set; }
+
+    /// <summary>
+    /// The default layout to use for pages.
+    /// </summary>
+    [Parameter]
+    public Type DefaultLayout { get; set; } = typeof(SideMenuLayout);
+}

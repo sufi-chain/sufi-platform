@@ -197,4 +197,4 @@ Once the generated solution is running, continue with:
 - [Architecture](architecture.md)
 - [Module Catalog](modules/index.md)
 - [SufiBlazor](../../independent-projects/sufi-blazor/docs/README.md)
-- [SufiTheme](../../independent-projects/sufi-theme/docs/README.md)
+- [SufiTheme](framework/theme/README.md)

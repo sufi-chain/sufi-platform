@@ -26,7 +26,7 @@
     <PackageReference Include="Volo.Abp.AspNetCore.MultiTenancy" Version="$(AbpVersion)" />
     <PackageReference Include="Volo.Abp.AspNetCore.Serilog" Version="$(AbpVersion)" />
 <!-- SufiTheme with ABP module pattern, uses SufiBlazor design system -->
-    <ProjectReference Include="../../../../../../independent-projects/sufi-theme/src/SufiChain.SufiTheme.Blazor.Server/SufiChain.SufiTheme.Blazor.Server.csproj" />
+    <ProjectReference Include="../../../../../framework/SufiChain.SufiTheme.Blazor.Server/SufiChain.SufiTheme.Blazor.Server.csproj" />
     <ProjectReference Include="..\..\..\..\..\framework\SufiChain.SufiPlatform.AspNetCore\SufiChain.SufiPlatform.AspNetCore.csproj" />
     <!-- Sufi Platform UI Modules for Public Site -->
     <!-- Account Blazor - login/register pages for public site -->
@@ -46,7 +46,7 @@
   <!-- <TEMPLATE-ONLY>
 	<ItemGroup>
 		<PackageReference Include="SufiChain.SufiPlatform.AspNetCore" Version="$(SufiVersion)" />
-		<PackageReference Include="SufiChain.SufiTheme.Blazor.Server" Version="$(SufiThemeVersion)" />
+		<PackageReference Include="SufiChain.SufiTheme.Blazor.Server" Version="$(SufiVersion)" />
 		<PackageReference Include="SufiChain.SufiPlatform.Account.Blazor" Version="$(SufiVersion)" />
 		<PackageReference Include="SufiChain.SufiPlatform.Identity.HttpApi.Client" Version="$(SufiVersion)" />
 		<PackageReference Include="SufiChain.SufiPlatform.FileManager.Blazor" Version="$(SufiVersion)" />

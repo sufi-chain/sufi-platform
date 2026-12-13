@@ -21,7 +21,7 @@
     <ProjectReference Include="..\..\..\..\..\framework\SufiChain.SufiPlatform.Core\SufiChain.SufiPlatform.Core.csproj" />
     <PackageReference Include="Volo.Abp.Autofac.WebAssembly" Version="$(AbpVersion)" />
 <!-- Sufi Platform Theme using SufiBlazor (replaces ABP Blazor UI packages) -->
-    <ProjectReference Include="../../../../../../independent-projects/sufi-theme/src/SufiChain.SufiTheme.Blazor.WebAssembly/SufiChain.SufiTheme.Blazor.WebAssembly.csproj" />
+    <ProjectReference Include="../../../../../framework/SufiChain.SufiTheme.Blazor.WebAssembly/SufiChain.SufiTheme.Blazor.WebAssembly.csproj" />
     <!-- Sufi Platform UI Modules for Public Site -->
     <!-- NOTE: SufiChain.SufiPlatform.Account.Blazor is Server-only (uses SignInManager/AspNetCore.Identity) -->
     <!-- It is referenced from the Server project, not this WebAssembly client -->
@@ -34,7 +34,7 @@
   <!-- </TEMPLATE-REMOVE> -->
   <!-- <TEMPLATE-ONLY>
 	<ItemGroup>
-		<PackageReference Include="SufiChain.SufiTheme.Blazor.WebAssembly" Version="$(SufiThemeVersion)" />
+		<PackageReference Include="SufiChain.SufiTheme.Blazor.WebAssembly" Version="$(SufiVersion)" />
 		<PackageReference Include="SufiChain.SufiPlatform.FileManager.Blazor" Version="$(SufiVersion)" />
 		<PackageReference Include="SufiChain.SufiPlatform.FileManager.Blazor.WebAssembly" Version="$(SufiVersion)" />
 	</ItemGroup>

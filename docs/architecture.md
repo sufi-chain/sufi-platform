@@ -55,9 +55,9 @@ From bottom to top:
 | `templates/` | Template assets used by the CLI |
 | `docs` | Canonical long-form documentation |
 | `independent-projects/sufi-blazor` | Source dependency for the default component system |
-| `independent-projects/sufi-theme` | Source dependency for the preferred shell and theme |
+| `framework/SufiChain.SufiTheme*` | SufiTheme shell packages, versioned with the platform |
 
-For most platform work, start in `framework/` or `modules/`. Reach for the independent products when you need to understand how the platform consumes them, not to turn this repository into their internal reference manual.
+For most platform work, start in `framework/` or `modules/`. SufiTheme docs live in `docs/framework/theme/`. Reach for SufiBlazor when you need to understand how the platform consumes that independent product.
 
 ## Framework direction
 

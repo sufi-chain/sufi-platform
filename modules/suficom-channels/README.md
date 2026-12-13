@@ -10,7 +10,7 @@ Open-source SMS and voice OTP providers for Sufi Platform.
 | `SufiChain.SufiPlatform.SufiCom.Channels.Voice.Kavenegar` | `Voice.Kavenegar` / `Kavenegar` | Voice OTP |
 | `SufiChain.SufiPlatform.SufiCom.Channels.Sms.IdehPardazan` | `Sms.IdehPardazan` / `SmsIr` | SMS.ir (IdehPardazan) verify OTP |
 
-License: LGPL-3.0-only. Placeholders only in samples — never commit real API keys.
+License: AGPL-3.0-only. Placeholders only in samples — never commit real API keys.
 
 ## Install
 

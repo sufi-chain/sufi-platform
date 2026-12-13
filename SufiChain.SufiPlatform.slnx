@@ -31,6 +31,11 @@
     <Project Path="framework/SufiChain.SufiPlatform.UI.Domain.Shared/SufiChain.SufiPlatform.UI.Domain.Shared.csproj" />
     <Project Path="framework/SufiChain.SufiPlatform.UI.Services/SufiChain.SufiPlatform.UI.Services.csproj" />
     <Project Path="framework/SufiChain.SufiPlatform.Validation/SufiChain.SufiPlatform.Validation.csproj" />
+    <Project Path="framework/SufiChain.SufiTheme/SufiChain.SufiTheme.csproj" />
+    <Project Path="framework/SufiChain.SufiTheme.Blazor/SufiChain.SufiTheme.Blazor.csproj" />
+    <Project Path="framework/SufiChain.SufiTheme.Blazor.Server/SufiChain.SufiTheme.Blazor.Server.csproj" />
+    <Project Path="framework/SufiChain.SufiTheme.Blazor.WebAssembly/SufiChain.SufiTheme.Blazor.WebAssembly.csproj" />
+    <Project Path="framework/SufiChain.SufiTheme.Blazor.WebAssembly.Bundling/SufiChain.SufiTheme.Blazor.WebAssembly.Bundling.csproj" />
   </Folder>
   <Folder Name="/Modules/" />
   <Folder Name="/Modules/Account/">
@@ -579,6 +584,7 @@
   </Folder>
   <Folder Name="/Tests/UI/">
     <Project Path="test/ui/SufiChain.SufiPlatform.UI.Blazor.Tests/SufiChain.SufiPlatform.UI.Blazor.Tests.csproj" />
+    <Project Path="test/ui/SufiChain.SufiTheme.Tests/SufiChain.SufiTheme.Tests.csproj" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".gitea/workflows/release-nuget.yml" />
