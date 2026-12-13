@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- SufiTheme packages (`SufiChain.SufiTheme*`) moved into this repository with history kept; same package IDs and namespaces; now AGPL-3.0-only (releases before the merge stay LGPL-3.0-only); versioned with `SufiVersion`.
+
 ## 0.1.0-beta.14.0.0
 
 - Platform, theme, and Blazor packages use `0.1.0-beta.14.0.0`.

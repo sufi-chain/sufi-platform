@@ -12,7 +12,7 @@ tags:
 
 # SufiChain.SufiPlatform.SufiCom.Channels.Voice.Kavenegar
 
-License: LGPL-3.0-only.
+License: AGPL-3.0-only.
 
 This README describes the `SufiChain.SufiPlatform.SufiCom.Channels.Voice.Kavenegar` project.
 The project source is `sufi-platform/modules/suficom-channels/src/SufiChain.SufiPlatform.SufiCom.Channels.Voice.Kavenegar/SufiChain.SufiPlatform.SufiCom.Channels.Voice.Kavenegar.csproj`.
@@ -23,7 +23,7 @@ The project source is `sufi-platform/modules/suficom-channels/src/SufiChain.Sufi
 | --- | --- |
 | Project file | `sufi-platform/modules/suficom-channels/src/SufiChain.SufiPlatform.SufiCom.Channels.Voice.Kavenegar/SufiChain.SufiPlatform.SufiCom.Channels.Voice.Kavenegar.csproj` |
 | Target framework(s) | `net10.0` |
-| License | LGPL-3.0-only |
+| License | AGPL-3.0-only |
 | Project references | ../../../../framework/SufiChain.SufiPlatform.SufiCom.Abstractions/SufiChain.SufiPlatform.SufiCom.Abstractions.csproj; ../SufiChain.SufiPlatform.SufiCom.Channels.Sms.Kavenegar/... |
 | Settings | ApiKey, SenderNumber, Template, OtpCodeParameterName, TimeoutSeconds (confirm in provider source) |
 

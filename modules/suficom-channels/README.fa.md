@@ -7,7 +7,7 @@
 - **Kavenegar** — پیامک و OTP تراکنشی (Verify Lookup) و تماس صوتی
 - **IdehPardazan (SMS.ir)** — OTP از مسیر verify
 
-مجوز: LGPL-3.0-only. در نمونه‌ها فقط placeholder؛ کلید واقعی commit نشود.
+مجوز: AGPL-3.0-only. در نمونه‌ها فقط placeholder؛ کلید واقعی commit نشود.
 
 ## نصب
 
