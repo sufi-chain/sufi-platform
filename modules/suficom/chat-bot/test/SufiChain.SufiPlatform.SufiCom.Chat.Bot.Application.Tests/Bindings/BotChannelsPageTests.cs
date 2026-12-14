@@ -1,3 +1,4 @@
+using SufiChain.SufiPlatform.Testing;
 using Xunit;
 
 namespace SufiChain.SufiPlatform.SufiCom.Chat.Bot.Bindings;
@@ -19,7 +20,7 @@ public class BotChannelsPageTests
         var code = Code();
         Assert.Contains("Message.ConfirmAsync", code, StringComparison.Ordinal);
         Assert.Contains("Bindings.DeleteAsync", code, StringComparison.Ordinal);
-        var fa = Read("modules/suficom/chat-bot/src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain.Shared/Localization/ChatBot/fa.json");
+        var fa = Read("modules/com/chat-bot/src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain.Shared/Localization/ChatBot/fa.json");
         Assert.Contains("این اتصال حذف شود؟", fa, StringComparison.Ordinal);
     }
 
@@ -46,20 +47,20 @@ public class BotChannelsPageTests
         Assert.Contains("Validation:BindingKeyRequired", razor, StringComparison.Ordinal);
         foreach (var culture in new[] { "en", "fa", "ar", "es" })
         {
-            var json = Read($"modules/suficom/chat-bot/src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain.Shared/Localization/ChatBot/{culture}.json");
+            var json = Read($"modules/com/chat-bot/src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain.Shared/Localization/ChatBot/{culture}.json");
             Assert.Contains("\"Binding:ReregisterWebhook\"", json, StringComparison.Ordinal);
             Assert.Contains("\"Binding:WebhookNotRegistered\"", json, StringComparison.Ordinal);
             Assert.Contains("\"Validation:BindingKeyRequired\"", json, StringComparison.Ordinal);
         }
 
-        var fa = Read("modules/suficom/chat-bot/src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain.Shared/Localization/ChatBot/fa.json");
+        var fa = Read("modules/com/chat-bot/src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain.Shared/Localization/ChatBot/fa.json");
         Assert.Contains("گفت‌وگوی ورودی", fa, StringComparison.Ordinal);
     }
 
     [Fact]
     public void PanelHost_appsettings_contains_the_telegram_webhook_keys()
     {
-        using var doc = System.Text.Json.JsonDocument.Parse(Read(
+        using var doc = System.Text.Json.JsonDocument.Parse(SourceTree.ReadChain(
             "hosts/SufiChain.SufiPlatform.PanelHost/src/SufiChain.SufiPlatform.PanelHost/appsettings.json"));
         var root = doc.RootElement;
         var foreign = root.GetProperty("ForeignHost");
@@ -77,22 +78,23 @@ public class BotChannelsPageTests
     [Fact]
     public void ChatBotPages_SbTextField_UsesBindOrValueExpression()
     {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null &&
-               !(Directory.Exists(Path.Combine(dir.FullName, "modules")) &&
-                 File.Exists(Path.Combine(dir.FullName, "SufiChain.SufiPlatform.slnx"))))
-        {
-            dir = dir.Parent;
-        }
-
-        Assert.NotNull(dir);
         var pages = Path.Combine(
-            dir!.FullName,
+            SourceTree.PlatformRoot,
             "modules",
-            "suficom",
+            "com",
             "chat-bot",
             "src",
             "SufiChain.SufiPlatform.SufiCom.Chat.Bot.Blazor");
+        if (!Directory.Exists(pages))
+        {
+            pages = Path.Combine(
+                SourceTree.PlatformRoot,
+                "modules",
+                "suficom",
+                "chat-bot",
+                "src",
+                "SufiChain.SufiPlatform.SufiCom.Chat.Bot.Blazor");
+        }
         foreach (var file in Directory.EnumerateFiles(pages, "*.razor", SearchOption.AllDirectories))
         {
             var text = File.ReadAllText(file);
@@ -113,22 +115,20 @@ public class BotChannelsPageTests
     }
 
     private static string Page() =>
-        Read("modules/suficom/chat-bot/src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Blazor/Pages/Admin/BotChannelsPage.razor");
+        Read("modules/com/chat-bot/src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Blazor/Pages/Admin/BotChannelsPage.razor");
 
     private static string Code() =>
-        Read("modules/suficom/chat-bot/src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Blazor/Pages/Admin/BotChannelsPage.razor.cs");
+        Read("modules/com/chat-bot/src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Blazor/Pages/Admin/BotChannelsPage.razor.cs");
 
     private static string Read(string relative)
     {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null &&
-               !(Directory.Exists(Path.Combine(dir.FullName, "modules")) &&
-                 File.Exists(Path.Combine(dir.FullName, "SufiChain.SufiPlatform.slnx"))))
+        try
         {
-            dir = dir.Parent;
+            return SourceTree.ReadPlatform(relative);
         }
-
-        Assert.NotNull(dir);
-        return File.ReadAllText(Path.Combine(dir!.FullName, relative.Replace('/', Path.DirectorySeparatorChar)));
+        catch (FileNotFoundException) when (relative.Contains("modules/com/", StringComparison.Ordinal))
+        {
+            return SourceTree.ReadPlatform(relative.Replace("modules/com/", "modules/suficom/", StringComparison.Ordinal));
+        }
     }
 }
