@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using SufiChain.SufiPlatform.SufiCRM.Components;
 using SufiChain.SufiPlatform.SufiCRM.Pipelines;
+using CrmErrorCodes = SufiChain.SufiPlatform.SufiCRM.CrmErrorCodes;
 
 namespace SufiChain.SufiPlatform.SufiCRM.Pages;
 
@@ -17,6 +18,7 @@ public partial class Pipelines : CrmDealComponentBase
     private List<PipelineDto> _pipelines = new();
     private List<PipelineStageFormRow> _stages = new();
     private string _name = string.Empty;
+    private string? _nameError;
     private bool _isDefault;
     private bool _editorOpen;
     private Guid? _editingId;
@@ -40,6 +42,7 @@ public partial class Pipelines : CrmDealComponentBase
     {
         _editingId = null;
         _name = string.Empty;
+        _nameError = null;
         _isDefault = _pipelines.Count == 0;
         _stages = new List<PipelineStageFormRow> { new() };
         _editorOpen = true;
@@ -50,6 +53,7 @@ public partial class Pipelines : CrmDealComponentBase
     {
         _editingId = pipeline.Id;
         _name = pipeline.Name;
+        _nameError = null;
         _isDefault = pipeline.IsDefault;
         _stages = pipeline.Stages.Select(x => new PipelineStageFormRow { Id = x.Id, Name = x.Name }).ToList();
         if (_stages.Count == 0)
@@ -81,8 +85,13 @@ public partial class Pipelines : CrmDealComponentBase
     {
         if (string.IsNullOrWhiteSpace(_name))
         {
+            _nameError = L[CrmErrorCodes.PipelineNameRequired];
+            await Message.WarnAsync(_nameError);
             return;
         }
+
+        _nameError = null;
+        _name = _name.Trim();
 
         var input = new CreateUpdatePipelineDto
         {

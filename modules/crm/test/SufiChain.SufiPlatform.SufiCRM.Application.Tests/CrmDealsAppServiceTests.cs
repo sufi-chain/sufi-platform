@@ -6,6 +6,7 @@ using SufiChain.SufiPlatform.SufiCRM.Deals;
 using SufiChain.SufiPlatform.SufiCRM.Features;
 using SufiChain.SufiPlatform.SufiCRM.Pages;
 using SufiChain.SufiPlatform.SufiCRM.Pipelines;
+using Volo.Abp;
 using Volo.Abp.Authorization;
 using Volo.Abp.Domain.Entities;
 using Volo.Abp.Features;
@@ -36,6 +37,22 @@ public class CrmDealsAppServiceTests : CrmDealsTestBase<CrmDealsTestModule>
         var error = await Should.ThrowAsync<AbpAuthorizationException>(() =>
             GetRequiredService<ICompanyAppService>().CreateAsync(new CreateUpdateCompanyDto { Name = "Blocked" }));
         error.ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task Empty_pipeline_name_is_rejected()
+    {
+        using (GetRequiredService<ICurrentTenant>().Change(Guid.NewGuid()))
+        {
+            var pipelines = GetRequiredService<IPipelineAppService>();
+            var error = await Should.ThrowAsync<BusinessException>(() =>
+                pipelines.CreateAsync(new CreateUpdatePipelineDto
+                {
+                    Name = "   ",
+                    Stages = new List<StageInput> { new() { Name = "New" } }
+                }));
+            error.Code.ShouldBe(CrmErrorCodes.PipelineNameRequired);
+        }
     }
 
     [Fact]

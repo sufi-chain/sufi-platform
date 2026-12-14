@@ -97,6 +97,7 @@
     "DragDeal": "برای انتقال به مرحله دیگر بکشید",
     "SufiChain.SufiPlatform.SufiCRM:PipelineRequired": "پیش از ثبت معامله یک کاریز بسازید.",
     "SufiChain.SufiPlatform.SufiCRM:StagesRequired": "هر کاریز دست‌کم یک مرحله لازم دارد.",
+    "SufiChain.SufiPlatform.SufiCRM:PipelineNameRequired": "نام کاریز را وارد کنید.",
     "SufiChain.SufiPlatform.SufiCRM:StageNotInPipeline": "این مرحله به این کاریز تعلق ندارد.",
     "SufiChain.SufiPlatform.SufiCRM:PipelineHasDeals": "این کاریز هنوز معامله دارد.",
     "SufiChain.SufiPlatform.SufiCRM:StageHasDeals": "مرحله‌ای که معامله دارد را نمی‌توان حذف کرد.",

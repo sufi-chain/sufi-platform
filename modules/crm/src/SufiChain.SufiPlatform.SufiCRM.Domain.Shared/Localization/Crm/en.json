@@ -97,6 +97,7 @@
     "DragDeal": "Drag to another stage",
     "SufiChain.SufiPlatform.SufiCRM:PipelineRequired": "Create a pipeline before adding a deal.",
     "SufiChain.SufiPlatform.SufiCRM:StagesRequired": "A pipeline needs at least one stage.",
+    "SufiChain.SufiPlatform.SufiCRM:PipelineNameRequired": "Enter a pipeline name.",
     "SufiChain.SufiPlatform.SufiCRM:StageNotInPipeline": "That stage does not belong to this pipeline.",
     "SufiChain.SufiPlatform.SufiCRM:PipelineHasDeals": "This pipeline still has deals.",
     "SufiChain.SufiPlatform.SufiCRM:StageHasDeals": "A stage that still has deals cannot be removed.",
