@@ -1,6 +1,7 @@
 {
   "culture": "fa",
   "texts": {
+    "UnsavedTenantChanges": "تغییرات مستأجر ذخیره نشده است. بدون ذخیره کردن بسته شود؟",
     "TenantManagement:DuplicateTenantName": "فضای کاری‌ای با نام «{Name}» از قبل وجود دارد. نام دیگری انتخاب کنید.",
     "TenantManagement:DuplicateDatabaseName": "نام پایگاه داده «{DatabaseName}» را فضای کاری دیگری استفاده می‌کند.",
     "TenantManagement:DuplicatePrimarySubdomain": "زیردامنه «{PrimarySubdomain}» را فضای کاری دیگری استفاده می‌کند.",

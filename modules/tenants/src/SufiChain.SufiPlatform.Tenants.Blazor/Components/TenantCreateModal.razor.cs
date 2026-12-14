@@ -30,6 +30,7 @@ public partial class TenantCreateModal : TenantsComponentBase
     private TenantCreateDto _model = new();
     private string? _error;
     private bool _open;
+    private bool _confirmingClose;
 
     protected override void OnParametersSet()
     {
@@ -45,6 +46,50 @@ public partial class TenantCreateModal : TenantsComponentBase
     private Task Hide()
     {
         return SetOpenAsync(false);
+    }
+
+    private async Task OnOpenChangedAsync(bool open)
+    {
+        if (open)
+        {
+            await SetOpenAsync(true);
+            return;
+        }
+
+        if (!await ConfirmDiscardAsync())
+        {
+            Open = true;
+            await InvokeAsync(StateHasChanged);
+            return;
+        }
+
+        await SetOpenAsync(false);
+    }
+
+    private async Task CancelAsync()
+    {
+        if (await ConfirmDiscardAsync())
+        {
+            await SetOpenAsync(false);
+        }
+    }
+
+    private async Task<bool> ConfirmDiscardAsync()
+    {
+        if (!TenantCreatePrompt.HasDraft(_model.Name, _model.AdminEmailAddress, _model.AdminPassword) || _confirmingClose)
+        {
+            return true;
+        }
+
+        _confirmingClose = true;
+        try
+        {
+            return await Message.ConfirmAsync(L["UnsavedTenantChanges"]);
+        }
+        finally
+        {
+            _confirmingClose = false;
+        }
     }
 
     private async Task SetOpenAsync(bool open)

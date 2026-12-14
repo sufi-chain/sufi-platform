@@ -1,7 +1,7 @@
 @namespace SufiChain.SufiPlatform.Tenants.Blazor.Components
 @inherits TenantsComponentBase
 
-<SbDialog Open="@Open" OpenChanged="@SetOpenAsync" Size="SbDialogSize.Md" Title="@L["CreateTenant"]">
+<SbDialog Open="@Open" OpenChanged="@OnOpenChangedAsync" Size="SbDialogSize.Md" Title="@L["CreateTenant"]">
     <ChildContent>
         <SbForm @ref="_formRef" Model="_model" OnValidSubmit="OnValidSubmitAsync" OnInvalidSubmit="OnInvalidSubmitAsync">
             <ChildContent>
@@ -31,7 +31,7 @@
             </ChildContent>
             <FooterContent>
                 <SbStack Wrap="true" Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End">
-                    <SbButton Variant="SbButtonVariant.Outline" OnClick="Hide">@L["Cancel"]</SbButton>
+                    <SbButton Variant="SbButtonVariant.Outline" OnClick="CancelAsync">@L["Cancel"]</SbButton>
                     <SbButton Type="submit" Color="SbColor.Primary" Loading="IsOperationLoading(LoadingKeys.Create)">@L["Create"]</SbButton>
                 </SbStack>
             </FooterContent>

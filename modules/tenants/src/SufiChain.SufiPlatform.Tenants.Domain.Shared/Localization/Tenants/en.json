@@ -2,6 +2,7 @@
   "culture": "en",
   "texts": {
     "TenantManagement:DuplicateTenantName": "A tenant named '{Name}' already exists. Choose another name.",
+    "UnsavedTenantChanges": "Tenant changes are not saved. Close without saving?",
     "TenantManagement:DuplicateDatabaseName": "The database name '{DatabaseName}' is already used by another tenant.",
     "TenantManagement:DuplicatePrimarySubdomain": "The subdomain '{PrimarySubdomain}' is already used by another tenant.",
     "TenantManagement:DuplicateDomainHost": "The domain '{Host}' is already used by another tenant.",

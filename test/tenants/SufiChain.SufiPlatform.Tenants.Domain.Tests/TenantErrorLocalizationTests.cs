@@ -28,6 +28,14 @@ public class TenantErrorLocalizationTests
     }
 
     [Fact]
+    public void Create_dialog_prompts_only_when_the_draft_has_text()
+    {
+        TenantCreatePrompt.HasDraft(null, null, null).ShouldBeFalse();
+        TenantCreatePrompt.HasDraft(" ", "", null).ShouldBeFalse();
+        TenantCreatePrompt.HasDraft("Demo", null, null).ShouldBeTrue();
+    }
+
+    [Fact]
     public async Task Same_tenant_keeps_its_name()
     {
         var id = Guid.NewGuid();

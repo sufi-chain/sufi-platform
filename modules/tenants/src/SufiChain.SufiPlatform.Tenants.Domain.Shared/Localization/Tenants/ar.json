@@ -1,6 +1,7 @@
 {
   "culture": "ar",
   "texts": {
+    "UnsavedTenantChanges": "لم تُحفظ تغييرات المستأجر. هل تريد الإغلاق دون حفظ؟",
     "TenantManagement:DuplicateTenantName": "يوجد مستأجر باسم '{Name}' بالفعل. اختر اسمًا آخر.",
     "TenantManagement:DuplicateDatabaseName": "اسم قاعدة البيانات '{DatabaseName}' مستخدم من قبل مستأجر آخر.",
     "TenantManagement:DuplicatePrimarySubdomain": "النطاق الفرعي '{PrimarySubdomain}' مستخدم من قبل مستأجر آخر.",
