@@ -67,7 +67,7 @@
 							<div class="permission-panel">
 								<div class="permission-panel__header">
 									<div class="permission-panel__title-block">
-										<span class="permission-panel__title">@group.DisplayName</span>
+										<span class="permission-panel__title">@PermissionText(group.DisplayName)</span>
 										@if (TryGetParentDisplayName(group, out var parentDisplayName))
 										{
 											<span class="permission-panel__breadcrumb">@parentDisplayName</span>
@@ -83,7 +83,7 @@
 									</span>
 								</div>
 
-								<div class="permission-tree" role="group" aria-label="@group.DisplayName">
+								<div class="permission-tree" role="group" aria-label="@PermissionText(group.DisplayName)">
 									@foreach (var permission in GetVisiblePermissions(group))
 									{
 										var depth = GetPermissionDepth(permission.Name);
@@ -97,7 +97,7 @@
 														Indeterminate="@IsPermissionMixed(group, permission)"
 														ValueChanged="@(v => OnPermissionChanged(v, group, permission))"
 														Disabled="@isDisabled"
-														Label="@permission.DisplayName" />
+														Label="@PermissionText(permission.DisplayName)" />
 											@if (isDisabled)
 											{
 												<span class="permission-item__inherited"
@@ -157,7 +157,7 @@
 			@if (isSectionOnly)
 			{
 				<div class="permission-nav__section" style="--nav-depth: @depth">
-					<span class="permission-nav__label">@group.DisplayName</span>
+					<span class="permission-nav__label">@PermissionText(group.DisplayName)</span>
 					<span class="permission-nav__count @(hasGrants ? "permission-nav__count--active" : null)"
 						  title="@L["GrantedPermissionCount", grantedCount, totalCount]">
 						@grantedCount<span class="permission-nav__count-sep">/</span>@totalCount
@@ -172,7 +172,7 @@
 						style="--nav-depth: @depth"
 						aria-selected="@isActive"
 						@onclick="() => SelectGroup(group)">
-					<span class="permission-nav__label">@group.DisplayName</span>
+					<span class="permission-nav__label">@PermissionText(group.DisplayName)</span>
 					<span class="permission-nav__count @(hasGrants ? "permission-nav__count--active" : null)"
 						  title="@L["GrantedPermissionCount", grantedCount, totalCount]">
 						@grantedCount<span class="permission-nav__count-sep">/</span>@totalCount
@@ -182,7 +182,7 @@
 
 			@if (hasChildren)
 			{
-				<div class="permission-nav__children" role="group" aria-label="@group.DisplayName">
+				<div class="permission-nav__children" role="group" aria-label="@PermissionText(group.DisplayName)">
 					@foreach (var child in node.Children)
 					{
 						@RenderNavNode(child, depth + 1)

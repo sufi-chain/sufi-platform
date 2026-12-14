@@ -22,6 +22,10 @@ public class LeftoverLocalizationTests
             json.ShouldContain("\"Permission:CacheManagement\":");
             json.ShouldContain("\"Permission:CacheManagement.Manage\":");
             json.ShouldNotContain("\"Permission:CacheManagement\": \"Permission:");
+            var identity = File.ReadAllText(Find(
+                $"modules/identity/src/SufiChain.SufiPlatform.Identity.Domain.Shared/Localization/Identity/{culture}.json"));
+            identity.ShouldContain("\"Permission:CacheManagement\":");
+            identity.ShouldNotContain("\"Permission:CacheManagement\": \"Permission:");
         }
     }
 

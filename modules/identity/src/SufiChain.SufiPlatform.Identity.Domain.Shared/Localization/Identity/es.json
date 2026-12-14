@@ -41,6 +41,8 @@
     "AddRole": "Agregar rol",
     "RemoveRole": "Quitar rol",
     "Permissions": "Permisos",
+    "Permission:CacheManagement": "Gestión de caché",
+    "Permission:CacheManagement.Manage": "Administrar revocaciones de caché",
     "ManagePermissions": "Administrar permisos",
     "UserCreatedSuccessfully": "Usuario creado correctamente",
     "UserUpdatedSuccessfully": "Usuario actualizado correctamente",

@@ -218,8 +218,22 @@ public partial class PermissionsModal : IdentityComponentBase
             return false;
         }
 
-        parentDisplayName = parent.DisplayName;
+        parentDisplayName = PermissionText(parent.DisplayName);
         return true;
+    }
+
+    private string PermissionText(string? displayName)
+    {
+        if (string.IsNullOrWhiteSpace(displayName) ||
+            !displayName.StartsWith("Permission:", StringComparison.Ordinal))
+        {
+            return displayName ?? string.Empty;
+        }
+
+        var localized = L[displayName];
+        return localized.ResourceNotFound || string.Equals(localized.Value, displayName, StringComparison.Ordinal)
+            ? displayName
+            : localized.Value;
     }
 
     private void SelectGroup(PermissionGroupDto group)

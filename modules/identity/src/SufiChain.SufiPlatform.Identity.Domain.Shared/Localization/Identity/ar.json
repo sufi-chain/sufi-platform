@@ -45,6 +45,8 @@
     "AddRole": "إضافة دور",
     "RemoveRole": "إزالة دور",
     "Permissions": "الصلاحيات",
+    "Permission:CacheManagement": "إدارة ذاكرة التخزين المؤقت",
+    "Permission:CacheManagement.Manage": "إدارة عمليات إلغاء ذاكرة التخزين المؤقت",
     "ManagePermissions": "إدارة الصلاحيات",
     "UserCreatedSuccessfully": "تم إنشاء المستخدم بنجاح",
     "UserUpdatedSuccessfully": "تم تحديث المستخدم بنجاح",
