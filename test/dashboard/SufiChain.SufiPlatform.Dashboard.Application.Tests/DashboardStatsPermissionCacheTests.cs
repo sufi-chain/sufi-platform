@@ -1,6 +1,8 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using Shouldly;
@@ -92,6 +94,48 @@ public class DashboardStatsPermissionCacheTests
         provider.Collections.ShouldBe(1);
     }
 
+    [Fact]
+    public async Task A_slow_provider_does_not_block_the_others()
+    {
+        var cache = new MemoryDashboardCache<DashboardStatsCacheItem>();
+        var slow = DelayedProvider("Slow", IdentityPermission);
+        var fast = Provider("Fast", HooshvarePermission, 10, () => { });
+        var service = CreateService(cache, Guid.NewGuid(), Guid.NewGuid(), [IdentityPermission, HooshvarePermission], slow, fast);
+
+        var started = System.Diagnostics.Stopwatch.StartNew();
+        var stats = await service.GetAsync(new GetDashboardInput { Range = DashboardDateRange.Last30Days });
+        started.Stop();
+
+        started.Elapsed.ShouldBeLessThan(TimeSpan.FromSeconds(SufiDashboardAppService.ProviderTimeoutSeconds + 3));
+        stats.Modules.Select(module => module.Module).ShouldBe(["Fast"]);
+    }
+
+    [Fact]
+    public async Task A_failing_provider_does_not_drop_the_others()
+    {
+        var cache = new MemoryDashboardCache<DashboardStatsCacheItem>();
+        var broken = Provider("Broken", IdentityPermission, 1, () => throw new InvalidOperationException("down"));
+        var fast = Provider("Fast", HooshvarePermission, 10, () => { });
+        var service = CreateService(cache, Guid.NewGuid(), Guid.NewGuid(), [IdentityPermission, HooshvarePermission], broken, fast);
+
+        var stats = await service.GetAsync(new GetDashboardInput { Range = DashboardDateRange.Last30Days });
+
+        stats.Modules.Select(module => module.Module).ShouldBe(["Broken", "Fast"]);
+    }
+
+    [Fact]
+    public void First_paint_shows_the_skeleton_until_the_stats_load_finishes()
+    {
+        var razor = ReadDashboard("modules/dashboard/src/SufiChain.SufiPlatform.Dashboard.Blazor/Dashboard/Dashboard.razor");
+        var code = ReadDashboard("modules/dashboard/src/SufiChain.SufiPlatform.Dashboard.Blazor/Dashboard/DashboardPageBase.cs");
+
+        razor.ShouldContain("!StatsLoadFinished");
+        razor.ShouldNotContain("Stats == null && IsLoadingStats");
+        code.ShouldContain("var shortcutsTask = LoadShortcutsAsync()");
+        code.ShouldContain("await Task.WhenAll(LoadStatsAsync(), shortcutsTask)");
+        code.ShouldContain("StatsLoadFinished = true");
+    }
+
     private static SufiDashboardAppService CreateService(
         IDistributedCache<DashboardStatsCacheItem> cache,
         Guid tenantId,
@@ -111,6 +155,7 @@ public class DashboardStatsPermissionCacheTests
         settings.GetOrNullAsync(DashboardSettings.CacheMinutes).Returns("5");
 
         var services = new ServiceCollection();
+        services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
         services.AddSingleton<IAuthorizationService>(authorization);
         services.AddSingleton(currentUser);
         services.AddSingleton(currentTenant);
@@ -143,6 +188,38 @@ public class DashboardStatsPermissionCacheTests
                 });
             });
         return provider;
+    }
+
+    private static IModuleStatsProvider DelayedProvider(string module, string permission)
+    {
+        var provider = Substitute.For<IModuleStatsProvider>();
+        provider.Module.Returns(module);
+        provider.DisplayNameKey.Returns("Module:" + module);
+        provider.Icon.Returns("box");
+        provider.RequiredPermission.Returns(permission);
+        provider.RequiredFeature.Returns((string?)null);
+        provider.Order.Returns(1);
+        provider.GetStatsAsync(Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>())
+            .Returns(async call =>
+            {
+                await Task.Delay(TimeSpan.FromSeconds(30), call.Arg<CancellationToken>());
+                return new ModuleStatsDto { Module = module, RequiredPermission = permission };
+            });
+        return provider;
+    }
+
+    private static string ReadDashboard(string relative)
+    {
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
+        {
+            var candidate = Path.Combine(directory.FullName, relative);
+            if (File.Exists(candidate))
+            {
+                return File.ReadAllText(candidate);
+            }
+        }
+
+        throw new FileNotFoundException(relative);
     }
 
     private sealed class GatedStatsProvider : ModuleStatsProviderBase
