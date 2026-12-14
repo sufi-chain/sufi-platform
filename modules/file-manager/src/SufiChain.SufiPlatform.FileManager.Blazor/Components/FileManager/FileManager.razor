@@ -8,6 +8,7 @@
 @inject IFileItemAppService FileItemAppService
 @inject IFileItemUrlProvider FileItemUrlProvider
 @inject NavigationManager NavigationManager
+@inject IJSRuntime FileManagerJs
 @inject ILocalStorageService LocalStorage
 @inject SufiChain.SufiPlatform.UI.Layout.IPageTrail PageTrail
 @inherits FileManagerComponentBase
@@ -965,20 +966,39 @@
         }
     }
 
-    private async Task HandleDownload()
+    private async Task HandleDownload(Guid? menuFileId)
     {
-        if (_state.SelectedFiles.Count == 1 && _state.Contents != null)
+        var selectedId = _state.SelectedFiles.Count == 1 ? _state.SelectedFiles.First() : Guid.Empty;
+        var fileId = FileItemPresentation.DownloadFileId(menuFileId, _state.SelectedFiles.Count, selectedId);
+        if (fileId is null)
         {
-            var fileId = _state.SelectedFiles.First();
-            var file = _state.Contents.Files?.FirstOrDefault(f => f.Id == fileId);
-            var url = file != null
-                ? FileItemUrlProvider.GetDownloadUrl(file.Id, file.StructureBaseUrl, file.StructureIsPublicAccess, file.BlobName, file.TenantId, file.StructureStorageProvider)
-                : FileItemUrlProvider.GetDownloadUrl(fileId);
-            NavigationManager.NavigateTo(url, forceLoad: true);
+            if (_state.HasSelection)
+            {
+                await Notify.WarnAsync("Multi-file download not yet implemented");
+            }
+
+            return;
         }
-        else if (_state.HasSelection)
+
+        if (_state.Contents == null)
         {
-            await Notify.WarnAsync("Multi-file download not yet implemented");
+            return;
+        }
+
+        var file = _state.Contents.Files?.FirstOrDefault(f => f.Id == fileId);
+        var url = file != null
+            ? FileItemUrlProvider.GetDownloadUrl(file.Id, file.StructureBaseUrl, file.StructureIsPublicAccess, file.BlobName, file.TenantId, file.StructureStorageProvider)
+            : FileItemUrlProvider.GetDownloadUrl(fileId.Value);
+        try
+        {
+            var module = await FileManagerJs.InvokeAsync<IJSObjectReference>(
+                "import",
+                "./_content/SufiChain.SufiPlatform.FileManager.Blazor/js/sufi-file-manager.js?v=file-manager-download-v1");
+            await module.InvokeVoidAsync("openDownload", url);
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException)
+        {
+            NavigationManager.NavigateTo(url, forceLoad: true);
         }
     }
 

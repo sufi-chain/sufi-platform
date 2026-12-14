@@ -360,7 +360,7 @@
     /// Display name for the file: user-editable Name when set, otherwise OriginalName (filename at upload).
     /// </summary>
     private static string GetFileDisplayName(FileItemDto file) =>
-        string.IsNullOrWhiteSpace(file.Name) ? file.OriginalName : file.Name;
+        FileItemPresentation.DisplayName(file.Name, file.OriginalName);
 
     protected override void OnParametersSet()
     {
