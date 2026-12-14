@@ -81,13 +81,14 @@ public class CmsHooshvareConversationReplyTests
             "failed");
         await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
-        conversation.Stop();
+        conversation.Stop("Stopped.");
         release.TrySetResult(new HooshvareRuntimeResultDto { Message = "late section proposal" });
         var ok = await send.WaitAsync(TimeSpan.FromSeconds(5));
 
         ok.ShouldBeFalse();
         conversation.LatestReply.ShouldBeNull();
         conversation.State.IsWaitingForAiResponse.ShouldBeFalse();
+        conversation.State.Messages.ShouldContain(message => message.Body == "Stopped.");
         conversation.State.Messages.ShouldNotContain(message => message.Body == "late section proposal");
     }
 
@@ -360,7 +361,7 @@ public class CmsHooshvareConversationReplyTests
         var workspaceCode = ReadSource("src", "SufiChain.SufiPlatform.SufiCMS.Blazor", "Components", "Editor", "CmsEditorWorkspace.razor.cs");
         var bubble = ReadHooshvareFile("Components", "HooshvareEditorBubble.razor");
         workspace.ShouldContain("OnStop=\"@StopTurnAsync\"");
-        workspaceCode.ShouldContain("Conversation?.Stop()");
+        workspaceCode.ShouldContain("Conversation?.Stop(L[\"CmsHooshvare:Stopped\"].Value)");
         bubble.ShouldContain("OnStop=\"@OnStop\"");
     }
 

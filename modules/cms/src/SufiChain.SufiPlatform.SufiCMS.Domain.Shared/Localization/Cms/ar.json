@@ -268,6 +268,7 @@
     "RedirectType:TemporaryRedirect": "مؤقت (307)",
     "RedirectType:Gone": "محذوف (410)",
     "CmsHooshvare:ReplyFailed": "تعذر على المساعد الرد. حاول مرة أخرى.",
+    "CmsHooshvare:Stopped": "تم الإيقاف.",
     "AI:ProviderAuthorizationFailed": "فشل تفويض مزود الذكاء الاصطناعي: تحقق من مفتاح واجهة برمجة التطبيقات لمساحة العمل.",
     "AI:ProviderRateLimited": "مزود الذكاء الاصطناعي يحدّ من الطلبات. انتظر لحظة ثم أعد المحاولة.",
     "AI:ProviderUnavailable": "مزود الذكاء الاصطناعي غير متاح الآن. أعد المحاولة بعد لحظات.",

@@ -272,6 +272,7 @@
     "RedirectType:TemporaryRedirect": "Temporary (307)",
     "RedirectType:Gone": "Gone (410)",
     "CmsHooshvare:ReplyFailed": "The assistant could not reply. Try again.",
+    "CmsHooshvare:Stopped": "Stopped.",
     "AI:ProviderAuthorizationFailed": "AI provider authorization failed: check the workspace API key.",
     "AI:ProviderRateLimited": "The AI provider is limiting requests. Wait a moment and try again.",
     "AI:ProviderUnavailable": "The AI provider is unavailable right now. Try again in a moment.",

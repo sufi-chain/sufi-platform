@@ -232,8 +232,32 @@ public class CmsHooshvareConversation : IDisposable
         IsInitialized = true;
     }
 
+    private string? _stopNotice;
+
     /// <summary>Cancels the in-flight Writer turn. A late result is discarded and nothing is applied to the document.</summary>
-    public void Stop() => _turnCancellation?.Cancel();
+    public void Stop(string? notice = null)
+    {
+        if (!string.IsNullOrWhiteSpace(notice))
+        {
+            _stopNotice = notice;
+        }
+
+        _turnCancellation?.Cancel();
+    }
+
+    private void FinishStoppedTurn()
+    {
+        var notice = _stopNotice;
+        _stopNotice = null;
+        if (!string.IsNullOrWhiteSpace(notice))
+        {
+            State.FailAiResponse(notice, SessionId);
+            return;
+        }
+
+        State.IsWaitingForAiResponse = false;
+        State.NotifyStateChanged();
+    }
 
     public void Dispose()
     {
@@ -260,6 +284,7 @@ public class CmsHooshvareConversation : IDisposable
             return false;
         }
 
+        _stopNotice = null;
         await InitializeAsync();
         // sufi-chain#340: open the chat session before the turn, so proposals are stored under the chat SessionId.
         await EnsureComposerSessionAsync(force: true, context);
@@ -336,8 +361,7 @@ public class CmsHooshvareConversation : IDisposable
             {
                 if (ex is OperationCanceledException || turnCancellation.IsCancellationRequested)
                 {
-                    State.IsWaitingForAiResponse = false;
-                    State.NotifyStateChanged();
+                    FinishStoppedTurn();
                     return false;
                 }
 
@@ -370,8 +394,7 @@ public class CmsHooshvareConversation : IDisposable
 
             if (turnCancellation.IsCancellationRequested)
             {
-                State.IsWaitingForAiResponse = false;
-                State.NotifyStateChanged();
+                FinishStoppedTurn();
                 return false;
             }
 
