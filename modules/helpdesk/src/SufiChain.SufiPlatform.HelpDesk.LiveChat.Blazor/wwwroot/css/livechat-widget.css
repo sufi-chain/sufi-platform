@@ -16,6 +16,13 @@
   pointer-events: none;
 }
 
+#sufi-lc-root:lang(fa),
+#sufi-lc-root:lang(ar),
+#sufi-lc-root:lang(he),
+#sufi-lc-root:lang(ur) {
+  font-family: var(--sb-font-family-farsi);
+}
+
 #sufi-lc-root.sufi-lc--br { inset: auto calc(var(--sufi-lc-offset-x) + env(safe-area-inset-right, 0px)) calc(var(--sufi-lc-offset-y) + env(safe-area-inset-bottom, 0px)) auto; }
 #sufi-lc-root.sufi-lc--bl { inset: auto auto calc(var(--sufi-lc-offset-y) + env(safe-area-inset-bottom, 0px)) calc(var(--sufi-lc-offset-x) + env(safe-area-inset-left, 0px)); }
 #sufi-lc-root.sufi-lc--tr { inset: calc(var(--sufi-lc-offset-y) + env(safe-area-inset-top, 0px)) calc(var(--sufi-lc-offset-x) + env(safe-area-inset-right, 0px)) auto auto; }

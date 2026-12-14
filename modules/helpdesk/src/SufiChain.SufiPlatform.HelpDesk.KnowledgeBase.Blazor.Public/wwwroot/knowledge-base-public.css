@@ -17,11 +17,15 @@
     flex-direction: column;
     background: #f6f4ef;
     color: var(--kb-fg);
-    font-family: var(--sb-font-family, system-ui, sans-serif);
+    font-family: var(--sb-font-family-latin, system-ui, sans-serif);
 }
 
-.kb-public-layout[dir="rtl"] {
-    font-family: var(--sb-font-family-farsi, var(--sb-font-family, system-ui)), "Vazirmatn", "Noto Naskh Arabic", Tahoma, sans-serif;
+/* Same switch as the panel: sufiblazor.css sets the family, sufi-theme.css sets the variable. */
+.kb-public-layout:lang(fa),
+.kb-public-layout:lang(ar),
+.kb-public-layout:lang(he),
+.kb-public-layout:lang(ur) {
+    font-family: var(--sb-font-family-farsi);
 }
 
 .kb-public {
@@ -427,10 +431,6 @@
 .kb-public-markdown a[href] {
     direction: ltr;
     unicode-bidi: plaintext;
-}
-
-.kb-public-markdown[dir="rtl"] {
-    font-family: var(--sb-font-family-farsi, var(--sb-font-family, system-ui)), "Vazirmatn", "Noto Naskh Arabic", Tahoma, sans-serif;
 }
 
 .kb-public-markdown blockquote {

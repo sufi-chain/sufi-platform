@@ -16,3 +16,15 @@
     src: url("fonts/vazirmatn-arabic-700.woff2") format("woff2");
     unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
 }
+
+/* fa/ar/he/ur use the panel variable instead of a copied stack. */
+.cms-site:lang(fa),
+.cms-site:lang(ar),
+.cms-site:lang(he),
+.cms-site:lang(ur),
+.cms-site:lang(fa) :where(h1, h2, h3, h4),
+.cms-site:lang(ar) :where(h1, h2, h3, h4),
+.cms-site:lang(he) :where(h1, h2, h3, h4),
+.cms-site:lang(ur) :where(h1, h2, h3, h4) {
+    font-family: var(--sb-font-family-farsi);
+}

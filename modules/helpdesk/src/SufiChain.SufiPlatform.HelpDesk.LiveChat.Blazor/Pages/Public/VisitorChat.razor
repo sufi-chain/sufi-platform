@@ -7,7 +7,7 @@
 @inherits LiveChatComponentBase
 @implements IAsyncDisposable
 
-<div class="livechat-visitor-shell @BrandClass @(_chatExpanded ? "livechat-visitor-shell--expanded" : null)" style="@BrandStyle" dir="@VisitorTextDirection">
+<div class="livechat-visitor-shell @BrandClass @(_chatExpanded ? "livechat-visitor-shell--expanded" : null)" style="@BrandStyle" lang="@VisitorLanguage" dir="@VisitorTextDirection">
     @if (!_inboxLoadFailed)
     {
     <header class="livechat-visitor-shell__header">

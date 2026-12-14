@@ -160,6 +160,11 @@ public partial class VisitorChat : LiveChatComponentBase, IAsyncDisposable
 
     private bool RequiresTicketIntake => _ticketIntakeRequired && !_ticketIntakeComplete;
 
+    private string VisitorLanguage =>
+        string.IsNullOrWhiteSpace(_chosenLanguage)
+            ? CultureInfo.CurrentUICulture.Name
+            : _chosenLanguage;
+
     private string? VisitorTextDirection => _chosenLanguage switch
     {
         "fa" or "ar" => "rtl",
