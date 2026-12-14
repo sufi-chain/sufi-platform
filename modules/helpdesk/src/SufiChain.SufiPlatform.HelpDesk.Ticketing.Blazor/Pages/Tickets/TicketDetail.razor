@@ -48,7 +48,7 @@ else
                                                 <SbMenuItem Text="@L["Ticketing:Claim"]" OnClick="@ClaimAsync" />
                                             </AuthorizeView>
                                         }
-                                        @foreach (var move in _transitions.Where(item => item.Name != "Cancel"))
+                                        @foreach (var move in TicketStatusMenu.Moves(_transitions))
                                         {
                                             var transition = move;
                                             <SbMenuItem Text="@LocalizeStoredName(transition.ToStatusName)" OnClick="@(() => MoveAsync(transition))" />

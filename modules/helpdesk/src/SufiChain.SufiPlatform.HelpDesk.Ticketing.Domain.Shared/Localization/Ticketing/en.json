@@ -547,6 +547,7 @@
     "Permission:SufiHelpDesk.Ticketing.ManageIssueTypes": "Manage issue types",
     "Ticketing:IssueTypes": "Issue types",
     "Ticketing:IssueType": "Issue type",
+    "Ticketing:NoIssueType": "No issue type",
     "Ticketing:IssueTypeAdd": "Add issue type",
     "Ticketing:IssueTypeKey": "Key",
     "Ticketing:IssueTypeName": "Name",

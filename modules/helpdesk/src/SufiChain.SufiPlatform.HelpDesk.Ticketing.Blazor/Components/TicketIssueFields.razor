@@ -7,7 +7,7 @@
                     ValueChanged="@OnTypeChanged"
                     Disabled="@(!HasProject || _types.Count == 0)"
                     Label="@L["Ticketing:IssueType"]">
-        <SbSelectOption TValue="string" Value="@string.Empty">@L["Ticketing:IssueType"]</SbSelectOption>
+        <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["Ticketing:NoIssueType"]">@L["Ticketing:NoIssueType"]</SbSelectOption>
         @foreach (var type in _types)
         {
             <SbSelectOption TValue="string" Value="@type.Id.ToString("D")">@IssueTypeLabels.Name(type, L)</SbSelectOption>

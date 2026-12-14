@@ -535,6 +535,7 @@
     "Permission:SufiHelpDesk.Ticketing.ManageIssueTypes": "إدارة أنواع العمل",
     "Ticketing:IssueTypes": "أنواع العمل",
     "Ticketing:IssueType": "نوع العمل",
+    "Ticketing:NoIssueType": "بدون نوع عمل",
     "Ticketing:IssueTypeAdd": "إضافة نوع عمل",
     "Ticketing:IssueTypeKey": "المفتاح",
     "Ticketing:IssueTypeName": "الاسم",
