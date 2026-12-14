@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Logging;
 using SufiChain.SufiPlatform.Application.Dtos;
@@ -42,14 +43,27 @@ public class TenantAppService : TenantsAppServiceBase, ITenantAppService
     [Authorize(TenantsPermissions.Tenants.Default)]
     public virtual async Task<PagedResultDto<TenantDto>> GetListAsync(GetTenantsInput input)
     {
-        await CheckPolicyAsync(TenantsPermissions.Tenants.Default);
-        var count = await TenantRepository.GetCountAsync(input.Filter);
+        // The class and method attributes already reject a caller without this permission.
+        // A second CheckPolicyAsync loaded the same grants again on every grid refresh.
+        var elapsed = Stopwatch.StartNew();
         var tenants = await TenantRepository.GetListAsync(
             input.Sorting,
             input.MaxResultCount,
             input.SkipCount,
             input.Filter,
-            includeDetails: true);
+            includeDetails: false);
+
+        // A short first page is its own count. A full page still needs the filtered total.
+        var count = input.SkipCount == 0 && tenants.Count < input.MaxResultCount
+            ? tenants.Count
+            : await TenantRepository.GetCountAsync(input.Filter);
+
+        if (GridQueryTiming.IsSlow(elapsed.ElapsedMilliseconds))
+        {
+            Logger.LogWarning(
+                "Tenant list took {ElapsedMilliseconds} ms.",
+                elapsed.ElapsedMilliseconds);
+        }
 
         return new PagedResultDto<TenantDto>(count, tenants.Select(MapToDto).ToList());
     }

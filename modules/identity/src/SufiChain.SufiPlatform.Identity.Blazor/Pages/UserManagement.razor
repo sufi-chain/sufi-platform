@@ -41,7 +41,7 @@
 							ItemsProvider="LoadUsersDataAsync"
 							InitialSortField="UserName"
 							InitialSortDirection="SbSortDirection.Ascending"
-							Loading="IsOperationLoading(LoadingKeys.LoadUsers)"
+							Loading="@(_showInitialSkeleton || IsOperationLoading(LoadingKeys.LoadUsers))"
 							Striped="true"
 							Hoverable="true"
 							PageIndex="_pageIndex"

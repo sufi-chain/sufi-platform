@@ -91,6 +91,8 @@ public partial class UserManagement : IdentityComponentBase
         }
     }
 
+    private bool _showInitialSkeleton = true;
+
     protected override void OnInitialized()
     {
         SetupPageLayout();
@@ -102,13 +104,13 @@ public partial class UserManagement : IdentityComponentBase
         
         if (firstRender)
         {
+            await RefreshGridAsync();
+            _showInitialSkeleton = false;
             _canUpdateUser = await IsGrantedAsync(IdentityPermissions.Users.Update);
             _canManagePermissions = await IsGrantedAsync(IdentityPermissions.Users.ManagePermissions);
             _canDeleteUser = await IsGrantedAsync(IdentityPermissions.Users.Delete);
             _rowActionsReady = true;
             await InvokeAsync(StateHasChanged);
-
-            await RefreshGridAsync();
         }
     }
 

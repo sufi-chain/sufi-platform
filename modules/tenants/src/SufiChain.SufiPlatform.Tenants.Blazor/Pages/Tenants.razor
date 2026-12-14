@@ -43,7 +43,7 @@ else
 				<SbDataGrid TItem="TenantDto"
 							@ref="_gridRef"
 							ItemsProvider="LoadTenantsDataAsync"
-							Loading="IsOperationLoading(LoadingKeys.LoadTenants)"
+							Loading="@(_showInitialSkeleton || IsOperationLoading(LoadingKeys.LoadTenants))"
 							Striped="true"
 							Hoverable="true"
 							PageIndex="_pageIndex"
