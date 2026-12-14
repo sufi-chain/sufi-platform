@@ -18,6 +18,14 @@ namespace SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public.Tests;
 public class ChatMessageTimelineSourceTests
 {
     [Fact]
+    public void Timeline_module_url_is_root_absolute()
+    {
+        Assert.StartsWith("/_content/", ChatMessageTimelineJsInterop.ModuleUrl, StringComparison.Ordinal);
+        Assert.DoesNotContain("./_content/", ChatMessageTimelineJsInterop.ModuleUrl, StringComparison.Ordinal);
+        Assert.Contains("chat-message-timeline.js", ChatMessageTimelineJsInterop.ModuleUrl, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Empty_messenger_state_does_not_hide_parameter_messages()
     {
         var messages = CreateMessages(3);
