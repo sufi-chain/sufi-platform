@@ -981,23 +981,37 @@ public class ChatAgentOrchestratorAppService : SufiApplicationService, IChatAgen
 
     private void Finish(AgentRun run, string? result)
     {
-        var token = run.AcquireLease(WorkerId);
-        var stored = Fit(result);
-        if (!run.CompleteStep(1, stored, WorkerId, token, Clock.Now, GuidGenerator))
+        try
         {
-            throw new BusinessException(AIHooshvareErrorCodes.AgentRunNotSuspended);
+            var token = run.AcquireLease(WorkerId);
+            var stored = Fit(result);
+            if (!run.CompleteStep(1, stored, WorkerId, token, Clock.Now, GuidGenerator))
+            {
+                throw new BusinessException(AIHooshvareErrorCodes.AgentRunNotSuspended);
+            }
+        }
+        catch (Exception ex) when (ex is not BusinessException and not OperationCanceledException)
+        {
+            _logger.LogWarning(ex, "Chat agent audit was not recorded. The reply is kept.");
         }
     }
 
     private async Task SaveAsync(AgentRun run, bool insert)
     {
-        if (insert)
+        try
         {
-            await RunRepository.InsertAsync(run, autoSave: true);
-            return;
-        }
+            if (insert)
+            {
+                await RunRepository.InsertAsync(run, autoSave: true);
+                return;
+            }
 
-        await RunRepository.UpdateAsync(run, autoSave: true);
+            await RunRepository.UpdateAsync(run, autoSave: true);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _logger.LogWarning(ex, "Chat agent run was not saved. The reply is kept.");
+        }
     }
 
     private async Task<AgentRun?> FindRunByIdempotencyAsync(string idempotencyKey)
