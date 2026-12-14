@@ -4,6 +4,7 @@ using NSubstitute;
 using Shouldly;
 using SufiChain.SufiPlatform.HelpDesk.Ai;
 using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Search;
+using SufiChain.SufiPlatform.HelpDesk.Ticketing;
 using SufiChain.SufiPlatform.HelpDesk.Ticketing.Ai;
 using SufiChain.SufiPlatform.HelpDesk.Ticketing.Repositories;
 using SufiChain.SufiPlatform.HelpDesk.Ticketing.Tickets;
@@ -48,6 +49,8 @@ public class TicketSuggestReplyToolTextTests
         dto.UsedRag.ShouldBeTrue();
         dto.Suggestion.ShouldContain("Support view");
         dto.Suggestion.ShouldNotContain("search");
+        dto.Citations.Count.ShouldBe(1);
+        dto.Citations[0].Title.ShouldBe("Support view");
         await search.Received(1).SearchAsync(
             Arg.Is<KBSearchInput>(input => input.Query == "نمای پشتیبانی"));
     }
@@ -83,6 +86,21 @@ public class TicketSuggestReplyToolTextTests
         dto.Available.ShouldBeTrue();
         dto.UsedRag.ShouldBeFalse();
         dto.Suggestion.ShouldBe("Please restart the printer.");
+    }
+
+    [Fact]
+    public async Task SuggestReply_NoSearchHit_IsUnavailableInsteadOfABlankReply()
+    {
+        var ticket = Ticket();
+        var runtime = Runtime("""{ "search": "ticket" }""");
+        var app = Service(ticket, runtime, Search());
+
+        var dto = await app.SuggestReplyAsync(ticket.Id);
+
+        dto.Available.ShouldBeFalse();
+        dto.UnavailableReasonCode.ShouldBe(TicketingErrorCodes.SuggestReplyNoMatch);
+        dto.Suggestion.ShouldBeEmpty();
+        dto.Citations.ShouldBeEmpty();
     }
 
     private static Ticket Ticket()

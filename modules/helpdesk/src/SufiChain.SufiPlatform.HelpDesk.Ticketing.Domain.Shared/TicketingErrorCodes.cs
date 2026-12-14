@@ -58,6 +58,7 @@ public static class TicketingErrorCodes
     public const string AiTimedOut = Namespace + ":AiTimedOut";
     public const string AiFailed = Namespace + ":AiFailed";
     public const string KbDraftEmpty = Namespace + ":KbDraftEmpty";
+    public const string SuggestReplyNoMatch = Namespace + ":SuggestReplyNoMatch";
     public const string TicketNotResolved = Namespace + ":TicketNotResolved";
     public const string EventMetadataTooLong = Namespace + ":EventMetadataTooLong";
     public const string TicketNumberSequenceConflict = Namespace + ":TicketNumberSequenceConflict";

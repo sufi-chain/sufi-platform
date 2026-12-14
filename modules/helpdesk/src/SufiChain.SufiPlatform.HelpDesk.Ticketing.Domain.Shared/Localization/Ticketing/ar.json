@@ -184,6 +184,7 @@
     "SufiChain.SufiPlatform.HelpDesk.Ticketing:AiTimedOut": "لم يجب الذكاء الاصطناعي للتذاكر قبل انتهاء المهلة.",
     "SufiChain.SufiPlatform.HelpDesk.Ticketing:AiFailed": "فشل الذكاء الاصطناعي للتذاكر قبل الإجابة. تفاصيل الخطأ في سجل الخادم.",
     "SufiChain.SufiPlatform.HelpDesk.Ticketing:KbDraftEmpty": "لم يُنشأ مسودة لقاعدة المعرفة. لم يُرجع المساعد أي نص.",
+    "SufiChain.SufiPlatform.HelpDesk.Ticketing:SuggestReplyNoMatch": "لم يُعثر على مقال مطابق في قاعدة المعرفة.",
     "SufiChain.SufiPlatform.HelpDesk.Ticketing:TicketNotResolved": "لا يمكن إنشاء مسودة قاعدة المعرفة إلا من تذكرة محلولة أو مغلقة.",
     "SufiChain.SufiPlatform.HelpDesk.Ticketing:EventMetadataTooLong": "البيانات الوصفية لحدث التذكرة طويلة جداً.",
     "SufiChain.SufiPlatform.HelpDesk.Ticketing:TicketNumberSequenceConflict": "حدث تعارض في تسلسل أرقام التذاكر؛ يرجى إعادة المحاولة.",

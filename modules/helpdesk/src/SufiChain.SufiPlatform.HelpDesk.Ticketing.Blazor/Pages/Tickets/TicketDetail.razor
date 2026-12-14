@@ -289,7 +289,18 @@ else
             {
                 <SbCard>
                     <Header><SbHeading Level="6">@L["Ticketing:AiAssist"]</SbHeading></Header>
-                    <ChildContent><SbText>@_aiSuggestion</SbText></ChildContent>
+                    <ChildContent>
+                        <SbText>@_aiSuggestion</SbText>
+                        @if (_aiCitations.Count > 0)
+                        {
+                            <ul>
+                                @foreach (var citation in _aiCitations)
+                                {
+                                    <li>@citation.Title</li>
+                                }
+                            </ul>
+                        }
+                    </ChildContent>
                 </SbCard>
             }
 

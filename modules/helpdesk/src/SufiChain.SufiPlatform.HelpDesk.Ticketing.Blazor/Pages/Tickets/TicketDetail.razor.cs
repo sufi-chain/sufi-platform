@@ -694,22 +694,28 @@ public partial class TicketDetail : TicketingComponentBase
     {
         if (!_suggestAvailable)
         {
+            _aiSuggestion = AiReason(_suggestReason);
+            _aiCitations = [];
+            await Message.WarnAsync(_aiSuggestion);
             return;
         }
 
         await ExecuteWithLoadingAsync(async () =>
         {
            var result = await AiAppService.SuggestReplyAsync(TicketId);
-           _aiSuggestion = result.Suggestion;
            _aiUsedRag = result.UsedRag;
            _aiShowGrounding = true;
-           _aiCitations = result.Citations;
-           if (!result.Available)
+           _aiCitations = result.Citations ?? [];
+           if (!result.Available || string.IsNullOrWhiteSpace(result.Suggestion))
            {
                 _suggestAvailable = false;
                 _suggestReason = result.UnavailableReasonCode;
-                await Message.WarnAsync(AiReason(result.UnavailableReasonCode));
+                _aiSuggestion = AiReason(result.UnavailableReasonCode);
+                await Message.WarnAsync(_aiSuggestion);
+                return;
            }
+
+           _aiSuggestion = result.Suggestion;
        }, LoadingKeys.Suggest);
     }
 
