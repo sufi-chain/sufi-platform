@@ -130,10 +130,10 @@ public class OpenRouterMcpToolDecisionGateTests
             new Dictionary<string, object?>());
 
         reason.ShouldBeNull();
-        var state = JsonSerializer.Serialize(captured!.State);
-        state.ShouldContain("هر روز ساعت ۹");
-        state.ShouldContain(agentId.ToString("D"));
-        state.ShouldContain(projectId.ToString("D"));
+        using var state = JsonDocument.Parse(JsonSerializer.Serialize(captured!.State));
+        state.RootElement.GetProperty("userText").GetString().ShouldContain("هر روز ساعت ۹");
+        state.RootElement.GetProperty("agentProfileId").GetString().ShouldBe(agentId.ToString("D"));
+        state.RootElement.GetProperty("projectId").GetString().ShouldBe(projectId.ToString("D"));
     }
 
     [Fact]
