@@ -26,6 +26,8 @@ namespace SufiChain.SufiPlatform.SufiCom.Chat.Sessions;
 [Authorize]
 public class ChatSessionAppService : ChatAppService, IChatSessionAppService
 {
+    public const int InboxCandidateLimit = 200;
+
     protected IChatSessionRepository SessionRepository { get; }
     protected IChatParticipantRepository ParticipantRepository { get; }
     protected ChatSessionManager SessionManager { get; }
@@ -112,6 +114,16 @@ public class ChatSessionAppService : ChatAppService, IChatSessionAppService
         if (CurrentUser.Id is Guid creatorId)
         {
             session.AssignCreator(creatorId);
+            if (input.ConversationKind == ConversationKind.Assistant &&
+                input.AccessMode == AccessMode.PublicAuthenticated &&
+                input.Participants.All(item => item.UserId != creatorId))
+            {
+                input.Participants.Add(new AddChatParticipantInput
+                {
+                    UserId = creatorId,
+                    ParticipantKind = ChatMessageSenderKind.Visitor
+                });
+            }
         }
 
         await SessionRepository.InsertAsync(session, autoSave: true);
@@ -123,7 +135,17 @@ public class ChatSessionAppService : ChatAppService, IChatSessionAppService
 
         await PublishSessionCreatedAsync(session);
         var sessionDto = await MapWithParticipantsAsync(session);
-        await RealtimeNotifier.NotifySessionUpdatedAsync(sessionDto);
+        try
+        {
+            await RealtimeNotifier.NotifySessionUpdatedAsync(sessionDto);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            // The row is already saved. A realtime failure must not roll the session
+            // back or surface as "An error occurred" on the assistant deep link.
+            Logger.LogWarning(exception, "Chat session {SessionId} was created but the inbox notification failed.", session.Id);
+        }
+
         return sessionDto;
     }
 
@@ -242,6 +264,13 @@ public class ChatSessionAppService : ChatAppService, IChatSessionAppService
             return new PagedResultDto<ChatSessionListDto>(0, new List<ChatSessionListDto>());
         }
 
+        // The inbox only shows one page. Loading every historical session (and then a
+        // participant query per row) is what hung a reload after an assistant deep link.
+        var candidateLimit = Math.Clamp(
+            Math.Max(input.SkipCount, 0) + Math.Max(input.MaxResultCount, 1),
+            1,
+            InboxCandidateLimit);
+
         var participantSessions = await SessionRepository.GetSessionsForParticipantAsync(
             CurrentTenant.Id,
             CurrentUser.Id,
@@ -252,7 +281,7 @@ public class ChatSessionAppService : ChatAppService, IChatSessionAppService
             origin: input.Origin,
             externalOrchestration: input.ExternalOrchestration,
             skipCount: 0,
-            maxResultCount: int.MaxValue);
+            maxResultCount: candidateLimit);
 
         var ownedSessions = await SessionRepository.GetSessionsOwnedByUserAsync(
             CurrentTenant.Id,
@@ -264,7 +293,7 @@ public class ChatSessionAppService : ChatAppService, IChatSessionAppService
             input.Origin,
             input.ExternalOrchestration,
             skipCount: 0,
-            maxResultCount: int.MaxValue);
+            maxResultCount: candidateLimit);
 
         var allSessions = participantSessions
             .Concat(ownedSessions)

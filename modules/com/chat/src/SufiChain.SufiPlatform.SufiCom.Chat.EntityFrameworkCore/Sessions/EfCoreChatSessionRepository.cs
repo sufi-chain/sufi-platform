@@ -76,6 +76,7 @@ public class EfCoreChatSessionRepository : EfCoreRepository<ISufiComChatDbContex
             .WhereIf(conversationKind.HasValue, session => session.ConversationKind == conversationKind)
             .WhereIf(accessMode.HasValue, session => session.AccessMode == accessMode)
             .OrderByDescending(x => x.LastMessageTime ?? x.CreationTime)
+            .Take(CandidateWindow(skipCount, maxResultCount))
             .ToListAsync(GetCancellationToken(cancellationToken));
 
         return candidates
@@ -107,6 +108,7 @@ public class EfCoreChatSessionRepository : EfCoreRepository<ISufiComChatDbContex
             .WhereIf(conversationKind.HasValue, session => session.ConversationKind == conversationKind)
             .WhereIf(accessMode.HasValue, session => session.AccessMode == accessMode)
             .OrderByDescending(session => session.LastMessageTime ?? session.CreationTime)
+            .Take(CandidateWindow(skipCount, maxResultCount))
             .ToListAsync(GetCancellationToken(cancellationToken));
 
         return candidates
@@ -187,5 +189,16 @@ public class EfCoreChatSessionRepository : EfCoreRepository<ISufiComChatDbContex
                    && metadata.ConnectionId == connectionId
                    && string.Equals(metadata.ExternalThreadId, externalThreadId, StringComparison.Ordinal);
         });
+    }
+
+    /// <summary>
+    /// Newest rows only. Extra-property filters run in memory after this window.
+    /// </summary>
+    private static int CandidateWindow(int skipCount, int maxResultCount)
+    {
+        var skip = Math.Max(skipCount, 0);
+        var take = maxResultCount <= 0 ? 1 : maxResultCount;
+        var window = skip + take;
+        return window <= 0 ? 1 : Math.Min(window, 200);
     }
 }
