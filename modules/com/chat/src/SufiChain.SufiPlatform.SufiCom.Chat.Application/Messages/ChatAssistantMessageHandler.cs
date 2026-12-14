@@ -663,7 +663,7 @@ public class ChatAssistantMessageHandler :
 
                                 eventData.SessionId,
 
-                                eventData.Id,
+                                ChatAssistantReplyIdentity.OperationId(eventData.MessageId, eventData.Id),
 
                                 agentTurn.AssistantBody,
 
@@ -898,7 +898,7 @@ public class ChatAssistantMessageHandler :
 
                         eventData.SessionId,
 
-                        eventData.Id,
+                        ChatAssistantReplyIdentity.OperationId(eventData.MessageId, eventData.Id),
 
                         aiResponse.Message ?? string.Empty,
 
@@ -1579,7 +1579,17 @@ public class ChatAssistantMessageHandler :
             return;
         }
 
-        var created = (await MessageManager.SaveAssistantTranscriptAsync(sessionId, assistantBody, operationId == Guid.Empty ? Guid.NewGuid() : operationId, webSources, isAuthorizedOperator: true)).Messages;
+        var saved = await MessageManager.SaveAssistantTranscriptAsync(sessionId, assistantBody, operationId == Guid.Empty ? Guid.NewGuid() : operationId, webSources, isAuthorizedOperator: true);
+        if (saved.AlreadyStored)
+        {
+            Logger.LogInformation(
+                "Chat assistant reply already stored for this user message. SessionId={SessionId} OperationId={OperationId}",
+                sessionId,
+                operationId);
+            return;
+        }
+
+        var created = saved.Messages;
 
         if (created.Count == 0)
 

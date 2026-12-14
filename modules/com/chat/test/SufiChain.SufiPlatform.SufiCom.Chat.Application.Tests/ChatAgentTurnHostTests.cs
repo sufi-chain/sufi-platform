@@ -37,6 +37,20 @@ public class ChatAgentTurnHostTests
     }
 
     [Fact]
+    public void A_retried_event_uses_the_user_message_id_as_the_reply_operation()
+    {
+        var messageId = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+        var eventId = Guid.Parse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb");
+        ChatAssistantReplyIdentity.OperationId(messageId, eventId).ShouldBe(messageId);
+        ChatAssistantReplyIdentity.OperationId(Guid.Empty, eventId).ShouldBe(eventId);
+
+        var handler = File.ReadAllText(FindHandler());
+        var uses = handler.Split("ChatAssistantReplyIdentity.OperationId").Length - 1;
+        uses.ShouldBe(2);
+        handler.ShouldContain("saved.AlreadyStored");
+    }
+
+    [Fact]
     public void The_turn_handler_returns_before_it_claims_the_event()
     {
         var handler = File.ReadAllText(FindHandler());
