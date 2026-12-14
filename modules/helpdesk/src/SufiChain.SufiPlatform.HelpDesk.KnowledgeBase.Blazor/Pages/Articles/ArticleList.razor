@@ -121,6 +121,7 @@
                         PageSizeChanged="@OnPageSizeChangedAsync"
                         KeySelector="@(item => item.Id.ToString())"
                         ShowFilterRow="true"
+                        OptionLocalizer="@L"
                         ShowColumnChooser="true">
                 <ChildContent>
                     <SbColumn TItem="KBArticleListDto" Title="@L["Actions"]" MinWidth="220px" Sortable="false">

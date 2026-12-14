@@ -248,6 +248,8 @@
     "RenameSession:Hint": "أعط هذه المحادثة اسماً قصيراً لتمييزها عن الجلسات الأخرى.",
     "RenameSession:Suggest": "اقتراح من الرسالة الأولى",
     "SessionStatus:Open": "مفتوحة",
+    "ChatSessionStatus:Open": "مفتوحة",
+    "ChatSessionStatus:Closed": "مغلقة",
     "SessionStatus:Closed": "مغلقة",
     "ConversationKind:Direct": "مباشرة",
     "ConversationKind:Group": "مجموعة",

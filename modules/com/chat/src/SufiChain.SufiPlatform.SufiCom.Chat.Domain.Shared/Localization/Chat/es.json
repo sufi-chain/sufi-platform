@@ -472,6 +472,10 @@
 
     "SessionStatus:Open": "Abierta",
 
+    "ChatSessionStatus:Open": "Abierta",
+
+    "ChatSessionStatus:Closed": "Cerrada",
+
     "SessionStatus:Closed": "Cerrada",
 
     "ConversationKind:Direct": "Directa",

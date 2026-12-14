@@ -164,6 +164,7 @@
 												TotalCount="_memberTotalCount"
 												PageIndexChanged="OnMemberPageIndexChangedAsync"
                         ShowFilterRow="true"
+                        OptionLocalizer="@L"
                         ShowColumnChooser="true">
 										<SbColumn TItem="OrganizationUnitMemberDto" Title="@L["UserName"]">
 											<CellTemplate Context="cellContext">
@@ -220,6 +221,7 @@
 												TotalCount="_roleTotalCount"
 												PageIndexChanged="OnRolePageIndexChangedAsync"
                         ShowFilterRow="true"
+                        OptionLocalizer="@L"
                         ShowColumnChooser="true">
 										<SbColumn TItem="OrganizationUnitRoleDto" Title="@L["RoleName"]">
 											<CellTemplate Context="cellContext">
@@ -359,6 +361,7 @@
 								<SbDataGrid TItem="OrganizationUnitMemberDto" @ref="_membersGridRefMobile" ItemsProvider="LoadMembersDataAsync" Loading="IsOperationLoading(LoadingKeys.LoadMembers)" Striped="true" Hoverable="true"
 											PageIndex="_memberPageIndex" PageSize="_memberPageSize" TotalCount="_memberTotalCount" PageIndexChanged="OnMemberPageIndexChangedAsync"
                         ShowFilterRow="true"
+                        OptionLocalizer="@L"
                         ShowColumnChooser="true">
 									<SbColumn TItem="OrganizationUnitMemberDto" Title="@L["UserName"]">
 										<CellTemplate Context="cellContext">@cellContext.Item.UserName</CellTemplate>
@@ -395,6 +398,7 @@
 								<SbDataGrid TItem="OrganizationUnitRoleDto" @ref="_rolesGridRefMobile" ItemsProvider="LoadRolesDataAsync" Loading="IsOperationLoading(LoadingKeys.LoadRoles)" Striped="true" Hoverable="true"
 											PageIndex="_rolePageIndex" PageSize="_rolePageSize" TotalCount="_roleTotalCount" PageIndexChanged="OnRolePageIndexChangedAsync"
                         ShowFilterRow="true"
+                        OptionLocalizer="@L"
                         ShowColumnChooser="true">
 									<SbColumn TItem="OrganizationUnitRoleDto" Title="@L["RoleName"]">
 										<CellTemplate Context="cellContext">

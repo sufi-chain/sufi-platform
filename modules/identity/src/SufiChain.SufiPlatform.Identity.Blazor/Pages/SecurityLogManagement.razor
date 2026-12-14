@@ -85,6 +85,7 @@
 						PageIndexChanged="OnPageIndexChangedAsync"
 						KeySelector="@(item => item.Id.ToString())"
                         ShowFilterRow="true"
+                        OptionLocalizer="@L"
                         ShowColumnChooser="true"
                         SelectionMode="SbSelectionMode.MultipleRows">
 				<SbColumn TItem="SecurityLogListItemDto" Title="@L["Time"]" MinWidth="160px">

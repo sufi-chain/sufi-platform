@@ -113,6 +113,7 @@
 						PageIndexChanged="OnPageIndexChangedAsync"
 						KeySelector="@(item => item.Id.ToString())"
                         ShowFilterRow="true"
+                        OptionLocalizer="@L"
                         ShowColumnChooser="true"
                         SelectionMode="SbSelectionMode.MultipleRows">
 				<SbColumn TItem="BackgroundJobListItemDto" Title="@L["Actions"]" MinWidth="140px">

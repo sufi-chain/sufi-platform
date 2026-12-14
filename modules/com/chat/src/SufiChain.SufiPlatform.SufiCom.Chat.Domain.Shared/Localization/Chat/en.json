@@ -252,6 +252,8 @@
     "RenameSession:Hint": "Give this conversation a short name so you can tell it apart from other sessions.",
     "RenameSession:Suggest": "Suggest from first message",
     "SessionStatus:Open": "Open",
+    "ChatSessionStatus:Open": "Open",
+    "ChatSessionStatus:Closed": "Closed",
     "SessionStatus:Closed": "Closed",
     "ConversationKind:Direct": "Direct",
     "ConversationKind:Group": "Group",

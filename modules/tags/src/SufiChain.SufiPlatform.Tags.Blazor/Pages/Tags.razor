@@ -35,6 +35,7 @@
                             PageIndexChanged="OnPageIndexChangedAsync"
                             KeySelector="@(item => item.Id.ToString())"
                         ShowFilterRow="true"
+                        OptionLocalizer="@L"
                         ShowColumnChooser="true"
                         SelectionMode="SbSelectionMode.MultipleRows">
                     <SbColumn TItem="TagDto" Title="@L["Actions"]" MinWidth="152px" Sortable="false">

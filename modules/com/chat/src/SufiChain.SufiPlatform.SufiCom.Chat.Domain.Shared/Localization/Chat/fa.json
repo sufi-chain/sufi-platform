@@ -248,6 +248,8 @@
     "RenameSession:Hint": "یک نام کوتاه بگذارید تا این گفتگو را از نشست‌های دیگر تشخیص دهید.",
     "RenameSession:Suggest": "پیشنهاد از اولین پیام",
     "SessionStatus:Open": "باز",
+    "ChatSessionStatus:Open": "باز",
+    "ChatSessionStatus:Closed": "بسته",
     "SessionStatus:Closed": "بسته",
     "ConversationKind:Direct": "مستقیم",
     "ConversationKind:Group": "گروهی",

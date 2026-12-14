@@ -21,6 +21,7 @@
     <SbCard><ChildContent>
         <SbDataGrid TItem="PaymentDto" @ref="_grid" ItemsProvider="@LoadAsync" Loading="@IsOperationLoading(LoadingKeys.Load)" PageIndex="@_pageIndex" PageSize="@_pageSize" PageSizeOptions="@(new[] { 5, 10, 20, 25, 50, 100 })" TotalCount="@_totalCount" PageIndexChanged="@OnPageChangedAsync" PageSizeChanged="@OnPageSizeChangedAsync" KeySelector="@(item => item.Id.ToString())"
                         ShowFilterRow="true"
+                        OptionLocalizer="@L"
                         ShowColumnChooser="true"
                         SelectionMode="SbSelectionMode.None"
                         EmptyText="@L["Payments:NoPayments"]">

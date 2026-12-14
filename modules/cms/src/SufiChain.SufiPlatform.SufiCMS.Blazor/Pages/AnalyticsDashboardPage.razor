@@ -92,6 +92,7 @@ else
                             Loading="@IsLoading"
                             KeySelector="@(item => item.PeriodStart.ToString("O"))"
                             ShowFilterRow="true"
+                            OptionLocalizer="@L"
                             ShowColumnChooser="true"
                             SelectionMode="SbSelectionMode.MultipleRows">
                     <ChildContent>
@@ -135,6 +136,7 @@ else
                             Loading="@IsLoading"
                             KeySelector="@(item => item.Route)"
                         ShowFilterRow="true"
+                        OptionLocalizer="@L"
                         ShowColumnChooser="true"
                         SelectionMode="SbSelectionMode.MultipleRows">
                     <ChildContent>

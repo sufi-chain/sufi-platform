@@ -1,75 +1,151 @@
-@namespace SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Components
-@inherits AIHooshvarePublicComponentBase
-
-<SbStack Gap="3">
-    <SbHeading Level="6">@L["Hooshvare:TurnHistory"]</SbHeading>
-    @if (Turns.Count == 0)
-    {
-        <SbEmptyState Title="@L["Hooshvare:NoTurns"]"
-                      Description="@(ShowAttributionHint ? L["Hooshvare:TurnsAttributionHint"].Value : null)" />
-    }
-    else
-    {
-        <SbDataGrid TItem="HooshvareContextTurnDto"
-                    Items="@Turns"
-                    Striped="true"
-                    Hoverable="true"
-                    KeySelector="@(item => item.Id.ToString())"
-                        ShowFilterRow="true"
-                        ShowColumnChooser="true"
-                        SelectionMode="SbSelectionMode.MultipleRows">
-            <ChildContent>
-                <SbColumn TItem="HooshvareContextTurnDto" Field="CreationTime" Title="@L["Hooshvare:Time"]" MinWidth="160px" Filterable="true" Sortable="true">
-                    <CellTemplate Context="cellContext">
-                        <SbText Variant="SbTextVariant.BodySmall">
-                            @cellContext.Item.CreationTime.ToString("yyyy-MM-dd HH:mm:ss")
-                        </SbText>
-                    </CellTemplate>
-                </SbColumn>
-                <SbColumn TItem="HooshvareContextTurnDto" Field="Model" Title="@L["Hooshvare:Model"]" MinWidth="180px" Filterable="true" Sortable="true">
-                    <CellTemplate Context="cellContext">
-                        <SbText Variant="SbTextVariant.BodySmall">@(cellContext.Item.Model ?? "—")</SbText>
-                    </CellTemplate>
-                </SbColumn>
-                <SbColumn TItem="HooshvareContextTurnDto" Field="UsedWebResearch" Title="@L["Hooshvare:UsedWebResearch"]" MinWidth="100px">
-                    <CellTemplate Context="cellContext">
-                        <SbText>@(cellContext.Item.UsedWebResearch ? cellContext.Item.WebSourceCount.ToString() : L["Hooshvare:No"].Value)</SbText>
-                    </CellTemplate>
-                </SbColumn>
-                <SbColumn TItem="HooshvareContextTurnDto" Field="UsedRag" Title="@L["Hooshvare:UsedRag"]" MinWidth="90px" Filterable="true" Sortable="true">
-                    <CellTemplate Context="cellContext">
-                        <SbBadge Color="@(cellContext.Item.UsedRag ? SbColor.Success : SbColor.Muted)">
-                            @(cellContext.Item.UsedRag ? L["Hooshvare:Yes"] : L["Hooshvare:No"])
-                        </SbBadge>
-                    </CellTemplate>
-                </SbColumn>
-                <SbColumn TItem="HooshvareContextTurnDto" Field="UsedMcp" Title="@L["Hooshvare:UsedMcp"]" MinWidth="90px" Filterable="true" Sortable="true">
-                    <CellTemplate Context="cellContext">
-                        <SbBadge Color="@(cellContext.Item.UsedMcp ? SbColor.Success : SbColor.Muted)">
-                            @(cellContext.Item.UsedMcp ? L["Hooshvare:Yes"] : L["Hooshvare:No"])
-                        </SbBadge>
-                    </CellTemplate>
-                </SbColumn>
-                <SbColumn TItem="HooshvareContextTurnDto" Field="DurationMs" Title="@L["Hooshvare:DurationMs"]" MinWidth="110px" Filterable="true" Sortable="true">
-                    <CellTemplate Context="cellContext">
-                        <SbText Variant="SbTextVariant.BodySmall">@cellContext.Item.DurationMs</SbText>
-                    </CellTemplate>
-                </SbColumn>
-                <SbColumn TItem="HooshvareContextTurnDto" Field="Status" Title="@L["Hooshvare:Status"]" MinWidth="110px" Filterable="true" Sortable="true">
-                    <CellTemplate Context="cellContext">
-                        <SbChip Size="SbSize.Sm"
-                                Color="@(string.Equals(cellContext.Item.Status, "Success", StringComparison.OrdinalIgnoreCase) ? SbColor.Success : SbColor.Danger)">
-                            @cellContext.Item.Status
-                        </SbChip>
-                    </CellTemplate>
-                </SbColumn>
-            </ChildContent>
-        </SbDataGrid>
-        @if (ShowAttributionHint)
-        {
-            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
-                @L["Hooshvare:TurnsAttributionHint"]
-            </SbText>
-        }
-    }
-</SbStack>
+@namespace SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Components
+
+@inherits AIHooshvarePublicComponentBase
+
+
+
+<SbStack Gap="3">
+
+    <SbHeading Level="6">@L["Hooshvare:TurnHistory"]</SbHeading>
+
+    @if (Turns.Count == 0)
+
+    {
+
+        <SbEmptyState Title="@L["Hooshvare:NoTurns"]"
+
+                      Description="@(ShowAttributionHint ? L["Hooshvare:TurnsAttributionHint"].Value : null)" />
+
+    }
+
+    else
+
+    {
+
+        <SbDataGrid TItem="HooshvareContextTurnDto"
+
+                    Items="@Turns"
+
+                    Striped="true"
+
+                    Hoverable="true"
+
+                    KeySelector="@(item => item.Id.ToString())"
+
+                        ShowFilterRow="true"
+                        OptionLocalizer="@L"
+
+                        ShowColumnChooser="true"
+
+                        SelectionMode="SbSelectionMode.MultipleRows">
+
+            <ChildContent>
+
+                <SbColumn TItem="HooshvareContextTurnDto" Field="CreationTime" Title="@L["Hooshvare:Time"]" MinWidth="160px" Filterable="true" Sortable="true">
+
+                    <CellTemplate Context="cellContext">
+
+                        <SbText Variant="SbTextVariant.BodySmall">
+
+                            @cellContext.Item.CreationTime.ToString("yyyy-MM-dd HH:mm:ss")
+
+                        </SbText>
+
+                    </CellTemplate>
+
+                </SbColumn>
+
+                <SbColumn TItem="HooshvareContextTurnDto" Field="Model" Title="@L["Hooshvare:Model"]" MinWidth="180px" Filterable="true" Sortable="true">
+
+                    <CellTemplate Context="cellContext">
+
+                        <SbText Variant="SbTextVariant.BodySmall">@(cellContext.Item.Model ?? "—")</SbText>
+
+                    </CellTemplate>
+
+                </SbColumn>
+
+                <SbColumn TItem="HooshvareContextTurnDto" Field="UsedWebResearch" Title="@L["Hooshvare:UsedWebResearch"]" MinWidth="100px">
+
+                    <CellTemplate Context="cellContext">
+
+                        <SbText>@(cellContext.Item.UsedWebResearch ? cellContext.Item.WebSourceCount.ToString() : L["Hooshvare:No"].Value)</SbText>
+
+                    </CellTemplate>
+
+                </SbColumn>
+
+                <SbColumn TItem="HooshvareContextTurnDto" Field="UsedRag" Title="@L["Hooshvare:UsedRag"]" MinWidth="90px" Filterable="true" Sortable="true">
+
+                    <CellTemplate Context="cellContext">
+
+                        <SbBadge Color="@(cellContext.Item.UsedRag ? SbColor.Success : SbColor.Muted)">
+
+                            @(cellContext.Item.UsedRag ? L["Hooshvare:Yes"] : L["Hooshvare:No"])
+
+                        </SbBadge>
+
+                    </CellTemplate>
+
+                </SbColumn>
+
+                <SbColumn TItem="HooshvareContextTurnDto" Field="UsedMcp" Title="@L["Hooshvare:UsedMcp"]" MinWidth="90px" Filterable="true" Sortable="true">
+
+                    <CellTemplate Context="cellContext">
+
+                        <SbBadge Color="@(cellContext.Item.UsedMcp ? SbColor.Success : SbColor.Muted)">
+
+                            @(cellContext.Item.UsedMcp ? L["Hooshvare:Yes"] : L["Hooshvare:No"])
+
+                        </SbBadge>
+
+                    </CellTemplate>
+
+                </SbColumn>
+
+                <SbColumn TItem="HooshvareContextTurnDto" Field="DurationMs" Title="@L["Hooshvare:DurationMs"]" MinWidth="110px" Filterable="true" Sortable="true">
+
+                    <CellTemplate Context="cellContext">
+
+                        <SbText Variant="SbTextVariant.BodySmall">@cellContext.Item.DurationMs</SbText>
+
+                    </CellTemplate>
+
+                </SbColumn>
+
+                <SbColumn TItem="HooshvareContextTurnDto" Field="Status" Title="@L["Hooshvare:Status"]" MinWidth="110px" Filterable="true" Sortable="true">
+
+                    <CellTemplate Context="cellContext">
+
+                        <SbChip Size="SbSize.Sm"
+
+                                Color="@(string.Equals(cellContext.Item.Status, "Success", StringComparison.OrdinalIgnoreCase) ? SbColor.Success : SbColor.Danger)">
+
+                            @cellContext.Item.Status
+
+                        </SbChip>
+
+                    </CellTemplate>
+
+                </SbColumn>
+
+            </ChildContent>
+
+        </SbDataGrid>
+
+        @if (ShowAttributionHint)
+
+        {
+
+            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
+
+                @L["Hooshvare:TurnsAttributionHint"]
+
+            </SbText>
+
+        }
+
+    }
+
+</SbStack>
+
