@@ -11,6 +11,7 @@ using SufiChain.SufiPlatform.SufiCMS.Blazor.Components.Hooshvare;
 using SufiChain.SufiPlatform.SufiCMS.PendingActions;
 using SufiChain.SufiPlatform.SufiCom.Chat.Messages;
 using SufiChain.SufiPlatform.SufiCom.Chat.Sessions;
+using Volo.Abp.Data;
 using Xunit;
 
 namespace SufiChain.SufiPlatform.SufiCMS.Public.Tests;
@@ -179,6 +180,28 @@ public class CmsHooshvarePageScopeTests
             "failed");
 
         await sessions.Received(1).CreateAsync(Arg.Any<CreateChatSessionInput>());
+    }
+
+    [Fact]
+    public void Assistant_title_uses_the_localized_name_and_the_entity_title()
+    {
+        var extra = new ExtraPropertyDictionary
+        {
+            [AssistantSessionProperties.HooshvareKey] = "SufiCMS:Writer",
+            [AssistantSessionProperties.EntityType] = "CmsPage",
+            [AssistantSessionProperties.EntityId] = Guid.NewGuid().ToString("D"),
+            [AssistantSessionProperties.EntityTitle] = "About us"
+        };
+
+        AssistantSessionProperties.Format(extra, "SufiCMS:Writer", key =>
+                key == "Hooshvare:SufiCMS:Writer:DisplayName" ? "نویسنده" : null)
+            .ShouldBe("نویسنده · About us");
+
+        AssistantSessionProperties.Format(new ExtraPropertyDictionary
+        {
+            [AssistantSessionProperties.HooshvareKey] = "SufiCMS:Writer"
+        }, "SufiCMS:Writer", key => key == "Hooshvare:SufiCMS:Writer:DisplayName" ? "نویسنده" : null)
+            .ShouldBe("نویسنده");
     }
 
     private static ChatSessionListDto Session(Guid id, Guid pageId, DateTime activity)

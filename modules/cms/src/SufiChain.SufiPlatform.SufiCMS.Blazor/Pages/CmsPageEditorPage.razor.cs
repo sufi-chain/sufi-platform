@@ -694,6 +694,10 @@ public partial class CmsPageEditorPage : CMSComponentBase, IAsyncDisposable
             [SufiCMSHooshvareKeys.Context.PageId] = Id.ToString("D"),
             [SufiCMSHooshvareKeys.Context.Culture] = Culture
         };
+        if (!string.IsNullOrWhiteSpace(Variant?.Title))
+        {
+            context["pageTitle"] = Variant.Title;
+        }
 
         if (Page != null)
         {

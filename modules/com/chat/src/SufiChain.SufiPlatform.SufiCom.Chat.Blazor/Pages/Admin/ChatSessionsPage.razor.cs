@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Localization;
 using SufiChain.SufiPlatform.SufiCom.Chat.Permissions;
 using SufiChain.SufiPlatform.SufiCom.Chat.Sessions;
 using SufiChain.SufiBlazor.Components;
@@ -151,6 +152,12 @@ public partial class ChatSessionsPage : ChatComponentBase
     {
         NavigationManager.NavigateTo($"/panel/admin/communications/chat/sessions/{sessionId}");
     }
+
+    [Inject]
+    protected IStringLocalizerFactory LocalizerFactory { get; set; } = default!;
+
+    protected virtual string SessionTitle(ChatSessionListDto session) =>
+        AssistantSessionTitle.Format(session, L, LocalizerFactory);
 
     protected virtual string ContactLabel(ChatSessionListDto session)
     {

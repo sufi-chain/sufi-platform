@@ -127,9 +127,9 @@
                     </SbColumn>
                     <SbColumn TItem="ChatSessionListDto" Field="Title" Title="@L["Title"]" Sortable="true" Filterable="true">
                         <CellTemplate Context="cellContext">
-                            @(string.IsNullOrWhiteSpace(cellContext.Item.Title)
+                            @(string.IsNullOrWhiteSpace(SessionTitle(cellContext.Item))
                                 ? (MarkupString)$"<span class=\"text-muted\">{L["Untitled"]}</span>"
-                                : (MarkupString)System.Net.WebUtility.HtmlEncode(cellContext.Item.Title))
+                                : (MarkupString)System.Net.WebUtility.HtmlEncode(SessionTitle(cellContext.Item)))
                         </CellTemplate>
                     </SbColumn>
                     <SbColumn TItem="ChatSessionListDto" Field="ConversationKind" Title="@L["ConversationKind"]" Sortable="true" MinWidth="140px" Filterable="true">

@@ -75,6 +75,8 @@ public class CmsHooshvareConversation : IDisposable
     public bool AllowComposerAudio { get; private set; }
     public bool AllowComposerAttachment { get; private set; }
     public bool AllowComposerContext { get; private set; }
+
+    public string? HooshvareDisplayName { get; private set; }
     public bool IsInitialized { get; private set; }
     public Guid? SessionId { get; private set; }
 
@@ -222,6 +224,7 @@ public class CmsHooshvareConversation : IDisposable
         AllowComposerAudio = catalog.AllowComposerAudio;
         AllowComposerAttachment = catalog.AllowComposerAttachment;
         AllowComposerContext = catalog.AllowComposerContext;
+        HooshvareDisplayName = catalog.DisplayName;
         await RestorePersistedTranscriptAsync();
         await ApplyComposerCapabilitiesAsync();
         IsInitialized = true;
@@ -257,7 +260,7 @@ public class CmsHooshvareConversation : IDisposable
 
         await InitializeAsync();
         // sufi-chain#340: open the chat session before the turn, so proposals are stored under the chat SessionId.
-        await EnsureComposerSessionAsync(force: true);
+        await EnsureComposerSessionAsync(force: true, context);
         // The proposals of this turn carry this id even if the runtime answers with another session.
         var turnConversationId = ConversationId;
         CreatedPageId = null;
@@ -696,7 +699,7 @@ public class CmsHooshvareConversation : IDisposable
         return Guid.TryParse(Convert.ToString(value), out var stored) && stored == pageId;
     }
 
-    private async Task EnsureComposerSessionAsync(bool force = false)
+    private async Task EnsureComposerSessionAsync(bool force = false, IDictionary<string, string>? context = null)
     {
         if (SessionId.HasValue || (!force && !NeedsComposerSession))
         {
@@ -705,12 +708,34 @@ public class CmsHooshvareConversation : IDisposable
 
         try
         {
+            var entityTitle = context != null && context.TryGetValue("pageTitle", out var title)
+                ? title
+                : null;
+            var extra = new Volo.Abp.Data.ExtraPropertyDictionary
+            {
+                [AssistantSessionProperties.HooshvareKey] = HooshvareKey,
+                [AssistantSessionProperties.HooshvareNameKey] = AssistantSessionProperties.DisplayNameKey(HooshvareKey)
+            };
+            if (!string.IsNullOrWhiteSpace(HooshvareDisplayName) && !HooshvareDisplayName.Contains(':'))
+            {
+                extra[AssistantSessionProperties.HooshvareName] = HooshvareDisplayName.Trim();
+            }
+            if (PageId is Guid pageId)
+            {
+                extra[SessionPageIdKey] = pageId.ToString("D");
+                extra[AssistantSessionProperties.EntityType] = "CmsPage";
+                extra[AssistantSessionProperties.EntityId] = pageId.ToString("D");
+            }
+
+            if (!string.IsNullOrWhiteSpace(entityTitle))
+            {
+                extra[AssistantSessionProperties.EntityTitle] = entityTitle.Trim();
+            }
+
             var session = await _sessions.CreateAsync(new CreateChatSessionInput
             {
-                ExtraProperties = PageId is Guid pageId
-                    ? new Volo.Abp.Data.ExtraPropertyDictionary { [SessionPageIdKey] = pageId.ToString("D") }
-                    : new Volo.Abp.Data.ExtraPropertyDictionary(),
-                Title = HooshvareKey,
+                ExtraProperties = extra,
+                Title = AssistantSessionProperties.Format(extra, HooshvareKey, _ => null),
                 AccessMode = AccessMode.Internal,
                 ConversationKind = ConversationKind.Assistant,
                 ChannelOrigin = ChannelOrigin.Admin,
