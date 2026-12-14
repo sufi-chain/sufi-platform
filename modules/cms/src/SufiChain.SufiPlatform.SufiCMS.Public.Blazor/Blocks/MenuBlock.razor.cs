@@ -24,8 +24,11 @@ public partial class MenuBlock : CmsBlockComponentBase
 
     protected IReadOnlyList<MenuLink> Items { get; private set; } = Array.Empty<MenuLink>();
 
+    private HashSet<string> _publishedOptionalPages = new(StringComparer.OrdinalIgnoreCase);
+
     protected override async Task OnParametersSetAsync()
     {
+        _publishedOptionalPages = await LoadPublishedOptionalPagesAsync();
         var name = Attr("name");
         if (name != null)
         {
@@ -80,7 +83,44 @@ public partial class MenuBlock : CmsBlockComponentBase
         }
 
         EnsureVisibleMenu();
+        Items = WithoutUnpublishedOptionalPages(Items);
     }
+
+    private async Task<HashSet<string>> LoadPublishedOptionalPagesAsync()
+    {
+        var published = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var slug in CmsPublicMenuLinks.OptionalPageSlugs)
+        {
+            try
+            {
+                var page = await PublicCms.GetPageAsync(new GetPublishedPageInput
+                {
+                    Slug = slug,
+                    Kind = PageKind.Page,
+                    Culture = Culture
+                });
+                if (page != null)
+                {
+                    published.Add(slug);
+                }
+            }
+            catch (Exception exception)
+            {
+                Logger.LogDebug(exception, "SufiCMS menu could not check published page {Slug}", slug);
+            }
+        }
+
+        return published;
+    }
+
+    private IReadOnlyList<MenuLink> WithoutUnpublishedOptionalPages(IEnumerable<MenuLink> items) =>
+        items.Where(item =>
+            {
+                var slug = CmsPublicMenuLinks.OptionalPageSlug(item.Url);
+                return slug == null || _publishedOptionalPages.Contains(slug);
+            })
+            .Select(item => item with { Children = WithoutUnpublishedOptionalPages(item.Children) })
+            .ToList();
 
     private static IReadOnlyList<MenuLink> WithoutAnchors(IEnumerable<MenuLink> items) =>
         items.Where(item => !CmsPublicMenuLinks.IsInPageAnchor(item.Url))
@@ -109,13 +149,22 @@ public partial class MenuBlock : CmsBlockComponentBase
             return;
         }
 
-        Items =
-        [
-            new MenuLink(Text("Public:Home", "Home"), LocalUrl("/"), false, Array.Empty<MenuLink>()),
-            new MenuLink(Text("Public:About", "About"), LocalUrl("/p/about"), false, Array.Empty<MenuLink>()),
-            new MenuLink(Text("Public:Contact", "Contact"), LocalUrl("/p/contact"), false, Array.Empty<MenuLink>()),
-            new MenuLink(Text("Public:Blog:Title", "Blog"), LocalUrl("/blog"), false, Array.Empty<MenuLink>())
-        ];
+        var items = new List<MenuLink>
+        {
+            new(Text("Public:Home", "Home"), LocalUrl("/"), false, Array.Empty<MenuLink>())
+        };
+        if (_publishedOptionalPages.Contains("about"))
+        {
+            items.Add(new MenuLink(Text("Public:About", "About"), LocalUrl("/p/about"), false, Array.Empty<MenuLink>()));
+        }
+
+        if (_publishedOptionalPages.Contains("contact"))
+        {
+            items.Add(new MenuLink(Text("Public:Contact", "Contact"), LocalUrl("/p/contact"), false, Array.Empty<MenuLink>()));
+        }
+
+        items.Add(new MenuLink(Text("Public:Blog:Title", "Blog"), LocalUrl("/blog"), false, Array.Empty<MenuLink>()));
+        Items = items;
     }
 
     private string Text(string key, string fallback)

@@ -305,16 +305,52 @@ public partial class CmsPublicPage : PublicCMSComponentBase
         {
             var header = Site.HeaderPartialId.HasValue ? await FindPartAsync(Site.HeaderPartialId.Value) : null;
             var footer = Site.FooterPartialId.HasValue ? await FindPartAsync(Site.FooterPartialId.Value) : null;
+            var publishedOptionalPages = await LoadPublishedOptionalPagesAsync();
             if (header != null)
             {
                 // Same release as the public site: one desktop nav, and the mobile tree as the
                 // sibling the published stylesheet keeps collapsed.
-                header.Html = CmsPublicChrome.PrepareHeaderHtml(header.Html, IsAdminPreview);
+                header.Html = CmsPublicMenuLinks.OmitUnpublishedPageLinks(
+                    CmsPublicChrome.PrepareHeaderHtml(header.Html, IsAdminPreview),
+                    publishedOptionalPages);
+            }
+
+            if (footer != null)
+            {
+                footer.Html = CmsPublicMenuLinks.OmitUnpublishedPageLinks(footer.Html, publishedOptionalPages);
             }
 
             HeaderSegments = header == null ? Array.Empty<CmsHtmlSegment>() : Composer.Compose(header);
             FooterSegments = footer == null ? Array.Empty<CmsHtmlSegment>() : Composer.Compose(footer);
         }
+    }
+
+    private async Task<HashSet<string>> LoadPublishedOptionalPagesAsync()
+    {
+        var published = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var culture = string.IsNullOrWhiteSpace(ActiveCulture) ? Site.DefaultCulture : ActiveCulture;
+        foreach (var slug in CmsPublicMenuLinks.OptionalPageSlugs)
+        {
+            try
+            {
+                var page = await PublicCms.GetPageAsync(new GetPublishedPageInput
+                {
+                    Slug = slug,
+                    Kind = PageKind.Page,
+                    Culture = culture
+                });
+                if (page != null)
+                {
+                    published.Add(slug);
+                }
+            }
+            catch (Exception exception)
+            {
+                Logger.LogDebug(exception, "SufiCMS could not check published page {Slug}", slug);
+            }
+        }
+
+        return published;
     }
 
     /// <summary>Templates and partials: drafts in admin preview, published output everywhere else.</summary>
