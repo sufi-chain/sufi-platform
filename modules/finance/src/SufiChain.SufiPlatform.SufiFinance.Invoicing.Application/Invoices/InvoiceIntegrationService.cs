@@ -84,7 +84,7 @@ public class InvoiceIntegrationService : ApplicationService, IInvoiceIntegration
         var id = _guids.Create();
         var invoice = new Invoice(
             id,
-            CurrentTenant.Id,
+            ResolveInvoiceTenantId(input),
             $"INV-{Clock.Now:yyyyMMdd}-{id.ToString("N")[..8].ToUpperInvariant()}",
             input.CustomerUserId,
             currencyCode,
@@ -142,6 +142,50 @@ public class InvoiceIntegrationService : ApplicationService, IInvoiceIntegration
             includeDetails: false,
             cancellationToken: cancellationToken);
         return invoice is null ? null : MapLookup(invoice);
+    }
+
+    public virtual async Task<bool> CancelAsync(
+        Guid invoiceId,
+        string reason,
+        CancellationToken cancellationToken = default)
+    {
+        var invoice = await _repository.FindAsync(invoiceId, includeDetails: false, cancellationToken);
+        if (invoice is null)
+        {
+            return false;
+        }
+
+        if (CurrentTenant.Id.HasValue && invoice.TenantId != CurrentTenant.Id)
+        {
+            return false;
+        }
+
+        invoice.Cancel(
+            Check.NotNullOrWhiteSpace(reason, nameof(reason)),
+            Clock.Now,
+            GuidGenerator.Create());
+        await _repository.UpdateAsync(invoice, autoSave: true, cancellationToken);
+        return true;
+    }
+
+    /// <summary>
+    /// Host callers may name the tenant that should own the invoice. A tenant caller
+    /// keeps the current tenant, and cannot write an invoice into another tenant.
+    /// </summary>
+    protected virtual Guid? ResolveInvoiceTenantId(EnsureIssuedInvoiceDto input)
+    {
+        if (CurrentTenant.Id is Guid current)
+        {
+            if (input.TenantId.HasValue && input.TenantId.Value != current)
+            {
+                throw new BusinessException(SufiFinanceInvoicingErrorCodes.PaymentMismatch)
+                    .WithData("TenantId", input.TenantId.Value);
+            }
+
+            return current;
+        }
+
+        return input.TenantId;
     }
 
     protected virtual void EnsureSameRequest(
@@ -212,6 +256,9 @@ public class InvoiceIntegrationService : ApplicationService, IInvoiceIntegration
         PaidAmount = invoice.Status == InvoiceStatus.Paid ? invoice.TotalAmount : 0m,
         PaidAt = invoice.PaidAt,
         CurrencyCode = invoice.CurrencyCode,
+        DueDate = invoice.DueDate,
+        CustomerUserId = invoice.CustomerUserId,
+        TenantId = invoice.TenantId,
         PaymentRequestId = invoice.PaymentRequestId
     };
 }
