@@ -41,4 +41,9 @@ public partial class FormDataJobToDtoMapper : MapperBase<FormDataJob, FormDataJo
 {
     public override partial FormDataJobDto Map(FormDataJob source);
     public override partial void Map(FormDataJob source, FormDataJobDto destination);
+
+    public override void AfterMap(FormDataJob source, FormDataJobDto destination)
+    {
+        destination.CreationTime = source.CreationTime;
+    }
 }

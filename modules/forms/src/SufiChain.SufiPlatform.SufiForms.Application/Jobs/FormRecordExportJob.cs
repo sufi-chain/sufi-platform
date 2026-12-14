@@ -20,11 +20,33 @@ using Volo.Abp.Timing;
 
 namespace SufiChain.SufiPlatform.SufiForms.Jobs;
 
-public class FormRecordExportJobArgs
+public class FormRecordExportJobArgs : IMultiTenant
 {
     public Guid FormDataJobId { get; set; }
 
     public Guid? TenantId { get; set; }
+}
+
+/// <summary>
+/// An empty filter snapshot means every record. A snapshot with filters is the only narrowed export.
+/// </summary>
+public static class FormRecordExportScope
+{
+    private static readonly JsonSerializerOptions CaseInsensitiveJson = new()
+    {
+        PropertyNameCaseInsensitive = true
+    };
+
+    public static bool HasFilters(string? snapshot)
+    {
+        if (string.IsNullOrWhiteSpace(snapshot))
+        {
+            return false;
+        }
+
+        var filter = JsonSerializer.Deserialize<FormQueryInput>(snapshot, CaseInsensitiveJson);
+        return filter?.Filters is { Count: > 0 };
+    }
 }
 
 public class FormRecordExportJob : AsyncBackgroundJob<FormRecordExportJobArgs>, ITransientDependency
@@ -92,15 +114,14 @@ public class FormRecordExportJob : AsyncBackgroundJob<FormRecordExportJobArgs>, 
         job.Start(Clock.Now);
         await JobRepository.UpdateAsync(job, autoSave: true);
 
+        var records = new List<FormRecord>();
         try
         {
             var definition = await DefinitionRepository.GetByKeyAsync(job.FormKey, includeDetails: true);
             var maxRows = await SettingProvider.GetAsync(SufiFormsSettings.MaxExportRows, SufiFormsConsts.DefaultMaxExportRows);
-
-            List<FormRecord> records;
-            if (!string.IsNullOrWhiteSpace(job.FilterSnapshot))
+            if (FormRecordExportScope.HasFilters(job.FilterSnapshot))
             {
-                var filter = JsonSerializer.Deserialize<FormQueryInput>(job.FilterSnapshot) ?? new FormQueryInput();
+                var filter = JsonSerializer.Deserialize<FormQueryInput>(job.FilterSnapshot, new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new FormQueryInput();
                 var matchedIds = await ResolveFilterIdsAsync(definition, job.FormKey, filter);
                 if (matchedIds.Count > maxRows)
                 {
@@ -168,7 +189,8 @@ public class FormRecordExportJob : AsyncBackgroundJob<FormRecordExportJobArgs>, 
         catch (Exception ex)
         {
             Logger.LogError(ex, "Export job {JobId} failed.", job.Id);
-            job.Fail(Clock.Now, ex.Message, 0, 0, 0, null);
+            var loaded = records.Count;
+            job.Fail(Clock.Now, ex.Message, loaded, 0, loaded, null);
             await JobRepository.UpdateAsync(job, autoSave: true);
             await PublishCompletedEto(job);
             throw;
