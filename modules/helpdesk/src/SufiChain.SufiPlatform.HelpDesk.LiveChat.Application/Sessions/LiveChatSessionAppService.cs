@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using SufiChain.SufiPlatform.HelpDesk;
+using SufiChain.SufiPlatform.HelpDesk.Settings;
 using SufiChain.SufiPlatform.HelpDesk.Ai;
 using SufiChain.SufiPlatform.HelpDesk.LiveChat.Handoff;
 using SufiChain.SufiPlatform.HelpDesk.Projects;
@@ -16,6 +17,7 @@ using SufiChain.SufiPlatform.SufiCom;
 using SufiChain.SufiPlatform.SufiCom.Chat.Messages;
 using SufiChain.SufiPlatform.SufiCom.Chat.Realtime;
 using Volo.Abp;
+using Volo.Abp.Settings;
 
 namespace SufiChain.SufiPlatform.HelpDesk.LiveChat.Sessions;
 
@@ -87,9 +89,12 @@ public class LiveChatSessionAppService : SufiApplicationService, ILiveChatSessio
     public virtual async Task<PagedResultDto<LiveChatQueueListDto>> GetWaitingQueueAsync(GetWaitingQueueInput input)
     {
         var scope = await HelpDeskProjectAccessLookup.GetScopeAsync(LazyServiceProvider);
+        var warnMinutes = await SettingProvider.GetAsync(
+            HelpDeskSettings.LiveChatQueueWaitWarnMinutes,
+            input.WaitWarnMinutes);
         var items = (await _queueService.GetWaitingAsync(
             input.InboxId,
-            input.WaitWarnMinutes,
+            warnMinutes,
             maxResultCount: input.SkipCount + input.MaxResultCount))
             .WhereAllowed(scope, item => item.ProjectId)
             .ToList();

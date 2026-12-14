@@ -11,6 +11,7 @@ public class HelpDeskSettingsDto
     public int LiveChatAutoHandoffToAiAfterMinutes { get; set; }
     public bool LiveChatAllowOperatorSendDuringAiMode { get; set; }
     public int LiveChatQueueWaitWarnMinutes { get; set; }
+    public int LiveChatWaitingIdleCloseMinutes { get; set; } = 30;
     public int LiveChatPresenceHeartbeatSeconds { get; set; }
     public int TicketingRetentionClosedTicketDays { get; set; }
     public bool TicketingPostReplyToLinkedChat { get; set; }

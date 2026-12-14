@@ -21,6 +21,8 @@ public static class HelpDeskSettings
 
     public const string LiveChatQueueWaitWarnMinutes = GroupName + ".LiveChat.QueueWaitWarnMinutes";
 
+    public const string LiveChatWaitingIdleCloseMinutes = GroupName + ".LiveChat.WaitingIdleCloseMinutes";
+
     public const string LiveChatPresenceHeartbeatSeconds = GroupName + ".LiveChat.Presence.HeartbeatSeconds";
 
     public const string TicketingRetentionClosedTicketDays = GroupName + ".Ticketing.Retention.ClosedTicketDays";

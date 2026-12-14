@@ -23,6 +23,10 @@ public class LiveChatQueueRefreshTests
         LiveChatQueueRefresh.IsWarning(LiveChatConsts.DefaultQueueWaitWarnMinutes * 60 - 1).ShouldBeFalse();
         LiveChatQueueRefresh.ItemClass(selected: false, warning: true)
             .ShouldContain("livechat-queue-item--warning");
+        var now = new DateTime(2026, 12, 14, 12, 0, 0, DateTimeKind.Utc);
+        LiveChatQueueRefresh.IsAbandoned(now.AddMinutes(-30), now, 30).ShouldBeTrue();
+        LiveChatQueueRefresh.IsAbandoned(now.AddMinutes(-29), now, 30).ShouldBeFalse();
+        LiveChatQueueRefresh.IsAbandoned(now.AddDays(-49), now, 0).ShouldBeFalse();
     }
 
     [Fact]

@@ -53,6 +53,7 @@
                     <div class="sb-settings-fields sb-settings-fields--halves">
                         <SbNumberField TNumber="int" @bind-Value="_settings.LiveChatAutoHandoffToAiAfterMinutes" Label="@L["Settings:HelpDesk:HandoffMinutes"]" HelperText="@L["Settings:HelpDesk:HandoffMinutes:Hint"]" />
                         <SbNumberField TNumber="int" @bind-Value="_settings.LiveChatQueueWaitWarnMinutes" Label="@L["Settings:HelpDesk:QueueWarnMinutes"]" />
+                        <SbNumberField TNumber="int" @bind-Value="_settings.LiveChatWaitingIdleCloseMinutes" Label="@L["Settings:HelpDesk:WaitingIdleCloseMinutes"]" HelperText="@L["Settings:HelpDesk:WaitingIdleCloseMinutes:Hint"]" />
                         <SbNumberField TNumber="int" @bind-Value="_settings.LiveChatPresenceHeartbeatSeconds" Label="@L["Settings:HelpDesk:HeartbeatSeconds"]" HelperText="@L["Settings:HelpDesk:HeartbeatSeconds:Hint"]" />
                     </div>
                     <SbSwitch @bind-Value="_settings.LiveChatAllowOperatorSendDuringAiMode" Label="@L["Settings:HelpDesk:OperatorDuringAi"]" />

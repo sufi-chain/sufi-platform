@@ -108,6 +108,7 @@
     "LiveChat:NoMessages": "No messages yet.",
     "LiveChat:AllInboxes": "All inboxes",
     "LiveChat:WaitTime": "Wait time",
+    "LiveChat:LongWait": "Long wait",
     "LiveChat:Anonymous": "Anonymous",
     "LiveChat:Authenticated": "Authenticated",
     "LiveChat:ShowInternalNotes": "Show internal notes",

@@ -105,6 +105,7 @@
     "LiveChat:NoMessages": "لا توجد رسائل بعد.",
     "LiveChat:AllInboxes": "كل صناديق الوارد",
     "LiveChat:WaitTime": "وقت الانتظار",
+    "LiveChat:LongWait": "انتظار طويل",
     "LiveChat:Anonymous": "مجهول",
     "LiveChat:Authenticated": "موثّق",
     "LiveChat:ShowInternalNotes": "إظهار الملاحظات الداخلية",

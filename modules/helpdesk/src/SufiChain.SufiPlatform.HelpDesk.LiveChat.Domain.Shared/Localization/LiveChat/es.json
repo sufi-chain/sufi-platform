@@ -296,6 +296,7 @@
     "LiveChat:UserCreatedCredentialsSent": "Usuario {0} creado. Las credenciales fueron enviadas por SMS.",
     "LiveChat:Visitor": "Visitante",
     "LiveChat:WaitTime": "tiempo de espera",
+    "LiveChat:LongWait": "Espera larga",
     "LiveChat:WelcomeContact": "Bienvenido, {0}. Iniciando su chat de incorporación...",
     "LiveChatHandoffReason:AiLimitExceeded": "Se superó el límite de IA",
     "LiveChatHandoffReason:AiUnavailable": "IA no disponible",

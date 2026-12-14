@@ -105,6 +105,7 @@
     "LiveChat:NoMessages": "هنوز پیامی وجود ندارد.",
     "LiveChat:AllInboxes": "همه صندوق‌ها",
     "LiveChat:WaitTime": "زمان انتظار",
+    "LiveChat:LongWait": "انتظار طولانی",
     "LiveChat:Anonymous": "ناشناس",
     "LiveChat:Authenticated": "احراز هویت‌شده",
     "LiveChat:ShowInternalNotes": "نمایش یادداشت‌های داخلی",

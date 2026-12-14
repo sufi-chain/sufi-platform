@@ -269,6 +269,7 @@
 
 .livechat-queue-item--warning {
     border-inline-start: 3px solid var(--sb-color-warning);
+    background: color-mix(in srgb, var(--sb-color-warning) 16%, transparent);
 }
 
 .livechat-queue-item__avatar {

@@ -120,6 +120,10 @@
                                         </div>
                                         <div class="livechat-queue-item__body">
                                             <div class="livechat-queue-item__title">@GetVisitorLabel(item)</div>
+                                            @if (item.IsAwaitingWarning)
+                                            {
+                                                <SbBadge Color="SbColor.Warning" Size="SbSize.Sm">@L["LiveChat:LongWait"]</SbBadge>
+                                            }
                                             <div class="livechat-queue-item__meta">@GetQueueItemMeta(item, includeWaitTime: true)</div>
                                             @if (IsVisitorTyping(item.ChatSessionId))
                                             {

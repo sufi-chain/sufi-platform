@@ -34,6 +34,7 @@ public class HelpDeskSettingsAppService : SufiApplicationService, IHelpDeskSetti
             LiveChatAutoHandoffToAiAfterMinutes = await ReadIntAsync(HelpDeskSettings.LiveChatAutoHandoffToAiAfterMinutes, 0),
             LiveChatAllowOperatorSendDuringAiMode = await ReadBoolAsync(HelpDeskSettings.LiveChatAllowOperatorSendDuringAiMode, false),
             LiveChatQueueWaitWarnMinutes = await ReadIntAsync(HelpDeskSettings.LiveChatQueueWaitWarnMinutes, 5),
+            LiveChatWaitingIdleCloseMinutes = await ReadIntAsync(HelpDeskSettings.LiveChatWaitingIdleCloseMinutes, 30),
             LiveChatPresenceHeartbeatSeconds = await ReadIntAsync(HelpDeskSettings.LiveChatPresenceHeartbeatSeconds, 30),
             TicketingRetentionClosedTicketDays = await ReadIntAsync(HelpDeskSettings.TicketingRetentionClosedTicketDays, 0),
             TicketingPostReplyToLinkedChat = await ReadBoolAsync(HelpDeskSettings.TicketingPostReplyToLinkedChat, false),
@@ -52,6 +53,7 @@ public class HelpDeskSettingsAppService : SufiApplicationService, IHelpDeskSetti
         RequireRange(input.TicketNumberSequenceStart, 1, 1_000_000_000, nameof(HelpDeskSettingsDto.TicketNumberSequenceStart), "Ticket sequence start must be at least 1.");
         RequireRange(input.LiveChatAutoHandoffToAiAfterMinutes, 0, 100_000, nameof(HelpDeskSettingsDto.LiveChatAutoHandoffToAiAfterMinutes), "Auto handoff minutes cannot be negative.");
         RequireRange(input.LiveChatQueueWaitWarnMinutes, 0, 100_000, nameof(HelpDeskSettingsDto.LiveChatQueueWaitWarnMinutes), "Queue wait warning minutes cannot be negative.");
+        RequireRange(input.LiveChatWaitingIdleCloseMinutes, 0, 100_000, nameof(HelpDeskSettingsDto.LiveChatWaitingIdleCloseMinutes), "Abandoned waiting close minutes cannot be negative.");
         RequireRange(input.LiveChatPresenceHeartbeatSeconds, 0, 86_400, nameof(HelpDeskSettingsDto.LiveChatPresenceHeartbeatSeconds), "Presence heartbeat seconds must be between 0 and 86400.");
         RequireRange(input.TicketingRetentionClosedTicketDays, 0, 36_500, nameof(HelpDeskSettingsDto.TicketingRetentionClosedTicketDays), "Closed-ticket retention days cannot be negative.");
 
@@ -72,6 +74,7 @@ public class HelpDeskSettingsAppService : SufiApplicationService, IHelpDeskSetti
         await SetAsync(HelpDeskSettings.LiveChatAutoHandoffToAiAfterMinutes, input.LiveChatAutoHandoffToAiAfterMinutes.ToString(CultureInfo.InvariantCulture));
         await SetAsync(HelpDeskSettings.LiveChatAllowOperatorSendDuringAiMode, input.LiveChatAllowOperatorSendDuringAiMode ? "true" : "false");
         await SetAsync(HelpDeskSettings.LiveChatQueueWaitWarnMinutes, input.LiveChatQueueWaitWarnMinutes.ToString(CultureInfo.InvariantCulture));
+        await SetAsync(HelpDeskSettings.LiveChatWaitingIdleCloseMinutes, input.LiveChatWaitingIdleCloseMinutes.ToString(CultureInfo.InvariantCulture));
         await SetAsync(HelpDeskSettings.LiveChatPresenceHeartbeatSeconds, input.LiveChatPresenceHeartbeatSeconds.ToString(CultureInfo.InvariantCulture));
         await SetAsync(HelpDeskSettings.TicketingRetentionClosedTicketDays, input.TicketingRetentionClosedTicketDays.ToString(CultureInfo.InvariantCulture));
         await SetAsync(HelpDeskSettings.TicketingPostReplyToLinkedChat, input.TicketingPostReplyToLinkedChat ? "true" : "false");
