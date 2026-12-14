@@ -166,6 +166,7 @@ public class CmsSavePageDraftCreateTests
             Arg.Any<bool>());
     }
 
+    [DisableConventionalRegistration]
     private sealed class DraftTool : CmsDraftMcpAppService
     {
         protected override Task<string> BindPublishedFormsAsync(string? html)
