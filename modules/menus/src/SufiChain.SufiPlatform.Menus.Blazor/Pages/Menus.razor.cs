@@ -26,6 +26,8 @@ public partial class Menus : MenusComponentBase
     private int _pageSize = 10;
     private long _totalCount;
 
+    private bool _showInitialSkeleton = true;
+
     private bool _showCreateModal;
     private bool _showEditModal;
     private MenuDto? _selectedMenu;
@@ -42,6 +44,7 @@ public partial class Menus : MenusComponentBase
         if (firstRender)
         {
             await RefreshGridAsync();
+            _showInitialSkeleton = false;
         }
     }
 

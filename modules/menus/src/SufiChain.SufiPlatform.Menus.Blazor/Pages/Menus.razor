@@ -23,7 +23,7 @@
                 <SbDataGrid TItem="MenuListDto"
                             @ref="_gridRef"
                             ItemsProvider="LoadMenusDataAsync"
-                            Loading="IsOperationLoading(LoadingKeys.LoadMenus)"
+                            Loading="@(_showInitialSkeleton || IsOperationLoading(LoadingKeys.LoadMenus))"
                             Striped="true"
                             Hoverable="true"
                             PageIndex="_pageIndex"

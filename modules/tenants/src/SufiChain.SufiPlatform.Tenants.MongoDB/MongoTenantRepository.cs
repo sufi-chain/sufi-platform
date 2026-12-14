@@ -80,6 +80,20 @@ public class MongoTenantRepository : MongoDbRepository<ITenantsMongoDbContext, T
             .ToListAsync(GetCancellationToken(cancellationToken));
     }
 
+    public virtual async Task<List<Tenant>> GetListByIdsAsync(
+        IReadOnlyCollection<Guid> ids,
+        CancellationToken cancellationToken = default)
+    {
+        if (ids == null || ids.Count == 0)
+        {
+            return new List<Tenant>();
+        }
+
+        return await (await GetQueryableAsync(cancellationToken))
+            .Where(tenant => ids.Contains(tenant.Id))
+            .ToListAsync(GetCancellationToken(cancellationToken));
+    }
+
     public virtual async Task<long> GetCountAsync(string filter = null, CancellationToken cancellationToken = default)
     {
         return await (await GetQueryableAsync(cancellationToken))

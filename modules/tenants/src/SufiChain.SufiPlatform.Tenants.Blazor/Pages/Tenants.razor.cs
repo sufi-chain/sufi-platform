@@ -35,6 +35,8 @@ public partial class Tenants : TenantsComponentBase
 
     private bool _showInitialSkeleton = true;
 
+    private bool? _canCreateTenant;
+
     private bool _showCreateModal;
     private bool _showEditModal;
     private TenantDto? _selectedTenant;
@@ -45,6 +47,13 @@ public partial class Tenants : TenantsComponentBase
     {
         SetupPageLayout();
         _showInitialSkeleton = CurrentTenant.Id == null;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        _canCreateTenant = CurrentTenant.Id == null &&
+            await IsGrantedAsync(TenantsPermissions.Tenants.Create);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
