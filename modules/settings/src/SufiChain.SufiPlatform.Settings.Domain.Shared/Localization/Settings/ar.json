@@ -50,6 +50,7 @@
     "SmtpNotConfigured": "احفظ تكوين SMTP صالحًا قبل إرسال بريد اختباري.",
     "LoadingSettings": "جاري تحميل الإعدادات…",
     "NoSettingsAvailable": "لا توجد إعدادات متاحة",
+    "SectionUnavailable": "تعذّر تحميل هذا القسم. أعد المحاولة.",
     "SaveNotSupportedForThisSettingGroup": "الحفظ غير مدعوم لمجموعة الإعدادات هذه",
     "TimeZoneConfiguration": "تكوين المنطقة الزمنية",
     "DefaultTimeZone": "المنطقة الزمنية الافتراضية",

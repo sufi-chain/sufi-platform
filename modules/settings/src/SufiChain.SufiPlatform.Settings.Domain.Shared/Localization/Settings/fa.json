@@ -50,6 +50,7 @@
     "SmtpNotConfigured": "پیش از ارسال ایمیل آزمایشی، یک پیکربندی معتبر SMTP را ذخیره کنید.",
     "LoadingSettings": "در حال بارگذاری تنظیمات…",
     "NoSettingsAvailable": "تنظیماتی در دسترس نیست",
+    "SectionUnavailable": "این بخش بارگذاری نشد. برای تلاش دوباره، دکمه تلاش مجدد را بزنید.",
     "SaveNotSupportedForThisSettingGroup": "ذخیره برای این گروه تنظیمات پشتیبانی نمی‌شود",
     "TimeZoneConfiguration": "پیکربندی منطقه زمانی",
     "DefaultTimeZone": "منطقه زمانی پیش‌فرض",

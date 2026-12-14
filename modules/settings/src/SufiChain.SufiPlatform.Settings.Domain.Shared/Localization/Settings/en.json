@@ -47,6 +47,7 @@
     "SmtpNotConfigured": "Save a valid SMTP configuration before sending a test email.",
     "LoadingSettings": "Loading settings…",
     "NoSettingsAvailable": "No settings available",
+    "SectionUnavailable": "This section could not be loaded. Retry to try again.",
     "SaveNotSupportedForThisSettingGroup": "Saving is not supported for this setting group",
     "TimeZoneConfiguration": "Time zone configuration",
     "DefaultTimeZone": "Default time zone",

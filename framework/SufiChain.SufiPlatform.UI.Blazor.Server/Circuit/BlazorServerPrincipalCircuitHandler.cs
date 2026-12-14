@@ -1,6 +1,8 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Server.Circuits;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.Security.Claims;
 using BlazorCircuit = Microsoft.AspNetCore.Components.Server.Circuits.Circuit;
@@ -16,9 +18,13 @@ namespace SufiChain.SufiPlatform.UI.Blazor.Server.Circuit;
 /// </summary>
 public class BlazorServerPrincipalCircuitHandler : CircuitHandler
 {
+    public static readonly TimeSpan DefaultAuthenticationBudget = TimeSpan.FromSeconds(3);
+
     private readonly AuthenticationStateProvider _authenticationStateProvider;
     private readonly ICurrentPrincipalAccessor _principalAccessor;
     private readonly ICurrentTenant _currentTenant;
+    private readonly ILogger<BlazorServerPrincipalCircuitHandler> _logger;
+    private readonly TimeSpan _authenticationBudget;
     private readonly object _gate = new();
     private IDisposable? _circuitPrincipal;
     private IDisposable? _circuitTenant;
@@ -29,11 +35,15 @@ public class BlazorServerPrincipalCircuitHandler : CircuitHandler
     public BlazorServerPrincipalCircuitHandler(
         AuthenticationStateProvider authenticationStateProvider,
         ICurrentPrincipalAccessor principalAccessor,
-        ICurrentTenant currentTenant)
+        ICurrentTenant currentTenant,
+        ILogger<BlazorServerPrincipalCircuitHandler>? logger = null,
+        TimeSpan? authenticationBudget = null)
     {
         _authenticationStateProvider = authenticationStateProvider;
         _principalAccessor = principalAccessor;
         _currentTenant = currentTenant;
+        _logger = logger ?? NullLogger<BlazorServerPrincipalCircuitHandler>.Instance;
+        _authenticationBudget = authenticationBudget ?? DefaultAuthenticationBudget;
     }
 
     /// <summary>
@@ -58,7 +68,7 @@ public class BlazorServerPrincipalCircuitHandler : CircuitHandler
             return Task.CompletedTask;
         }
 
-        return ApplyAsync(pending);
+        return ApplyWithBudgetAsync(pending, cancellationToken);
     }
 
     public override Func<CircuitInboundActivityContext, Task> CreateInboundActivityHandler(
@@ -76,11 +86,55 @@ public class BlazorServerPrincipalCircuitHandler : CircuitHandler
         CircuitInboundActivityContext context,
         Func<CircuitInboundActivityContext, Task> next)
     {
-        var state = await _authenticationStateProvider.GetAuthenticationStateAsync();
+        AuthenticationState? state;
+        try
+        {
+            state = await _authenticationStateProvider.GetAuthenticationStateAsync().WaitAsync(_authenticationBudget);
+        }
+        catch (TimeoutException)
+        {
+            _logger.LogWarning(
+                "Circuit authentication state exceeded {BudgetMs} ms. Continuing with the current principal.",
+                _authenticationBudget.TotalMilliseconds);
+            await next(context);
+            return;
+        }
+
         using (_principalAccessor.Change(state.User))
         using (EnterTenant(state.User))
         {
             await next(context);
+        }
+    }
+
+    private async Task ApplyWithBudgetAsync(Task<AuthenticationState> pending, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await pending.WaitAsync(_authenticationBudget, cancellationToken);
+        }
+        catch (TimeoutException)
+        {
+            _logger.LogWarning(
+                "Circuit open waited {BudgetMs} ms for authentication state. The first render continues, and a later state change applies the user.",
+                _authenticationBudget.TotalMilliseconds);
+            return;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (Exception exception)
+        {
+            _logger.LogWarning(
+                exception,
+                "Circuit authentication state did not complete. The first render continues.");
+            return;
+        }
+
+        if (pending.IsCompletedSuccessfully)
+        {
+            Replace(pending.Result.User);
         }
     }
 

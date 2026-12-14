@@ -47,6 +47,7 @@
     "SmtpNotConfigured": "Guarde una configuración SMTP válida antes de enviar un correo de prueba.",
     "LoadingSettings": "Cargando configuración…",
     "NoSettingsAvailable": "No hay configuraciones disponibles",
+    "SectionUnavailable": "No se ha podido cargar esta sección. Vuelva a intentarlo.",
     "SaveNotSupportedForThisSettingGroup": "El guardado no es compatible con este grupo de configuración",
     "TimeZoneConfiguration": "Configuración de zona horaria",
     "DefaultTimeZone": "Zona horaria predeterminada",

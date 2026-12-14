@@ -10,11 +10,19 @@ namespace SufiChain.SufiPlatform.Settings.Blazor.Settings;
 /// </summary>
 public static class SettingComponentAuthorizationScope
 {
+    /// <summary>
+    /// Interactive authentication state is produced in the browser. A task that never
+    /// completes would leave Settings on its skeleton with nothing in the server log.
+    /// </summary>
+    public static readonly TimeSpan AuthenticationTimeout = TimeSpan.FromSeconds(5);
+
     public static async Task<IDisposable> EnterAsync(
         AuthenticationStateProvider authenticationStateProvider,
-        ICurrentPrincipalAccessor principalAccessor)
+        ICurrentPrincipalAccessor principalAccessor,
+        TimeSpan? authenticationTimeout = null)
     {
-        var state = await authenticationStateProvider.GetAuthenticationStateAsync();
+        var state = await authenticationStateProvider.GetAuthenticationStateAsync()
+            .WaitAsync(authenticationTimeout ?? AuthenticationTimeout);
         return principalAccessor.Change(state.User);
     }
 }

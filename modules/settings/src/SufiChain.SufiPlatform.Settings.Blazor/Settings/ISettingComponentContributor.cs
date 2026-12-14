@@ -115,6 +115,12 @@ public class SettingComponentGroup
     /// View-only section. A list of links has nothing to save.
     /// </summary>
     public bool ReadOnly { get; set; }
+
+    /// <summary>
+    /// The contributor threw or exceeded its time budget. The section stays in the list
+    /// so a client-side failure is visible instead of disappearing from the navigation.
+    /// </summary>
+    public bool Unavailable { get; set; }
 }
 
 /// <summary>
