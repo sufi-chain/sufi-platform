@@ -26,6 +26,14 @@ public class ChatMessageTimelineSourceTests
     }
 
     [Fact]
+    public void Composer_module_url_is_root_absolute()
+    {
+        Assert.StartsWith("/_content/", ChatComposerJsInterop.ModuleUrl, StringComparison.Ordinal);
+        Assert.DoesNotContain("./_content/", ChatComposerJsInterop.ModuleUrl, StringComparison.Ordinal);
+        Assert.Contains("chat-composer.js", ChatComposerJsInterop.ModuleUrl, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Empty_messenger_state_does_not_hide_parameter_messages()
     {
         var messages = CreateMessages(3);

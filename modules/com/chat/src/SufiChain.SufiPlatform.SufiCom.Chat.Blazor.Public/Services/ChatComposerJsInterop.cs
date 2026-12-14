@@ -168,12 +168,11 @@ public class ChatComposerJsInterop : IAsyncDisposable
         }
     }
 
-    // Static web asset served by the RCL at _content/{PackageId}/js/chat-composer.js
-    // (matches the FileManager module convention of placing JS under wwwroot/js/).
-    // Bump the version suffix whenever chat-composer.js changes so browsers do not
-    // serve a stale cached ES module.
-    private const string ModuleUrl =
-        "./_content/SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public/js/chat-composer.js?v=chat-composer-v2";
+    // Root-absolute. A relative "./_content/..." import is resolved against the page URL, so a
+    // panel route such as /panel/chat requests /panel/_content/... and the module 404s.
+    // The unhashed path is what MapStaticAssets still serves. Bump the query when the file changes.
+    public const string ModuleUrl =
+        "/_content/SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public/js/chat-composer.js?v=chat-composer-v2";
 
     private async Task<IJSObjectReference?> TryEnsureModuleAsync()
     {
