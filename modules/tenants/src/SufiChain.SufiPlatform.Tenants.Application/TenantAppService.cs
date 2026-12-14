@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Logging;
 using SufiChain.SufiPlatform.Application.Dtos;
 using Volo.Abp.Caching;
 using Volo.Abp.Data;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.EventBus.Distributed;
+using Volo.Abp.Uow;
 
 namespace SufiChain.SufiPlatform.Tenants;
 
@@ -60,23 +62,48 @@ public class TenantAppService : TenantsAppServiceBase, ITenantAppService
         tenant.SetEditionId(input.EditionId);
         tenant.SetOwnerUserId(input.OwnerUserId);
         await ConfigureRoutingAsync(tenant, input);
-        await TenantRepository.InsertAsync(tenant, autoSave: true);
-        await CurrentUnitOfWork.SaveChangesAsync();
 
-        // The outbox delivers TenantCreatedEto after this unit of work. Migrate a
-        // dedicated database first so the admin seed writes into that database.
-        await DedicatedSchemaMigrator.MigrateAsync(tenant.Id);
-
-        using (CurrentTenant.Change(tenant.Id, tenant.Name))
+        // Commit the tenant before seeding. The seed opens a new scope, and the
+        // connection resolver refuses a tenant row that is still uncommitted
+        // (TenantManagement:TenantUnavailable). The resolver stays fail-closed.
+        using (var creating = UnitOfWorkManager.Begin(requiresNew: true, isTransactional: true))
         {
-            await DataSeeder.SeedAsync(
-                new DataSeedContext(tenant.Id)
-                    .WithProperty(TenantCreatedEto.AdminEmailPropertyName, input.AdminEmailAddress)
-                    .WithProperty(TenantCreatedEto.AdminPasswordPropertyName, input.AdminPassword));
+            await TenantRepository.InsertAsync(tenant, autoSave: true);
+            await creating.CompleteAsync();
+        }
+
+        await EvictTenantCacheAsync(tenant);
+
+        try
+        {
+            // The outbox delivers TenantCreatedEto after this unit of work. Migrate a
+            // dedicated database first so the admin seed writes into that database.
+            await DedicatedSchemaMigrator.MigrateAsync(tenant.Id);
+
+            using (CurrentTenant.Change(tenant.Id, tenant.Name))
+            {
+                await DataSeeder.SeedAsync(
+                    new DataSeedContext(tenant.Id)
+                        .WithProperty(TenantCreatedEto.AdminEmailPropertyName, input.AdminEmailAddress)
+                        .WithProperty(TenantCreatedEto.AdminPasswordPropertyName, input.AdminPassword));
+            }
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(
+                exception,
+                "Tenant {TenantId} was created but seeding failed. The tenant stays inactive.",
+                tenant.Id);
+            await LeaveInactiveAsync(tenant.Id);
+            throw new Volo.Abp.BusinessException(
+                TenantsErrorCodes.TenantSeedFailed,
+                innerException: exception)
+                .WithData("TenantId", tenant.Id);
         }
 
         // Default publish flags: the host outbox stores this event. The password
         // stays on the seed context above and is not a property of the event.
+        // Publish only after a successful seed so a half-created workspace is not announced.
         await DistributedEventBus.PublishAsync(
             new TenantCreatedEto
             {
@@ -138,7 +165,42 @@ public class TenantAppService : TenantsAppServiceBase, ITenantAppService
         }
 
         await TenantRepository.UpdateAsync(tenant, autoSave: true);
-        var cache = LazyServiceProvider.LazyGetRequiredService<IDistributedCache<TenantConfigurationCacheItem>>();
+        await EvictTenantCacheAsync(tenant, considerUow: true);
+    }
+
+    /// <summary>
+    /// A failed seed leaves the committed tenant in place and inactive.
+    /// Deleting it would hide the row the host needs in order to retry setup.
+    /// </summary>
+    protected virtual async Task LeaveInactiveAsync(Guid tenantId)
+    {
+        try
+        {
+            using var failing = UnitOfWorkManager.Begin(requiresNew: true, isTransactional: true);
+            var stored = await TenantRepository.GetAsync(tenantId);
+            stored.Deactivate();
+            await TenantRepository.UpdateAsync(stored, autoSave: true);
+            await failing.CompleteAsync();
+            await EvictTenantCacheAsync(stored);
+        }
+        catch (Exception deactivate)
+        {
+            Logger.LogError(
+                deactivate,
+                "Tenant {TenantId} could not be marked inactive after a failed seed.",
+                tenantId);
+        }
+    }
+
+    protected virtual async Task EvictTenantCacheAsync(Tenant tenant, bool considerUow = false)
+    {
+        var cache = LazyServiceProvider.LazyGetService<IDistributedCache<TenantConfigurationCacheItem>>();
+        if (cache == null)
+        {
+            return;
+        }
+
+        // Create passes considerUow: false so a cached miss is gone before the seed's new scope reads it.
         await cache.RemoveManyAsync(
             new[]
             {
@@ -146,7 +208,7 @@ public class TenantAppService : TenantsAppServiceBase, ITenantAppService
                 TenantConfigurationCacheItem.CalculateCacheKey(null, tenant.NormalizedName),
                 TenantConfigurationCacheItem.CalculateCacheKey(tenant.Id, tenant.NormalizedName),
             },
-            considerUow: true);
+            considerUow: considerUow);
     }
 
     [Authorize(TenantsPermissions.Tenants.ManageConnectionStrings)]

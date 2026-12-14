@@ -8,6 +8,7 @@
     "TenantManagement:DatabaseNameIsImmutable": "The database name can't be changed after it's set.",
     "TenantManagement:UnverifiedCustomDomainCanNotBeActive": "A custom domain must be verified before it can be activated.",
     "TenantManagement:TenantUnavailable": "This workspace is not available.",
+    "TenantManagement:TenantSeedFailed": "The workspace was created, but setup did not finish. It stays inactive until setup succeeds.",
     "TenantManagement:TenantDatabaseNotProvisioned": "This workspace has its own database, but that database is not provisioned yet.",
     "TenantManagement:DedicatedTenantHostWrite": "A workspace with its own database cannot be saved in the host database.",
     "Menu:Tenants": "Tenant Management",

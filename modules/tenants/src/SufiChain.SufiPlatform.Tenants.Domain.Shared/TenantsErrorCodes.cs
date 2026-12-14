@@ -22,6 +22,8 @@ public static class TenantsErrorCodes
 
     public const string TenantUnavailable = Namespace + ":TenantUnavailable";
 
+    public const string TenantSeedFailed = Namespace + ":TenantSeedFailed";
+
     public const string TenantDatabaseNotProvisioned = Namespace + ":TenantDatabaseNotProvisioned";
 
     public const string DedicatedTenantHostWrite = Namespace + ":DedicatedTenantHostWrite";

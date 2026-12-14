@@ -8,6 +8,7 @@
     "TenantManagement:DatabaseNameIsImmutable": "نام پایگاه داده پس از تعیین قابل تغییر نیست.",
     "TenantManagement:UnverifiedCustomDomainCanNotBeActive": "دامنه اختصاصی پیش از فعال‌سازی باید تأیید شود.",
     "TenantManagement:TenantUnavailable": "این فضای کاری در دسترس نیست.",
+    "TenantManagement:TenantSeedFailed": "فضای کاری ساخته شد، اما راه‌اندازی تمام نشد. تا وقتی راه‌اندازی تمام شود غیرفعال می‌ماند.",
     "TenantManagement:TenantDatabaseNotProvisioned": "این فضای کاری پایگاه داده خودش را دارد، اما آن پایگاه داده هنوز آماده نشده است.",
     "TenantManagement:DedicatedTenantHostWrite": "فضای کاری‌ای که پایگاه داده خودش را دارد نمی‌تواند در پایگاه داده میزبان ذخیره شود.",
     "Menu:Tenants": "مدیریت مستاجرین",

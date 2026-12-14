@@ -6,6 +6,10 @@
         <SbForm @ref="_formRef" Model="_model" OnValidSubmit="OnValidSubmitAsync" OnInvalidSubmit="OnInvalidSubmitAsync">
             <ChildContent>
                 <SbStack Gap="3" Class="pb-4">
+                    @if (!string.IsNullOrEmpty(_error))
+                    {
+                        <SbAlert Severity="SbAlertSeverity.Danger" data-testid="create-tenant-error">@_error</SbAlert>
+                    }
                     <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted" data-testid="create-tenant-record">
                         @L["CreateTenantRecordHint"]
                     </SbText>
