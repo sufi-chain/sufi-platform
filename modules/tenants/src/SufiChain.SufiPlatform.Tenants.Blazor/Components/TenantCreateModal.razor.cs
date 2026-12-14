@@ -141,6 +141,6 @@ public partial class TenantCreateModal : TenantsComponentBase
                 StringComparison.Ordinal);
         }
 
-        return text;
+        return TenantCreatePrompt.WithErrorCode(text, exception.Code);
     }
 }

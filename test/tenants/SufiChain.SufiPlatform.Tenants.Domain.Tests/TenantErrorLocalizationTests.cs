@@ -25,6 +25,8 @@ public class TenantErrorLocalizationTests
 
         ex.Code.ShouldBe(TenantsErrorCodes.DuplicateTenantName);
         ex.Data["Name"].ShouldBe("Demo");
+        TenantCreatePrompt.WithErrorCode("A tenant named 'Demo' already exists. Choose another name.", ex.Code)
+            .ShouldBe("A tenant named 'Demo' already exists. Choose another name. (TenantManagement:DuplicateTenantName)");
     }
 
     [Fact]
