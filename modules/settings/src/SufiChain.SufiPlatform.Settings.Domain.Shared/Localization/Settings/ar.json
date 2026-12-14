@@ -8,6 +8,8 @@
     "SettingsSavedSuccessfully": "تم حفظ الإعدادات بنجاح",
     "GeneralSettings": "الإعدادات العامة",
     "EmailSettings": "إعدادات البريد الإلكتروني",
+    "PlatformOutboundEmail": "بريد المنصة الصادر",
+    "EmailSettingsHostControls": "يتحكم المضيف في هذا من بريد المنصة الصادر.",
     "EmailSettingsLockedByHost": "البريد الإلكتروني وSMTP مقفلان بواسطة المضيف.",
     "TimeZoneSettings": "إعدادات المنطقة الزمنية",
     "DefaultFromDisplayName": "اسم العرض الافتراضي للمرسل",

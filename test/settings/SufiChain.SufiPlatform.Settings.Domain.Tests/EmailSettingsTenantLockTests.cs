@@ -17,6 +17,17 @@ namespace SufiChain.SufiPlatform.Settings;
 public class EmailSettingsTenantLockTests
 {
     [Fact]
+    public void Host_session_stays_editable_when_the_tenant_feature_is_off()
+    {
+        EmailSettingsHostLock.SessionIsLocked(tenantIsAvailable: false, featureAllowsChanges: false).ShouldBeFalse();
+        EmailSettingsHostLock.SessionIsLocked(tenantIsAvailable: true, featureAllowsChanges: false).ShouldBeTrue();
+        EmailSettingsHostLock.SessionIsLocked(tenantIsAvailable: true, featureAllowsChanges: true).ShouldBeFalse();
+        EmailSettingsHostLock.GroupDisplayKey(tenantIsAvailable: false).ShouldBe("PlatformOutboundEmail");
+        EmailSettingsHostLock.GroupDisplayKey(tenantIsAvailable: true).ShouldBe("EmailSettings");
+        EmailSettingsHostLock.SettingsPath.ShouldBe("/panel/admin/settings?group=email");
+    }
+
+    [Fact]
     public async Task Tenant_load_returns_no_secrets_and_does_not_read_settings()
     {
         var provider = Substitute.For<ISettingProvider>();

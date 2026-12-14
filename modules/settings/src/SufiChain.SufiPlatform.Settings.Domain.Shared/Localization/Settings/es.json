@@ -8,6 +8,8 @@
     "SettingsSavedSuccessfully": "Configuración guardada correctamente",
     "GeneralSettings": "Configuración general",
     "EmailSettings": "Configuración de correo electrónico",
+    "PlatformOutboundEmail": "Correo saliente de la plataforma",
+    "EmailSettingsHostControls": "El host lo controla desde Correo saliente de la plataforma.",
     "EmailSettingsLockedByHost": "El correo y SMTP están bloqueados por el host.",
     "TimeZoneSettings": "Configuración de zona horaria",
     "DefaultFromDisplayName": "Nombre para mostrar predeterminado del remitente",

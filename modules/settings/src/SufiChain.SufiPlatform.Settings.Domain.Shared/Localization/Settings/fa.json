@@ -8,6 +8,8 @@
     "SettingsSavedSuccessfully": "تنظیمات با موفقیت ذخیره شد",
     "GeneralSettings": "تنظیمات عمومی",
     "EmailSettings": "تنظیمات ایمیل",
+    "PlatformOutboundEmail": "ایمیل خروجی پلتفرم",
+    "EmailSettingsHostControls": "میزبان این را از ایمیل خروجی پلتفرم کنترل می‌کند.",
     "EmailSettingsLockedByHost": "ایمیل و SMTP توسط میزبان قفل شده است.",
     "TimeZoneSettings": "تنظیمات منطقه زمانی",
     "DefaultFromDisplayName": "نام نمایشی پیش‌فرض فرستنده",

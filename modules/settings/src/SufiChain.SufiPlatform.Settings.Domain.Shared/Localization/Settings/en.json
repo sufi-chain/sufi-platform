@@ -8,6 +8,8 @@
     "SettingsSavedSuccessfully": "Settings saved successfully",
     "GeneralSettings": "General Settings",
     "EmailSettings": "Email Settings",
+    "PlatformOutboundEmail": "Platform Outbound Email",
+    "EmailSettingsHostControls": "The host controls this from Platform Outbound Email.",
     "EmailSettingsLockedByHost": "Email and SMTP are locked by the host.",
     "TimeZoneSettings": "Time Zone Settings",
     "DefaultFromDisplayName": "Default From Display Name",
