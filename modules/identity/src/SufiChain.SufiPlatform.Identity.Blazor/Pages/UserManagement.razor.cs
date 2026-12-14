@@ -85,9 +85,10 @@ public partial class UserManagement : IdentityComponentBase
     private async Task ApplyFilterAsync(string? value)
     {
         _filter = string.IsNullOrEmpty(value) ? null : value;
+        _pageIndex = 0;
         if (_gridRef != null)
         {
-            await _gridRef.RefreshDataAsync();
+            await _gridRef.RefreshFromFirstPageAsync();
         }
     }
 
