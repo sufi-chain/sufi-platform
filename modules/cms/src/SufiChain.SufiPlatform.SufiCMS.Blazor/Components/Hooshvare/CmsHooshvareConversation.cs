@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
@@ -26,6 +27,7 @@ namespace SufiChain.SufiPlatform.SufiCMS.Blazor.Components.Hooshvare;
 /// </summary>
 public class CmsHooshvareConversation : IDisposable
 {
+    private static readonly ConcurrentDictionary<string, SemaphoreSlim> EntityLocks = new();
     private readonly IHooshvareRuntimeAppService _runtime;
     private readonly ISufiCMSHooshvareResolver _resolver;
     private readonly IHooshvareCatalogAppService _catalog;
@@ -676,9 +678,16 @@ public class CmsHooshvareConversation : IDisposable
         {
             AssistantId = HooshvareId,
             ConversationKind = ConversationKind.Assistant,
+            Status = ChatSessionStatus.Open,
             MaxResultCount = 100
         });
+        if (page?.Items == null)
+        {
+            return null;
+        }
+
         return page.Items
+            .Where(session => session.Status == ChatSessionStatus.Open)
             .Where(PageMatches)
             .OrderByDescending(session => session.LastMessageTime ?? session.CreationTime)
             .FirstOrDefault();
@@ -688,15 +697,30 @@ public class CmsHooshvareConversation : IDisposable
     {
         if (PageId is not Guid pageId)
         {
-            return true;
+            return !HasEntity(session);
         }
 
-        if (!session.ExtraProperties.TryGetValue(SessionPageIdKey, out var value) || value == null)
+        return EntityId(session) == pageId;
+    }
+
+    private static bool HasEntity(ChatSessionListDto session) => EntityId(session) != null;
+
+    private static Guid? EntityId(ChatSessionListDto session)
+    {
+        if (TryEntityId(session, SessionPageIdKey, out var pageId))
         {
-            return false;
+            return pageId;
         }
 
-        return Guid.TryParse(Convert.ToString(value), out var stored) && stored == pageId;
+        return TryEntityId(session, AssistantSessionProperties.EntityId, out var entityId) ? entityId : null;
+    }
+
+    private static bool TryEntityId(ChatSessionListDto session, string key, out Guid id)
+    {
+        id = Guid.Empty;
+        return session.ExtraProperties.TryGetValue(key, out var value)
+            && value != null
+            && Guid.TryParse(Convert.ToString(value), out id);
     }
 
     private async Task EnsureComposerSessionAsync(bool force = false, IDictionary<string, string>? context = null)
@@ -706,8 +730,23 @@ public class CmsHooshvareConversation : IDisposable
             return;
         }
 
+        var gate = EntityLocks.GetOrAdd(EntityLockKey(), _ => new SemaphoreSlim(1, 1));
+        await gate.WaitAsync();
         try
         {
+            if (SessionId.HasValue)
+            {
+                return;
+            }
+
+            var existing = await FindLatestSessionAsync();
+            if (existing != null)
+            {
+                SessionId = existing.Id;
+                State.SelectSession(existing.Id);
+                return;
+            }
+
             var entityTitle = context != null && context.TryGetValue("pageTitle", out var title)
                 ? title
                 : null;
@@ -720,6 +759,7 @@ public class CmsHooshvareConversation : IDisposable
             {
                 extra[AssistantSessionProperties.HooshvareName] = HooshvareDisplayName.Trim();
             }
+
             if (PageId is Guid pageId)
             {
                 extra[SessionPageIdKey] = pageId.ToString("D");
@@ -761,7 +801,13 @@ public class CmsHooshvareConversation : IDisposable
         {
             _logger.LogWarning(ex, "CMS Hooshvare {HooshvareKey} composer session was not created.", HooshvareKey);
         }
+        finally
+        {
+            gate.Release();
+        }
     }
+
+    private string EntityLockKey() => $"{CurrentUserId}:{HooshvareKey}:{PageId}";
 
     private async Task ApplyComposerCapabilitiesAsync()
     {
