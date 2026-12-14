@@ -83,6 +83,22 @@
                         </div>
                     }
                     <div style="flex: 1; min-width: 220px;">
+                        <SbSimpleSelect TValue="string"
+                                        Value="@(ModuleFilter ?? string.Empty)"
+                                        ValueChanged="OnModuleFilterChangedAsync"
+                                        Label="@L["Module"]">
+                            <SbSelectOption TValue="string" Value="@string.Empty">
+                                @L["Filter:All"]
+                            </SbSelectOption>
+                            @foreach (var module in AssistantSessionProperties.Modules)
+                            {
+                                <SbSelectOption TValue="string" Value="@module.Prefix">
+                                    @L[module.LabelKey]
+                                </SbSelectOption>
+                            }
+                        </SbSimpleSelect>
+                    </div>
+                    <div style="flex: 1; min-width: 220px;">
                         <SbSimpleSelect TValue="AccessMode?"
                                         Value="AccessModeFilter"
                                         ValueChanged="OnAccessModeFilterChangedAsync"

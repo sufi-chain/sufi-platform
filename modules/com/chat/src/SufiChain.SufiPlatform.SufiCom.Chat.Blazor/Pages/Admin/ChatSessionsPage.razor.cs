@@ -36,6 +36,7 @@ public partial class ChatSessionsPage : ChatComponentBase
     protected ConversationKind? ConversationKindFilter { get; set; }
     protected AccessMode? AccessModeFilter { get; set; }
     protected Guid? ChannelFilter { get; set; }
+    protected string? ModuleFilter { get; set; }
     protected IReadOnlyList<ChatInboxChannelDto> ChannelOptions { get; set; } = Array.Empty<ChatInboxChannelDto>();
 
     protected static IReadOnlyList<ConversationKind> AllConversationKinds { get; } =
@@ -75,7 +76,8 @@ public partial class ChatSessionsPage : ChatComponentBase
             AccessMode = ChatSessionListFilterParser.TryParseDefined<AccessMode>(request.GetFilterValue("AccessMode"), out var accessMode)
                 ? accessMode
                 : AccessModeFilter,
-            ChannelId = ChannelFilter
+            ChannelId = ChannelFilter,
+            Module = string.IsNullOrWhiteSpace(ModuleFilter) ? null : ModuleFilter
         });
 
         TotalCount = (int)result.TotalCount;
@@ -120,6 +122,13 @@ public partial class ChatSessionsPage : ChatComponentBase
     protected virtual async Task OnStatusFilterChangedAsync(ChatSessionStatus? value)
     {
         StatusFilter = value;
+        PageIndex = 0;
+        await RefreshGridAsync();
+    }
+
+    protected virtual async Task OnModuleFilterChangedAsync(string? value)
+    {
+        ModuleFilter = string.IsNullOrWhiteSpace(value) ? null : value;
         PageIndex = 0;
         await RefreshGridAsync();
     }

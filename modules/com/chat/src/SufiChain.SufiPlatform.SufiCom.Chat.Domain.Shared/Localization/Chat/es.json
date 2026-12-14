@@ -434,6 +434,16 @@
 
     "EmptyAssistantSessions:None": "No hay sesiones de asistente vacías para cerrar.",
 
+    "Module": "Módulo",
+
+    "Module:SufiCMS": "CMS",
+
+    "Module:HelpDesk": "Mesa de ayuda",
+
+    "Module:Forms": "Formularios",
+
+    "Module:CRM": "CRM",
+
     "Filter:All": "Todas",
 
     "Untitled": "(sin título)",

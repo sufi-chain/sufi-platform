@@ -15,6 +15,33 @@ public static class AssistantSessionProperties
 
     public static string DisplayNameKey(string hooshvareKey) => $"Hooshvare:{hooshvareKey}:DisplayName";
 
+    public const int ModuleFilterWindow = 2000;
+
+    public static readonly IReadOnlyList<(string Prefix, string LabelKey)> Modules = new (string, string)[]
+    {
+        ("SufiCMS", "Module:SufiCMS"),
+        ("SufiHelpDesk", "Module:HelpDesk"),
+        ("SufiForms", "Module:Forms"),
+        ("SufiCRM", "Module:CRM")
+    };
+
+    public static bool MatchesModule(IDictionary<string, object>? extra, string? storedTitle, string? module)
+    {
+        if (string.IsNullOrWhiteSpace(module))
+        {
+            return true;
+        }
+
+        var key = Read(extra, HooshvareKey);
+        if (string.IsNullOrWhiteSpace(key) && LooksLikeHooshvareKey(storedTitle))
+        {
+            key = storedTitle!.Trim();
+        }
+
+        return !string.IsNullOrWhiteSpace(key)
+            && key.StartsWith(module.Trim() + ":", StringComparison.OrdinalIgnoreCase);
+    }
+
     public static string Format(IDictionary<string, object>? extra, string? storedTitle, Func<string, string?> localize)
     {
         var hooshvareKey = Read(extra, HooshvareKey);

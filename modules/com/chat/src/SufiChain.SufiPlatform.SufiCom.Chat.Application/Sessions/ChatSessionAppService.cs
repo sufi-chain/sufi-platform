@@ -171,13 +171,31 @@ public class ChatSessionAppService : ChatAppService, IChatSessionAppService
                 .WhereIf(input.QueueId is Guid queueId && queueId != Guid.Empty, session => session.QueueId == input.QueueId)
                 .WhereIf(input.ChannelId is Guid channelId && channelId != Guid.Empty, session => session.ChannelId == input.ChannelId);
 
-            var totalCount = await AsyncExecuter.LongCountAsync(filtered);
-            var sessions = await AsyncExecuter.ToListAsync(
-                filtered
-                    .OrderByDescending(session => session.LastMessageTime ?? session.CreationTime)
-                    .ThenByDescending(session => session.Id)
-                    .Skip(input.SkipCount)
-                    .Take(input.MaxResultCount));
+            List<ChatSession> sessions;
+            long totalCount;
+            if (string.IsNullOrWhiteSpace(input.Module))
+            {
+                totalCount = await AsyncExecuter.LongCountAsync(filtered);
+                sessions = await AsyncExecuter.ToListAsync(
+                    filtered
+                        .OrderByDescending(session => session.LastMessageTime ?? session.CreationTime)
+                        .ThenByDescending(session => session.Id)
+                        .Skip(input.SkipCount)
+                        .Take(input.MaxResultCount));
+            }
+            else
+            {
+                var window = await AsyncExecuter.ToListAsync(
+                    filtered
+                        .OrderByDescending(session => session.LastMessageTime ?? session.CreationTime)
+                        .ThenByDescending(session => session.Id)
+                        .Take(AssistantSessionProperties.ModuleFilterWindow));
+                var matched = window
+                    .Where(session => AssistantSessionProperties.MatchesModule(session.ExtraProperties, session.Title, input.Module))
+                    .ToList();
+                totalCount = matched.Count;
+                sessions = matched.Skip(input.SkipCount).Take(input.MaxResultCount).ToList();
+            }
 
             var items = sessions.Select(session => Mapper.ToListDto(session)).ToList();
             await FillChannelNamesAsync(items);
