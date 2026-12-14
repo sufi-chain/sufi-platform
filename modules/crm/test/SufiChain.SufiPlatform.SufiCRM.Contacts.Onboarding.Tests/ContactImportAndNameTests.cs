@@ -25,6 +25,37 @@ public class ContactImportAndNameTests
     }
 
     [Theory]
+    [InlineData("not-an-email", "+989121234567")]
+    [InlineData("ada@example.com", "er")]
+    public void Save_rejects_a_bad_email_or_phone(string email, string phone)
+    {
+        var input = new CreateUpdateContactDto
+        {
+            DisplayName = "Ada",
+            Email = email,
+            PhoneNumber = phone
+        };
+        ContactInput.TryNormalize(input);
+
+        Should.Throw<AbpValidationException>(() =>
+            ContactAppService.EnsureContactChannels(input, "bad email", "bad phone"));
+    }
+
+    [Fact]
+    public void Save_accepts_a_real_email_and_phone()
+    {
+        var input = new CreateUpdateContactDto
+        {
+            DisplayName = "Ada",
+            Email = "ada@example.com",
+            PhoneNumber = "+989121234567"
+        };
+        ContactInput.TryNormalize(input);
+
+        ContactAppService.EnsureContactChannels(input, "bad email", "bad phone");
+    }
+
+    [Theory]
     [InlineData("en", "Display name is required.")]
     [InlineData("fa", "نام نمایشی الزامی است.")]
     [InlineData("ar", "الاسم المعروض مطلوب.")]

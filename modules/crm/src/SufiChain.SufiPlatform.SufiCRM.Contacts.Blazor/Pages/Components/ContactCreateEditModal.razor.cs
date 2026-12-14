@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Components;
 using SufiChain.SufiBlazor.Components.Maps;
 using SufiChain.SufiPlatform.SufiCRM.Contacts;
@@ -21,7 +20,7 @@ public partial class ContactCreateEditModal : ContactsComponentBase
     private bool _saved;
     private string? _displayNameError;
     private string? _emailError;
-    private static readonly EmailAddressAttribute EmailAddress = new();
+    private string? _phoneError;
     private bool _locationPickerOpen;
     private SbGeoPosition? _locationDraft;
 
@@ -143,15 +142,22 @@ public partial class ContactCreateEditModal : ContactsComponentBase
     {
         _displayNameError = null;
         _emailError = null;
+        _phoneError = null;
         if (!ContactInput.TryNormalize(_model))
         {
             _displayNameError = L["DisplayNameRequired"];
             return;
         }
 
-        if (!string.IsNullOrWhiteSpace(_model.Email) && !EmailAddress.IsValid(_model.Email))
+        if (!ContactInput.IsEmail(_model.Email))
         {
             _emailError = L["InvalidEmail"];
+            return;
+        }
+
+        if (!ContactInput.IsPhone(_model.PhoneNumber))
+        {
+            _phoneError = L["InvalidPhone"];
             return;
         }
 

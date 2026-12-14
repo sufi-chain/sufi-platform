@@ -338,6 +338,7 @@ public class CrmDealRouteTests
     [InlineData(typeof(Pages.Deals), "/panel/crm/deals")]
     [InlineData(typeof(Pages.DealDetail), "/panel/crm/deals/{DealId:guid}")]
     [InlineData(typeof(Pages.Pipelines), "/panel/admin/crm/pipelines")]
+    [InlineData(typeof(Pages.Pipelines), "/panel/crm/pipelines")]
     [InlineData(typeof(Pages.Activities), "/panel/crm/activities")]
     public void Admin_routes_are_registered(Type page, string route)
     {

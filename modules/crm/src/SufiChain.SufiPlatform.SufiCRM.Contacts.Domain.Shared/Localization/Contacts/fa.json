@@ -17,6 +17,7 @@
     "Email": "ایمیل",
     "EmailFormatHint": "نشانی را کامل بنویسید، مانند name@example.com.",
     "InvalidEmail": "یک ایمیل معتبر وارد کنید.",
+    "InvalidPhone": "یک شماره تلفن معتبر وارد کنید.",
     "PhoneNumber": "شماره موبایل",
     "Category": "دسته‌بندی",
     "Location": "موقعیت",

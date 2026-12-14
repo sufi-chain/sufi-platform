@@ -17,6 +17,7 @@
     "Email": "Email",
     "EmailFormatHint": "Use a full address, such as name@example.com.",
     "InvalidEmail": "Enter a valid email address.",
+    "InvalidPhone": "Enter a valid phone number.",
     "PhoneNumber": "Phone number",
     "Category": "Category",
     "Location": "Location",
