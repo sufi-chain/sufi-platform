@@ -12,7 +12,7 @@
     else if (!string.IsNullOrEmpty(_contentUrl) && _kind == ChatMessageAttachmentKind.Image)
     {
         <FileImage FileId="@FileId" DirectUrl="@_contentUrl" />
-        <FileDownloadLink FileId="@FileId" DirectUrl="@_contentUrl" AsButton="false" />
+        <FileDownloadLink FileId="@FileId" DirectUrl="@_contentUrl" Text="@_fileName" KnownSize="@_fileSize" AsButton="false" />
     }
     else if (!string.IsNullOrEmpty(_contentUrl) && _kind == ChatMessageAttachmentKind.Video)
     {
@@ -20,7 +20,7 @@
     }
     else if (!string.IsNullOrEmpty(_contentUrl))
     {
-        <FileDownloadLink FileId="@FileId" DirectUrl="@_contentUrl" />
+        <FileDownloadLink FileId="@FileId" DirectUrl="@_contentUrl" Text="@_fileName" KnownSize="@_fileSize" />
     }
     else if (_kind == ChatMessageAttachmentKind.Audio)
     {

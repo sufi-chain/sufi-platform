@@ -42,6 +42,8 @@ public class ChatAttachmentReadTests
         Assert.Contains($"__tenant={_tenantId:N}", link.Url);
         Assert.DoesNotContain("://", link.Url);
         Assert.Equal("image/jpeg", link.MimeType);
+        Assert.Equal("photo.jpg", link.FileName);
+        Assert.Equal(3, link.Size);
         Assert.True(bytes.IsAllowed);
         Assert.Equal(new byte[] { 1, 2, 3 }, bytes.Content);
         await content.Received(1).ReadAsync(_fileId);

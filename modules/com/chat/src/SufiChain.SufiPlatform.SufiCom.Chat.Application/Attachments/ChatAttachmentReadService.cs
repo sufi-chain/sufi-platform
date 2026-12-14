@@ -44,7 +44,8 @@ public class ChatAttachmentReadService : IChatAttachmentReadService, ITransientD
         {
             Url = ChatAttachmentAccess.ContentPath(sessionId, fileId, TenantId(), decision.VisitorTokenForUrl),
             MimeType = decision.File.MimeType ?? string.Empty,
-            FileName = decision.File.OriginalName ?? string.Empty
+            FileName = decision.File.OriginalName ?? string.Empty,
+            Size = decision.File.Size
         };
     }
 
