@@ -165,6 +165,8 @@ public partial class OperatorConsole : LiveChatComponentBase, IAsyncDisposable
 
     private LiveChatSessionDto? _selected;
 
+    private bool _claimOwnsClick;
+
     private LiveChatTranscriptDto _transcript = new();
 
     private LiveChatInboxConfigDto? _selectedInbox;
@@ -1018,15 +1020,39 @@ public partial class OperatorConsole : LiveChatComponentBase, IAsyncDisposable
 
     {
 
-        await ExecuteWithLoadingAsync(async () =>
+        // Set before any await so the row's click, which can still bubble, does not also select.
+
+        _claimOwnsClick = true;
+
+        try
 
         {
 
-            AdoptSelectedSession(await SessionAppService.ClaimAsync(sessionProfileId));
+            await ExecuteWithLoadingAsync(async () =>
 
-            await AfterSessionSelectedAsync();
+            {
 
-        }, LoadingKeys.Action);
+                AdoptSelectedSession(await SessionAppService.ClaimAsync(sessionProfileId));
+
+                await AfterSessionSelectedAsync(refreshQueues: false);
+
+            }, LoadingKeys.Action);
+
+        }
+
+        finally
+
+        {
+
+            _claimOwnsClick = false;
+
+        }
+
+
+
+        // Replace the queue after the click handler returns so the button is not disposed mid-event.
+
+        await RefreshQueuesQuietAsync();
 
     }
 
@@ -1035,6 +1061,16 @@ public partial class OperatorConsole : LiveChatComponentBase, IAsyncDisposable
     private async Task SelectSessionAsync(Guid sessionProfileId)
 
     {
+
+        if (!LiveChatClaimInteraction.RowShouldSelect(_claimOwnsClick))
+
+        {
+
+            return;
+
+        }
+
+
 
         _sessionActionsMenuOpen = false;
 
@@ -1170,19 +1206,11 @@ public partial class OperatorConsole : LiveChatComponentBase, IAsyncDisposable
 
         }
 
-        catch (JSDisconnectedException)
+        catch (Exception ex) when (LiveChatClaimInteraction.ScrollFailureIsBenign(ex))
 
         {
 
-            // Circuit gone
-
-        }
-
-        catch (InvalidOperationException)
-
-        {
-
-            // Static render / interop not ready
+            // A missing scroll helper must not tear the circuit down after Claim selects a session.
 
         }
 
@@ -1190,7 +1218,7 @@ public partial class OperatorConsole : LiveChatComponentBase, IAsyncDisposable
 
 
 
-    private async Task AfterSessionSelectedAsync()
+    private async Task AfterSessionSelectedAsync(bool refreshQueues = true)
 
     {
 
@@ -1198,7 +1226,13 @@ public partial class OperatorConsole : LiveChatComponentBase, IAsyncDisposable
 
         await Task.WhenAll(LoadTranscriptAsync(), ResolveInboxFlagsAsync(), LoadComposerCapabilitiesAsync(), LoadHooshvareContextUsageAsync(), JoinHubSessionAsync());
 
-        await RefreshQueuesAsync();
+        if (refreshQueues)
+
+        {
+
+            await RefreshQueuesAsync();
+
+        }
 
     }
 

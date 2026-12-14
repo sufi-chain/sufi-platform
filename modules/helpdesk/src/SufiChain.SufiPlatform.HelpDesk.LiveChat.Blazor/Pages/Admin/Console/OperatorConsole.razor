@@ -579,7 +579,7 @@
                             </section>
                         }
 
-                        @if (!string.IsNullOrWhiteSpace(_selected.VisitorLanguage) || _selected.IntakeAnswers.Count > 0)
+                        @if (!string.IsNullOrWhiteSpace(_selected.VisitorLanguage) || _selected.IntakeAnswers?.Count > 0)
                         {
                             <section class="livechat-profile__section">
                                 <h3 class="livechat-profile__section-title">@L["LiveChat:IntakeAnswers"]</h3>
@@ -591,7 +591,7 @@
                                             <dd>@_selected.VisitorLanguage</dd>
                                         </div>
                                     }
-                                    @foreach (var answer in _selected.IntakeAnswers)
+                                    @foreach (var answer in _selected.IntakeAnswers ?? [])
                                     {
                                         <div class="livechat-profile__fact">
                                             <dt>@answer.FieldKey</dt>
