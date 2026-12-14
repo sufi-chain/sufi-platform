@@ -111,6 +111,31 @@ public class TicketWorkflowStatusBackfillTests
         status.Key.ShouldBe(TicketWorkflowStatusKeys.Cancelled);
     }
 
+    [Fact]
+    public void Cancel_on_a_project_workflow_uses_that_workflow_cancelled_status()
+    {
+        var projectId = Guid.NewGuid();
+        var workflow = DefaultServiceWorkflowFactory.Create(null, Guid.NewGuid, projectId, isDefault: true, name: "QA Support");
+        var ticket = NewTicket(workflow);
+        ticket.Cancel(DateTime.UtcNow);
+
+        ticket.WorkflowStatusId.ShouldBe(workflow.RequireByKey(TicketWorkflowStatusKeys.Cancelled).Id);
+    }
+
+    [Fact]
+    public void A_tenant_default_cancelled_status_remaps_onto_the_project_workflow()
+    {
+        var tenant = DefaultServiceWorkflowFactory.Create(null, Guid.NewGuid);
+        var project = DefaultServiceWorkflowFactory.Create(null, Guid.NewGuid, Guid.NewGuid(), isDefault: true, name: "QA Support");
+        var tenantCancelled = tenant.RequireByKey(TicketWorkflowStatusKeys.Cancelled);
+        var projectCancelled = project.RequireByKey(TicketWorkflowStatusKeys.Cancelled);
+
+        CancelledWorkflowStatusRemap.Target(tenantCancelled, project).ShouldBe(projectCancelled.Id);
+        CancelledWorkflowStatusRemap.Target(projectCancelled, project).ShouldBeNull();
+        CancelledWorkflowStatusRemap.Target(tenant.RequireByKey(TicketWorkflowStatusKeys.New), project).ShouldBeNull();
+        CancelledWorkflowStatusRemap.Target(tenantCancelled, tenant).ShouldBeNull();
+    }
+
     private static Ticket NewTicket(TicketWorkflow workflow) => new(
         Guid.NewGuid(),
         "T-" + Guid.NewGuid().ToString("N")[..8],

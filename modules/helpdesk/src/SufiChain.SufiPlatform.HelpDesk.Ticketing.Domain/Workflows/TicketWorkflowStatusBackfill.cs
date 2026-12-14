@@ -8,6 +8,32 @@ namespace SufiChain.SufiPlatform.HelpDesk.Ticketing.Workflows;
 /// timestamps the aggregate still stores. Waiting-for-customer is used when a pause is the only signal,
 /// because a paused SLA does not say whether the wait is on the customer or a third party.
 /// </summary>
+/// <summary>
+/// A cancelled ticket copied onto the tenant-default workflow should use the same key
+/// on that ticket's project workflow. Same id, or a status that is not cancelled, stays put.
+/// </summary>
+public static class CancelledWorkflowStatusRemap
+{
+    public static Guid? Target(TicketWorkflowStatus? tenantStatus, TicketWorkflow? projectWorkflow)
+    {
+        if (tenantStatus is not { IsCancelled: true }
+            || projectWorkflow?.ProjectId == null)
+        {
+            return null;
+        }
+
+        var match = projectWorkflow.Statuses.FirstOrDefault(status =>
+            status.IsCancelled
+            && string.Equals(status.Key, tenantStatus.Key, StringComparison.Ordinal));
+        if (match == null || match.Id == tenantStatus.Id)
+        {
+            return null;
+        }
+
+        return match.Id;
+    }
+}
+
 public static class TicketWorkflowStatusBackfill
 {
     public static TicketWorkflowStatus Resolve(Ticket ticket, IEnumerable<TicketEvent> events, TicketWorkflow workflow)

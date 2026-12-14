@@ -629,6 +629,48 @@ public class EfCoreTicketRepository :
         return updated > 0;
     }
 
+    public virtual async Task<List<Ticket>> GetByWorkflowStatusAsync(
+        Guid? tenantId,
+        Guid workflowStatusId,
+        IReadOnlyCollection<Guid> projectIds,
+        int maxResultCount,
+        CancellationToken cancellationToken = default)
+    {
+        if (projectIds.Count == 0)
+        {
+            return [];
+        }
+
+        return await (await GetQueryableAsync())
+            .Where(ticket =>
+                ticket.TenantId == tenantId
+                && ticket.WorkflowStatusId == workflowStatusId
+                && ticket.ProjectId != null
+                && projectIds.Contains(ticket.ProjectId.Value))
+            .OrderBy(ticket => ticket.CreationTime)
+            .Take(maxResultCount)
+            .ToListAsync(GetCancellationToken(cancellationToken));
+    }
+
+    public virtual async Task<bool> ReplaceWorkflowStatusAsync(
+        Guid ticketId,
+        Guid fromStatusId,
+        Guid toStatusId,
+        CancellationToken cancellationToken = default)
+    {
+        if (fromStatusId == Guid.Empty || toStatusId == Guid.Empty || fromStatusId == toStatusId)
+        {
+            return false;
+        }
+
+        var updated = await (await GetDbSetAsync())
+            .Where(ticket => ticket.Id == ticketId && ticket.WorkflowStatusId == fromStatusId)
+            .ExecuteUpdateAsync(
+                setters => setters.SetProperty(ticket => ticket.WorkflowStatusId, toStatusId),
+                GetCancellationToken(cancellationToken));
+        return updated > 0;
+    }
+
     public virtual async Task<long> CountInColumnAsync(
         Guid? projectId,
         Guid workflowStatusId,
