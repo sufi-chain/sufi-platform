@@ -27,6 +27,7 @@ using SufiChain.SufiPlatform.BackgroundJobs.Blazor;
 using SufiChain.SufiPlatform.Features;
 using SufiChain.SufiPlatform.Features.Blazor;
 using SufiChain.SufiPlatform.Calendar;
+using SufiChain.SufiPlatform.Calendar.Assistant.Blazor;
 using SufiChain.SufiPlatform.Calendar.Blazor.Public;
 using SufiChain.SufiPlatform.FileManager;
 using SufiChain.SufiPlatform.FileManager.Blazor;
@@ -212,6 +213,7 @@ namespace MyCompanyName.MyProjectName;
     typeof(SufiCalendarBlazorPublicModule),
     typeof(SufiCalendarAIModule),
     typeof(SufiCalendarApplicationModule),
+    typeof(SufiCalendarAssistantBlazorModule),
     typeof(SufiCalendarAssistantModule),
     typeof(SufiCalendarHttpApiModule),
     // =========================================================================

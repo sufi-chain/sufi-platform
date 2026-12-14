@@ -17,7 +17,7 @@
     <ProjectReference Include="..\SufiChain.SufiPlatform.SufiCMS.Application.Contracts\SufiChain.SufiPlatform.SufiCMS.Application.Contracts.csproj" />
     <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Content.Rendering\SufiChain.SufiPlatform.Content.Rendering.csproj" />
     <ProjectReference Include="..\SufiChain.SufiPlatform.SufiCMS.Public.Blazor\SufiChain.SufiPlatform.SufiCMS.Public.Blazor.csproj" />
-    <ProjectReference Include="..\..\..\suficom\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public\SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public.csproj" />
+    <ProjectReference Include="..\..\..\com\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public\SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public.csproj" />
     <ProjectReference Include="..\..\..\menus\src\SufiChain.SufiPlatform.Menus.Application.Contracts\SufiChain.SufiPlatform.Menus.Application.Contracts.csproj" />
     <ProjectReference Include="..\..\..\menus\src\SufiChain.SufiPlatform.Menus.Domain.Shared\SufiChain.SufiPlatform.Menus.Domain.Shared.csproj" />
     <ProjectReference Include="..\..\..\tags\src\SufiChain.SufiPlatform.Tags.Blazor\SufiChain.SufiPlatform.Tags.Blazor.csproj" />

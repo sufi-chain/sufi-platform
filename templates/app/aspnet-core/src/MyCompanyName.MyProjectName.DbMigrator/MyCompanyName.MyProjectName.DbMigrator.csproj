@@ -67,6 +67,7 @@
   <!-- <TEMPLATE-ONLY>
   <ItemGroup>
     <PackageReference Include="SufiChain.SufiPlatform.Calendar.Application" Version="$(SufiVersion)" />
+    <PackageReference Include="SufiChain.SufiPlatform.Calendar.Assistant" Version="$(SufiVersion)" />
     <!-- <TEMPLATE-REMOVE IF-NOT="db:efcore"> -->
     <PackageReference Include="SufiChain.SufiPlatform.Calendar.EntityFrameworkCore" Version="$(SufiVersion)" />
     <!-- </TEMPLATE-REMOVE> -->

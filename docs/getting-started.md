@@ -144,9 +144,9 @@ Replace `MyCompany.MyProduct` with your generated solution name.
 
 ## Run the application without Docker
 
-### Single solution
+### WebApp
 
-For a single-host solution, run the main web host:
+For a `webapp` solution, run the Blazor host:
 
 ```bash
 dotnet run --project src/MyCompany.MyProduct.Blazor.WebApp

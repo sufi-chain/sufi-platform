@@ -41,7 +41,7 @@ sufi new
 Use the wizard to choose:
 
 - solution name, such as `MyCompany.MyProduct`
-- solution kind: single or layered
+- solution kind: `webapp` or `layered`
 - database provider: MongoDB or EF Core
 - open-source hosts stay single-organization (the wizard does not ask about tenants)
 - optional modules

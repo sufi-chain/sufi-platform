@@ -1,6 +1,6 @@
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
 
-namespace SufiChain.SufiPlatform.Calendar.Hooshvare.Hooshvare
+namespace SufiChain.SufiPlatform.Calendar.Assistant.Hooshvare
 {
     /// <summary>
     /// Platform hooshvare key for the Calendar assistant.

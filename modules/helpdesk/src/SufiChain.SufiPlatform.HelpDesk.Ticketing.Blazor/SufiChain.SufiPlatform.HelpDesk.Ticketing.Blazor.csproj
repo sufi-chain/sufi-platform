@@ -11,7 +11,7 @@
     <ProjectReference Include="..\..\..\identity\src\SufiChain.SufiPlatform.Identity.Blazor.Public\SufiChain.SufiPlatform.Identity.Blazor.Public.csproj" />
     <ProjectReference Include="..\..\..\users\src\SufiChain.SufiPlatform.Users.Blazor.Public\SufiChain.SufiPlatform.Users.Blazor.Public.csproj" />
     <ProjectReference Include="..\..\..\calendar\src\SufiChain.SufiPlatform.Calendar.Blazor.Public\SufiChain.SufiPlatform.Calendar.Blazor.Public.csproj" />
-    <ProjectReference Include="..\..\..\suficom\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public\SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public.csproj" />
+    <ProjectReference Include="..\..\..\com\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public\SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public.csproj" />
   </ItemGroup>
 <ItemGroup>
     <!-- PrivateAssets keeps this compile reference off Blazor WASM, which has no AspNetCore.App runtime pack. Needed for IServer loopback hub URLs, same as chat. -->

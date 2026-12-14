@@ -26,12 +26,27 @@ Package segment: **`Tags`** (`SufiChain.SufiPlatform.Tags.*`).
 
 ## Permissions
 
-- `TagsManagement.Tags` — Create, Update, Delete
-- `TagsManagement.TagLinks` — Assign, Unassign
+- `SufiTags.Tags` — Create, Update, Delete
+- `SufiTags.TagLinks` — Assign, Unassign
+- `SufiTags.Relations` — ManageDefinitions, Mutate, Review
+- `SufiTags.Settings`
 
-Confirm exact names in Domain.Shared if they differ.
+The full list is in [Permissions](permissions.md).
 
 ## Related
 
 - [Package Map](../../reference/package-map.md)
 - [Module Catalog](../index.md)
+
+## Pages
+
+- [Overview](overview.md)
+- [Features](features.md)
+- [Installation](installation.md)
+- [Configuration](configuration.md)
+- [Usage](usage.md)
+- [Architecture](architecture.md)
+- [Permissions](permissions.md)
+- [Settings](settings.md)
+- [Extending](extending.md)
+- [API](api.md)

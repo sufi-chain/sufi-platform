@@ -18,7 +18,7 @@
       <ProjectReference Include="..\..\..\settings\src\SufiChain.SufiPlatform.Settings.Domain\SufiChain.SufiPlatform.Settings.Domain.csproj" />
 </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\..\suficom\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.Application\SufiChain.SufiPlatform.SufiCom.Chat.Application.csproj" />
+    <ProjectReference Include="..\..\..\com\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.Application\SufiChain.SufiPlatform.SufiCom.Chat.Application.csproj" />
     <ProjectReference Include="..\..\..\ai-hooshvare\src\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts.csproj" />
     <ProjectReference Include="..\..\..\ai-hooshvare\src\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.csproj" />
     <ProjectReference Include="..\..\..\ai-hooshvare\src\SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.Shared\SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.Shared.csproj" />

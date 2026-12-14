@@ -29,7 +29,7 @@
     <!-- Dashboard contracts (IDashboardAppService, DTOs) -->
     <ProjectReference Include="../SufiChain.SufiPlatform.Dashboard.Application.Contracts/SufiChain.SufiPlatform.Dashboard.Application.Contracts.csproj" />
     <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.Features/SufiChain.SufiPlatform.Features.csproj" />
-    <ProjectReference Include="../../../suficom/chat/src/SufiChain.SufiPlatform.SufiCom.Chat.Domain.Shared/SufiChain.SufiPlatform.SufiCom.Chat.Domain.Shared.csproj" />
+    <ProjectReference Include="../../../com/chat/src/SufiChain.SufiPlatform.SufiCom.Chat.Domain.Shared/SufiChain.SufiPlatform.SufiCom.Chat.Domain.Shared.csproj" />
     <ProjectReference Include="../../../ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.Shared/SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.Shared.csproj" />
   </ItemGroup>
 

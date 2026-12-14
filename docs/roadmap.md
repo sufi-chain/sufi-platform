@@ -2,29 +2,29 @@
 
 Product roadmap for Sufi Platform. Canonical short form also lives in the repository [README](../README.md#roadmap).
 
-**Current position:** Phase 1 (open-source foundation) is in **alpha**. **Phases 2–3 — Pro Products and Finance** are the active development focus.
+**Current position:** `0.1.0-beta.14.0.0` is the release line documented here. Foundation modules and the product modules below are in this repository under AGPL-3.0-only.
 
 | Phase | Focus | Status |
 | --- | --- | --- |
-| 1 | Foundation (identity, tenants, audit, jobs, settings, SufiBlazor, SufiTheme, files, calendar, AI, tags, menus, …) | Alpha |
-| 2 | Pro Products (Chat, HelpDesk, messaging, Hooshvares, CRM, CMS) | **Alpha · active now** |
-| 3 | Finance (wallets, invoices, payments, accounting, inventory) | **Alpha · active now** |
-| 4 | Commerce (subscriptions, booking, events, channels) | Soon |
-| 5 | ERP (workflows, approvals, procurement, projects, documents) | Future |
-| 6 | HR (employees, attendance, leave, payroll, org structure) | Future |
-| 7 | Scale & Enterprise (microservices, custom apps) | Future |
+| 1 | Foundation (identity, tenants, audit, jobs, settings, SufiBlazor, SufiTheme, files, calendar, AI, tags, menus) | In this repository |
+| 2 | Product modules (SufiCom, HelpDesk, AI Hooshvares, CRM, CMS, Forms, Branding, Dashboard) | In this repository |
+| 3 | Finance (payments, wallets, invoicing, exchange rates) | In this repository |
+| 4 | Commerce (subscriptions, booking, events) | Planned |
+| 5 | ERP (workflows, approvals, procurement, projects, documents) | Planned |
+| 6 | HR (employees, attendance, leave, payroll, org structure) | Planned |
+| 7 | Scale (microservice boundaries and custom enterprise apps) | Planned |
 
 ## Scope notes
 
-| Phase | Distribution | Detail |
+| Phase | Where it lives | Detail |
 | --- | --- | --- |
-| 1 | Open-source (`sufi-platform/`) | Identity, tenancy, editions, permissions, features, settings, localization, OpenIddict, audit, jobs, SufiBlazor, SufiTheme, File Manager, calendar, AI workspaces, tags, menus, short links, blob database |
-| 2 | Pro NuGet (licensed; free tier) | SufiCom/Chat, HelpDesk, AI Hooshvares, Calendar Hooshvare, CRM, CMS, Forms, Branding, Dashboard |
-| 3 | Pro NuGet (licensed; free tier) | Payments, wallets, invoicing, accounting, inventory |
-| 4 | Pro NuGet (planned) | Subscriptions, services, booking, events, dynamic channels |
-| 5 | Pro NuGet (planned) | Workflows, approvals, procurement, projects, documents |
-| 6 | Pro NuGet (planned) | Employees, attendance, leave, payroll, org structure |
-| 7 | Architecture | Microservice boundaries and custom enterprise apps on the same core |
+| 1 | `sufi-platform/` | Identity, tenancy storage, editions, permissions, features, settings, localization, OpenIddict, audit, jobs, SufiBlazor, SufiTheme, File Manager, Calendar (including the assistant), AI workspaces, tags, menus, short links, blob database |
+| 2 | `sufi-platform/modules/` | SufiCom (chat, channels, providers), HelpDesk, AI Hooshvares, CRM, CMS, Forms, Branding, Dashboard |
+| 3 | `sufi-platform/modules/finance/` | Payments, wallets, invoicing, exchange rates, and payment provider projects |
+| 4 | Planned | Subscriptions, services, booking, events |
+| 5 | Planned | Workflows, approvals, procurement, projects, documents |
+| 6 | Planned | Employees, attendance, leave, payroll, org structure |
+| 7 | Planned | Microservice boundaries and custom enterprise apps on the same core |
 
 ## How to propose items
 
@@ -33,6 +33,6 @@ Describe the user problem, expected outcome, affected modules, and whether the n
 ## Notes
 
 - Prefer product language over implementation detail.
-- Phase 1 ships as open-source source in this repository. Phases 2+ **Pro** capabilities are **not open source** — they are delivered as **NuGet packages** under a license from [sufichain.com](https://sufichain.com), including a **free tier** for every licensee.
-- Link roadmap items to canonical docs once the open-source feature ships, or to Pro package docs once the NuGet product is published.
-- Open-source base work (CLI templates, Outbox/Inbox, editions, tests) continues under Phase 1 while Phases 2–3 Pro products and Finance are the licensed NuGet focus.
+- Phases 1–3 are source in this repository under AGPL-3.0-only. Open-source hosts run as one organization. Multi-tenant onboarding is available through hosted Sufi Cloud SaaS or a custom Enterprise license at [sufichain.com](https://sufichain.com).
+- Link a shipped module to its page in the [Module Catalog](modules/index.md).
+- Commerce, ERP, and HR stay planned until source for those phases exists in this repository.

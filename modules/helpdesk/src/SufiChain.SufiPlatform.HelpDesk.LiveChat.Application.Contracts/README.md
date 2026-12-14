@@ -44,7 +44,7 @@ The project source is `modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.Live
 
 | Target framework(s) | `netstandard2.1;net10.0` |
 
-| Project references | ../../../../sufi-platform/framework/SufiChain.SufiPlatform.Core/SufiChain.SufiPlatform.Core.csproj,../../../../sufi-platform/framework/SufiChain.SufiPlatform.Ddd.Application.Contracts/SufiChain.SufiPlatform.Ddd.Application.Contracts.csproj ../../../../sufi-platform/framework/SufiChain.SufiPlatform.Authorization/SufiChain.SufiPlatform.Authorization.csproj,../SufiChain.SufiPlatform.HelpDesk.LiveChat.Domain.Shared/SufiChain.SufiPlatform.HelpDesk.LiveChat.Domain.Shared.csproj ../SufiChain.SufiPlatform.HelpDesk.Application.Contracts/SufiChain.SufiPlatform.HelpDesk.Application.Contracts.csproj,../../../suficom/chat/src/SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts/SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts.csproj |
+| Project references | ../../../../sufi-platform/framework/SufiChain.SufiPlatform.Core/SufiChain.SufiPlatform.Core.csproj,../../../../sufi-platform/framework/SufiChain.SufiPlatform.Ddd.Application.Contracts/SufiChain.SufiPlatform.Ddd.Application.Contracts.csproj ../../../../sufi-platform/framework/SufiChain.SufiPlatform.Authorization/SufiChain.SufiPlatform.Authorization.csproj,../SufiChain.SufiPlatform.HelpDesk.LiveChat.Domain.Shared/SufiChain.SufiPlatform.HelpDesk.LiveChat.Domain.Shared.csproj ../SufiChain.SufiPlatform.HelpDesk.Application.Contracts/SufiChain.SufiPlatform.HelpDesk.Application.Contracts.csproj,../../../com/chat/src/SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts/SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts.csproj |
 
 
 

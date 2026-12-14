@@ -44,7 +44,7 @@ The project source is `modules/crm/src/SufiChain.SufiPlatform.SufiCRM.Contacts.D
 
 | Target framework(s) | `net10.0` |
 
-| Project references | ../../../../sufi-platform/framework/SufiChain.SufiPlatform.Core/SufiChain.SufiPlatform.Core.csproj,../SufiChain.SufiPlatform.SufiCRM.Contacts.Domain.Shared/SufiChain.SufiPlatform.SufiCRM.Contacts.Domain.Shared.csproj ../../../suficom/src/SufiChain.SufiPlatform.SufiCom.Domain/SufiChain.SufiPlatform.SufiCom.Domain.csproj |
+| Project references | ../../../../sufi-platform/framework/SufiChain.SufiPlatform.Core/SufiChain.SufiPlatform.Core.csproj,../SufiChain.SufiPlatform.SufiCRM.Contacts.Domain.Shared/SufiChain.SufiPlatform.SufiCRM.Contacts.Domain.Shared.csproj ../../../com/src/SufiChain.SufiPlatform.SufiCom.Domain/SufiChain.SufiPlatform.SufiCom.Domain.csproj |
 
 
 

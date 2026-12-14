@@ -47,8 +47,8 @@ Choose this path when the capability:
 
 Examples:
 
-- CMS, HelpDesk, Chat, CRM (Phase 2) and Finance (Phase 3) → prefer licensed **Pro** NuGet packages (not open source; free tier via [sufichain.com](https://sufichain.com))
-- Commerce, ERP, HR → planned Pro phases; see [Roadmap](roadmap.md) before inventing parallel OSS modules
+- CMS, HelpDesk, SufiCom, CRM, Forms, Finance, Branding, and Dashboard → modules already in `sufi-platform/modules/`
+- Commerce, ERP, HR → later roadmap phases; see [Roadmap](roadmap.md) before adding a parallel module
 - Domain-only features for one customer → vertical product code
 
 ### Vertical product
@@ -81,18 +81,18 @@ Always begin by identifying which existing Sufi Platform capabilities and first-
 
 - `account`
 - `identity`
-- `tenant-management`
-- `permission-management`
-- `setting-management`
-- `feature-management`
-- `localization-management`
+- `tenants`
+- `permissions`
+- `settings`
+- `features`
+- `localization`
 - `audit-logging`
-- `background-jobs`
+- `jobs`
 
 ### Utility modules to add when needed
 
 - `file-manager` for media, documents, uploads, galleries, attachments, and file browsing
-- `short-link-generator` for public redirects, tracked links, and shareable short URLs
+- `short-links` for public redirects, tracked links, and shareable short URLs
 
 ## Step 3: Define the delivery shape
 
@@ -152,15 +152,15 @@ For each new capability, decide which existing modules become part of the soluti
 | --- | --- |
 | users, roles, claims | `identity` |
 | login and profile flows | `account` |
-| multi-tenant administration | `tenant-management` |
-| permission UI and assignment | `permission-management` |
-| configurable behavior | `setting-management` |
-| tenant or product toggles | `feature-management` |
-| language and translations | `localization-management` |
+| multi-tenant storage | `tenants` |
+| permission UI and assignment | `permissions` |
+| configurable behavior | `settings` |
+| feature values | `features` |
+| language and translations | `localization` |
 | files, images, attachments, media browser | `file-manager` |
 | operational traceability | `audit-logging` |
-| async jobs and processing | `background-jobs` |
-| public short URLs and redirects | `short-link-generator` |
+| async jobs and processing | `jobs` |
+| public short URLs and redirects | `short-links` |
 
 The default rule is simple: do not rebuild those concerns inside a new module unless the product truly needs a replacement or a deep specialization.
 

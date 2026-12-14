@@ -41,11 +41,11 @@
     <ProjectReference Include="..\..\..\cms\src\SufiChain.SufiPlatform.SufiCMS.Application.Contracts\SufiChain.SufiPlatform.SufiCMS.Application.Contracts.csproj" />
 
     <ProjectReference Include="..\..\..\settings\src\SufiChain.SufiPlatform.Settings.Domain\SufiChain.SufiPlatform.Settings.Domain.csproj" />
-    <ProjectReference Include="..\..\..\suficom\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.Domain\SufiChain.SufiPlatform.SufiCom.Chat.Domain.csproj" />
+    <ProjectReference Include="..\..\..\com\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.Domain\SufiChain.SufiPlatform.SufiCom.Chat.Domain.csproj" />
 
-    <ProjectReference Include="..\..\..\suficom\src\SufiChain.SufiPlatform.SufiCom.Application.Contracts\SufiChain.SufiPlatform.SufiCom.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\com\src\SufiChain.SufiPlatform.SufiCom.Application.Contracts\SufiChain.SufiPlatform.SufiCom.Application.Contracts.csproj" />
 
-    <ProjectReference Include="..\..\..\suficom\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts\SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\com\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts\SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts.csproj" />
 
     <ProjectReference Include="..\..\..\identity\src\SufiChain.SufiPlatform.Identity.Application.Contracts\SufiChain.SufiPlatform.Identity.Application.Contracts.csproj" />
   </ItemGroup>

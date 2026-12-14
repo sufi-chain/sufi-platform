@@ -1,4 +1,4 @@
-using SufiChain.SufiPlatform.Calendar.Hooshvare.Hooshvare;
+using SufiChain.SufiPlatform.Calendar.Assistant.Hooshvare;
 using SufiChain.SufiPlatform.Calendar.AI.Tools;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
 using SufiChain.SufiPlatform.Data;
@@ -6,7 +6,7 @@ using SufiChain.SufiPlatform.Localization;
 using Volo.Abp.Data;
 using Volo.Abp.DependencyInjection;
 
-namespace SufiChain.SufiPlatform.Calendar.Hooshvare.Data;
+namespace SufiChain.SufiPlatform.Calendar.Assistant.Data;
 
 public class CalendarAssistantHooshvareDataSeedContributor : IDataSeedContributor, ITransientDependency, IPlatformHooshvareSeedSource
 {

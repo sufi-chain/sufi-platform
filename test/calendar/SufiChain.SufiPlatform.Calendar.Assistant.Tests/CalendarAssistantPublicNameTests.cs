@@ -2,7 +2,7 @@ using System.Text.Json;
 using Shouldly;
 using Xunit;
 
-namespace SufiChain.SufiPlatform.Calendar.Hooshvare;
+namespace SufiChain.SufiPlatform.Calendar.Assistant;
 
 public class CalendarAssistantPublicNameTests
 {
@@ -31,8 +31,8 @@ public class CalendarAssistantPublicNameTests
         foreach (var culture in new[] { "en", "fa", "ar", "es" })
         {
             var texts = LoadTexts(culture);
-            texts.ShouldContainKey("CalendarHooshvare:Unauthorized");
-            texts.ShouldContainKey("CalendarHooshvare:LoadFailed");
+            texts.ShouldContainKey("CalendarAssistant:Unauthorized");
+            texts.ShouldContainKey("CalendarAssistant:LoadFailed");
             foreach (var value in texts.Values)
             {
                 foreach (var phrase in Banned)
@@ -42,7 +42,7 @@ public class CalendarAssistantPublicNameTests
             }
         }
 
-        LoadTexts("fa")["CalendarHooshvare:Title"].ShouldBe("هوشوارهٔ تقویم");
+        LoadTexts("fa")["CalendarAssistant:Title"].ShouldBe("هوشوارهٔ تقویم");
     }
 
     private static Dictionary<string, string> LoadTexts(string culture)

@@ -79,6 +79,7 @@
     <ProjectReference Include="..\..\..\..\..\modules\calendar\src\SufiChain.SufiPlatform.Calendar.AI\SufiChain.SufiPlatform.Calendar.AI.csproj" />
     <ProjectReference Include="..\..\..\..\..\modules\calendar\src\SufiChain.SufiPlatform.Calendar.Application\SufiChain.SufiPlatform.Calendar.Application.csproj" />
     <ProjectReference Include="..\..\..\..\..\modules\calendar\src\SufiChain.SufiPlatform.Calendar.Assistant\SufiChain.SufiPlatform.Calendar.Assistant.csproj" />
+    <ProjectReference Include="..\..\..\..\..\modules\calendar\src\SufiChain.SufiPlatform.Calendar.Assistant.Blazor\SufiChain.SufiPlatform.Calendar.Assistant.Blazor.csproj" />
     <ProjectReference Include="..\..\..\..\..\modules\calendar\src\SufiChain.SufiPlatform.Calendar.HttpApi\SufiChain.SufiPlatform.Calendar.HttpApi.csproj" />
     <!-- Short Link Generator (UI, Server, Application, HttpApi) -->
     <ProjectReference Include="..\..\..\..\..\modules\short-links\src\SufiChain.SufiPlatform.ShortLinks.Blazor\SufiChain.SufiPlatform.ShortLinks.Blazor.csproj" />
@@ -145,6 +146,8 @@
 		<PackageReference Include="SufiChain.SufiPlatform.Calendar.Blazor.Public" Version="$(SufiVersion)" />
 		<PackageReference Include="SufiChain.SufiPlatform.Calendar.AI" Version="$(SufiVersion)" />
 		<PackageReference Include="SufiChain.SufiPlatform.Calendar.Application" Version="$(SufiVersion)" />
+		<PackageReference Include="SufiChain.SufiPlatform.Calendar.Assistant" Version="$(SufiVersion)" />
+		<PackageReference Include="SufiChain.SufiPlatform.Calendar.Assistant.Blazor" Version="$(SufiVersion)" />
 		<PackageReference Include="SufiChain.SufiPlatform.Calendar.HttpApi" Version="$(SufiVersion)" />
 		<PackageReference Include="SufiChain.SufiPlatform.ShortLinks.Blazor" Version="$(SufiVersion)" />
 		<PackageReference Include="SufiChain.SufiPlatform.ShortLinks.Blazor.Server" Version="$(SufiVersion)" />

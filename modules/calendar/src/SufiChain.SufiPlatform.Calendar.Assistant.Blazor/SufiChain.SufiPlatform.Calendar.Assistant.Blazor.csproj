@@ -3,7 +3,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <RootNamespace>SufiChain.SufiPlatform.Calendar.Hooshvare.Blazor</RootNamespace>
+    <RootNamespace>SufiChain.SufiPlatform.Calendar.Assistant.Blazor</RootNamespace>
     <PackageId>SufiChain.SufiPlatform.Calendar.Assistant.Blazor</PackageId>
     <Description>Calendar hooshvare page, selector, and launcher inside the Calendar module.</Description>
   </PropertyGroup>
@@ -17,7 +17,6 @@
     <ProjectReference Include="..\SufiChain.SufiPlatform.Calendar.Assistant\SufiChain.SufiPlatform.Calendar.Assistant.csproj" />
     <ProjectReference Include="..\SufiChain.SufiPlatform.Calendar.AI\SufiChain.SufiPlatform.Calendar.AI.csproj" />
     <ProjectReference Include="..\SufiChain.SufiPlatform.Calendar.Blazor.Public\SufiChain.SufiPlatform.Calendar.Blazor.Public.csproj" />
-    <ProjectReference Include="..\..\..\calendar-hooshvare\src\SufiChain.SufiPlatform.Calendar.Hooshvare.Domain.Shared\SufiChain.SufiPlatform.Calendar.Hooshvare.Domain.Shared.csproj" />
     <ProjectReference Include="..\..\..\ai-hooshvare\src\SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.Shared\SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.Shared.csproj" />
     <ProjectReference Include="..\..\..\ai-hooshvare\src\SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public\SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.csproj" />
   </ItemGroup>

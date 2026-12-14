@@ -1,0 +1,93 @@
+# HelpDesk API
+
+## Application service contracts
+
+- `IAgentCapacityAppService`
+- `IAgentPresenceAppService`
+- `ICannedResponseAppService`
+- `IHelpDeskBudgetAppService`
+- `IHelpDeskKbEvidenceMcpAppService`
+- `IHelpDeskKbGuidanceMcpAppService`
+- `IHelpDeskProjectAccessAppService`
+- `IHelpDeskProjectAiWorkspaceAssignmentAppService`
+- `IHelpDeskProjectAppService`
+- `IHelpDeskSettingsAppService`
+- `IKBArticleAppService`
+- `IKBArticleFeedbackAppService`
+- `IKBArticleIndexingStatusAppService`
+- `IKBArticleTagAppService`
+- `IKBArticleVersionAppService`
+- `IKBEditorAiModeratorAppService`
+- `IKBFileAppService`
+- `IKBProjectAppService`
+- `IKBPublicCategoryAppService`
+- `IKBRagSmokeTestAppService`
+- `IKBSearchAppService`
+- `IKBStorageAdminAppService`
+- `ILiveChatCrmInvitationBridgeAppService`
+- `ILiveChatInboxAppService`
+- `ILiveChatPresenceAppService`
+- `ILiveChatSessionAppService`
+- `ILiveChatTicketAppService`
+- `ILiveChatVisitorAppService`
+- `ILiveChatVisitorOnboardingAppService`
+- `INotificationPreferenceAppService`
+- `IPriorityRuleAppService`
+- `IRoutingRuleAppService`
+- `ISlaPolicyAppService`
+- `ITicketAiAppService`
+- `ITicketAppService`
+- `ITicketAutomationRuleAppService`
+- `ITicketBoardAiAppService`
+- `ITicketBoardAppService`
+- `ITicketBoardCardLayoutAppService`
+- `ITicketBoardLaneAppService`
+- `ITicketBoardMoveAppService`
+- `ITicketBulkEditAppService`
+- `ITicketCommentAppService`
+- `ITicketFileAppService`
+- `ITicketIntakeAppService`
+- `ITicketIssueLinkAppService`
+- `ITicketIssueTypeAppService`
+- `ITicketJqlSearchAppService`
+- `ITicketKbDraftAppService`
+- `ITicketLabelAppService`
+- `ITicketPortalAppService`
+- `ITicketReleaseAppService`
+- `ITicketReportAppService`
+- `ITicketSavedFilterAppService`
+- `ITicketSprintAppService`
+- `ITicketSprintBoardAppService`
+- `ITicketStatusHistoryAppService`
+- `ITicketTimelineAppService`
+- `ITicketWatcherAppService`
+- `ITicketWorkflowAppService`
+- `ITicketWorkLogAppService`
+- `IWorkQueueAppService`
+
+## HTTP controllers
+
+- `HelpDeskRagProjectCatalogIntegrationController`
+- `KBArticleController`
+- `KBArticleFeedbackController`
+- `KBArticleIndexingStatusController`
+- `KBArticleTagController`
+- `KBArticleTagsLookupController`
+- `KBArticleVersionController`
+- `KBEditorAiModeratorController`
+- `KBFileController`
+- `KBFileImportController`
+- `KBProjectController`
+- `KBPublicCategoryController`
+- `KBRagSmokeTestController`
+- `KBSearchController`
+- `KBStorageAdminController`
+- `LiveChatController`
+- `LiveChatInboxController`
+- `LiveChatPresenceController`
+- `LiveChatSessionController`
+- `LiveChatTicketController`
+- `LiveChatVisitorController`
+- `LiveChatVisitorOnboardingController`
+
+HttpApi projects, when listed in [Architecture](architecture.md), expose the application services through the standard ABP dynamic API and any controller in this list.

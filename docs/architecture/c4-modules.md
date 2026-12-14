@@ -1,13 +1,13 @@
 # Modules C4 Model
 
-High-level views of the 19 first-party modules under `modules/`. Per-module detail lives under [Module Catalog](../modules/index.md).
+High-level views of the 28 module folders under `modules/`. Per-module detail lives under [Module Catalog](../modules/index.md).
 
 ## System context
 
 ```
 ┌──────────┐    ┌──────────────────────────────┐    ┌──────────────┐
 │  End     │    │  Sufi Platform Modules        │    │  External    │
-│  Users   │◄──►│  (19 modules)                │───►│  Services    │
+│  Users   │◄──►│  (28 modules)                │───►│  Services    │
 └──────────┘    └──────────────────────────────┘    └──────────────┘
 ```
 
@@ -22,8 +22,8 @@ High-level views of the 19 first-party modules under `modules/`. Per-module deta
 │  └─────────────┘  └─────────────┘  └─────────────────────────────┘ │
 │                                                                      │
 │  ┌─────────────────────────────────────────────────────────────────┐│
-│  │                    Module Layer (19 modules)                     ││
-│  │  Account · Identity · Tenants · Editions · Features · …          ││
+│  │                    Module Layer (28 modules)                     ││
+│  │  Account · Identity · Calendar · SufiCom · CMS · Finance · …    ││
 │  └─────────────────────────────────────────────────────────────────┘│
 └─────────────────────────────────────────────────────────────────────┘
          │                   │                    │

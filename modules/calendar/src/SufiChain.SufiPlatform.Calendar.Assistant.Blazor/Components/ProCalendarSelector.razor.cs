@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Components;
 using SufiChain.SufiPlatform.Calendar.Calendars;
 
-namespace SufiChain.SufiPlatform.Calendar.Hooshvare.Blazor.Components;
+namespace SufiChain.SufiPlatform.Calendar.Assistant.Blazor.Components;
 
-public partial class ProCalendarSelector : CalendarHooshvareComponentBase
+public partial class ProCalendarSelector : CalendarAssistantComponentBase
 {
     [Inject]
     protected ICalendarCatalogIntegrationService CalendarCatalog { get; set; } = default!;

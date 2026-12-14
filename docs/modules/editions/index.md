@@ -25,7 +25,13 @@ Named editions (plans) that bind tenants to **feature policy values** used by Fe
 - [Overview](overview.md)
 - [Features](features.md)
 - [Installation](installation.md)
+- [Configuration](configuration.md)
+- [Usage](usage.md)
+- [Architecture](architecture.md)
 - [Permissions](permissions.md)
+- [Settings](settings.md)
+- [Extending](extending.md)
+- [API](api.md)
 
 ## Related
 

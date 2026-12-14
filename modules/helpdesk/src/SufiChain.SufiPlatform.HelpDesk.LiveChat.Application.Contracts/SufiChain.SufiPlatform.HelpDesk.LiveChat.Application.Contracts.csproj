@@ -13,6 +13,6 @@
   <ItemGroup>
     <ProjectReference Include="../SufiChain.SufiPlatform.HelpDesk.LiveChat.Domain.Shared/SufiChain.SufiPlatform.HelpDesk.LiveChat.Domain.Shared.csproj" />
     <ProjectReference Include="../SufiChain.SufiPlatform.HelpDesk.Application.Contracts/SufiChain.SufiPlatform.HelpDesk.Application.Contracts.csproj" />
-    <ProjectReference Include="..\..\..\suficom\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts\SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\com\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts\SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts.csproj" />
   </ItemGroup>
 </Project>

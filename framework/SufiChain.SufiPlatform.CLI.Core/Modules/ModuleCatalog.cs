@@ -34,14 +34,6 @@ internal static class ModuleCatalog
             B(ModuleIntegrationPoint.DbMigrator, "SufiChain.SufiPlatform.Branding.Application", "SufiChain.SufiPlatform.Branding.SufiBrandingApplicationModule"));
 
         yield return Feature(
-            "calendar-hooshvare",
-            "Calendar Hooshvare",
-            "AI assistance for calendar workflows",
-            ["calendar", "ai-hooshvare"],
-            B(ModuleIntegrationPoint.Application, "SufiChain.SufiPlatform.Calendar.Hooshvare.Application", "SufiChain.SufiPlatform.Calendar.Hooshvare.CalendarHooshvareApplicationModule"),
-            B(ModuleIntegrationPoint.BlazorWebApp, "SufiChain.SufiPlatform.Calendar.Hooshvare.Blazor", "SufiChain.SufiPlatform.Calendar.Hooshvare.Blazor.CalendarHooshvareBlazorModule"));
-
-        yield return Feature(
             "cms",
             "SufiCMS",
             "Content management and public content delivery",
@@ -103,7 +95,7 @@ internal static class ModuleCatalog
             "helpdesk",
             "HelpDesk Suite",
             "HelpDesk core, knowledge base, ticketing, and live chat",
-            ["file-manager", "ai-hooshvare", "suficom"],
+            ["file-manager", "ai-hooshvare", "com"],
             FullStackBindings("SufiChain.SufiPlatform.HelpDesk", "SufiChain.SufiPlatform.HelpDesk", "HelpDesk", mongoTypeSuffix: "MongoDb")
                 .Where(binding => binding.IntegrationPoint is not ModuleIntegrationPoint.HttpApi and not ModuleIntegrationPoint.HttpApiClient)
                 .ToArray(),
@@ -122,7 +114,7 @@ internal static class ModuleCatalog
             ]);
 
         yield return Feature(
-            "suficom",
+            "com",
             "SufiCom Suite",
             "Communications, inbox, chat, and channel providers",
             ["users"],

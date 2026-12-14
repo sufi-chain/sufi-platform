@@ -44,8 +44,8 @@ public static class CliHelpText
 
         sufi new does not ask you to sign in and does not write licensing settings.
         ModuleCatalog offers every published module, including:
-          ai-hooshvare, branding, calendar-hooshvare, cms, crm, dashboard,
-          finance, forms, helpdesk, saas, suficom
+          ai-hooshvare, branding, cms, crm, dashboard,
+          finance, forms, helpdesk, saas, com
         """;
 
     public const string Persian = """
@@ -71,8 +71,8 @@ public static class CliHelpText
 
         sufi new ورود نمی‌خواهد و تنظیم مجوز نمی‌نویسد.
         ModuleCatalog همه ماژول‌های منتشرشده را دارد، از جمله:
-          ai-hooshvare, branding, calendar-hooshvare, cms, crm, dashboard,
-          finance, forms, helpdesk, saas, suficom
+          ai-hooshvare, branding, cms, crm, dashboard,
+          finance, forms, helpdesk, saas, com
         """;
 
     public const string Arabic = """
@@ -98,8 +98,8 @@ public static class CliHelpText
 
         لا يطلب sufi new تسجيل الدخول ولا يكتب إعدادات ترخيص.
         يعرض ModuleCatalog كل الوحدات المنشورة، ومنها:
-          ai-hooshvare, branding, calendar-hooshvare, cms, crm, dashboard,
-          finance, forms, helpdesk, saas, suficom
+          ai-hooshvare, branding, cms, crm, dashboard,
+          finance, forms, helpdesk, saas, com
         """;
 
     public const string Spanish = """
@@ -125,7 +125,7 @@ public static class CliHelpText
 
         sufi new no pide iniciar sesión y no escribe ajustes de licencia.
         ModuleCatalog ofrece todos los módulos publicados, entre ellos:
-          ai-hooshvare, branding, calendar-hooshvare, cms, crm, dashboard,
-          finance, forms, helpdesk, saas, suficom
+          ai-hooshvare, branding, cms, crm, dashboard,
+          finance, forms, helpdesk, saas, com
         """;
 }

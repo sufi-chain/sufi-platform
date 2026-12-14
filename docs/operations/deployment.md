@@ -2,7 +2,7 @@
 
 ## Package distribution
 
-The framework publishes **31** value-add NuGet packages (`SufiChain.SufiPlatform.*`). Hosts and modules consume those packages plus `Volo.Abp.*` infrastructure packages. Exact versions are pinned in `sufi-platform/versions.props`.
+`framework/` contains 37 `SufiChain.SufiPlatform.*` directories and 5 `SufiChain.SufiTheme.*` directories. Hosts and modules consume those packages plus `Volo.Abp.*` infrastructure packages. Exact versions are pinned in `versions.props` (`SufiVersion` `0.1.0-beta.14.0.0`).
 
 ## Host deployment shape
 
@@ -12,7 +12,7 @@ The framework publishes **31** value-add NuGet packages (`SufiChain.SufiPlatform
 │  (Blazor Server / ASP.NET Core / Docker / Kubernetes)           │
 │                                                                 │
 │  Blazor Hub · REST API · Static files                           │
-│  Module assemblies (19 first-party + optional Pro)              │
+│  Module assemblies (28 module folders)                         │
 │  Framework assemblies (UI, Auth, SufiAI, SufiCom, Captcha, …) │
 └─────────────────────────────────────────────────────────────────┘
            │                   │                  │

@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SufiChain.SufiPlatform.SufiCom.Providers.Sms.Kavenegar/SufiChain.SufiPlatform.SufiCom.Providers.Sms.Kavenegar.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiCom.Providers.Sms.IdehPardazan/SufiChain.SufiPlatform.SufiCom.Providers.Sms.IdehPardazan.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiCom.Providers.Voice.Kavenegar/SufiChain.SufiPlatform.SufiCom.Providers.Voice.Kavenegar.csproj" />
+  </Folder>
+</Solution>

@@ -69,8 +69,8 @@ etc/docker/
 ### Module Profiles
 
 The default profile keeps the platform foundation and installs every registered production
-feature pack: `ai-hooshvare`, `branding`, `calendar-hooshvare` (catalog shim; from 11.3 the assistant is Calendar feature `SufiCalendar.Assistant`), `cms`, `crm`, `dashboard`,
-`editions`, `finance`, `forms`, `helpdesk`, `saas`, and `suficom`.
+feature pack: `ai-hooshvare`, `branding`, `cms`, `crm`, `dashboard`,
+`editions`, `finance`, `forms`, `helpdesk`, `saas`, and `com`.
 
 Reduce the default profile:
 

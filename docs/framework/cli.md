@@ -50,15 +50,18 @@ dotnet tool uninstall --global SufiChain.SufiPlatform.CLI
 | Option | Purpose | Notes |
 | --- | --- | --- |
 | `-d`, `--database` | Choose `ef` or `mongo` | Defaults to `mongo` |
-| `--solution-kind` | Choose `single` or `layered` | Defaults to `layered` |
-| `--tiered` | Split auth and API hosts in layered solutions | Valid for layered only |
-| `--multi-tenancy` | Ignored | Open-source hosts stay single-organization. Multi-tenant onboarding is at https://sufichain.com |
-| `--ef-provider` | Choose the EF provider | `sqlserver`, `postgresql`, `mysql`, `mariadb`, or `sqlite` |
-| `--connection-string` | Provide the initial database connection string | Optional |
-| `--modules` | Add optional modules | Core modules are still included |
-| `-o`, `--output` | Choose the output directory | Defaults to the current directory |
-| `--list-modules` | Show available modules and exit | Includes every published module |
-| `--no-interactive` | Force non-interactive mode | Requires a solution name |
+| `--solution-kind` | `webapp` or `layered` | Default is `layered`. `webapp` is one Blazor host |
+| `--tiered` | Separate HttpApi and AuthServer hosts | Use with `layered` |
+| `--include-website` | Add the Blazor.WebSite host | Tiered solutions |
+| `--multi-tenancy` | Accepted and ignored | Generated hosts stay one organization |
+| `--ef-provider` | `sqlserver`, `postgresql`, `mysql`, `mariadb`, or `sqlite` | Used when `--database ef` |
+| `--connection-string` | Initial database connection string | Optional |
+| `--modules` | Extra module keys | Identity, account, permissions, features, and settings stay included |
+| `--exclude-modules` | Module keys to leave out | Comma-separated |
+| `--no-default-modules` | Foundation modules only | |
+| `-o`, `--output` | Output directory | Default is the current directory |
+| `--list-modules` | Print module keys and exit | |
+| `--no-interactive` | Skip the wizard | Requires a solution name |
 
 
 ## Typical generation examples
@@ -79,32 +82,36 @@ sufi new MyCompany.MyProduct \
   --tiered
 ```
 
-Single-host MongoDB solution:
+One Blazor host on MongoDB:
 
 ```bash
 sufi new MyCompany.MyProduct \
   --database mongo \
-  --solution-kind single
+  --solution-kind webapp \
+  --no-interactive
 ```
 
-Layered EF Core solution with SQL Server and all modules:
+Layered EF Core solution with PostgreSQL, a separate API host, and Finance excluded:
 
 ```bash
 sufi new MyCompany.MyProduct \
   --database ef \
-  --ef-provider sqlserver \
+  --ef-provider postgresql \
   --solution-kind layered \
-  --modules file-manager,audit-logging,background-jobs,localization-management,short-link-generator
+  --tiered \
+  --exclude-modules finance \
+  --no-interactive
 ```
 
-Single-host EF Core solution with MySQL:
+WebApp on MySQL, written to another folder:
 
 ```bash
 sufi new MyCompany.MyProduct \
   --database ef \
   --ef-provider mysql \
-  --solution-kind single \
-  --output ./my-projects
+  --solution-kind webapp \
+  --output ./my-projects \
+  --no-interactive
 ```
 
 
@@ -113,12 +120,12 @@ sufi new MyCompany.MyProduct \
 Depending on the options you choose, the generated solution will typically include:
 
 - standard Sufi Platform and ABP layering
-- the selected host style, such as single or layered
+- the selected host style, `webapp` or `layered`
 - the selected database setup
 - the baseline platform modules
 - optional modules requested through the CLI
 
-For tiered layered solutions, expect separate auth, API, and UI hosts. For single-host solutions, expect a simpler run path centered around one main host.
+A tiered layered solution has separate AuthServer, HttpApi.Host, and Blazor.WebApp projects. A `webapp` solution runs from Blazor.WebApp.
 
 
 ## After generation
@@ -158,7 +165,7 @@ When you choose EF Core, you can select from these providers:
 
 `sufi new` does not ask you to sign in, does not call a SaaS licence API, and does not write a licensing section into `appsettings.json`.
 
-`ModuleCatalog` offers the published modules: `ai-hooshvare`, `branding`, `calendar-hooshvare`, `cms`, `crm`, `dashboard`, `finance`, `forms`, `helpdesk`, `saas`, and `suficom`. `InstallPublishedModulesStep` adds the selected packages from nuget.org. Module ids are unchanged.
+`ModuleCatalog` publishes `ai-hooshvare`, `branding`, `cms`, `com`, `crm`, `dashboard`, `finance`, `forms`, and `helpdesk`. `InstallPublishedModulesStep` adds the selected packages from nuget.org.
 
 Generated solutions restore packages from nuget.org. The optional `cms-public` image is `sufichain/cms-public` on Docker Hub.
 

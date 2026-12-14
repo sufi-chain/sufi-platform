@@ -163,9 +163,9 @@ public class ModuleRegistry
 
         Register(new ModuleDefinition
         {
-            Key = "suficom-channels-otp",
+            Key = "com-providers",
             DisplayName = "SMS/OTP providers (Kavenegar, IdehPardazan)",
-            NuGetPackagePrefix = "SufiChain.SufiPlatform.SufiCom.Channels",
+            NuGetPackagePrefix = "SufiChain.SufiPlatform.SufiCom.Providers",
             Category = ModuleCategory.Infrastructure,
             IsCore = true,
             Description = "Open-source SMS and voice OTP providers (Kavenegar and IdehPardazan / SMS.ir)",
@@ -175,20 +175,20 @@ public class ModuleRegistry
                 new ModuleBinding
                 {
                     IntegrationPoint = ModuleIntegrationPoint.BackendHost,
-                    PackageId = "SufiChain.SufiPlatform.SufiCom.Channels.Sms.Kavenegar",
-                    ModuleType = "SufiChain.SufiPlatform.SufiCom.Channels.Sms.Kavenegar.SufiComChannelsSmsKavenegarModule"
+                    PackageId = "SufiChain.SufiPlatform.SufiCom.Providers.Sms.Kavenegar",
+                    ModuleType = "SufiChain.SufiPlatform.SufiCom.Providers.Sms.Kavenegar.SufiComProvidersSmsKavenegarModule"
                 },
                 new ModuleBinding
                 {
                     IntegrationPoint = ModuleIntegrationPoint.BackendHost,
-                    PackageId = "SufiChain.SufiPlatform.SufiCom.Channels.Sms.IdehPardazan",
-                    ModuleType = "SufiChain.SufiPlatform.SufiCom.Channels.Sms.IdehPardazan.SufiComChannelsSmsIdehPardazanModule"
+                    PackageId = "SufiChain.SufiPlatform.SufiCom.Providers.Sms.IdehPardazan",
+                    ModuleType = "SufiChain.SufiPlatform.SufiCom.Providers.Sms.IdehPardazan.SufiComProvidersSmsIdehPardazanModule"
                 },
                 new ModuleBinding
                 {
                     IntegrationPoint = ModuleIntegrationPoint.BackendHost,
-                    PackageId = "SufiChain.SufiPlatform.SufiCom.Channels.Voice.Kavenegar",
-                    ModuleType = "SufiChain.SufiPlatform.SufiCom.Channels.Voice.Kavenegar.SufiComChannelsVoiceKavenegarModule"
+                    PackageId = "SufiChain.SufiPlatform.SufiCom.Providers.Voice.Kavenegar",
+                    ModuleType = "SufiChain.SufiPlatform.SufiCom.Providers.Voice.Kavenegar.SufiComProvidersVoiceKavenegarModule"
                 }
             ]
         });

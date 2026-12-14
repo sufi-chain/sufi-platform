@@ -18,7 +18,7 @@
     <ProjectReference Include="../../../account/src/SufiChain.SufiPlatform.Account.Application.Contracts/SufiChain.SufiPlatform.Account.Application.Contracts.csproj" />
     <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.Captcha/SufiChain.SufiPlatform.Captcha.csproj" />
     <ProjectReference Include="../SufiChain.SufiPlatform.HelpDesk.Application.Contracts/SufiChain.SufiPlatform.HelpDesk.Application.Contracts.csproj" />
-    <ProjectReference Include="..\..\..\suficom\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public\SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public.csproj" />
+    <ProjectReference Include="..\..\..\com\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public\SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public.csproj" />
     <ProjectReference Include="../../../ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts.csproj" />
     <ProjectReference Include="../../../ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.Shared/SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.Shared.csproj" />
     <ProjectReference Include="../../../users/src/SufiChain.SufiPlatform.Users.Blazor.Public/SufiChain.SufiPlatform.Users.Blazor.Public.csproj" />

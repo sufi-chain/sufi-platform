@@ -27,6 +27,19 @@ internal static class SourceTree
         return File.ReadAllText(path);
     }
 
+    public static string ReadChain(string relative)
+    {
+        var root = ChainRoot ?? throw new DirectoryNotFoundException(
+            "Could not locate the sufi-chain root (.gitmodules, hosts, and sufi-platform).");
+        var path = Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar));
+        if (!File.Exists(path))
+        {
+            throw new FileNotFoundException(path);
+        }
+
+        return File.ReadAllText(path);
+    }
+
     private static string ResolvePlatformRoot()
     {
         var overridePath = Environment.GetEnvironmentVariable("SUFI_PLATFORM_ROOT");

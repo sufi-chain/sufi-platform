@@ -1,6 +1,6 @@
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
 
-namespace SufiChain.SufiPlatform.Calendar.Hooshvare.Data;
+namespace SufiChain.SufiPlatform.Calendar.Assistant.Data;
 
 public static class CalendarAssistantHooshvareSeedTexts
 {

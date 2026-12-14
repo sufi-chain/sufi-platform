@@ -25,7 +25,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.Tags.Abstractions/SufiChain.SufiPlatform.Tags.Abstractions.csproj" />
-    <ProjectReference Include="..\..\..\suficom\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.Application\SufiChain.SufiPlatform.SufiCom.Chat.Application.csproj" />
+    <ProjectReference Include="..\..\..\com\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.Application\SufiChain.SufiPlatform.SufiCom.Chat.Application.csproj" />
     <ProjectReference Include="../SufiChain.SufiPlatform.HelpDesk.Application/SufiChain.SufiPlatform.HelpDesk.Application.csproj" />
     <ProjectReference Include="../SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Domain/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Domain.csproj" />
     <ProjectReference Include="../SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Application.Contracts/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Application.Contracts.csproj" />

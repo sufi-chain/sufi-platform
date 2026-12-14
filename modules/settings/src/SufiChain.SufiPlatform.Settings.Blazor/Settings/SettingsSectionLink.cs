@@ -76,11 +76,11 @@ public static class SettingsSectionLink
 
 /// <summary>
 /// Old settings section ids that now live inside another section.
-/// <c>suficom</c> is the retention tab of Communications.
+/// <c>com</c> is the retention tab of Communications.
 /// </summary>
 public static class RetiredSettingsSections
 {
-    public const string SufiCom = "suficom";
+    public const string SufiCom = "com";
 
     public const string Communications = "communications";
 

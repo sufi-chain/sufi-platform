@@ -12,13 +12,8 @@ High-level views of the Sufi Platform framework. Package inventory details live 
                            │
                     ┌──────┴──────┐
                     │  Modules    │
-                    │ (19 first-  │
-                    │  party)     │
-                    └─────────────┘
-                           │
-                    ┌──────┴──────┐
-                    │  Pro-       │
-                    │  Modules    │
+                    │ (28 folders │
+                    │  in modules)│
                     └─────────────┘
 ```
 

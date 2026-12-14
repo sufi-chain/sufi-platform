@@ -10,10 +10,10 @@
     <ProjectReference Include="..\..\src\SufiChain.SufiPlatform.SufiForms.Domain\SufiChain.SufiPlatform.SufiForms.Domain.csproj" />
     <ProjectReference Include="..\..\src\SufiChain.SufiPlatform.SufiForms.EntityFrameworkCore\SufiChain.SufiPlatform.SufiForms.EntityFrameworkCore.csproj" />
     <ProjectReference Include="..\..\src\SufiChain.SufiPlatform.SufiForms.MongoDB\SufiChain.SufiPlatform.SufiForms.MongoDB.csproj" />
-    <ProjectReference Include="..\..\..\suficom\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.Domain\SufiChain.SufiPlatform.SufiCom.Chat.Domain.csproj" />
-    <ProjectReference Include="..\..\..\suficom\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.EntityFrameworkCore\SufiChain.SufiPlatform.SufiCom.Chat.EntityFrameworkCore.csproj" />
-    <ProjectReference Include="..\..\..\suficom\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.MongoDB\SufiChain.SufiPlatform.SufiCom.Chat.MongoDB.csproj" />
-    <ProjectReference Include="..\..\..\suficom\chat-bot\src\SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain.Shared\SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain.Shared.csproj" />
+    <ProjectReference Include="..\..\..\com\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.Domain\SufiChain.SufiPlatform.SufiCom.Chat.Domain.csproj" />
+    <ProjectReference Include="..\..\..\com\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.EntityFrameworkCore\SufiChain.SufiPlatform.SufiCom.Chat.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="..\..\..\com\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.MongoDB\SufiChain.SufiPlatform.SufiCom.Chat.MongoDB.csproj" />
+    <ProjectReference Include="..\..\..\com\chat-bot\src\SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain.Shared\SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain.Shared.csproj" />
     <ProjectReference Include="..\..\..\helpdesk\src\SufiChain.SufiPlatform.HelpDesk.Domain.Shared\SufiChain.SufiPlatform.HelpDesk.Domain.Shared.csproj" />
     <ProjectReference Include="..\..\..\helpdesk\src\SufiChain.SufiPlatform.HelpDesk.LiveChat.Domain\SufiChain.SufiPlatform.HelpDesk.LiveChat.Domain.csproj" />
     <ProjectReference Include="..\..\..\helpdesk\src\SufiChain.SufiPlatform.HelpDesk.LiveChat.EntityFrameworkCore\SufiChain.SufiPlatform.HelpDesk.LiveChat.EntityFrameworkCore.csproj" />

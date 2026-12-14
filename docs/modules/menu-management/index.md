@@ -28,9 +28,24 @@ Package segment: **`Menus`** (`SufiChain.SufiPlatform.Menus.*`).
 
 ## Permissions
 
-- `MenuManagement.Menus` — Default, Create, Edit, Delete, ManageItems (confirm in Domain.Shared)
+- `SufiMenus.Menus` — Create, Edit, Delete, ManageItems
+
+The full list is in [Permissions](permissions.md).
 
 ## Related
 
 - [Framework UI abstractions](../../framework/ui-abstractions.md)
 - [Package Map](../../reference/package-map.md)
+
+## Pages
+
+- [Overview](overview.md)
+- [Features](features.md)
+- [Installation](installation.md)
+- [Configuration](configuration.md)
+- [Usage](usage.md)
+- [Architecture](architecture.md)
+- [Permissions](permissions.md)
+- [Settings](settings.md)
+- [Extending](extending.md)
+- [API](api.md)

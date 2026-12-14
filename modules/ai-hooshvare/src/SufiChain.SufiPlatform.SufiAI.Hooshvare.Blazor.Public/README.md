@@ -67,7 +67,7 @@ The project source is `modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Ho
 | Target framework(s) | `net10.0` |
 
 
-| Project references | ../../../../sufi-platform/framework/SufiChain.SufiPlatform.UI.Blazor/SufiChain.SufiPlatform.UI.Blazor.csproj,../../../../sufi-platform/modules/file-manager/src/SufiChain.SufiPlatform.FileManager.Blazor.Public/SufiChain.SufiPlatform.FileManager.Blazor.Public.csproj ../SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts.csproj,../SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.Shared/SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.Shared.csproj ../../../suficom/chat/src/SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public/SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public.csproj,../../../suficom/chat/src/SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts/SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts.csproj |
+| Project references | ../../../../sufi-platform/framework/SufiChain.SufiPlatform.UI.Blazor/SufiChain.SufiPlatform.UI.Blazor.csproj,../../../../sufi-platform/modules/file-manager/src/SufiChain.SufiPlatform.FileManager.Blazor.Public/SufiChain.SufiPlatform.FileManager.Blazor.Public.csproj ../SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts.csproj,../SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.Shared/SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.Shared.csproj ../../../com/chat/src/SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public/SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public.csproj,../../../com/chat/src/SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts/SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts.csproj |
 
 
 

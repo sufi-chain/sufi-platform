@@ -29,7 +29,7 @@
     <ProjectReference Include="..\..\..\file-manager\src\SufiChain.SufiPlatform.FileManager.Domain\SufiChain.SufiPlatform.FileManager.Domain.csproj" />
     <ProjectReference Include="..\..\..\localization\src\SufiChain.SufiPlatform.Localization.Application.Contracts\SufiChain.SufiPlatform.Localization.Application.Contracts.csproj" />
     <ProjectReference Include="..\..\..\ai-hooshvare\src\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.csproj" />
-    <ProjectReference Include="..\..\..\suficom\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.Application\SufiChain.SufiPlatform.SufiCom.Chat.Application.csproj" />
-    <ProjectReference Include="..\..\..\suficom\chat-bot\src\SufiChain.SufiPlatform.SufiCom.Chat.Bot.Application.Contracts\SufiChain.SufiPlatform.SufiCom.Chat.Bot.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\com\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.Application\SufiChain.SufiPlatform.SufiCom.Chat.Application.csproj" />
+    <ProjectReference Include="..\..\..\com\chat-bot\src\SufiChain.SufiPlatform.SufiCom.Chat.Bot.Application.Contracts\SufiChain.SufiPlatform.SufiCom.Chat.Bot.Application.Contracts.csproj" />
   </ItemGroup>
 </Project>

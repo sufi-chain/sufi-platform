@@ -6,7 +6,7 @@
     <Description>SufiFinance Payments Domain layer.</Description>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../suficom/src/SufiChain.SufiPlatform.SufiCom.Domain.Shared/SufiChain.SufiPlatform.SufiCom.Domain.Shared.csproj" />
+    <ProjectReference Include="../../../com/src/SufiChain.SufiPlatform.SufiCom.Domain.Shared/SufiChain.SufiPlatform.SufiCom.Domain.Shared.csproj" />
     <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Domain/SufiChain.SufiPlatform.SufiFinance.Domain.csproj" />
     <ProjectReference Include="../SufiChain.SufiPlatform.SufiFinance.Payments.Domain.Shared/SufiChain.SufiPlatform.SufiFinance.Payments.Domain.Shared.csproj" />
     <PackageReference Include="Volo.Abp.Ddd.Domain" Version="$(AbpVersion)" />

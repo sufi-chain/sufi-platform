@@ -3,16 +3,15 @@ using Microsoft.Extensions.Options;
 using NSubstitute;
 using Shouldly;
 using SufiChain.SufiPlatform.Calendar;
-using SufiChain.SufiPlatform.Calendar.Hooshvare.Data;
-using SufiChain.SufiPlatform.Calendar.Hooshvare.Hooshvare;
+using SufiChain.SufiPlatform.Calendar.Assistant.Data;
+using SufiChain.SufiPlatform.Calendar.Assistant.Hooshvare;
 using SufiChain.SufiPlatform.Localization;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
 using Volo.Abp.Data;
 using Volo.Abp.Localization;
-using Volo.Abp.Modularity;
 using Xunit;
 
-namespace SufiChain.SufiPlatform.Calendar.Hooshvare;
+namespace SufiChain.SufiPlatform.Calendar.Assistant;
 
 public class CalendarAssistantHooshvareSeedContractTests
 {
@@ -55,13 +54,8 @@ public class CalendarAssistantHooshvareSeedContractTests
     }
 
     [Fact]
-    public void Shim_Module_Depends_On_The_Calendar_Assistant_Module()
+    public void Assistant_Module_Owns_The_Seed_Contributor()
     {
-        var depended = typeof(CalendarHooshvareApplicationModule)
-            .GetCustomAttributes<DependsOnAttribute>(inherit: false)
-            .SelectMany(attribute => attribute.DependedTypes);
-
-        depended.ShouldContain(typeof(SufiCalendarAssistantModule));
         typeof(SufiCalendarAssistantModule).Assembly
             .GetType(typeof(CalendarAssistantHooshvareDataSeedContributor).FullName!)
             .ShouldNotBeNull();

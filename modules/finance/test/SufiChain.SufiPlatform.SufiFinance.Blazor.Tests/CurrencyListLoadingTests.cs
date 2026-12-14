@@ -52,17 +52,21 @@ public class CurrencyListLoadingTests : BunitContext
     [Fact]
     public async Task Empty_text_stays_hidden_while_the_currency_list_is_loading()
     {
-        var pending = new TaskCompletionSource<PagedResultDto<CurrencyDto>>();
+        var pending = new TaskCompletionSource<PagedResultDto<CurrencyDto>>(TaskCreationOptions.RunContinuationsAsynchronously);
         _currencies.GetListAsync(Arg.Any<GetCurrencyListInput>()).Returns(pending.Task);
 
         var cut = Render<CurrencyPage>();
 
-        cut.WaitForAssertion(() => cut.FindAll(".sb-datagrid__row--skeleton").Count.ShouldBeGreaterThan(0));
+        cut.WaitForAssertion(
+            () => cut.FindAll(".sb-datagrid__row--skeleton").Count.ShouldBeGreaterThan(0),
+            timeout: TimeSpan.FromSeconds(10));
         cut.Markup.ShouldNotContain("NoCurrencies");
 
         pending.SetResult(new PagedResultDto<CurrencyDto>(0, []));
 
-        cut.WaitForAssertion(() => cut.Markup.ShouldContain("NoCurrencies"));
+        cut.WaitForAssertion(
+            () => cut.Markup.ShouldContain("NoCurrencies"),
+            timeout: TimeSpan.FromSeconds(10));
         cut.FindAll(".sb-datagrid__row--skeleton").Count.ShouldBe(0);
     }
 

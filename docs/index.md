@@ -18,7 +18,7 @@ If you are a product owner or planner, begin with:
 - [Product Overview](product-overview.md) - understand the platform capabilities and reusable baseline
 - [Product Creation Guide](product-creation-guide.md) - turn a product idea into clear modules, workflows, and priorities
 - [Module Catalog](modules/index.md) - review the reusable modules already available in the open-source base
-- [Roadmap](roadmap.md) - seven product phases (Foundation → Pro → Finance → Commerce → ERP → HR → Scale)
+- [Roadmap](roadmap.md) - foundation and product modules in this repository, then commerce, ERP, and HR
 
 If you are building a product, begin with:
 
@@ -44,4 +44,5 @@ If you are contributing to the platform itself, read:
 | **`SufiChain.SufiPlatform.*`** | Open-source package family under `sufi-platform/` |
 | **`Sufi*` types** | Code prefix for framework and module types |
 | **ABP Framework** | Upstream foundation that Sufi Platform extends |
-| **Pro** | Licensed commercial packages (not open source); free tier via [sufichain.com](https://sufichain.com) |
+| **Product modules** | CMS, CRM, Forms, HelpDesk, SufiCom, Finance, Branding, Dashboard, and AI Hooshvare. Source is in this repository under AGPL-3.0-only |
+| **Sufi Cloud** | Hosted multi-tenant onboarding at [sufichain.com](https://sufichain.com). Open-source hosts run as one organization |

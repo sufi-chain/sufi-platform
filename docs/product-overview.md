@@ -6,7 +6,7 @@ For delivery teams, the platform gives each generated solution a starting point:
 
 Sufi Platform is licensed as an AGPL-3.0-only open-source base product. It respects the ABP Framework as the upstream foundation and extends it with a focused Sufi Platform experience for enterprise Blazor applications.
 
-**Pro products** (Chat, HelpDesk, AI Hooshvares, CRM, CMS, Forms, Branding, SaaS, Finance, and related offerings) are separate from the open-source base. They are **not open source**. They are distributed as **NuGet packages**. Obtain a license from [sufichain.com](https://sufichain.com); every licensee can use a **free tier** of Pro products, with paid tiers for higher limits and support.
+Product modules in this repository are AGPL-3.0-only together with the framework: SufiCom, HelpDesk, AI Hooshvares, CRM, CMS, Forms, Branding, Dashboard, and Finance. Open-source hosts run as one organization. Multi-tenant onboarding is available through hosted Sufi Cloud SaaS or a custom Enterprise license at [sufichain.com](https://sufichain.com).
 
 ## Naming model
 
@@ -80,19 +80,12 @@ This distinction still matters even when the reader is primarily building a vert
 
 A horizontal module is a reusable capability that should be shared across multiple products.
 
-Typical examples on the **open-source base**:
+Typical examples in this repository:
 
-- File Manager
-- Calendar
-- AI workspaces
-- Short links
-- Tags and menus
+- File Manager, Calendar, AI workspaces, short links, tags, and menus
+- CMS, HelpDesk, SufiCom, CRM, Forms, Finance, Branding, and Dashboard
 
-Typical examples as **licensed Pro NuGet products** (not open source; free tier via [sufichain.com](https://sufichain.com)):
-
-- CMS, HelpDesk, Chat and messaging, CRM, Forms (Phase 2)
-- Finance / billing and inventory primitives (Phase 3)
-- Commerce, ERP, and HR capabilities on later roadmap phases — see [Roadmap](roadmap.md)
+Commerce, ERP, and HR are later roadmap phases. See [Roadmap](roadmap.md).
 
 ### Vertical product
 
@@ -114,7 +107,7 @@ For a generated solution, the default order is:
 
 1. generate the solution from the CLI templates
 2. start from the baseline modules already included by the platform
-3. add reusable capability from the open-source catalog, or reference licensed **Pro** NuGet packages when the feature is a Pro product
+3. add reusable capability from the [Module Catalog](modules/index.md)
 4. keep product-specific behavior in the vertical solution itself
 5. use SufiBlazor for reusable UI and SufiTheme for the shell unless the product needs a deliberate alternative
 
@@ -124,4 +117,4 @@ For a generated solution, the default order is:
 - Read [Architecture](architecture.md) to understand the layered platform model.
 - Read [Module Catalog](modules/index.md) to see which reusable modules already exist.
 - Read [Product Creation Guide](product-creation-guide.md) when you start planning product-specific and reusable features.
-- Read [Roadmap](roadmap.md) for the seven-phase delivery order (Foundation, Pro, Finance, Commerce, ERP, HR, Scale).
+- Read [Roadmap](roadmap.md) for what is in this repository and what is still planned.

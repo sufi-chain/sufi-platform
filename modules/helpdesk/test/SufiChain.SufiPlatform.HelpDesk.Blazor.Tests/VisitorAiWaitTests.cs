@@ -68,7 +68,7 @@ public class VisitorAiWaitTests
     private static string FindChatPublic(string culture)
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "modules", "suficom", "chat")))
+        while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "modules", "com", "chat")))
         {
             dir = dir.Parent;
         }
@@ -76,7 +76,7 @@ public class VisitorAiWaitTests
         return Path.Combine(
             dir!.FullName,
             "modules",
-            "suficom",
+            "com",
             "chat",
             "src",
             "SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public",

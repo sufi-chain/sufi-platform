@@ -29,3 +29,16 @@ Package segment: **`BlobDatabase`** (`SufiChain.SufiPlatform.BlobDatabase.*`).
 - [File Manager](../file-manager/index.md)
 - Framework S3 provider: `SufiChain.SufiPlatform.BlobStoring.S3Provider`
 - [Package Map](../../reference/package-map.md)
+
+## Pages
+
+- [Overview](overview.md)
+- [Features](features.md)
+- [Installation](installation.md)
+- [Configuration](configuration.md)
+- [Usage](usage.md)
+- [Architecture](architecture.md)
+- [Permissions](permissions.md)
+- [Settings](settings.md)
+- [Extending](extending.md)
+- [API](api.md)

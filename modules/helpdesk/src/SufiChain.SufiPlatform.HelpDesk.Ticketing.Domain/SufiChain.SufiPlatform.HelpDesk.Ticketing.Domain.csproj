@@ -14,7 +14,7 @@
   </ItemGroup>
 <ItemGroup>
     <ProjectReference Include="../SufiChain.SufiPlatform.HelpDesk.Ticketing.Domain.Shared/SufiChain.SufiPlatform.HelpDesk.Ticketing.Domain.Shared.csproj" />
-    <ProjectReference Include="..\..\..\suficom\chat-bot\src\SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain\SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain.csproj" />
+    <ProjectReference Include="..\..\..\com\chat-bot\src\SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain\SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain.csproj" />
     <ProjectReference Include="../SufiChain.SufiPlatform.HelpDesk.Domain/SufiChain.SufiPlatform.HelpDesk.Domain.csproj" />
   </ItemGroup>
 </Project>

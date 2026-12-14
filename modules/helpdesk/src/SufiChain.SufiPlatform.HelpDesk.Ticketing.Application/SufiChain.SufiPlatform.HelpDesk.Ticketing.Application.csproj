@@ -35,6 +35,6 @@
     <ProjectReference Include="../SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Application.Contracts/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Application.Contracts.csproj" />
     <ProjectReference Include="..\..\..\ai-hooshvare\src\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts.csproj" />
     <ProjectReference Include="..\..\..\ai-hooshvare\src\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.csproj" />
-    <ProjectReference Include="..\..\..\suficom\src\SufiChain.SufiPlatform.SufiCom.Application.Contracts\SufiChain.SufiPlatform.SufiCom.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\com\src\SufiChain.SufiPlatform.SufiCom.Application.Contracts\SufiChain.SufiPlatform.SufiCom.Application.Contracts.csproj" />
   </ItemGroup>
 </Project>

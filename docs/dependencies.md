@@ -19,7 +19,8 @@ Libraries and packages used by the public Sufi Platform source under `sufi-platf
 | Data, Features, Validation, TextTemplating.* | Seeds, features, validation, templates |
 | BlobStoring.S3Provider | S3-compatible blobs |
 | CLI / CLI.Core | `sufi` tool |
-| Modules under `modules/` | 19 first-party modules (`SufiChain.SufiPlatform.{Segment}.*`) |
+| Modules under `modules/` | 28 module folders (`SufiChain.SufiPlatform.*`) |
+| SufiTheme | Five `SufiChain.SufiTheme*` packages under `framework/` |
 
 Infrastructure persistence, event bus, and caching come from **`Volo.Abp.*`** after Framework Reduction.
 

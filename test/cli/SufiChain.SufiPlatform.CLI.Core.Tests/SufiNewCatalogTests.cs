@@ -16,14 +16,13 @@ public class SufiNewCatalogTests
     [
         "ai-hooshvare",
         "branding",
-        "calendar-hooshvare",
         "cms",
         "crm",
         "dashboard",
         "finance",
         "forms",
         "helpdesk",
-        "suficom"
+        "com"
     ];
 
     [Fact]
@@ -74,7 +73,7 @@ public class SufiNewCatalogTests
         text.ShouldNotContain("SufiPlatform_CLI");
         text.ShouldContain("ModuleCatalog");
         text.ShouldContain("ai-hooshvare");
-        text.ShouldContain("suficom");
+        text.ShouldContain("com");
         text.ShouldContain("finance");
     }
 

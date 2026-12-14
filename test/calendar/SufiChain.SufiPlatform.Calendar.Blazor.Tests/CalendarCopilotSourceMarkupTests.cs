@@ -27,10 +27,10 @@ public class CalendarCopilotSourceMarkupTests
     [Fact]
     public void Calendar_Page_Hides_A_Load_Failure_And_Does_Not_Open_A_Session_While_Checking_Access()
     {
-        var code = Read("modules/calendar/src/SufiChain.SufiPlatform.Calendar.Assistant.Blazor/Pages/CalendarHooshvarePage.razor.cs");
+        var code = Read("modules/calendar/src/SufiChain.SufiPlatform.Calendar.Assistant.Blazor/Pages/CalendarAssistantPage.razor.cs");
 
-        code.ShouldContain("DisableHooshvare(\"CalendarHooshvare:LoadFailed\")");
-        code.ShouldContain("DisableHooshvare(\"CalendarHooshvare:Unauthorized\")");
+        code.ShouldContain("DisableHooshvare(\"CalendarAssistant:LoadFailed\")");
+        code.ShouldContain("DisableHooshvare(\"CalendarAssistant:Unauthorized\")");
         code.ShouldContain("Calendar page could not be initialized.");
 
         var start = code.IndexOf("CanUseHooshvareAsync()", StringComparison.Ordinal);
@@ -46,15 +46,13 @@ public class CalendarCopilotSourceMarkupTests
     }
 
     [Fact]
-    public void Shim_Still_Registers_The_Assistant_Router_And_Menu()
+    public void Assistant_Module_Registers_The_Router_And_Menu()
     {
-        var shim = Read("modules/calendar-hooshvare/src/SufiChain.SufiPlatform.Calendar.Hooshvare.Blazor/CalendarHooshvareBlazorModule.cs");
         var assistant = Read("modules/calendar/src/SufiChain.SufiPlatform.Calendar.Assistant.Blazor/SufiCalendarAssistantBlazorModule.cs");
-        var page = Read("modules/calendar/src/SufiChain.SufiPlatform.Calendar.Assistant.Blazor/Pages/CalendarHooshvarePage.razor");
+        var page = Read("modules/calendar/src/SufiChain.SufiPlatform.Calendar.Assistant.Blazor/Pages/CalendarAssistantPage.razor");
 
-        shim.ShouldContain("typeof(SufiCalendarAssistantBlazorModule)");
         assistant.ShouldContain("AdditionalAssemblies.Add(typeof(SufiCalendarAssistantBlazorModule).Assembly)");
-        assistant.ShouldContain("new CalendarHooshvareMenuContributor()");
+        assistant.ShouldContain("new CalendarAssistantMenuContributor()");
         page.ShouldContain("@page \"/panel/portal/calendar\"");
         page.ShouldContain("@page \"/panel/portal/calendar/mobile\"");
         page.ShouldContain("@page \"/panel/portal/calendar-pro\"");

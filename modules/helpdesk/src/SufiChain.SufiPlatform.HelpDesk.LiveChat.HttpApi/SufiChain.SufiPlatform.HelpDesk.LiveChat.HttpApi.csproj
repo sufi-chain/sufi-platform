@@ -17,7 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../SufiChain.SufiPlatform.HelpDesk.LiveChat.Application.Contracts/SufiChain.SufiPlatform.HelpDesk.LiveChat.Application.Contracts.csproj" />
-    <ProjectReference Include="../../../suficom/chat/src/SufiChain.SufiPlatform.SufiCom.Chat.HttpApi/SufiChain.SufiPlatform.SufiCom.Chat.HttpApi.csproj" />
+    <ProjectReference Include="../../../com/chat/src/SufiChain.SufiPlatform.SufiCom.Chat.HttpApi/SufiChain.SufiPlatform.SufiCom.Chat.HttpApi.csproj" />
   </ItemGroup>
 
 </Project>

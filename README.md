@@ -5,351 +5,119 @@
 [![GitHub release](https://img.shields.io/github/v/release/sufi-chain/sufi-platform?include_prereleases&sort=semver)](https://github.com/sufi-chain/sufi-platform/releases/latest)
 [![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-blue)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/sufi-chain/sufi-platform)](https://github.com/sufi-chain/sufi-platform/stargazers)
-[![GitHub forks](https://img.shields.io/github/forks/sufi-chain/sufi-platform)](https://github.com/sufi-chain/sufi-platform/network/members)
-[![GitHub issues](https://img.shields.io/github/issues/sufi-chain/sufi-platform)](https://github.com/sufi-chain/sufi-platform/issues)
-[![GitHub last commit](https://img.shields.io/github/last-commit/sufi-chain/sufi-platform)](https://github.com/sufi-chain/sufi-platform/commits)
 
-**Open-source modular platform for single-organization Blazor business applications**
+**Modular Blazor platform for one organization.** Version `0.1.0-beta.14.0.0`.
 
-Sufi Platform is the AGPL-3.0-only foundation for building enterprise products on [.NET 10](https://dotnet.microsoft.com/) and [ABP Framework](https://abp.io) without rebuilding identity, permissions, settings, auditing, localization, files, AI workspaces, or communications for every solution. Open-source hosts run as one organization. Multi-tenant onboarding is available through hosted Sufi Cloud SaaS or a custom Enterprise license at [sufichain.com](https://sufichain.com). Reusable modules keep ABP tenant columns and data filters so those hosts can enable tenancy in their own solution.
+Sufi Platform is an application platform on [.NET 10](https://dotnet.microsoft.com/) and [ABP Framework](https://abp.io) 10.6.1. It is not an ABP fork. ABP supplies modularity, permissions, settings, auditing, and persistence through `Volo.Abp.*` packages. This repository adds the Sufi application layer: framework packages, SufiTheme, 28 modules, the `sufi` CLI, and the application template.
 
-It is not an ABP fork. Backend modularity and infrastructure come from ABP NuGet packages. Sufi Platform adds a focused product layer: **~31 value-add framework packages** (`SufiChain.SufiPlatform.*`), first-party modules under `modules/`, the **`sufi` CLI** and templates, plus **[SufiBlazor](https://github.com/sufi-chain/sufi-blazor)** (MIT component library, ~90 `Sb*` controls, separate repository) and **SufiTheme** (AGPL app shell in this repository, [`framework/SufiChain.SufiTheme*`](framework/SufiChain.SufiTheme/SufiChain.SufiTheme.csproj), [docs](docs/framework/theme/README.md); DualSidebar / SideMenu / TopMenu layouts). Together they replace Blazorise-based ABP UI with a branded Blazor experience for admin and portal surfaces.
+The UI stack is [SufiBlazor](https://github.com/sufi-chain/sufi-blazor) (`Sb*` components, MIT, separate repository) and SufiTheme (the shell in this repository). Generated applications run as one organization. Multi-tenant onboarding is hosted at [sufichain.com](https://sufichain.com).
 
-Generated hosts start with account and identity, feature/permission/setting management, OpenIddict, audit logging, background jobs, file management, calendar, tags, menus, short links, database blob storage, SufiAI workspaces (RAG/MCP), and SufiCom. SufiCom, HelpDesk, AI Hooshvares, CRM, CMS, Forms, Branding, Dashboard, and Finance (payments, wallets, invoicing, inventory) are in this repository under AGPL-3.0-only. The Calendar hooshvare is the Calendar feature `SufiCalendar.Assistant`. Open-source hosts do not create or switch tenants. Multi-tenant onboarding is available through hosted Sufi Cloud SaaS or a custom Enterprise license at [sufichain.com](https://sufichain.com).
+## What is in this repository
 
----
+| Path | Contents |
+| --- | --- |
+| `framework/` | `SufiChain.SufiPlatform.*` packages and five `SufiChain.SufiTheme.*` packages |
+| `modules/` | 28 modules |
+| `templates/app` | The solution the CLI generates. Generated files are MIT |
+| `docs/` | Product and module documentation |
 
-## What is Sufi Platform?
+Framework areas:
 
-Sufi Platform is an independent platform **on top of** ABP. It extends ABP with Sufi-branded APIs, a custom UI stack, and original modules:
+| Area | Packages |
+| --- | --- |
+| Application base | Core, Ddd.Application, Ddd.Application.Contracts |
+| UI | UI.Abstractions, UI.Domain.Shared, UI.Services, UI.Blazor, UI.Blazor.Server, UI.Blazor.WebAssembly |
+| HTTP and auth | AspNetCore, AspNetCore.Mvc, Authentication.Abstractions, Authentication.OpenIdConnect, Authentication.Server, Authentication.WebAssembly, Authorization |
+| AI | SufiAI, SufiAI.Abstractions, SufiAI.Hooshvare.Abstractions, SufiAI.MCP.Abstractions |
+| Communications | SufiCom, SufiCom.Abstractions |
+| Other | Captcha, Captcha.Recaptcha, Captcha.Turnstile, BlobStoring.S3Provider, Data, Features, Validation, TextTemplating, TextTemplating.Scriban, Content.Rendering, EventBus.Abstractions, FileManager.Abstractions, Tags.Abstractions, CLI, CLI.Core |
+| Shell | SufiTheme, SufiTheme.Blazor, SufiTheme.Blazor.Server, SufiTheme.Blazor.WebAssembly, SufiTheme.Blazor.WebAssembly.Bundling |
 
-- **Consumes ABP** as NuGet for modular DDD, multi-tenancy, permissions, settings, auditing, and persistence (`Volo.Abp.*` used directly where Sufi adds no behavior)
-- **Provides ~31 framework packages** — UI abstractions, DDD bases, authentication, SufiAI, SufiCom, captcha, AspNetCore/MVC, CLI
-- **Ships first-party modules** — reimplemented ABP-style modules with Sufi UI, plus Calendar, AI, File Manager, CRM, CMS, Finance, HelpDesk, and the other modules under `modules/`
-- **Uses SufiBlazor + SufiTheme** as the default Blazor component system and application shell (SufiBlazor stays a separate MIT product; SufiTheme lives in this repository; not Blazorise)
-- **Offers the `sufi` CLI** for scaffolding solutions from the unified template
-- **Stays open-source** under AGPL-3.0-only (SufiBlazor is MIT; files generated by `sufi new` from `templates/app` are MIT)
-
-### Architecture Stack
-
-```mermaid
-flowchart TB
-    Host[Host Applications]
-
-    subgraph OSS["Open-source modules — modules/"]
-        direction TB
-        OssA["Account · Identity · Editions · Users"]
-        OssB["Permissions · Features · Settings · OpenIddict"]
-        OssC["Audit Logging · Background Jobs · Localization · Menus"]
-        OssD["File Manager · Calendar · AI · Tags · Short Links · Blob Database"]
-        OssE["SufiCom · HelpDesk · AI Hooshvares · CRM · CMS"]
-        OssF["Forms · Finance · Branding · Dashboard"]
-    end
-
-    Theme[SufiTheme]
-    Blazor[SufiBlazor]
-    Framework[Sufi Platform Framework]
-    Abp[ABP Framework]
-    DotNet[.NET 10]
-
-    Host --> OSS
-    OSS --> Theme
-    Theme --> Blazor
-    Blazor --> Framework
-    Framework --> Abp
-    Abp --> DotNet
-```
-
----
-
-## Framework Packages
-
-31 `SufiChain.SufiPlatform.*` packages under `framework/` — each adds real value beyond ABP (UI, branding, AI, communications, captcha, CLI). Thin re-export wrappers were removed as part of Framework Reduction.
-
-| Family | Packages | Description |
-|--------|----------|-------------|
-| **Core / DDD** | Core, Ddd.Application.Contracts, Ddd.Application | Module base (`SufiModule`), DTO bases, `SufiApplicationService` |
-| **UI** | UI.Abstractions, UI.Domain.Shared, UI.Services, UI.Blazor, UI.Blazor.Server, UI.Blazor.WebAssembly | Menu/toolbar/theme contracts, `SufiComponentBase`, localization resources |
-| **SufiAI** | SufiAI, SufiAI.Abstractions | Workspace-based AI integration (chat clients, Semantic Kernel, keyed services) |
-| **SufiCom** | SufiCom, SufiCom.Abstractions | Email, SMS, voice, channels, notifications |
-| **AspNetCore / Auth** | AspNetCore, Mvc, Authentication.Abstractions, Authentication.OpenIdConnect, Authentication.Server, Authentication.WebAssembly, Authorization | `SufiControllerBase`, OIDC, server/WASM auth |
-| **Captcha** | Captcha, Captcha.Recaptcha, Captcha.Turnstile | Math captcha, Google reCAPTCHA, Cloudflare Turnstile |
-| **Data / Infra** | BlobStoring.S3Provider, Data, Features, Validation, TextTemplating, TextTemplating.Scriban | S3 blob provider, seed helpers, feature flags, templating |
-| **CLI** | CLI, CLI.Core | `sufi` global tool, template pipeline, module registry |
-
-Infrastructure packages (EF Core, MongoDB, EventBus, Caching, AutoMapper, etc.) are consumed directly as `Volo.Abp.*` NuGet packages.
-
----
+Theme docs: [docs/framework/theme/README.md](docs/framework/theme/README.md).
 
 ## Modules
 
-First-party modules under `modules/`, each following ABP's layered structure with Sufi Platform UI and branding. Open-source hosts keep tenant administration turned off. The tenants module stays in the tree so a hosted Sufi Cloud or custom Enterprise solution can enable ABP multi-tenancy without forking the modules.
+Full modules include EF Core and MongoDB projects. Branding and Dashboard ship application and Blazor projects. Blob Storing Database and OpenIddict are infrastructure modules.
 
-### Reimplemented from ABP
+| Module | Folder | What it does |
+| --- | --- | --- |
+| Account | `account` | Registration, sign-in, profile, password, two-factor authentication, OTP |
+| Identity | `identity` | Users, roles, organization units, security logs |
+| Permissions | `permissions` | Permission grants |
+| Features | `features` | Feature values |
+| Settings | `settings` | Setting groups and administration |
+| Tenants | `tenants` | Tenant storage. Open-source hosts leave tenant administration off |
+| Editions | `editions` | Named plans and the feature values bound to each plan |
+| Audit Logging | `audit-logging` | Requests, actions, entity changes |
+| Background Jobs | `jobs` | Job store, monitoring, retry |
+| Localization | `localization` | Localization texts |
+| OpenIddict | `openiddict` | OAuth and OpenID Connect stores for a tiered host |
+| Users | `users` | User lookup and selectors |
+| File Manager | `file-manager` | Files, folders, and storage providers |
+| Blob Database | `blob-database` | Database blob provider |
+| AI | `ai` | Workspaces, RAG, MCP, usage |
+| AI Hooshvare | `ai-hooshvare` | Hooshvare definitions and management |
+| Calendar | `calendar` | Calendars, events, availability, and the Calendar assistant (`SufiCalendar.Assistant`) |
+| Menus | `menus` | Menus and the public menu API |
+| Tags | `tags` | Tags and tag links |
+| Short Links | `short-links` | Short URLs and click counts |
+| SufiCom | `com` | Email, SMS, voice, inbox, chat, chat bot, channels, and providers |
+| CMS | `cms` | Pages, publishing, and the public site |
+| CRM | `crm` | Contacts |
+| Forms | `forms` | Form design, publishing, and submissions |
+| HelpDesk | `helpdesk` | Knowledge base, tickets, and live chat |
+| Finance | `finance` | Payments, wallets, invoicing, exchange rates, and payment providers |
+| Branding | `branding` | Application name, logos, and colors |
+| Dashboard | `dashboard` | Home page at `/panel/dashboard` |
 
-| Module | Folder | Description |
-|--------|--------|-------------|
-| **Identity** | `identity` | Users, roles, organizational units, security logs, dynamic claims |
-| **Account** | `account` | Registration, login, profile, 2FA, captcha, OTP |
-| **Tenant Management** | `tenants` | Tenant storage for hosts that enable ABP multi-tenancy. Open-source templates leave it disabled |
-| **Permission Management** | `permissions` | Dynamic permission store and API |
-| **Setting Management** | `settings` | Hierarchical settings with admin UI (email, timezone, identity) |
-| **Feature Management** | `features` | Host/tenant feature flags |
-| **Audit Logging** | `audit-logging` | Entity change tracking and audit log viewer |
-| **Background Jobs** | `jobs` | Job store, admin UI, retry management |
-| **OpenIddict** | `openiddict` | OAuth 2.0 / OpenID Connect application and token management |
-| **Users** | `users` | User lookup abstractions and public selector components |
+Catalog: [docs/modules/index.md](docs/modules/index.md).
 
-### Sufi Platform Originals
+CLI keys for the modules you add or remove on `sufi new`: `ai`, `ai-hooshvare`, `audit-logging`, `blob-database`, `branding`, `calendar`, `cms`, `com`, `com-providers`, `crm`, `dashboard`, `editions`, `file-manager`, `finance`, `forms`, `helpdesk`, `jobs`, `localization`, `menus`, `openiddict`, `short-links`, `tags`, `users`. Identity, account, permissions, features, and settings are always included.
 
-| Module | Folder | Description |
-|--------|--------|-------------|
-| **AI Management** | `ai` | AI workspaces, RAG with Qdrant/Pgvector, MCP tool registry, usage analytics |
-| **Calendar** | `calendar` | Calendars, events, recurrence, availability, free/busy, 12 MCP AI tools |
-| **File Manager** | `file-manager` | File/media management with S3, MinIO, FileSystem, Database providers |
-| **Menu Management** | `menus` | Dynamic menu CRUD, tree editor, public menu API |
-| **Short Links** | `short-links` | URL shortening with click analytics |
-| **Tags Management** | `tags` | Tag definitions and tag-to-entity linking |
-| **Editions** | `editions` | Plan/edition definitions and entitlement foundations for multi-tenant products |
-| **Localization Management** | `localization` | Dynamic localization management and business editor |
-| **Blob Storing Database** | `blob-database` | Database-backed blob storage provider (EF Core + MongoDB) |
-| **AI Hooshvare** | `ai-hooshvare` | Hooshvare definitions and assistant surfaces |
-| **Branding** | `branding` | Host branding settings |
-| **Calendar Hooshvare** | `calendar-hooshvare` | Calendar assistant hooshvare |
-| **CMS** | `cms` | Content pages and publishing |
-| **CRM** | `crm` | Contacts, deals, and portal onboarding |
-| **Dashboard** | `dashboard` | Module stats dashboard |
-| **Finance** | `finance` | Payments, wallets, invoicing, and inventory |
-| **Forms** | `forms` | Form building and submissions |
-| **HelpDesk** | `helpdesk` | Tickets, knowledge base, and live chat |
-| **SufiCom** | `suficom` | Email, SMS, voice, and notifications |
+## Create an application
 
-All modules support both EF Core and MongoDB, use SufiBlazor components, and follow the `SufiComponentBase` / `SufiControllerBase` / Sufi Platform DTO conventions.
+Requirements: .NET 10 SDK. Docker when you want PostgreSQL, SQL Server, MySQL, MariaDB, or MongoDB in a container. SQLite needs no extra server.
 
----
-
-## Pro Products
-
-Licensed capability packages (**not open source**), distributed as **NuGet**. Free tier via a license from [sufichain.com](https://sufichain.com).
-
-| Product | Package area | Description |
-|---------|--------------|-------------|
-| **SufiCom** | `suficom` | Messaging core, real-time Chat, channels (SMS/voice/email providers) |
-| **HelpDesk** | `helpdesk` | Projects, Knowledge Base, Ticketing, LiveChat |
-| **AI Hooshvares** | `ai-hooshvare` | Hooshvare definitions, runtime orchestration, MCP allowlists |
-| **Calendar hooshvare** | Calendar feature `SufiCalendar.Assistant` | Assistant inside Calendar. The feature-pack id `calendar-hooshvare` remains a catalog shim. |
-| **CRM** | `crm` | Contacts, onboarding, customer relationship workflows |
-| **CMS** | `cms` | Content types, page builder, themes, publishing, SEO |
-| **Forms** | `forms` | Dynamic forms, records, projections, promote workflows |
-| **Finance** | `finance` | Payments, wallets, invoicing, currencies, exchange rates, inventory |
-| **Branding** | `branding` | Tenant/product branding surfaces |
-| **Dashboard** | `dashboard` | Cross-module dashboard tiles and shortcuts |
-
----
-
-## Core Features
-
-### Backend Infrastructure (from ABP)
-
-- **Modular Architecture**: Build applications from reusable modules with clear boundaries
-- **Domain-Driven Design**: Entities, aggregates, repositories, domain services, specifications
-- **Multi-Tenancy**: Database-per-tenant or shared database with tenant isolation
-- **Authorization**: Permission-based access control with role and user management
-- **Localization**: Multi-language support with JSON resource files
-- **Auditing**: Automatic tracking of entity changes and user actions
-- **Settings & Features**: Hierarchical configuration system (global, tenant, user)
-- **Background Jobs**: Async task processing with retry and scheduling
-- **Event Bus**: Local and distributed event handling
-- **Caching**: Distributed caching with Redis support
-- **Validation**: Fluent validation with automatic DTO validation
-- **Exception Handling**: Centralized error handling with localized messages
-
-### Frontend (Sufi Platform Custom)
-
-- **SufiBlazor Component Library**: Custom Blazor components (DataGrid, Form, Modal, Tabs, etc.)
-- **SufiTheme**: Dual-layout theme system (collapsed/expanded shells) with LTR/RTL support
-- **Responsive Design**: Mobile-first layouts with adaptive navigation
-- **Theming System**: CSS variables for easy customization
-- **Icon System**: Integrated icon library with consistent styling
-- **Localization**: Seamless integration with backend localization
-
-### AI Integration
-
-- **SufiAI Framework**: Workspace-based configuration over Microsoft.Extensions.AI + Semantic Kernel
-- **Provider Support**: OpenAI, Ollama, and custom OpenAI-compatible endpoints
-- **RAG**: Document indexing and semantic search with Qdrant or Pgvector vector stores
-- **MCP Tools**: Model Context Protocol tool registry with Semantic Kernel plugin integration
-- **Calendar hooshvare**: 12 MCP tools for scheduling, availability, and free/busy queries, gated by `SufiCalendar.Assistant`
-
-### Data Access
-
-- **Entity Framework Core**: Full EF Core support with migrations and LINQ queries
-- **MongoDB**: Native MongoDB support with repository pattern
-- **Dual Database Support**: All modules support both EF Core and MongoDB
-- **Repository Pattern**: Generic repositories with async operations
-- **Unit of Work**: Automatic transaction management
-
----
-
-## Technology Stack
-
-### Backend
-
-- **.NET 10.0** and **ASP.NET Core 10.0**
-- **Entity Framework Core 10.0** with migrations and LINQ
-- **MongoDB Driver** with native repository support
-- **OpenIddict** for OAuth 2.0 and OpenID Connect
-- **Microsoft.Extensions.AI** + **Semantic Kernel** for AI integration
-- **SignalR** for real-time communication
-- **Mapperly** for compile-time object mapping
-- **Serilog** for structured logging
-
-### Frontend
-
-- **Blazor Server** and **Blazor WebAssembly** support
-- **SufiBlazor** custom component library (`Sb*` prefix)
-- **SufiTheme** layout and theming system
-- **CSS Variables** for dynamic theming
-- **LTR/RTL** bidirectional layout support
-
-### Infrastructure
-
-- **Redis** for distributed caching and session storage
-- **RabbitMQ** for distributed events
-- **MinIO / S3** for object storage
-- **Qdrant / Pgvector** for vector search (AI RAG)
-- **PostgreSQL / SQL Server / MySQL / SQLite** relational databases
-- **MongoDB** NoSQL database
-
----
-
-## Getting Started
-
-### Prerequisites
-
-- .NET 10.0 SDK
-- Node.js 20+ (for frontend tooling)
-- Docker (optional, for Redis, RabbitMQ, databases)
-- Visual Studio 2026 / VS Code / Rider
-
-### Installation
-
-1. **Install the Sufi Platform CLI:**
-
-   ```bash
-   dotnet tool install -g SufiChain.SufiPlatform.Cli
-   ```
-
-2. **Create a new application:**
-
-   ```bash
-   sufi new MyApp -t app
-   ```
-
-   Architecture variants:
-
-   | Variant | CLI flags |
-   |---------|-----------|
-   | WebApp (all-in-one) | `--solution-kind webapp` |
-
-   Database options: `-d ef` (default) or `-d mongodb`
-
-3. **Run database migrations:**
-
-   ```bash
-   cd MyApp/src/MyApp.DbMigrator
-   dotnet run
-   ```
-
-4. **Run the application:**
-
-   ```bash
-   cd ../MyApp.Blazor
-   dotnet run
-   ```
-
-5. **Open in browser:**
-
-   Navigate to `https://localhost:44300`
-
-   Default credentials: `admin` / `1q2w3E*`
-
----
-
-## Project Structure
-
-```
-sufi-platform/
-  framework/        # ~31 SufiChain.SufiPlatform.* packages
-  modules/          # 19 first-party modules (short folders)
-  templates/        # CLI solution templates
-  docs/             # Module and framework documentation
+```bash
+dotnet tool install -g SufiChain.SufiPlatform.CLI
+sufi new MyCompany.MyProduct --solution-kind webapp --database ef --ef-provider sqlite --no-interactive
 ```
 
----
+`--database` is `ef` or `mongo` (default `mongo`). `--solution-kind` is `webapp` or `layered`. `--ef-provider` is `sqlserver`, `postgresql`, `mysql`, `mariadb`, or `sqlite`. Add modules with `--modules` and remove default modules with `--exclude-modules`. `sufi new` with no name starts the wizard. `sufi new` does not ask for a login and does not write a licence file.
 
-## Roadmap
+```bash
+cd MyCompany.MyProduct/src/MyCompany.MyProduct.DbMigrator
+dotnet run
+cd ../MyCompany.MyProduct.Blazor.WebApp
+dotnet run
+```
 
-Phase 1 (open-source foundation) is in **alpha**. **Phases 2–3 — Pro Products and Finance** are the active development focus.
+Open `https://localhost:44338`. Sign in with `admin` / `1q2w3E*`.
 
-| Phase | Focus | Status |
-|-------|--------|--------|
-| 1 | Foundation (identity, tenants, audit, jobs, settings, SufiBlazor, SufiTheme, files, calendar, AI, tags, menus, …) | Alpha |
-| 2 | Pro Products (Chat, HelpDesk, messaging, Hooshvares, CRM, CMS) | **Alpha · active now** |
-| 3 | Finance (wallets, invoices, payments, accounting, inventory) | **Alpha · active now** |
-| 4 | Commerce (subscriptions, booking, events, channels) | Soon |
-| 5 | ERP (workflows, approvals, procurement, projects, documents) | Future |
-| 6 | HR (employees, attendance, leave, payroll, org structure) | Future |
-| 7 | Scale & Enterprise (microservices, custom apps) | Future |
+A tiered solution uses separate HttpApi and AuthServer hosts:
 
-Full detail: [docs/roadmap.md](docs/roadmap.md).
+```bash
+sufi new MyCompany.MyProduct --solution-kind layered --tiered --database ef --ef-provider postgresql --no-interactive
+```
 
----
+Run the same product without generating a solution: [sufi-platform-oss](https://github.com/sufi-chain/sufi-platform-oss) (`docker compose` in `etc/docker`, then http://localhost:8080).
 
 ## License
 
-**Framework and modules** in this repository are **AGPL-3.0-only**. SufiBlazor is **MIT**. SufiTheme is **AGPL-3.0-only** (releases published from the former sufi-theme repository stay **LGPL-3.0-only**).
+Framework, modules, and SufiTheme in this repository are [AGPL-3.0-only](LICENSE).
 
-**Generated applications.** Files created by `sufi new` from `templates/app` are licensed under the **MIT License**. That output is not forced under the AGPL. The Sufi Platform framework and modules remain **AGPL-3.0-only**.
+Files created by `sufi new` from `templates/app` are MIT. SufiBlazor is MIT.
 
-**Pro products** (SufiCom, HelpDesk, AI Hooshvares, CRM, CMS, Forms, Branding, Dashboard, Finance, and related packages) are **not open source**. From 11.3 the Calendar hooshvare ships as the Calendar feature `SufiCalendar.Assistant`. They are distributed only as **NuGet packages**. Anyone can obtain a license from [sufichain.com](https://sufichain.com) and use the **free tier** of Pro products; paid tiers unlock higher limits and commercial support.
+## Documentation
 
----
+- [Start here](docs/index.md)
+- [Installation](docs/installation.md)
+- [CLI](docs/framework/cli.md)
+- [Module catalog](docs/modules/index.md)
+- [SufiTheme](docs/framework/theme/README.md)
 
-## Community & Support
+## Project
 
-- **Website**: https://sufichain.com
-- **Documentation**: https://sufichain.com/kb/sufi-platform-docs
-- **User Guide**: https://sufichain.com/kb/sufi-platform-docs/kb/sufi-platform-user-guide
-- **GitHub (Sufi Platform)**: https://github.com/sufi-chain/sufi-platform
-- **GitHub (SufiBlazor)**: https://github.com/sufi-chain/sufi-blazor
-- **SufiTheme**: `framework/SufiChain.SufiTheme*` and [docs/framework/theme/README.md](docs/framework/theme/README.md)
-
-### Commercial Support
-
-- Priority support via email and chat
-- Consulting services for architecture and implementation
-- Custom module development
-- Training and workshops
-
----
-
-## Contributing
-
-Sufi Platform is an open-source project and welcomes contributions:
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Write tests
-5. Submit a pull request
-
----
-
-## Acknowledgments
-
-Sufi Platform is built on top of [ABP Framework](https://abp.io) and would not be possible without the excellent work of the ABP team. We consume ABP as NuGet packages and extend it with our custom UI system, modules, and tooling.
-
----
-
-**Built with care by the Sufi Chain Team**
+- Website: https://sufichain.com
+- Issues: https://github.com/sufi-chain/sufi-platform/issues
+- SufiBlazor: https://github.com/sufi-chain/sufi-blazor

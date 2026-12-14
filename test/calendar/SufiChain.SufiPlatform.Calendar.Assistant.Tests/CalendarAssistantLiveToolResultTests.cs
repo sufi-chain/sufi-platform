@@ -1,8 +1,8 @@
 using Shouldly;
-using SufiChain.SufiPlatform.Calendar.Hooshvare.Data;
+using SufiChain.SufiPlatform.Calendar.Assistant.Data;
 using Xunit;
 
-namespace SufiChain.SufiPlatform.Calendar.Hooshvare;
+namespace SufiChain.SufiPlatform.Calendar.Assistant;
 
 public class CalendarAssistantLiveToolResultTests
 {

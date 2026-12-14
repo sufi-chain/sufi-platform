@@ -7,15 +7,15 @@
 - Entitlement resolution through `IEntitlementSource` with `FeatureCheckerEntitlementSource` at runtime
 - `ILicenseApiEntitlementSource` exists as a contract for on-prem license confirmation (not implemented yet)
 
-## Relationship to SaaS and hooshvares
+## Relationship to hosts
 
-- A commercial host can reference `EditionId` and seed feature caps (for example AI Hooshvare limits)
-- There is no Editions-specific hooshvare in the current alpha
-- Do not expose connection strings, license secrets, or ManageFeatures mutations through hooshvares without a separate approval packet
+- A host can reference `EditionId` and seed feature values for a plan
+- Editions has no hooshvare of its own
 
-## CLI note
+## CLI
 
-Editions ships in `modules/editions/` but is **not** in the default CLI module registry today. Add package references and module depends manually when a host needs editions.
+The module key is `editions`. `ModuleRegistry` registers it with `IsDefault = true`.
+
 
 ## Related
 

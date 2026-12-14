@@ -11,6 +11,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../SufiChain.SufiPlatform.SufiCRM.Contacts.Domain.Shared/SufiChain.SufiPlatform.SufiCRM.Contacts.Domain.Shared.csproj" />
-    <ProjectReference Include="..\..\..\suficom\src\SufiChain.SufiPlatform.SufiCom.Domain\SufiChain.SufiPlatform.SufiCom.Domain.csproj" />
+    <ProjectReference Include="..\..\..\com\src\SufiChain.SufiPlatform.SufiCom.Domain\SufiChain.SufiPlatform.SufiCom.Domain.csproj" />
   </ItemGroup>
 </Project>
