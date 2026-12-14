@@ -61,7 +61,7 @@ public class CmsAdminPolishTests
     public void LocaleSlug_RendersIsolatedLtr()
     {
         Read("src/SufiChain.SufiPlatform.SufiCMS.Blazor/Pages/SeoPage.razor")
-            .ShouldContain("<bdi dir=\"ltr\">@cell.Item.Slug · @cell.Item.Culture</bdi>");
+            .ShouldContain("<bdi dir=\"ltr\">@cell.Item.Slug · @cell.Item.Primary.Culture</bdi>");
         Read("src/SufiChain.SufiPlatform.SufiCMS.Blazor/Pages/CmsContentList.razor")
             .ShouldContain("<bdi dir=\"ltr\">@cell.Item.Slug</bdi>");
         Read("src/SufiChain.SufiPlatform.SufiCMS.Blazor/Components/Editor/CmsPageMetaPanel.razor")
