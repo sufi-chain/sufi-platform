@@ -4,10 +4,12 @@ using NSubstitute;
 using Shouldly;
 using SufiChain.SufiPlatform.HelpDesk.Ai;
 using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Hooshvare;
+using SufiChain.SufiPlatform.HelpDesk.Ticketing;
 using SufiChain.SufiPlatform.HelpDesk.Ticketing.ETOs;
 using SufiChain.SufiPlatform.HelpDesk.Ticketing.Repositories;
 using SufiChain.SufiPlatform.HelpDesk.Ticketing.Tickets;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
+using Volo.Abp;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.EventBus.Distributed;
 using Volo.Abp.Features;
@@ -87,6 +89,30 @@ public class TicketKbDraftCircuitTests
         calls.ShouldBe(2);
         await bus.Received(1).PublishAsync(
             Arg.Is<TicketKbDraftReadyEto>(published => published.DraftText == "## Kept"),
+            Arg.Any<bool>(),
+            Arg.Any<bool>());
+    }
+
+    [Fact]
+    public async Task CreateKbDraft_EmptyModelText_DoesNotPublishADraft()
+    {
+        var ticket = ResolvedTicket();
+        var runtime = Substitute.For<IHooshvareRuntimeAppService>();
+        runtime.SendAsync(Arg.Any<HooshvareRuntimeRequestDto>(), Arg.Any<CancellationToken>())
+            .Returns(new HooshvareRuntimeResultDto { Message = "  " });
+        var bus = Substitute.For<IDistributedEventBus>();
+        var app = Service(ticket, runtime, bus);
+
+        var error = await Should.ThrowAsync<BusinessException>(() => app.CreateKbDraftFromTicketAsync(
+            new CreateKbDraftFromTicketInput
+            {
+                TicketId = ticket.Id,
+                ProjectId = ticket.ProjectId ?? Guid.Empty
+            }));
+
+        error.Code.ShouldBe(TicketingErrorCodes.KbDraftEmpty);
+        await bus.DidNotReceive().PublishAsync(
+            Arg.Any<TicketKbDraftReadyEto>(),
             Arg.Any<bool>(),
             Arg.Any<bool>());
     }

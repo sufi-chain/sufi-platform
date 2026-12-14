@@ -154,6 +154,7 @@
     "PriorityRuleCondition:Keyword": "Palabra clave",
     "PriorityRuleCondition:VipRequester": "Solicitante VIP",
     "SufiChain.SufiPlatform.HelpDesk.Ticketing:AiFailed": "Ticket AI falló antes de poder responder. El registro del servidor tiene el error.",
+    "SufiChain.SufiPlatform.HelpDesk.Ticketing:KbDraftEmpty": "No se creó un borrador de la base de conocimientos. El asistente no devolvió texto.",
     "SufiChain.SufiPlatform.HelpDesk.Ticketing:AiFeatureDisabled": "Las sugerencias de Ticket AI están desactivadas para este inquilino.",
     "SufiChain.SufiPlatform.HelpDesk.Ticketing:AiMissingAssignment": "Este proyecto no tiene un espacio de trabajo de Ticketing AI y el asistente de tickets predeterminado no se encontró o está deshabilitado.",
     "SufiChain.SufiPlatform.HelpDesk.Ticketing:AiMissingHooshvare": "El asistente de Ticketing AI asignado a este proyecto falta o está deshabilitado y no se encontró el asistente predeterminado.",

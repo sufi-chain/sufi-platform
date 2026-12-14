@@ -86,6 +86,11 @@ public class TicketKbDraftAppService :
         }
 
         var draftText = await DraftViaHooshvareAsync(ticket, input, selection.HooshvareId, cancellationToken);
+        if (string.IsNullOrWhiteSpace(draftText))
+        {
+            throw new BusinessException(TicketingErrorCodes.KbDraftEmpty);
+        }
+
         var title = !string.IsNullOrWhiteSpace(input.Title) ? input.Title! : ticket.Subject;
 
         ticket.AddEvent(TicketEventType.KbDraftCreated, Clock.Now, CurrentUser.Id, new ExtraPropertyDictionary

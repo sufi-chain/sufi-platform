@@ -306,6 +306,7 @@
     "SufiChain.SufiPlatform.HelpDesk.Ticketing:AiHooshvareNotFound": "The default ticket assistant was not found or is disabled.",
     "SufiChain.SufiPlatform.HelpDesk.Ticketing:AiTimedOut": "Ticket AI did not respond before the time limit.",
     "SufiChain.SufiPlatform.HelpDesk.Ticketing:AiFailed": "Ticket AI failed before it could answer. The server log has the error.",
+    "SufiChain.SufiPlatform.HelpDesk.Ticketing:KbDraftEmpty": "No knowledge base draft was created. The assistant returned no text.",
     "SufiChain.SufiPlatform.HelpDesk.Ticketing:TicketNotResolved": "A knowledge-base draft can only be created from a resolved or closed ticket.",
     "SufiChain.SufiPlatform.HelpDesk.Ticketing:EventMetadataTooLong": "Ticket event metadata is too long.",
     "SufiChain.SufiPlatform.HelpDesk.Ticketing:TicketNumberSequenceConflict": "A ticket number sequence conflict occurred; please retry.",

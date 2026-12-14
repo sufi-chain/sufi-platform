@@ -839,6 +839,7 @@ public partial class TicketDetail : TicketingComponentBase
 
         if (!_kbDraftAvailable)
         {
+            await Message.WarnAsync(AiReason(_kbDraftReason));
             return;
         }
 

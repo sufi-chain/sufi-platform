@@ -306,6 +306,7 @@
     "SufiChain.SufiPlatform.HelpDesk.Ticketing:AiHooshvareNotFound": "دستیار پیش‌فرض تیکت پیدا نشد یا غیرفعال است.",
     "SufiChain.SufiPlatform.HelpDesk.Ticketing:AiTimedOut": "هوشواره تیکت تا پایان مهلت زمانی پاسخ نداد.",
     "SufiChain.SufiPlatform.HelpDesk.Ticketing:AiFailed": "هوشواره تیکت پیش از پاسخ ناموفق شد. جزئیات در گزارش سرور است.",
+    "SufiChain.SufiPlatform.HelpDesk.Ticketing:KbDraftEmpty": "پیش‌نویس پایگاه دانش ساخته نشد. دستیار متنی برنگرداند.",
     "SufiChain.SufiPlatform.HelpDesk.Ticketing:TicketNotResolved": "پیش‌نویس پایگاه دانش تنها از تیکت حل‌شده یا بسته‌شده قابل ایجاد است.",
     "SufiChain.SufiPlatform.HelpDesk.Ticketing:EventMetadataTooLong": "فراداده رویداد تیکت بیش از حد طولانی است.",
     "SufiChain.SufiPlatform.HelpDesk.Ticketing:TicketNumberSequenceConflict": "تداخل در دنباله شماره تیکت رخ داد؛ لطفاً دوباره تلاش کنید.",
