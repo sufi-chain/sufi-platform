@@ -281,7 +281,7 @@ public class SufiDashboardAppService : SufiApplicationService, IDashboardAppServ
         var tenant = CurrentTenant.Id?.ToString("N") ?? "host";
         var user = CurrentUser.Id?.ToString("N") ?? "anonymous";
         var grants = string.Join("|", visibleModules);
-        return $"{tenant}:{user}:dashboard:{fromUtc:yyyyMMdd}:{toUtc:yyyyMMdd}:{grants}:{CultureInfo.CurrentCulture.Name}";
+        return $"{tenant}:{user}:dashboard:{DashboardStatsCacheKey.Hour(fromUtc)}:{DashboardStatsCacheKey.Hour(toUtc)}:{grants}:{CultureInfo.CurrentCulture.Name}";
     }
 
     private async Task<int> GetCacheMinutesAsync(CancellationToken cancellationToken)

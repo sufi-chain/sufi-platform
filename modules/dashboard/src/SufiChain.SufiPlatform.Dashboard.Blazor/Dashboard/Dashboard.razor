@@ -115,7 +115,7 @@
                             @foreach (var module in OrderedModules)
                             {
                                 <div class="sb-dashboard__stats-item">
-                                    <DashboardTile Module="module" />
+                                    <DashboardTile Module="module" FromUtc="Stats!.FromUtc" ToUtc="Stats.ToUtc" />
                                 </div>
                             }
                         </div>

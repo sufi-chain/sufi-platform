@@ -36,6 +36,8 @@
     "Dashboard:Range7Days": "۷ روز گذشته",
     "Dashboard:Range30Days": "۳۰ روز گذشته",
     "Dashboard:Range90Days": "۹۰ روز گذشته",
+    "Dashboard:StatsWindow": "بازه: {0} تا {1} UTC",
+    "Dashboard:ViewSecurityLogs": "مشاهده در گزارش‌های امنیتی",
     "Dashboard:Loading": "در حال بارگذاری آمار داشبورد…",
     "Dashboard:NoData": "آماری برای بازه انتخاب‌شده وجود ندارد.",
     "Dashboard:Unauthorized": "دسترسی مشاهده آمار این ماژول را ندارید.",

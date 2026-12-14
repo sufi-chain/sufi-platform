@@ -45,6 +45,16 @@
             <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@L["Dashboard:NoData"]</SbText>
         }
 
+        @if (!string.IsNullOrEmpty(Module.DetailsUrl))
+        {
+            <p class="sb-dashboard-tile__window">
+                <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">
+                    @L["Dashboard:StatsWindow", WindowText(FromUtc), WindowText(ToUtc)]
+                </SbText>
+                <a href="@Module.DetailsUrl">@L["Dashboard:ViewSecurityLogs"]</a>
+            </p>
+        }
+
         @if (hasBreakdown)
         {
             <section class="sb-dashboard-tile__section" aria-label="@LocalizeName(breakdown!.LabelKey)">
@@ -89,6 +99,13 @@
 
 @code {
     [Parameter] public ModuleStatsDto Module { get; set; } = default!;
+
+    [Parameter] public DateTime FromUtc { get; set; }
+
+    [Parameter] public DateTime ToUtc { get; set; }
+
+    private static string WindowText(DateTime value) =>
+        value.ToUniversalTime().ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
 
     private string TitleId => $"sb-dashboard-tile-{Module.Module}";
 

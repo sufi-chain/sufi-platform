@@ -36,6 +36,8 @@
     "Dashboard:Range7Days": "آخر ٧ أيام",
     "Dashboard:Range30Days": "آخر ٣٠ يوماً",
     "Dashboard:Range90Days": "آخر ٩٠ يوماً",
+    "Dashboard:StatsWindow": "النافذة: {0} إلى {1} UTC",
+    "Dashboard:ViewSecurityLogs": "عرض في سجلات الأمان",
     "Dashboard:Loading": "جارٍ تحميل إحصائيات لوحة المعلومات…",
     "Dashboard:NoData": "لا توجد إحصائيات للنطاق المحدد.",
     "Dashboard:Unauthorized": "ليس لديك صلاحية لعرض إحصائيات هذه الوحدة.",

@@ -78,6 +78,7 @@ public class IdentityModuleStatsProvider : ModuleStatsProviderBase
             dto.Metrics.Add(Metric("SuccessfulLogins", "Metric:Identity:SuccessfulLogins", successes.TotalCount));
         }
 
+        dto.DetailsUrl = SecurityLogListWindow.ToPath(fromUtc, toUtc);
         return dto;
     }
 

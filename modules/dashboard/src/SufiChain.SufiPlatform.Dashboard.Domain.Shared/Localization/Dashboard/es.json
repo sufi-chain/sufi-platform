@@ -54,6 +54,8 @@
     "Dashboard:Range30Days": "últimos 30 días",
     "Dashboard:Range7Days": "últimos 7 días",
     "Dashboard:Range90Days": "últimos 90 días",
+    "Dashboard:StatsWindow": "Ventana: {0} a {1} UTC",
+    "Dashboard:ViewSecurityLogs": "Ver en registros de seguridad",
     "Dashboard:RangeToday": "Hoy",
     "Dashboard:Refresh": "Actualizar",
     "Dashboard:SearchMenus": "Buscar menús…",
