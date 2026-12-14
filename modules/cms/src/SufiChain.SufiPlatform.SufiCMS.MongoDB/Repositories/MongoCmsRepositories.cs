@@ -47,6 +47,40 @@ public class MongoPageRepository : MongoDbRepository<ICMSMongoDbContext, Page, G
         return await (await GetQueryableAsync(cancellationToken)).ApplyFilter(filter).LongCountAsync(GetCancellationToken(cancellationToken));
     }
 
+    public virtual async Task<List<PageListSummary>> GetListSummariesAsync(
+        PageListFilter filter,
+        string? sorting = null,
+        int skipCount = 0,
+        int maxResultCount = int.MaxValue,
+        CancellationToken cancellationToken = default)
+    {
+        var pages = await GetFilteredListAsync(filter, sorting, skipCount, maxResultCount, includeDetails: true, cancellationToken);
+        return pages.Select(page => new PageListSummary
+        {
+            Id = page.Id,
+            Kind = page.Kind,
+            Slug = page.Slug,
+            Status = page.Status,
+            DefaultCulture = page.DefaultCulture,
+            Title = page.Variants.Count == 0 ? page.Slug : page.GetDefaultVariant().Title,
+            Variants = page.Variants.Select(variant => new PageListVariantBit
+            {
+                Culture = variant.Culture,
+                Title = variant.Title,
+                ReviewStatus = variant.ReviewStatus
+            }).ToList(),
+            HasUnpublishedChanges = page.Variants.Any(variant => variant.HasUnpublishedChanges()),
+            PublishedAt = page.PublishedAt,
+            ScheduledAt = page.ScheduledAt,
+            ExpiresAt = page.ExpiresAt,
+            IsSectionTemplate = page.IsSectionTemplate,
+            ShowInNavigation = page.ShowInNavigation,
+            EditLockUserId = page.EditLockUserId,
+            EditLockExpiresAt = page.EditLockExpiresAt,
+            LastModificationTime = page.LastModificationTime ?? page.CreationTime
+        }).ToList();
+    }
+
     public virtual async Task<List<Page>> GetScheduledDueAsync(DateTime now, CancellationToken cancellationToken = default)
     {
         return await (await GetQueryableAsync(cancellationToken))

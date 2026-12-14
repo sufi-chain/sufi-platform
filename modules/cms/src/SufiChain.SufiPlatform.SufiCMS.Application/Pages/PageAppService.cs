@@ -64,7 +64,7 @@ public class PageAppService : SufiApplicationService, IPageAppService
         };
 
         var total = await PageRepository.GetFilteredCountAsync(filter);
-        var pages = await PageRepository.GetFilteredListAsync(filter, input.Sorting, input.SkipCount, input.MaxResultCount);
+        var pages = await PageRepository.GetListSummariesAsync(filter, input.Sorting, input.SkipCount, input.MaxResultCount);
         var items = pages.Select(p => CmsPageMapper.ToListItem(p)).ToList();
         foreach (var item in items)
         {

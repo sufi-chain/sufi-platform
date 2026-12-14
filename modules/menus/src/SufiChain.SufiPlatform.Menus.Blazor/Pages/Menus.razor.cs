@@ -22,6 +22,7 @@ public partial class Menus : MenusComponentBase
 
     private SbDataGrid<MenuListDto>? _gridRef;
     private string? _keyword;
+    private CancellationTokenSource? _keywordDebounce;
     private int _pageIndex = 0;
     private int _pageSize = 10;
     private long _totalCount;
@@ -66,6 +67,25 @@ public partial class Menus : MenusComponentBase
         return ExecuteWithLoadingAsync(
             () => _gridRef?.RefreshDataAsync() ?? Task.CompletedTask,
             LoadingKeys.LoadMenus);
+    }
+
+    private async Task OnKeywordChangedAsync()
+    {
+        _keywordDebounce?.Cancel();
+        _keywordDebounce?.Dispose();
+        _keywordDebounce = new CancellationTokenSource();
+        var token = _keywordDebounce.Token;
+        try
+        {
+            await Task.Delay(300, token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        _pageIndex = 0;
+        await (_gridRef?.RefreshFromFirstPageAsync() ?? Task.CompletedTask);
     }
 
     private async Task OnPageIndexChangedAsync(int pageIndex)

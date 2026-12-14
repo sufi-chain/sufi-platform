@@ -19,6 +19,7 @@
         <ChildContent>
             <SbStack Gap="4">
                 <SbTextField @bind-Value="_scopeFilter"
+                             @bind-Value:after="OnScopeChangedAsync"
                              Label="@L["FilterByScope"]"
                              Placeholder="@L["AllScopes"]"
                              Clearable="true" />

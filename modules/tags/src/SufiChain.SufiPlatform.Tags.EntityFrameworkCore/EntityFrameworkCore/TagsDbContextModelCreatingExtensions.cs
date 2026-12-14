@@ -73,6 +73,8 @@ public static class TagsDbContextModelCreatingExtensions
             b.Property(x => x.Kind).HasDefaultValue(TagKind.Classification);
             b.Property(x => x.StableKey).HasMaxLength(TagEntityReference.MaxEntityTypeLength);
             b.HasIndex(x => new { x.TenantId, x.Scope, x.NormalizedName }).IsUnique();
+            // Needed index (no migration): (TenantId, Name) for the list name filter.
+            // Scope equality can use the unique index. A Contains filter still scans.
         });
 
         builder.Entity<TagLink>(b =>

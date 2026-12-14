@@ -49,6 +49,63 @@ public class EfCorePageRepository : EfCoreRepository<ICMSDbContext, Page, Guid>,
         return await (await GetQueryableAsync()).ApplyFilter(filter).LongCountAsync(GetCancellationToken(cancellationToken));
     }
 
+    public virtual async Task<List<PageListSummary>> GetListSummariesAsync(
+        PageListFilter filter,
+        string? sorting = null,
+        int skipCount = 0,
+        int maxResultCount = int.MaxValue,
+        CancellationToken cancellationToken = default)
+    {
+        var rows = await (await GetQueryableAsync())
+            .ApplyFilter(filter)
+            .ApplySorting(sorting)
+            .Skip(skipCount)
+            .Take(maxResultCount)
+            .Select(page => new PageListSummary
+            {
+                Id = page.Id,
+                Kind = page.Kind,
+                Slug = page.Slug,
+                Status = page.Status,
+                DefaultCulture = page.DefaultCulture,
+                Variants = page.Variants.Select(variant => new PageListVariantBit
+                {
+                    Culture = variant.Culture,
+                    Title = variant.Title,
+                    ReviewStatus = variant.ReviewStatus
+                }).ToList(),
+                HasUnpublishedChanges = page.Variants.Any(variant =>
+                    !variant.IsPublished
+                    || variant.DraftHtml != variant.PublishedHtml
+                    || variant.DraftCss != variant.PublishedCss
+                    || variant.DraftJs != variant.PublishedJs
+                    || variant.Title != variant.PublishedTitle
+                    || variant.Excerpt != variant.PublishedExcerpt
+                    || variant.CoverImageFileId != variant.PublishedCoverImageFileId
+                    || variant.MetaTitle != variant.PublishedMetaTitle
+                    || variant.MetaDescription != variant.PublishedMetaDescription
+                    || variant.OgImageFileId != variant.PublishedOgImageFileId
+                    || variant.CanonicalUrl != variant.PublishedCanonicalUrl
+                    || variant.NoIndex != variant.PublishedNoIndex),
+                PublishedAt = page.PublishedAt,
+                ScheduledAt = page.ScheduledAt,
+                ExpiresAt = page.ExpiresAt,
+                IsSectionTemplate = page.IsSectionTemplate,
+                ShowInNavigation = page.ShowInNavigation,
+                EditLockUserId = page.EditLockUserId,
+                EditLockExpiresAt = page.EditLockExpiresAt,
+                LastModificationTime = page.LastModificationTime ?? page.CreationTime
+            })
+            .ToListAsync(GetCancellationToken(cancellationToken));
+
+        foreach (var row in rows)
+        {
+            row.Title = PageListSummary.ChooseTitle(row.Slug, row.DefaultCulture, row.Variants);
+        }
+
+        return rows;
+    }
+
     public virtual async Task<List<Page>> GetScheduledDueAsync(DateTime now, CancellationToken cancellationToken = default)
     {
         return await (await WithDetailsAsync())

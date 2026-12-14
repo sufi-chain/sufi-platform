@@ -17,6 +17,7 @@
         <ChildContent>
             <SbStack Gap="4">
                 <SbTextField @bind-Value="_keyword"
+                             @bind-Value:after="OnKeywordChangedAsync"
                              Placeholder="@L["SearchMenus"]"
                              Clearable="true" />
 
