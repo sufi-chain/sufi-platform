@@ -48,6 +48,12 @@ public class DashboardPageBase : DashboardComponentBase
     protected ErrorBoundary? StatsErrorBoundary;
 
     protected bool IsLoadingStats => IsOperationLoading("load");
+
+    /// <summary>
+    /// False until a stats load finishes. The first paint therefore shows the skeleton,
+    /// and the empty state appears only after that load returned no modules.
+    /// </summary>
+    protected bool StatsLoadFinished;
     protected bool IsLoadingShortcuts => IsOperationLoading("shortcut");
 
     /// <summary>True until the first shortcuts fetch finishes — keeps the empty state from flashing.</summary>
@@ -243,6 +249,7 @@ public class DashboardPageBase : DashboardComponentBase
         {
             if (!IsDisposed && !cancellationToken.IsCancellationRequested)
             {
+                StatsLoadFinished = true;
                 await InvokeStateHasChangedSafeAsync();
             }
         }
@@ -312,6 +319,7 @@ public class DashboardPageBase : DashboardComponentBase
 
             // A new sign-in must not keep the previous user's cards in component state.
             Stats = null;
+            StatsLoadFinished = false;
             Shortcuts = new();
             ShortcutsLoaded = false;
             _statsUserId = null;

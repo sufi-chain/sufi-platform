@@ -81,7 +81,7 @@
                     </SbColumn>
                     <SbColumn TItem="ChatSessionListDto" Field="Title" Title="@L["Title"]" Sortable="false">
                         <CellTemplate Context="cellContext">
-                            @(string.IsNullOrWhiteSpace(cellContext.Item.Title) ? L["Untitled"].ToString() : cellContext.Item.Title)
+                            @(string.IsNullOrWhiteSpace(SessionTitle(cellContext.Item)) ? L["Untitled"].ToString() : SessionTitle(cellContext.Item))
                         </CellTemplate>
                     </SbColumn>
                     <SbColumn TItem="ChatSessionListDto" Field="ChannelName" Title="@L["BusinessChannel"]" Sortable="false" MinWidth="140px">

@@ -106,6 +106,8 @@
     "NoShares": "No one else has read-only access.",
     "CalendarShareUserNotInTenant": "That user is not in this tenant.",
     "UserRequired": "An authenticated user is required.",
+    "ShareNeedsOwner": "This calendar has no owner, so it cannot be shared.",
+    "InvalidShareUserId": "Enter a user id from this workspace.",
     "BusinessHours": "Business hours",
     "Scheduler": "Scheduler",
     "Close": "Close",

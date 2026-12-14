@@ -33,6 +33,10 @@ public class LiveChatHandoffService : DomainService, ILiveChatHandoffService
         var profile = await GetSessionAsync(sessionProfileId, cancellationToken);
         EnsureNotClosed(profile);
         var operatorId = actorUserId ?? CurrentUser?.Id ?? Guid.Empty;
+        if (operatorId == Guid.Empty)
+        {
+            throw new BusinessException(LiveChatErrorCodes.OperatorNotAvailable);
+        }
 
         return await _handoffManager.AssignOperatorAsync(
             profile, operatorId, LiveChatHandoffReason.OperatorClaimed, actorUserId, cancellationToken);

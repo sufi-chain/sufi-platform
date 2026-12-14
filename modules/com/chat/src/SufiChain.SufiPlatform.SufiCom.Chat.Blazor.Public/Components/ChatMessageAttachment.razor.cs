@@ -33,6 +33,8 @@ public partial class ChatMessageAttachment : ChatPublicComponentBase
     private Guid _lastSessionId;
     private bool _lastPreferVoice;
     private string? _contentUrl;
+    private string? _fileName;
+    private long? _fileSize;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -103,10 +105,14 @@ public partial class ChatMessageAttachment : ChatPublicComponentBase
     {
         _isLoading = true;
         _contentUrl = null;
+        _fileName = null;
+        _fileSize = null;
         try
         {
             var link = await AttachmentReads.FindLinkAsync(SessionId, FileId, VisitorToken);
             _contentUrl = link?.Url;
+            _fileName = string.IsNullOrWhiteSpace(link?.FileName) ? null : link!.FileName;
+            _fileSize = link?.Size;
             _kind = PreferVoice && link != null
                 ? ChatMessageAttachmentKind.Audio
                 : KindFromMime(link?.MimeType);

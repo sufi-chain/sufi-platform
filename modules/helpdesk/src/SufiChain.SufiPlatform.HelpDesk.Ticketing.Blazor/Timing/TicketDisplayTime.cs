@@ -25,6 +25,9 @@ public static class TicketDisplayTime
     public static string Format(DateTime value, TimeZoneInfo zone) =>
         IsSentinelDueDate(value) ? Empty : UserTimeZoneDisplay.Format(value, Pattern, zone);
 
+    public static string FormatWithZone(DateTime value, TimeZoneInfo zone) =>
+        IsSentinelDueDate(value) ? Empty : UserTimeZoneDisplay.FormatWithZone(value, Pattern, zone);
+
     /// <summary>
     /// Calendar SLA returns <see cref="DateTime.MaxValue"/> when working hours are missing.
     /// Under fa-IR that renders as Persian year ~9378 and looks like a real due date.

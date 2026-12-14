@@ -26,6 +26,15 @@ public interface IInvoiceIntegrationService : IApplicationService
     Task<InvoiceByExternalReferenceDto?> GetByIdAsync(
         Guid invoiceId,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Cancels an open invoice in the current tenant. Returns false when the id is missing
+    /// or belongs to another tenant. Does not cancel a paid invoice.
+    /// </summary>
+    Task<bool> CancelAsync(
+        Guid invoiceId,
+        string reason,
+        CancellationToken cancellationToken = default);
 }
 
 public class EnsureIssuedInvoiceDto
@@ -42,6 +51,12 @@ public class EnsureIssuedInvoiceDto
     public string ExternalReference { get; set; } = string.Empty;
 
     public DateTime? DueDate { get; set; }
+
+    /// <summary>
+    /// Workspace that owns the invoice. Used when the host issues an invoice for a tenant.
+    /// A caller that already has a tenant cannot stamp a different tenant id.
+    /// </summary>
+    public Guid? TenantId { get; set; }
 
     [MinLength(1)]
     public List<CreateInvoiceLineItemDto> LineItems { get; set; } = [];
@@ -74,6 +89,9 @@ public class InvoiceByExternalReferenceDto
     public decimal PaidAmount { get; set; }
     public DateTime? PaidAt { get; set; }
     public string CurrencyCode { get; set; } = string.Empty;
+    public DateTime? DueDate { get; set; }
+    public Guid CustomerUserId { get; set; }
+    public Guid? TenantId { get; set; }
     /// <summary>Gateway payment that settled the invoice, when one exists.</summary>
     public Guid? PaymentRequestId { get; set; }
 }

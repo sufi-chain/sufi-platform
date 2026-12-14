@@ -106,6 +106,7 @@ public class MongoChatSessionRepository : MongoDbRepository<ChatMongoDbContext, 
 
         var candidates = await query
             .OrderByDescending(x => x.LastMessageTime ?? x.CreationTime)
+            .Take(CandidateWindow(skipCount, maxResultCount))
             .ToListAsync(GetCancellationToken(cancellationToken));
 
         return candidates
@@ -151,6 +152,7 @@ public class MongoChatSessionRepository : MongoDbRepository<ChatMongoDbContext, 
 
         var candidates = await query
             .OrderByDescending(session => session.LastMessageTime ?? session.CreationTime)
+            .Take(CandidateWindow(skipCount, maxResultCount))
             .ToListAsync(GetCancellationToken(cancellationToken));
 
         return candidates
@@ -231,5 +233,13 @@ public class MongoChatSessionRepository : MongoDbRepository<ChatMongoDbContext, 
                    && metadata.ConnectionId == connectionId
                    && string.Equals(metadata.ExternalThreadId, externalThreadId, StringComparison.Ordinal);
         });
+    }
+
+    private static int CandidateWindow(int skipCount, int maxResultCount)
+    {
+        var skip = Math.Max(skipCount, 0);
+        var take = maxResultCount <= 0 ? 1 : maxResultCount;
+        var window = skip + take;
+        return window <= 0 ? 1 : Math.Min(window, 200);
     }
 }

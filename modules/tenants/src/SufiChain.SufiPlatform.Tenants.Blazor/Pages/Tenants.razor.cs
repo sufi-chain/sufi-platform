@@ -33,6 +33,10 @@ public partial class Tenants : TenantsComponentBase
     private int _pageSize = 10;
     private long _totalCount;
 
+    private bool _showInitialSkeleton = true;
+
+    private bool? _canCreateTenant;
+
     private bool _showCreateModal;
     private bool _showEditModal;
     private TenantDto? _selectedTenant;
@@ -42,6 +46,14 @@ public partial class Tenants : TenantsComponentBase
     protected override void OnInitialized()
     {
         SetupPageLayout();
+        _showInitialSkeleton = CurrentTenant.Id == null;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        _canCreateTenant = CurrentTenant.Id == null &&
+            await IsGrantedAsync(TenantsPermissions.Tenants.Create);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -51,6 +63,7 @@ public partial class Tenants : TenantsComponentBase
         if (firstRender && CurrentTenant.Id == null)
         {
             await RefreshGridAsync();
+            _showInitialSkeleton = false;
         }
     }
 

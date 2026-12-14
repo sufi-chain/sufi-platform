@@ -32,6 +32,7 @@ public class TicketAiAppService : SufiApplicationService, ITicketAiAppService
     private readonly IHooshvareRuntimeAppService _hooshvareRuntime;
     private readonly IPlatformHooshvareResolver _hooshvareResolver;
     private readonly TicketAiHooshvareSelector _hooshvareSelector;
+    private List<TicketAiCitationDto> _searchCitations = [];
 
     public TicketAiAppService(
         ITicketRepository ticketRepository,
@@ -97,6 +98,7 @@ public class TicketAiAppService : SufiApplicationService, ITicketAiAppService
     [Authorize(TicketingPermissions.UseAiSuggestions)]
     public virtual async Task<TicketAiSuggestionDto> SuggestReplyAsync(Guid ticketId, CancellationToken cancellationToken = default)
     {
+        _searchCitations = [];
         if (!await IsFeatureEnabledAsync())
         {
             return new TicketAiSuggestionDto
@@ -138,7 +140,9 @@ public class TicketAiAppService : SufiApplicationService, ITicketAiAppService
             Available = true,
             Suggestion = cleaned.Text,
             UsedRag = cleaned.UsedRag,
-            Citations = cleaned.UsedRag ? MapCitations(result.Result) : []
+            Citations = _searchCitations.Count > 0
+                ? _searchCitations
+                : cleaned.UsedRag ? MapCitations(result.Result) : []
         };
     }
 
@@ -424,9 +428,18 @@ public class TicketAiAppService : SufiApplicationService, ITicketAiAppService
                     .Where(text => !string.IsNullOrWhiteSpace(text)));
             if (string.IsNullOrWhiteSpace(snippet))
             {
-                return (true, "I could not find a matching article.", false, null);
+                return (false, string.Empty, false, TicketingErrorCodes.SuggestReplyNoMatch);
             }
 
+            _searchCitations = hits.Items
+                .Select(item => new TicketAiCitationDto
+                {
+                    DocumentId = item.ArticleId.ToString("D"),
+                    Title = item.Title,
+                    SourceName = "HelpDesk.KB",
+                    Snippet = item.Snippet ?? string.Empty
+                })
+                .ToList();
             return (true, snippet.Trim(), true, null);
         }
         catch (Exception ex)

@@ -1,5 +1,6 @@
 using Shouldly;
 using SufiChain.SufiPlatform.SufiCMS.Blazor;
+using SufiChain.SufiPlatform.SufiCMS.Blazor.Pages;
 using Xunit;
 
 namespace SufiChain.SufiPlatform.SufiCMS.Public;
@@ -54,8 +55,24 @@ public class CmsSlugifyTests
         var page = File.ReadAllText(Find("Pages/CmsContentList.razor"));
         var code = File.ReadAllText(Find("Pages/CmsContentList.razor.cs"));
         page.ShouldContain("onfocusin=\"OnNewSlugFocused\"");
-        code.ShouldContain("OnNewSlugFocused() => SlugEdited = true");
-        code.ShouldContain("if (!SlugEdited)");
+        code.ShouldContain("CmsNewPageSlugSync.DebounceMilliseconds");
+        code.ShouldContain("CancelSlugDebounce()");
+    }
+
+    [Fact]
+    public void Title_slug_waits_and_a_user_edit_drops_the_queued_proposal()
+    {
+        var sync = new CmsNewPageSlugSync();
+        var first = sync.BeginTitleChange();
+        var second = sync.BeginTitleChange();
+        sync.Apply(first, "QA v14 CMS").ShouldBeNull();
+        sync.Apply(second, "QA v14 CMS").ShouldBe("qa-v14-cms");
+
+        var queued = sync.BeginTitleChange();
+        sync.MarkEdited();
+        sync.Apply(queued, "QA v14 CMS21").ShouldBeNull();
+        sync.BeginTitleChange().ShouldBe(-1);
+        CmsNewPageSlugSync.DebounceMilliseconds.ShouldBeGreaterThan(0);
     }
 
     [Fact]

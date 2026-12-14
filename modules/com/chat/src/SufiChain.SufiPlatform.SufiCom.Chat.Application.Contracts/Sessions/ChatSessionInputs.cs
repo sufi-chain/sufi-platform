@@ -52,6 +52,9 @@ public class GetChatSessionListInput : PagedAndSortedResultRequestDto
 
     /// <summary>When set, only sessions stamped with this business channel are returned.</summary>
     public Guid? ChannelId { get; set; }
+
+    /// <summary>Assistant key prefix, such as SufiCMS. Empty shows every module.</summary>
+    public string? Module { get; set; }
 }
 
 public class GetOperatorInboxInput : PagedAndSortedResultRequestDto

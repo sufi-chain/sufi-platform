@@ -613,6 +613,8 @@
     "Hooshvare:AgentWelcome": "Say what you need. The agent answers here.",
     "Hooshvare:AgentChooseOne": "Choose one.",
     "Hooshvare:AgentDeclined": "Okay. I will not continue without your approval.",
+    "Hooshvare:AgentConfirmAction": "Confirm this action before I run it.",
+    "Hooshvare:AgentToolFinished": "The tool finished, but the model returned no text.",
     "Hooshvare:AgentReview": "Review:",
     "Hooshvare:AgentPageNotCreated": "The page was not created. The draft tool did not run.",
     "Hooshvare:AgentScheduleNotSaved": "The reminder was not saved. The calendar tool did not run.",

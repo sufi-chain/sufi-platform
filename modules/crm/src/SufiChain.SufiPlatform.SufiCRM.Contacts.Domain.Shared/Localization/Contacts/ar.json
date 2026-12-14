@@ -11,6 +11,7 @@
     "Email": "البريد الإلكتروني",
     "EmailFormatHint": "استخدم عنواناً كاملاً مثل name@example.com.",
     "InvalidEmail": "أدخل بريداً إلكترونياً صالحاً.",
+    "InvalidPhone": "أدخل رقم هاتف صالحاً.",
     "PhoneNumber": "رقم الهاتف",
     "Category": "الفئة",
     "Location": "الموقع",

@@ -1,5 +1,7 @@
 using System.Text.Json;
 
+using Microsoft.Extensions.Logging;
+
 using SufiChain.SufiPlatform.SufiAI;
 
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
@@ -11,6 +13,8 @@ using SufiChain.SufiPlatform.SufiCom.Chat;
 using SufiChain.SufiPlatform.SufiCom.Chat.Composer;
 
 using SufiChain.SufiPlatform.SufiCom.Chat.Integration;
+
+using SufiChain.SufiPlatform.SufiCom.Chat.Messages;
 
 using SufiChain.SufiPlatform.SufiCom.Chat.Sessions;
 
@@ -79,6 +83,92 @@ public partial class FormCreatorAppService
         });
 
         return session.Id;
+
+    }
+
+    public virtual async Task<List<FormCreatorMessageDto>> GetComposerTranscriptAsync(Guid sessionId)
+
+    {
+
+        await CheckOperationAsync(null);
+
+        var page = await ComposerChat.GetOwnedMessagesAsync(new GetChatMessageListInput
+
+        {
+
+            SessionId = sessionId,
+
+            MaxResultCount = 100,
+
+            Sorting = "CreationTime"
+
+        });
+
+        return page.Items
+
+            .Where(message => !string.IsNullOrWhiteSpace(message.Body))
+
+            .Select(message => new FormCreatorMessageDto
+
+            {
+
+                IsAssistant = message.SenderKind == ChatMessageSenderKind.Assistant,
+
+                Content = message.Body,
+
+                AttachmentFileIds = message.AttachmentFileIds ?? new List<Guid>()
+
+            })
+
+            .ToList();
+
+    }
+
+    protected virtual async Task RememberTurnAsync(FormCreatorConversationInput input, FormCreatorReplyDto reply)
+
+    {
+
+        if (input.SessionId is not Guid sessionId || sessionId == Guid.Empty)
+
+            return;
+
+        try
+
+        {
+
+            if (!string.IsNullOrWhiteSpace(input.Message))
+
+                await ComposerChat.PostOwnedUserMessageAsync(new PostOwnedMessageInput
+
+                {
+
+                    SessionId = sessionId,
+
+                    Body = input.Message
+
+                });
+
+            if (!string.IsNullOrWhiteSpace(reply.Message))
+
+                await ComposerChat.PostOwnedAssistantMessageAsync(new PostOwnedMessageInput
+
+                {
+
+                    SessionId = sessionId,
+
+                    Body = reply.Message
+
+                });
+
+        }
+
+        catch (Exception exception) when (exception is not OperationCanceledException)
+
+        {
+
+            Logger.LogWarning(exception, "Form Creator could not store the conversation turn for session {SessionId}.", sessionId);
+
+        }
 
     }
 

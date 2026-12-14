@@ -17,13 +17,14 @@
         <ChildContent>
             <SbStack Gap="4">
                 <SbTextField @bind-Value="_keyword"
+                             @bind-Value:after="OnKeywordChangedAsync"
                              Placeholder="@L["SearchMenus"]"
                              Clearable="true" />
 
                 <SbDataGrid TItem="MenuListDto"
                             @ref="_gridRef"
                             ItemsProvider="LoadMenusDataAsync"
-                            Loading="IsOperationLoading(LoadingKeys.LoadMenus)"
+                            Loading="@(_showInitialSkeleton || IsOperationLoading(LoadingKeys.LoadMenus))"
                             Striped="true"
                             Hoverable="true"
                             PageIndex="_pageIndex"
@@ -32,6 +33,7 @@
                             PageIndexChanged="OnPageIndexChangedAsync"
                             KeySelector="@(item => item.Id.ToString())"
                         ShowFilterRow="true"
+                        OptionLocalizer="@L"
                         ShowColumnChooser="true"
                         SelectionMode="SbSelectionMode.MultipleRows">
                     <SbColumn TItem="MenuListDto" Title="@L["Actions"]" MinWidth="152px" Sortable="false">

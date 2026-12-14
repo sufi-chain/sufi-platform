@@ -60,6 +60,7 @@ public class PipelineAppService : SufiApplicationService, IPipelineAppService
     [Authorize(CrmDealPermissions.Pipelines.Create)]
     public virtual async Task<PipelineDto> CreateAsync(CreateUpdatePipelineDto input)
     {
+        EnsureName(input);
         EnsureStages(input);
         if (input.IsDefault)
         {
@@ -75,6 +76,7 @@ public class PipelineAppService : SufiApplicationService, IPipelineAppService
     [Authorize(CrmDealPermissions.Pipelines.Edit)]
     public virtual async Task<PipelineDto> UpdateAsync(Guid id, CreateUpdatePipelineDto input)
     {
+        EnsureName(input);
         EnsureStages(input);
         var pipeline = await _pipelines.GetAsync(id);
         pipeline.SetName(input.Name);
@@ -106,6 +108,16 @@ public class PipelineAppService : SufiApplicationService, IPipelineAppService
         }
 
         await _pipelines.DeleteAsync(id);
+    }
+
+    private static void EnsureName(CreateUpdatePipelineDto input)
+    {
+        if (string.IsNullOrWhiteSpace(input.Name))
+        {
+            throw new BusinessException(CrmErrorCodes.PipelineNameRequired);
+        }
+
+        input.Name = input.Name.Trim();
     }
 
     private static void EnsureStages(CreateUpdatePipelineDto input)

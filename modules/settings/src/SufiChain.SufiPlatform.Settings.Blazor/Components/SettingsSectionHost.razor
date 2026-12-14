@@ -1,5 +1,8 @@
 @namespace SufiChain.SufiPlatform.Settings.Blazor.Components
+@using Microsoft.Extensions.Localization
 @using SufiChain.SufiPlatform.Settings.Blazor.Settings
+@using SufiChain.SufiPlatform.Settings.Localization
+@inject IStringLocalizer<SufiSettingsResource> L
 
 <SufiSettingsSection Id="@Group.Id"
                      Label="@Group.DisplayName"
@@ -11,5 +14,14 @@
                      IsDirtyChanged="SetDirty"
                      OnSave="@SaveHandler"
                      OnDiscard="@DiscardHandler">
-    <DynamicComponent @key="Group.Id" Type="@Group.ComponentType" Parameters="@_parameters" @ref="_component" />
+    @if (Group.Unavailable)
+    {
+        <SbAlert Severity="SbAlertSeverity.Warning" data-testid="settings-section-unavailable">
+            @L["SectionUnavailable"]
+        </SbAlert>
+    }
+    else
+    {
+        <DynamicComponent @key="Group.Id" Type="@Group.ComponentType" Parameters="@_parameters" @ref="_component" />
+    }
 </SufiSettingsSection>

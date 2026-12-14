@@ -26,7 +26,9 @@
                 <SbFormField Label="@L["Email"]" HelperText="@L["EmailFormatHint"]" ErrorText="@_emailError" InputId="contact-email">
                     <SbTextField @bind-Value="_model.Email" Id="contact-email" Type="email" />
                 </SbFormField>
-                <SbTextField @bind-Value="_model.PhoneNumber" Label="@L["PhoneNumber"]" Type="tel" InputMode="tel" />
+                <SbFormField Label="@L["PhoneNumber"]" ErrorText="@_phoneError" InputId="contact-phone">
+                    <SbTextField @bind-Value="_model.PhoneNumber" Id="contact-phone" Type="tel" InputMode="tel" />
+                </SbFormField>
             </SbStack>
 
             <SbStack Direction="SbStackDirection.Column" Gap="2">

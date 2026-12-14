@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using SufiChain.SufiPlatform.Application.Dtos;
@@ -42,13 +43,29 @@ public class TagAppService : SufiApplicationService, ITagAppService
         return ObjectMapper.Map<Tag, TagDto>(tag);
     }
 
-    public virtual async Task<PagedResultDto<TagDto>> GetListAsync(PagedAndSortedResultRequestDto input)
+    public virtual async Task<PagedResultDto<TagDto>> GetListAsync(GetTagsInput input)
     {
         var query = await _tagRepository.GetQueryableAsync();
         // MongoDB documents created before Kind was introduced have no field.
         query = query.Where(x => x.Kind != TagKind.RelationPredicate);
-        var totalCount = query.LongCount();
-        var items = query.Skip(input.SkipCount).Take(input.MaxResultCount).ToList();
+        if (!string.IsNullOrWhiteSpace(input.Scope))
+        {
+            query = query.Where(x => x.Scope == input.Scope);
+        }
+
+        if (!string.IsNullOrWhiteSpace(input.Filter))
+        {
+            var filter = input.Filter.Trim();
+            var normalized = filter.ToUpperInvariant();
+            query = query.Where(x =>
+                x.Name.Contains(filter) ||
+                x.NormalizedName.Contains(normalized) ||
+                x.Scope.Contains(filter));
+        }
+
+        var totalCount = await AsyncExecuter.CountAsync(query);
+        var items = await AsyncExecuter.ToListAsync(
+            query.OrderBy(x => x.Name).Skip(input.SkipCount).Take(input.MaxResultCount));
         return new PagedResultDto<TagDto>(totalCount, ObjectMapper.Map<List<Tag>, List<TagDto>>(items));
     }
 

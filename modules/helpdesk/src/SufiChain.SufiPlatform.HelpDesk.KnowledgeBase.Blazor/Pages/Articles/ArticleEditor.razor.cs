@@ -389,7 +389,13 @@ public partial class ArticleEditor : KnowledgeBaseComponentBase, IDisposable, IA
 
         try
         {
-            _aiSession = await EditorAiAppService.GetOrCreateAssistantSessionAsync(ArticleId.Value);
+            _aiSession = await EditorAiAppService.FindAssistantSessionAsync(ArticleId.Value);
+            if (_aiSession == null)
+            {
+                _aiSessionLoaded = true;
+                _aiSessionArticleId = ArticleId;
+                return;
+            }
             var messages = await EditorAiAppService.GetMessagesAsync(new GetEditorAiMessagesInput
             {
                 SessionId = _aiSession.SessionId,
@@ -657,9 +663,15 @@ public partial class ArticleEditor : KnowledgeBaseComponentBase, IDisposable, IA
 
     private async Task SendHooshvareMessageAsync(ChatComposerSendRequest request)
     {
-        if (!CanUseAi || !_aiAvailable || !ArticleId.HasValue || !ProjectId.HasValue || _aiSession == null)
+        if (!CanUseAi || !_aiAvailable || !ArticleId.HasValue || !ProjectId.HasValue)
         {
             return;
+        }
+
+        if (_aiSession == null)
+        {
+            _aiSession = await EditorAiAppService.GetOrCreateAssistantSessionAsync(ArticleId.Value);
+            _hooshvareState.SelectSession(_aiSession.SessionId);
         }
 
         await ExecuteWithLoadingAsync(async () =>

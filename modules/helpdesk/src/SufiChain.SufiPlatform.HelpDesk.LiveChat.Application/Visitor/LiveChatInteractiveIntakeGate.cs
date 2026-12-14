@@ -1,3 +1,4 @@
+using SufiChain.SufiPlatform.HelpDesk.LiveChat;
 using SufiChain.SufiPlatform.HelpDesk.LiveChat.Inboxes;
 using SufiChain.SufiPlatform.HelpDesk.LiveChat.Sessions;
 
@@ -9,6 +10,8 @@ namespace SufiChain.SufiPlatform.HelpDesk.LiveChat.Visitor;
 /// </summary>
 public static class LiveChatInteractiveIntakeGate
 {
+    public static readonly string[] VisitorPickerLanguages = LiveChatConsts.VisitorPickerLanguages;
+
     public static bool HasConfiguration(LiveChatInboxPolicy inbox)
     {
         return inbox.LanguageStepEnabled || IsFormSet(inbox.IntakeFormDefinitionId);

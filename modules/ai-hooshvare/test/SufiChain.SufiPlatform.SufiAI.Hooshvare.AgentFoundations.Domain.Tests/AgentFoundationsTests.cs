@@ -531,6 +531,56 @@ public class AgentFoundationsTests
         HooshvareInvocationEtoDecision.ResponseEventName.ShouldBe("SufiAI.Hooshvare.ResponseReady");
     }
 
+    [Fact]
+    public void A_long_reply_keeps_the_outcome_and_truncates_the_audit_detail()
+    {
+        var run = Run(1);
+        var token = run.AcquireLease("worker");
+        var reply = new string('م', 3936);
+        run.CompleteStep(1, reply, "worker", token, Now, Guids).ShouldBeTrue();
+        run.Status.ShouldBe(AgentRunStatus.Completed);
+        run.Outcome.ShouldBe(reply);
+
+        var detail = run.AuditTrail.Single(entry => entry.Action == "Completed").Detail;
+        detail.ShouldNotBeNull();
+        detail!.Length.ShouldBe(AgentFoundationsConsts.MaxAuditDetailLength);
+        detail.ShouldEndWith("…");
+        detail.ShouldStartWith(reply[..20]);
+    }
+
+    [Fact]
+    public void An_audit_failure_does_not_fail_the_method_that_returns_the_reply()
+    {
+        var source = File.ReadAllText(FindOrchestrator());
+        var finish = source.IndexOf("private void Finish(", StringComparison.Ordinal);
+        var save = source.IndexOf("private async Task SaveAsync(", finish, StringComparison.Ordinal);
+        var next = source.IndexOf("private async Task<AgentRun?>", save, StringComparison.Ordinal);
+        var finishBody = source[finish..save];
+        var saveBody = source[save..next];
+        finishBody.ShouldContain("The reply is kept.");
+        finishBody.ShouldContain("ex is not BusinessException");
+        saveBody.ShouldContain("The reply is kept.");
+    }
+
+    private static string FindOrchestrator()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "SufiChain.SufiPlatform.slnx")))
+        {
+            dir = dir.Parent;
+        }
+
+        dir.ShouldNotBeNull();
+        return Path.Combine(
+            dir!.FullName,
+            "modules",
+            "ai-hooshvare",
+            "src",
+            "SufiChain.SufiPlatform.SufiAI.Hooshvare.Application",
+            "Agents",
+            "ChatAgentOrchestratorAppService.cs");
+    }
+
     private static void AssertPaused(AgentToolModel tool, AgentToolApprovalList rules)
     {
         var executed = false;

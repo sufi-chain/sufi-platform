@@ -27,8 +27,28 @@ public class AgentRunAuditEntry : Entity<Guid>, IMultiTenant
         RunId = runId;
         OccurredAt = occurredAt;
         Action = Check.NotNullOrWhiteSpace(action, nameof(action), AgentFoundationsConsts.MaxAuditActionLength);
-        Detail = string.IsNullOrWhiteSpace(detail)
-            ? null
-            : Check.Length(detail.Trim(), nameof(detail), AgentFoundationsConsts.MaxAuditDetailLength);
+        Detail = TruncateDetail(detail);
+    }
+
+    /// <summary>
+    /// A long model reply is a valid turn. The audit column stays at its current max, so the
+    /// detail is cut with an ellipsis instead of failing the unit of work that saved the reply.
+    /// </summary>
+    public static string? TruncateDetail(string? detail)
+    {
+        if (string.IsNullOrWhiteSpace(detail))
+        {
+            return null;
+        }
+
+        var trimmed = detail.Trim();
+        var max = AgentFoundationsConsts.MaxAuditDetailLength;
+        if (trimmed.Length <= max)
+        {
+            return trimmed;
+        }
+
+        const string ellipsis = "…";
+        return string.Concat(trimmed.AsSpan(0, max - ellipsis.Length), ellipsis);
     }
 }

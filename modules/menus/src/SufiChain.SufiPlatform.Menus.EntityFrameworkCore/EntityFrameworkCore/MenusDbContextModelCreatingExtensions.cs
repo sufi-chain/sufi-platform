@@ -20,6 +20,8 @@ public static class MenusDbContextModelCreatingExtensions
             b.Property(x => x.DisplayName).IsRequired().HasMaxLength(MenusConsts.MaxDisplayNameLength);
             b.Property(x => x.Description).HasMaxLength(MenusConsts.MaxDescriptionLength);
             b.HasIndex(x => new { x.TenantId, x.ContextType, x.ContextId, x.Name }).IsUnique();
+            // Needed index (no migration): (TenantId, IsActive, DisplayName) for the paged list filter.
+            // The unique context+name index does not serve an IsActive filter or a DisplayName search.
         });
 
         builder.Entity<MenuItem>(b =>

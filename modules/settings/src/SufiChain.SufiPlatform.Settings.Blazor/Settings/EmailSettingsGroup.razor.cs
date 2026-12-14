@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using SufiChain.SufiPlatform.Settings;
 using Volo.Abp.Features;
@@ -134,19 +133,13 @@ public partial class EmailSettingsGroup : SettingsComponentBase, IEditableSettin
 
     private async Task<bool> EmailChangesAreLockedAsync()
     {
-        var lockHostSession = string.Equals(
-            ScopedServices.GetService<IConfiguration>()?["PanelHost:LockEmailSettingsUnlessFeature"],
-            "true",
-            StringComparison.OrdinalIgnoreCase);
-
-        // Host SMTP on the platform console stays editable. The feature check runs only
-        // when a tenant is present, or when this process is the panel workspace.
-        if (!CurrentTenant.IsAvailable && !lockHostSession)
+        if (!CurrentTenant.IsAvailable)
         {
             return false;
         }
 
-        return !await FeatureChecker.IsEnabledAsync(SettingsFeatures.AllowChangingEmailSettings);
+        var allowed = await FeatureChecker.IsEnabledAsync(SettingsFeatures.AllowChangingEmailSettings);
+        return EmailSettingsHostLock.SessionIsLocked(CurrentTenant.IsAvailable, allowed);
     }
 
     private Task SendTestEmailAsync() => ExecuteWithLoadingAsync(async () =>

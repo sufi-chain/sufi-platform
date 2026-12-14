@@ -147,9 +147,9 @@ public partial class CalendarManagementBase : CalendarComponentBase
         EditingCalendarId = Guid.Empty;
         EditingCalendar = new CreateUpdateCalendarDto
         {
-            Kind = CalendarKind.Public,
-            TimeZoneId = GetDefaultTimeZoneId(),
-            Color = CalendarConsts.GetDefaultColor(CalendarKind.Public)
+            Kind = CalendarKind.Default,
+            TimeZoneId = ResolveCreateTimeZoneId(),
+            Color = CalendarConsts.GetDefaultColor(CalendarKind.Default)
         };
         EditorActiveTab = 0;
         ResetInheritanceEditorState();
@@ -409,9 +409,17 @@ public partial class CalendarManagementBase : CalendarComponentBase
             LoadingKeys.LoadCalendars);
     }
 
-    protected virtual string GetDefaultTimeZoneId()
+    /// <summary>
+    /// The create dialog shows Default and UTC until the user changes them. The saved calendar
+    /// uses those same values, so a select that has not pushed a change does not store Public
+    /// or Asia/Tehran.
+    /// </summary>
+    protected virtual string ResolveCreateTimeZoneId()
     {
-        return TimeZoneOptions.Any(x => x.Id == "Asia/Tehran") ? "Asia/Tehran" : TimeZoneInfo.Local.Id;
+        const string utc = "UTC";
+        return TimeZoneOptions.Any(x => x.Id == utc)
+            ? utc
+            : TimeZoneOptions.FirstOrDefault()?.Id ?? utc;
     }
 
     protected virtual string GetCalendarKindText(CalendarKind kind)

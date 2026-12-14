@@ -45,6 +45,8 @@ public class ChatInboxAssistantUrlTests
         var host = Read("modules/com/chat/src/SufiChain.SufiPlatform.SufiCom.Chat.Blazor/Pages/ChatMessengerHostBase.cs");
         Assert.Contains("OnParametersSetAsync", host, StringComparison.Ordinal);
         Assert.Contains("EnsureStartupAssistantAsync", host, StringComparison.Ordinal);
+        Assert.Contains("Chat hub did not connect", host, StringComparison.Ordinal);
+        Assert.Contains("InboxCandidateLimit", Read("modules/com/chat/src/SufiChain.SufiPlatform.SufiCom.Chat.Application/Sessions/ChatSessionAppService.cs"), StringComparison.Ordinal);
     }
 
     private static string Read(string relative)

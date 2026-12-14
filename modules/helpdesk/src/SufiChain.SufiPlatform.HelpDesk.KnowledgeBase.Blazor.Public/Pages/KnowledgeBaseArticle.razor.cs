@@ -311,11 +311,8 @@ public partial class KnowledgeBaseArticle : KnowledgeBasePublicComponentBase
 
     private string BuildArticleUrl(KBPublicArticleListDto article) => $"/kb/{_project!.Slug}/{article.LanguageCode}/articles/{article.Slug}";
 
-    private static string BuildMetaDescription(string content)
-    {
-        var text = string.Join(" ", content.Split(new[] { ' ', '\r', '\n', '\t' }, StringSplitOptions.RemoveEmptyEntries));
-        return text.Length <= 160 ? text : text[..157] + "...";
-    }
+    private static string BuildMetaDescription(string content) =>
+        KbPublicMetaDescription.FromContent(content);
 
     private static string GetReadableText(KBPublicArticleDto? article)
     {

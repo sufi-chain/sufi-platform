@@ -1,6 +1,7 @@
 {
   "culture": "fa",
   "texts": {
+    "UnsavedTenantChanges": "تغییرات مستأجر ذخیره نشده است. بدون ذخیره کردن بسته شود؟",
     "TenantManagement:DuplicateTenantName": "فضای کاری‌ای با نام «{Name}» از قبل وجود دارد. نام دیگری انتخاب کنید.",
     "TenantManagement:DuplicateDatabaseName": "نام پایگاه داده «{DatabaseName}» را فضای کاری دیگری استفاده می‌کند.",
     "TenantManagement:DuplicatePrimarySubdomain": "زیردامنه «{PrimarySubdomain}» را فضای کاری دیگری استفاده می‌کند.",
@@ -8,6 +9,7 @@
     "TenantManagement:DatabaseNameIsImmutable": "نام پایگاه داده پس از تعیین قابل تغییر نیست.",
     "TenantManagement:UnverifiedCustomDomainCanNotBeActive": "دامنه اختصاصی پیش از فعال‌سازی باید تأیید شود.",
     "TenantManagement:TenantUnavailable": "این فضای کاری در دسترس نیست.",
+    "TenantManagement:TenantSeedFailed": "فضای کاری ساخته شد، اما راه‌اندازی تمام نشد. تا وقتی راه‌اندازی تمام شود غیرفعال می‌ماند.",
     "TenantManagement:TenantDatabaseNotProvisioned": "این فضای کاری پایگاه داده خودش را دارد، اما آن پایگاه داده هنوز آماده نشده است.",
     "TenantManagement:DedicatedTenantHostWrite": "فضای کاری‌ای که پایگاه داده خودش را دارد نمی‌تواند در پایگاه داده میزبان ذخیره شود.",
     "Menu:Tenants": "مدیریت مستاجرین",
@@ -23,7 +25,7 @@
     "TenantAdminEmail": "ایمیل مدیر",
     "TenantAdminPassword": "رمز عبور مدیر",
     "CreateTenant": "ایجاد مستاجر",
-    "CreateTenantRecordHint": "این گفتگو مستاجر و کاربر مدیر آن را در یک مرحله می‌سازد. نام مستاجر، ایمیل مدیر و رمز مدیر الزامی است. مدیر با همین ایمیل و رمز وارد می‌شود. زیردامنه و آماده‌سازی فضای کاری در ویزارد پنج‌مرحله‌ای درخواست فضای کاری است.",
+    "CreateTenantRecordHint": "این گفت‌وگو مستاجر و کاربر مدیر آن را در یک مرحله می‌سازد. نام مستاجر، ایمیل مدیر و رمز مدیر الزامی است. مدیر با همین ایمیل و رمز وارد می‌شود. زیردامنه و آماده‌سازی فضای کاری در ویزارد پنج‌مرحله‌ای درخواست فضای کاری است.",
     "EditTenant": "ویرایش مستاجر",
     "DeleteTenant": "حذف مستاجر",
     "TenantCreatedSuccessfully": "مستاجر با موفقیت ایجاد شد",

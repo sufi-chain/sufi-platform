@@ -46,6 +46,7 @@
     "Email": "Correo",
     "EmailFormatHint": "Usa una dirección completa, como name@example.com.",
     "InvalidEmail": "Introduce un correo válido.",
+    "InvalidPhone": "Introduce un teléfono válido.",
     "Feature:SufiCRM.Enable": "CRM",
     "Feature:SufiCRM.MaxContacts": "Contactos máximos",
     "Feature:SufiCRM.MaxInvitationsPerMonth": "Invitaciones por mes",

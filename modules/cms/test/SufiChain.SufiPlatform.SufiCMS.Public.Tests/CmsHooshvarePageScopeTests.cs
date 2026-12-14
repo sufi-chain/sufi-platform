@@ -9,8 +9,10 @@ using SufiChain.SufiPlatform.Application.Dtos;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
 using SufiChain.SufiPlatform.SufiCMS.Blazor.Components.Hooshvare;
 using SufiChain.SufiPlatform.SufiCMS.PendingActions;
+using SufiChain.SufiPlatform.SufiCom.Chat;
 using SufiChain.SufiPlatform.SufiCom.Chat.Messages;
 using SufiChain.SufiPlatform.SufiCom.Chat.Sessions;
+using Volo.Abp.Data;
 using Xunit;
 
 namespace SufiChain.SufiPlatform.SufiCMS.Public.Tests;
@@ -138,6 +140,149 @@ public class CmsHooshvarePageScopeTests
 
         await sessions.Received(1).CreateAsync(Arg.Is<CreateChatSessionInput>(input =>
             Convert.ToString(input.ExtraProperties[CmsHooshvareConversation.SessionPageIdKey]) == page.ToString("D")));
+    }
+
+    [Fact]
+    public async Task Opening_the_editor_creates_no_session_and_the_first_send_creates_one()
+    {
+        var page = Guid.NewGuid();
+        var sessions = Substitute.For<IChatSessionAppService>();
+        sessions.GetMySessionsAsync(Arg.Any<GetMyChatSessionsInput>())
+            .Returns(new PagedResultDto<ChatSessionListDto>(0, new List<ChatSessionListDto>()));
+        sessions.CreateAsync(Arg.Any<CreateChatSessionInput>())
+            .Returns(call => new ChatSessionDto { Id = Guid.NewGuid() });
+        var runtime = Substitute.For<IHooshvareRuntimeAppService>();
+        runtime.SendAsync(Arg.Any<HooshvareRuntimeRequestDto>(), Arg.Any<CancellationToken>())
+            .Returns(new HooshvareRuntimeResultDto { Message = "ok" });
+        var pending = Substitute.For<ICmsPendingActionAppService>();
+        pending.GetListAsync(Arg.Any<GetCmsPendingActionsInput>()).Returns(new List<CmsPendingActionDto>());
+        var conversation = CmsHooshvareConversationReplyTests.CreateConversation(
+            runtime,
+            pending,
+            sessions,
+            Substitute.For<IChatMessageAppService>(),
+            new HooshvareCatalogItemDto
+            {
+                WorkspaceId = Guid.NewGuid(),
+                AllowComposerContext = true,
+                AllowComposerAudio = true,
+                AllowComposerAttachment = true
+            });
+        conversation.BindPage(page);
+
+        await conversation.InitializeAsync();
+
+        conversation.SessionId.ShouldBeNull();
+        await sessions.DidNotReceive().CreateAsync(Arg.Any<CreateChatSessionInput>());
+
+        await conversation.SendAsync(
+            new SufiChain.SufiPlatform.SufiCom.Chat.Composer.ChatComposerSendRequest { Body = "hello" },
+            new Dictionary<string, string>(),
+            "failed");
+
+        await sessions.Received(1).CreateAsync(Arg.Any<CreateChatSessionInput>());
+    }
+
+    [Fact]
+    public void Assistant_title_uses_the_localized_name_and_the_entity_title()
+    {
+        var extra = new ExtraPropertyDictionary
+        {
+            [AssistantSessionProperties.HooshvareKey] = "SufiCMS:Writer",
+            [AssistantSessionProperties.EntityType] = "CmsPage",
+            [AssistantSessionProperties.EntityId] = Guid.NewGuid().ToString("D"),
+            [AssistantSessionProperties.EntityTitle] = "About us"
+        };
+
+        AssistantSessionProperties.Format(extra, "SufiCMS:Writer", key =>
+                key == "Hooshvare:SufiCMS:Writer:DisplayName" ? "نویسنده" : null)
+            .ShouldBe("نویسنده · About us");
+
+        AssistantSessionProperties.Format(new ExtraPropertyDictionary
+        {
+            [AssistantSessionProperties.HooshvareKey] = "SufiCMS:Writer"
+        }, "SufiCMS:Writer", key => key == "Hooshvare:SufiCMS:Writer:DisplayName" ? "نویسنده" : null)
+            .ShouldBe("نویسنده");
+    }
+
+    [Fact]
+    public async Task A_closed_session_is_not_reused_and_the_next_send_creates_one()
+    {
+        var page = Guid.NewGuid();
+        var closed = new ChatSessionListDto
+        {
+            Id = Guid.NewGuid(),
+            Status = ChatSessionStatus.Closed,
+            CreationTime = DateTime.UtcNow
+        };
+        closed.ExtraProperties[CmsHooshvareConversation.SessionPageIdKey] = page.ToString("D");
+        var sessions = Substitute.For<IChatSessionAppService>();
+        sessions.GetMySessionsAsync(Arg.Any<GetMyChatSessionsInput>())
+            .Returns(new PagedResultDto<ChatSessionListDto>(1, new List<ChatSessionListDto> { closed }));
+        sessions.CreateAsync(Arg.Any<CreateChatSessionInput>())
+            .Returns(new ChatSessionDto { Id = Guid.NewGuid() });
+        var runtime = Substitute.For<IHooshvareRuntimeAppService>();
+        runtime.SendAsync(Arg.Any<HooshvareRuntimeRequestDto>(), Arg.Any<CancellationToken>())
+            .Returns(new HooshvareRuntimeResultDto { Message = "ok" });
+        var pending = Substitute.For<ICmsPendingActionAppService>();
+        pending.GetListAsync(Arg.Any<GetCmsPendingActionsInput>()).Returns(new List<CmsPendingActionDto>());
+        var conversation = CmsHooshvareConversationReplyTests.CreateConversation(
+            runtime, pending, sessions, Substitute.For<IChatMessageAppService>());
+        conversation.BindPage(page);
+
+        await conversation.InitializeAsync();
+        conversation.SessionId.ShouldBeNull();
+
+        await conversation.SendAsync(
+            new SufiChain.SufiPlatform.SufiCom.Chat.Composer.ChatComposerSendRequest { Body = "again" },
+            new Dictionary<string, string>(),
+            "failed");
+
+        await sessions.Received(1).CreateAsync(Arg.Any<CreateChatSessionInput>());
+    }
+
+    [Fact]
+    public async Task Two_first_sends_for_the_same_page_create_one_session()
+    {
+        var page = Guid.NewGuid();
+        var stored = new List<ChatSessionListDto>();
+        var sessions = Substitute.For<IChatSessionAppService>();
+        sessions.GetMySessionsAsync(Arg.Any<GetMyChatSessionsInput>())
+            .Returns(_ => new PagedResultDto<ChatSessionListDto>(stored.Count, stored.ToList()));
+        sessions.CreateAsync(Arg.Any<CreateChatSessionInput>()).Returns(call =>
+        {
+            var created = new ChatSessionListDto
+            {
+                Id = Guid.NewGuid(),
+                Status = ChatSessionStatus.Open
+            };
+            foreach (var pair in call.Arg<CreateChatSessionInput>().ExtraProperties)
+            {
+                created.ExtraProperties[pair.Key] = pair.Value;
+            }
+            stored.Add(created);
+            return new ChatSessionDto { Id = created.Id };
+        });
+        var runtime = Substitute.For<IHooshvareRuntimeAppService>();
+        runtime.SendAsync(Arg.Any<HooshvareRuntimeRequestDto>(), Arg.Any<CancellationToken>())
+            .Returns(new HooshvareRuntimeResultDto { Message = "ok" });
+        var pending = Substitute.For<ICmsPendingActionAppService>();
+        pending.GetListAsync(Arg.Any<GetCmsPendingActionsInput>()).Returns(new List<CmsPendingActionDto>());
+
+        CmsHooshvareConversation Open() => CmsHooshvareConversationReplyTests.CreateConversation(
+            runtime, pending, sessions, Substitute.For<IChatMessageAppService>());
+
+        var first = Open();
+        var second = Open();
+        first.BindPage(page);
+        second.BindPage(page);
+        await Task.WhenAll(
+            first.SendAsync(new SufiChain.SufiPlatform.SufiCom.Chat.Composer.ChatComposerSendRequest { Body = "one" }, new Dictionary<string, string>(), "failed"),
+            second.SendAsync(new SufiChain.SufiPlatform.SufiCom.Chat.Composer.ChatComposerSendRequest { Body = "two" }, new Dictionary<string, string>(), "failed"));
+
+        await sessions.Received(1).CreateAsync(Arg.Any<CreateChatSessionInput>());
+        first.SessionId.ShouldNotBeNull();
+        second.SessionId.ShouldBe(first.SessionId);
     }
 
     private static ChatSessionListDto Session(Guid id, Guid pageId, DateTime activity)

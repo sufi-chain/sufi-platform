@@ -1,3 +1,4 @@
+using System.Collections;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using SufiChain.SufiBlazor.Components.Forms;
@@ -27,18 +28,68 @@ public partial class TenantCreateModal : TenantsComponentBase
     private SbTextField<string>? _emailField;
     private SbTextField<string>? _passwordField;
     private TenantCreateDto _model = new();
+    private string? _error;
+    private bool _open;
+    private bool _confirmingClose;
 
     protected override void OnParametersSet()
     {
-        if (Open)
+        if (Open && !_open)
         {
             _model = new TenantCreateDto();
+            _error = null;
         }
+
+        _open = Open;
     }
 
     private Task Hide()
     {
         return SetOpenAsync(false);
+    }
+
+    private async Task OnOpenChangedAsync(bool open)
+    {
+        if (open)
+        {
+            await SetOpenAsync(true);
+            return;
+        }
+
+        if (!await ConfirmDiscardAsync())
+        {
+            Open = true;
+            await InvokeAsync(StateHasChanged);
+            return;
+        }
+
+        await SetOpenAsync(false);
+    }
+
+    private async Task CancelAsync()
+    {
+        if (await ConfirmDiscardAsync())
+        {
+            await SetOpenAsync(false);
+        }
+    }
+
+    private async Task<bool> ConfirmDiscardAsync()
+    {
+        if (!TenantCreatePrompt.HasDraft(_model.Name, _model.AdminEmailAddress, _model.AdminPassword) || _confirmingClose)
+        {
+            return true;
+        }
+
+        _confirmingClose = true;
+        try
+        {
+            return await Message.ConfirmAsync(L["UnsavedTenantChanges"]);
+        }
+        finally
+        {
+            _confirmingClose = false;
+        }
     }
 
     private async Task SetOpenAsync(bool open)
@@ -64,8 +115,32 @@ public partial class TenantCreateModal : TenantsComponentBase
 
     private Task OnValidSubmitAsync() => ExecuteWithLoadingAsync(async () =>
     {
-        await TenantAppService.CreateAsync(_model);
+        _error = null;
+        try
+        {
+            await TenantAppService.CreateAsync(_model);
+        }
+        catch (Volo.Abp.BusinessException exception) when (!string.IsNullOrEmpty(exception.Code))
+        {
+            _error = Localize(exception);
+            return;
+        }
+
         await OnTenantCreated.InvokeAsync();
         await Hide();
     }, LoadingKeys.Create);
+
+    private string Localize(Volo.Abp.BusinessException exception)
+    {
+        var text = L[exception.Code!].Value;
+        foreach (DictionaryEntry entry in exception.Data)
+        {
+            text = text.Replace(
+                "{" + entry.Key + "}",
+                entry.Value?.ToString() ?? string.Empty,
+                StringComparison.Ordinal);
+        }
+
+        return TenantCreatePrompt.WithErrorCode(text, exception.Code);
+    }
 }

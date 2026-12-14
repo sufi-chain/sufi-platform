@@ -41,7 +41,7 @@
 							ItemsProvider="LoadUsersDataAsync"
 							InitialSortField="UserName"
 							InitialSortDirection="SbSortDirection.Ascending"
-							Loading="IsOperationLoading(LoadingKeys.LoadUsers)"
+							Loading="@(_showInitialSkeleton || IsOperationLoading(LoadingKeys.LoadUsers))"
 							Striped="true"
 							Hoverable="true"
 							PageIndex="_pageIndex"
@@ -50,6 +50,7 @@
 							PageIndexChanged="OnPageIndexChangedAsync"
 							KeySelector="@(item => item.Id.ToString())"
                         ShowFilterRow="true"
+                        OptionLocalizer="@L"
                         ShowColumnChooser="true"
                         SelectionMode="SbSelectionMode.MultipleRows">
 					<SbColumn TItem="IdentityUserDto" Title="@L["Actions"]" MinWidth="168px" Sortable="false">

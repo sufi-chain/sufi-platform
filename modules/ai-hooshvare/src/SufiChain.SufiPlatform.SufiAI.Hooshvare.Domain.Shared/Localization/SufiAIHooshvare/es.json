@@ -613,6 +613,8 @@
     "Hooshvare:AgentList": "Agentes",
     "Hooshvare:AgentWelcome": "Diga lo que necesita. El agente responde aquí.",
     "Hooshvare:AgentChooseOne": "Elija una.",
+    "Hooshvare:AgentConfirmAction": "Confirme esta acción antes de ejecutarla.",
+    "Hooshvare:AgentToolFinished": "La herramienta terminó, pero el modelo no devolvió texto.",
     "Hooshvare:AgentDeclined": "De acuerdo. No continúo sin su aprobación.",
     "Hooshvare:AgentReview": "Revisión:",
     "Hooshvare:AgentPageNotCreated": "La página no se creó. La herramienta de borrador no se ejecutó.",

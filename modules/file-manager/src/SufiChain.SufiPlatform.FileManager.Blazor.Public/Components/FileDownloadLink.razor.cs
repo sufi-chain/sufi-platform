@@ -53,6 +53,13 @@ public partial class FileDownloadLink : ComponentBase
     public string? Text { get; set; }
 
     /// <summary>
+    /// Size in bytes when <see cref="DirectUrl"/> skips the file lookup.
+    /// Chat attachments stay private, so the link cannot ask the public file API for this.
+    /// </summary>
+    [Parameter]
+    public long? KnownSize { get; set; }
+
+    /// <summary>
     /// CSS class for the link/button.
     /// </summary>
     [Parameter]
@@ -87,8 +94,9 @@ public partial class FileDownloadLink : ComponentBase
         {
             _fileInfo = new FilePublicInfo
             {
-                FileName = Text ?? "file",
-                DownloadUrl = DirectUrl
+                FileName = string.IsNullOrWhiteSpace(Text) ? "file" : Text,
+                DownloadUrl = DirectUrl,
+                Size = KnownSize ?? 0
             };
             _isLoading = false;
             _hasError = false;

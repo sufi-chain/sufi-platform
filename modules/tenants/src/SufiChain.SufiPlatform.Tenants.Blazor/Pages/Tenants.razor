@@ -12,12 +12,13 @@
 else
 {
 <SufiPageToolbar>
-	<AuthorizeView Policy="@TenantsPermissions.Tenants.Create">
-		<SbButton Color="SbColor.Primary" OnClick="@ShowCreateModal">
+	@if (_canCreateTenant != false)
+	{
+		<SbButton Color="SbColor.Primary" OnClick="@ShowCreateModal" Disabled="@(_canCreateTenant != true)" Loading="@(_canCreateTenant != true)">
 			<StartIcon><SbIcon Name="plus" /></StartIcon>
 			<ChildContent>@L["NewTenant"]</ChildContent>
 		</SbButton>
-	</AuthorizeView>
+	}
 	<AuthorizeView Policy="@FeaturesPermissions.Features.ManageHostFeatures">
 		<SbButton Color="SbColor.Primary" Variant="SbButtonVariant.Outline" OnClick="@ShowHostFeaturesModal">
 			<StartIcon><SbIcon Name="sliders" /></StartIcon>
@@ -43,7 +44,7 @@ else
 				<SbDataGrid TItem="TenantDto"
 							@ref="_gridRef"
 							ItemsProvider="LoadTenantsDataAsync"
-							Loading="IsOperationLoading(LoadingKeys.LoadTenants)"
+							Loading="@(_showInitialSkeleton || IsOperationLoading(LoadingKeys.LoadTenants))"
 							Striped="true"
 							Hoverable="true"
 							PageIndex="_pageIndex"
@@ -52,6 +53,7 @@ else
 							PageIndexChanged="OnPageIndexChangedAsync"
 							KeySelector="@(item => item.Id.ToString())"
                         ShowFilterRow="true"
+                        OptionLocalizer="@L"
                         ShowColumnChooser="true"
                         SelectionMode="SbSelectionMode.MultipleRows">
 					<SbColumn TItem="TenantDto" Title="@L["Actions"]" MinWidth="204px" Sortable="false">

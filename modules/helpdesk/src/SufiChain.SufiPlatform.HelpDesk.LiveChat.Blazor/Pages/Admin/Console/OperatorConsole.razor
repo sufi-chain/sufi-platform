@@ -71,8 +71,10 @@
                             {
                                 @foreach (var closed in _closed)
                                 {
-                                    <SbText Variant="SbTextVariant.Caption">
-                                        @(closed.VisitorDisplayName ?? closed.ChatSessionId.ToString())
+                                    <button type="button"
+                                            class="livechat-queue-item livechat-queue-item--closed"
+                                            @onclick="@(() => SelectSessionAsync(closed.Id))">
+                                        <span>@(closed.VisitorDisplayName ?? closed.ChatSessionId.ToString())</span>
                                         @if (closed.VisitorRating is int rating)
                                         {
                                             <span> · @rating</span>
@@ -81,7 +83,7 @@
                                         {
                                             <span> · @closed.VisitorRatingComment</span>
                                         }
-                                    </SbText>
+                                    </button>
                                 }
                             }
                         </SbStack>
@@ -118,6 +120,10 @@
                                         </div>
                                         <div class="livechat-queue-item__body">
                                             <div class="livechat-queue-item__title">@GetVisitorLabel(item)</div>
+                                            @if (item.IsAwaitingWarning)
+                                            {
+                                                <SbBadge Color="SbColor.Warning" Size="SbSize.Sm">@L["LiveChat:LongWait"]</SbBadge>
+                                            }
                                             <div class="livechat-queue-item__meta">@GetQueueItemMeta(item, includeWaitTime: true)</div>
                                             @if (IsVisitorTyping(item.ChatSessionId))
                                             {
@@ -577,7 +583,7 @@
                             </section>
                         }
 
-                        @if (!string.IsNullOrWhiteSpace(_selected.VisitorLanguage) || _selected.IntakeAnswers.Count > 0)
+                        @if (!string.IsNullOrWhiteSpace(_selected.VisitorLanguage) || _selected.IntakeAnswers?.Count > 0)
                         {
                             <section class="livechat-profile__section">
                                 <h3 class="livechat-profile__section-title">@L["LiveChat:IntakeAnswers"]</h3>
@@ -589,7 +595,7 @@
                                             <dd>@_selected.VisitorLanguage</dd>
                                         </div>
                                     }
-                                    @foreach (var answer in _selected.IntakeAnswers)
+                                    @foreach (var answer in _selected.IntakeAnswers ?? [])
                                     {
                                         <div class="livechat-profile__fact">
                                             <dt>@answer.FieldKey</dt>

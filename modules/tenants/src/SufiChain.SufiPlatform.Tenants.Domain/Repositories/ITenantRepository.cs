@@ -39,4 +39,8 @@ public interface ITenantRepository : IBasicRepository<Tenant, Guid>
     Task<long> GetCountAsync(
         string filter = null,
         CancellationToken cancellationToken = default);
+
+    Task<List<Tenant>> GetListByIdsAsync(
+        IReadOnlyCollection<Guid> ids,
+        CancellationToken cancellationToken = default);
 }

@@ -18,6 +18,8 @@ using SufiChain.SufiPlatform.UI.MultiTenancy;
 using SufiChain.SufiPlatform.UI.Notifications;
 using SufiChain.SufiPlatform.UI.Progression;
 using SufiChain.SufiPlatform.UI.Theming;
+using SufiChain.SufiBlazor.Components.Forms;
+using SufiChain.SufiPlatform.UI.Blazor.Components;
 using SufiChain.SufiPlatform.UI.Timing;
 
 namespace SufiChain.SufiPlatform.UI.Blazor.DependencyInjection;
@@ -69,6 +71,7 @@ public static class ServiceCollectionExtensions
 
         // Register theming services
         services.TryAddScoped<IThemeSwitchService, ThemeSwitchService>();
+        services.TryAddTransient<ISbValidationText, SufiValidationText>();
 
         return services;
     }

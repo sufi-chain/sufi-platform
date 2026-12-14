@@ -171,11 +171,11 @@ public class ChatMessageTimelineJsInterop : IAsyncDisposable
         }
     }
 
-    // Static web asset served by the RCL at _content/{PackageId}/js/chat-message-timeline.js
-    // (matches the chat-composer.js convention). Bump the version suffix whenever
-    // chat-message-timeline.js changes so browsers do not serve a stale cached ES module.
-    private const string ModuleUrl =
-        "./_content/SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public/js/chat-message-timeline.js?v=chat-message-timeline-v2";
+    // Root-absolute. A relative "./_content/..." import is resolved against the page URL, so a
+    // panel route such as /panel/chat requests /panel/_content/... and the module 404s.
+    // The unhashed path is what MapStaticAssets still serves. Bump the query when the file changes.
+    public const string ModuleUrl =
+        "/_content/SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public/js/chat-message-timeline.js?v=chat-message-timeline-v3";
 
     private async Task<IJSObjectReference?> TryEnsureModuleAsync()
     {

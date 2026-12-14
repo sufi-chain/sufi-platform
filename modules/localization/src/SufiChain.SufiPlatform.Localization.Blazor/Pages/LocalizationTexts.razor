@@ -81,6 +81,7 @@
 								PageSizeChanged="OnPageSizeChangedAsync"
 								KeySelector="@(item => item.Key)"
                         ShowFilterRow="true"
+                        OptionLocalizer="@L"
                         ShowColumnChooser="true"
                         SelectionMode="SbSelectionMode.MultipleRows">
 						<SbColumn TItem="LocalizationTextWithBaseValueDto" Title="@L["Actions"]" MinWidth="104px" Sortable="false">
@@ -137,6 +138,7 @@
 								PageSizeChanged="OnPageSizeChangedAsync"
 								KeySelector="@(item => item.Id.ToString())"
                         ShowFilterRow="true"
+                        OptionLocalizer="@L"
                         ShowColumnChooser="true"
                         SelectionMode="SbSelectionMode.MultipleRows">
 						<SbColumn TItem="LocalizationTextDto" Title="@L["Actions"]" MinWidth="104px" Sortable="false">

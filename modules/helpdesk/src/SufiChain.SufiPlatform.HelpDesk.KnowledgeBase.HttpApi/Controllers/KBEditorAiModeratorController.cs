@@ -18,6 +18,12 @@ public class KBEditorAiModeratorController : SufiControllerBase, IKBEditorAiMode
         _editorAiModeratorAppService = editorAiModeratorAppService;
     }
 
+    [HttpGet("articles/{articleId:guid}/session")]
+    public virtual Task<EditorAiSessionDto?> FindAssistantSessionAsync(Guid articleId)
+    {
+        return _editorAiModeratorAppService.FindAssistantSessionAsync(articleId);
+    }
+
     [HttpPost("articles/{articleId:guid}/session")]
     public virtual Task<EditorAiSessionDto> GetOrCreateAssistantSessionAsync(Guid articleId)
     {

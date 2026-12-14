@@ -123,10 +123,13 @@ public class ShortUrlAppService : SufiApplicationService, IShortUrlAppService
             query.OrderByDescending(x => x.CreationTime)
                  .PageBy(input.SkipCount, input.MaxResultCount));
         
-        var dtos = new List<ShortUrlDto>();
+        var origin = await _publicUrls.GetOriginAsync();
+        var dtos = new List<ShortUrlDto>(items.Count);
         foreach (var item in items)
         {
-            dtos.Add(await MapToDtoAsync(item));
+            var dto = ObjectMapper.Map<ShortUrl, ShortUrlDto>(item);
+            dto.FullShortUrl = ShortLinkPublicUrl.Build(origin, item.ShortCode);
+            dtos.Add(dto);
         }
         
         return new PagedResultDto<ShortUrlDto>(totalCount, dtos);

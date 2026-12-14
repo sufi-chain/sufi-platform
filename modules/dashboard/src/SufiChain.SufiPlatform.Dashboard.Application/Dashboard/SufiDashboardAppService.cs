@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
@@ -23,6 +24,8 @@ namespace SufiChain.SufiPlatform.Dashboard.Dashboard;
 [Authorize(DashboardPermissions.Dashboard.View)]
 public class SufiDashboardAppService : SufiApplicationService, IDashboardAppService
 {
+    public const int ProviderTimeoutSeconds = 4;
+
     private readonly IEnumerable<IModuleStatsProvider> _providers;
     private readonly IDistributedCache<DashboardStatsCacheItem> _cache;
 
@@ -166,39 +169,79 @@ public class SufiDashboardAppService : SufiApplicationService, IDashboardAppServ
             GeneratedAtUtc = Clock.Now.ToUniversalTime()
         };
 
-        foreach (var provider in providers)
+        var loads = providers.Select(provider => LoadProviderAsync(provider, fromUtc, toUtc, cancellationToken)).ToArray();
+        var modules = await Task.WhenAll(loads);
+        foreach (var module in modules)
         {
-            cancellationToken.ThrowIfCancellationRequested();
-
-            try
+            if (module != null)
             {
-                var module = await provider.GetStatsAsync(fromUtc, toUtc, cancellationToken);
-                if (module != null)
-                {
-                    dto.Modules.Add(module);
-                }
-            }
-            catch (OperationCanceledException)
-            {
-                throw;
-            }
-            catch (ObjectDisposedException) when (cancellationToken.IsCancellationRequested)
-            {
-                throw new OperationCanceledException(cancellationToken);
-            }
-            catch (Exception exception)
-            {
-                Logger.LogWarning(
-                    exception,
-                    "Dashboard stats provider {DashboardModule} failed for window {FromUtc} to {ToUtc}.",
-                    provider.Module,
-                    fromUtc,
-                    toUtc);
-                dto.Modules.Add(EmptyModule(provider));
+                dto.Modules.Add(module);
             }
         }
 
         return dto;
+    }
+
+    private async Task<ModuleStatsDto?> LoadProviderAsync(
+        IModuleStatsProvider provider,
+        DateTime fromUtc,
+        DateTime toUtc,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(ProviderTimeoutSeconds));
+        var elapsed = Stopwatch.StartNew();
+
+        try
+        {
+            var module = await provider
+                .GetStatsAsync(fromUtc, toUtc, timeout.Token)
+                .WaitAsync(TimeSpan.FromSeconds(ProviderTimeoutSeconds), cancellationToken);
+            if (elapsed.ElapsedMilliseconds > 1000)
+            {
+                Logger.LogInformation(
+                    "Dashboard stats provider {DashboardModule} took {ElapsedMs}ms.",
+                    provider.Module,
+                    elapsed.ElapsedMilliseconds);
+            }
+
+            return module;
+        }
+        catch (TimeoutException)
+        {
+            Logger.LogWarning(
+                "Dashboard stats provider {DashboardModule} exceeded {TimeoutSeconds}s and was skipped.",
+                provider.Module,
+                ProviderTimeoutSeconds);
+            return null;
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            Logger.LogWarning(
+                "Dashboard stats provider {DashboardModule} exceeded {TimeoutSeconds}s and was skipped.",
+                provider.Module,
+                ProviderTimeoutSeconds);
+            return null;
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (ObjectDisposedException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw new OperationCanceledException(cancellationToken);
+        }
+        catch (Exception exception)
+        {
+            Logger.LogWarning(
+                exception,
+                "Dashboard stats provider {DashboardModule} failed for window {FromUtc} to {ToUtc}.",
+                provider.Module,
+                fromUtc,
+                toUtc);
+            return EmptyModule(provider);
+        }
     }
 
     private static ModuleStatsDto EmptyModule(IModuleStatsProvider provider)
@@ -238,7 +281,7 @@ public class SufiDashboardAppService : SufiApplicationService, IDashboardAppServ
         var tenant = CurrentTenant.Id?.ToString("N") ?? "host";
         var user = CurrentUser.Id?.ToString("N") ?? "anonymous";
         var grants = string.Join("|", visibleModules);
-        return $"{tenant}:{user}:dashboard:{fromUtc:yyyyMMdd}:{toUtc:yyyyMMdd}:{grants}:{CultureInfo.CurrentCulture.Name}";
+        return $"{tenant}:{user}:dashboard:{DashboardStatsCacheKey.Hour(fromUtc)}:{DashboardStatsCacheKey.Hour(toUtc)}:{grants}:{CultureInfo.CurrentCulture.Name}";
     }
 
     private async Task<int> GetCacheMinutesAsync(CancellationToken cancellationToken)

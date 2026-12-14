@@ -26,6 +26,18 @@ public class ValidationMessageLocalizationTests
                 "نام");
             message.ShouldBe("فیلد نام الزامی است.");
             message.ShouldNotContain("field is required");
+            var userName = ValidationMessageTemplates.Format(
+                new MapLocalizer(
+                    ("The {0} field is required.", "فیلد {0} الزامی است."),
+                    ("Field:UserName", "نام کاربری"),
+                    ("Field:EditionName", "نام")),
+                new RequiredAttribute(),
+                ValidationMessageTemplates.LocalizeDisplayName(
+                    new MapLocalizer(("Field:UserName", "نام کاربری")),
+                    "Field:UserName"));
+            userName.ShouldBe("فیلد نام کاربری الزامی است.");
+            userName.ShouldNotContain("Field:");
+            userName.ShouldNotStartWith(".");
         }
         finally
         {

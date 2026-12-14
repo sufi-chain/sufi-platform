@@ -76,6 +76,9 @@ public partial class TicketCreate : TicketingComponentBase
     {
         _picker.Change(value);
         CopyProject(clearDraft: true);
+        // Paint issue type, team, and sprint before the sprint list returns.
+        // Waiting for that call hid those fields until the next button click.
+        await InvokeAsync(StateHasChanged);
         await LoadSprintsAsync();
     }
 

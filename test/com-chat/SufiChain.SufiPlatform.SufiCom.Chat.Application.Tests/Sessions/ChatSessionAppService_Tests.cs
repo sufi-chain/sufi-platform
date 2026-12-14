@@ -114,6 +114,32 @@ public class ChatSessionAppService_Tests : ChatApplicationTestBase<SufiComChatAp
     }
 
     [Fact]
+    public async Task Assistant_DeepLink_Session_Stays_On_The_Caller_List()
+    {
+        using (CurrentUser.Change(ChatTestData.UserAId))
+        {
+            var created = await _sessionAppService.CreateAsync(new CreateChatSessionInput
+            {
+                Title = "Deep link assistant",
+                AccessMode = AccessMode.PublicAuthenticated,
+                ConversationKind = ConversationKind.Assistant,
+                ChannelOrigin = ChannelOrigin.Web,
+                Origin = ChatSessionOrigin.Default
+            });
+
+            var mine = await _sessionAppService.GetMySessionsAsync(new GetMyChatSessionsInput
+            {
+                Origin = ChatSessionOrigin.Default,
+                AccessMode = AccessMode.PublicAuthenticated,
+                MaxResultCount = 20
+            });
+
+            mine.Items.ShouldContain(session => session.Id == created.Id);
+            (await _sessionAppService.GetAsync(created.Id)).CreatorId.ShouldBe(ChatTestData.UserAId);
+        }
+    }
+
+    [Fact]
     public async Task Should_Filter_Inbox_Sessions_Excluding_Contextual_And_Internal()
     {
         using (CurrentUser.Change(ChatTestData.UserAId))

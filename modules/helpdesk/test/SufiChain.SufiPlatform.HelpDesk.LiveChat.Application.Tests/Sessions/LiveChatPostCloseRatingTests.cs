@@ -55,6 +55,7 @@ public class LiveChatPostCloseRatingTests
         console.ShouldContain("closed.VisitorRating");
         console.ShouldContain("closed.VisitorRatingComment");
         console.ShouldContain("LiveChat:ClosedSessions");
+        console.ShouldContain("SelectSessionAsync(closed.Id)");
     }
 
     [Fact]

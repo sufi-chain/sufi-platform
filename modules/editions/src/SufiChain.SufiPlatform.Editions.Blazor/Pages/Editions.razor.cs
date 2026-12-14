@@ -36,11 +36,12 @@ public partial class Editions
     protected override async Task OnInitializedAsync()
     {
         PageLayout.Title = L["Menu:Editions"];
+        _loading = true;
+        await ReloadAsync();
         HasCreatePermission = await AuthorizationService.IsGrantedAsync(EditionsPermissions.Editions.Create);
         HasUpdatePermission = await AuthorizationService.IsGrantedAsync(EditionsPermissions.Editions.Update);
         HasDeletePermission = await AuthorizationService.IsGrantedAsync(EditionsPermissions.Editions.Delete);
         HasManageFeaturesPermission = await AuthorizationService.IsGrantedAsync(EditionsPermissions.Editions.ManageFeatures);
-        await ReloadAsync();
     }
 
     private async Task ReloadAsync()

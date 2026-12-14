@@ -138,7 +138,9 @@ public partial class LocalizationTexts : LocalizationComponentBase
             MaxResultCount = request.PageSize
         };
 
+        request.CancellationToken.ThrowIfCancellationRequested();
         var result = await AppService.GetMergedListAsync(input);
+        request.CancellationToken.ThrowIfCancellationRequested();
         _totalCount = result.TotalCount;
         return new SbDataResponse<LocalizationTextWithBaseValueDto>(result.Items, result.TotalCount);
     }
@@ -158,7 +160,9 @@ public partial class LocalizationTexts : LocalizationComponentBase
             MaxResultCount = request.PageSize
         };
 
+        request.CancellationToken.ThrowIfCancellationRequested();
         var result = await AppService.GetListAsync(input);
+        request.CancellationToken.ThrowIfCancellationRequested();
         _totalCount = result.TotalCount;
         return new SbDataResponse<LocalizationTextDto>(result.Items, result.TotalCount);
     }

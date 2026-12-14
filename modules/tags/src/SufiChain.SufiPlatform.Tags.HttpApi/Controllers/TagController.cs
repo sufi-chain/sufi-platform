@@ -22,7 +22,7 @@ public class TagController : SufiControllerBase, ITagAppService
     public virtual Task<TagDto> GetAsync(Guid id) => _tagAppService.GetAsync(id);
 
     [HttpGet]
-    public virtual Task<PagedResultDto<TagDto>> GetListAsync(PagedAndSortedResultRequestDto input) => _tagAppService.GetListAsync(input);
+    public virtual Task<PagedResultDto<TagDto>> GetListAsync(GetTagsInput input) => _tagAppService.GetListAsync(input);
 
     [HttpGet("scope/{scope}")]
     public virtual Task<ListResultDto<TagDto>> GetListByScopeAsync(string scope) => _tagAppService.GetListByScopeAsync(scope);

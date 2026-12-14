@@ -16,6 +16,8 @@ public interface IFormCreatorAppService : IApplicationService
 
     Task<Guid> CreateComposerSessionAsync();
 
+    Task<List<FormCreatorMessageDto>> GetComposerTranscriptAsync(Guid sessionId);
+
     Task<FormCreatorReplyDto> ConverseAsync(FormCreatorConversationInput input);
 
     Task<FormDefinitionDto> BuildAsync(FormCreatorBuildInput input);

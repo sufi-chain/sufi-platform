@@ -34,6 +34,12 @@ public class FormCreatorController : SufiControllerBase, IFormCreatorAppService
 
     public virtual Task<Guid> CreateComposerSessionAsync() => _service.CreateComposerSessionAsync();
 
+    [HttpGet("composer-session/{sessionId}/transcript")]
+
+    public virtual Task<List<FormCreatorMessageDto>> GetComposerTranscriptAsync(Guid sessionId)
+
+        => _service.GetComposerTranscriptAsync(sessionId);
+
 
 
     [HttpPost("conversation")]

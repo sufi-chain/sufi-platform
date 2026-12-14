@@ -63,11 +63,6 @@ public partial class HooshvareGlobalAgentChat
         {
             await EnsureDeskWorkspaceAsync();
             await RestoreSessionAsync();
-            if (!_sessionId.HasValue)
-            {
-                await EnsureSessionAsync();
-            }
-
             await EnsureDeskContextAsync();
             await MergeFromServerAsync();
             if (_sessionId is Guid ready)

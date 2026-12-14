@@ -85,11 +85,14 @@ public partial class UserManagement : IdentityComponentBase
     private async Task ApplyFilterAsync(string? value)
     {
         _filter = string.IsNullOrEmpty(value) ? null : value;
+        _pageIndex = 0;
         if (_gridRef != null)
         {
-            await _gridRef.RefreshDataAsync();
+            await _gridRef.RefreshFromFirstPageAsync();
         }
     }
+
+    private bool _showInitialSkeleton = true;
 
     protected override void OnInitialized()
     {
@@ -102,13 +105,13 @@ public partial class UserManagement : IdentityComponentBase
         
         if (firstRender)
         {
+            await RefreshGridAsync();
+            _showInitialSkeleton = false;
             _canUpdateUser = await IsGrantedAsync(IdentityPermissions.Users.Update);
             _canManagePermissions = await IsGrantedAsync(IdentityPermissions.Users.ManagePermissions);
             _canDeleteUser = await IsGrantedAsync(IdentityPermissions.Users.Delete);
             _rowActionsReady = true;
             await InvokeAsync(StateHasChanged);
-
-            await RefreshGridAsync();
         }
     }
 

@@ -432,6 +432,16 @@ public partial class FormsHooshvareWidget : SufiFormsComponentBase
 
 
 
+        if (!MessengerState.SelectedSessionId.HasValue)
+
+        {
+
+            await CreateComposerSessionAsync();
+
+        }
+
+
+
         var prompt = string.IsNullOrWhiteSpace(request.Body) ? L["Forms.Hooshvare.AttachmentRequest"].Value : request.Body.Trim();
 
         var attachments = request.AttachmentFileIds.ToList();
@@ -743,6 +753,30 @@ public partial class FormsHooshvareWidget : SufiFormsComponentBase
 
 
 
+    protected virtual async Task CreateComposerSessionAsync()
+
+    {
+
+        var version = _conversationVersion;
+
+        var sessionId = await RecordHooshvare.CreateSessionAsync(new FormRecordHooshvareSessionInput
+
+        {
+
+            HooshvareKey = HooshvareKey,
+
+            FormKey = FormKey
+
+        });
+
+        if (version != _conversationVersion) return;
+
+        MessengerState.SelectedSessionId = sessionId;
+
+    }
+
+
+
     protected virtual async Task EnsureComposerAsync()
 
     {
@@ -752,30 +786,6 @@ public partial class FormsHooshvareWidget : SufiFormsComponentBase
         try
 
         {
-
-            if (!MessengerState.SelectedSessionId.HasValue &&
-
-                (PersistChatSession || _allowComposerAudio || _allowComposerAttachment || _allowComposerContext || _allowComposerEmoji))
-
-            {
-
-                var sessionId = await RecordHooshvare.CreateSessionAsync(new FormRecordHooshvareSessionInput
-
-                {
-
-                    HooshvareKey = HooshvareKey,
-
-                    FormKey = FormKey
-
-                });
-
-                if (version != _conversationVersion) return;
-
-                MessengerState.SelectedSessionId = sessionId;
-
-            }
-
-
 
             var capabilities = await ComposerCapabilities.GetAsync(MessengerState.SelectedSessionId);
 

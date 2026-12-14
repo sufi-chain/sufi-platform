@@ -176,6 +176,25 @@ public interface ITicketRepository : IRepository<Ticket, Guid>
        Guid workflowStatusId,
        CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Tickets still pointing at one workflow status. Used to move cancelled rows onto the project workflow.
+    /// </summary>
+    Task<List<Ticket>> GetByWorkflowStatusAsync(
+        Guid? tenantId,
+        Guid workflowStatusId,
+        IReadOnlyCollection<Guid> projectIds,
+        int maxResultCount,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Sets the status id only when it still equals <paramref name="fromStatusId"/>. A second pass changes nothing.
+    /// </summary>
+    Task<bool> ReplaceWorkflowStatusAsync(
+        Guid ticketId,
+        Guid fromStatusId,
+        Guid toStatusId,
+        CancellationToken cancellationToken = default);
+
     Task<long> CountInColumnAsync(
         Guid? projectId,
         Guid workflowStatusId,

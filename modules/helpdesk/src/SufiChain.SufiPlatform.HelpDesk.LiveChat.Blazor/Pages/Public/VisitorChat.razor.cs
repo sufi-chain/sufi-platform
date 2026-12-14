@@ -160,10 +160,15 @@ public partial class VisitorChat : LiveChatComponentBase, IAsyncDisposable
 
     private bool RequiresTicketIntake => _ticketIntakeRequired && !_ticketIntakeComplete;
 
+    private string VisitorLanguage =>
+        string.IsNullOrWhiteSpace(_chosenLanguage)
+            ? CultureInfo.CurrentUICulture.Name
+            : _chosenLanguage;
+
     private string? VisitorTextDirection => _chosenLanguage switch
     {
         "fa" or "ar" => "rtl",
-        "en" => "ltr",
+        "en" or "es" => "ltr",
         _ => null
     };
 
@@ -172,8 +177,15 @@ public partial class VisitorChat : LiveChatComponentBase, IAsyncDisposable
         "fa" => L["LiveChat:LanguageFa"].Value,
         "en" => L["LiveChat:LanguageEn"].Value,
         "ar" => L["LiveChat:LanguageAr"].Value,
+        "es" => L["LiveChat:LanguageEs"].Value,
         _ => code
     };
+
+    private bool IsVisitorLanguage(string code) =>
+        VisitorLanguage.StartsWith(code, StringComparison.OrdinalIgnoreCase);
+
+    private IReadOnlyList<string> VisitorPickerLanguages =>
+        LiveChatConsts.VisitorPickerLanguages;
 
     private string ContactFormTitleText => ResolveContactCopy(_inbox?.ContactFormTitle, "LiveChat:ContactFormTitle");
 

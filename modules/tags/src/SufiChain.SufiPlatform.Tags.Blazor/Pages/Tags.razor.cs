@@ -52,8 +52,10 @@ public partial class Tags : TagsComponentBase
     {
         if (string.IsNullOrWhiteSpace(_scopeFilter))
         {
-            var result = await TagAppService.GetListAsync(new PagedAndSortedResultRequestDto
+            var result = await TagAppService.GetListAsync(new GetTagsInput
             {
+                Filter = request.GetFilterValue("Name", "Scope", "Color"),
+                Scope = string.IsNullOrWhiteSpace(_scopeFilter) ? null : _scopeFilter.Trim(),
                 SkipCount = Math.Max(0, request.PageIndex * request.PageSize),
                 MaxResultCount = request.PageSize
             });
@@ -62,15 +64,22 @@ public partial class Tags : TagsComponentBase
             return new SbDataResponse<TagDto>(result.Items, result.TotalCount);
         }
 
-        var scopedResult = await TagAppService.GetListByScopeAsync(_scopeFilter);
-        var all = scopedResult.Items.ToList();
-        var page = all
-            .Skip(Math.Max(0, request.PageIndex * request.PageSize))
-            .Take(request.PageSize)
-            .ToList();
+        var resultWithScope = await TagAppService.GetListAsync(new GetTagsInput
+        {
+            Filter = request.GetFilterValue("Name", "Scope", "Color"),
+            Scope = _scopeFilter!.Trim(),
+            SkipCount = Math.Max(0, request.PageIndex * request.PageSize),
+            MaxResultCount = request.PageSize
+        });
 
-        _totalCount = all.Count;
-        return new SbDataResponse<TagDto>(page, all.Count);
+        _totalCount = resultWithScope.TotalCount;
+        return new SbDataResponse<TagDto>(resultWithScope.Items, resultWithScope.TotalCount);
+    }
+
+    private async Task OnScopeChangedAsync()
+    {
+        _pageIndex = 0;
+        await (_gridRef?.RefreshFromFirstPageAsync() ?? Task.CompletedTask);
     }
 
     private Task RefreshGridAsync()

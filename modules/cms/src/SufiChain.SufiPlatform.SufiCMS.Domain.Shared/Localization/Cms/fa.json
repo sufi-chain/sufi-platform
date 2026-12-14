@@ -270,6 +270,7 @@
     "RedirectType:TemporaryRedirect": "موقت (307)",
     "RedirectType:Gone": "حذف شده (410)",
     "CmsHooshvare:ReplyFailed": "دستیار نتوانست پاسخ دهد. دوباره تلاش کنید.",
+    "CmsHooshvare:Stopped": "متوقف شد.",
     "AI:ProviderAuthorizationFailed": "احراز هویت ارائه‌دهنده هوش مصنوعی ناموفق بود: کلید API فضای کار را بررسی کنید.",
     "AI:ProviderRateLimited": "ارائه‌دهنده هوش مصنوعی تعداد درخواست‌ها را محدود کرده است. کمی صبر کنید و دوباره تلاش کنید.",
     "AI:ProviderUnavailable": "ارائه‌دهنده هوش مصنوعی الان در دسترس نیست. کمی بعد دوباره تلاش کنید.",

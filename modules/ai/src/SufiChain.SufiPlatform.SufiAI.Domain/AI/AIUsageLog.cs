@@ -80,6 +80,14 @@ public class AIUsageLog : CreationAuditedEntity<Guid>, IMultiTenant
         IsSuccess = true;
     }
 
+    public void EnsureCreationTime(DateTime utc)
+    {
+        if (CreationTime == default)
+        {
+            CreationTime = DateTime.SpecifyKind(utc, DateTimeKind.Utc);
+        }
+    }
+
     public void RecordFailure(string errorMessage, long latencyMs)
     {
         ErrorMessage = errorMessage;

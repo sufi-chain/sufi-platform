@@ -99,6 +99,30 @@ public static class CmsPageMapper
         };
     }
 
+    public static PageListItemDto ToListItem(PageListSummary page, string? lockUserName = null)
+    {
+        return new PageListItemDto
+        {
+            Id = page.Id,
+            Kind = page.Kind,
+            Slug = page.Slug,
+            Status = page.Status,
+            Title = string.IsNullOrWhiteSpace(page.Title) ? page.Slug : page.Title,
+            Cultures = page.Variants.Select(variant => variant.Culture).OrderBy(culture => culture).ToList(),
+            ReviewStatus = page.Variants.Select(variant => variant.ReviewStatus).DefaultIfEmpty(PageReviewStatus.None).Max(),
+            HasUnpublishedChanges = page.HasUnpublishedChanges,
+            PublishedAt = page.PublishedAt,
+            ScheduledAt = page.ScheduledAt,
+            ExpiresAt = page.ExpiresAt,
+            IsSectionTemplate = page.IsSectionTemplate,
+            ShowInNavigation = page.ShowInNavigation,
+            EditLockUserId = page.EditLockUserId,
+            EditLockUserName = lockUserName,
+            EditLockExpiresAt = page.EditLockExpiresAt,
+            LastModificationTime = page.LastModificationTime
+        };
+    }
+
     public static string DraftHash(PageVariant variant) => CmsHtml.Hash(variant.DraftHtml, variant.DraftCss, variant.DraftJs);
 
     public static CmsStyleGuardIssueDto ToDto(CmsStyleGuardIssue issue) => new()

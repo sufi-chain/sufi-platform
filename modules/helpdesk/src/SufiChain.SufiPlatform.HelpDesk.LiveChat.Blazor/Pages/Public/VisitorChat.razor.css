@@ -270,6 +270,13 @@
     font-size: 0.875rem;
 }
 
+.livechat-visitor-shell:lang(fa),
+.livechat-visitor-shell:lang(ar),
+.livechat-visitor-shell:lang(he),
+.livechat-visitor-shell:lang(ur) {
+    font-family: var(--sb-font-family-farsi);
+}
+
 .livechat-visitor-shell__header {
     padding-inline: 1rem;
 }

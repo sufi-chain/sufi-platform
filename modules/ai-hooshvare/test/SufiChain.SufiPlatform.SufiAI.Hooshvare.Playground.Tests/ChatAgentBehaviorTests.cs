@@ -1,5 +1,6 @@
 using SufiChain.SufiPlatform.SufiAI;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Agents;
+using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
 
 namespace SufiChain.SufiPlatform.SufiAI.Hooshvare.Playground.Tests;
 
@@ -118,6 +119,29 @@ public class ChatAgentBehaviorTests
         Assert.Contains("Identity", map, StringComparison.Ordinal);
         Assert.DoesNotContain("hooshvare", map, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("tool results", map, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_plain_reply_skips_tools_and_the_current_user_line_is_not_sent_twice()
+    {
+        Assert.True(ChatAgentBehavior.IsPlainReply("reply OK"));
+        Assert.True(ChatAgentBehavior.IsPlainReply("بگو سلام"));
+        Assert.False(ChatAgentBehavior.IsPlainReply("create a ticket for the outage"));
+        var history = ChatAgentBehavior.WithoutRepeatedUserTail(
+            [new HooshvareChatMessageDto { Role = "user", Content = "reply OK" }],
+            "reply OK");
+        Assert.Empty(history);
+    }
+
+    [Fact]
+    public void Host_minimum_write_tools_pause_for_a_confirmation_card()
+    {
+        Assert.True(ChatAgentBehavior.HostMinimumPauses("calendar.create_event"));
+        Assert.True(ChatAgentBehavior.HostMinimumPauses("helpdesk.create_ticket"));
+        Assert.True(ChatAgentBehavior.HostMinimumPauses("cms.publish_page"));
+        Assert.False(ChatAgentBehavior.HostMinimumPauses("helpdesk.search_tickets"));
+        Assert.False(ChatAgentBehavior.HostMinimumPauses("chat.ask_with_buttons"));
+        Assert.False(ChatAgentBehavior.HostMinimumPauses("cms.save_page_draft"));
     }
 
     private static string RepoRoot()

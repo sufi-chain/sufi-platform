@@ -81,6 +81,7 @@ public class AIUsageRecorder : DomainService, IAIUsageRecorder
                 log.RecordFailure(record.ErrorMessage ?? "Unknown error", record.LatencyMs);
             }
 
+            log.EnsureCreationTime(DateTime.UtcNow);
             await InsertCommittedAsync(log);
             await NotifyChargeAsync(log);
         }

@@ -69,6 +69,9 @@ public class ModuleStatsDto
 
     /// <summary>Top items by volume for the selected window.</summary>
     public List<TopItemDto> TopItems { get; set; } = new();
+
+    /// <summary>Optional page that lists the same window these metrics used.</summary>
+    public string? DetailsUrl { get; set; }
 }
 
 public class MetricValueDto

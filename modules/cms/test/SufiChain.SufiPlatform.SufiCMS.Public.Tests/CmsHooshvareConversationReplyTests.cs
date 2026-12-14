@@ -29,14 +29,15 @@ public class CmsHooshvareConversationReplyTests
         IHooshvareRuntimeAppService runtime,
         ICmsPendingActionAppService? pendingActions = null,
         IChatSessionAppService? sessions = null,
-        IChatMessageAppService? messages = null)
+        IChatMessageAppService? messages = null,
+        HooshvareCatalogItemDto? catalogItem = null)
     {
         var _runtime = runtime;
         var _pendingActions = pendingActions ?? Substitute.For<ICmsPendingActionAppService>();
         var resolver = Substitute.For<ISufiCMSHooshvareResolver>();
         resolver.ResolveRuntimeIdAsync(Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns(Guid.NewGuid());
         var catalog = Substitute.For<IHooshvareCatalogAppService>();
-        catalog.GetAsync(Arg.Any<Guid>()).Returns(new HooshvareCatalogItemDto { WorkspaceId = Guid.NewGuid() });
+        catalog.GetAsync(Arg.Any<Guid>()).Returns(catalogItem ?? new HooshvareCatalogItemDto { WorkspaceId = Guid.NewGuid() });
         var capabilities = Substitute.For<IChatComposerCapabilitiesAppService>();
         capabilities.GetAsync(Arg.Any<Guid?>()).Returns(new ChatComposerCapabilitiesDto());
 
@@ -80,13 +81,14 @@ public class CmsHooshvareConversationReplyTests
             "failed");
         await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
-        conversation.Stop();
+        conversation.Stop("Stopped.");
         release.TrySetResult(new HooshvareRuntimeResultDto { Message = "late section proposal" });
         var ok = await send.WaitAsync(TimeSpan.FromSeconds(5));
 
         ok.ShouldBeFalse();
         conversation.LatestReply.ShouldBeNull();
         conversation.State.IsWaitingForAiResponse.ShouldBeFalse();
+        conversation.State.Messages.ShouldContain(message => message.Body == "Stopped.");
         conversation.State.Messages.ShouldNotContain(message => message.Body == "late section proposal");
     }
 
@@ -359,7 +361,7 @@ public class CmsHooshvareConversationReplyTests
         var workspaceCode = ReadSource("src", "SufiChain.SufiPlatform.SufiCMS.Blazor", "Components", "Editor", "CmsEditorWorkspace.razor.cs");
         var bubble = ReadHooshvareFile("Components", "HooshvareEditorBubble.razor");
         workspace.ShouldContain("OnStop=\"@StopTurnAsync\"");
-        workspaceCode.ShouldContain("Conversation?.Stop()");
+        workspaceCode.ShouldContain("Conversation?.Stop(L[\"CmsHooshvare:Stopped\"].Value)");
         bubble.ShouldContain("OnStop=\"@OnStop\"");
     }
 

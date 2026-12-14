@@ -26,6 +26,14 @@ public interface IPageRepository : IRepository<Page, Guid>
 
     Task<long> GetFilteredCountAsync(PageListFilter filter, CancellationToken cancellationToken = default);
 
+    /// <summary>Paged list rows. Does not load variant HTML, CSS, or script.</summary>
+    Task<List<PageListSummary>> GetListSummariesAsync(
+        PageListFilter filter,
+        string? sorting = null,
+        int skipCount = 0,
+        int maxResultCount = int.MaxValue,
+        CancellationToken cancellationToken = default);
+
     Task<List<Page>> GetScheduledDueAsync(DateTime now, CancellationToken cancellationToken = default);
 
     Task<List<Page>> GetExpiredAsync(DateTime now, CancellationToken cancellationToken = default);

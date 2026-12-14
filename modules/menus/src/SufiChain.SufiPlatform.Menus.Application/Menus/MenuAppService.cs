@@ -45,16 +45,19 @@ public class MenuAppService : SufiApplicationService, IMenuAppService
 
     public virtual async Task<PagedResultDto<MenuListDto>> GetListAsync(GetMenusInput input)
     {
-        var menus = await _menuRepository.GetListAsync(includeDetails: false);
-        var query = menus.AsEnumerable();
+        var query = await _menuRepository.GetQueryableAsync();
         if (!string.IsNullOrWhiteSpace(input.ContextType)) query = query.Where(x => x.ContextType == input.ContextType);
         if (input.ContextId.HasValue) query = query.Where(x => x.ContextId == input.ContextId.Value);
-        if (!string.IsNullOrWhiteSpace(input.Keyword)) query = query.Where(x => x.Name.Contains(input.Keyword, StringComparison.OrdinalIgnoreCase) || x.DisplayName.Contains(input.Keyword, StringComparison.OrdinalIgnoreCase));
+        if (!string.IsNullOrWhiteSpace(input.Keyword))
+        {
+            var keyword = input.Keyword.Trim();
+            query = query.Where(x => x.Name.Contains(keyword) || x.DisplayName.Contains(keyword));
+        }
         if (input.IsActive.HasValue) query = query.Where(x => x.IsActive == input.IsActive.Value);
-        query = ApplySorting(query, input.Sorting);
-        var total = query.LongCount();
-        var items = query.Skip(input.SkipCount).Take(input.MaxResultCount).Select(x => x.ToListDto()).ToList();
-        return new PagedResultDto<MenuListDto>(total, items);
+        var sorted = ApplyQuerySorting(query, input.Sorting);
+        var total = await AsyncExecuter.CountAsync(sorted);
+        var items = await AsyncExecuter.ToListAsync(sorted.Skip(input.SkipCount).Take(input.MaxResultCount));
+        return new PagedResultDto<MenuListDto>(total, items.Select(x => x.ToListDto()).ToList());
     }
 
     public virtual async Task<MenuDto> GetByNameAsync(string contextType, Guid? contextId, string name)
@@ -143,11 +146,12 @@ public class MenuAppService : SufiApplicationService, IMenuAppService
         return displayName;
     }
 
-    protected virtual IEnumerable<Menu> ApplySorting(IEnumerable<Menu> query, string? sorting) => sorting?.Trim().ToLowerInvariant() switch
+    protected virtual IQueryable<Menu> ApplyQuerySorting(IQueryable<Menu> query, string? sorting) => sorting?.Trim().ToLowerInvariant() switch
     {
         "name" => query.OrderBy(x => x.Name),
         "name desc" => query.OrderByDescending(x => x.Name),
         "displayname desc" => query.OrderByDescending(x => x.DisplayName),
         _ => query.OrderBy(x => x.DisplayName)
     };
+
 }

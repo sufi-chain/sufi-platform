@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
@@ -59,7 +60,9 @@ public partial class CmsContentList : CMSComponentBase
     protected bool IsCreateOpen { get; set; }
     protected CreatePageDto NewPage { get; set; } = new();
     protected HashSet<Guid> SelectedTemplateIds { get; } = [];
-    protected bool SlugEdited { get; set; }
+    private readonly CmsNewPageSlugSync _newPageSlug = new();
+    private CancellationTokenSource? _slugDebounce;
+    protected bool SlugEdited => _newPageSlug.Edited;
     private readonly CmsCreateGate _saveGate = new();
     protected bool IsSaving => _saveGate.IsBusy;
     protected int CreateStep { get; set; }
@@ -235,7 +238,8 @@ public partial class CmsContentList : CMSComponentBase
             IsSectionTemplate = SectionTemplates
         };
         SelectedTemplateIds.Clear();
-        SlugEdited = false;
+        CancelSlugDebounce();
+        _newPageSlug.Reset();
         CreateStep = 0;
         WriteWithHooshvare = true;
         CreateBrief = null;
@@ -454,21 +458,58 @@ public partial class CmsContentList : CMSComponentBase
         return string.Format(L["CmsWizard:WritePrompt"], NewPage.Title, kind, brief);
     }
 
-    protected void OnNewTitleChanged(string? title)
+    protected async Task OnNewTitleChanged(string? title)
     {
         NewPage.Title = title ?? string.Empty;
-        if (!SlugEdited)
+        var generation = _newPageSlug.BeginTitleChange();
+        if (generation < 0)
         {
-            NewPage.Slug = CmsUi.Slugify(title);
+            return;
+        }
+
+        CancelSlugDebounce();
+        var debounce = new CancellationTokenSource();
+        _slugDebounce = debounce;
+        try
+        {
+            await Task.Delay(CmsNewPageSlugSync.DebounceMilliseconds, debounce.Token);
+            var slug = _newPageSlug.Apply(generation, NewPage.Title);
+            if (slug == null)
+            {
+                return;
+            }
+
+            NewPage.Slug = slug;
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (OperationCanceledException)
+        {
         }
     }
 
-    protected void OnNewSlugFocused() => SlugEdited = true;
+    protected void OnNewSlugFocused()
+    {
+        _newPageSlug.MarkEdited();
+        CancelSlugDebounce();
+    }
 
     protected void OnNewSlugChanged(string? slug)
     {
         NewPage.Slug = slug ?? string.Empty;
-        SlugEdited = true;
+        _newPageSlug.MarkEdited();
+        CancelSlugDebounce();
+    }
+
+    private void CancelSlugDebounce()
+    {
+        if (_slugDebounce == null)
+        {
+            return;
+        }
+
+        _slugDebounce.Cancel();
+        _slugDebounce.Dispose();
+        _slugDebounce = null;
     }
 
     protected void ToggleTemplate(Guid id, bool selected)

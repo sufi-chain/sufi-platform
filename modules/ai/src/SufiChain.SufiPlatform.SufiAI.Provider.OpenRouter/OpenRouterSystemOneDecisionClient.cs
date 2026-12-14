@@ -107,12 +107,30 @@ public class OpenRouterSystemOneDecisionClient : ISystemOneDecisionClient, ITran
                 var statusCode = (int)response.StatusCode;
                 if (EmbeddingProviderFailures.IsRetired(statusCode, body))
                 {
+                    var fallbackModel = workspace.Model?.Trim();
+                    if (!string.IsNullOrWhiteSpace(fallbackModel)
+                        && !string.Equals(fallbackModel, route.ModelId, StringComparison.Ordinal))
+                    {
+                        _logger.LogWarning(
+                            "Decisions model {RetiredModel} is retired. Falling back to the workspace default route {FallbackModel}.",
+                            route.ModelId,
+                            fallbackModel);
+                        return await DecideWithModelAsync(
+                            request,
+                            resolved,
+                            apiKey,
+                            baseUrl,
+                            fallbackModel,
+                            decisionClient,
+                            cancellationToken);
+                    }
+
                     _logger.LogWarning(
-                        "System One model was retired. Model={Model}, Status={StatusCode}",
+                        "Decisions model {Model} is retired and the workspace default route is the same model. Status={StatusCode}",
                         route.ModelId,
                         statusCode);
                     await RecordSafeAsync(resolved, stopwatch.ElapsedMilliseconds, false, AIErrorCodes.EmbeddingModelRetired, null, null, null, cancellationToken);
-                    throw new EmbeddingModelRetiredException(route.ModelId, EmbeddingProviderFailures.CapabilityDecision);
+                    return null;
                 }
 
                 _logger.LogWarning(
@@ -164,6 +182,59 @@ public class OpenRouterSystemOneDecisionClient : ISystemOneDecisionClient, ITran
             _logger.LogWarning(ex, "System One request is unavailable.");
             return null;
         }
+    }
+
+    private async Task<SystemOneDecisionResult?> DecideWithModelAsync(
+        SystemOneDecisionRequest request,
+        WorkspaceRuntimeConfiguration resolved,
+        string apiKey,
+        string baseUrl,
+        string modelId,
+        HttpClient decisionClient,
+        CancellationToken cancellationToken)
+    {
+        using var message = new HttpRequestMessage(HttpMethod.Post, baseUrl + "/systemone")
+        {
+            Content = new StringContent(
+                SerializeBody(modelId, request.State, request.Questions),
+                Encoding.UTF8,
+                "application/json")
+        };
+        message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
+        var stopwatch = Stopwatch.StartNew();
+        using var response = await decisionClient.SendAsync(message, cancellationToken);
+        stopwatch.Stop();
+        var body = await response.Content.ReadAsStringAsync(cancellationToken);
+        if (!response.IsSuccessStatusCode)
+        {
+            _logger.LogWarning(
+                "Decisions fallback to the workspace default route failed. Model={Model}, Status={StatusCode}",
+                modelId,
+                (int)response.StatusCode);
+            await RecordSafeAsync(resolved, stopwatch.ElapsedMilliseconds, false, "SystemOneRequestFailed", null, null, null, cancellationToken);
+            return null;
+        }
+
+        var parsed = TryParse(body);
+        var usage = ReadUsage(body);
+        var inputTokens = parsed?.InputTokens ?? usage.InputTokens;
+        var outputTokens = parsed?.OutputTokens ?? usage.OutputTokens;
+        if (parsed == null && inputTokens == null && outputTokens == null)
+        {
+            await RecordSafeAsync(resolved, stopwatch.ElapsedMilliseconds, false, "SystemOneResponseUnreadable", null, null, null, cancellationToken);
+            return null;
+        }
+
+        await RecordSafeAsync(
+            resolved,
+            stopwatch.ElapsedMilliseconds,
+            true,
+            null,
+            inputTokens,
+            outputTokens,
+            parsed?.Cost,
+            cancellationToken);
+        return parsed;
     }
 
     private async Task RecordSafeAsync(

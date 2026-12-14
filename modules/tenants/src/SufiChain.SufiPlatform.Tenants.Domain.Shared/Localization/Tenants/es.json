@@ -1,6 +1,7 @@
 {
   "culture": "es",
   "texts": {
+    "UnsavedTenantChanges": "Los cambios del inquilino no están guardados. ¿Cerrar sin guardar?",
     "TenantManagement:DuplicateTenantName": "Ya existe un inquilino llamado '{Name}'. Elige otro nombre.",
     "TenantManagement:DuplicateDatabaseName": "El nombre de base de datos '{DatabaseName}' ya lo usa otro inquilino.",
     "TenantManagement:DuplicatePrimarySubdomain": "El subdominio '{PrimarySubdomain}' ya lo usa otro inquilino.",
@@ -8,6 +9,7 @@
     "TenantManagement:DatabaseNameIsImmutable": "El nombre de la base de datos no se puede cambiar una vez definido.",
     "TenantManagement:UnverifiedCustomDomainCanNotBeActive": "Un dominio personalizado debe verificarse antes de activarse.",
     "TenantManagement:TenantUnavailable": "Este espacio de trabajo no está disponible.",
+    "TenantManagement:TenantSeedFailed": "El espacio de trabajo se creó, pero la configuración no terminó. Permanece inactivo hasta que la configuración termine.",
     "TenantManagement:TenantDatabaseNotProvisioned": "Este espacio de trabajo tiene su propia base de datos, pero aún no está preparada.",
     "TenantManagement:DedicatedTenantHostWrite": "Un espacio de trabajo con su propia base de datos no puede guardarse en la base de datos del host.",
     "Menu:Tenants": "Gestión de tenants",

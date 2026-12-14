@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace SufiChain.SufiPlatform.SufiCRM.Contacts.Contacts;
 
 /// <summary>
@@ -15,6 +17,12 @@ public static class ContactInput
         input.LocationLabel = TrimOrNull(input.LocationLabel);
         return input.DisplayName.Length > 0;
     }
+
+    public static bool IsEmail(string? email) =>
+        string.IsNullOrWhiteSpace(email) || new EmailAddressAttribute().IsValid(email);
+
+    public static bool IsPhone(string? phone) =>
+        string.IsNullOrWhiteSpace(phone) || new PhoneAttribute().IsValid(phone);
 
     public static string? TrimOrNull(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();

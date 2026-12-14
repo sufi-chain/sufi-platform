@@ -78,7 +78,7 @@ public partial class CmsHooshvarePane : CMSComponentBase, IDisposable
 
     private Task StopTurnAsync()
     {
-        Conversation?.Stop();
+        Conversation?.Stop(L["CmsHooshvare:Stopped"].Value);
         return Task.CompletedTask;
     }
 

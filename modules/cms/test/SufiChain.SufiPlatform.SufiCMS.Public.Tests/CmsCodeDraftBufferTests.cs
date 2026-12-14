@@ -39,6 +39,22 @@ public class CmsCodeDraftBufferTests
     }
 
     [Fact]
+    public void A_section_that_arrives_after_the_drawer_opens_reloads_the_editor()
+    {
+        var buffer = new CmsCodeDraftBuffer();
+        buffer.Apply(open: true, string.Empty, null, null);
+        var session = buffer.EditorSession;
+
+        buffer.Apply(open: true, "<section>new</section>", null, null);
+
+        buffer.EditorSession.ShouldBeGreaterThan(session);
+        buffer.Html.ShouldBe("<section>new</section>");
+        buffer.TryAcceptHtml(string.Empty).ShouldBeFalse();
+        buffer.TryCreateSave(canEditScripts: true, null, out var saved).ShouldBeTrue();
+        saved.Html.ShouldBe("<section>new</section>");
+    }
+
+    [Fact]
     public void A_source_that_arrives_while_open_replaces_the_empty_editor()
     {
         var buffer = new CmsCodeDraftBuffer();

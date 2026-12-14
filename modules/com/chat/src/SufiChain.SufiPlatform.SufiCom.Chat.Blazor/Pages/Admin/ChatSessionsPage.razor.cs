@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Localization;
 using SufiChain.SufiPlatform.SufiCom.Chat.Permissions;
 using SufiChain.SufiPlatform.SufiCom.Chat.Sessions;
 using SufiChain.SufiBlazor.Components;
@@ -14,10 +15,14 @@ public partial class ChatSessionsPage : ChatComponentBase
     private static class LoadingKeys
     {
         public const string LoadSessions = "load-sessions";
+        public const string CloseEmpty = "close-empty";
     }
 
     [Inject]
     protected IChatSessionAppService SessionAppService { get; set; } = default!;
+
+    [Inject]
+    protected IEmptyAssistantSessionAppService EmptyAssistantSessions { get; set; } = default!;
 
     [Inject]
     protected NavigationManager NavigationManager { get; set; } = default!;
@@ -31,6 +36,7 @@ public partial class ChatSessionsPage : ChatComponentBase
     protected ConversationKind? ConversationKindFilter { get; set; }
     protected AccessMode? AccessModeFilter { get; set; }
     protected Guid? ChannelFilter { get; set; }
+    protected string? ModuleFilter { get; set; }
     protected IReadOnlyList<ChatInboxChannelDto> ChannelOptions { get; set; } = Array.Empty<ChatInboxChannelDto>();
 
     protected static IReadOnlyList<ConversationKind> AllConversationKinds { get; } =
@@ -70,7 +76,8 @@ public partial class ChatSessionsPage : ChatComponentBase
             AccessMode = ChatSessionListFilterParser.TryParseDefined<AccessMode>(request.GetFilterValue("AccessMode"), out var accessMode)
                 ? accessMode
                 : AccessModeFilter,
-            ChannelId = ChannelFilter
+            ChannelId = ChannelFilter,
+            Module = string.IsNullOrWhiteSpace(ModuleFilter) ? null : ModuleFilter
         });
 
         TotalCount = (int)result.TotalCount;
@@ -90,9 +97,38 @@ public partial class ChatSessionsPage : ChatComponentBase
         return RefreshGridAsync();
     }
 
+    protected virtual async Task CloseEmptyAssistantSessionsAsync()
+    {
+        var count = await EmptyAssistantSessions.PreviewAsync();
+        if (count == 0)
+        {
+            await Message.InfoAsync(L["EmptyAssistantSessions:None"]);
+            return;
+        }
+
+        if (!await Message.ConfirmAsync(L["EmptyAssistantSessions:Confirm", count]))
+        {
+            return;
+        }
+
+        await ExecuteWithLoadingAsync(async () =>
+        {
+            var closed = await EmptyAssistantSessions.CloseAsync();
+            await Message.SuccessAsync(L["EmptyAssistantSessions:Closed", closed]);
+            await RefreshGridAsync();
+        }, LoadingKeys.CloseEmpty);
+    }
+
     protected virtual async Task OnStatusFilterChangedAsync(ChatSessionStatus? value)
     {
         StatusFilter = value;
+        PageIndex = 0;
+        await RefreshGridAsync();
+    }
+
+    protected virtual async Task OnModuleFilterChangedAsync(string? value)
+    {
+        ModuleFilter = string.IsNullOrWhiteSpace(value) ? null : value;
         PageIndex = 0;
         await RefreshGridAsync();
     }
@@ -151,6 +187,12 @@ public partial class ChatSessionsPage : ChatComponentBase
     {
         NavigationManager.NavigateTo($"/panel/admin/communications/chat/sessions/{sessionId}");
     }
+
+    [Inject]
+    protected IStringLocalizerFactory LocalizerFactory { get; set; } = default!;
+
+    protected virtual string SessionTitle(ChatSessionListDto session) =>
+        AssistantSessionTitle.Format(session, L, LocalizerFactory);
 
     protected virtual string ContactLabel(ChatSessionListDto session)
     {

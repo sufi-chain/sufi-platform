@@ -5,7 +5,7 @@
 
 <SufiPageToolbar />
 
-@if (_groupsLoadFailed)
+@if (_groupsLoadFailed || _groups.Any(group => group.Unavailable))
 {
     <SbAlert Severity="SbAlertSeverity.Danger">
         <SbStack Direction="SbStackDirection.Row" Gap="3" Align="SbAlign.Center" Wrap="true">

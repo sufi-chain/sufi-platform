@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
@@ -26,6 +27,7 @@ namespace SufiChain.SufiPlatform.SufiCMS.Blazor.Components.Hooshvare;
 /// </summary>
 public class CmsHooshvareConversation : IDisposable
 {
+    private static readonly ConcurrentDictionary<string, SemaphoreSlim> EntityLocks = new();
     private readonly IHooshvareRuntimeAppService _runtime;
     private readonly ISufiCMSHooshvareResolver _resolver;
     private readonly IHooshvareCatalogAppService _catalog;
@@ -75,6 +77,8 @@ public class CmsHooshvareConversation : IDisposable
     public bool AllowComposerAudio { get; private set; }
     public bool AllowComposerAttachment { get; private set; }
     public bool AllowComposerContext { get; private set; }
+
+    public string? HooshvareDisplayName { get; private set; }
     public bool IsInitialized { get; private set; }
     public Guid? SessionId { get; private set; }
 
@@ -222,14 +226,38 @@ public class CmsHooshvareConversation : IDisposable
         AllowComposerAudio = catalog.AllowComposerAudio;
         AllowComposerAttachment = catalog.AllowComposerAttachment;
         AllowComposerContext = catalog.AllowComposerContext;
+        HooshvareDisplayName = catalog.DisplayName;
         await RestorePersistedTranscriptAsync();
-        await EnsureComposerSessionAsync();
         await ApplyComposerCapabilitiesAsync();
         IsInitialized = true;
     }
 
+    private string? _stopNotice;
+
     /// <summary>Cancels the in-flight Writer turn. A late result is discarded and nothing is applied to the document.</summary>
-    public void Stop() => _turnCancellation?.Cancel();
+    public void Stop(string? notice = null)
+    {
+        if (!string.IsNullOrWhiteSpace(notice))
+        {
+            _stopNotice = notice;
+        }
+
+        _turnCancellation?.Cancel();
+    }
+
+    private void FinishStoppedTurn()
+    {
+        var notice = _stopNotice;
+        _stopNotice = null;
+        if (!string.IsNullOrWhiteSpace(notice))
+        {
+            State.FailAiResponse(notice, SessionId);
+            return;
+        }
+
+        State.IsWaitingForAiResponse = false;
+        State.NotifyStateChanged();
+    }
 
     public void Dispose()
     {
@@ -256,9 +284,10 @@ public class CmsHooshvareConversation : IDisposable
             return false;
         }
 
+        _stopNotice = null;
         await InitializeAsync();
         // sufi-chain#340: open the chat session before the turn, so proposals are stored under the chat SessionId.
-        await EnsureComposerSessionAsync(force: true);
+        await EnsureComposerSessionAsync(force: true, context);
         // The proposals of this turn carry this id even if the runtime answers with another session.
         var turnConversationId = ConversationId;
         CreatedPageId = null;
@@ -332,8 +361,7 @@ public class CmsHooshvareConversation : IDisposable
             {
                 if (ex is OperationCanceledException || turnCancellation.IsCancellationRequested)
                 {
-                    State.IsWaitingForAiResponse = false;
-                    State.NotifyStateChanged();
+                    FinishStoppedTurn();
                     return false;
                 }
 
@@ -366,8 +394,7 @@ public class CmsHooshvareConversation : IDisposable
 
             if (turnCancellation.IsCancellationRequested)
             {
-                State.IsWaitingForAiResponse = false;
-                State.NotifyStateChanged();
+                FinishStoppedTurn();
                 return false;
             }
 
@@ -509,12 +536,12 @@ public class CmsHooshvareConversation : IDisposable
         State.NotifyStateChanged();
     }
 
-    /// <summary>Clears the transcript and opens a fresh composer session when voice, attachment, or context is enabled.</summary>
-    public async Task ResetAsync()
+    /// <summary>Clears the transcript. The next message opens a session; reset itself does not.</summary>
+    public Task ResetAsync()
     {
         Reset();
-        await EnsureComposerSessionAsync();
         State.NotifyStateChanged();
+        return Task.CompletedTask;
     }
 
     /// <summary>Section id to heading, from the outline the page sent with this turn.</summary>
@@ -674,9 +701,16 @@ public class CmsHooshvareConversation : IDisposable
         {
             AssistantId = HooshvareId,
             ConversationKind = ConversationKind.Assistant,
+            Status = ChatSessionStatus.Open,
             MaxResultCount = 100
         });
+        if (page?.Items == null)
+        {
+            return null;
+        }
+
         return page.Items
+            .Where(session => session.Status == ChatSessionStatus.Open)
             .Where(PageMatches)
             .OrderByDescending(session => session.LastMessageTime ?? session.CreationTime)
             .FirstOrDefault();
@@ -686,32 +720,85 @@ public class CmsHooshvareConversation : IDisposable
     {
         if (PageId is not Guid pageId)
         {
-            return true;
+            return !HasEntity(session);
         }
 
-        if (!session.ExtraProperties.TryGetValue(SessionPageIdKey, out var value) || value == null)
-        {
-            return false;
-        }
-
-        return Guid.TryParse(Convert.ToString(value), out var stored) && stored == pageId;
+        return EntityId(session) == pageId;
     }
 
-    private async Task EnsureComposerSessionAsync(bool force = false)
+    private static bool HasEntity(ChatSessionListDto session) => EntityId(session) != null;
+
+    private static Guid? EntityId(ChatSessionListDto session)
+    {
+        if (TryEntityId(session, SessionPageIdKey, out var pageId))
+        {
+            return pageId;
+        }
+
+        return TryEntityId(session, AssistantSessionProperties.EntityId, out var entityId) ? entityId : null;
+    }
+
+    private static bool TryEntityId(ChatSessionListDto session, string key, out Guid id)
+    {
+        id = Guid.Empty;
+        return session.ExtraProperties.TryGetValue(key, out var value)
+            && value != null
+            && Guid.TryParse(Convert.ToString(value), out id);
+    }
+
+    private async Task EnsureComposerSessionAsync(bool force = false, IDictionary<string, string>? context = null)
     {
         if (SessionId.HasValue || (!force && !NeedsComposerSession))
         {
             return;
         }
 
+        var gate = EntityLocks.GetOrAdd(EntityLockKey(), _ => new SemaphoreSlim(1, 1));
+        await gate.WaitAsync();
         try
         {
+            if (SessionId.HasValue)
+            {
+                return;
+            }
+
+            var existing = await FindLatestSessionAsync();
+            if (existing != null)
+            {
+                SessionId = existing.Id;
+                State.SelectSession(existing.Id);
+                return;
+            }
+
+            var entityTitle = context != null && context.TryGetValue("pageTitle", out var title)
+                ? title
+                : null;
+            var extra = new Volo.Abp.Data.ExtraPropertyDictionary
+            {
+                [AssistantSessionProperties.HooshvareKey] = HooshvareKey,
+                [AssistantSessionProperties.HooshvareNameKey] = AssistantSessionProperties.DisplayNameKey(HooshvareKey)
+            };
+            if (!string.IsNullOrWhiteSpace(HooshvareDisplayName) && !HooshvareDisplayName.Contains(':'))
+            {
+                extra[AssistantSessionProperties.HooshvareName] = HooshvareDisplayName.Trim();
+            }
+
+            if (PageId is Guid pageId)
+            {
+                extra[SessionPageIdKey] = pageId.ToString("D");
+                extra[AssistantSessionProperties.EntityType] = "CmsPage";
+                extra[AssistantSessionProperties.EntityId] = pageId.ToString("D");
+            }
+
+            if (!string.IsNullOrWhiteSpace(entityTitle))
+            {
+                extra[AssistantSessionProperties.EntityTitle] = entityTitle.Trim();
+            }
+
             var session = await _sessions.CreateAsync(new CreateChatSessionInput
             {
-                ExtraProperties = PageId is Guid pageId
-                    ? new Volo.Abp.Data.ExtraPropertyDictionary { [SessionPageIdKey] = pageId.ToString("D") }
-                    : new Volo.Abp.Data.ExtraPropertyDictionary(),
-                Title = HooshvareKey,
+                ExtraProperties = extra,
+                Title = AssistantSessionProperties.Format(extra, HooshvareKey, _ => null),
                 AccessMode = AccessMode.Internal,
                 ConversationKind = ConversationKind.Assistant,
                 ChannelOrigin = ChannelOrigin.Admin,
@@ -737,7 +824,13 @@ public class CmsHooshvareConversation : IDisposable
         {
             _logger.LogWarning(ex, "CMS Hooshvare {HooshvareKey} composer session was not created.", HooshvareKey);
         }
+        finally
+        {
+            gate.Release();
+        }
     }
+
+    private string EntityLockKey() => $"{CurrentUserId}:{HooshvareKey}:{PageId}";
 
     private async Task ApplyComposerCapabilitiesAsync()
     {

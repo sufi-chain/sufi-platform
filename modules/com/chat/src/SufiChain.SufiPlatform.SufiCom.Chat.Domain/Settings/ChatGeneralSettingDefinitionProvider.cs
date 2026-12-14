@@ -11,6 +11,11 @@ public class ChatGeneralSettingDefinitionProvider : SettingDefinitionProvider
                 ChatSettingNames.General.EnableFileAttachments,
                 true.ToString().ToLowerInvariant(),
                 isVisibleToClients: true,
+                isInherited: true),
+            new SettingDefinition(
+                ChatSettingNames.General.EmptyAssistantSessionMinutes,
+                "60",
+                isVisibleToClients: false,
                 isInherited: true));
     }
 }

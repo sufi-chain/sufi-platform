@@ -70,6 +70,14 @@ public class HelpDeskSettingDefinitionProvider : SettingDefinitionProvider
                 isInherited: true),
 
             new SettingDefinition(
+                HelpDeskSettings.LiveChatWaitingIdleCloseMinutes,
+                "30",
+                displayName: L("Setting:SufiHelpDesk.LiveChat.WaitingIdleCloseMinutes"),
+                description: L("Setting:SufiHelpDesk.LiveChat.WaitingIdleCloseMinutes.Description"),
+                isVisibleToClients: false,
+                isInherited: true),
+
+            new SettingDefinition(
                 HelpDeskSettings.LiveChatPresenceHeartbeatSeconds,
                 "30",
                 displayName: L("Setting:SufiHelpDesk.LiveChat.Presence.HeartbeatSeconds"),

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using Volo.Abp.Authorization;
 using SufiChain.SufiBlazor.Components;
+using SufiChain.SufiPlatform.Identity;
 using SufiChain.SufiPlatform.Identity.Dtos;
 using SufiChain.SufiPlatform.UI.Blazor.Timing;
 using SufiChain.SufiPlatform.UI.Layout;
@@ -29,8 +30,18 @@ public partial class SecurityLogManagement : IdentityComponentBase
     private long _totalCount;
 
     // Filters
+    [SupplyParameterFromQuery(Name = "start")]
+    public string? StartQuery { get; set; }
+
+    [SupplyParameterFromQuery(Name = "end")]
+    public string? EndQuery { get; set; }
+
     private DateOnly? _startDate;
     private DateOnly? _endDate;
+    private DateTime? _linkedStartUtc;
+    private DateTime? _linkedEndUtc;
+    private DateOnly? _linkedStartDate;
+    private DateOnly? _linkedEndDate;
     private string? _userName;
     private string? _action;
     private string? _clientIpAddress;
@@ -40,7 +51,19 @@ public partial class SecurityLogManagement : IdentityComponentBase
     {
         SetupPageLayout();
         await LoadUserZoneAsync();
-        ApplyDefaultRange();
+        if (SecurityLogListWindow.TryParse(StartQuery, EndQuery, out var from, out var to))
+        {
+            _linkedStartUtc = from;
+            _linkedEndUtc = to;
+            _linkedStartDate = DateOnly.FromDateTime(from);
+            _linkedEndDate = DateOnly.FromDateTime(to);
+            _startDate = _linkedStartDate;
+            _endDate = _linkedEndDate;
+        }
+        else
+        {
+            ApplyDefaultRange();
+        }
     }
 
     private async Task LoadUserZoneAsync()
@@ -84,8 +107,8 @@ public partial class SecurityLogManagement : IdentityComponentBase
         {
             var result = await SecurityLogAppService.GetListAsync(new GetSecurityLogListInput
             {
-                StartTime = _startDate is { } start ? UserTimeZoneDisplay.WallStartToUtc(start, _userZone) : null,
-                EndTime = _endDate is { } end ? UserTimeZoneDisplay.WallEndToUtc(end, _userZone) : null,
+                StartTime = CurrentStartUtc(),
+                EndTime = CurrentEndUtc(),
                 UserName = request.GetFilterValue("UserName") ?? _userName,
                 Action = request.GetFilterValue("Action") ?? _action,
                 ClientIpAddress = request.GetFilterValue("ClientIpAddress") ?? _clientIpAddress,
@@ -124,8 +147,28 @@ public partial class SecurityLogManagement : IdentityComponentBase
         await RefreshGridAsync();
     }
 
+    private bool LinkedWindowStillSelected() =>
+        _linkedStartUtc.HasValue
+        && _linkedEndUtc.HasValue
+        && _startDate == _linkedStartDate
+        && _endDate == _linkedEndDate;
+
+    private DateTime? CurrentStartUtc() =>
+        LinkedWindowStillSelected()
+            ? _linkedStartUtc
+            : _startDate is { } start ? UserTimeZoneDisplay.WallStartToUtc(start, _userZone) : null;
+
+    private DateTime? CurrentEndUtc() =>
+        LinkedWindowStillSelected()
+            ? _linkedEndUtc
+            : _endDate is { } end ? UserTimeZoneDisplay.WallEndToUtc(end, _userZone) : null;
+
     private async Task ClearFiltersAsync()
     {
+        _linkedStartUtc = null;
+        _linkedEndUtc = null;
+        _linkedStartDate = null;
+        _linkedEndDate = null;
         ApplyDefaultRange();
         _userName = null;
         _action = null;

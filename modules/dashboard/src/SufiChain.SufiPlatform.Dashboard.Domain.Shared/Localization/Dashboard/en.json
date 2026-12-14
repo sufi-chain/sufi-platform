@@ -36,6 +36,8 @@
     "Dashboard:Range7Days": "Last 7 days",
     "Dashboard:Range30Days": "Last 30 days",
     "Dashboard:Range90Days": "Last 90 days",
+    "Dashboard:StatsWindow": "Window: {0} to {1} UTC",
+    "Dashboard:ViewSecurityLogs": "View in Security Logs",
     "Dashboard:Loading": "Loading dashboard stats…",
     "Dashboard:NoData": "No stats available for the selected range.",
     "Dashboard:Unauthorized": "You do not have permission to view this module's stats.",

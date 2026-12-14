@@ -37,6 +37,12 @@ public static class LiveChatQueueRefresh
     public static bool IsWarning(int? waitingSeconds, int warnMinutes = LiveChatConsts.DefaultQueueWaitWarnMinutes) =>
         warnMinutes > 0 && waitingSeconds.GetValueOrDefault() >= warnMinutes * 60;
 
+    /// <summary>Zero minutes leaves the waiting session open. A past stamp at or before the cutoff is abandoned.</summary>
+    public static bool IsAbandoned(DateTime? lastActivityUtc, DateTime nowUtc, int idleMinutes) =>
+        idleMinutes > 0
+        && lastActivityUtc.HasValue
+        && lastActivityUtc.Value <= nowUtc.AddMinutes(-idleMinutes);
+
     public static string ItemClass(bool selected, bool warning)
     {
         var css = selected
@@ -52,7 +58,30 @@ public static class LiveChatQueueRefresh
             return "-";
         }
 
-        var minutes = waitingSeconds.Value / 60;
-        return minutes < 1 ? $"{waitingSeconds.Value}s" : $"{minutes}m";
+        var total = waitingSeconds.Value;
+        if (total < 60)
+        {
+            return $"{total}s";
+        }
+
+        var days = total / 86_400;
+        var hours = (total % 86_400) / 3_600;
+        var minutes = (total % 3_600) / 60;
+        if (days > 0)
+        {
+            if (hours > 0)
+            {
+                return $"{days}d {hours}h";
+            }
+
+            return minutes > 0 ? $"{days}d {minutes}m" : $"{days}d";
+        }
+
+        if (hours > 0)
+        {
+            return minutes > 0 ? $"{hours}h {minutes}m" : $"{hours}h";
+        }
+
+        return $"{minutes}m";
     }
 }

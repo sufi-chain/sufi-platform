@@ -83,8 +83,67 @@ public class TicketWorkflowStatusBackfillService : ITransientDependency
                 }
             }
 
+            updated += await RemapCancelledAsync(tenantId, template, projectDefaults, cancellationToken);
             return updated;
         }
+    }
+
+    private async Task<int> RemapCancelledAsync(
+        Guid? tenantId,
+        TicketWorkflow template,
+        IReadOnlyDictionary<Guid, TicketWorkflow> projectDefaults,
+        CancellationToken cancellationToken)
+    {
+        var moved = 0;
+        foreach (var status in template.Statuses.Where(item => item.IsCancelled))
+        {
+            var projectIds = projectDefaults
+                .Where(pair => CancelledWorkflowStatusRemap.Target(status, pair.Value) != null)
+                .Select(pair => pair.Key)
+                .ToList();
+            while (projectIds.Count > 0)
+            {
+                var batch = await _tickets.GetByWorkflowStatusAsync(
+                    tenantId,
+                    status.Id,
+                    projectIds,
+                    BatchSize,
+                    cancellationToken);
+                if (batch.Count == 0)
+                {
+                    break;
+                }
+
+                var progressed = false;
+                foreach (var ticket in batch)
+                {
+                    if (ticket.ProjectId is not Guid projectId
+                        || !projectDefaults.TryGetValue(projectId, out var projectWorkflow))
+                    {
+                        continue;
+                    }
+
+                    var target = CancelledWorkflowStatusRemap.Target(status, projectWorkflow);
+                    if (target is not Guid targetId)
+                    {
+                        continue;
+                    }
+
+                    if (await _tickets.ReplaceWorkflowStatusAsync(ticket.Id, status.Id, targetId, cancellationToken))
+                    {
+                        progressed = true;
+                        moved++;
+                    }
+                }
+
+                if (!progressed)
+                {
+                    break;
+                }
+            }
+        }
+
+        return moved;
     }
 
     private async Task<TicketWorkflow> EnsureTemplateAsync(Guid? tenantId, CancellationToken cancellationToken)

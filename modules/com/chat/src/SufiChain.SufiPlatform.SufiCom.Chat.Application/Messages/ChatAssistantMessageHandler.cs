@@ -221,6 +221,8 @@ public class ChatAssistantMessageHandler :
 
     protected IChatAiEnablement AiEnablement { get; }
 
+    protected bool HandlesAgentTurns { get; }
+
 
 
     public ChatAssistantMessageHandler(
@@ -339,6 +341,8 @@ public class ChatAssistantMessageHandler :
 
         AiEnablement = serviceProvider.GetRequiredService<IChatAiEnablement>();
 
+        HandlesAgentTurns = ChatAgentTurnHost.HandlesTurns(serviceProvider);
+
         ChatAgentOrchestrator = serviceProvider.GetService<IChatAgentOrchestratorAppService>();
 
         HooshvareLocalizer = serviceProvider.GetRequiredService<IStringLocalizer<AIHooshvareResource>>();
@@ -360,6 +364,22 @@ public class ChatAssistantMessageHandler :
         Logger.LogDebug("Chat assistant message event received. MessageId={MessageId}, SessionId={SessionId}, SenderKind={SenderKind}",
 
             eventData.MessageId, eventData.SessionId, eventData.SenderKind);
+
+
+
+        if (!HandlesAgentTurns)
+
+        {
+
+            Logger.LogDebug(
+
+                "This host does not handle chat-agent turns. MessageId={MessageId}",
+
+                eventData.MessageId);
+
+            return Task.CompletedTask;
+
+        }
 
 
 
@@ -643,7 +663,7 @@ public class ChatAssistantMessageHandler :
 
                                 eventData.SessionId,
 
-                                eventData.Id,
+                                ChatAssistantReplyIdentity.OperationId(eventData.MessageId, eventData.Id),
 
                                 agentTurn.AssistantBody,
 
@@ -878,7 +898,7 @@ public class ChatAssistantMessageHandler :
 
                         eventData.SessionId,
 
-                        eventData.Id,
+                        ChatAssistantReplyIdentity.OperationId(eventData.MessageId, eventData.Id),
 
                         aiResponse.Message ?? string.Empty,
 
@@ -1061,8 +1081,6 @@ public class ChatAssistantMessageHandler :
                || businessException.Code == AIHooshvareErrorCodes.HooshvareDisabled
 
                || businessException.Code == AIHooshvareErrorCodes.WorkspaceRequired
-
-               || businessException.Code == AIHooshvareErrorCodes.McpProviderResponseInvalid
 
                || businessException.Code == AIHooshvareErrorCodes.McpRequiresChatCompletions
 
@@ -1561,7 +1579,17 @@ public class ChatAssistantMessageHandler :
             return;
         }
 
-        var created = (await MessageManager.SaveAssistantTranscriptAsync(sessionId, assistantBody, operationId == Guid.Empty ? Guid.NewGuid() : operationId, webSources, isAuthorizedOperator: true)).Messages;
+        var saved = await MessageManager.SaveAssistantTranscriptAsync(sessionId, assistantBody, operationId == Guid.Empty ? Guid.NewGuid() : operationId, webSources, isAuthorizedOperator: true);
+        if (saved.AlreadyStored)
+        {
+            Logger.LogInformation(
+                "Chat assistant reply already stored for this user message. SessionId={SessionId} OperationId={OperationId}",
+                sessionId,
+                operationId);
+            return;
+        }
+
+        var created = saved.Messages;
 
         if (created.Count == 0)
 

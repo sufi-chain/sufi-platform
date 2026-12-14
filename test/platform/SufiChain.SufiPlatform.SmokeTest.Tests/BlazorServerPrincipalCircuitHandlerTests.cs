@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Reflection;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Components.Authorization;
@@ -126,6 +127,23 @@ public class BlazorServerPrincipalCircuitHandlerTests
     }
 
     [Fact]
+    public async Task Opened_circuit_does_not_wait_forever_for_authentication_state()
+    {
+        var accessor = new RecordingPrincipalAccessor();
+        var handler = new BlazorServerPrincipalCircuitHandler(
+            new HangingAuthenticationStateProvider(),
+            accessor,
+            new RecordingCurrentTenant(),
+            authenticationBudget: TimeSpan.FromMilliseconds(40));
+        var started = Stopwatch.GetTimestamp();
+
+        await handler.OnCircuitOpenedAsync(null!, CancellationToken.None);
+
+        Stopwatch.GetElapsedTime(started).ShouldBeLessThan(TimeSpan.FromSeconds(2));
+        accessor.Principal.Identity!.IsAuthenticated.ShouldBeFalse();
+    }
+
+    [Fact]
     public void Handler_runs_before_other_circuit_handlers()
     {
         var handler = CreateHandler(AuthenticatedUser(), new RecordingPrincipalAccessor(), new RecordingCurrentTenant());
@@ -218,6 +236,12 @@ public class BlazorServerPrincipalCircuitHandlerTests
 
             public void Dispose() => _tenant._current.Value = _parent;
         }
+    }
+
+    private sealed class HangingAuthenticationStateProvider : AuthenticationStateProvider
+    {
+        public override Task<AuthenticationState> GetAuthenticationStateAsync() =>
+            new TaskCompletionSource<AuthenticationState>().Task;
     }
 
     private sealed class FixedAuthenticationStateProvider : AuthenticationStateProvider

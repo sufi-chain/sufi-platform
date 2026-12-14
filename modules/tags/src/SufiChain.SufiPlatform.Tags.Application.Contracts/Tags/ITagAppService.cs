@@ -6,7 +6,7 @@ namespace SufiChain.SufiPlatform.Tags.Tags;
 public interface ITagAppService : IApplicationService
 {
     Task<TagDto> GetAsync(Guid id);
-    Task<PagedResultDto<TagDto>> GetListAsync(PagedAndSortedResultRequestDto input);
+    Task<PagedResultDto<TagDto>> GetListAsync(GetTagsInput input);
     Task<ListResultDto<TagDto>> GetListByScopeAsync(string scope);
     Task<ListResultDto<TagDto>> SearchAsync(SearchTagsInput input);
     Task<TagDto> CreateAsync(CreateTagDto input);

@@ -383,6 +383,17 @@ public class ChatMessengerState
         NotifyStateChanged();
     }
 
+    /// <summary>
+    /// A missed reply or a response-wait timeout must not leave Send disabled.
+    /// The turn itself is not cancelled: a later reply can still be applied.
+    /// </summary>
+    public void ReleaseAfterMissedReply()
+    {
+        MarkAiUnavailable();
+        IsSendingMessage = false;
+        NotifyStateChanged();
+    }
+
     public Guid? ProgressTurnId { get; private set; }
     public void BeginProgressTurn(Guid turnId)
     {

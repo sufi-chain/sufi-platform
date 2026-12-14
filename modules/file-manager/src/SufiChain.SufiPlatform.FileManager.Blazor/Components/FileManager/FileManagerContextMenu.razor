@@ -95,7 +95,7 @@
     [Parameter] public EventCallback OnArchive { get; set; }
     [Parameter] public EventCallback OnRename { get; set; }
     [Parameter] public EventCallback OnNewFolder { get; set; }
-    [Parameter] public EventCallback OnDownload { get; set; }
+    [Parameter] public EventCallback<Guid?> OnDownload { get; set; }
     [Parameter] public EventCallback OnQuickShare { get; set; }
     [Parameter] public EventCallback<Guid> OnEdit { get; set; }
     [Parameter] public string? QuickShareLabel { get; set; }
@@ -235,8 +235,9 @@
 
     private async Task HandleDownload()
     {
+        var fileId = _fileId;
         Hide();
-        await OnDownload.InvokeAsync();
+        await OnDownload.InvokeAsync(fileId);
     }
 
     private async Task HandleQuickShare()

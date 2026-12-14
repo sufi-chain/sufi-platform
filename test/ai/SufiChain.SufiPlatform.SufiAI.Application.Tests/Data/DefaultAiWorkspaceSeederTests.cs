@@ -434,6 +434,119 @@ public class DefaultAiWorkspaceSeederTests
     }
 
     [Fact]
+    public async Task Soft_deleted_default_workspace_is_not_restored()
+    {
+        var repository = Substitute.For<IWorkspaceRepository>();
+        var deleted = new Workspace(
+            Guid.NewGuid(),
+            AIWorkspaceNames.Default,
+            AIProviderType.OpenAI,
+            "gpt-4o-mini");
+        ObjectHelper.TrySetProperty(deleted, workspace => workspace.IsDeleted, () => true);
+        var finds = 0;
+        repository.FindByNameAsync(AIWorkspaceNames.Default, Arg.Any<CancellationToken>())
+            .Returns(_ =>
+            {
+                finds++;
+                return finds == 1 ? null : deleted;
+            });
+
+        var seeder = CreateSeeder(repository, new DefaultWorkspaceSeedOptions { Model = "seed-chat" });
+
+        var workspaceId = await seeder.EnsureDefaultWorkspaceAsync();
+
+        workspaceId.ShouldBeNull();
+        deleted.IsDeleted.ShouldBeTrue();
+        await repository.DidNotReceive().InsertAsync(
+            Arg.Any<Workspace>(),
+            Arg.Any<bool>(),
+            Arg.Any<CancellationToken>());
+        await repository.DidNotReceive().UpdateAsync(
+            Arg.Any<Workspace>(),
+            Arg.Any<bool>(),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Soft_deleted_tenant_default_inherits_the_host_workspace()
+    {
+        var tenantId = Guid.NewGuid();
+        var repository = Substitute.For<IWorkspaceRepository>();
+        var deleted = new Workspace(
+            Guid.NewGuid(),
+            AIWorkspaceNames.Default,
+            AIProviderType.OpenAI,
+            "gpt-4o-mini",
+            tenantId);
+        ObjectHelper.TrySetProperty(deleted, workspace => workspace.IsDeleted, () => true);
+        var host = new Workspace(
+            Guid.NewGuid(),
+            AIWorkspaceNames.Default,
+            AIProviderType.OpenRouter,
+            "ready-model");
+        HostDefaultWorkspaceMarker.Mark(host);
+        var projection = new Workspace(
+            Guid.NewGuid(),
+            host.Name,
+            host.Provider,
+            host.Model,
+            tenantId);
+        projection.MarkAsInherited(host.Id, Guid.NewGuid());
+
+        var finds = 0;
+        repository.FindByNameAsync(AIWorkspaceNames.Default, Arg.Any<CancellationToken>())
+            .Returns(_ =>
+            {
+                finds++;
+                return finds switch
+                {
+                    2 or 4 => deleted,
+                    >= 5 => host,
+                    _ => null
+                };
+            });
+        var assignments = Substitute.For<IWorkspaceAssignmentRepository>();
+        assignments.FindAsync(tenantId, host.Id, Arg.Any<CancellationToken>())
+            .Returns((WorkspaceAssignment?)null);
+        assignments.InsertAsync(Arg.Any<WorkspaceAssignment>(), Arg.Any<bool>(), Arg.Any<CancellationToken>())
+            .Returns(call => call.Arg<WorkspaceAssignment>());
+        var synchronizer = Substitute.For<IInheritedWorkspaceProjectionSynchronizer>();
+        synchronizer.CreateTenantProjectionAsync(
+                host,
+                tenantId,
+                Arg.Any<Guid>(),
+                Arg.Any<Guid>(),
+                host.Id,
+                host.Name,
+                Arg.Any<CancellationToken>())
+            .Returns(projection);
+
+        var seeder = CreateSeeder(
+            repository,
+            new DefaultWorkspaceSeedOptions { Model = "seed-chat" },
+            tenantId,
+            assignments,
+            synchronizer);
+
+        var workspaceId = await seeder.EnsureDefaultWorkspaceAsync(tenantId);
+
+        workspaceId.ShouldBe(projection.Id);
+        deleted.IsDeleted.ShouldBeTrue();
+        await repository.DidNotReceive().UpdateAsync(
+            deleted,
+            Arg.Any<bool>(),
+            Arg.Any<CancellationToken>());
+        await synchronizer.Received(1).CreateTenantProjectionAsync(
+            host,
+            tenantId,
+            Arg.Any<Guid>(),
+            Arg.Any<Guid>(),
+            host.Id,
+            host.Name,
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public void Selects_IsDefault_ahead_of_the_configured_name()
     {
         var named = new Workspace(Guid.NewGuid(), AIWorkspaceNames.Default, AIProviderType.OpenAI, "named");

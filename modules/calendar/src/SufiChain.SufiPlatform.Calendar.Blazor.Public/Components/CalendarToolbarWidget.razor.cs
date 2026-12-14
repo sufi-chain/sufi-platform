@@ -81,20 +81,31 @@ public partial class CalendarToolbarWidget : CalendarPublicComponentBase
         IsLoading = true;
         Agenda.Clear();
 
-        PersonalCalendar = await AvailabilityCalendarAppService.GetOrCreateMyPersonalCalendarAsync();
-        var timeZone = ResolveCalendarTimeZone();
-        var calendarNow = TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, timeZone).DateTime;
-        var localStart = calendarNow.Date;
-        var fromUtc = TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(localStart, DateTimeKind.Unspecified), timeZone);
-        var toUtc = TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(localStart.AddDays(1), DateTimeKind.Unspecified), timeZone);
-        var result = await CalendarEventAppService.GetOccurrencesAsync(PersonalCalendar.Id, new GetOccurrencesInput
+        try
         {
-            FromUtc = fromUtc,
-            ToUtc = toUtc
-        });
+            PersonalCalendar = await AvailabilityCalendarAppService.GetOrCreateMyPersonalCalendarAsync();
+            var timeZone = ResolveCalendarTimeZone();
+            var calendarNow = TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, timeZone).DateTime;
+            var localStart = calendarNow.Date;
+            var fromUtc = TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(localStart, DateTimeKind.Unspecified), timeZone);
+            var toUtc = TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(localStart.AddDays(1), DateTimeKind.Unspecified), timeZone);
+            var result = await CalendarEventAppService.GetOccurrencesAsync(PersonalCalendar.Id, new GetOccurrencesInput
+            {
+                FromUtc = fromUtc,
+                ToUtc = toUtc
+            });
 
-        Agenda.AddRange(result.Items.OrderBy(x => x.StartUtc));
-        IsLoading = false;
+            Agenda.AddRange(result.Items.OrderBy(x => x.StartUtc));
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            // A missing user or a failed personal-calendar lookup must not close the header menu.
+            PersonalCalendar = null;
+        }
+        finally
+        {
+            IsLoading = false;
+        }
     }
 
     protected virtual string FormatDateTime(DateTime value)

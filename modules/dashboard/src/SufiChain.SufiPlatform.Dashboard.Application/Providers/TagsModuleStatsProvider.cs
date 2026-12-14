@@ -36,13 +36,13 @@ public class TagsModuleStatsProvider : ModuleStatsProviderBase
     {
         var dto = NewModule();
 
-        var total = await TryAsync(cancellationToken, () => _tagApp.GetListAsync(new PagedAndSortedResultRequestDto { MaxResultCount = 1 }));
+        var total = await TryAsync(cancellationToken, () => _tagApp.GetListAsync(new GetTagsInput { MaxResultCount = 1 }));
         if (total != null)
         {
             dto.Metrics.Add(Metric("TotalTags", "Metric:Tags:TotalTags", total.TotalCount));
         }
 
-        var page = await TryAsync(cancellationToken, () => _tagApp.GetListAsync(new PagedAndSortedResultRequestDto { MaxResultCount = 200 }));
+        var page = await TryAsync(cancellationToken, () => _tagApp.GetListAsync(new GetTagsInput { MaxResultCount = 200 }));
         if (page != null)
         {
             var byScope = page.Items

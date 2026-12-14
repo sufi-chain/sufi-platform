@@ -52,6 +52,34 @@ public class OpenRouterSystemOneDecisionClientTests
     }
 
     [Fact]
+    public async Task Retired_decisions_model_falls_back_to_the_workspace_default_route()
+    {
+        using var handler = new ScriptedHandler(
+            (HttpStatusCode.NotFound, """{"error":{"message":"No endpoints found for inception/mercury-decide."}}"""),
+            (HttpStatusCode.OK, """{"answers":{"refund":{"type":"noul","noul":0.5}},"usage":{"input_tokens":10,"output_tokens":4}}"""));
+        var workspace = CreateWorkspace();
+        var route = workspace.AddModelConfiguration(
+            AICapabilityType.Decisions,
+            "inception/mercury-decide",
+            apiEndpoint: "https://openrouter.ai/api/v1",
+            apiKey: "sk-route");
+        AIUsageRecord? recorded = null;
+        var client = CreateClient(handler, workspace, route, record => recorded = record);
+
+        var result = await client.TryDecideAsync(Request(workspace.Id));
+
+        result.ShouldNotBeNull();
+        result.InputTokens.ShouldBe(10);
+        result.OutputTokens.ShouldBe(4);
+        handler.RequestBodies.Count.ShouldBe(2);
+        handler.RequestBodies[0].ShouldContain("inception/mercury-decide");
+        handler.RequestBodies[1].ShouldContain("\"model\":\"chat\"");
+        handler.RequestBodies[1].ShouldNotContain("mercury-decide");
+        recorded.ShouldNotBeNull();
+        recorded.IsSuccess.ShouldBeTrue();
+    }
+
+    [Fact]
     public void Request_body_omits_a_null_criteria_field_and_keeps_a_real_one()
     {
         var without = OpenRouterSystemOneDecisionClient.SerializeBody(
@@ -235,6 +263,30 @@ public class OpenRouterSystemOneDecisionClientTests
                 ["refund"] = new() { Type = "noul", Instructions = "Is the customer asking for money back?" }
             }
         };
+    }
+
+    private sealed class ScriptedHandler : HttpMessageHandler
+    {
+        private readonly Queue<(HttpStatusCode Status, string Body)> _responses;
+
+        public ScriptedHandler(params (HttpStatusCode Status, string Body)[] responses)
+        {
+            _responses = new Queue<(HttpStatusCode, string)>(responses);
+        }
+
+        public List<string> RequestBodies { get; } = new();
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            RequestBodies.Add(request.Content == null
+                ? string.Empty
+                : await request.Content.ReadAsStringAsync(cancellationToken));
+            var next = _responses.Dequeue();
+            return new HttpResponseMessage(next.Status)
+            {
+                Content = new StringContent(next.Body, Encoding.UTF8, "application/json")
+            };
+        }
     }
 
     private sealed class StatusHandler : HttpMessageHandler

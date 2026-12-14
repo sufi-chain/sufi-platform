@@ -28,6 +28,8 @@ public static class CMSDbContextModelCreatingExtensions
             b.Property(x => x.DefaultCulture).IsRequired().HasMaxLength(CMSConsts.MaxCultureLength);
             b.HasIndex(x => new { x.TenantId, x.Kind, x.Slug }).IsUnique();
             b.HasIndex(x => new { x.TenantId, x.Kind, x.Status });
+            // Needed index (no migration): (TenantId, LastModificationTime) for the list's default sort.
+            // Title search is a Contains on the variant and will not seek an index.
             b.HasIndex(x => new { x.Status, x.ScheduledAt });
             b.HasMany(x => x.Variants).WithOne().HasForeignKey(x => x.PageId).IsRequired().OnDelete(DeleteBehavior.Cascade);
         });

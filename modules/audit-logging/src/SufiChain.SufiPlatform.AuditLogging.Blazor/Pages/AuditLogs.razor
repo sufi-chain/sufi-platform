@@ -89,6 +89,7 @@
 						PageSizeChanged="OnPageSizeChangedAsync"
 						KeySelector="@(item => item.Id.ToString())"
                         ShowFilterRow="true"
+                        OptionLocalizer="@L"
                         ShowColumnChooser="true"
                         SelectionMode="SbSelectionMode.MultipleRows">
 				<SbColumn TItem="AuditLogListItemDto" Title="@L["Actions"]" MinWidth="56px" Sortable="false">

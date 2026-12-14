@@ -21,6 +21,7 @@
     "DefaultCulture": "زبان پیش‌فرض",
     "IsEnabled": "فعال",
     "Filter": "فیلتر",
+    "ClearFilters": "پاک کردن فیلترها",
     "SearchKeyOrValue": "جستجوی کلید یا مقدار",
     "Import": "ورود",
     "Export": "خروج",

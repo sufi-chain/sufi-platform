@@ -109,6 +109,27 @@ public class ContactCreateDialogTests : BunitContext
         Assert.True(cut.Instance.Open);
     }
 
+    [Fact]
+    public async Task InvalidPhone_ShowsLocalizedError()
+    {
+        var contacts = Substitute.For<IContactAppService>();
+        Services.AddSingleton(contacts);
+        Services.AddSingleton(Messages());
+        Renderer.SetRendererInfo(new RendererInfo("Server", isInteractive: true));
+
+        var cut = Render<ContactCreateEditModal>(parameters => parameters.Add(component => component.Open, true));
+        cut.Instance.ShowForCreate();
+        Model(cut.Instance).DisplayName = "Ada";
+        Model(cut.Instance).PhoneNumber = "er";
+
+        await cut.InvokeAsync(() => (Task)Save(cut.Instance).Invoke(cut.Instance, null)!);
+        cut.Render();
+
+        Assert.Contains("InvalidPhone", cut.Markup, StringComparison.Ordinal);
+        await contacts.DidNotReceive().CreateAsync(Arg.Any<CreateUpdateContactDto>());
+        Assert.True(cut.Instance.Open);
+    }
+
     private static CreateUpdateContactDto Model(ContactCreateEditModal modal) =>
         (CreateUpdateContactDto)typeof(ContactCreateEditModal)
             .GetField("_model", BindingFlags.Instance | BindingFlags.NonPublic)!

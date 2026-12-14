@@ -1,4 +1,5 @@
 @page "/panel/admin/crm/pipelines"
+@page "/panel/crm/pipelines"
 @attribute [Authorize(Policy = CrmDealPermissions.Pipelines.Default)]
 @inherits SufiChain.SufiPlatform.SufiCRM.Components.CrmDealComponentBase
 
@@ -46,7 +47,7 @@ else
 <SbDialog Open="@_editorOpen" OpenChanged="@OnEditorOpenChangedAsync" Title="@(_editingId.HasValue ? L["EditPipeline"] : L["NewPipeline"])">
     <ChildContent>
         <SbStack Direction="SbStackDirection.Column" Gap="3">
-            <SbTextField @bind-Value="_name" Label="@L["PipelineName"]" Required="true" />
+            <SbTextField @bind-Value="_name" Label="@L["PipelineName"]" Required="true" HelperText="@_nameError" />
             <SbText Weight="SbFontWeight.Semibold">@L["Stages"]</SbText>
             @for (var index = 0; index < _stages.Count; index++)
             {

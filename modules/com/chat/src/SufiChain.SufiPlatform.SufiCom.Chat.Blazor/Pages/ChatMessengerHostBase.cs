@@ -461,13 +461,27 @@ public abstract class ChatMessengerHostBase : ChatComponentBase, IAsyncDisposabl
 
                 await LoadHooshvareContextUsageAsync();
 
-                await HubClientService.EnsureConnectedAsync();
-
-                if (await HubClientService.JoinSessionAsync(sessionId))
+                try
 
                 {
 
-                    ActiveHubSessionId = sessionId;
+                    await HubClientService.EnsureConnectedAsync();
+
+                    if (await HubClientService.JoinSessionAsync(sessionId))
+
+                    {
+
+                        ActiveHubSessionId = sessionId;
+
+                    }
+
+                }
+
+                catch (Exception exception) when (exception is TimeoutException or OperationCanceledException)
+
+                {
+
+                    Logger.LogWarning(exception, "Chat hub did not connect. Session {SessionId} stays open.", sessionId);
 
                 }
 
@@ -1317,7 +1331,7 @@ public abstract class ChatMessengerHostBase : ChatComponentBase, IAsyncDisposabl
 
                 timeout.TotalSeconds);
 
-            MessengerState.MarkAiUnavailable();
+            MessengerState.ReleaseAfterMissedReply();
 
             await InvokeAsync(StateHasChanged);
 

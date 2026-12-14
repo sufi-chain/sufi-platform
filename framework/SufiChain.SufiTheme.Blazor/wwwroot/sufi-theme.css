@@ -124,6 +124,25 @@
     font-display: swap;
 }
 
+/* Vazirmatn Arabic subset (SIL OFL, fonts/vazirmatn/OFL.txt). The panel stack names this family. */
+@font-face {
+    font-family: "Vazirmatn";
+    src: url("fonts/vazirmatn/vazirmatn-arabic-400.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+@font-face {
+    font-family: "Vazirmatn";
+    src: url("fonts/vazirmatn/vazirmatn-arabic-700.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
 /* Editor font-family marks from the RTL font dropdown */
 .sb-editor [style*="dirooz-fd"] { font-family: "Dirooz FD", sans-serif !important; }
 .sb-editor [style*="samim-fd"] { font-family: "Samim FD", sans-serif !important; }

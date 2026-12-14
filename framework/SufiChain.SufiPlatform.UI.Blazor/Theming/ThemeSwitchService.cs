@@ -62,14 +62,9 @@ public class ThemeSwitchService : IThemeSwitchService
 
     public async Task ToggleThemeAsync()
     {
-        var newMode = _currentMode switch
-        {
-            ThemeMode.Light => ThemeMode.Dark,
-            ThemeMode.Dark => ThemeMode.Light,
-            ThemeMode.System => ThemeMode.Dark,
-            _ => ThemeMode.Light
-        };
-
+        // Flip the appearance that is on screen. System that already follows a dark
+        // operating system must not store Dark, or the first click looks like a no-op.
+        var newMode = IsDarkMode ? ThemeMode.Light : ThemeMode.Dark;
         await SetThemeModeAsync(newMode);
     }
 

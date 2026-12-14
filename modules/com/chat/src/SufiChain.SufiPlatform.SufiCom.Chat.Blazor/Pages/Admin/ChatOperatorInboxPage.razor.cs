@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Localization;
 using SufiChain.SufiPlatform.SufiCom.Chat.Permissions;
 using SufiChain.SufiPlatform.SufiCom.Chat.Sessions;
 using SufiChain.SufiBlazor.Components.Data;
@@ -20,6 +21,12 @@ public partial class ChatOperatorInboxPage : ChatComponentBase
 
     [Inject]
     protected NavigationManager NavigationManager { get; set; } = default!;
+
+    [Inject]
+    protected IStringLocalizerFactory LocalizerFactory { get; set; } = default!;
+
+    protected virtual string SessionTitle(ChatSessionListDto session) =>
+        AssistantSessionTitle.Format(session, L, LocalizerFactory);
 
     private SbDataGrid<ChatSessionListDto>? _gridRef;
     protected int TotalCount { get; set; }

@@ -14,6 +14,8 @@ using SufiChain.SufiPlatform.SufiCom.Chat.Composer;
 
 using SufiChain.SufiPlatform.SufiCom.Chat.Integration;
 
+using SufiChain.SufiPlatform.SufiCom.Chat.Messages;
+
 using SufiChain.SufiPlatform.SufiCom.Chat.Sessions;
 
 using SufiChain.SufiPlatform.SufiForms.Hooshvare;
@@ -21,6 +23,8 @@ using SufiChain.SufiPlatform.SufiForms.Hooshvare;
 using SufiChain.SufiPlatform.SufiForms.Forms;
 
 using Volo.Abp;
+
+using SufiChain.SufiPlatform.Application.Dtos;
 
 using Volo.Abp.Authorization;
 
@@ -206,6 +210,32 @@ public class FormCreatorComposerTests
 
             request.Message == "Requirements\nInclude an email field"), Arg.Any<CancellationToken>());
 
+    }
+
+    [Fact]
+    public async Task A_turn_is_stored_on_the_composer_session()
+    {
+        var service = new Creator();
+        await service.ConverseAsync(new() { Message = "Describe a form", SessionId = service.Session.Id });
+        await service.Chat.Received(1).PostOwnedUserMessageAsync(Arg.Is<PostOwnedMessageInput>(input =>
+            input.SessionId == service.Session.Id && input.Body == "Describe a form"));
+        await service.Chat.Received(1).PostOwnedAssistantMessageAsync(Arg.Is<PostOwnedMessageInput>(input =>
+            input.SessionId == service.Session.Id && input.Body == "Ready"));
+    }
+
+    [Fact]
+    public async Task Composer_transcript_reloads_the_stored_turns()
+    {
+        var service = new Creator();
+        service.Chat.GetOwnedMessagesAsync(Arg.Any<GetChatMessageListInput>()).Returns(
+            new PagedResultDto<ChatMessageDto>(2,
+            [
+                new() { Body = "Describe a form", SenderKind = ChatMessageSenderKind.Operator },
+                new() { Body = "Ready", SenderKind = ChatMessageSenderKind.Assistant }
+            ]));
+        var transcript = await service.GetComposerTranscriptAsync(service.Session.Id);
+        transcript.Select(message => (message.IsAssistant, message.Content))
+            .ShouldBe([(false, "Describe a form"), (true, "Ready")]);
     }
 
 

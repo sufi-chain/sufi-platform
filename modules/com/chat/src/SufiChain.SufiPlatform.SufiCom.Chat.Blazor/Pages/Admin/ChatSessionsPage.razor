@@ -10,6 +10,15 @@
         <StartIcon><SbIcon Name="refresh" Size="SbSize.Sm" /></StartIcon>
         <ChildContent>@L["Refresh"]</ChildContent>
     </SbButton>
+    @if (CurrentTenant.Id == null)
+    {
+        <SbButton Variant="SbButtonVariant.Outline"
+                  Size="SbSize.Sm"
+                  OnClick="CloseEmptyAssistantSessionsAsync"
+                  Disabled="@IsOperationLoading(LoadingKeys.CloseEmpty)">
+            <ChildContent>@L["EmptyAssistantSessions:Close"]</ChildContent>
+        </SbButton>
+    }
 </SufiPageToolbar>
 
 <SbStack Gap="3">
@@ -74,6 +83,22 @@
                         </div>
                     }
                     <div style="flex: 1; min-width: 220px;">
+                        <SbSimpleSelect TValue="string"
+                                        Value="@(ModuleFilter ?? string.Empty)"
+                                        ValueChanged="OnModuleFilterChangedAsync"
+                                        Label="@L["Module"]">
+                            <SbSelectOption TValue="string" Value="@string.Empty">
+                                @L["Filter:All"]
+                            </SbSelectOption>
+                            @foreach (var module in AssistantSessionProperties.Modules)
+                            {
+                                <SbSelectOption TValue="string" Value="@module.Prefix">
+                                    @L[module.LabelKey]
+                                </SbSelectOption>
+                            }
+                        </SbSimpleSelect>
+                    </div>
+                    <div style="flex: 1; min-width: 220px;">
                         <SbSimpleSelect TValue="AccessMode?"
                                         Value="AccessModeFilter"
                                         ValueChanged="OnAccessModeFilterChangedAsync"
@@ -110,6 +135,7 @@
                         OnSortChanged="OnSortChangedAsync"
                         KeySelector="@(item => item.Id.ToString())"
                         ShowFilterRow="true"
+                        OptionLocalizer="@L"
                         ShowColumnChooser="true"
                         SelectionMode="SbSelectionMode.MultipleRows">
                 <EmptyTemplate>
@@ -127,9 +153,9 @@
                     </SbColumn>
                     <SbColumn TItem="ChatSessionListDto" Field="Title" Title="@L["Title"]" Sortable="true" Filterable="true">
                         <CellTemplate Context="cellContext">
-                            @(string.IsNullOrWhiteSpace(cellContext.Item.Title)
+                            @(string.IsNullOrWhiteSpace(SessionTitle(cellContext.Item))
                                 ? (MarkupString)$"<span class=\"text-muted\">{L["Untitled"]}</span>"
-                                : (MarkupString)System.Net.WebUtility.HtmlEncode(cellContext.Item.Title))
+                                : (MarkupString)System.Net.WebUtility.HtmlEncode(SessionTitle(cellContext.Item)))
                         </CellTemplate>
                     </SbColumn>
                     <SbColumn TItem="ChatSessionListDto" Field="ConversationKind" Title="@L["ConversationKind"]" Sortable="true" MinWidth="140px" Filterable="true">

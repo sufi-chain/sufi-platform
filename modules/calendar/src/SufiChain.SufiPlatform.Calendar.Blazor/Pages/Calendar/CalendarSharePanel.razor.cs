@@ -10,6 +10,13 @@ public partial class CalendarSharePanel
     [Parameter]
     public Guid CalendarId { get; set; }
 
+    /// <summary>
+    /// Public calendars can have no owner. Sharing is owner-only, so the panel does not call
+    /// the service for those calendars (the service throws and used to crash the edit dialog).
+    /// </summary>
+    [Parameter]
+    public Guid? OwnerUserId { get; set; }
+
     [Inject]
     protected ICalendarShareAppService CalendarShareAppService { get; set; } = default!;
 
@@ -27,14 +34,30 @@ public partial class CalendarSharePanel
             return;
         }
 
+        if (!OwnerUserId.HasValue)
+        {
+            _shares.Clear();
+            _error = L["ShareNeedsOwner"];
+            return;
+        }
+
         await ReloadAsync();
     }
 
     private async Task ReloadAsync()
     {
-        var result = await CalendarShareAppService.GetListAsync(CalendarId);
-        _shares.Clear();
-        _shares.AddRange(result.Items);
+        try
+        {
+            var result = await CalendarShareAppService.GetListAsync(CalendarId);
+            _shares.Clear();
+            _shares.AddRange(result.Items);
+            _error = null;
+        }
+        catch (BusinessException exception)
+        {
+            _shares.Clear();
+            _error = L[exception.Code ?? "CalendarNotAccessible"];
+        }
     }
 
     private async Task GrantAsync()
@@ -42,7 +65,7 @@ public partial class CalendarSharePanel
         _error = null;
         if (!Guid.TryParse(_userIdText, out var userId) || userId == Guid.Empty)
         {
-            _error = L["UserRequired"];
+            _error = L["InvalidShareUserId"];
             return;
         }
 
@@ -61,7 +84,14 @@ public partial class CalendarSharePanel
     private async Task RevokeAsync(CalendarShareDto share)
     {
         _error = null;
-        await CalendarShareAppService.RevokeAsync(CalendarId, share.Id);
-        await ReloadAsync();
+        try
+        {
+            await CalendarShareAppService.RevokeAsync(CalendarId, share.Id);
+            await ReloadAsync();
+        }
+        catch (BusinessException exception)
+        {
+            _error = L[exception.Code ?? "CalendarNotAccessible"];
+        }
     }
 }

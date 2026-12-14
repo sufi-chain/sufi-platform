@@ -28,6 +28,7 @@ public class FormCreatorTests
         {
             var schema = call.Arg<HooshvareRuntimeRequestDto>().ResponseSchema;
             call.Arg<HooshvareRuntimeRequestDto>().ProgressTurnId.ShouldBe(turnId);
+            call.Arg<HooshvareRuntimeRequestDto>().PersistChatSession.ShouldBe(true);
             schema.ShouldNotBeNull();
             schema.Name.ShouldBe("form_creator_reply");
             using var json = JsonDocument.Parse(schema.SchemaJson);
@@ -42,22 +43,46 @@ public class FormCreatorTests
             .ConverseAsync(new() { Message = "Design a form", PrepareProposal = prepareProposal, ProgressTurnId = turnId });
     }
 
-    [Theory]
-    [InlineData("length")]
-    [InlineData("content_filter")]
-    public async Task Incomplete_reply_is_rejected_even_when_it_contains_valid_json(string finishReason)
+    [Fact]
+    public async Task Length_truncated_reply_keeps_the_message_and_partial_proposal()
     {
         var runtime = Substitute.For<IHooshvareRuntimeAppService>();
         runtime.SendAsync(Arg.Any<HooshvareRuntimeRequestDto>(), Arg.Any<CancellationToken>())
             .Returns(new HooshvareRuntimeResultDto
             {
-                Message = "{\"message\":\"Ready\",\"proposal\":\"Partial proposal\"}", FinishReason = finishReason
+                Message = "{\"message\":\"Ready\",\"proposal\":\"Partial proposal\"}", FinishReason = "length"
+            });
+        var reply = await new AuthorizedCreator(runtime, Substitute.For<IFormDefinitionAppService>())
+            .ConverseAsync(new() { Message = "Prepare proposal", PrepareProposal = true });
+        reply.Message.ShouldBe("Ready");
+        reply.Proposal.ShouldBe("Partial proposal");
+    }
+
+    [Fact]
+    public async Task Truncated_json_keeps_the_message()
+    {
+        var runtime = Substitute.For<IHooshvareRuntimeAppService>();
+        runtime.SendAsync(Arg.Any<HooshvareRuntimeRequestDto>(), Arg.Any<CancellationToken>())
+            .Returns(new HooshvareRuntimeResultDto { Message = "```json\n{\"message\":\"Which fields?\"" });
+        var reply = await new AuthorizedCreator(runtime, Substitute.For<IFormDefinitionAppService>())
+            .ConverseAsync(new() { Message = "Prepare proposal", PrepareProposal = true });
+        reply.Message.ShouldBe("Which fields?");
+        reply.Proposal.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Content_filter_is_still_rejected()
+    {
+        var runtime = Substitute.For<IHooshvareRuntimeAppService>();
+        runtime.SendAsync(Arg.Any<HooshvareRuntimeRequestDto>(), Arg.Any<CancellationToken>())
+            .Returns(new HooshvareRuntimeResultDto
+            {
+                Message = "{\"message\":\"Ready\",\"proposal\":\"Partial proposal\"}", FinishReason = "content_filter"
             });
         var error = await Should.ThrowAsync<BusinessException>(() =>
             new AuthorizedCreator(runtime, Substitute.For<IFormDefinitionAppService>())
                 .ConverseAsync(new() { Message = "Prepare proposal", PrepareProposal = true }));
         error.Code.ShouldBe("SufiForms:CreatorInvalidReply");
-        await runtime.Received(1).SendAsync(Arg.Any<HooshvareRuntimeRequestDto>(), Arg.Any<CancellationToken>());
     }
 
     [Theory]
@@ -84,7 +109,6 @@ public class FormCreatorTests
     [InlineData("{\"proposal\":\"Unapproved form\"}")]
     [InlineData("{\"message\":\" \"}")]
     [InlineData("{\"message\":\"Ready\",\"proposal\":{\"fields\":[]}}")]
-    [InlineData("```json\n{\"message\":\"Ready\"")]
     [InlineData("Here is the form: {\"message\":\"Ready\"}")]
     [InlineData("Which fields should the form contain?")]
     [InlineData("I am 64, Display: unrelated fragments")]
@@ -103,22 +127,36 @@ public class FormCreatorTests
         await forms.DidNotReceiveWithAnyArgs().CreateAsync(default!);
     }
 
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task Reply_fields_cannot_exceed_the_next_request_limits(bool oversizedMessage)
+    [Fact]
+    public async Task Oversized_message_is_rejected()
     {
         var runtime = Substitute.For<IHooshvareRuntimeAppService>();
         runtime.SendAsync(Arg.Any<HooshvareRuntimeRequestDto>(), Arg.Any<CancellationToken>())
             .Returns(new HooshvareRuntimeResultDto { Message = JsonSerializer.Serialize(new
             {
-                message = oversizedMessage ? new string('x', 32001) : "Ready",
-                proposal = oversizedMessage ? null : new string('x', 32001)
+                message = new string('x', 32001),
+                proposal = (string?)null
             }) });
         var error = await Should.ThrowAsync<BusinessException>(() =>
             new AuthorizedCreator(runtime, Substitute.For<IFormDefinitionAppService>())
                 .ConverseAsync(new() { Message = "Prepare proposal" }));
         error.Code.ShouldBe("SufiForms:CreatorInvalidReply");
+    }
+
+    [Fact]
+    public async Task Oversized_proposal_is_trimmed_instead_of_failing_the_turn()
+    {
+        var runtime = Substitute.For<IHooshvareRuntimeAppService>();
+        runtime.SendAsync(Arg.Any<HooshvareRuntimeRequestDto>(), Arg.Any<CancellationToken>())
+            .Returns(new HooshvareRuntimeResultDto { Message = JsonSerializer.Serialize(new
+            {
+                message = "Ready",
+                proposal = new string('x', 32001)
+            }) });
+        var reply = await new AuthorizedCreator(runtime, Substitute.For<IFormDefinitionAppService>())
+            .ConverseAsync(new() { Message = "Prepare proposal" });
+        reply.Message.ShouldBe("Ready");
+        reply.Proposal!.Length.ShouldBe(32000);
     }
 
     [Fact]

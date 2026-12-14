@@ -253,6 +253,65 @@ public class InvoiceExternalReferenceTenantFilterTests
             (await invoices.GetByExternalReferenceAsync(ExternalReference)).ShouldNotBeNull();
         }
     }
+
+    [Fact]
+    public async Task EnsureIssued_from_the_host_is_visible_on_the_owner_customer_list()
+    {
+        var currentTenant = GetRequiredService<ICurrentTenant>();
+        var invoices = GetRequiredService<IInvoiceIntegrationService>();
+        var repository = GetRequiredService<IInvoiceRepository>();
+        var otherCustomer = Guid.Parse("dddddddd-dddd-dddd-dddd-dddddddddddd");
+        var due = new DateTime(2026, 12, 20, 0, 0, 0, DateTimeKind.Utc);
+
+        EnsureIssuedInvoiceResultDto issued;
+        using (currentTenant.Change(null))
+        {
+            issued = await invoices.EnsureIssuedAsync(new EnsureIssuedInvoiceDto
+            {
+                TenantId = TenantA,
+                CustomerUserId = CustomerId,
+                CurrencyCode = "IRR",
+                Description = "Scale renewal",
+                ExternalReference = "SufiSaas:Subscription:visibility",
+                DueDate = due,
+                LineItems =
+                [
+                    new CreateInvoiceLineItemDto
+                    {
+                        Description = "Scale",
+                        Quantity = 1,
+                        UnitPrice = 29m,
+                        TaxRate = 0m
+                    }
+                ]
+            });
+        }
+
+        using (currentTenant.Change(TenantA))
+        {
+            var mine = await repository.GetListAsync(CustomerId, null, null, null, 0, 20, null);
+            mine.ShouldContain(invoice => invoice.Id == issued.InvoiceId);
+            var someoneElse = await repository.GetListAsync(otherCustomer, null, null, null, 0, 20, null);
+            someoneElse.ShouldNotContain(invoice => invoice.Id == issued.InvoiceId);
+            var lookup = await invoices.GetByIdAsync(issued.InvoiceId);
+            lookup.ShouldNotBeNull();
+            lookup!.TenantId.ShouldBe(TenantA);
+            lookup.CustomerUserId.ShouldBe(CustomerId);
+            lookup.DueDate.ShouldBe(due);
+        }
+
+        using (currentTenant.Change(TenantB))
+        {
+            (await repository.GetListAsync(CustomerId, null, null, null, 0, 20, null))
+                .ShouldNotContain(invoice => invoice.Id == issued.InvoiceId);
+        }
+
+        using (currentTenant.Change(null))
+        {
+            (await repository.GetListAsync(CustomerId, null, null, null, 0, 20, null))
+                .ShouldNotContain(invoice => invoice.Id == issued.InvoiceId);
+        }
+    }
 }
 
 [DependsOn(

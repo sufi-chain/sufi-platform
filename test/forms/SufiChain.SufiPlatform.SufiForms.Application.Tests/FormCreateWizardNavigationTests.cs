@@ -67,7 +67,7 @@ public class FormCreateWizardNavigationTests
 
         var capabilities = Substitute.For<IChatComposerCapabilitiesAppService>();
 
-        capabilities.GetAsync(sessionId).Returns(new ChatComposerCapabilitiesDto
+        capabilities.GetAsync(Arg.Any<Guid?>()).Returns(new ChatComposerCapabilitiesDto
 
         {
 
@@ -85,13 +85,19 @@ public class FormCreateWizardNavigationTests
 
 
 
-        wizard.SessionId.ShouldBe(sessionId);
+        wizard.SessionId.ShouldBeNull();
 
         wizard.Settings!.WorkspaceId.ShouldBe(workspaceId);
 
         wizard.Capabilities!.CanRecordVoice.ShouldBe(audio && platformEnabled);
 
         wizard.Capabilities.CanAttachFiles.ShouldBe(attachments && platformEnabled);
+
+        await creator.DidNotReceive().CreateComposerSessionAsync();
+
+        await wizard.InvokeEnsureSessionAsync();
+
+        wizard.SessionId.ShouldBe(sessionId);
 
         await creator.Received(1).CreateComposerSessionAsync();
 
@@ -541,6 +547,8 @@ public class FormCreateWizardNavigationTests
         public int CurrentStep => Step;
 
         public Guid? SessionId => ComposerSessionId;
+
+        public Task InvokeEnsureSessionAsync() => EnsureComposerSessionForTurnAsync();
 
         public ChatComposerCapabilitiesDto? Capabilities => Messenger.ComposerCapabilities;
 

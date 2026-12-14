@@ -138,6 +138,40 @@ public class KBEditorAiModeratorAppService : SufiApplicationService, IKBEditorAi
 
 
 
+    public virtual async Task<EditorAiSessionDto?> FindAssistantSessionAsync(Guid articleId)
+
+    {
+
+        var article = await _articleRepository.GetAsync(articleId, includeDetails: true);
+
+        await HelpDeskProjectAccessLookup.EnsureAsync(LazyServiceProvider, article.ProjectId);
+
+        var binding = await ResolveEditorBindingAsync(article.ProjectId);
+
+        var links = await _conversationLinkAppService.GetByEntityAsync(LinkedEntityType, articleId);
+
+        var primaryLink = links.FirstOrDefault(x => string.Equals(x.LinkRole, LinkRole, StringComparison.OrdinalIgnoreCase))
+
+            ?? links.FirstOrDefault();
+
+        if (primaryLink == null)
+
+        {
+
+            return null;
+
+        }
+
+
+
+        var existingSession = await _chatIntegrationService.GetSessionAsync(primaryLink.SessionId);
+
+        return await MapSessionAsync(existingSession, article.Id, article.ProjectId, ResolveSessionBinding(existingSession, article.ProjectId) ?? binding);
+
+    }
+
+
+
     public virtual async Task<EditorAiSessionDto> GetOrCreateAssistantSessionAsync(Guid articleId)
 
     {

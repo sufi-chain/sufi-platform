@@ -61,6 +61,7 @@
         <ChildContent>
             <SbDataGrid TItem="CalendarDto" @ref="_gridRef" ItemsProvider="LoadCalendarsDataAsync" Loading="IsOperationLoading(LoadingKeys.LoadCalendars)" Striped="true" Hoverable="true" PageIndex="PageIndex" PageSize="PageSize" TotalCount="TotalCount" PageIndexChanged="OnPageIndexChangedAsync" PageSizeChanged="OnPageSizeChangedAsync" KeySelector="@(item => item.Id.ToString())"
                         ShowFilterRow="true"
+                        OptionLocalizer="@L"
                         ShowColumnChooser="true"
                         SelectionMode="SbSelectionMode.MultipleRows">
                 <EmptyTemplate>
@@ -272,7 +273,7 @@
                     </SbStack>
                 </SbTab>
                 <SbTab Label="@L["ShareCalendar"]">
-                    <CalendarSharePanel CalendarId="EditingCalendarId" />
+                    <CalendarSharePanel CalendarId="EditingCalendarId" OwnerUserId="EditingCalendar.OwnerUserId" />
                 </SbTab>
             }
         </SbTabs>

@@ -51,18 +51,8 @@ public partial class SettingsModal : SettingsComponentBase
         {
             using (await SettingComponentAuthorizationScope.EnterAsync(AuthenticationStateProvider, PrincipalAccessor))
             {
-                var context = new SettingComponentCreationContext(ServiceProvider);
-
-                foreach (var contributor in Options.Value.Contributors)
-                {
-                    if (await contributor.CheckPermissionsAsync(context))
-                    {
-                        await contributor.ConfigureAsync(context);
-                    }
-                }
-
-                context.Normalize();
-                _groups = context.Groups;
+                var groups = await SettingsGroupCatalog.LoadAsync(Options.Value.Contributors, ServiceProvider);
+                _groups = groups.ToList();
             }
 
             // Select first tab if not already selected

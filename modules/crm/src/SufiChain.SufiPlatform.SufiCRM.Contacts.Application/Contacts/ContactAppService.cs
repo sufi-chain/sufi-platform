@@ -102,6 +102,7 @@ public class ContactAppService : SufiApplicationService, IContactAppService
     public virtual async Task<ContactDto> CreateAsync(CreateUpdateContactDto input)
     {
         EnsureDisplayName(input);
+        EnsureContactChannels(input);
         await AssertNotOverContactLimitAsync();
         var contact = MapToEntity(input, GuidGenerator.Create(), CurrentTenant.Id);
         await ContactRepository.InsertAsync(contact, autoSave: true);
@@ -135,6 +136,7 @@ public class ContactAppService : SufiApplicationService, IContactAppService
     public virtual async Task<ContactDto> UpdateAsync(Guid id, CreateUpdateContactDto input)
     {
         EnsureDisplayName(input);
+        EnsureContactChannels(input);
         var contact = await ContactRepository.GetAsync(id);
         contact.SetNames(input.DisplayName, input.FirstName, input.Surname);
         contact.SetContactInfo(input.Email, input.PhoneNumber);
@@ -312,6 +314,33 @@ public class ContactAppService : SufiApplicationService, IContactAppService
     private void EnsureDisplayName(CreateUpdateContactDto input)
     {
         EnsureDisplayName(input, L["DisplayNameRequired"].Value);
+    }
+
+    public static void EnsureContactChannels(
+        CreateUpdateContactDto input,
+        string invalidEmail,
+        string invalidPhone)
+    {
+        if (!ContactInput.IsEmail(input.Email))
+        {
+            throw new AbpValidationException(invalidEmail, new List<ValidationResult>
+            {
+                new(invalidEmail, new[] { nameof(CreateUpdateContactDto.Email) })
+            });
+        }
+
+        if (!ContactInput.IsPhone(input.PhoneNumber))
+        {
+            throw new AbpValidationException(invalidPhone, new List<ValidationResult>
+            {
+                new(invalidPhone, new[] { nameof(CreateUpdateContactDto.PhoneNumber) })
+            });
+        }
+    }
+
+    private void EnsureContactChannels(CreateUpdateContactDto input)
+    {
+        EnsureContactChannels(input, L["InvalidEmail"].Value, L["InvalidPhone"].Value);
     }
 
    protected virtual ContactDto MapToDto(Contact contact)

@@ -320,13 +320,13 @@ public partial class ShortLinkManagementBase : ShortLinksComponentBase
             await JsRuntime.InvokeVoidAsync("navigator.clipboard.writeText", fullShortUrl);
             if (showSuccessMessage)
             {
-                await Message.SuccessAsync(L["LinkCopiedToClipboard"]);
+                await Notify.SuccessAsync(L["LinkCopiedToClipboard"]);
             }
         }
         catch (Exception exception)
         {
             Logger.LogDebug(exception, "Clipboard write failed for a short link.");
-            await Message.WarnAsync(L["FailedToCopyLink"]);
+            await Notify.WarnAsync(L["FailedToCopyLink"]);
         }
     }
 
