@@ -25,6 +25,8 @@ public class DefaultAiWorkspaceSeeder : IDefaultAiWorkspaceSeeder
     protected AIOptions AIOptions { get; }
     protected ILogger<DefaultAiWorkspaceSeeder> Logger { get; }
 
+    private bool _softDeletedDefaultHeld;
+
     public DefaultAiWorkspaceSeeder(
         IWorkspaceRepository workspaceRepository,
         IWorkspaceAssignmentRepository workspaceAssignmentRepository,
@@ -83,10 +85,16 @@ public class DefaultAiWorkspaceSeeder : IDefaultAiWorkspaceSeeder
             ? AIWorkspaceNames.Default
             : seed.Name.Trim();
 
+        _softDeletedDefaultHeld = false;
         var existing = await FindDefaultWorkspaceAsync(workspaceName, cancellationToken);
         if (existing != null)
         {
             return await FinalizeExistingAsync(existing, seed, workspaceName, cancellationToken);
+        }
+
+        if (_softDeletedDefaultHeld && !CurrentTenant.Id.HasValue)
+        {
+            return null;
         }
 
         // Tenants never own a seeded default workspace. They inherit the host default
@@ -204,7 +212,11 @@ public class DefaultAiWorkspaceSeeder : IDefaultAiWorkspaceSeeder
                 return raced.Id;
             }
 
-            throw;
+            Logger.LogWarning(
+                "Default AI workspace '{WorkspaceName}' for tenant {TenantId} stays absent because a soft-deleted row still holds that name. It was not restored.",
+                workspaceName,
+                tenantId);
+            return null;
         }
     }
 
@@ -246,7 +258,11 @@ public class DefaultAiWorkspaceSeeder : IDefaultAiWorkspaceSeeder
                 return raced.Id;
             }
 
-            throw;
+            Logger.LogWarning(
+                "Default AI workspace '{WorkspaceName}' for tenant {TenantId} stays absent because a soft-deleted row still holds that name. It was not restored.",
+                workspaceName,
+                CurrentTenant.Id);
+            return null;
         }
 
         Logger.LogInformation(
@@ -321,18 +337,13 @@ public class DefaultAiWorkspaceSeeder : IDefaultAiWorkspaceSeeder
             return existing;
         }
 
-        ObjectHelper.TrySetProperty(existing, x => x.IsDeleted, () => false);
-        ObjectHelper.TrySetProperty(existing, x => x.DeleterId, () => (Guid?)null);
-        ObjectHelper.TrySetProperty(existing, x => x.DeletionTime, () => (DateTime?)null);
-        await WorkspaceRepository.UpdateAsync(existing, autoSave: true, cancellationToken);
-
-        Logger.LogInformation(
-            "Restored soft-deleted default AI workspace '{WorkspaceName}' ({WorkspaceId}) for tenant {TenantId}.",
+        _softDeletedDefaultHeld = true;
+        Logger.LogWarning(
+            "Soft-deleted default AI workspace '{WorkspaceName}' ({WorkspaceId}) for tenant {TenantId} stays deleted. The inherited host workspace is used instead.",
             workspaceName,
             existing.Id,
             CurrentTenant.Id);
-
-        return existing;
+        return null;
     }
 
     /// <summary>

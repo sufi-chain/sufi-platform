@@ -221,6 +221,8 @@ public class ChatAssistantMessageHandler :
 
     protected IChatAiEnablement AiEnablement { get; }
 
+    protected bool HandlesAgentTurns { get; }
+
 
 
     public ChatAssistantMessageHandler(
@@ -339,6 +341,8 @@ public class ChatAssistantMessageHandler :
 
         AiEnablement = serviceProvider.GetRequiredService<IChatAiEnablement>();
 
+        HandlesAgentTurns = ChatAgentTurnHost.HandlesTurns(serviceProvider);
+
         ChatAgentOrchestrator = serviceProvider.GetService<IChatAgentOrchestratorAppService>();
 
         HooshvareLocalizer = serviceProvider.GetRequiredService<IStringLocalizer<AIHooshvareResource>>();
@@ -360,6 +364,22 @@ public class ChatAssistantMessageHandler :
         Logger.LogDebug("Chat assistant message event received. MessageId={MessageId}, SessionId={SessionId}, SenderKind={SenderKind}",
 
             eventData.MessageId, eventData.SessionId, eventData.SenderKind);
+
+
+
+        if (!HandlesAgentTurns)
+
+        {
+
+            Logger.LogDebug(
+
+                "This host does not handle chat-agent turns. MessageId={MessageId}",
+
+                eventData.MessageId);
+
+            return Task.CompletedTask;
+
+        }
 
 
 
