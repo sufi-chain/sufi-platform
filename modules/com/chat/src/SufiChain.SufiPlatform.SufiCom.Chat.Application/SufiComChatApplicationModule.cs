@@ -6,6 +6,7 @@ using SufiChain.SufiPlatform.SufiCom.Chat.Configuration;
 using SufiChain.SufiPlatform.SufiCom.Chat.Contacts;
 using SufiChain.SufiPlatform.SufiCom.Chat.Integration;
 using SufiChain.SufiPlatform.SufiCom.Chat.Mapping;
+using SufiChain.SufiPlatform.SufiCom.Chat.Sessions;
 using SufiChain.SufiPlatform.SufiAI;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare;
 using SufiChain.SufiPlatform.Ddd;
@@ -13,6 +14,8 @@ using SufiChain.SufiPlatform.FileManager.Configuration;
 using SufiChain.SufiPlatform.Identity;
 using SufiChain.SufiPlatform.Settings;
 using SufiChain.SufiPlatform.Localization;
+using Volo.Abp;
+using Volo.Abp.BackgroundWorkers;
 using Volo.Abp.Modularity;
 using SufiChain.SufiPlatform.SufiCom.Channels;
 
@@ -56,5 +59,10 @@ public class SufiComChatApplicationModule : AbpModule
 
         context.Services.AddMapperlyObjectMapper<SufiComChatApplicationModule>();
         context.Services.AddTransient<ChatApplicationMapper>();
+    }
+
+    public override async Task OnApplicationInitializationAsync(ApplicationInitializationContext context)
+    {
+        await context.AddBackgroundWorkerAsync<EmptyAssistantSessionSweepWorker>();
     }
 }

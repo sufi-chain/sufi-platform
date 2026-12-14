@@ -426,6 +426,14 @@
 
     "FilterSessions": "Filtrar sesiones",
 
+    "EmptyAssistantSessions:Close": "Cerrar sesiones de asistente vacías",
+
+    "EmptyAssistantSessions:Confirm": "¿Cerrar {0} sesiones de asistente vacías que no tienen mensajes?",
+
+    "EmptyAssistantSessions:Closed": "Se cerraron {0} sesiones de asistente vacías.",
+
+    "EmptyAssistantSessions:None": "No hay sesiones de asistente vacías para cerrar.",
+
     "Filter:All": "Todas",
 
     "Untitled": "(sin título)",

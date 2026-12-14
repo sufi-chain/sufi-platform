@@ -10,6 +10,15 @@
         <StartIcon><SbIcon Name="refresh" Size="SbSize.Sm" /></StartIcon>
         <ChildContent>@L["Refresh"]</ChildContent>
     </SbButton>
+    @if (CurrentTenant.Id == null)
+    {
+        <SbButton Variant="SbButtonVariant.Outline"
+                  Size="SbSize.Sm"
+                  OnClick="CloseEmptyAssistantSessionsAsync"
+                  Disabled="@IsOperationLoading(LoadingKeys.CloseEmpty)">
+            <ChildContent>@L["EmptyAssistantSessions:Close"]</ChildContent>
+        </SbButton>
+    }
 </SufiPageToolbar>
 
 <SbStack Gap="3">

@@ -5,6 +5,9 @@ public static class ChatSettingNames
     public static class General
     {
         public const string EnableFileAttachments = "Chat.General.EnableFileAttachments";
+
+        /// <summary>Open assistant sessions with no messages older than this many minutes are closed. Default 60.</summary>
+        public const string EmptyAssistantSessionMinutes = "Chat.General.EmptyAssistantSessionMinutes";
     }
 
     public static class Attachments

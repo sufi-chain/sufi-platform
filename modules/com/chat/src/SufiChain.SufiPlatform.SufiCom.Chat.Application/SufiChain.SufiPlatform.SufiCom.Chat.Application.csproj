@@ -9,6 +9,7 @@
     <ProjectReference Include="..\..\..\..\..\framework\SufiChain.SufiPlatform.Features\SufiChain.SufiPlatform.Features.csproj" />
     <ProjectReference Include="..\..\..\..\features\src\SufiChain.SufiPlatform.Features.Domain\SufiChain.SufiPlatform.Features.Domain.csproj" />
     <PackageReference Include="Volo.Abp.Mapperly" Version="$(AbpVersion)" />
+    <PackageReference Include="Volo.Abp.BackgroundWorkers" Version="$(AbpVersion)" />
     <PackageReference Include="Volo.Abp.DistributedLocking.Abstractions" Version="$(AbpVersion)" />
     <ProjectReference Include="..\..\..\..\..\framework\SufiChain.SufiPlatform.SufiAI.Abstractions\SufiChain.SufiPlatform.SufiAI.Abstractions.csproj" />
     <ProjectReference Include="..\..\..\..\ai\src\SufiChain.SufiPlatform.SufiAI.Domain.Shared\SufiChain.SufiPlatform.SufiAI.Domain.Shared.csproj" />
@@ -30,6 +31,7 @@
     <ProjectReference Include="..\..\..\..\crm\src\SufiChain.SufiPlatform.SufiCRM.Contacts.Application.Contracts\SufiChain.SufiPlatform.SufiCRM.Contacts.Application.Contracts.csproj" />
 
     <ProjectReference Include="..\SufiChain.SufiPlatform.SufiCom.Chat.Domain\SufiChain.SufiPlatform.SufiCom.Chat.Domain.csproj" />
+    <ProjectReference Include="..\..\..\..\tenants\src\SufiChain.SufiPlatform.Tenants.Domain\SufiChain.SufiPlatform.Tenants.Domain.csproj" />
     <ProjectReference Include="..\..\..\chat-bot\src\SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain\SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain.csproj" />
     <ProjectReference Include="..\..\..\..\ai-hooshvare\src\SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain\SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.csproj" />
     <ProjectReference Include="..\..\..\..\ai-hooshvare\src\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts.csproj" />

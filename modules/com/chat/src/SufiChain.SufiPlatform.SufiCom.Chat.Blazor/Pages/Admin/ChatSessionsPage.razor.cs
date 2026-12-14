@@ -15,10 +15,14 @@ public partial class ChatSessionsPage : ChatComponentBase
     private static class LoadingKeys
     {
         public const string LoadSessions = "load-sessions";
+        public const string CloseEmpty = "close-empty";
     }
 
     [Inject]
     protected IChatSessionAppService SessionAppService { get; set; } = default!;
+
+    [Inject]
+    protected IEmptyAssistantSessionAppService EmptyAssistantSessions { get; set; } = default!;
 
     [Inject]
     protected NavigationManager NavigationManager { get; set; } = default!;
@@ -89,6 +93,28 @@ public partial class ChatSessionsPage : ChatComponentBase
     {
         PageIndex = 0;
         return RefreshGridAsync();
+    }
+
+    protected virtual async Task CloseEmptyAssistantSessionsAsync()
+    {
+        var count = await EmptyAssistantSessions.PreviewAsync();
+        if (count == 0)
+        {
+            await Message.InfoAsync(L["EmptyAssistantSessions:None"]);
+            return;
+        }
+
+        if (!await Message.ConfirmAsync(L["EmptyAssistantSessions:Confirm", count]))
+        {
+            return;
+        }
+
+        await ExecuteWithLoadingAsync(async () =>
+        {
+            var closed = await EmptyAssistantSessions.CloseAsync();
+            await Message.SuccessAsync(L["EmptyAssistantSessions:Closed", closed]);
+            await RefreshGridAsync();
+        }, LoadingKeys.CloseEmpty);
     }
 
     protected virtual async Task OnStatusFilterChangedAsync(ChatSessionStatus? value)
