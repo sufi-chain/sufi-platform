@@ -231,6 +231,7 @@ public class AIToolChatExecutor : IAIToolChatExecutor, ITransientDependency
                 }
             }
             Logger.LogWarning(
+                exception,
                 "AI tool turn failed. BufferedStream={BufferedStream}, ToolCalls={ToolCalls}, ToolResults={ToolResults}, UnmatchedResults={UnmatchedResults}, PendingCalls={PendingCalls}, ElapsedMs={ElapsedMs}, ExceptionType={ExceptionType}, CallerCancelled={CallerCancelled}",
                 request.BufferStreamingResponse, callCount, resultCount, unmatchedResults, pendingCalls.Count,
                 stopwatch.ElapsedMilliseconds, exception.GetType().Name, cancellationToken.IsCancellationRequested);

@@ -333,6 +333,7 @@
     "Chat:MessageContentRequired": "Message content is required.",
     "Chat:MessageSendFailed": "Failed to send message. Please try again.",
     "Chat:AiReplyFailed": "Sorry, I couldn't generate a reply right now. Please try again in a moment.",
+    "Chat:AiProviderFailed": "The AI provider failed and the reply was not sent. The failure is in the server log.",
     "Chat:AgentNeedsToolCallingModel": "The chat agent needs a model that supports tool calling. Ask an administrator to add one to this workspace.",
     "Chat:AiReplyTimedOut": "The assistant stopped this reply because it went quiet for too long. Please try again.",
     "Chat:ReadOnlyAccess": "Read-only access",
@@ -358,7 +359,7 @@
     "Settings:Chat:ResponseWait": "AI response wait (seconds)",
     "Settings:Chat:ResponseWait:Hint": "How long the messenger shows that the assistant is still working. This does not stop the reply.",
     "Settings:Chat:TurnTimeout": "Assistant turn limit (seconds)",
-    "Settings:Chat:TurnTimeout:Hint": "Zero means no total limit. The turn ends when you stop it, the session closes, or the app shuts down.",
+    "Settings:Chat:TurnTimeout:Hint": "Maximum seconds for one assistant reply. Zero means no total limit. The turn ends when you stop it, the session closes, or the app shuts down.",
     "Settings:Chat:TypingTtl": "Typing indicator lifetime (seconds)",
     "Settings:Chat:PresenceTtl": "Presence lifetime (seconds)"  }
 }

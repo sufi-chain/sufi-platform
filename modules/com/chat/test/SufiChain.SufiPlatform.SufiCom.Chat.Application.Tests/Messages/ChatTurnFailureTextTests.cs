@@ -1,4 +1,5 @@
 using SufiChain.SufiPlatform.SufiAI;
+using SufiChain.SufiPlatform.SufiAI.Hooshvare;
 using SufiChain.SufiPlatform.SufiCom.Chat.Messages;
 using Volo.Abp;
 using Xunit;
@@ -29,6 +30,17 @@ public class ChatTurnFailureTextTests
 
         Assert.Equal(code, key);
         Assert.StartsWith("AI:", key, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void An_invalid_provider_response_is_a_visible_provider_failure()
+    {
+        var key = ChatTurnFailureText.LocalizationKey(
+            new BusinessException(AIHooshvareErrorCodes.McpProviderResponseInvalid),
+            isAvailability: true);
+
+        Assert.Equal("Chat:AiProviderFailed", key);
+        Assert.NotEqual("Chat:AiUnavailable", key);
     }
 
     [Fact]

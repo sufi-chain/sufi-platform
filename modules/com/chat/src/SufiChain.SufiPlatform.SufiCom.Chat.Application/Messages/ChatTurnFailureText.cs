@@ -1,4 +1,5 @@
 using SufiChain.SufiPlatform.SufiAI;
+using SufiChain.SufiPlatform.SufiAI.Hooshvare;
 using Volo.Abp;
 
 namespace SufiChain.SufiPlatform.SufiCom.Chat.Messages;
@@ -13,7 +14,9 @@ public static class ChatTurnFailureText
     {
         if (exception is BusinessException business && IsProviderFailure(business.Code))
         {
-            return business.Code!;
+            return business.Code == AIHooshvareErrorCodes.McpProviderResponseInvalid
+                ? "Chat:AiProviderFailed"
+                : business.Code!;
         }
 
         if (isAccessDenied)
@@ -34,5 +37,6 @@ public static class ChatTurnFailureText
             or AIErrorCodes.ProviderRateLimited
             or AIErrorCodes.ProviderUnavailable
             or AIErrorCodes.ProviderRequestFailed
-            or AIErrorCodes.ProviderRequestFailedBrief;
+            or AIErrorCodes.ProviderRequestFailedBrief
+            or AIHooshvareErrorCodes.McpProviderResponseInvalid;
 }

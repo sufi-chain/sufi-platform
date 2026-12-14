@@ -1062,8 +1062,6 @@ public class ChatAssistantMessageHandler :
 
                || businessException.Code == AIHooshvareErrorCodes.WorkspaceRequired
 
-               || businessException.Code == AIHooshvareErrorCodes.McpProviderResponseInvalid
-
                || businessException.Code == AIHooshvareErrorCodes.McpRequiresChatCompletions
 
                || businessException.Code == AIHooshvareErrorCodes.McpProviderNotSupported
