@@ -10,6 +10,7 @@ using Microsoft.Extensions.Localization;
 using NSubstitute;
 using Shouldly;
 using SufiChain.SufiBlazor.Localization;
+using SufiChain.SufiPlatform.Testing;
 using ChannelsPage = global::SufiChain.SufiPlatform.SufiCom.Blazor.Pages.Admin.Channels;
 using SufiChain.SufiPlatform.SufiCom.BusinessChannels;
 using SufiChain.SufiPlatform.SufiCom.Connections;
@@ -73,20 +74,19 @@ public class SecretFieldPasswordRenderTests : BunitContext
     [Fact]
     public void Email_ticket_and_telegram_secret_fields_use_the_password_type()
     {
-        var root = FindWorkspaceRoot();
-        AssertPasswordField(root, Path.Combine("modules", "suficom", "src", "SufiChain.SufiPlatform.SufiCom.Blazor", "Pages", "Admin", "EmailChannelConfiguration.razor"), "EmailConnector:InboundPassword");
-        AssertPasswordField(root, Path.Combine("modules", "suficom", "src", "SufiChain.SufiPlatform.SufiCom.Blazor", "Pages", "Admin", "EmailChannelConfiguration.razor"), "EmailConnector:SmtpPassword");
-        AssertPasswordField(root, Path.Combine("modules", "suficom", "src", "SufiChain.SufiPlatform.SufiCom.Blazor", "Pages", "Admin", "TicketEmailConfiguration.razor"), "EmailConnector:InboundPassword");
-        AssertPasswordField(root, Path.Combine("modules", "suficom", "src", "SufiChain.SufiPlatform.SufiCom.Blazor", "Pages", "Admin", "TicketEmailConfiguration.razor"), "EmailConnector:SmtpPassword");
-        AssertPasswordField(root, Path.Combine("modules", "suficom", "src", "SufiChain.SufiPlatform.SufiCom.Blazor", "Pages", "Admin", "TelegramConnections.razor"), "TelegramConnections:Password");
-        AssertPasswordField(root, Path.Combine("modules", "suficom", "chat-bot", "src", "SufiChain.SufiPlatform.SufiCom.Chat.Bot.Blazor", "Pages", "Admin", "BotChannelsPage.razor"), "Field:Secret");
-        AssertPasswordField(root, Path.Combine("modules", "suficom", "chat-bot", "src", "SufiChain.SufiPlatform.SufiCom.Chat.Bot.Blazor", "Pages", "Admin", "BotChannelsPage.razor"), "Field:BotToken");
+        AssertPasswordField(ComPath("src/SufiChain.SufiPlatform.SufiCom.Blazor/Pages/Admin/EmailChannelConfiguration.razor"), "EmailConnector:InboundPassword");
+        AssertPasswordField(ComPath("src/SufiChain.SufiPlatform.SufiCom.Blazor/Pages/Admin/EmailChannelConfiguration.razor"), "EmailConnector:SmtpPassword");
+        AssertPasswordField(ComPath("src/SufiChain.SufiPlatform.SufiCom.Blazor/Pages/Admin/TicketEmailConfiguration.razor"), "EmailConnector:InboundPassword");
+        AssertPasswordField(ComPath("src/SufiChain.SufiPlatform.SufiCom.Blazor/Pages/Admin/TicketEmailConfiguration.razor"), "EmailConnector:SmtpPassword");
+        AssertPasswordField(ComPath("src/SufiChain.SufiPlatform.SufiCom.Blazor/Pages/Admin/TelegramConnections.razor"), "TelegramConnections:Password");
+        AssertPasswordField(ComPath("chat-bot/src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Blazor/Pages/Admin/BotChannelsPage.razor"), "Field:Secret");
+        AssertPasswordField(ComPath("chat-bot/src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Blazor/Pages/Admin/BotChannelsPage.razor"), "Field:BotToken");
     }
 
     [Fact]
     public void No_razor_file_passes_InputType_to_SbTextField()
     {
-        var root = FindWorkspaceRoot();
+        var root = SourceTree.ChainRoot ?? SourceTree.PlatformRoot;
         var hits = new List<string>();
         foreach (var file in Directory.EnumerateFiles(root, "*.razor", SearchOption.AllDirectories))
         {
@@ -106,22 +106,25 @@ public class SecretFieldPasswordRenderTests : BunitContext
         }
 
         hits.ShouldBeEmpty();
-        File.ReadAllText(Path.Combine(
-                root,
-                "modules",
-                "suficom",
-                "chat-bot",
-                "src",
-                "SufiChain.SufiPlatform.SufiCom.Chat.Bot.Blazor",
-                "Pages",
-                "Admin",
-                "BotChannelsPage.razor"))
+        File.ReadAllText(ComPath(
+                "chat-bot/src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Blazor/Pages/Admin/BotChannelsPage.razor"))
             .ShouldContain("Type=\"password\"");
     }
 
-    private static void AssertPasswordField(string root, string relativePath, string label)
+    private static string ComPath(string relativeUnderCom)
     {
-        var text = File.ReadAllText(Path.Combine(root, relativePath));
+        var renamed = SourceTree.PlatformPath("modules/com/" + relativeUnderCom);
+        if (File.Exists(renamed))
+        {
+            return renamed;
+        }
+
+        return SourceTree.PlatformPath("modules/suficom/" + relativeUnderCom);
+    }
+
+    private static void AssertPasswordField(string path, string label)
+    {
+        var text = File.ReadAllText(path);
         var labelAt = text.IndexOf(label, StringComparison.Ordinal);
         labelAt.ShouldBeGreaterThanOrEqualTo(0);
         var tagStart = text.LastIndexOf("<SbTextField", labelAt, StringComparison.Ordinal);
@@ -138,24 +141,6 @@ public class SecretFieldPasswordRenderTests : BunitContext
             .Single(wrapper => wrapper.TextContent.Contains(label, StringComparison.Ordinal));
         field.QuerySelector("input")!.GetAttribute("type").ShouldBe("password");
         field.QuerySelector("input")!.GetAttribute("autocomplete").ShouldBe("new-password");
-    }
-
-    private static string FindWorkspaceRoot()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null)
-        {
-            if (Directory.Exists(Path.Combine(dir.FullName, "modules"))
-                && Directory.Exists(Path.Combine(dir.FullName, "sufi-platform"))
-                && Directory.Exists(Path.Combine(dir.FullName, "independent-projects")))
-            {
-                return dir.FullName;
-            }
-
-            dir = dir.Parent;
-        }
-
-        throw new DirectoryNotFoundException("Workspace root was not found from the test output directory.");
     }
 
     private sealed class PageLayoutStub : IPageLayout
