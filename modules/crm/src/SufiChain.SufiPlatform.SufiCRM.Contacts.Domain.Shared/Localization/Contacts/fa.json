@@ -112,7 +112,7 @@
     "SufiChain.SufiPlatform.SufiCRM.Contacts:InvitationRevoked": "این لینک دعوت دیگر فعال نیست.",
     "SufiChain.SufiPlatform.SufiCRM.Contacts:OnboardingRateLimited": "تلاش‌های ثبت‌نام بیش از حد مجاز است. کمی صبر کنید و دوباره امتحان کنید.",
     "SufiChain.SufiPlatform.SufiCRM.Contacts:OnboardingOtpNotVerified": "لطفاً ابتدا کدی را که به تلفن شما ارسال شد تأیید کنید.",
-    "SufiChain.SufiPlatform.SufiCRM.Contacts:OnboardingUserNotRegistered": "لطفاً ابتدا ثبت‌نام را در همین گفتگو کامل کنید.",
+    "SufiChain.SufiPlatform.SufiCRM.Contacts:OnboardingUserNotRegistered": "لطفاً ابتدا ثبت‌نام را در همین گفت‌وگو کامل کنید.",
     "SufiChain.SufiPlatform.SufiCRM.Contacts:InvitationAlreadyOnboarded": "این مخاطب مراحل خوش‌آمدگویی را تکمیل کرده است.",
     "SufiChain.SufiPlatform.SufiCRM.Contacts:PhoneNumberRequired": "برای ارسال دعوت شماره موبایل الزامی است.",
     "SufiChain.SufiPlatform.SufiCRM.Contacts:InvitationPublicOriginMissing": "نشانی عمومی سایت برای پیوند دعوت پیکربندی نشده است.",
@@ -123,7 +123,7 @@
     "Feature:SufiCRM.OnboardingHooshvare": "هوشواره راه‌اندازی",
     "Feature:SufiCRM.MaxContacts": "حداکثر مخاطب‌ها",
     "Feature:SufiCRM.MaxInvitationsPerMonth": "دعوت‌نامه در ماه",
-    "Feature:SufiCRM.ChannelSenderMatch": "تطبیق فرستنده گفتگو با مخاطب",
+    "Feature:SufiCRM.ChannelSenderMatch": "تطبیق فرستنده گفت‌وگو با مخاطب",
     "Feature:SufiCRM.ChannelSenderMatch.Description": "وقتی پیام تلگرام یا ایمیل می‌رسد، فرستنده با یک مخاطب موجود تطبیق داده می‌شود یا مخاطب تازه ساخته می‌شود.",
     "SettingsSection:Invitation:Description": "نحوه ارسال دعوت مخاطب و صندوقی که آن را می‌پذیرد."
   }

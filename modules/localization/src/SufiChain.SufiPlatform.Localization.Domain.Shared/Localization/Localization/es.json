@@ -21,6 +21,7 @@
     "DefaultCulture": "Cultura predeterminada",
     "IsEnabled": "Habilitado",
     "Filter": "Filtro",
+    "ClearFilters": "Borrar filtros",
     "SearchKeyOrValue": "Buscar clave o valor",
     "Import": "Importar",
     "Export": "Exportar",

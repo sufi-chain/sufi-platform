@@ -181,9 +181,13 @@ public class MovedSettingsSectionTests
             contacts.ShouldContainKey("SettingsSection:Invitation:Description");
         }
 
-        ReadTexts(FindRepoFile(
+        var chatFa = ReadTexts(FindRepoFile(
             "modules", "com", "chat", "src", "SufiChain.SufiPlatform.SufiCom.Chat.Domain.Shared",
-            "Localization", "Chat", "fa.json"))["SettingsSection:Chat"].ShouldBe("گفتگو");
+            "Localization", "Chat", "fa.json"));
+        chatFa["SettingsSection:Chat"].ShouldBe("گفت\u200cوگو");
+        chatFa["SettingsTab:Assistants:InfoBanner"].ShouldContain("گفت\u200cوگو");
+        chatFa["SettingsTab:Assistants:InfoBanner"].ShouldNotContain("پرامپت");
+        chatFa["SettingsTab:Assistants:InfoBanner"].ShouldNotContain("گفتگو");
     }
 
     [Fact]
