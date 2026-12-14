@@ -96,6 +96,8 @@
     "NoShares": "Nadie más tiene acceso de solo lectura.",
     "CalendarShareUserNotInTenant": "Ese usuario no existe en este inquilino.",
     "UserRequired": "Se requiere un usuario autenticado.",
+    "ShareNeedsOwner": "Este calendario no tiene propietario, así que no se puede compartir.",
+    "InvalidShareUserId": "Introduzca un identificador de usuario de este espacio de trabajo.",
     "BusinessHours": "Horario comercial",
     "Scheduler": "Scheduler",
     "Close": "Close",
