@@ -1,0 +1,20 @@
+@using Microsoft.Extensions.Localization
+@using SufiChain.SufiBlazor.Components.Forms
+@using SufiChain.SufiPlatform.Validation.Localization
+@inject IStringLocalizer<SufiValidationResource> Localizer
+
+<CascadingValue TValue="ISbValidationText" IsFixed="true" Value="_text">
+    @ChildContent
+</CascadingValue>
+
+@code {
+    private ISbValidationText _text = default!;
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    protected override void OnInitialized()
+    {
+        _text = new SufiValidationText(Localizer);
+    }
+}

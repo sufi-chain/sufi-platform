@@ -46,6 +46,7 @@
     <ProjectReference Include="..\SufiChain.SufiPlatform.UI.Abstractions\SufiChain.SufiPlatform.UI.Abstractions.csproj" />
     <ProjectReference Include="..\SufiChain.SufiPlatform.UI.Domain.Shared\SufiChain.SufiPlatform.UI.Domain.Shared.csproj" />
     <ProjectReference Include="..\SufiChain.SufiPlatform.UI.Services\SufiChain.SufiPlatform.UI.Services.csproj" />
+    <ProjectReference Include="..\SufiChain.SufiPlatform.Validation\SufiChain.SufiPlatform.Validation.csproj" />
   </ItemGroup>
 
 </Project>
