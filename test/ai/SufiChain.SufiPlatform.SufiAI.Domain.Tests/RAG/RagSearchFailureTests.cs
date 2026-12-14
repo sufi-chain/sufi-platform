@@ -72,6 +72,14 @@ public class RagSearchFailureTests
     }
 
     [Fact]
+    public void Search_floor_accepts_a_short_query_that_is_not_a_near_duplicate()
+    {
+        RagSearchDefaults.Resolve(null).ShouldBe(0.35f);
+        RagSearchDefaults.Resolve(0.7f).ShouldBe(0.7f);
+        RagSearchDefaults.MinSimilarity.ShouldBeLessThan(0.7f);
+    }
+
+    [Fact]
     public void EmbeddingModelChange_MarksCollectionsReindexNeeded()
     {
         RagSearchFailures.RequiresReindex("old", 2048, "nvidia/nemotron-3.5-embed-1b:free", 2048).ShouldBeTrue();

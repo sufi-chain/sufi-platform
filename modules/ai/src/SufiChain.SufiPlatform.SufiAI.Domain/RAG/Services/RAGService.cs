@@ -111,13 +111,14 @@ public class RAGService : DomainService, IRAGService
 
         var queryEmbedding = embeddings.First().Vector.ToArray();
         var vectorStoreProvider = GetVectorStoreProvider(vectorStoreContext.Type);
+        List<DocumentChunk> hits;
         try
         {
-            return await vectorStoreProvider.SearchSimilarAsync(
+            hits = await vectorStoreProvider.SearchSimilarAsync(
                 vectorStoreContext,
                 queryEmbedding,
                 maxResults,
-                minSimilarity ?? 0.7f,
+                RagSearchDefaults.Resolve(minSimilarity),
                 cancellationToken);
         }
         catch (Exception exception) when (exception is not OperationCanceledException and not BusinessException)
@@ -125,6 +126,57 @@ public class RAGService : DomainService, IRAGService
             Logger.LogWarning(exception, "RAG vector search failed. WorkspaceName={WorkspaceName}", workspaceName);
             throw RagSearchFailures.ToBusinessException(exception, "VectorSearch", workspaceName, sourceName);
         }
+
+        if (hits.Count > 0 || string.IsNullOrWhiteSpace(query))
+        {
+            return hits;
+        }
+
+        return await SearchSourceTextAsync(query, maxResults, sourceName, cancellationToken);
+    }
+
+    /// <summary>
+    /// When the vector score drops a short query, read the same document sources the index was built from.
+    /// HelpDesk articles match title and body text, so "support" and "ticket" still return indexed docs.
+    /// </summary>
+    private async Task<List<DocumentChunk>> SearchSourceTextAsync(
+        string query,
+        int maxResults,
+        string? sourceName,
+        CancellationToken cancellationToken)
+    {
+        EnsureSourcesLoaded();
+        var sources = string.IsNullOrWhiteSpace(sourceName)
+            ? _documentSources.ToList()
+            : _documentSources.Where(source => string.Equals(source.SourceName, sourceName.Trim(), StringComparison.Ordinal)).ToList();
+        var found = new List<DocumentChunk>();
+        foreach (var source in sources)
+        {
+            if (found.Count >= maxResults)
+            {
+                break;
+            }
+
+            try
+            {
+                var page = await source.SearchAsync(query, Math.Max(maxResults - found.Count, 1), cancellationToken);
+                if (page == null)
+                {
+                    continue;
+                }
+
+                found.AddRange(page.Where(chunk => chunk != null));
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                Logger.LogWarning(
+                    exception,
+                    "RAG source text search failed. SourceName={SourceName}",
+                    source.SourceName);
+            }
+        }
+
+        return found.Take(maxResults).ToList();
     }
 
     public async Task IndexDocumentsAsync(

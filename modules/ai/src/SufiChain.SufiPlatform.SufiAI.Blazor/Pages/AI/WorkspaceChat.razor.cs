@@ -14,6 +14,7 @@ using SufiChain.SufiPlatform.SufiCom.Chat.Composer;
 using SufiChain.SufiPlatform.SufiCom.Chat.Integration;
 using SufiChain.SufiPlatform.SufiCom.Chat.Messages;
 using SufiChain.SufiPlatform.SufiCom.Chat.Sessions;
+using SufiChain.SufiPlatform.SufiCom.Chat.Settings;
 using SufiChain.SufiPlatform.UI.Browser;
 using SufiChain.SufiPlatform.UI.Layout;
 using Volo.Abp.Authorization;
@@ -32,6 +33,7 @@ public partial class WorkspaceChat : AIComponentBase
     private bool _workspacesLoadStarted;
     private bool _savedMode = true;
     private bool _sending;
+    private int _sendGeneration;
     private bool _replyCancelledByUser;
     private CancellationTokenSource? _turnCancellation;
     private bool _hasTranscriptionRoute;
@@ -301,10 +303,12 @@ public partial class WorkspaceChat : AIComponentBase
             return;
         }
 
+        var generation = ++_sendGeneration;
         _sending = true;
         _replyCancelledByUser = false;
         AbandonAssistantTurn();
         MessengerState.IsSendingMessage = true;
+        _ = ReleaseSendAfterWaitAsync(generation);
         try
         {
             if (_savedMode)
@@ -326,11 +330,39 @@ public partial class WorkspaceChat : AIComponentBase
         }
         finally
         {
-            _sending = false;
-            MessengerState.IsSendingMessage = false;
-            MessengerState.IsWaitingForAiResponse = false;
-            MessengerState.NotifyStateChanged();
+            if (generation == _sendGeneration)
+            {
+                _sending = false;
+                MessengerState.IsSendingMessage = false;
+                MessengerState.IsWaitingForAiResponse = false;
+                MessengerState.NotifyStateChanged();
+            }
         }
+    }
+
+    /// <summary>
+    /// A reply that never arrives used to leave Send disabled for the whole HTTP call.
+    /// After the messenger wait, Send is usable again. A later reply can still be stored.
+    /// </summary>
+    private async Task ReleaseSendAfterWaitAsync(int generation)
+    {
+        try
+        {
+            await Task.Delay(ChatAiResponseWait.Resolve(null), ComponentCancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        if (IsDisposed || generation != _sendGeneration || !_sending)
+        {
+            return;
+        }
+
+        _sending = false;
+        MessengerState.ReleaseAfterMissedReply();
+        await InvokeAsync(StateHasChanged);
     }
 
     private async Task SendSavedAsync(ChatComposerSendRequest request)
@@ -516,6 +548,7 @@ public partial class WorkspaceChat : AIComponentBase
             return;
         }
 
+        var generation = ++_sendGeneration;
         _sending = true;
         MessengerState.IsSendingMessage = true;
         try
@@ -532,9 +565,12 @@ public partial class WorkspaceChat : AIComponentBase
         }
         finally
         {
-            _sending = false;
-            MessengerState.IsSendingMessage = false;
-            MessengerState.NotifyStateChanged();
+            if (generation == _sendGeneration)
+            {
+                _sending = false;
+                MessengerState.IsSendingMessage = false;
+                MessengerState.NotifyStateChanged();
+            }
         }
     }
 

@@ -1331,7 +1331,7 @@ public abstract class ChatMessengerHostBase : ChatComponentBase, IAsyncDisposabl
 
                 timeout.TotalSeconds);
 
-            MessengerState.MarkAiUnavailable();
+            MessengerState.ReleaseAfterMissedReply();
 
             await InvokeAsync(StateHasChanged);
 
