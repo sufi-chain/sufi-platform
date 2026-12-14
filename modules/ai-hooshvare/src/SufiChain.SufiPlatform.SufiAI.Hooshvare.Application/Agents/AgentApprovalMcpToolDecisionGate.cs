@@ -37,7 +37,13 @@ public class AgentApprovalMcpToolDecisionGate : IMcpToolDecisionGate, ITransient
         var level = ReadLevel(context);
         if (string.IsNullOrEmpty(level))
         {
-            return null;
+            // Inbox HomeAgent turns have no stored scope. Host-minimum write tools still pause.
+            if (!HooshvareToolSession.IsTracing)
+            {
+                return null;
+            }
+
+            level = "Full";
         }
 
         var tool = McpToolClassification.DescribeKnown(toolName);
@@ -48,12 +54,17 @@ public class AgentApprovalMcpToolDecisionGate : IMcpToolDecisionGate, ITransient
             new HashSet<string>(StringComparer.Ordinal),
             _turn.Names,
             await _rules.GetMaxDistinctToolCallsAsync(),
-            approved: ReadGranted(context));
+            approved: ReadGranted(context) || HooshvareToolSession.WritesGrantedNow);
 
         if (decision.Kind == AgentToolDecisionKind.Allowed)
         {
             _turn.Add(toolName);
             return null;
+        }
+
+        if (decision.Kind == AgentToolDecisionKind.PausedForApproval)
+        {
+            HooshvareToolSession.NoteNeedsConfirmation(toolName);
         }
 
         if (decision.Kind == AgentToolDecisionKind.PausedForApproval && !tool.IsPublishClass)

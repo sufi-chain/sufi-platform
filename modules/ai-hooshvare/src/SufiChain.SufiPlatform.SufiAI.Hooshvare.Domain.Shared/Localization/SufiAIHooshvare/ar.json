@@ -613,6 +613,8 @@
     "Hooshvare:AgentList": "العوامل",
     "Hooshvare:AgentWelcome": "قل ما تحتاجه. يجيب العامل هنا.",
     "Hooshvare:AgentChooseOne": "اختر واحدة.",
+    "Hooshvare:AgentConfirmAction": "أكّد هذا الإجراء قبل أن أنفّذه.",
+    "Hooshvare:AgentToolFinished": "اكتملت الأداة، لكن النموذج لم يُرجع نصًا.",
     "Hooshvare:AgentDeclined": "حسناً. لن أتابع دون موافقتك.",
     "Hooshvare:AgentReview": "مراجعة:",
     "Hooshvare:AgentPageNotCreated": "لم تُنشأ الصفحة. لم تعمل أداة المسودة في هذه الجولة.",

@@ -133,14 +133,16 @@ public class ChatAgentOrchestratorAppService : SufiApplicationService, IChatAgen
             SessionId = input.SessionId,
             MaxResultCount = 100
         });
-        var history = historyPage.Items
-            .OrderBy(message => message.CreationTime)
-            .Select(message => new HooshvareChatMessageDto
-            {
-                Role = message.SenderKind == ChatMessageSenderKind.Assistant ? "assistant" : "user",
-                Content = message.Body ?? string.Empty
-            })
-            .ToList();
+        var history = ChatAgentBehavior.WithoutRepeatedUserTail(
+            historyPage.Items
+                .OrderBy(message => message.CreationTime)
+                .Select(message => new HooshvareChatMessageDto
+                {
+                    Role = message.SenderKind == ChatMessageSenderKind.Assistant ? "assistant" : "user",
+                    Content = message.Body ?? string.Empty
+                })
+                .ToList(),
+            input.Text);
         var tools = await ToolRegistry.GetInternalToolsAsync(cancellationToken);
         var toolNames = tools
             .Select(tool => tool.Name)
@@ -171,6 +173,21 @@ public class ChatAgentOrchestratorAppService : SufiApplicationService, IChatAgen
             {
                 var openCards = await QuestionCards.GetBySessionAsync(input.SessionId);
                 var openCardIds = openCards.Where(card => !card.IsAnswered).Select(card => card.Id).ToHashSet();
+                if (ChatAgentBehavior.IsPlainReply(input.Text))
+                {
+                    _logger.LogInformation(
+                        "Chat agent plain reply. Skipping tools. SessionId={SessionId}",
+                        input.SessionId);
+                    reply = await CompleteTurnAsync(
+                        input,
+                        history,
+                        systemText,
+                        toolNames,
+                        suppressTools: true,
+                        cancellationToken);
+                }
+                else
+                {
                 var decision = await DecideModeAsync(input, culture, cancellationToken);
                     if (decision.AskLabels.Count >= 2)
                     {
@@ -222,6 +239,7 @@ public class ChatAgentOrchestratorAppService : SufiApplicationService, IChatAgen
                             }
                         }
                     }
+                }
 
                 if (pendingChoices == null && ChatAgentBehavior.NeedsChoiceButtons(input.Text, reply.Message))
                 {
@@ -245,17 +263,69 @@ public class ChatAgentOrchestratorAppService : SufiApplicationService, IChatAgen
             }
             catch (Exception exception)
             {
-                _logger.LogWarning(
-                    exception,
-                    "Chat agent tool call failed for session {SessionId}; answering without MCP tools",
-                    input.SessionId);
-                reply = await CompleteTurnAsync(
-                    input,
-                    history,
-                    systemText + " Tools are unavailable this turn. Say that the action was not done. Do not say a form, record, or message was saved.",
-                    toolNames,
-                    suppressTools: true,
-                    cancellationToken);
+                if (HooshvareToolSession.PendingConfirmation != null)
+                {
+                    _logger.LogWarning(
+                        exception,
+                        "Chat agent write tool paused before a reply. SessionId={SessionId} Tool={Tool}",
+                        input.SessionId,
+                        HooshvareToolSession.PendingConfirmation);
+                    reply = new HooshvareRuntimeResultDto
+                    {
+                        Message = Say(ChatAgentBehavior.ConfirmActionKey)
+                    };
+                }
+                else if (HooshvareToolSession.RanAny())
+                {
+                    _logger.LogWarning(
+                        exception,
+                        "Chat agent tool ran but the model returned no text. SessionId={SessionId}",
+                        input.SessionId);
+                    reply = new HooshvareRuntimeResultDto
+                    {
+                        Message = Say(ChatAgentBehavior.ToolFinishedKey)
+                    };
+                }
+                else
+                {
+                    _logger.LogWarning(
+                        exception,
+                        "Chat agent tool call failed for session {SessionId}; answering without MCP tools",
+                        input.SessionId);
+                    reply = await CompleteTurnAsync(
+                        input,
+                        history,
+                        systemText + " Tools are unavailable this turn. Say that the action was not done. Do not say a form, record, or message was saved.",
+                        toolNames,
+                        suppressTools: true,
+                        cancellationToken);
+                }
+            }
+
+            var pendingTool = HooshvareToolSession.TakePendingConfirmation();
+            if (!string.IsNullOrWhiteSpace(pendingTool))
+            {
+                _logger.LogInformation(
+                    "Chat agent confirmation card. SessionId={SessionId} Tool={Tool}",
+                    input.SessionId,
+                    pendingTool);
+                var card = await QuestionCards.RaiseAsync(new RaiseChatQuestionCardInput
+                {
+                    SessionId = input.SessionId,
+                    Prompt = Say(ChatAgentBehavior.ConfirmActionKey),
+                    Kind = ChatQuestionCardKind.YesNo,
+                    Culture = culture
+                });
+                var paused = NewRun(input.Text, ProductAgentKeys.Chat, idempotencyKey, ChatAgentTurnKind.AwaitApproval);
+                paused.SuspendForQuestion("tool:" + pendingTool, card.Id.ToString("D"), Clock.Now, GuidGenerator);
+                await SaveAsync(paused, insert: true);
+                await SaveTranscriptAsync(input, null);
+                return new ChatAgentTurnResultDto
+                {
+                    QuestionPosted = true,
+                    ProductAgentKey = ProductAgentKeys.Chat,
+                    RuntimeInvoked = true
+                };
             }
 
             reply.Message = ChatAgentBehavior.WithReviewLink(
@@ -573,6 +643,11 @@ public class ChatAgentOrchestratorAppService : SufiApplicationService, IChatAgen
             };
         }
 
+        if (correlation.StartsWith("tool:", StringComparison.Ordinal))
+        {
+            return await ResumeConfirmedToolAsync(run, sessionId, correlation["tool:".Length..], culture);
+        }
+
         if (correlation.StartsWith("confirm:", StringComparison.Ordinal))
         {
             var hooshvareKey = correlation.Substring("confirm:".Length);
@@ -818,6 +893,73 @@ public class ChatAgentOrchestratorAppService : SufiApplicationService, IChatAgen
         {
             throw new BusinessException(AIHooshvareErrorCodes.AgentNotInPlan)
                 .WithData("Feature", SufiAiHooshvaresFeatures.Agents);
+        }
+    }
+
+    private async Task<ChatAgentTurnResultDto> ResumeConfirmedToolAsync(
+        AgentRun run,
+        Guid sessionId,
+        string toolName,
+        string culture)
+    {
+        _logger.LogInformation(
+            "Chat agent confirmed tool. SessionId={SessionId} Tool={Tool}",
+            sessionId,
+            toolName);
+        HooshvareToolSession.SessionId = sessionId;
+        HooshvareToolSession.BeginToolTrace();
+        HooshvareToolSession.GrantWrites();
+        try
+        {
+            var historyPage = await Messages.GetListAsync(new GetChatMessageListInput
+            {
+                SessionId = sessionId,
+                MaxResultCount = 100
+            });
+            var history = historyPage.Items
+                .OrderBy(message => message.CreationTime)
+                .Select(message => new HooshvareChatMessageDto
+                {
+                    Role = message.SenderKind == ChatMessageSenderKind.Assistant ? "assistant" : "user",
+                    Content = message.Body ?? string.Empty
+                })
+                .ToList();
+            var tools = await ToolRegistry.GetInternalToolsAsync();
+            var toolNames = tools
+                .Select(tool => tool.Name)
+                .Where(name => !string.IsNullOrWhiteSpace(name))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            var reply = await CompleteTurnAsync(
+                new ChatAgentUserTurnInput
+                {
+                    SessionId = sessionId,
+                    Text = run.Request,
+                    Culture = culture
+                },
+                history,
+                "The user confirmed " + toolName + ". Call that tool now, then say what happened in their language (" + culture + ").",
+                toolNames,
+                suppressTools: false,
+                CancellationToken.None);
+            Finish(run, reply.Message);
+            await RunRepository.UpdateAsync(run, autoSave: true);
+            return new ChatAgentTurnResultDto
+            {
+                AssistantBody = reply.Message,
+                ProductAgentKey = run.RoutedAgentKey,
+                RuntimeInvoked = true,
+                InputTokens = reply.InputTokens,
+                OutputTokens = reply.OutputTokens,
+                TotalTokens = reply.TotalTokens,
+                ProviderName = reply.Model,
+                WorkspaceName = reply.WorkspaceName
+            };
+        }
+        finally
+        {
+            HooshvareToolSession.SessionId = null;
+            HooshvareToolSession.ClearToolTrace();
         }
     }
 

@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Text;
+using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
 
 namespace SufiChain.SufiPlatform.SufiAI.Hooshvare.Agents;
 
@@ -15,10 +16,39 @@ public static class HooshvareToolSession
     private static readonly AsyncLocal<Guid?> CurrentAgent = new();
     private static readonly AsyncLocal<Guid?> CmsPage = new();
 
+    private static readonly AsyncLocal<string?> PendingConfirm = new();
+    private static readonly AsyncLocal<bool> WritesGranted = new();
+
     public static Guid? SessionId
     {
         get => Current.Value;
         set => Current.Value = value;
+    }
+
+    public static string? PendingConfirmation => PendingConfirm.Value;
+
+    public static bool WritesGrantedNow => WritesGranted.Value;
+
+    public static void GrantWrites()
+    {
+        WritesGranted.Value = true;
+    }
+
+    public static void NoteNeedsConfirmation(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name) || PendingConfirm.Value != null)
+        {
+            return;
+        }
+
+        PendingConfirm.Value = name.Trim();
+    }
+
+    public static string? TakePendingConfirmation()
+    {
+        var value = PendingConfirm.Value;
+        PendingConfirm.Value = null;
+        return value;
     }
 
     public static string? UserText
@@ -38,6 +68,8 @@ public static class HooshvareToolSession
     public static void BeginToolTrace()
     {
         Invoked.Value = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        PendingConfirm.Value = null;
+        WritesGranted.Value = false;
     }
 
     public static Guid? CmsPageId
@@ -50,6 +82,8 @@ public static class HooshvareToolSession
     {
         Invoked.Value = null;
         CmsPage.Value = null;
+        PendingConfirm.Value = null;
+        WritesGranted.Value = false;
     }
 
     public static void NoteCmsWrite(string? toolName, string? resultText, Guid? argumentPageId)
@@ -128,6 +162,83 @@ public static class ChatAgentBehavior
 
     public const string ChoiceRetryInstruction =
         " The last reply asked in a sentence. Call chat.ask_with_buttons once now. Two to four short labels in their words, separated by |. No prose question.";
+
+    public const string ConfirmActionKey = "Hooshvare:AgentConfirmAction";
+
+    public const string ToolFinishedKey = "Hooshvare:AgentToolFinished";
+
+    public static bool IsPlainReply(string? text)
+    {
+        var value = (text ?? string.Empty).Trim();
+        if (value.Length is 0 or > 120)
+        {
+            return false;
+        }
+
+        var lower = value.ToLowerInvariant();
+        if (lower is "ok" or "okay" or "reply ok" or "reply okay" or "say ok" or "say okay")
+        {
+            return true;
+        }
+
+        if ((lower.StartsWith("reply ", StringComparison.Ordinal) || lower.StartsWith("say ", StringComparison.Ordinal))
+            && !MentionsWork(lower))
+        {
+            return true;
+        }
+
+        return value.StartsWith("بگو ", StringComparison.Ordinal)
+            || value.StartsWith("جواب بده", StringComparison.Ordinal)
+            || value.StartsWith("فقط جواب", StringComparison.Ordinal);
+    }
+
+    public static List<HooshvareChatMessageDto> WithoutRepeatedUserTail(
+        IReadOnlyList<HooshvareChatMessageDto>? history,
+        string? currentText)
+    {
+        var items = history?.ToList() ?? new List<HooshvareChatMessageDto>();
+        if (items.Count == 0 || string.IsNullOrWhiteSpace(currentText))
+        {
+            return items;
+        }
+
+        var last = items[^1];
+        if (string.Equals(last.Role, "user", StringComparison.OrdinalIgnoreCase)
+            && string.Equals((last.Content ?? string.Empty).Trim(), currentText.Trim(), StringComparison.Ordinal))
+        {
+            items.RemoveAt(items.Count - 1);
+        }
+
+        return items;
+    }
+
+    public static bool HostMinimumPauses(string? toolName)
+    {
+        if (string.IsNullOrWhiteSpace(toolName)
+            || toolName.Equals("chat.ask_with_buttons", StringComparison.OrdinalIgnoreCase)
+            || toolName.Equals("forms.ask_user", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        var decision = AgentToolGate.Evaluate(
+            AgentAccessLevel.Full,
+            McpToolClassification.DescribeKnown(toolName),
+            AgentToolApprovalList.WithHostMinimum(),
+            new HashSet<string>(StringComparer.Ordinal),
+            new HashSet<string>(StringComparer.Ordinal),
+            maxDistinctToolCalls: null);
+        return decision.Kind == AgentToolDecisionKind.PausedForApproval;
+    }
+
+    private static bool MentionsWork(string lower)
+    {
+        return lower.Contains("ticket", StringComparison.Ordinal)
+            || lower.Contains("create", StringComparison.Ordinal)
+            || lower.Contains("calendar", StringComparison.Ordinal)
+            || lower.Contains("publish", StringComparison.Ordinal)
+            || lower.Contains("delete", StringComparison.Ordinal);
+    }
 
     public static bool NeedsChoiceButtons(string? userText, string? assistantText)
     {

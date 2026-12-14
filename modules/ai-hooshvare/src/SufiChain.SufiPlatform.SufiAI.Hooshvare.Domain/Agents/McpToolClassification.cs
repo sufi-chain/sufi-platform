@@ -41,7 +41,9 @@ public static class McpToolClassification
         ["calendar.move_event"] = AgentToolApprovalCategories.CalendarAgent,
         ["calendar.cancel_event"] = AgentToolApprovalCategories.CalendarAgent,
         ["calendar.move_occurrence"] = AgentToolApprovalCategories.CalendarAgent,
-        ["calendar.cancel_occurrence"] = AgentToolApprovalCategories.CalendarAgent
+        ["calendar.cancel_occurrence"] = AgentToolApprovalCategories.CalendarAgent,
+        ["helpdesk.create_ticket"] = AgentToolApprovalCategories.HelpDeskAgent,
+        ["helpdesk.assign_ticket"] = AgentToolApprovalCategories.HelpDeskAgent
     };
 
     /// <summary>

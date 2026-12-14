@@ -613,6 +613,8 @@
     "Hooshvare:AgentWelcome": "یک کار بگویید. عامل همین‌جا جواب می‌دهد.",
     "Hooshvare:AgentChooseOne": "یکی را انتخاب کنید.",
     "Hooshvare:AgentDeclined": "باشه. بدون تأیید شما کاری انجام نمی‌دهم.",
+    "Hooshvare:AgentConfirmAction": "این کار را تأیید کنید تا انجامش بدهم.",
+    "Hooshvare:AgentToolFinished": "ابزار انجام شد، ولی مدل متنی برنگرداند.",
     "Hooshvare:AgentReview": "بازبینی:",
     "Hooshvare:AgentPageNotCreated": "صفحه ساخته نشد. ابزار ساخت پیش‌نویس در این نوبت اجرا نشد.",
     "Hooshvare:AgentScheduleNotSaved": "یادآوری ثبت نشد. ابزار تقویم در این نوبت اجرا نشد.",
