@@ -182,17 +182,27 @@ public partial class FormCreateWizard : SufiFormsComponentBase, IAsyncDisposable
 
                     System.Globalization.CultureInfo.CurrentUICulture.Name, LocalizerFactory);
 
-                if (Hooshvare.AllowComposerAudio || Hooshvare.AllowComposerAttachment || Hooshvare.AllowComposerContext)
+                // Keep text creation available if chat permissions or upload configuration fail.
+
+                try
 
                 {
 
-                    // Keep text creation available if chat permissions or upload configuration fail.
+                    var storedSession = ReadStoredCreatorSession();
 
-                    try
+                    ComposerSessionId = storedSession ?? await Creator.CreateComposerSessionAsync();
+
+                    if (ComposerSessionId is Guid sessionId)
+
+                        RememberCreatorSession(sessionId);
+
+                    if (storedSession.HasValue)
+
+                        await RestoreComposerTranscriptAsync(storedSession.Value);
+
+                    if (Hooshvare.AllowComposerAudio || Hooshvare.AllowComposerAttachment || Hooshvare.AllowComposerContext)
 
                     {
-
-                        ComposerSessionId = await Creator.CreateComposerSessionAsync();
 
                         var capabilities = await ComposerCapabilities.GetAsync(ComposerSessionId);
 
@@ -210,15 +220,15 @@ public partial class FormCreateWizard : SufiFormsComponentBase, IAsyncDisposable
 
                     }
 
-                    catch (Exception exception)
+                }
 
-                    {
+                catch (Exception exception)
 
-                        Logger.LogWarning(exception, "Could not initialize the form creator composer.");
+                {
 
-                        await Message.WarnAsync(L["Forms.Creator.ComposerUnavailable"]);
+                    Logger.LogWarning(exception, "Could not initialize the form creator composer.");
 
-                    }
+                    await Message.WarnAsync(L["Forms.Creator.ComposerUnavailable"]);
 
                 }
 
@@ -400,7 +410,7 @@ public partial class FormCreateWizard : SufiFormsComponentBase, IAsyncDisposable
 
                 AttachmentFileIds = attachmentFileIds
 
-            });
+            }).WaitAsync(CreatorClientTimeout);
 
             if (_disposed) return;
 
@@ -468,7 +478,11 @@ public partial class FormCreateWizard : SufiFormsComponentBase, IAsyncDisposable
 
             }
 
-            if (replyError)
+            if (exception is TimeoutException)
+
+                await Message.ErrorAsync(L["SufiForms:CreatorResponseTimedOut"]);
+
+            else if (replyError)
 
                 await Message.ErrorAsync(L[((BusinessException)exception).Code!]);
 
@@ -567,6 +581,8 @@ public partial class FormCreateWizard : SufiFormsComponentBase, IAsyncDisposable
 
 
     protected virtual TimeSpan BuildClientTimeout => TimeSpan.FromSeconds(90);
+
+    protected virtual TimeSpan CreatorClientTimeout => TimeSpan.FromSeconds(70);
 
     protected virtual async Task StartProgressAsync()
 
@@ -681,6 +697,58 @@ public partial class FormCreateWizard : SufiFormsComponentBase, IAsyncDisposable
     }
 
 
+
+    protected virtual Guid? ReadStoredCreatorSession()
+
+    {
+
+        if (Navigation == null) return null;
+
+        var query = Navigation.ToAbsoluteUri(Navigation.Uri).Query;
+
+        const string key = "formCreator=";
+
+        var index = query.IndexOf(key, StringComparison.OrdinalIgnoreCase);
+
+        if (index < 0) return null;
+
+        var value = query[(index + key.Length)..];
+
+        var end = value.IndexOf('&');
+
+        if (end >= 0) value = value[..end];
+
+        return Guid.TryParse(Uri.UnescapeDataString(value), out var id) && id != Guid.Empty ? id : null;
+
+    }
+
+    protected virtual void RememberCreatorSession(Guid sessionId)
+
+    {
+
+        if (Navigation == null || sessionId == Guid.Empty) return;
+
+        var next = Navigation.GetUriWithQueryParameter("formCreator", sessionId.ToString("D"));
+
+        if (!string.Equals(next, Navigation.Uri, StringComparison.Ordinal))
+
+            Navigation.NavigateTo(next, replace: true);
+
+    }
+
+    private async Task RestoreComposerTranscriptAsync(Guid sessionId)
+
+    {
+
+        var transcript = await Creator.GetComposerTranscriptAsync(sessionId);
+
+        if (transcript == null) return;
+
+        foreach (var message in transcript.Where(item => !string.IsNullOrWhiteSpace(item.Content)))
+
+            AddMessage(message.Content, message.IsAssistant ? ChatMessageSenderKind.Assistant : ChatMessageSenderKind.Operator);
+
+    }
 
     private void AddMessage(string content, ChatMessageSenderKind kind) => Messenger.Messages.Add(new ChatMessageDto
 

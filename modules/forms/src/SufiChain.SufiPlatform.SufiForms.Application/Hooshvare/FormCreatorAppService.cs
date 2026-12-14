@@ -136,13 +136,29 @@ public partial class FormCreatorAppService : SufiApplicationService, IFormCreato
 
             ModelConfigurationId = input.ModelConfigurationId,
 
-            PersistChatSession = false,
+            PersistChatSession = true,
 
             ConversationHistory = conversation.ConversationHistory,
 
             MetadataJson = Context(input.DefinitionId, input.PrepareProposal ? "proposal" : "discovery", input.Proposal)
 
         });
+
+        if (string.Equals(result.FinishReason, "length", StringComparison.OrdinalIgnoreCase))
+
+        {
+
+            var repaired = FormCreatorReplyRepair.TryRepair(result.Message);
+
+            if (repaired != null)
+
+            {
+
+                return await FinishReplyAsync(input, repaired, reviewFromHistory, userLines);
+
+            }
+
+        }
 
         if (string.Equals(result.FinishReason, "length", StringComparison.OrdinalIgnoreCase) ||
 
@@ -178,6 +194,12 @@ public partial class FormCreatorAppService : SufiApplicationService, IFormCreato
 
             // Do not log the provider reply or exception text: either may contain user data.
 
+            var repaired = FormCreatorReplyRepair.TryRepair(result.Message);
+
+            if (repaired != null)
+
+                return await FinishReplyAsync(input, repaired, reviewFromHistory, userLines);
+
             _logger.LogWarning(
 
                 "Form Creator reply is not a valid JSON envelope. ResponseLength={ResponseLength}, Line={Line}, BytePosition={BytePosition}, FinishReason={FinishReason}",
@@ -188,9 +210,13 @@ public partial class FormCreatorAppService : SufiApplicationService, IFormCreato
 
         }
 
+        if (reply?.Proposal?.Length > FormCreatorReplyRepair.MaxFieldLength)
+
+            reply.Proposal = reply.Proposal[..FormCreatorReplyRepair.MaxFieldLength];
+
         if (reply == null || string.IsNullOrWhiteSpace(reply.Message) ||
 
-            reply.Message.Length > 32000 || reply.Proposal?.Length > 32000 ||
+            reply.Message.Length > FormCreatorReplyRepair.MaxFieldLength ||
 
             IsExamplePlaceholder(reply.Message))
 
@@ -206,6 +232,16 @@ public partial class FormCreatorAppService : SufiApplicationService, IFormCreato
 
         }
 
+        return await FinishReplyAsync(input, reply, reviewFromHistory, userLines);
+
+    }
+
+    private async Task<FormCreatorReplyDto> FinishReplyAsync(
+
+        FormCreatorConversationInput input, FormCreatorReplyDto reply, bool reviewFromHistory, List<string> userLines)
+
+    {
+
         if (reviewFromHistory && string.IsNullOrWhiteSpace(reply.Proposal))
 
         {
@@ -219,6 +255,8 @@ public partial class FormCreatorAppService : SufiApplicationService, IFormCreato
         if (!string.IsNullOrWhiteSpace(reply.Proposal))
 
             reply.Proposal = FormCreatorProposalSanitizer.SanitizeProposal(reply.Proposal);
+
+        await RememberTurnAsync(input, reply);
 
         return reply;
 
