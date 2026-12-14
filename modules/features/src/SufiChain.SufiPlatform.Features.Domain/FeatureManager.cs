@@ -1,5 +1,4 @@
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using Volo.Abp;
 using Volo.Abp.DependencyInjection;
@@ -12,18 +11,15 @@ public class FeatureManager : IFeatureManager, ISingletonDependency
     protected IFeatureDefinitionManager FeatureDefinitionManager { get; }
     protected List<IFeaturesProvider> Providers => _lazyProviders.Value;
     protected FeaturesOptions Options { get; }
-    protected IStringLocalizerFactory StringLocalizerFactory { get; }
 
     private readonly Lazy<List<IFeaturesProvider>> _lazyProviders;
 
     public FeatureManager(
         IOptions<FeaturesOptions> options,
         IServiceProvider serviceProvider,
-        IFeatureDefinitionManager featureDefinitionManager,
-        IStringLocalizerFactory stringLocalizerFactory)
+        IFeatureDefinitionManager featureDefinitionManager)
     {
         FeatureDefinitionManager = featureDefinitionManager;
-        StringLocalizerFactory = stringLocalizerFactory;
         Options = options.Value;
 
         //TODO: Instead, use IServiceScopeFactory and create a scope..?
@@ -151,7 +147,7 @@ public class FeatureManager : IFeatureManager, ISingletonDependency
 
         if (!feature.IsValidValue(value))
         {
-            throw new FeatureValueInvalidException(feature.DisplayName.Localize(StringLocalizerFactory));
+            throw new FeatureValueInvalidException(feature.Name, value);
         }
 
         var providers = Enumerable

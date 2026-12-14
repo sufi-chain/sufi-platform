@@ -3,7 +3,7 @@ using SufiChain.SufiPlatform.FileManager.Localization;
 using SufiChain.SufiPlatform.Features;
 
 using Volo.Abp.Localization;
-using NumericValueValidator = Volo.Abp.Validation.StringValues.NumericValueValidator;
+
 namespace SufiChain.SufiPlatform.FileManager.Features;
 
 /// <summary>
@@ -40,7 +40,8 @@ public class FileManagerFeatureDefinitionProvider : FeatureDefinitionProvider
             defaultValue: SufiFileManagerFeatures.Storage.DefaultMaxBytes,
             displayName: L($"Feature:{SufiFileManagerFeatures.Storage.MaxBytes}"),
             description: L($"Feature:{SufiFileManagerFeatures.Storage.MaxBytes}.Description"),
-            valueType: new FreeTextStringValueType(new NumericValueValidator(0)));
+            // Caps are bytes. Starter and above are larger than Int32.MaxValue.
+            valueType: new FreeTextStringValueType(new NonNegativeLongValueValidator()));
     }
 
     private static void AddToggle(FeatureGroupDefinition group, string name)
