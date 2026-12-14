@@ -44,6 +44,7 @@ public class LiveChatInteractiveIntakeGateTests
         LiveChatInteractiveIntakeGate.MatchOfferedLanguage(ordered, "fa-IR").ShouldBe("fa");
         LiveChatInteractiveIntakeGate.MatchOfferedLanguage(ordered, "de").ShouldBeNull();
         LiveChatInteractiveIntakeGate.MatchOfferedLanguage(ordered, "  ").ShouldBeNull();
+        LiveChatInteractiveIntakeGate.VisitorPickerLanguages.ShouldBe(new[] { "fa", "en", "ar", "es" });
     }
 
     [Fact]

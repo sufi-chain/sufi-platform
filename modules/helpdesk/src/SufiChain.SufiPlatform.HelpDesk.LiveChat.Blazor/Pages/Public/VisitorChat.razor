@@ -45,6 +45,18 @@
                 <SbHeading Level="6">@L["LiveChat"]</SbHeading>
             }
             <div class="livechat-visitor-shell__header-actions">
+                <div class="livechat-visitor-shell__languages" role="group" aria-label="@L["LiveChat:ChooseLanguage"]">
+                    @foreach (var language in VisitorPickerLanguages)
+                    {
+                        <SbButton Size="SbSize.Sm"
+                                  Variant="SbButtonVariant.Outline"
+                                  Color="@(IsVisitorLanguage(language) ? SbColor.Primary : SbColor.Secondary)"
+                                  aria-pressed="@IsVisitorLanguage(language)"
+                                  OnClick="@(() => ChooseLanguageAsync(language))">
+                            @LanguageLabel(language)
+                        </SbButton>
+                    }
+                </div>
                 <VisitorChatExpandButton Expanded="_chatExpanded"
                                          ExpandedChanged="OnChatExpandedChanged"
                                          Label="@ExpandChatLabel" />

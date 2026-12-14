@@ -71,4 +71,7 @@ public static class LiveChatConsts
     /// sufi-chain#386.
     /// </summary>
     public const string LiveChatVisitorCultureKey = "livechat.visitorCulture";
+
+    /// <summary>Languages the public visitor page always offers, including when the inbox language step is off.</summary>
+    public static readonly string[] VisitorPickerLanguages = ["fa", "en", "ar", "es"];
 }
