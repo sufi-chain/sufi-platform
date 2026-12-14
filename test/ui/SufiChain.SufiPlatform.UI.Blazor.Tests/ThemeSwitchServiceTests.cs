@@ -92,6 +92,28 @@ public class ThemeSwitchServiceTests
     }
 
     [Fact]
+    public async Task Toggle_from_a_dark_system_theme_selects_light()
+    {
+        var js = new RecordingJsRuntime
+        {
+            ThemeState = new SufiThemeJsState
+            {
+                Stored = "System",
+                SystemDark = true,
+                IsLight = false
+            }
+        };
+        var service = new ThemeSwitchService(new InMemoryLocalStorage(), js);
+        await service.GetStoredThemeAsync();
+
+        await service.ToggleThemeAsync();
+
+        service.CurrentMode.ShouldBe(ThemeMode.Light);
+        service.IsDarkMode.ShouldBeFalse();
+        js.LastApplyIsLight.ShouldBe(true);
+    }
+
+    [Fact]
     public async Task GetStoredThemeAsync_keeps_seed_when_js_is_unavailable()
     {
         var js = new RecordingJsRuntime { ThrowOnInvoke = true };
