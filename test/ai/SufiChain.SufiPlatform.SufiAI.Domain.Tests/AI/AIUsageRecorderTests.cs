@@ -192,6 +192,7 @@ public class AIUsageRecorderTests
             new Guid?[] { first.Id, second.Id }.OrderBy(id => id));
         inserted[0].EstimatedCost.ShouldBe(0.0002m);
         inserted[0].IsCostCalculated.ShouldBeTrue();
+        inserted.ShouldAllBe(log => log.CreationTime != default);
     }
 
     [Fact]

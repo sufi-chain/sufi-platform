@@ -313,7 +313,13 @@ public partial class UsageAnalytics : AIComponentBase
             : localized.Value;
     }
 
-    private string FormatUsageError(string errorMessage)
+    private string FormatUsageError(AIUsageLogDto log)
+    {
+        var text = FormatUsageErrorMessage(log.ErrorMessage);
+        return AiUsageErrorText.FillNamed(text, FormatCapability(log.CapabilityType), log.ModelId);
+    }
+
+    private string FormatUsageErrorMessage(string? errorMessage)
     {
         if (string.IsNullOrWhiteSpace(errorMessage)
             || errorMessage.StartsWith("Exception of type '", StringComparison.Ordinal))

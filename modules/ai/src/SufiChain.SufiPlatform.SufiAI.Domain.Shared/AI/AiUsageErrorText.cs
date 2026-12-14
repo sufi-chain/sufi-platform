@@ -25,6 +25,22 @@ public static class AiUsageErrorText
         return string.Equals(text, AIErrorCodes.ProviderRequestFailed, StringComparison.Ordinal)
                || text.Contains("{StatusCode}", StringComparison.Ordinal);
     }
+
+    /// <summary>
+    /// The usage row stores the error code. Localizing AI:EmbeddingModelRetired leaves
+    /// {Capability} and {Model} until they are filled from that same row.
+    /// </summary>
+    public static string FillNamed(string? text, string? capability, string? model)
+    {
+        if (string.IsNullOrEmpty(text) || !text.Contains('{', StringComparison.Ordinal))
+        {
+            return text ?? string.Empty;
+        }
+
+        return text
+            .Replace("{Capability}", capability ?? string.Empty, StringComparison.Ordinal)
+            .Replace("{Model}", model ?? string.Empty, StringComparison.Ordinal);
+    }
 }
 
 /// <summary>

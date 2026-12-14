@@ -157,6 +157,18 @@ public class AiUsageErrorTextTests
     }
 
     [Fact]
+    public void Retired_model_text_fills_capability_and_model()
+    {
+        const string template = "The {Capability} model '{Model}' was retired by the provider.";
+
+        var filled = AiUsageErrorText.FillNamed(template, "Embedding", "openai/text-embedding-3-small");
+
+        Assert.Equal("The Embedding model 'openai/text-embedding-3-small' was retired by the provider.", filled);
+        Assert.DoesNotContain("{Capability}", filled, StringComparison.Ordinal);
+        Assert.DoesNotContain("{Model}", filled, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_normal_sentence_is_left_alone()
     {
         Assert.False(AiUsageErrorText.IsUnfilledProviderStatus("The model declined the request."));
