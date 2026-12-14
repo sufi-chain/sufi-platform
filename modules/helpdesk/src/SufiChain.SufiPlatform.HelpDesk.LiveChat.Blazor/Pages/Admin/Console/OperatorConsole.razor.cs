@@ -18,6 +18,7 @@ using SufiChain.SufiPlatform.HelpDesk.LiveChat.Permissions;
 
 using SufiChain.SufiPlatform.HelpDesk.LiveChat.Blazor.Typing;
 
+using SufiChain.SufiPlatform.HelpDesk.Projects;
 using SufiChain.SufiPlatform.HelpDesk.LiveChat.Inboxes;
 
 using SufiChain.SufiPlatform.HelpDesk.LiveChat.Presence;
@@ -121,6 +122,10 @@ public partial class OperatorConsole : LiveChatComponentBase, IAsyncDisposable
     private ILiveChatInboxAppService InboxAppService => LazyGetRequiredService(ref _inboxAppService);
 
     private ILiveChatInboxAppService? _inboxAppService;
+
+    private IHelpDeskProjectAppService ProjectAppService => LazyGetRequiredService(ref _projectAppService);
+
+    private IHelpDeskProjectAppService? _projectAppService;
 
 
 
@@ -309,7 +314,7 @@ public partial class OperatorConsole : LiveChatComponentBase, IAsyncDisposable
 
 
 
-       await Task.WhenAll(LoadPresenceAsync(), RefreshQueuesAsync());
+       await Task.WhenAll(LoadPresenceAsync(), RefreshQueuesAsync(), LoadInboxOptionsAsync());
 
 
 
@@ -876,6 +881,30 @@ public partial class OperatorConsole : LiveChatComponentBase, IAsyncDisposable
     }
 
 
+
+    private async Task LoadInboxOptionsAsync()
+    {
+        try
+        {
+            var projects = await ProjectAppService.GetListAsync(new GetHelpDeskProjectsInput
+            {
+                MaxResultCount = 50,
+                IsActive = true
+            });
+            foreach (var project in projects.Items)
+            {
+                var inboxes = await InboxAppService.GetListByProjectAsync(project.Id, includeInactive: false);
+                foreach (var inbox in inboxes.Items)
+                {
+                    _inboxCache[inbox.Id] = inbox;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "LiveChat operator console could not load the inbox list.");
+        }
+    }
 
     private async Task RefreshInboxCacheAsync()
 

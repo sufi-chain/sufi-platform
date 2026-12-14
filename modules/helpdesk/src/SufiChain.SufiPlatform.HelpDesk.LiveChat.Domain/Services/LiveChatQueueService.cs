@@ -1,7 +1,7 @@
 using SufiChain.SufiPlatform.HelpDesk;
+using SufiChain.SufiPlatform.HelpDesk.LiveChat;
 using SufiChain.SufiPlatform.HelpDesk.LiveChat.Repositories;
 using SufiChain.SufiPlatform.HelpDesk.LiveChat.Sessions;
-using Volo.Abp;
 using Volo.Abp.Domain.Services;
 
 namespace SufiChain.SufiPlatform.HelpDesk.LiveChat.Services;
@@ -30,7 +30,7 @@ public class LiveChatQueueService : DomainService, ILiveChatQueueService
     {
         if (operatorUserId == Guid.Empty)
         {
-            throw new BusinessException(LiveChatErrorCodes.OperatorNotAvailable);
+            return new List<LiveChatQueueItem>();
         }
 
         var now = Clock.Now;
@@ -73,7 +73,7 @@ public class LiveChatQueueService : DomainService, ILiveChatQueueService
 
         if (s.HandoffMode == HandoffMode.Waiting && s.QueuedAt != null)
         {
-            waitingSeconds = (int)(now - s.QueuedAt.Value).TotalSeconds;
+            waitingSeconds = LiveChatWait.ElapsedSeconds(s.QueuedAt.Value, now);
             isAwaitingWarning = waitWarnMinutes > 0 && waitingSeconds >= waitWarnMinutes * 60;
         }
 

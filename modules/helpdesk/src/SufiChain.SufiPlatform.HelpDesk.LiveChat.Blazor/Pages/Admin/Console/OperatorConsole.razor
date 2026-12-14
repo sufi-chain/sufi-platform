@@ -71,8 +71,10 @@
                             {
                                 @foreach (var closed in _closed)
                                 {
-                                    <SbText Variant="SbTextVariant.Caption">
-                                        @(closed.VisitorDisplayName ?? closed.ChatSessionId.ToString())
+                                    <button type="button"
+                                            class="livechat-queue-item livechat-queue-item--closed"
+                                            @onclick="@(() => SelectSessionAsync(closed.Id))">
+                                        <span>@(closed.VisitorDisplayName ?? closed.ChatSessionId.ToString())</span>
                                         @if (closed.VisitorRating is int rating)
                                         {
                                             <span> · @rating</span>
@@ -81,7 +83,7 @@
                                         {
                                             <span> · @closed.VisitorRatingComment</span>
                                         }
-                                    </SbText>
+                                    </button>
                                 }
                             }
                         </SbStack>

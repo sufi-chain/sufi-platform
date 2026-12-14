@@ -1,3 +1,4 @@
+using SufiChain.SufiPlatform.HelpDesk.LiveChat;
 using SufiChain.SufiPlatform.HelpDesk.LiveChat.Sessions;
 using Shouldly;
 using Xunit;
@@ -29,6 +30,21 @@ public class LiveChatQueueRefreshTests
     {
         LiveChatQueueRefresh.FormatWait(7).ShouldBe("7s");
         LiveChatQueueRefresh.FormatWait(360).ShouldBe("6m");
+        LiveChatQueueRefresh.FormatWait(3_600 + 120).ShouldBe("1h 2m");
+        LiveChatQueueRefresh.FormatWait(70_580 * 60).ShouldBe("49d 20m");
+        LiveChatQueueRefresh.FormatWait(49 * 86_400).ShouldBe("49d");
+    }
+
+    [Fact]
+    public void ElapsedSeconds_TreatsUnspecifiedAsUtc_AndLocalAsAnInstant()
+    {
+        var queued = new DateTime(2026, 12, 14, 10, 0, 0, DateTimeKind.Unspecified);
+        var now = new DateTime(2026, 12, 14, 10, 6, 0, DateTimeKind.Utc);
+        LiveChatWait.ElapsedSeconds(queued, now).ShouldBe(360);
+
+        var localQueued = new DateTime(2026, 12, 14, 10, 0, 0, DateTimeKind.Local);
+        var utcNow = localQueued.ToUniversalTime().AddMinutes(6);
+        LiveChatWait.ElapsedSeconds(localQueued, utcNow).ShouldBe(360);
     }
 
     private static LiveChatQueueListDto Item(Guid id, int seconds, bool warning) => new()
