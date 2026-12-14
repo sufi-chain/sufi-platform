@@ -42,7 +42,7 @@
                     <SbColumn TItem="TicketListDto" Field="CreationTime" Title="@L["Ticketing:CreatedAt"]" MinWidth="160px" Sortable="true" Filterable="true">
                         <CellTemplate Context="cellContext">
                             <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">
-                                @FormatDisplayTime(cellContext.Item.CreationTime)
+                                @FormatDisplayTimeWithZone(cellContext.Item.CreationTime)
                             </SbText>
                         </CellTemplate>
                     </SbColumn>

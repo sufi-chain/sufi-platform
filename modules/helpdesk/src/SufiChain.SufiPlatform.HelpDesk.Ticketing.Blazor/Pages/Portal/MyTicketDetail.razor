@@ -70,7 +70,7 @@ else
                         </SbStack>
                         <SbStack Direction="SbStackDirection.Column" Gap="0">
                             <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Ticketing:CreatedAt"]</SbText>
-                            <SbText>@FormatDisplayTime(_ticket.CreationTime)</SbText>
+                            <SbText>@FormatDisplayTimeWithZone(_ticket.CreationTime)</SbText>
                         </SbStack>
                     </SbStack>
                 </SbStack>

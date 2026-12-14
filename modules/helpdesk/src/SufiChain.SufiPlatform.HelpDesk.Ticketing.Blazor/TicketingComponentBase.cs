@@ -30,6 +30,9 @@ public abstract class TicketingComponentBase : SufiComponentBase
     protected string FormatDisplayTime(DateTime value, string format = "yyyy-MM-dd HH:mm") =>
         UserTimeZoneDisplay.Format(value, format, _displayZone);
 
+    protected string FormatDisplayTimeWithZone(DateTime value) =>
+        SufiChain.SufiPlatform.HelpDesk.Ticketing.Blazor.Timing.TicketDisplayTime.FormatWithZone(value, _displayZone);
+
     [CascadingParameter(Name = "HelpDeskProjectId")]
     protected Guid? HelpDeskProjectId { get; set; }
 
