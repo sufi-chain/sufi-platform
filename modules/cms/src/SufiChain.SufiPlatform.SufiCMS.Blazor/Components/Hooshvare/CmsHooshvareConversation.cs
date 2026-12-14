@@ -223,7 +223,6 @@ public class CmsHooshvareConversation : IDisposable
         AllowComposerAttachment = catalog.AllowComposerAttachment;
         AllowComposerContext = catalog.AllowComposerContext;
         await RestorePersistedTranscriptAsync();
-        await EnsureComposerSessionAsync();
         await ApplyComposerCapabilitiesAsync();
         IsInitialized = true;
     }
@@ -509,12 +508,12 @@ public class CmsHooshvareConversation : IDisposable
         State.NotifyStateChanged();
     }
 
-    /// <summary>Clears the transcript and opens a fresh composer session when voice, attachment, or context is enabled.</summary>
-    public async Task ResetAsync()
+    /// <summary>Clears the transcript. The next message opens a session; reset itself does not.</summary>
+    public Task ResetAsync()
     {
         Reset();
-        await EnsureComposerSessionAsync();
         State.NotifyStateChanged();
+        return Task.CompletedTask;
     }
 
     /// <summary>Section id to heading, from the outline the page sent with this turn.</summary>

@@ -140,6 +140,47 @@ public class CmsHooshvarePageScopeTests
             Convert.ToString(input.ExtraProperties[CmsHooshvareConversation.SessionPageIdKey]) == page.ToString("D")));
     }
 
+    [Fact]
+    public async Task Opening_the_editor_creates_no_session_and_the_first_send_creates_one()
+    {
+        var page = Guid.NewGuid();
+        var sessions = Substitute.For<IChatSessionAppService>();
+        sessions.GetMySessionsAsync(Arg.Any<GetMyChatSessionsInput>())
+            .Returns(new PagedResultDto<ChatSessionListDto>(0, new List<ChatSessionListDto>()));
+        sessions.CreateAsync(Arg.Any<CreateChatSessionInput>())
+            .Returns(call => new ChatSessionDto { Id = Guid.NewGuid() });
+        var runtime = Substitute.For<IHooshvareRuntimeAppService>();
+        runtime.SendAsync(Arg.Any<HooshvareRuntimeRequestDto>(), Arg.Any<CancellationToken>())
+            .Returns(new HooshvareRuntimeResultDto { Message = "ok" });
+        var pending = Substitute.For<ICmsPendingActionAppService>();
+        pending.GetListAsync(Arg.Any<GetCmsPendingActionsInput>()).Returns(new List<CmsPendingActionDto>());
+        var conversation = CmsHooshvareConversationReplyTests.CreateConversation(
+            runtime,
+            pending,
+            sessions,
+            Substitute.For<IChatMessageAppService>(),
+            new HooshvareCatalogItemDto
+            {
+                WorkspaceId = Guid.NewGuid(),
+                AllowComposerContext = true,
+                AllowComposerAudio = true,
+                AllowComposerAttachment = true
+            });
+        conversation.BindPage(page);
+
+        await conversation.InitializeAsync();
+
+        conversation.SessionId.ShouldBeNull();
+        await sessions.DidNotReceive().CreateAsync(Arg.Any<CreateChatSessionInput>());
+
+        await conversation.SendAsync(
+            new SufiChain.SufiPlatform.SufiCom.Chat.Composer.ChatComposerSendRequest { Body = "hello" },
+            new Dictionary<string, string>(),
+            "failed");
+
+        await sessions.Received(1).CreateAsync(Arg.Any<CreateChatSessionInput>());
+    }
+
     private static ChatSessionListDto Session(Guid id, Guid pageId, DateTime activity)
     {
         var session = new ChatSessionListDto

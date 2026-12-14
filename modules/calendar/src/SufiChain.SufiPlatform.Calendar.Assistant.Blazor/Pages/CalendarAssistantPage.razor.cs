@@ -330,7 +330,7 @@ public partial class CalendarAssistantPageBase : CalendarAssistantComponentBase,
 
             {
 
-                await EnsureAssistantSessionAsync();
+                await RestoreAssistantSessionAsync();
 
             }
 
@@ -547,6 +547,36 @@ public partial class CalendarAssistantPageBase : CalendarAssistantComponentBase,
         MessengerState.IsWaitingForAiResponse = false;
 
         MessengerState.NotifyStateChanged();
+
+    }
+
+
+
+    protected virtual async Task RestoreAssistantSessionAsync()
+
+    {
+
+        var existing = await FindExistingAssistantSessionAsync();
+
+        if (existing == null)
+
+        {
+
+            return;
+
+        }
+
+
+
+        var session = await ChatSessionAppService.GetAsync(existing.Id);
+
+        MessengerState.SelectedSessionId = session.Id;
+
+        MessengerState.SelectedSession = session;
+
+        MessengerState.SelectSession(session.Id);
+
+        await LoadMessagesAsync(session.Id);
 
     }
 
@@ -858,7 +888,15 @@ public partial class CalendarAssistantPageBase : CalendarAssistantComponentBase,
 
         {
 
-            return;
+            await EnsureAssistantSessionAsync();
+
+            if (!MessengerState.SelectedSessionId.HasValue)
+
+            {
+
+                return;
+
+            }
 
         }
 

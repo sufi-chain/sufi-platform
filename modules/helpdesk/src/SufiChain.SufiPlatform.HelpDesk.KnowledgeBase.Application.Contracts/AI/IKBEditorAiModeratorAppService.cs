@@ -5,6 +5,8 @@ namespace SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.AI;
 
 public interface IKBEditorAiModeratorAppService : IApplicationService
 {
+    Task<EditorAiSessionDto?> FindAssistantSessionAsync(Guid articleId);
+
     Task<EditorAiSessionDto> GetOrCreateAssistantSessionAsync(Guid articleId);
 
     Task<PagedResultDto<EditorAiMessageDto>> GetMessagesAsync(GetEditorAiMessagesInput input);

@@ -29,14 +29,15 @@ public class CmsHooshvareConversationReplyTests
         IHooshvareRuntimeAppService runtime,
         ICmsPendingActionAppService? pendingActions = null,
         IChatSessionAppService? sessions = null,
-        IChatMessageAppService? messages = null)
+        IChatMessageAppService? messages = null,
+        HooshvareCatalogItemDto? catalogItem = null)
     {
         var _runtime = runtime;
         var _pendingActions = pendingActions ?? Substitute.For<ICmsPendingActionAppService>();
         var resolver = Substitute.For<ISufiCMSHooshvareResolver>();
         resolver.ResolveRuntimeIdAsync(Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns(Guid.NewGuid());
         var catalog = Substitute.For<IHooshvareCatalogAppService>();
-        catalog.GetAsync(Arg.Any<Guid>()).Returns(new HooshvareCatalogItemDto { WorkspaceId = Guid.NewGuid() });
+        catalog.GetAsync(Arg.Any<Guid>()).Returns(catalogItem ?? new HooshvareCatalogItemDto { WorkspaceId = Guid.NewGuid() });
         var capabilities = Substitute.For<IChatComposerCapabilitiesAppService>();
         capabilities.GetAsync(Arg.Any<Guid?>()).Returns(new ChatComposerCapabilitiesDto());
 

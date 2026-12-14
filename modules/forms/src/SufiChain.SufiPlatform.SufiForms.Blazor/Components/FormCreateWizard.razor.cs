@@ -190,15 +190,15 @@ public partial class FormCreateWizard : SufiFormsComponentBase, IAsyncDisposable
 
                     var storedSession = ReadStoredCreatorSession();
 
-                    ComposerSessionId = storedSession ?? await Creator.CreateComposerSessionAsync();
-
-                    if (ComposerSessionId is Guid sessionId)
-
-                        RememberCreatorSession(sessionId);
-
                     if (storedSession.HasValue)
 
+                    {
+
+                        ComposerSessionId = storedSession;
+
                         await RestoreComposerTranscriptAsync(storedSession.Value);
+
+                    }
 
                     if (Hooshvare.AllowComposerAudio || Hooshvare.AllowComposerAttachment || Hooshvare.AllowComposerContext)
 
@@ -359,6 +359,8 @@ public partial class FormCreateWizard : SufiFormsComponentBase, IAsyncDisposable
     {
 
         attachmentFileIds = attachmentFileIds?.ToList() ?? new List<Guid>();
+
+        await EnsureComposerSessionForTurnAsync();
 
         var reviewFromHistory = prepareProposal && string.IsNullOrWhiteSpace(message) && attachmentFileIds.Count == 0;
 
@@ -697,6 +699,20 @@ public partial class FormCreateWizard : SufiFormsComponentBase, IAsyncDisposable
     }
 
 
+
+    protected virtual async Task EnsureComposerSessionForTurnAsync()
+
+    {
+
+        if (ComposerSessionId.HasValue) return;
+
+        ComposerSessionId = await Creator.CreateComposerSessionAsync();
+
+        if (ComposerSessionId is Guid sessionId)
+
+            RememberCreatorSession(sessionId);
+
+    }
 
     protected virtual Guid? ReadStoredCreatorSession()
 
