@@ -627,10 +627,10 @@ public class ChatAgentOrchestratorAppService : SufiApplicationService, IChatAgen
         var correlation = run.PendingApprovalToolName ?? string.Empty;
         var pageId = ChatAgentAudit.TryReadDraftOrPage(
             run.AuditTrail.LastOrDefault(entry => entry.Action == ChatAgentAudit.Asked)?.Detail);
-        run.ApprovePending(Clock.Now, GuidGenerator);
 
         if (!input.Accepted)
         {
+            run.ApprovePending(Clock.Now, GuidGenerator);
             var declined = Say(ChatAgentBehavior.DeclinedKey);
             Finish(run, declined);
             run.RecordAudit(ChatAgentAudit.Refused, declined, Clock.Now, GuidGenerator);
@@ -642,6 +642,10 @@ public class ChatAgentOrchestratorAppService : SufiApplicationService, IChatAgen
                 MissReason = ChatAgentMissReason.NotOnAllowlist
             };
         }
+
+        // Claim before executing so a parallel decision cannot run the same confirmation twice.
+        run.ApprovePending(Clock.Now, GuidGenerator);
+        await RunRepository.UpdateAsync(run, autoSave: true);
 
         if (correlation.StartsWith("tool:", StringComparison.Ordinal))
         {

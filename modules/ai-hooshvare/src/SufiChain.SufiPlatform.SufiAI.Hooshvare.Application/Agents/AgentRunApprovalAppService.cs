@@ -64,7 +64,9 @@ public class AgentRunApprovalAppService : SufiApplicationService, IAgentRunAppro
             return Map(run, toolExecuted: false);
         }
 
-        var payloadJson = LiveAgentRunResume.Approve(run, Clock.Now, GuidGenerator);
+        // Claim the run before executing so a parallel decision cannot execute the same tool twice.
+        var payloadJson = LiveAgentRunResume.ClaimApproval(run, Clock.Now, GuidGenerator);
+        await _runs.UpdateAsync(run, autoSave: true, cancellationToken);
         var payload = LiveAgentRunResume.ReadPayload(payloadJson);
         var sessionId = Guid.TryParse(payload?.SessionId, out var parsedSession) ? parsedSession : Guid.Empty;
         await _entitlement.EnsureQuotaAsync(sessionId, cancellationToken);

@@ -82,6 +82,24 @@ public static class LiveAgentRunResume
         return run.Artifacts.LastOrDefault(item => item.Name == PendingToolArtifact)?.Content;
     }
 
+    /// <summary>
+    /// Approves and persists the "executing" state before the tool runs, so a parallel decision
+    /// sees the run is no longer suspended and cannot execute the same tool twice.
+    /// </summary>
+    public static string? ClaimApproval(AgentRun run, DateTime now, IGuidGenerator guidGenerator)
+    {
+        if (run.Status == AgentRunStatus.Suspended)
+        {
+            run.ApprovePending(now, guidGenerator);
+        }
+        else if (run.Status != AgentRunStatus.Running || !run.PendingApprovalGranted)
+        {
+            throw new BusinessException(AIHooshvareErrorCodes.AgentRunNotSuspended);
+        }
+
+        return run.Artifacts.LastOrDefault(item => item.Name == PendingToolArtifact)?.Content;
+    }
+
     public static void Reject(AgentRun run, DateTime now, IGuidGenerator guidGenerator)
     {
         run.RejectPending(now, guidGenerator);
