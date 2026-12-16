@@ -162,6 +162,8 @@
     "CreateUser": "Crear usuario",
     "UserInformation": "Información de usuario",
     "LeaveEmptyToKeepCurrentPassword": "Dejar vacío para conservar la contraseña actual",
+    "EmailConfirmed": "Correo confirmado",
+    "EmailUnconfirmed": "Correo no confirmado",
     "StartDate": "Fecha de inicio",
     "EndDate": "Fecha de fin",
     "SearchByUser": "Buscar por usuario",

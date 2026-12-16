@@ -20,5 +20,7 @@ public class ProfileDto : ExtensibleObject, IHasConcurrencyStamp
 
     public bool HasPassword { get; set; }
 
+    public bool EmailConfirmed { get; set; }
+
     public string ConcurrencyStamp { get; set; }
 }

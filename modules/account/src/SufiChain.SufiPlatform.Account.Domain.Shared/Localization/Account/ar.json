@@ -41,6 +41,8 @@
     "EmailConfirmationSentTitle": "تحقق من بريدك الإلكتروني",
     "EmailConfirmationSentMessage": "أرسلنا رابط تأكيد إلى عنوان بريدك الإلكتروني. افتح الرابط لتفعيل حسابك.",
     "ResendConfirmationEmail": "إعادة إرسال بريد التأكيد",
+    "EmailConfirmed": "تم تأكيد البريد الإلكتروني",
+    "EmailUnconfirmed": "البريد الإلكتروني غير مؤكد",
     "EmailConfirmationResent": "إذا كان هناك حساب لهذا البريد، فقد تم إرسال رسالة تأكيد جديدة.",
     "ForgotPasswordInstructions": "أدخل بريدك الإلكتروني وسنرسل لك رابطاً لإعادة تعيين كلمة المرور.",
     "SendResetLink": "إرسال رابط إعادة التعيين",

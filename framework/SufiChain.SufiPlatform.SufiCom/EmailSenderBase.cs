@@ -166,10 +166,14 @@ public abstract class EmailSenderBase : IEmailSender
         return mail;
     }
 
+    public const string PlaceholderFromDisplayName = "Application";
+
+    public const string ProductFromDisplayName = "Sufi Platform";
+
     /// <summary>
-    /// Inbox title is "{application name} - {feature name}" when both are set.
-    /// The application name is the SMTP default display name. The feature name
-    /// comes from the caller. Either part is used alone when the other is empty.
+    /// Inbox From name is the real SMTP display name, else the product name.
+    /// "Application" is the framework placeholder and is never sent. The
+    /// feature suffix (for example "Account") is not appended.
     /// </summary>
     protected virtual async Task<string?> ResolveFromDisplayNameAsync(AdditionalMessageSendingArgs? additionalArgs)
     {
@@ -177,28 +181,23 @@ public abstract class EmailSenderBase : IEmailSender
         return CombineDisplayName(applicationName, additionalArgs?.FromDisplayName);
     }
 
-    public static string? CombineDisplayName(string? applicationName, string? featureName)
+    public static string CombineDisplayName(string? applicationName, string? featureName)
     {
-        var application = string.IsNullOrWhiteSpace(applicationName) ? null : applicationName.Trim();
-        var feature = string.IsNullOrWhiteSpace(featureName) ? null : featureName.Trim();
+        return UsefulFromDisplayName(applicationName)
+            ?? ProductFromDisplayName;
+    }
 
-        if (application == null)
+    public static string? UsefulFromDisplayName(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
         {
-            return feature;
+            return null;
         }
 
-        if (feature == null || string.Equals(application, feature, StringComparison.Ordinal))
-        {
-            return application;
-        }
-
-        var prefix = application + " - ";
-        if (feature.StartsWith(prefix, StringComparison.Ordinal))
-        {
-            return feature;
-        }
-
-        return prefix + feature;
+        var trimmed = value.Trim();
+        return string.Equals(trimmed, PlaceholderFromDisplayName, StringComparison.OrdinalIgnoreCase)
+            ? null
+            : trimmed;
     }
 
     protected virtual MailAddress CreateFromAddress(string from, string? displayName)

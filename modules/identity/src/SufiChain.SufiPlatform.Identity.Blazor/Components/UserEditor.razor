@@ -74,6 +74,12 @@
 											{
 												<SbText Color="SbColor.Danger">@_emailError</SbText>
 											}
+											@if (IsEdit)
+											{
+												<SbAlert Severity="@(_emailConfirmed ? SbAlertSeverity.Success : SbAlertSeverity.Warning)">
+													@(_emailConfirmed ? L["EmailConfirmed"] : L["EmailUnconfirmed"])
+												</SbAlert>
+											}
 
 											<SbTextField Type="tel" InputMode="tel" @bind-Value="Editor.PhoneNumber" Label="@L["PhoneNumber"]" />
 										</SbGrid>

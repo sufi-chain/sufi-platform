@@ -20,6 +20,11 @@ public partial class ProfileSettings : IDisposable
     private string? _successMessage;
     private string? _errorMessage;
     private string? _phoneError;
+    private string? _resendMessage;
+    private bool _resendingConfirmation;
+
+    [Inject]
+    private IAccountAppService AccountAppService { get; set; } = default!;
 
     [SupplyParameterFromForm(FormName = ProfileFormName)]
     private ProfileDto? Profile { get; set; }
@@ -142,6 +147,53 @@ public partial class ProfileSettings : IDisposable
         finally
         {
             _saving = false;
+        }
+    }
+
+    private string? _captchaChallengeId;
+    private string? _captchaAnswer;
+    private string? _captchaToken;
+    private int _captchaGeneration;
+
+    private async Task ResendConfirmationAsync()
+    {
+        if (Profile == null || Profile.EmailConfirmed)
+        {
+            return;
+        }
+
+        _resendingConfirmation = true;
+        _resendMessage = null;
+        _errorMessage = null;
+
+        try
+        {
+            await AccountAppService.SendEmailConfirmationTokenAsync(new SendEmailConfirmationTokenDto
+            {
+                Email = Profile.Email,
+                AppName = "DemoApp",
+                CaptchaChallengeId = _captchaChallengeId,
+                CaptchaAnswer = _captchaAnswer,
+                CaptchaToken = _captchaToken
+            });
+
+            _resendMessage = AccountL["EmailConfirmationResent"];
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = AccountUiErrors.LocalizedFailure(
+                Logger,
+                AccountL,
+                ex,
+                EmailConfirmationResend.MessageKey(ex is Volo.Abp.ExceptionHandling.IHasErrorCode hasCode ? hasCode.Code : null));
+            _captchaChallengeId = null;
+            _captchaAnswer = null;
+            _captchaToken = null;
+            _captchaGeneration++;
+        }
+        finally
+        {
+            _resendingConfirmation = false;
         }
     }
 

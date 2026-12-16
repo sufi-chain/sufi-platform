@@ -42,6 +42,8 @@
     "EmailConfirmationSentTitle": "ایمیل خود را بررسی کنید",
     "EmailConfirmationSentMessage": "لینک تأیید به آدرس ایمیل شما ارسال شد. برای فعال‌سازی حساب، لینک را باز کنید.",
     "ResendConfirmationEmail": "ارسال مجدد ایمیل تأیید",
+    "EmailConfirmed": "ایمیل تأیید شده است",
+    "EmailUnconfirmed": "ایمیل تأیید نشده است",
     "EmailConfirmationResent": "اگر حسابی با این ایمیل وجود داشته باشد، پیام تأیید جدید ارسال شده است.",
     "ForgotPasswordInstructions": "ایمیل خود را وارد کنید تا لینک بازنشانی رمز عبور برایتان ارسال شود.",
     "SendResetLink": "ارسال لینک بازنشانی",

@@ -1,4 +1,5 @@
 @namespace SufiChain.SufiPlatform.Account.Blazor.Components.Profile
+@using SufiChain.SufiPlatform.Account.Blazor.Components
 @using Volo.Abp.ObjectExtending
 @inject IProfileAppService ProfileAppService
 @inject IStringLocalizer<SufiIdentityResource> L
@@ -30,6 +31,32 @@ else if (Profile != null)
                          Label="@L["Email"]"
                          Type="email"
                          Required="true" />
+
+            <SbStack Direction="SbStackDirection.Row" Align="SbAlign.Center" Gap="2" Wrap="true">
+                @if (Profile.EmailConfirmed)
+                {
+                    <SbAlert Severity="SbAlertSeverity.Success">@AccountL["EmailConfirmed"]</SbAlert>
+                }
+                else
+                {
+                    <SbAlert Severity="SbAlertSeverity.Warning">@AccountL["EmailUnconfirmed"]</SbAlert>
+                    <SufiCaptcha @key="_captchaGeneration"
+                                 @bind-CaptchaChallengeId="_captchaChallengeId"
+                                 @bind-CaptchaAnswer="_captchaAnswer"
+                                 @bind-CaptchaToken="_captchaToken"
+                                 Purpose="CaptchaPurpose.EmailConfirmationResend" />
+                    <SbButton Type="button"
+                              Variant="SbButtonVariant.Outline"
+                              Loading="_resendingConfirmation"
+                              OnClick="ResendConfirmationAsync">
+                        @AccountL["ResendConfirmationEmail"]
+                    </SbButton>
+                }
+            </SbStack>
+            @if (!string.IsNullOrEmpty(_resendMessage))
+            {
+                <SbAlert Severity="SbAlertSeverity.Success">@_resendMessage</SbAlert>
+            }
 
             <SbTextField Type="tel" InputMode="tel" @bind-Value="Profile.PhoneNumber" Label="@L["PhoneNumber"]" />
             @if (!string.IsNullOrEmpty(_phoneError))

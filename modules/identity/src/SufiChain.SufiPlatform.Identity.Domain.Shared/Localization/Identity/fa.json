@@ -192,6 +192,8 @@
     "CreateUser": "ایجاد کاربر",
     "UserInformation": "اطلاعات کاربر",
     "LeaveEmptyToKeepCurrentPassword": "برای حفظ رمز عبور فعلی خالی بگذارید",
+    "EmailConfirmed": "ایمیل تأیید شده است",
+    "EmailUnconfirmed": "ایمیل تأیید نشده است",
     "StartDate": "تاریخ شروع",
     "EndDate": "تاریخ پایان",
     "SearchByUser": "جستجو بر اساس کاربر",
