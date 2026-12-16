@@ -139,6 +139,10 @@ public partial class ChatComposer : ChatPublicComponentBase, IAsyncDisposable
     [Parameter]
     public bool HideVoice { get; set; }
 
+    /// <summary>Shown on a visible but disabled microphone when voice cannot start.</summary>
+    [Parameter]
+    public string? VoiceUnavailableHint { get; set; }
+
     /// <summary>Hides file attachments even when the profile and capabilities would show them.</summary>
     [Parameter]
     public bool HideAttachments { get; set; }
@@ -217,7 +221,20 @@ public partial class ChatComposer : ChatPublicComponentBase, IAsyncDisposable
     protected bool ShowEmojiSlot => AllowsEmoji && ShowRichActions && !HideEmoji;
 
     protected bool ShowVoiceSlot =>
-        AllowsVoice && ShowRichActions && !HideVoice && Capabilities?.CanRecordVoice == true;
+        AllowsVoice &&
+        ShowRichActions &&
+        ComposerVoiceVisibility.ShowSlot(
+            HideVoice,
+            Capabilities?.CanRecordVoice == true,
+            !string.IsNullOrWhiteSpace(VoiceUnavailableHint));
+
+    protected bool VoiceButtonDisabled =>
+        IsDisabled || ComposerIsSending || Capabilities?.CanRecordVoice != true;
+
+    protected string VoiceButtonTitle =>
+        !string.IsNullOrWhiteSpace(VoiceUnavailableHint)
+            ? L[VoiceUnavailableHint]
+            : L["Composer:VoiceMessage"];
 
     protected bool ShowAttachmentMenuSlot =>
         ShowRichActions &&

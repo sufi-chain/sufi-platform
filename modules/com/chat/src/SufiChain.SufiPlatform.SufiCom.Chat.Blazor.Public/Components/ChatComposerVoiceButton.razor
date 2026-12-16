@@ -28,8 +28,8 @@ else
     <SbIconButton Size="SbSize.Sm"
                   Color="SbColor.Default"
                   Disabled="@IsDisabled"
-                  Title="@L["Composer:VoiceMessage"]"
-                  AriaLabel="@L["Composer:VoiceMessage"]"
+                  Title="@(Title ?? L["Composer:VoiceMessage"])"
+                  AriaLabel="@(Title ?? L["Composer:VoiceMessage"])"
                   OnClick="StartAsync">
         <Icon><SbIcon Name="microphone" /></Icon>
     </SbIconButton>

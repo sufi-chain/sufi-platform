@@ -123,6 +123,9 @@ public partial class ChatMessengerShell : ChatPublicComponentBase
     public bool HideVoice { get; set; }
 
     [Parameter]
+    public string? VoiceUnavailableHint { get; set; }
+
+    [Parameter]
     public bool HideAttachments { get; set; }
 
     [Parameter]

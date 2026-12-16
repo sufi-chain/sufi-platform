@@ -77,7 +77,8 @@
                         }
                         @if (ShowVoiceSlot)
                         {
-                            <ChatComposerVoiceButton IsDisabled="@(IsDisabled || ComposerIsSending)"
+                            <ChatComposerVoiceButton IsDisabled="@VoiceButtonDisabled"
+                                                     Title="@VoiceButtonTitle"
                                                      MaxSeconds="@(Capabilities?.MaxVoiceRecordingSeconds ?? 120)"
                                                      IsRecording="@_isRecordingVoice"
                                                      OnRecordingStarted="@StartVoiceRecordingAsync"

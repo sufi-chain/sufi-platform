@@ -77,6 +77,23 @@ public partial class HooshvareChatPane : AIHooshvarePublicComponentBase
 
     [Parameter] public bool AllowComposerAudio { get; set; }
 
+    protected string? VoiceUnavailableHint
+    {
+        get
+        {
+            if (AllowComposerAudio && State.ComposerCapabilities?.CanRecordVoice == true)
+            {
+                return null;
+            }
+
+            return ComposerVoiceVisibility.UnavailableReasonKey(
+                       hasTranscriptionRoute: true,
+                       hasSelectedSession: ComposerSessionId.HasValue || HasActiveConversation,
+                       composerAudioAllowed: AllowComposerAudio)
+                   ?? ComposerVoiceVisibility.VoiceOffKey;
+        }
+    }
+
     [Parameter] public bool AllowComposerAttachment { get; set; }
 
     [Parameter] public Guid? ModelConfigurationId { get; set; }

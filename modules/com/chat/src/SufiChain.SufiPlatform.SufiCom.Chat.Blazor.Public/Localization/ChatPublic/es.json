@@ -162,6 +162,8 @@
     "Composer:MicrophoneInsecureContext": "El acceso al micrófono requiere HTTPS o localhost. Abre el chat a través de una conexión segura y vuelve a intentarlo.",
     "Composer:MicrophonePermissionDenied": "Se denegó el acceso al micrófono. Permita el acceso al micrófono en su navegador y vuelva a intentarlo.",
     "Composer:VoiceDisabled": "Los mensajes de voz están desactivados.",
+    "Composer:NoTranscriptionModel": "Este espacio de trabajo no tiene un modelo de transcripción.",
+    "Composer:SelectSessionForVoice": "Abra una conversación para grabar un mensaje de voz.",
     "Composer:MicrophoneUnavailable": "La grabación de voz no está disponible en este dispositivo.",
     "Messenger:AccessMode:Internal": "Interno",
     "Messenger:AccessMode:PublicAnonymous": "Público anónimo",

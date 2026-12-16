@@ -8,6 +8,9 @@ public partial class ChatComposerVoiceButton : ChatPublicComponentBase, IDisposa
     public bool IsDisabled { get; set; }
 
     [Parameter]
+    public string? Title { get; set; }
+
+    [Parameter]
     public int MaxSeconds { get; set; } = 120;
 
     [Parameter]

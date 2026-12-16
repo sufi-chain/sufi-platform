@@ -64,6 +64,8 @@
     "Composer:MicrophoneNotFound": "No microphone was found. Connect a microphone and try again.",
     "Composer:MicrophonePermissionDenied": "Microphone access was denied. Allow microphone access in your browser and try again.",
     "Composer:VoiceDisabled": "Voice messages are turned off.",
+    "Composer:NoTranscriptionModel": "No transcription model is configured for this workspace.",
+    "Composer:SelectSessionForVoice": "Open a chat session to record a voice message.",
     "Composer:MicrophoneInUse": "The microphone is unavailable because another application is using it.",
     "Composer:MicrophoneInsecureContext": "Microphone access requires HTTPS or localhost. Open the chat over a secure connection and try again.",
     "Composer:MicrophoneUnavailable": "Voice recording is unavailable on this device.",

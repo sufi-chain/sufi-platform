@@ -168,6 +168,8 @@
     "Composer:MicrophoneInsecureContext": "يتطلب الوصول إلى الميكروفون HTTPS أو المضيف المحلي. افتح الدردشة عبر اتصال آمن وحاول مرة أخرى.",
     "Composer:MicrophonePermissionDenied": "تم رفض الوصول إلى الميكروفون. اسمح بالوصول إلى الميكروفون في متصفحك وحاول مرة أخرى.",
     "Composer:VoiceDisabled": "الرسائل الصوتية متوقفة.",
+    "Composer:NoTranscriptionModel": "لا يوجد نموذج تفريغ صوتي لمساحة العمل هذه.",
+    "Composer:SelectSessionForVoice": "افتح محادثة لتسجيل رسالة صوتية.",
     "Composer:MicrophoneUnavailable": "التسجيل الصوتي غير متاح على هذا الجهاز."
   }
 }
