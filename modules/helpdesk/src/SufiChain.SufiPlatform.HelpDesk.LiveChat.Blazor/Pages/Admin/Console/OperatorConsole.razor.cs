@@ -35,6 +35,7 @@ using SufiChain.SufiPlatform.SufiCom.Chat;
 
 using SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public.Services;
 
+using SufiChain.SufiPlatform.HelpDesk.LiveChat.Ai;
 using SufiChain.SufiPlatform.SufiCom.Chat.Composer;
 
 using SufiChain.SufiPlatform.SufiCom.Chat.Messages;
@@ -147,6 +148,10 @@ public partial class OperatorConsole : LiveChatComponentBase, IAsyncDisposable
 
     private IChatComposerCapabilitiesAppService? _composerCapabilitiesAppService;
 
+    private IChatOperatorHooshvareAppService OperatorHooshvareAppService => LazyGetRequiredService(ref _operatorHooshvareAppService);
+
+    private IChatOperatorHooshvareAppService? _operatorHooshvareAppService;
+
 
 
     private IHooshvareContextUsageAppService HooshvareContextUsageAppService => LazyGetRequiredService(ref _hooshvareContextUsageAppService);
@@ -176,6 +181,7 @@ public partial class OperatorConsole : LiveChatComponentBase, IAsyncDisposable
 
 
     private string _replyText = string.Empty;
+    private bool _suggestingReply;
 
     private bool _canReply;
     private bool _canViewFormRecords;
@@ -1571,6 +1577,61 @@ public partial class OperatorConsole : LiveChatComponentBase, IAsyncDisposable
 
         }, LoadingKeys.Action);
 
+    }
+
+    private async Task SuggestReplyAsync()
+    {
+        if (_selected is null || _suggestingReply)
+        {
+            return;
+        }
+
+        var prompt = LiveChatSuggestReply.BuildPrompt(_transcript.Messages);
+        if (!_transcript.Messages.Any(message => !string.IsNullOrWhiteSpace(message.Body)))
+        {
+            await Message.WarnAsync(L["LiveChat:SuggestReplyNeedMessages"]);
+            return;
+        }
+
+        _suggestingReply = true;
+        try
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(LiveChatSuggestReply.ResponseWaitSeconds));
+            var assist = OperatorHooshvareAppService.AssistAsync(new ChatOperatorHooshvareInput
+            {
+                SessionId = _selected.ChatSessionId,
+                Prompt = prompt,
+                Operation = ChatOperatorHooshvareOperation.GenerateFromPrompt
+            });
+            var completed = await Task.WhenAny(assist, Task.Delay(Timeout.Infinite, timeout.Token));
+            if (completed != assist)
+            {
+                await Message.WarnAsync(L["LiveChat:SuggestReplyTimeout"]);
+                return;
+            }
+
+            var result = await assist;
+            if (string.IsNullOrWhiteSpace(result.SuggestedText))
+            {
+                await Message.WarnAsync(L["LiveChat:SuggestReplyEmpty"]);
+                return;
+            }
+
+            _replyText = result.SuggestedText.Trim();
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (OperationCanceledException)
+        {
+            await Message.WarnAsync(L["LiveChat:SuggestReplyTimeout"]);
+        }
+        catch (Exception exception)
+        {
+            await HandleErrorAsync(exception);
+        }
+        finally
+        {
+            _suggestingReply = false;
+        }
     }
 
 

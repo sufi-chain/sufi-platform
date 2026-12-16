@@ -98,9 +98,15 @@ public class ChatOperatorHooshvareAppService : ChatAppService, IChatOperatorHoos
                 WorkspaceName = response.WorkspaceName
             });
 
+            var suggested = (response.Message ?? string.Empty).Trim();
+            if (string.IsNullOrWhiteSpace(suggested))
+            {
+                throw new BusinessException(ChatErrorCodes.AiUnavailable);
+            }
+
             return new ChatOperatorHooshvareResultDto
             {
-                SuggestedText = response.Message.Trim(),
+                SuggestedText = suggested,
                 WorkspaceName = response.WorkspaceName,
                 TotalTokens = response.TotalTokens
             };

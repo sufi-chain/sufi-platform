@@ -367,6 +367,19 @@
                                     <span class="livechat-session-header__action-sep" aria-hidden="true"></span>
 
                                     <div class="livechat-session-header__action-group">
+                                        @if (_selected.HandoffMode == HandoffMode.Operator)
+                                        {
+                                            <SbTooltip Text="@L["LiveChat:SuggestReply"]" Placement="SbPlacement.Bottom">
+                                                <SbIconButton Size="SbSize.Sm"
+                                                              Variant="SbButtonVariant.Ghost"
+                                                              Color="SbColor.Default"
+                                                              AriaLabel="@L["LiveChat:SuggestReply"]"
+                                                              Disabled="@_suggestingReply"
+                                                              OnClick="@SuggestReplyAsync">
+                                                    <Icon><SbIcon Name="sparkles" /></Icon>
+                                                </SbIconButton>
+                                            </SbTooltip>
+                                        }
                                         <AuthorizeView Policy="@LiveChatPermissions.Handoff.Transfer">
                                             <SbTooltip Text="@L["LiveChat:TransferToOperator"]" Placement="SbPlacement.Bottom">
                                                 <SbIconButton Size="SbSize.Sm"

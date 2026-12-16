@@ -47,6 +47,8 @@
 ::deep .hooshvare-composer-shortcut-menu {
     min-width: 12rem;
     max-width: 20rem;
+    z-index: 40;
+    overflow: visible;
 }
 
 .hooshvare-composer-shortcut-menu__empty {
