@@ -244,10 +244,13 @@
 
 .inbox-card__title {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--sb-space-2, 0.5rem);
     min-width: 0;
     margin: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
 }
 
 .inbox-card__unread-dot {
@@ -327,6 +330,12 @@
 
 @media (max-width: 640px) {
     .inbox-center--workspace {
+        padding-bottom: var(--sufi-phone-content-bottom, calc(3.75rem + 3.5rem + 0.75rem + env(safe-area-inset-bottom, 0px)));
+    }
+
+    .inbox-center__list,
+    .inbox-center__empty,
+    .inbox-center__skeleton {
         padding-bottom: var(--sufi-phone-content-bottom, calc(3.75rem + 3.5rem + 0.75rem + env(safe-area-inset-bottom, 0px)));
     }
 

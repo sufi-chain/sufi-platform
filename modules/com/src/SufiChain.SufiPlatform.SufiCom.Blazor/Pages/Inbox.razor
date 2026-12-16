@@ -147,6 +147,14 @@
                     }
                 </SbStack>
             }
+            else if (ShowFeedError)
+            {
+                <SbEmptyState Class="inbox-center__empty"
+                              Title="@L["InboxLoadFailed"]"
+                              Description="@L["InboxLoadFailedHint"]">
+                    <Icon><SbIcon Name="warning" Size="SbSize.Xl" /></Icon>
+                </SbEmptyState>
+            }
             else if (ShowFeedEmpty)
             {
                 <SbEmptyState Class="inbox-center__empty"

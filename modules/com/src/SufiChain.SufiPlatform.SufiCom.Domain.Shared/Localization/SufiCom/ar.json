@@ -397,6 +397,8 @@
     "UnreadNotifications": "إشعارات غير مقروءة",
     "NoNotifications": "لا توجد إشعارات",
     "InboxEmptyHint": "عندما يحتاج أمر إلى انتباهك، سيظهر هنا.",
+    "InboxLoadFailed": "تعذر تحميل صندوق الإشعارات",
+    "InboxLoadFailedHint": "حدّث الصفحة. إذا بقيت فارغة، حاول مرة أخرى بعد قليل.",
     "SearchNotifications": "البحث في الإشعارات",
     "MarkAsRead": "وضع علامة كمقروء",
     "MarkAllAsRead": "وضع علامة على الكل كمقروء",

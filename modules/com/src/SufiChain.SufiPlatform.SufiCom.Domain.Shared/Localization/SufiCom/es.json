@@ -781,6 +781,8 @@
     "NoNotifications": "Sin notificaciones",
 
     "InboxEmptyHint": "Cuando algo necesite tu atención, aparecerá aquí.",
+    "InboxLoadFailed": "No se pudo cargar la bandeja",
+    "InboxLoadFailedHint": "Actualiza la página. Si sigue vacía, inténtalo de nuevo en un momento.",
 
     "SearchNotifications": "Buscar notificaciones",
 

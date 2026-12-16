@@ -20,6 +20,21 @@ public static class InboxFeedPresentation
     {
         return initialLoadCompleted && !isLoading && itemCount == 0;
     }
+
+    public static bool ShowError(bool initialLoadCompleted, bool loadFailed, int itemCount)
+    {
+        return initialLoadCompleted && loadFailed && itemCount == 0;
+    }
+
+    public static int CapPageSize(int requested, int max = 50)
+    {
+        if (requested < 1)
+        {
+            return 1;
+        }
+
+        return requested > max ? max : requested;
+    }
 }
 
 /// <summary>

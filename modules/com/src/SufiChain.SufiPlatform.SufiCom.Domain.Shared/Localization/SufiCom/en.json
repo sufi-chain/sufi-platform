@@ -431,6 +431,8 @@
     "UnreadNotifications": "Unread Notifications",
     "NoNotifications": "No notifications",
     "InboxEmptyHint": "When something needs your attention, it will show up here.",
+    "InboxLoadFailed": "Inbox could not load",
+    "InboxLoadFailedHint": "Refresh the page. If it stays empty, try again in a moment.",
     "SearchNotifications": "Search notifications",
     "MarkAsRead": "Mark as Read",
     "MarkAllAsRead": "Mark All as Read",

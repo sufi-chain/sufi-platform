@@ -57,6 +57,7 @@ public class InboxNotificationAppService : SufiApplicationService, IInboxNotific
 
         using (UserTenantScope())
         {
+            criteria.MaxResultCount = InboxFeedPresentation.CapPageSize(criteria.MaxResultCount);
             var totalCount = await _notificationRepository.GetCountByUserAsync(criteria);
             var notifications = await _notificationRepository.GetPagedByUserAsync(criteria);
 
@@ -204,6 +205,7 @@ public class InboxNotificationAppService : SufiApplicationService, IInboxNotific
         }
 
         InboxTicketingNotificationPresentation.ApplyDisplay(dto, StringLocalizerFactory);
+        InboxSaasNotificationPresentation.ApplyDisplay(dto, StringLocalizerFactory);
         return dto;
     }
 }

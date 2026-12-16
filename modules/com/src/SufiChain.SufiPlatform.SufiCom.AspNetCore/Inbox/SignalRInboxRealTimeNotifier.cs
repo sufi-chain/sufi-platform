@@ -47,6 +47,7 @@ public class SignalRInboxRealTimeNotifier : IInboxRealTimeNotifier, ITransientDe
         }
 
         InboxTicketingNotificationPresentation.ApplyDisplay(dto, StringLocalizerFactory);
+        InboxSaasNotificationPresentation.ApplyDisplay(dto, StringLocalizerFactory);
 
         return HubContext.Clients
             .User(notification.UserId.ToString())
