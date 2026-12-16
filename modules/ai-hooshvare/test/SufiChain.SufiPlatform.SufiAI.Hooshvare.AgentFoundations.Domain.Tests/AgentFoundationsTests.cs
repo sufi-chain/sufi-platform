@@ -20,8 +20,8 @@ public class AgentFoundationsTests
     public void Every_known_tool_has_an_effect_and_descriptions_are_untrusted()
     {
         McpToolClassification.KnownTools.Count.ShouldBe(McpToolClassification.KnownToolCount);
-        McpToolClassification.KnownToolCount.ShouldBe(102);
-        McpToolClassification.KnownTools.Select(tool => tool.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count().ShouldBe(102);
+        McpToolClassification.KnownToolCount.ShouldBe(104);
+        McpToolClassification.KnownTools.Select(tool => tool.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count().ShouldBe(104);
         McpToolClassification.DescriptionsAreTrusted.ShouldBeFalse();
         McpToolClassification.PublishClassToolNames.ShouldBe(new[] { "cms.publish_page" });
 

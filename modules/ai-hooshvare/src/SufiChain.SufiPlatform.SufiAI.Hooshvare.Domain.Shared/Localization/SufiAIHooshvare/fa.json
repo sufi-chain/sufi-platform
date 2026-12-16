@@ -659,6 +659,7 @@
     "Hooshvare:AgentCalendarEmpty": "تقویمی وصل نشده.",
     "Hooshvare:AgentRoutineEmpty": "روتینی نیست. ساعت الزامی است.",
     "Hooshvare:AgentMemoryEmpty": "یادداشتی نیست.",
+    "Hooshvare:AgentMemoryErase": "پاک کردن",
     "Hooshvare:AgentProjectOnlyOne": "فقط یک پروژه. تیکت و برد روی همین پروژه است.",
     "Hooshvare:AgentDefaultCalendar": "پیش‌فرض",
     "Hooshvare:AgentRepeatNone": "بدون تکرار",

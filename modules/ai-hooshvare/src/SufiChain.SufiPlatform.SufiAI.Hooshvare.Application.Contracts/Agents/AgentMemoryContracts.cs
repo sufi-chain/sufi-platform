@@ -113,6 +113,8 @@ public interface IAgentMemoryAppService : IApplicationService
     Task<string?> GetRunMemoryAsync(Guid runId, string key, CancellationToken cancellationToken = default);
 
     Task<int> EraseAsync(EraseAgentMemoryInput input, CancellationToken cancellationToken = default);
+
+    Task ForgetFactAsync(Guid id, CancellationToken cancellationToken = default);
 }
 
 public class CreateAgentApprovalRuleInput

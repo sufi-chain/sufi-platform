@@ -123,6 +123,8 @@ public class ChatAgentOrchestratorAppService : SufiApplicationService, IChatAgen
             await ProfileRepository.UpdateAsync(profile, autoSave: true);
         }
 
+        agentKey ??= "home";
+
         var skills = CurrentUser.Id is Guid ownerId
             ? await SkillRepository.GetListAsync(skill =>
                 skill.OwnerUserId == ownerId &&
@@ -164,6 +166,7 @@ public class ChatAgentOrchestratorAppService : SufiApplicationService, IChatAgen
         HooshvareToolSession.SessionId = input.SessionId;
         HooshvareToolSession.UserText = input.Text;
         HooshvareToolSession.AgentProfileId = input.AgentProfileId;
+        HooshvareToolSession.AgentKey = agentKey;
         HooshvareToolSession.BeginToolTrace();
         HooshvareRuntimeResultDto reply;
         List<string>? pendingChoices = null;
@@ -525,14 +528,13 @@ public class ChatAgentOrchestratorAppService : SufiApplicationService, IChatAgen
                 AgentMemorySubjectKinds.DeskSubjectId(userId, agentKey),
                 exactKey: null);
             var lines = hits
-                .Where(hit => hit.Key != null && hit.Key.StartsWith("cms.", StringComparison.OrdinalIgnoreCase))
                 .Select(hit => hit.Text)
                 .Where(text => !string.IsNullOrWhiteSpace(text))
                 .Take(12)
                 .ToList();
             return lines.Count == 0
                 ? string.Empty
-                : Environment.NewLine + "CMS memory for this agent, from earlier conversations:" + Environment.NewLine + string.Join(Environment.NewLine, lines);
+                : Environment.NewLine + "Memory for this agent, from earlier conversations:" + Environment.NewLine + string.Join(Environment.NewLine, lines);
         }
         catch (Exception exception)
         {

@@ -110,6 +110,20 @@ public partial class HooshvareGlobalAgentPage
         }
     }
 
+    private async Task ForgetNoteAsync(AgentMemoryHitDto note)
+    {
+        try
+        {
+            await Memory.ForgetFactAsync(note.Id);
+            _memory.RemoveAll(item => item.Id == note.Id);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "Agent memory {MemoryId} was not erased.", note.Id);
+            _deskError = L["Hooshvare:AgentDeskSaveFailed"];
+        }
+    }
+
     private void OpenEdit() =>
         Navigation.NavigateTo($"{GlobalAiLauncherPolicy.FullPageRoute}/{AgentKey}/edit?section={_section}");
 

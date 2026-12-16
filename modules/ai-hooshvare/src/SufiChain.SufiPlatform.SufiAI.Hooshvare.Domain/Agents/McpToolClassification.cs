@@ -13,7 +13,7 @@ public static class McpToolClassification
 {
     public const bool DescriptionsAreTrusted = false;
 
-    public const int KnownToolCount = 102;
+    public const int KnownToolCount = 104;
 
     private static readonly HashSet<string> DraftTools = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -152,7 +152,9 @@ public static class McpToolClassification
         ("saas.get_plan", true),
         ("saas.get_subscription", true),
         ("saas.list_tenant_requests", true),
-        ("saas.get_tenant_request", true)
+        ("saas.get_tenant_request", true),
+        ("memory.remember", false),
+        ("memory.forget", false)
     ];
 
     public static IReadOnlyList<string> PublishClassToolNames { get; } = new[] { "cms.publish_page" };

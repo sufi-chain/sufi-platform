@@ -659,6 +659,7 @@
     "Hooshvare:AgentCalendarEmpty": "No calendar attached.",
     "Hooshvare:AgentRoutineEmpty": "No routine yet. A routine needs a time.",
     "Hooshvare:AgentMemoryEmpty": "No notes yet.",
+    "Hooshvare:AgentMemoryErase": "Erase",
     "Hooshvare:AgentProjectOnlyOne": "Only one project. Tickets and the board stay on it.",
     "Hooshvare:AgentDefaultCalendar": "Default",
     "Hooshvare:AgentRepeatNone": "No repeat",

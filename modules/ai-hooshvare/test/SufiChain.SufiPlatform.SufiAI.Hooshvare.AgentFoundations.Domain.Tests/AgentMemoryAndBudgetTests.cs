@@ -97,6 +97,9 @@ public class AgentMemoryAndBudgetTests
         AgentMemoryCatalog.CallerMayErase(isTenantAdmin: false, userId, AgentMemorySubject.User(userId)).ShouldBeTrue();
         AgentMemoryCatalog.CallerMayErase(isTenantAdmin: false, userId, AgentMemorySubject.User(Guid.NewGuid())).ShouldBeFalse();
         AgentMemoryCatalog.CallerMayErase(isTenantAdmin: true, userId, AgentMemorySubject.Contact("c-1")).ShouldBeTrue();
+        var desk = new AgentMemorySubject(AgentMemorySubject.ChatAgentKind, userId.ToString("D") + ":home");
+        AgentMemoryCatalog.CallerMayErase(isTenantAdmin: false, userId, desk).ShouldBeTrue();
+        AgentMemoryCatalog.CallerMayErase(isTenantAdmin: false, Guid.NewGuid(), desk).ShouldBeFalse();
     }
 
     [Fact]

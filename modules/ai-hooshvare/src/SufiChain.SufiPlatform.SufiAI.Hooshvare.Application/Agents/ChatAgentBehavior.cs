@@ -14,6 +14,7 @@ public static class HooshvareToolSession
 
     private static readonly AsyncLocal<string?> CurrentUserText = new();
     private static readonly AsyncLocal<Guid?> CurrentAgent = new();
+    private static readonly AsyncLocal<string?> CurrentAgentKey = new();
     private static readonly AsyncLocal<Guid?> CmsPage = new();
 
     private static readonly AsyncLocal<string?> PendingConfirm = new();
@@ -61,6 +62,12 @@ public static class HooshvareToolSession
     {
         get => CurrentAgent.Value;
         set => CurrentAgent.Value = value;
+    }
+
+    public static string? AgentKey
+    {
+        get => CurrentAgentKey.Value;
+        set => CurrentAgentKey.Value = value;
     }
 
     public static bool IsTracing => Invoked.Value != null;

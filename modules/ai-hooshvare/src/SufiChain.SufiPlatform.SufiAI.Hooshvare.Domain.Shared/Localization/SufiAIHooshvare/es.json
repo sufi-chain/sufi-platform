@@ -660,6 +660,7 @@
     "Hooshvare:AgentCalendarEmpty": "Ningún calendario conectado.",
     "Hooshvare:AgentRoutineEmpty": "No hay rutina. La hora es obligatoria.",
     "Hooshvare:AgentMemoryEmpty": "No hay notas.",
+    "Hooshvare:AgentMemoryErase": "Borrar",
     "Hooshvare:AgentProjectOnlyOne": "Solo un proyecto. Los tickets y el tablero quedan en él.",
     "Hooshvare:AgentDefaultCalendar": "Predeterminado",
     "Hooshvare:AgentRepeatNone": "Sin repetición",

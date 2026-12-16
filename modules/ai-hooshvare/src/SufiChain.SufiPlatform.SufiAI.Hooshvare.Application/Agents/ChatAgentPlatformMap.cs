@@ -35,6 +35,9 @@ public static class ChatAgentPlatformMap
         ["agent"] = new(
             "Agent desk",
             "This desk for the signed-in user. You are already this agent: call agent.create only when they ask for a new agent. Save a skill, or save or pause a routine, on this agent. A routine's Instruction is their sentence, and Hour and Minute are the clock they named. A routine is a saved instruction, not a calendar event. After a save succeeds, do not ask them to confirm it."),
+        ["memory"] = new(
+            "Memory",
+            "Notes for this person and this agent. Call memory.remember to store a fact they asked you to keep. Call memory.forget to erase one. Never say a note was saved or forgotten unless that tool returned success."),
         ["chat"] = new(
             "Conversation",
             "This conversation. When the person must choose, or a detail is still missing, post selectable buttons with the button tool. Do not ask that question as a sentence. A markdown list is not a choice."),
@@ -152,6 +155,8 @@ public static class ChatAgentPlatformMap
         ["finance.get_invoice"] = "Open an invoice",
         ["chat.ask_with_buttons"] = "Ask with choices",
         ["agent.create"] = "Create an agent",
+        ["memory.remember"] = "Remember a fact",
+        ["memory.forget"] = "Forget a fact",
         ["agent.read_skill"] = "Read a skill",
         ["agent.save_skill"] = "Save a skill",
         ["agent.save_routine"] = "Save a routine",
@@ -201,6 +206,7 @@ public static class ChatAgentPlatformMap
         ("Finance", ["finance"]),
         ("Conversation", ["chat"]),
         ("Agent desk", ["agent"]),
+        ("Memory", ["memory"]),
         ("Identity", ["identity"]),
         ("Plans", ["saas"]),
         ("Tenants", ["tenants"]),

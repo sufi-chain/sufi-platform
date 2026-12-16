@@ -660,6 +660,7 @@
     "Hooshvare:AgentCalendarEmpty": "لا تقويم مرتبط.",
     "Hooshvare:AgentRoutineEmpty": "لا روتين. الوقت مطلوب.",
     "Hooshvare:AgentMemoryEmpty": "لا ملاحظات.",
+    "Hooshvare:AgentMemoryErase": "مسح",
     "Hooshvare:AgentProjectOnlyOne": "مشروع واحد فقط. التذاكر واللوحة عليه.",
     "Hooshvare:AgentDefaultCalendar": "افتراضي",
     "Hooshvare:AgentRepeatNone": "بدون تكرار",
