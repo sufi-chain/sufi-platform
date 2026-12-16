@@ -31,6 +31,7 @@ public partial class HooshvareGlobalAgentChat : IDisposable
     [Inject] protected IChatQuestionCardAppService QuestionCards { get; set; } = default!;
     [Inject] protected IHooshvareContextUsageAppService ContextUsage { get; set; } = default!;
     [Inject] protected IHooshvareWorkspaceResolver Workspaces { get; set; } = default!;
+    [Inject] protected IHooshvareCatalogAppService Catalog { get; set; } = default!;
     [Inject] protected IChatHubClientService ProgressHub { get; set; } = default!;
 
     private ChatMessengerState _transcript = new();
@@ -39,8 +40,13 @@ public partial class HooshvareGlobalAgentChat : IDisposable
     private Guid? _modelConfigurationId;
     private string? _reasoningEffort;
 
+    private Guid _deskHooshvareId;
+
     private Guid DeskWorkspaceId =>
         Agent.WorkspaceId != Guid.Empty ? Agent.WorkspaceId : _workspaceId;
+
+    private Guid DeskHooshvareId =>
+        Agent.Id != Guid.Empty ? Agent.Id : _deskHooshvareId;
     private bool _sending;
     private string? _sendError;
 
@@ -351,6 +357,25 @@ public partial class HooshvareGlobalAgentChat : IDisposable
 
     private async Task EnsureDeskWorkspaceAsync()
     {
+        try
+        {
+            var home = await Catalog.GetByKeyAsync(PlatformHooshvareKeys.ChatHomeAgent);
+            if (home.Id != Guid.Empty)
+            {
+                _deskHooshvareId = home.Id;
+            }
+
+            if (home.WorkspaceId != Guid.Empty)
+            {
+                _workspaceId = home.WorkspaceId;
+                return;
+            }
+        }
+        catch (Exception exception)
+        {
+            Logger.LogDebug(exception, "Agent home hooshvare was not resolved for {AgentKey}", RememberedAgentKey);
+        }
+
         if (Agent.WorkspaceId != Guid.Empty)
         {
             return;

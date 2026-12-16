@@ -367,7 +367,7 @@ public class AIAppService : SufiApplicationService, IAIAppService
 
         workspace.SetDefaultModelConfiguration(id);
         await SaveWorkspaceRoutesAsync(workspace);
-        await _workspaceSyncService.ClearWorkspaceCache(workspace.Name);
+        await ClearWorkspaceRuntimeCacheAsync(workspace.Id);
     }
 
     [Authorize(AIPermissions.AI.ManageConfigurations)]

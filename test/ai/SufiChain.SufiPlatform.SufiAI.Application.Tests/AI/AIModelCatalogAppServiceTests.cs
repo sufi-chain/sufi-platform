@@ -59,6 +59,22 @@ public class AIModelCatalogAppServiceTests : SufiAITestBase<SufiAIApplicationTes
     }
 
     [Fact]
+    public async Task Unknown_hooshvare_still_lists_workspace_routes()
+    {
+        var workspace = await InsertWorkspaceWithSelectableRoutesAsync("catalog-missing-hooshvare");
+
+        var routes = await _catalog.GetSelectableRoutesAsync(new GetSelectableModelRoutesInput
+        {
+            WorkspaceId = workspace.Id,
+            HooshvareId = Guid.NewGuid()
+        });
+
+        routes.Count.ShouldBeGreaterThanOrEqualTo(2);
+        routes.ShouldContain(route => route.ModelId == "fast-chat");
+        routes.ShouldContain(route => route.ModelId == "smart-chat");
+    }
+
+    [Fact]
     public async Task Should_Intersect_Hooshvare_Allowlist()
     {
         var workspace = await InsertWorkspaceWithSelectableRoutesAsync("catalog-allowlist");

@@ -50,24 +50,10 @@ public class AIModelCatalogAppService : SufiApplicationService, IAIModelCatalogA
         var workspace = await _workspaceRepository.GetAsync(input.WorkspaceId, includeDetails: true);
         IReadOnlyCollection<Guid>? allowlist = null;
 
-        if (input.HooshvareId is Guid hooshvareId)
+        if (input.HooshvareId is Guid hooshvareId && hooshvareId != Guid.Empty)
         {
             var policy = await _hooshvarePolicyProvider.FindAsync(hooshvareId);
-            if (policy == null)
-            {
-                throw new BusinessException(AIErrorCodes.ModelRouteHooshvareNotFound)
-                    .WithData("HooshvareId", hooshvareId);
-            }
-
-            if (policy.WorkspaceId != workspace.Id)
-            {
-                throw new BusinessException(AIErrorCodes.ModelRouteOutsideWorkspace)
-                    .WithData("HooshvareId", hooshvareId)
-                    .WithData("WorkspaceId", workspace.Id)
-                    .WithData("ActualWorkspaceId", policy.WorkspaceId);
-            }
-
-            if (policy.AllowedModelConfigurationIds.Count > 0)
+            if (policy != null && policy.WorkspaceId == workspace.Id && policy.AllowedModelConfigurationIds.Count > 0)
             {
                 allowlist = policy.AllowedModelConfigurationIds;
             }

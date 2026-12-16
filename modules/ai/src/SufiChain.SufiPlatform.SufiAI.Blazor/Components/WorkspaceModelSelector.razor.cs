@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Text.Json;
 using Microsoft.AspNetCore.Components;
 using SufiChain.SufiPlatform.SufiAI;
@@ -45,7 +46,7 @@ public partial class WorkspaceModelSelector : AIComponentBase
 
     protected bool ShouldRenderPicker =>
         WorkspaceId != Guid.Empty &&
-        _routes.Count > 1;
+        _routes.Count(route => route.IsUserSelectable) > 0;
 
     protected bool CanChoose => ShouldRenderPicker && !Disabled;
 

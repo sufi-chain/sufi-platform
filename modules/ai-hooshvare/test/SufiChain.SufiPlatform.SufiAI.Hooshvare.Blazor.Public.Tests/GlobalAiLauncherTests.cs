@@ -259,6 +259,8 @@ public class GlobalAiLauncherTests
         Assert.True(chat.IndexOf("Runtime.SendAsync", pageAnswer, StringComparison.Ordinal) > pageAnswer);
         Assert.Contains("HandleUserMessageAsync", agentChat, StringComparison.Ordinal);
         Assert.Contains("StartNewChatAsync", agentChat, StringComparison.Ordinal);
+        Assert.Contains("GetByKeyAsync", agentChat, StringComparison.Ordinal);
+        Assert.Contains("DeskHooshvareId", agentChat, StringComparison.Ordinal);
         Assert.Contains("JoinSessionAsync", agentChat, StringComparison.Ordinal);
         Assert.Contains("QuestionCards.AnswerAsync", agentChat, StringComparison.Ordinal);
         var agentAnswer = agentChat.IndexOf("OnAnswerQuestionAsync", StringComparison.Ordinal);

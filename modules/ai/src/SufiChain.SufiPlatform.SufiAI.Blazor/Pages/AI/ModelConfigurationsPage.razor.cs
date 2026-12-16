@@ -9,6 +9,7 @@ using SufiChain.SufiPlatform.SufiAI;
 using SufiChain.SufiPlatform.SufiAI.Workspaces;
 using SufiChain.SufiPlatform.UI.Layout;
 using SufiChain.SufiBlazor.Components;
+using Volo.Abp;
 
 namespace SufiChain.SufiPlatform.SufiAI.Blazor.Pages.AI;
 
@@ -312,6 +313,11 @@ public partial class ModelConfigurationsPage : AIComponentBase
                 await Message.WarnAsync(L["ModelRouteListChanged"]);
                 await ReloadConfigurationsAsync();
             }
+            catch (Exception exception) when (IsInheritedWorkspaceReadOnly(exception))
+            {
+                await Message.WarnAsync(L["InheritedWorkspaceReadOnly"]);
+                await ReloadConfigurationsAsync();
+            }
         }, LoadingKeys.SetWorkspaceDefault);
     }
 
@@ -398,6 +404,20 @@ public partial class ModelConfigurationsPage : AIComponentBase
         {
             if (current.GetType().Name.Contains("UserFriendlyException", StringComparison.Ordinal)
                 && current.Message.Contains("reload", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsInheritedWorkspaceReadOnly(Exception exception)
+    {
+        for (var current = exception; current != null; current = current.InnerException)
+        {
+            if (current is BusinessException business
+                && string.Equals(business.Code, AIErrorCodes.InheritedWorkspaceReadOnly, StringComparison.Ordinal))
             {
                 return true;
             }
