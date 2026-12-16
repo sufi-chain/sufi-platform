@@ -144,12 +144,25 @@ public class CalendarAIEventResult
 
     public string? ConfirmationSummary { get; set; }
 
+    public bool Written { get; set; }
+
+    public DateTime? ProposedStartUtc { get; set; }
+
+    public DateTime? ProposedEndUtc { get; set; }
+
+    public string? Message { get; set; }
+
+    public const string WaitingForConfirmMessage =
+        "Nothing was written. Ask the user to confirm. Do not say the calendar was changed.";
+
     public static CalendarAIEventResult Preview(
         Guid id,
         Guid calendarId,
         string title,
-        DateTime startUtc,
-        DateTime endUtc,
+        DateTime currentStartUtc,
+        DateTime currentEndUtc,
+        DateTime proposedStartUtc,
+        DateTime proposedEndUtc,
         string summary)
     {
         return new CalendarAIEventResult
@@ -157,10 +170,14 @@ public class CalendarAIEventResult
             Id = id,
             CalendarId = calendarId,
             Title = title,
-            StartUtc = startUtc,
-            EndUtc = endUtc,
+            StartUtc = currentStartUtc,
+            EndUtc = currentEndUtc,
+            ProposedStartUtc = proposedStartUtc,
+            ProposedEndUtc = proposedEndUtc,
             RequiresConfirmation = true,
-            ConfirmationSummary = summary
+            Written = false,
+            ConfirmationSummary = summary,
+            Message = WaitingForConfirmMessage
         };
     }
 
@@ -174,7 +191,8 @@ public class CalendarAIEventResult
             StartUtc = dto.StartUtc,
             EndUtc = dto.EndUtc,
             Status = dto.Status.ToString(),
-            Location = dto.Location
+            Location = dto.Location,
+            Written = true
         };
     }
 }

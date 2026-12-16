@@ -63,7 +63,7 @@ public class CalendarCreateEventTool : CalendarAIToolBase
     {
         if (!confirmed)
         {
-            return CalendarAIEventResult.Preview(Guid.Empty, calendarId, title, startUtc, endUtc, "create");
+            return CalendarAIEventResult.Preview(Guid.Empty, calendarId, title, startUtc, endUtc, startUtc, endUtc, "create");
         }
 
         var result = await _calendarEventAppService.CreateAsync(new CreateUpdateCalendarEventDto
@@ -263,6 +263,8 @@ public class CalendarMoveEventTool : CalendarAIToolBase
                 existing.Id,
                 existing.CalendarId,
                 existing.Title,
+                existing.StartUtc,
+                existing.EndUtc,
                 movedStartUtc,
                 movedEndUtc,
                 "move");
@@ -330,6 +332,8 @@ public class CalendarCancelEventTool : CalendarAIToolBase
                 existing.Id,
                 existing.CalendarId,
                 existing.Title,
+                existing.StartUtc,
+                existing.EndUtc,
                 existing.StartUtc,
                 existing.EndUtc,
                 "cancel");
@@ -408,6 +412,8 @@ public class CalendarMoveOccurrenceTool : CalendarAIToolBase
                 existing.Id,
                 existing.CalendarId,
                 existing.Title,
+                existing.StartUtc,
+                existing.EndUtc,
                 movedStartUtc,
                 movedEndUtc,
                 "move-occurrence");
@@ -471,6 +477,8 @@ public class CalendarCancelOccurrenceTool : CalendarAIToolBase
                 existing.Id,
                 existing.CalendarId,
                 existing.Title,
+                existing.StartUtc,
+                existing.EndUtc,
                 existing.StartUtc,
                 existing.EndUtc,
                 "cancel-occurrence");

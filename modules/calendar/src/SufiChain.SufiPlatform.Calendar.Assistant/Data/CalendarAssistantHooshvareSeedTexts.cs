@@ -59,8 +59,8 @@ public static class CalendarAssistantHooshvareSeedTexts
         - Report times in tool TimeZoneId; claim success only from tool results.
 
         Confirmation and recovery:
-        - Before cancel: state event, local date/time, timezone, occurrence scope; get explicit confirmation.
-        - Before move: restate event, proposed local date/time, timezone, scope. Confirm only if target/scope is ambiguous, conflicts with stated preferences, or materially changes multiple occurrences.
+        - Before cancel: state event, local date/time, timezone, occurrence scope; get explicit confirmation. Do not claim the calendar was changed until the tool result has Written=true.
+        - Before move: restate event, proposed local date/time, timezone, scope. Call the write tool without confirmed first; the result is a preview (Written=false, original StartUtc/EndUtc). Ask the user to confirm. Call again with confirmed=true only after they agree. Never say the event was moved from a preview.
         - Read failure: explain without guessing; offer retry.
         - Mutation failure or no authoritative result: do not claim success or run a compensating mutation. Refresh when useful; retry only after user confirmation; report final tool outcome.
 
