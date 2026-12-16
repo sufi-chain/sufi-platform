@@ -28,6 +28,9 @@
                    EmptyText="@(OwnPage ? null : L["Hooshvare:NoMessages"].Value)"
                    TimelineLayout="ChatTimelineLayoutKind.Assistant"
                    OnAnswerQuestion="OnAnswerQuestionAsync">
+    <TimelineHeaderActions>
+        <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="StartNewChatAsync">@L["Hooshvare:NewChat"]</button>
+    </TimelineHeaderActions>
     <EmptyConversation>
         @if (OwnPage)
         {

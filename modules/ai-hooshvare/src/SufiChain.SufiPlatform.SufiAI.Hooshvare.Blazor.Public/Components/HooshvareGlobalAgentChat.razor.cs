@@ -14,7 +14,7 @@ using Volo.Abp.Data;
 
 namespace SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Components;
 
-public partial class HooshvareGlobalAgentChat
+public partial class HooshvareGlobalAgentChat : IDisposable
 {
     [Parameter, EditorRequired] public GlobalAiAgentChoice Agent { get; set; } = default!;
     [Parameter] public string AgentKey { get; set; } = "home";
@@ -61,9 +61,11 @@ public partial class HooshvareGlobalAgentChat
     {
         try
         {
+            ProgressHub.MessageReceived += OnHubMessageReceivedAsync;
             await EnsureDeskWorkspaceAsync();
             await RestoreSessionAsync();
             await EnsureDeskContextAsync();
+            await JoinLiveSessionAsync();
             await MergeFromServerAsync();
             if (_sessionId is Guid ready)
             {
@@ -73,6 +75,15 @@ public partial class HooshvareGlobalAgentChat
         catch (Exception exception)
         {
             Logger.LogWarning(exception, "Agent session {AgentKey} could not be restored.", RememberedAgentKey);
+        }
+    }
+
+    public void Dispose()
+    {
+        ProgressHub.MessageReceived -= OnHubMessageReceivedAsync;
+        if (_sessionId is Guid sessionId)
+        {
+            _ = ProgressHub.LeaveSessionAsync(sessionId);
         }
     }
 
@@ -260,6 +271,70 @@ public partial class HooshvareGlobalAgentChat
         });
         _sessionId = session.Id;
         await EnsureDeskContextAsync();
+        await JoinLiveSessionAsync();
+    }
+
+    private async Task JoinLiveSessionAsync()
+    {
+        if (_sessionId is not Guid sessionId)
+        {
+            return;
+        }
+
+        try
+        {
+            await ProgressHub.EnsureConnectedAsync();
+            await ProgressHub.JoinSessionAsync(sessionId);
+        }
+        catch (Exception exception)
+        {
+            Logger.LogDebug(exception, "Agent chat could not join live session {SessionId}.", sessionId);
+        }
+    }
+
+    private Task OnHubMessageReceivedAsync(ChatMessageDto message)
+    {
+        if (_sessionId is not Guid sessionId || message.SessionId != sessionId)
+        {
+            return Task.CompletedTask;
+        }
+
+        _transcript.MergeServerMessages(new[] { message });
+        if (message.SenderKind == ChatMessageSenderKind.Assistant)
+        {
+            _transcript.IsWaitingForAiResponse = false;
+            _transcript.CompleteAiResponseWait();
+        }
+
+        return InvokeAsync(StateHasChanged);
+    }
+
+    private async Task StartNewChatAsync()
+    {
+        try
+        {
+            if (_sessionId is Guid previous)
+            {
+                await ProgressHub.LeaveSessionAsync(previous);
+            }
+
+            _sessionId = null;
+            _transcript = new ChatMessengerState();
+            _sendError = null;
+            await EnsureSessionAsync();
+            await MergeFromServerAsync();
+            if (_sessionId is Guid ready)
+            {
+                await SessionReady.InvokeAsync(ready);
+            }
+        }
+        catch (Exception exception)
+        {
+            Logger.LogWarning(exception, "Agent new chat failed for {AgentKey}.", RememberedAgentKey);
+            _sendError = L["Hooshvare:AgentTurnFailed"].Value;
+        }
+
+        await InvokeAsync(StateHasChanged);
     }
 
     private Task OnModelConfigurationChangedAsync(Guid? modelConfigurationId)
