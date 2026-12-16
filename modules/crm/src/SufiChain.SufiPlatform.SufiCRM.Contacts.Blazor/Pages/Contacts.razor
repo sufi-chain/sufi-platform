@@ -129,6 +129,14 @@
                                                 <Icon><SbIcon Name="x" Size="SbSize.Sm" /></Icon>
                                             </SbIconButton>
                                         </SbTooltip>
+                                        @if (!string.IsNullOrWhiteSpace(cellContext.Item.InvitationShortUrl))
+                                        {
+                                            <SbTooltip Text="@L["CopyInvitationLink"]">
+                                                <SbIconButton Size="SbSize.Sm" AriaLabel="@L["CopyInvitationLink"]" OnClick="@(() => CopyInvitationLinkAsync(cellContext.Item))">
+                                                    <Icon><SbIcon Name="copy" Size="SbSize.Sm" /></Icon>
+                                                </SbIconButton>
+                                            </SbTooltip>
+                                        }
                                     }
                                     else
                                     {

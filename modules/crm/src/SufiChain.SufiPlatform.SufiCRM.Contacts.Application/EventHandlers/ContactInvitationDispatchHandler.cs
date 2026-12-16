@@ -1,11 +1,16 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Localization;
+using SufiChain.SufiPlatform.SufiCom.Features;
 using SufiChain.SufiPlatform.SufiCom.Notifications;
 using SufiChain.SufiPlatform.SufiCRM.Contacts.Contacts;
+using SufiChain.SufiPlatform.SufiCRM.Contacts.Localization;
 using SufiChain.SufiPlatform.SufiCRM.Contacts.Settings;
+using Volo.Abp;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.EventBus.Distributed;
+using Volo.Abp.Features;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.Settings;
 using Volo.Abp.Timing;
@@ -21,19 +26,25 @@ public class ContactInvitationDispatchHandler :
     private readonly ICurrentTenant _currentTenant;
     private readonly ISettingProvider _settingProvider;
     private readonly IClock _clock;
+    private readonly IFeatureChecker _featureChecker;
+    private readonly IStringLocalizer<ContactsResource> _localizer;
 
     public ContactInvitationDispatchHandler(
         IContactRepository contactRepository,
         INotificationPublisher notificationPublisher,
         ICurrentTenant currentTenant,
         ISettingProvider settingProvider,
-        IClock clock)
+        IClock clock,
+        IFeatureChecker featureChecker,
+        IStringLocalizer<ContactsResource> localizer)
     {
         _contactRepository = contactRepository;
         _notificationPublisher = notificationPublisher;
         _currentTenant = currentTenant;
         _settingProvider = settingProvider;
         _clock = clock;
+        _featureChecker = featureChecker;
+        _localizer = localizer;
     }
 
     public virtual async Task HandleEventAsync(ContactInvitationRequestedEto eventData)
@@ -53,29 +64,35 @@ public class ContactInvitationDispatchHandler :
                 await _settingProvider.GetOrNullAsync(ContactsSettingNames.Invitation.ChannelTemplates),
                 fallbackTemplate);
 
+            var greeting = InvitationGreeting.Resolve(eventData.FirstName, eventData.Surname);
             var recipients = new List<NotificationRecipient>();
             if (!string.IsNullOrWhiteSpace(eventData.Email))
             {
-                recipients.Add(new NotificationRecipient { Email = eventData.Email, DisplayName = eventData.FirstName });
+                recipients.Add(new NotificationRecipient { Email = eventData.Email, DisplayName = greeting });
             }
 
             if (!string.IsNullOrWhiteSpace(eventData.PhoneNumber))
             {
-                recipients.Add(new NotificationRecipient { PhoneNumber = eventData.PhoneNumber, DisplayName = eventData.FirstName });
+                recipients.Add(new NotificationRecipient { PhoneNumber = eventData.PhoneNumber, DisplayName = greeting });
             }
 
             var templateData = new Dictionary<string, object>
             {
                 { "invitationUrl", eventData.InvitationUrl },
-                { "firstName", eventData.FirstName ?? eventData.Surname ?? "" },
+                { "firstName", greeting },
                 { "surname", eventData.Surname ?? "" }
             };
 
-            // Publish one envelope per channel so each can use its own template.
+            var published = 0;
             foreach (var channelName in channelNames)
             {
                 var channel = ToNotificationChannel(channelName);
                 if (channel == NotificationChannels.None)
+                {
+                    continue;
+                }
+
+                if (channel == NotificationChannels.Email && !await EmailChannelAllowedAsync())
                 {
                     continue;
                 }
@@ -92,8 +109,15 @@ public class ContactInvitationDispatchHandler :
                         channelName,
                         fallbackTemplate),
                     TemplateData = templateData,
+                    InboxTitle = _localizer["InvitationEmailSubject"],
                     Url = eventData.InvitationUrl
                 });
+                published++;
+            }
+
+            if (published == 0)
+            {
+                throw new BusinessException(ContactsErrorCodes.InvitationNotSent);
             }
 
             var contact = await _contactRepository.GetAsync(eventData.ContactId);
@@ -110,6 +134,12 @@ public class ContactInvitationDispatchHandler :
             .Where(p => !string.IsNullOrWhiteSpace(p))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
+    }
+
+    private async Task<bool> EmailChannelAllowedAsync()
+    {
+        return await _featureChecker.IsEnabledAsync(SufiComFeatures.Names.EmailEnable)
+            || await _featureChecker.IsEnabledAsync(SufiComFeatures.Names.EmailChannel);
     }
 
     private static NotificationChannels ToNotificationChannel(string channelName)

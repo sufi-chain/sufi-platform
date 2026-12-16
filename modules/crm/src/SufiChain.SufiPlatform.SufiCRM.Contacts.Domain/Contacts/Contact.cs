@@ -103,6 +103,9 @@ public class Contact : FullAuditedAggregateRoot<Guid>, IMultiTenant
         InvitationShortLinkId = shortLinkId;
         InvitationShortUrl = Check.Length(shortUrl, nameof(shortUrl), ContactsConsts.MaxShortUrlLength);
         InvitationExpiresAt = expiresAt;
+        // HDL-19: a new token must be usable. Revoke left InvitationRevokedAt set, so resend links stayed invalid.
+        InvitationRevokedAt = null;
+        InvitationSentAt = null;
     }
 
     public virtual void MarkInvitationSent(DateTime sentAt)

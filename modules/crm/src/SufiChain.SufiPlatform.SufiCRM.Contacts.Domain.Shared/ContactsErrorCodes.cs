@@ -17,4 +17,6 @@ public static class ContactsErrorCodes
     public const string InvitationPublicOriginMissing = Namespace + ":InvitationPublicOriginMissing";
     public const string InvitationDestinationInvalid = Namespace + ":InvitationDestinationInvalid";
     public const string InvitationTemplateMissingToken = Namespace + ":InvitationTemplateMissingToken";
+    /// <summary>HDL-19 / CRM-09: email or SMS was skipped, so the contact stays Not invited.</summary>
+    public const string InvitationNotSent = Namespace + ":InvitationNotSent";
 }
