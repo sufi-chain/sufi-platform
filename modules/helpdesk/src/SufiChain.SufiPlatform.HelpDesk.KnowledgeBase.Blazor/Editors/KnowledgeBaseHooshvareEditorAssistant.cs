@@ -12,6 +12,14 @@ using SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Editors;
 
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
 
+using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Pages.Articles;
+
+using SufiChain.SufiPlatform.SufiCom.Chat.Settings;
+
+using Volo.Abp;
+
+using Volo.Abp.Settings;
+
 
 
 namespace SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Editors;
@@ -28,6 +36,8 @@ public sealed class KnowledgeBaseHooshvareEditorAssistant : IHooshvareEditorAssi
 
     private readonly IStringLocalizer<KnowledgeBaseResource> _localizer;
 
+    private readonly ISettingProvider _settingProvider;
+
 
 
     public KnowledgeBaseHooshvareEditorAssistant(
@@ -36,7 +46,9 @@ public sealed class KnowledgeBaseHooshvareEditorAssistant : IHooshvareEditorAssi
 
         ArticleEditorToolbarActionService toolbar,
 
-        IStringLocalizer<KnowledgeBaseResource> localizer)
+        IStringLocalizer<KnowledgeBaseResource> localizer,
+
+        ISettingProvider settingProvider)
 
     {
 
@@ -45,6 +57,8 @@ public sealed class KnowledgeBaseHooshvareEditorAssistant : IHooshvareEditorAssi
         _toolbar = toolbar;
 
         _localizer = localizer;
+
+        _settingProvider = settingProvider;
 
     }
 
@@ -94,7 +108,14 @@ public sealed class KnowledgeBaseHooshvareEditorAssistant : IHooshvareEditorAssi
 
             : request.Selection;
 
-        var message = await _appService.SendMessageAsync(new SendEditorAiMessageInput
+EditorAiMessageDto message;
+        try
+        {
+            // HDK-08: a hung model call must end with a reason, not an endless "Working...".
+            var timeout = ArticleEditorAiTurn.ResolveTimeout(
+                await _settingProvider.GetOrNullAsync(ChatSettingNames.Ai.ResponseWaitSeconds));
+            message = await ArticleEditorAiTurn.WaitAsync(
+                _appService.SendMessageAsync(new SendEditorAiMessageInput
 
         {
 
@@ -116,7 +137,14 @@ public sealed class KnowledgeBaseHooshvareEditorAssistant : IHooshvareEditorAssi
 
             SelectedMarkdown = selectedMarkdown
 
-        });
+                }),
+                timeout);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            // A failed or timed-out turn returns a reason and never a replacement.
+            return new HooshvareEditorResult { Message = DescribeFailure(exception) };
+        }
 
 
 
@@ -136,6 +164,26 @@ public sealed class KnowledgeBaseHooshvareEditorAssistant : IHooshvareEditorAssi
 
         };
 
+    }
+
+
+
+    private string DescribeFailure(Exception exception)
+    {
+        if (ArticleEditorAiTurn.IsTimeout(exception))
+        {
+            return _localizer["KnowledgeBase:AiReplyTimedOut"];
+        }
+
+        // A server refusal (feature off, assistant not bound, workspace missing) keeps its own text.
+        if (exception is BusinessException business &&
+            !string.IsNullOrWhiteSpace(business.Message) &&
+            !string.Equals(business.Message, business.Code, StringComparison.Ordinal))
+        {
+            return business.Message;
+        }
+
+        return _localizer["KnowledgeBase:AiReplyFailed"];
     }
 
 }

@@ -252,6 +252,16 @@ public class KBArticleAppService : SufiApplicationService, IKBArticleAppService
                 .WithData("ArticleId", article.Id);
         }
 
+        // HDK-08: a blank body from a failed editor load or AI turn must never replace the saved body.
+        if (string.IsNullOrWhiteSpace(input.Content))
+        {
+            throw new BusinessException(
+                    KnowledgeBaseErrorCodes.ArticleContentRequired,
+                    L["KnowledgeBase:ContentRequired"].Value)
+                .WithData("ArticleId", article.Id)
+                .WithData("LanguageCode", input.LanguageCode);
+        }
+
         if (await ShouldStagePublishedEditAsync(article))
         {
             await StagePublishedEditAsync(article, input);
@@ -558,7 +568,9 @@ public class KBArticleAppService : SufiApplicationService, IKBArticleAppService
                 await _articleManager.ChangeSlugAsync(article, translation.LanguageCode, slug);
             }
 
-            article.UpdateTranslation(translation.LanguageCode, pending.Title, pending.Content, Clock.Now);
+            // HDK-08: a blank staged body is not an edit; publishing keeps the saved body.
+            article.UpdateTranslation(translation.LanguageCode, pending.Title,
+                string.IsNullOrWhiteSpace(pending.Content) ? translation.Content : pending.Content, Clock.Now);
             applied = true;
         }
 
@@ -571,7 +583,8 @@ public class KBArticleAppService : SufiApplicationService, IKBArticleAppService
         var visibility = translation.DraftVisibility ?? article.Visibility;
         var categoryId = translation.DraftCategoryId ?? article.CategoryId;
         var title = translation.DraftTitle ?? translation.Title;
-        var content = translation.DraftContent ?? translation.Content;
+        // HDK-08: a blank staged body is not an edit; publishing keeps the saved body.
+        var content = string.IsNullOrWhiteSpace(translation.DraftContent) ? translation.Content : translation.DraftContent;
 
         if (categoryId != article.CategoryId)
         {
@@ -622,7 +635,8 @@ public class KBArticleAppService : SufiApplicationService, IKBArticleAppService
 
         dto.HasPendingPublication = true;
         dto.Title = pending.Title;
-        dto.Content = pending.Content;
+        // HDK-08: a blank staged body must not open as an empty editor that says "Saved".
+        dto.Content = string.IsNullOrWhiteSpace(pending.Content) ? dto.Content : pending.Content;
         if (KnowledgeBasePendingPublication.TryParse(
                 pending,
                 translation.Slug,

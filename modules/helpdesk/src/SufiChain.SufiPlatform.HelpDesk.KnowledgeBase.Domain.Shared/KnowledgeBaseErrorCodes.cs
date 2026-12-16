@@ -34,6 +34,8 @@ public static class KnowledgeBaseErrorCodes
     public const string ArticleHooshvareFeatureDisabled = Namespace + ":ArticleHooshvareFeatureDisabled";
     public const string ArticleHooshvareNotSeeded = Namespace + ":ArticleHooshvareNotSeeded";
     public const string ArticleHooshvareNotBound = Namespace + ":ArticleHooshvareNotBound";
+    /// <summary>A save or a staged edit must never replace the saved body with a blank one (HDK-08).</summary>
+    public const string ArticleContentRequired = Namespace + ":ArticleContentRequired";
     public const string ProjectNotFound = "SufiHelpDesk:KB:ProjectNotFound";
 
     // Storage errors
