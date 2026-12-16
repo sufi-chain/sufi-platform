@@ -135,7 +135,16 @@ public class FileManagerExplorerTests
         var script = Read("wwwroot", "js", "sufi-file-manager.js");
         script.ShouldContain("export function clampFixedMenu");
         var css = Read("Components", "FileManager", "FileManager.razor.css");
-        css.ShouldContain("inset: 0 !important");
+        css.ShouldContain("inset: auto 0 0 0 !important");
+        css.ShouldContain("overflow-inline: hidden");
+        css.ShouldContain("fm-col-size");
+    }
+
+    [Fact]
+    public void FileBrowser_upload_auto_confirms()
+    {
+        Read("Components", "Browser", "FileBrowser.razor").ShouldContain("AutoConfirm=\"true\"");
+        Read("Components", "Browser", "MediaBrowser.razor").ShouldContain("AutoConfirm=\"true\"");
     }
 
     [Fact]

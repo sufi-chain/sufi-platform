@@ -190,18 +190,24 @@ public abstract class FileManagerComponentBase : SufiComponentBase
 
     protected string ResolveStructureDescription(FileStructureDto structure)
     {
-        if (string.IsNullOrWhiteSpace(structure.Description))
+        var resourceName = structure.LocalizationResourceName
+            ?? Configuration.FileStructureLocalizationRegistry.GetResourceName(structure.Key);
+        var key = FileStructureDescriptionResolve.KeyToLocalize(structure.Key, structure.Description);
+        if (string.IsNullOrWhiteSpace(key))
         {
             return string.Empty;
         }
 
-        var resourceName = structure.LocalizationResourceName
-            ?? Configuration.FileStructureLocalizationRegistry.GetResourceName(structure.Key);
+        var localized = ResolveBusinessText(resourceName, key, string.Empty);
+        if (!string.IsNullOrWhiteSpace(localized) &&
+            !string.Equals(localized, key, StringComparison.Ordinal))
+        {
+            return localized;
+        }
 
-        return ResolveBusinessText(
-            resourceName,
-            structure.Description,
-            structure.Description);
+        return FileStructureLocalizationHelper.IsBusinessLocalizationKey(structure.Description)
+            ? localized
+            : structure.Description ?? string.Empty;
     }
 
     protected string ResolveStructureText(FileStructureDefaultDto config)
