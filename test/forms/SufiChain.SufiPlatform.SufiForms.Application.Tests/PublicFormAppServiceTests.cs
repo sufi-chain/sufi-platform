@@ -143,7 +143,7 @@ public class PublicFormAppServiceTests
             Values = new Dictionary<string, object?> { ["message"] = "hello" }
         }));
 
-        error.Code.ShouldBe(SufiFormsErrorCodes.FormDefinitionNotPublished);
+        error.Code.ShouldBe(SufiFormsErrorCodes.FormNotOpenToPublic);
         await _records.DidNotReceiveWithAnyArgs().InsertAsync(null!, false, CancellationToken.None);
     }
 
@@ -159,7 +159,14 @@ public class PublicFormAppServiceTests
             Values = new Dictionary<string, object?> { ["message"] = "hello" }
         }));
 
-        error.Code.ShouldBe(SufiFormsErrorCodes.FormDefinitionNotPublished);
+        error.Code.ShouldBe(SufiFormsErrorCodes.FormDefinitionInactive);
+    }
+
+    [Fact]
+    public void Support_desk_seed_enables_anonymous_public_submit()
+    {
+        var path = FindSeed();
+        File.ReadAllText(path).ShouldContain("definition.SetAllowAnonymousPublic(true);");
     }
 
     [Fact]
@@ -173,6 +180,21 @@ public class PublicFormAppServiceTests
             .GetCustomAttribute<AuthorizeAttribute>()!.Policy
             .ShouldBe(SufiFormsPermissions.Records.Create);
         typeof(PublicFormAppService).GetCustomAttribute<AllowAnonymousAttribute>().ShouldNotBeNull();
+    }
+
+    private static string FindSeed()
+    {
+        const string relative = "modules/forms/src/SufiChain.SufiPlatform.SufiForms.Application/Data/SupportDeskLookupFixtureDataSeedContributor.cs";
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
+        {
+            var candidate = Path.Combine(directory.FullName, relative);
+            if (File.Exists(candidate))
+            {
+                return candidate;
+            }
+        }
+
+        throw new FileNotFoundException(relative);
     }
 
     private static FormDefinition Draft(string key)

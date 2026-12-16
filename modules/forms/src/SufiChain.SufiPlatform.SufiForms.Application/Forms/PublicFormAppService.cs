@@ -51,12 +51,10 @@ public class PublicFormAppService : SufiApplicationService, IPublicFormAppServic
     public virtual async Task<FormRecordDto> SubmitAsync(string formKey, PublicFormSubmitInput input)
     {
         var definition = await DefinitionRepository.FindByKeyAsync(formKey, includeDetails: true);
-        if (!IsAcceptingPublicSubmissions(definition))
+        var refusal = PublicRefusalCode(definition);
+        if (refusal.Length > 0)
         {
-            var code = definition?.PublishState == FormPublishState.Archived
-                ? SufiFormsErrorCodes.FormDefinitionArchived
-                : SufiFormsErrorCodes.FormDefinitionNotPublished;
-            throw new BusinessException(code).WithData("formKey", formKey);
+            throw new BusinessException(refusal).WithData("formKey", formKey);
         }
 
         var values = input.Values ?? new Dictionary<string, object?>();
@@ -86,7 +84,37 @@ public class PublicFormAppService : SufiApplicationService, IPublicFormAppServic
     }
 
     protected virtual bool IsAcceptingPublicSubmissions(FormDefinition? definition) =>
-        definition is { PublishState: FormPublishState.Published, IsActive: true, AllowAnonymousPublic: true };
+        PublicRefusalCode(definition).Length == 0;
+
+    protected static string PublicRefusalCode(FormDefinition? definition)
+    {
+        if (definition == null)
+        {
+            return SufiFormsErrorCodes.FormDefinitionNotFound;
+        }
+
+        if (definition.PublishState == FormPublishState.Archived)
+        {
+            return SufiFormsErrorCodes.FormDefinitionArchived;
+        }
+
+        if (definition.PublishState != FormPublishState.Published)
+        {
+            return SufiFormsErrorCodes.FormDefinitionNotPublished;
+        }
+
+        if (!definition.IsActive)
+        {
+            return SufiFormsErrorCodes.FormDefinitionInactive;
+        }
+
+        if (!definition.AllowAnonymousPublic)
+        {
+            return SufiFormsErrorCodes.FormNotOpenToPublic;
+        }
+
+        return string.Empty;
+    }
 
     protected virtual FormRecordDto MapRecord(FormRecord record)
     {

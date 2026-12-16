@@ -64,6 +64,10 @@ else
                     {
                         <SbText Color="SbColor.Muted">@Definition.Description</SbText>
                     }
+                    @if (!Definition.AllowAnonymousPublic)
+                    {
+                        <SbText Color="SbColor.Warning">@L["Forms.PublicSubmitOffWarning"]</SbText>
+                    }
                 </SbStack>
             </ChildContent>
         </SbCard>
