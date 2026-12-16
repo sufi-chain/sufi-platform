@@ -1576,6 +1576,18 @@ public class LiveChatAiReplyHandler :
             return false;
         }
 
+        var grace = TimeSpan.FromMinutes(5);
+        var now = DateTime.UtcNow;
+        if (profile.LastHandoffAt is DateTime handoffAt && now - handoffAt < grace)
+        {
+            return true;
+        }
+
+        if (profile.LastActivityAt is DateTime activityAt && now - activityAt < grace)
+        {
+            return true;
+        }
+
         var online = await _presenceService.GetOnlineOperatorsAsync(
             new[] { operatorId },
             cancellationToken);

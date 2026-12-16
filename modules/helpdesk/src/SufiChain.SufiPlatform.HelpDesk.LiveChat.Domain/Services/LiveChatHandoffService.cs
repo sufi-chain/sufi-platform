@@ -52,9 +52,8 @@ public class LiveChatHandoffService : DomainService, ILiveChatHandoffService
         var profile = await GetSessionAsync(sessionProfileId, cancellationToken);
         EnsureNotClosed(profile);
 
-        // Reassign: operator → operator (OperatorClaimed reason captures any claim).
         return await _handoffManager.AssignOperatorAsync(
-            profile, operatorUserId, LiveChatHandoffReason.OperatorClaimed, actorUserId, cancellationToken);
+            profile, operatorUserId, LiveChatHandoffReason.OperatorTransferred, actorUserId, cancellationToken);
     }
 
     public virtual async Task<LiveChatSessionProfile> TakeOverAsync(Guid sessionProfileId, Guid? actorUserId = null, CancellationToken cancellationToken = default)

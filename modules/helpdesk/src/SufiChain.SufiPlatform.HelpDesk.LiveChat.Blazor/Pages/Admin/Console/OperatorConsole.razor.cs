@@ -1643,6 +1643,8 @@ public partial class OperatorConsole : LiveChatComponentBase, IAsyncDisposable
 
             _transferDialogOpen = false;
 
+            await Message.SuccessAsync(L["LiveChat:Transferred"]);
+
             await AfterHandoffAsync(clearSelection: true);
 
         }, LoadingKeys.Action);

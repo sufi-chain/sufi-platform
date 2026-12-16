@@ -28,5 +28,8 @@ public enum LiveChatHandoffReason
     /// The visitor asked for a person, by a typed phrase or the talk-to-a-person control.
     /// Distinct from an operator taking over and from an AI failure.
     /// </summary>
-    VisitorRequested = 9
+    VisitorRequested = 9,
+
+    /// <summary>An operator passed the session to another operator.</summary>
+    OperatorTransferred = 10
 }
