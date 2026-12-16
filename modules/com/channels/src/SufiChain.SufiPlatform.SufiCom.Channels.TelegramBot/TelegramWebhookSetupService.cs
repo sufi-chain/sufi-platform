@@ -1,4 +1,6 @@
 using System.Text.Json;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using SufiChain.SufiPlatform.SufiCom.Chat.Bot.Runtime;
 using Volo.Abp.DependencyInjection;
@@ -15,11 +17,16 @@ public class TelegramWebhookSetupService : ITelegramWebhookSetupService, ITransi
 {
     protected ITelegramBotApiClient Api { get; }
     protected IOptions<TelegramBotOptions> Options { get; }
+    protected ILogger Logger { get; }
 
-    public TelegramWebhookSetupService(ITelegramBotApiClient api, IOptions<TelegramBotOptions> options)
+    public TelegramWebhookSetupService(
+        ITelegramBotApiClient api,
+        IOptions<TelegramBotOptions> options,
+        ILogger<TelegramWebhookSetupService>? logger = null)
     {
         Api = api;
         Options = options;
+        Logger = logger ?? NullLogger<TelegramWebhookSetupService>.Instance;
     }
 
     public virtual async Task<TelegramWebhookSetupStatus> SetWebhookAsync(TelegramWebhookSetupRequest request, CancellationToken cancellationToken = default)
@@ -35,9 +42,13 @@ public class TelegramWebhookSetupService : ITelegramWebhookSetupService, ITransi
             return TelegramWebhookSetupStatus.MissingWebhookUrl;
         }
 
-        var url = template
-            .Replace("{bindingId}", request.BindingId.ToString("D"), StringComparison.OrdinalIgnoreCase)
-            .Replace("{tenantId}", request.TenantId?.ToString("D") ?? string.Empty, StringComparison.OrdinalIgnoreCase);
+        if (!TelegramWebhookUrl.TryExpand(template, request.BindingId, out var url))
+        {
+            Logger.LogWarning("Telegram webhook template does not match {MappedPath}.", TelegramWebhookUrl.MappedPath);
+            return TelegramWebhookSetupStatus.InvalidWebhookUrl;
+        }
+
+        Logger.LogInformation("Registering Telegram webhook at {WebhookUrl}.", url);
         var json = JsonSerializer.Serialize(new
         {
             url,

@@ -91,6 +91,8 @@
     "Binding:RelativeFallback": "میزبانی پیکربندی نشده است. این یک مسیر نسبی است.",
     "Binding:ReregisterWebhook": "ثبت دوباره وب‌هوک",
     "Binding:WebhookNotRegistered": "وب‌هوک تلگرام ثبت نشد، چون نشانی عمومی آن تنظیم نشده است. گفت‌وگوی ورودی تا ثبت وب‌هوک به کنسول نمی‌رسد.",
+    "Binding:WebhookRegistered": "وب‌هوک تلگرام ثبت شد.",
+    "Binding:WebhookUrlInvalid": "نشانی وب‌هوک باید /api/telegram-bot/webhook/{bindingId} روی ForeignHost باشد.",
     "Validation:BindingKeyRequired": "کلید اتصال لازم است.",
     "Flow:Versions": "نسخه‌ها",
     "Flow:VersionLabel": "نسخه {0} · {1}",

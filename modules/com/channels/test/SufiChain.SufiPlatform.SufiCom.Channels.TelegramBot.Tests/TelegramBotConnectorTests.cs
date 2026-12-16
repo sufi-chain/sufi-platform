@@ -176,6 +176,31 @@ public class TelegramBotConnectorTests
     }
 
     [Fact]
+    public async Task SetWebhook_refuses_a_template_that_still_has_tenantId()
+    {
+        var api = Substitute.For<ITelegramBotApiClient>();
+        var setup = new TelegramWebhookSetupService(api, Options.Create(new TelegramBotOptions
+        {
+            WebhookUrl = "https://relay.example/api/telegram-bot/webhook/{tenantId}/{bindingId}"
+        }));
+
+        var status = await setup.SetWebhookAsync(new TelegramWebhookSetupRequest
+        {
+            BindingId = Guid.Parse("11111111-1111-1111-1111-111111111111"),
+            TenantId = Guid.Parse("22222222-2222-2222-2222-222222222222"),
+            BotToken = "123456:SECRET",
+            WebhookSecret = "webhook-secret"
+        });
+
+        status.ShouldBe(TelegramWebhookSetupStatus.InvalidWebhookUrl);
+        await api.DidNotReceive().CallAsync(
+            Arg.Any<string>(),
+            Arg.Any<string>(),
+            Arg.Any<string>(),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task DeleteWebhook_calls_deleteWebhook_and_can_be_repeated()
     {
         var api = Substitute.For<ITelegramBotApiClient>();

@@ -60,7 +60,7 @@ public class BotChannelBindingAppService : ChatBotAppService, IBotChannelBinding
 
         await Repository.InsertAsync(binding, autoSave: true);
         var created = ChatBotApplicationMappers.ToDto(binding);
-        created.WebhookUrlMissing = await SyncTelegramWebhookAsync(binding, input.Secret, input.BotToken, removeWhenDisabled: false);
+        ApplyWebhookStatus(created, await SyncTelegramWebhookAsync(binding, input.Secret, input.BotToken, removeWhenDisabled: false));
         return created;
     }
 
@@ -102,7 +102,7 @@ public class BotChannelBindingAppService : ChatBotAppService, IBotChannelBinding
         }
 
         var updated = ChatBotApplicationMappers.ToDto(binding);
-        updated.WebhookUrlMissing = await SyncTelegramWebhookAsync(binding, webhook, token, removeWhenDisabled: true);
+        ApplyWebhookStatus(updated, await SyncTelegramWebhookAsync(binding, webhook, token, removeWhenDisabled: true));
         return updated;
     }
 
@@ -118,7 +118,7 @@ public class BotChannelBindingAppService : ChatBotAppService, IBotChannelBinding
         }
 
         var stored = ReadStoredTelegramSecrets(binding);
-        dto.WebhookUrlMissing = await SyncTelegramWebhookAsync(binding, stored.WebhookSecret, stored.BotToken, removeWhenDisabled: false);
+        ApplyWebhookStatus(dto, await SyncTelegramWebhookAsync(binding, stored.WebhookSecret, stored.BotToken, removeWhenDisabled: false));
         return dto;
     }
 
@@ -130,7 +130,7 @@ public class BotChannelBindingAppService : ChatBotAppService, IBotChannelBinding
         await Repository.DeleteAsync(id);
     }
 
-    protected virtual async Task<bool> SyncTelegramWebhookAsync(
+    protected virtual async Task<TelegramWebhookSetupStatus> SyncTelegramWebhookAsync(
         BotChannelBinding binding,
         string? webhookSecret,
         string? botToken,
@@ -138,13 +138,15 @@ public class BotChannelBindingAppService : ChatBotAppService, IBotChannelBinding
     {
         if (binding.ChannelType != BotChannelType.Telegram || string.IsNullOrWhiteSpace(botToken))
         {
-            return false;
+            return TelegramWebhookSetupStatus.NotAttempted;
         }
 
         var setup = LazyServiceProvider.LazyGetService<ITelegramWebhookSetupService>();
         if (setup == null)
         {
-            return binding.IsEnabled;
+            return binding.IsEnabled
+                ? TelegramWebhookSetupStatus.MissingWebhookUrl
+                : TelegramWebhookSetupStatus.NotAttempted;
         }
 
         if (!binding.IsEnabled)
@@ -154,17 +156,22 @@ public class BotChannelBindingAppService : ChatBotAppService, IBotChannelBinding
                 await DeleteWebhookQuietlyAsync(setup, botToken);
             }
 
-            return false;
+            return TelegramWebhookSetupStatus.NotAttempted;
         }
 
-        var status = await setup.SetWebhookAsync(new TelegramWebhookSetupRequest
+        return await setup.SetWebhookAsync(new TelegramWebhookSetupRequest
         {
             BindingId = binding.Id,
             TenantId = binding.TenantId,
             BotToken = botToken,
             WebhookSecret = webhookSecret ?? string.Empty
         });
-        return status == TelegramWebhookSetupStatus.MissingWebhookUrl;
+    }
+
+    private static void ApplyWebhookStatus(BotChannelBindingDto dto, TelegramWebhookSetupStatus status)
+    {
+        dto.WebhookUrlMissing = status == TelegramWebhookSetupStatus.MissingWebhookUrl;
+        dto.WebhookUrlInvalid = status == TelegramWebhookSetupStatus.InvalidWebhookUrl;
     }
 
     protected virtual async Task RemoveTelegramWebhookAsync(BotChannelBinding binding)

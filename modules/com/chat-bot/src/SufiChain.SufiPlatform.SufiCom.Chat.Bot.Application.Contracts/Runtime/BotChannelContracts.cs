@@ -173,7 +173,8 @@ public enum TelegramWebhookSetupStatus
 {
     NotAttempted = 0,
     Registered = 1,
-    MissingWebhookUrl = 2
+    MissingWebhookUrl = 2,
+    InvalidWebhookUrl = 3
 }
 
 public interface ITelegramWebhookSetupService

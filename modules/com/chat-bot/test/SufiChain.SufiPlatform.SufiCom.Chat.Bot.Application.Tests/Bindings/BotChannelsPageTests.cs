@@ -51,6 +51,8 @@ public class BotChannelsPageTests
             var json = Read($"modules/com/chat-bot/src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain.Shared/Localization/ChatBot/{culture}.json");
             Assert.Contains("\"Binding:ReregisterWebhook\"", json, StringComparison.Ordinal);
             Assert.Contains("\"Binding:WebhookNotRegistered\"", json, StringComparison.Ordinal);
+            Assert.Contains("\"Binding:WebhookRegistered\"", json, StringComparison.Ordinal);
+            Assert.Contains("\"Binding:WebhookUrlInvalid\"", json, StringComparison.Ordinal);
             Assert.Contains("\"Validation:BindingKeyRequired\"", json, StringComparison.Ordinal);
         }
 

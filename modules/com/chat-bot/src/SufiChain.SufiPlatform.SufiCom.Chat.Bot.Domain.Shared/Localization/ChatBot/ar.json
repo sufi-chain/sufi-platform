@@ -91,6 +91,8 @@
     "Binding:RelativeFallback": "لم يُضبط مضيف. هذا مسار نسبي.",
     "Binding:ReregisterWebhook": "إعادة تسجيل الويب هوك",
     "Binding:WebhookNotRegistered": "لم يُسجَّل وب هوك تيليغرام لأن عنوانه العام غير مُعد. لن تصل المحادثة الواردة إلى لوحة التحكم قبل تسجيل الويب هوك.",
+    "Binding:WebhookRegistered": "تم تسجيل ويب هوك تيليغرام.",
+    "Binding:WebhookUrlInvalid": "يجب أن يكون عنوان الويب هوك /api/telegram-bot/webhook/{bindingId} على ForeignHost.",
     "Validation:BindingKeyRequired": "مفتاح الربط مطلوب.",
     "Flow:Versions": "النسخ",
     "Flow:VersionLabel": "النسخة {0} · {1}",

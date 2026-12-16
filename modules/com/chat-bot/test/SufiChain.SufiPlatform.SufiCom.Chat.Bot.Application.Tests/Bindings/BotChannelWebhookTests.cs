@@ -166,6 +166,21 @@ public class BotChannelWebhookTests
         var registered = await CreateService().RegisterWebhookAsync(binding.Id);
 
         registered.WebhookUrlMissing.ShouldBeTrue();
+        registered.WebhookUrlInvalid.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task RegisterWebhook_reports_an_invalid_url()
+    {
+        var binding = StoredTelegramBinding();
+        _bindings.GetAsync(binding.Id).Returns(binding);
+        _webhook.SetWebhookAsync(Arg.Any<TelegramWebhookSetupRequest>(), Arg.Any<CancellationToken>())
+            .Returns(TelegramWebhookSetupStatus.InvalidWebhookUrl);
+
+        var registered = await CreateService().RegisterWebhookAsync(binding.Id);
+
+        registered.WebhookUrlInvalid.ShouldBeTrue();
+        registered.WebhookUrlMissing.ShouldBeFalse();
     }
 
     [Fact]
