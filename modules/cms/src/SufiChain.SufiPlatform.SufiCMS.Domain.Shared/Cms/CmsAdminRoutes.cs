@@ -21,7 +21,7 @@ public static class CmsAdminRoutes
 
     public static string PageEditor(Guid id) => ContentEditorRoute + "/" + id.ToString("D");
 
-    public static string WorkplacePageEditor(Guid id) => WorkplaceContentEditorRoute + "/" + id.ToString("D");
+    public static string WorkplacePageEditor(Guid id) => PagesEditorRoute + "/" + id.ToString("D");
 
     public static string SectionTemplateEditor(Guid id) => SectionTemplatesRoute + "/" + id.ToString("D");
 

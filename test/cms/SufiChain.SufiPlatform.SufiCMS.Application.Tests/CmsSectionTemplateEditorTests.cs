@@ -20,11 +20,13 @@ public class CmsSectionTemplateEditorTests
     {
         var templates = ReadEditorPageTemplates();
         templates.ShouldContain(CmsAdminRoutes.ContentEditorTemplate);
+        templates.ShouldContain(CmsAdminRoutes.WorkplaceContentEditorTemplate);
         templates.ShouldContain(CmsAdminRoutes.PagesEditorTemplate);
         templates.ShouldContain(CmsAdminRoutes.SectionTemplateEditorTemplate);
 
         CmsAdminRoutes.Matches(CmsAdminRoutes.ContentEditorTemplate, CmsAdminRoutes.PageEditor(SampleId)).ShouldBeTrue();
-        CmsAdminRoutes.Matches(CmsAdminRoutes.PagesEditorTemplate, CmsAdminRoutes.PagesEditorRoute + "/" + SampleId.ToString("D")).ShouldBeTrue();
+        CmsAdminRoutes.Matches(CmsAdminRoutes.WorkplaceContentEditorTemplate, CmsAdminRoutes.WorkplaceContentEditorRoute + "/" + SampleId.ToString("D")).ShouldBeTrue();
+        CmsAdminRoutes.Matches(CmsAdminRoutes.PagesEditorTemplate, CmsAdminRoutes.WorkplacePageEditor(SampleId)).ShouldBeTrue();
         CmsAdminRoutes.Matches(CmsAdminRoutes.SectionTemplateEditorTemplate, CmsAdminRoutes.SectionTemplateEditor(SampleId)).ShouldBeTrue();
 
         CmsAdminRoutes.Matches(CmsAdminRoutes.ContentEditorTemplate, CmsAdminRoutes.ContentEditorRoute + "/section-hero").ShouldBeFalse();

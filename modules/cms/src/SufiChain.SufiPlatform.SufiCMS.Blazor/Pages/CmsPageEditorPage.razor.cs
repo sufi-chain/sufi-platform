@@ -342,7 +342,7 @@ public partial class CmsPageEditorPage : CMSComponentBase, IAsyncDisposable
     }
 
     /// <summary>
-    /// Page and post editors live at /panel/cms/content/{id}. Template and partial editors stay at /panel/admin/cms/content/{id}.
+    /// Page and post editors live at /panel/cms/pages/{id} (/panel/cms/content/{id} is an alias). Template and partial editors stay at /panel/admin/cms/content/{id}.
     /// Neither address is a menu URL, so the shell would otherwise title the crumb from that id.
     /// </summary>
     private void ApplyEditorChrome()
