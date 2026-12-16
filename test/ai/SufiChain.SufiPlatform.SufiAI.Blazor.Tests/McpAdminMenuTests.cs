@@ -24,6 +24,7 @@ public class McpAdminMenuTests
         Find(menu, AIMenus.MCPGroup).ShouldBeNull();
         Find(menu, AIMenus.MCPServers).ShouldBeNull();
         Find(menu, AIMenus.MCPTools).ShouldBeNull();
+        Find(menu, AIMenus.McpToolCallAudit).ShouldNotBeNull();
     }
 
     [Fact]
@@ -34,6 +35,7 @@ public class McpAdminMenuTests
         Find(menu, AIMenus.WorkspaceChat).ShouldNotBeNull();
         Find(menu, AIMenus.MCPServers).ShouldNotBeNull();
         Find(menu, AIMenus.MCPTools).ShouldNotBeNull();
+        Find(menu, AIMenus.McpToolCallAudit).ShouldNotBeNull();
     }
 
     [Fact]

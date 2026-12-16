@@ -23,6 +23,15 @@
                     @_catalogLoadError
                 </SbText>
             }
+            <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true" style="margin-bottom: 1rem;">
+                <SbTextField @bind-Value="_typeFilter"
+                             @bind-Value:after="ApplyGridFilters"
+                             Label="@L["Type"]"
+                             Placeholder="Internal" />
+                <SbTextField @bind-Value="_sourceFilter"
+                             @bind-Value:after="ApplyGridFilters"
+                             Label="@L["Source"]" />
+            </SbStack>
             <SbDataGrid TItem="MCPToolDto"
                         Items="@_tools"
                         Loading="IsOperationLoading(LoadingKeys.LoadTools)"
