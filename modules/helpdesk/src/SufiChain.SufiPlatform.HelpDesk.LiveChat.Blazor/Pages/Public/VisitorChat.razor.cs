@@ -918,52 +918,54 @@ public partial class VisitorChat : LiveChatComponentBase, IAsyncDisposable
                          request.AttachmentFileIds.Count > 0 ||
                          request.Metadata != null;
 
-        if (_session is null || !hasContent)
+        if (!hasContent)
         {
             return;
         }
 
-        await ExecuteWithLoadingAsync(async () =>
+        if (_session is null)
         {
-            try
+            throw new UserFriendlyException(L["LiveChat:SessionNotFound"]);
+        }
+
+        try
+        {
+            _messengerState.IsSendingMessage = true;
+            _messengerState.NotifyStateChanged();
+
+            Logger.LogDebug(
+                "LiveChat visitor UI sending message. ChatSessionId={ChatSessionId}, BodyLength={BodyLength}, AttachmentCount={AttachmentCount}, HasMetadata={HasMetadata}, HandoffMode={HandoffMode}",
+                _session.ChatSessionId,
+                request.Body?.Length ?? 0,
+                request.AttachmentFileIds.Count,
+                request.Metadata != null,
+                _session.HandoffMode);
+
+            var sent = await VisitorAppService.SendVisitorMessageAsync(new SendVisitorMessageInput
             {
-                _messengerState.IsSendingMessage = true;
-                _messengerState.NotifyStateChanged();
+                ChatSessionId = _session.ChatSessionId,
+                Body = request.Body,
+                AnonymousVisitorId = _anonymousVisitorId,
+                Metadata = request.Metadata,
+                AttachmentFileIds = request.AttachmentFileIds
+            });
 
-                Logger.LogDebug(
-                    "LiveChat visitor UI sending message. ChatSessionId={ChatSessionId}, BodyLength={BodyLength}, AttachmentCount={AttachmentCount}, HasMetadata={HasMetadata}, HandoffMode={HandoffMode}",
-                    _session.ChatSessionId,
-                    request.Body?.Length ?? 0,
-                    request.AttachmentFileIds.Count,
-                    request.Metadata != null,
-                    _session.HandoffMode);
-
-                var sent = await VisitorAppService.SendVisitorMessageAsync(new SendVisitorMessageInput
-                {
-                    ChatSessionId = _session.ChatSessionId,
-                    Body = request.Body,
-                    AnonymousVisitorId = _anonymousVisitorId,
-                    Metadata = request.Metadata,
-                    AttachmentFileIds = request.AttachmentFileIds
-                });
-
-                if (sent.Id != Guid.Empty)
-                {
-                    AppendMessengerMessage(ToMessengerMessage(sent));
-                }
-
-                _messengerState.ClearDraft();
-                StartAiResponseWaitIfNeeded();
-                await PersistCurrentSessionAsync();
-                await PollAsync();
-                StartAiResponseFollowUpPolling();
-            }
-            finally
+            if (sent.Id != Guid.Empty)
             {
-                _messengerState.IsSendingMessage = false;
-                _messengerState.NotifyStateChanged();
+                AppendMessengerMessage(ToMessengerMessage(sent));
             }
-        }, LoadingKeys.Send);
+
+            _messengerState.ClearDraft();
+            StartAiResponseWaitIfNeeded();
+            await PersistCurrentSessionAsync();
+            await PollAsync();
+            StartAiResponseFollowUpPolling();
+        }
+        finally
+        {
+            _messengerState.IsSendingMessage = false;
+            _messengerState.NotifyStateChanged();
+        }
     }
 
     private static ChatMessageDto ToMessengerMessage(LiveChatVisitorMessageDto message)

@@ -76,7 +76,8 @@ public class HelpDeskLiveChatHooshvareDataSeedContributor : IDataSeedContributor
                 RagTopK = 5,
                 RagSourceName = HooshvareRagSourceNames.HelpDeskKnowledgeBase,
                 RagFilterByProjectId = true,
-                UseMcpTools = false,
+                UseMcpTools = true,
+                AllowedMcpToolNames = HelpDeskVisitorSupportHooshvareKeys.AnonymousMcpToolNames.ToList(),
                 AllowComposerEmoji = true
             },
             ShortcutPromptsJson = ShortcutPromptsBuilder.BuildKeysJson(

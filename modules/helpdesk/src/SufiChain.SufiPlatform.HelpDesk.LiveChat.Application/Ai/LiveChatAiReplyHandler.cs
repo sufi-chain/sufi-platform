@@ -217,7 +217,7 @@ public class LiveChatAiReplyHandler :
 
         {
 
-            Logger.LogDebug(
+            Logger.LogInformation(
 
                 "LiveChat AI event skipped because sender is not visitor. MessageId={MessageId}, SenderKind={SenderKind}",
 
@@ -273,7 +273,7 @@ public class LiveChatAiReplyHandler :
 
         {
 
-            Logger.LogDebug(
+            Logger.LogInformation(
 
                 "LiveChat AI event skipped because sender is not visitor. MessageId={MessageId}, SenderKind={SenderKind}",
 
@@ -290,7 +290,7 @@ public class LiveChatAiReplyHandler :
         var profile = await _sessionRepository.FindByChatSessionIdAsync(eventData.SessionId, includeDetails: false);
         if (profile is null || profile.ClosedAt != null)
         {
-            Logger.LogDebug(
+            Logger.LogInformation(
                 "LiveChat AI event skipped because profile is not an open visitor turn. MessageId={MessageId}, ChatSessionId={ChatSessionId}, ProfileFound={ProfileFound}, ClosedAt={ClosedAt}, HandoffMode={HandoffMode}",
                 eventData.MessageId,
                 eventData.SessionId,
@@ -307,7 +307,7 @@ public class LiveChatAiReplyHandler :
             // the offline note once. Waiting-visitor behaviour stays unchanged below.
             if (await IsAssignedOperatorEffectivelyOnlineAsync(profile, CancellationToken.None))
             {
-                Logger.LogDebug(
+                Logger.LogInformation(
                     "LiveChat AI event skipped because the assigned operator is online. MessageId={MessageId}, ChatSessionId={ChatSessionId}, AssignedOperatorId={AssignedOperatorId}",
                     eventData.MessageId,
                     eventData.SessionId,
@@ -347,7 +347,7 @@ public class LiveChatAiReplyHandler :
             {
                 if (await IsAnyOperatorOnlineAsync(CancellationToken.None))
                 {
-                    Logger.LogDebug(
+                    Logger.LogInformation(
                         "LiveChat waiting session stays queued because an operator is online. SessionProfileId={SessionProfileId}, MessageId={MessageId}",
                         profile.Id,
                         eventData.MessageId);
@@ -452,7 +452,7 @@ public class LiveChatAiReplyHandler :
 
         {
 
-            Logger.LogDebug(
+            Logger.LogInformation(
 
                 "LiveChat AI opening skipped because profile is not active AI mode. SessionProfileId={SessionProfileId}, ChatSessionId={ChatSessionId}, ProfileFound={ProfileFound}, ClosedAt={ClosedAt}, HandoffMode={HandoffMode}",
 
@@ -522,7 +522,7 @@ public class LiveChatAiReplyHandler :
 
         {
 
-            Logger.LogDebug(
+            Logger.LogInformation(
 
                 "LiveChat AI turn cannot start because inbox was not resolved. SessionProfileId={SessionProfileId}, InboxId={InboxId}",
 
@@ -708,7 +708,7 @@ public class LiveChatAiReplyHandler :
 
         {
 
-            Logger.LogDebug(
+            Logger.LogInformation(
 
                 "LiveChat AI turn skipped because triggering visitor message body is empty. SessionProfileId={SessionProfileId}, TriggeringMessageId={MessageId}",
 
@@ -837,7 +837,7 @@ public class LiveChatAiReplyHandler :
 
         {
 
-            Logger.LogDebug(
+            Logger.LogInformation(
 
                 "LiveChat AI hooshvare returned empty message. SessionProfileId={SessionProfileId}, HooshvareId={HooshvareId}, WorkspaceId={WorkspaceId}, WorkspaceName={WorkspaceName}, Model={Model}, TotalTokens={TotalTokens}",
 
@@ -1003,7 +1003,7 @@ public class LiveChatAiReplyHandler :
 
         {
 
-            Logger.LogDebug(
+            Logger.LogInformation(
 
                 "LiveChat AI opening cannot start because inbox was not resolved. SessionProfileId={SessionProfileId}, InboxId={InboxId}",
 
@@ -1219,7 +1219,7 @@ public class LiveChatAiReplyHandler :
 
         {
 
-            Logger.LogDebug(
+            Logger.LogInformation(
 
                 "LiveChat AI opening returned empty message. SessionProfileId={SessionProfileId}, HooshvareId={HooshvareId}",
 
@@ -1611,7 +1611,7 @@ public class LiveChatAiReplyHandler :
         var message = await LocalizeForVisitorAsync(profile.ChatSessionId, "LiveChat:OfflineNote", cancellationToken);
         if (await OfflineNoteAlreadyPostedAsync(profile.ChatSessionId, message, cancellationToken))
         {
-            Logger.LogDebug(
+            Logger.LogInformation(
                 "LiveChat offline note already posted for this waiting session. SessionProfileId={SessionProfileId}",
                 profile.Id);
             return;
@@ -2112,7 +2112,7 @@ public class LiveChatAiReplyHandler :
 
         {
 
-            Logger.LogDebug(
+            Logger.LogInformation(
 
                 "LiveChat AI hooshvare context has invitation token but CRM bridge is not registered.");
 

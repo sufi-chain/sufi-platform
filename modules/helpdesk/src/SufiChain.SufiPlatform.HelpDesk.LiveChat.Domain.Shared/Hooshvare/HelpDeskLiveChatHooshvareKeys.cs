@@ -8,7 +8,18 @@ public static class HelpDeskVisitorSupportHooshvareKeys
 
     public const string LocalizationResourceName = PlatformHooshvareKeys.LocalizationResources.LiveChat;
 
-    public const int EntityVersion = 1;
+    public const int EntityVersion = 2;
+
+    /// <summary>
+    /// AGT-08: anonymous visitor turns may only call these CRM onboarding tools.
+    /// </summary>
+    public static readonly string[] AnonymousMcpToolNames =
+    [
+        "contacts.send_onboarding_otp",
+        "contacts.verify_onboarding_otp",
+        "contacts.register_onboarded_user",
+        "contacts.complete_onboarding"
+    ];
 
     public static readonly string[] ShortcutIds = ["Hello", "HowCanIHelp", "Escalate", "Goodbye"];
 

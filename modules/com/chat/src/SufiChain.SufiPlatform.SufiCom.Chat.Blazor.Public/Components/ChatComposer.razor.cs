@@ -645,6 +645,8 @@ public partial class ChatComposer : ChatPublicComponentBase, IAsyncDisposable
 
         _sendDepth++;
         _isBusy = true;
+        var persistThenClear = Profile == ChatComposerProfile.LiveChatVisitor && !HoldDraftUntilResponse;
+        var sendSucceeded = false;
         try
         {
             var shouldSend = await MaterializeLocalVoiceAsync();
@@ -667,7 +669,7 @@ public partial class ChatComposer : ChatPublicComponentBase, IAsyncDisposable
                 _holdDraftForResponse = true;
                 _heldSessionId = SessionId;
             }
-            else
+            else if (!persistThenClear)
             {
                 _draft = string.Empty;
                 _lastParentDraft = string.Empty;
@@ -677,7 +679,7 @@ public partial class ChatComposer : ChatPublicComponentBase, IAsyncDisposable
             DraftAttachmentFileIds.Clear();
             DraftMetadata = null;
 
-            if (!holdDraft)
+            if (!holdDraft && !persistThenClear)
             {
                 await DraftMessageChanged.InvokeAsync(_draft);
             }
@@ -690,6 +692,7 @@ public partial class ChatComposer : ChatPublicComponentBase, IAsyncDisposable
             }
 
             await OnSend.InvokeAsync(request);
+            sendSucceeded = true;
         }
         catch (Exception exception)
         {
@@ -710,6 +713,11 @@ public partial class ChatComposer : ChatPublicComponentBase, IAsyncDisposable
                     _stoppedThisSend = false;
                 }
                 else if (_holdDraftForResponse)
+                {
+                    ClearHeldDraft();
+                    await NotifyDraftClearedAsync();
+                }
+                else if (persistThenClear && sendSucceeded)
                 {
                     ClearHeldDraft();
                     await NotifyDraftClearedAsync();
