@@ -80,7 +80,7 @@ public class EventReminderDispatcher : IEventReminderDispatcher, ITransientDepen
     {
         if (item.Reminder.Channel == ReminderChannel.InApp)
         {
-            var userId = item.Attendee?.UserId;
+            var userId = CalendarReminderRecipient.ResolveUserId(item.Event, item.Attendee);
             if (userId is null)
             {
                 _logger.LogWarning(

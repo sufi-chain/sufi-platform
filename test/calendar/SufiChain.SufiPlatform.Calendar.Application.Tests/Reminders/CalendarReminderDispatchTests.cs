@@ -77,6 +77,40 @@ public class CalendarReminderDispatchTests
     }
 
     [Fact]
+    public async Task DispatchDue_InApp_NoAttendee_UsesCreator()
+    {
+        var creatorId = Guid.NewGuid();
+        var calendarEvent = new CalendarEvent(Guid.NewGuid(), null, Guid.NewGuid(), "Planning", Now.AddMinutes(-1), Now.AddMinutes(30), false, "Asia/Tehran");
+        calendarEvent.CreatorId = creatorId;
+        var reminder = new EventReminder(Guid.NewGuid(), calendarEvent.Id, TimeSpan.FromMinutes(-2), ReminderChannel.InApp);
+        calendarEvent.AddReminder(reminder);
+        var occurrence = new EventOccurrence(
+            calendarEvent.Id,
+            calendarEvent.CalendarId,
+            calendarEvent.Title,
+            Now.AddMinutes(-1),
+            Now.AddMinutes(-1),
+            Now.AddMinutes(30),
+            false,
+            calendarEvent.TimeZoneId,
+            EventStatus.Confirmed,
+            null,
+            null,
+            null,
+            null,
+            null);
+        var item = new EventReminderDispatchItem(calendarEvent, reminder, occurrence, null, Now.AddMinutes(-3));
+        var publisher = new RecordingPublisher();
+        var dispatcher = Dispatcher(Repository(item), publisher, new RecordingEmailSender(), FaLocalizer());
+
+        var count = await dispatcher.DispatchDueAsync(Now);
+
+        count.ShouldBe(1);
+        publisher.UserIds.Single().ShouldBe(creatorId);
+        reminder.SentAtUtc.ShouldBe(Now);
+    }
+
+    [Fact]
     public async Task DispatchDue_DueThreeMinutesAgo_WithinCatchUp_Fires()
     {
         var start = Now.AddMinutes(-1);
