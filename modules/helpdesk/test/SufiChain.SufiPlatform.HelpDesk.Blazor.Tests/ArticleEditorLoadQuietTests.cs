@@ -56,7 +56,15 @@ public class ArticleEditorLoadQuietTests
 
         var markup = Read(MarkupPath);
         Assert.Contains("@bind-Value=\"_slug\"", markup, StringComparison.Ordinal);
-        Assert.Contains("IsDirty ? L[\"KnowledgeBase:UnsavedChanges\"]", markup, StringComparison.Ordinal);
+        // HDK-08 moved the header off the inline IsDirty ternary. The indicator still shows UnsavedChanges when the editor differs from the saved article.
+        Assert.Contains("data-testid=\"kb-editor-save-state\"", markup, StringComparison.Ordinal);
+        Assert.Contains("@SaveStateText", markup, StringComparison.Ordinal);
+        Assert.Contains("ArticleEditorSaveState.Unsaved => L[\"KnowledgeBase:UnsavedChanges\"]", source, StringComparison.Ordinal);
+        Assert.Contains("ArticleEditorSaveStateResolver.Resolve(", source, StringComparison.Ordinal);
+        Assert.Contains("IsDirty);", source, StringComparison.Ordinal);
+        var resolver = Read(
+            "modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Blazor/Pages/Articles/ArticleEditorSaveState.cs");
+        Assert.Contains("return isDirty ? ArticleEditorSaveState.Unsaved : ArticleEditorSaveState.Saved;", resolver, StringComparison.Ordinal);
     }
 
     private static void AssertOrder(string source, string method, params string[] markers)
