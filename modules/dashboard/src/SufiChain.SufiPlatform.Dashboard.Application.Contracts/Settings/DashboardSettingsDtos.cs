@@ -5,6 +5,7 @@ namespace SufiChain.SufiPlatform.Dashboard.Settings;
 public class DashboardSettingsDto
 {
     public int CacheMinutes { get; set; }
+    public bool ShowStats { get; set; } = true;
 }
 
 public interface IDashboardSettingsAppService : IApplicationService

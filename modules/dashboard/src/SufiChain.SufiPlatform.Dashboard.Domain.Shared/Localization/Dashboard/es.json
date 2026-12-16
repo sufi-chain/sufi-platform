@@ -3,9 +3,13 @@
   "texts": {
     "Permission:SufiDashboard.Settings": "Ajustes del panel",
     "Settings:Dashboard": "Panel",
-    "Settings:Dashboard:Hint": "Cuánto tiempo se guardan las estadísticas. Los accesos de cada usuario siguen aparte.",
+    "Settings:Dashboard:Hint": "Cuánto tiempo se guardan las estadísticas y si se muestran en Production.",
     "Settings:Dashboard:CacheMinutes": "Minutos de caché",
     "Settings:Dashboard:CacheMinutes:Hint": "De 1 a 1440.",
+    "Settings:Dashboard:ShowStats": "Mostrar estadísticas del panel",
+    "Settings:Dashboard:ShowStats:Hint": "Si está apagado, el panel muestra solo accesos. El valor por defecto es encendido, también en Production.",
+    "Setting:SufiDashboard.ShowStats": "Mostrar estadísticas del panel",
+    "Setting:SufiDashboard.ShowStats.Description": "Carga los widgets de estadísticas. Apagado muestra solo accesos.",
   
     "Dashboard": "Panel",
     "Dashboard:AddShortcut": "Añadir acceso directo",

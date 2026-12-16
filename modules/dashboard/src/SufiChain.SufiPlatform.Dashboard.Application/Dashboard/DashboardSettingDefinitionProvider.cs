@@ -26,7 +26,15 @@ public class DashboardSettingDefinitionProvider : SettingDefinitionProvider
                 displayName: L("Dashboard:Widgets"),
                 description: L("Dashboard:Widgets:Hint"),
                 isVisibleToClients: true,
-                isInherited: false)
+                isInherited: false),
+
+            new SettingDefinition(
+                DashboardSettings.ShowStats,
+                defaultValue: "true",
+                displayName: L("Setting:SufiDashboard.ShowStats"),
+                description: L("Setting:SufiDashboard.ShowStats.Description"),
+                isVisibleToClients: false,
+                isInherited: true)
         );
     }
 
@@ -40,4 +48,5 @@ public static class DashboardSettings
 {
     public const string CacheMinutes = "SufiDashboard.CacheMinutes";
     public const string Shortcuts = "SufiDashboard.Shortcuts";
+    public const string ShowStats = DashboardStatsVisibility.ShowStatsSetting;
 }

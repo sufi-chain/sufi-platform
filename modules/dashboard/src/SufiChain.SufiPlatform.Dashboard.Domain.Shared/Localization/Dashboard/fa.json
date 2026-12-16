@@ -192,8 +192,12 @@
     "Dashboard:ChatAgent": "عامل گفت‌وگو",
     "Permission:SufiDashboard.Settings": "تنظیمات پیشخوان",
     "Settings:Dashboard": "پیشخوان",
-    "Settings:Dashboard:Hint": "مدت حافظه نهان آمار. میانبرهای هر کاربر جدا می‌مانند.",
+    "Settings:Dashboard:Hint": "مدت حافظه نهان آمار و نمایش آمار در Production.",
     "Settings:Dashboard:CacheMinutes": "دقیقه حافظه نهان",
-    "Settings:Dashboard:CacheMinutes:Hint": "از ۱ تا ۱۴۴۰."
+    "Settings:Dashboard:CacheMinutes:Hint": "از ۱ تا ۱۴۴۰.",
+    "Settings:Dashboard:ShowStats": "نمایش آمار پیشخوان",
+    "Settings:Dashboard:ShowStats:Hint": "اگر خاموش باشد فقط میانبرها دیده می‌شوند. پیش‌فرض روشن است، از جمله Production.",
+    "Setting:SufiDashboard.ShowStats": "نمایش آمار پیشخوان",
+    "Setting:SufiDashboard.ShowStats.Description": "ویجت‌های آمار را بارگذاری می‌کند. خاموش یعنی فقط میانبرها."
   }
 }

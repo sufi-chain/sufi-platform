@@ -28,7 +28,9 @@ public class DashboardSettingsAppService : SufiApplicationService, IDashboardSet
     {
         return new DashboardSettingsDto
         {
-            CacheMinutes = await ReadIntAsync(DashboardSettings.CacheMinutes, 5)
+            CacheMinutes = await ReadIntAsync(DashboardSettings.CacheMinutes, 5),
+            ShowStats = DashboardStatsVisibility.IsEnabled(
+                await _settingProvider.GetOrNullAsync(DashboardSettings.ShowStats))
         };
     }
 
@@ -36,6 +38,7 @@ public class DashboardSettingsAppService : SufiApplicationService, IDashboardSet
     {
         RequireRange(input.CacheMinutes, 1, 1440, nameof(DashboardSettingsDto.CacheMinutes), "Cache minutes must be between 1 and 1440.");
         await SetAsync(DashboardSettings.CacheMinutes, input.CacheMinutes.ToString(CultureInfo.InvariantCulture));
+        await SetAsync(DashboardSettings.ShowStats, input.ShowStats ? "true" : "false");
     }
 
     private async Task<int> ReadIntAsync(string name, int fallback)

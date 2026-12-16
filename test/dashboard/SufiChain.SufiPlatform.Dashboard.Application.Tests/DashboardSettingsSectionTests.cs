@@ -19,9 +19,13 @@ public class DashboardSettingsSectionTests
         var store = new SectionMemorySettings();
         var service = Host(new DashboardSettingsAppService(store, store));
 
-        await service.UpdateAsync(new DashboardSettingsDto { CacheMinutes = 15 });
+        await service.UpdateAsync(new DashboardSettingsDto { CacheMinutes = 15, ShowStats = false });
 
         store.Get(DashboardSettings.CacheMinutes).ShouldBe("15");
+        store.Get(DashboardSettings.ShowStats).ShouldBe("false");
+        DashboardStatsVisibility.IsEnabled(null).ShouldBeTrue();
+        DashboardStatsVisibility.IsEnabled("false").ShouldBeFalse();
+        DashboardStatsVisibility.IsEnabled("true").ShouldBeTrue();
     }
 
     [Fact]

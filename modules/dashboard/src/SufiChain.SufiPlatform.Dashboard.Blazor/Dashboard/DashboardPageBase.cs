@@ -6,10 +6,10 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Web;
-using Microsoft.Extensions.Hosting;
 using SufiChain.SufiPlatform.Dashboard.Dashboard;
 using SufiChain.SufiPlatform.Dashboard.Permissions;
 using SufiChain.SufiPlatform.UI.Layout;
+using Volo.Abp.Settings;
 
 namespace SufiChain.SufiPlatform.Dashboard.Blazor;
 
@@ -21,8 +21,6 @@ namespace SufiChain.SufiPlatform.Dashboard.Blazor;
 /// </summary>
 public class DashboardPageBase : DashboardComponentBase
 {
-    private IHostEnvironment? _hostEnvironment;
-
     private CancellationTokenSource? _statsLoadCancellation;
 
     private Guid? _statsUserId;
@@ -33,6 +31,7 @@ public class DashboardPageBase : DashboardComponentBase
     [Inject] protected IDashboardShortcutAppService ShortcutApp { get; set; } = default!;
     [Inject] protected IPageLayout PageLayout { get; set; } = default!;
     [Inject] protected AuthenticationStateProvider AuthenticationState { get; set; } = default!;
+    [Inject] protected ISettingProvider SettingProvider { get; set; } = default!;
 
     protected DashboardStatsDto? Stats;
     protected List<DashboardShortcutDto> Shortcuts = new();
@@ -103,11 +102,10 @@ public class DashboardPageBase : DashboardComponentBase
         new(DashboardDateRange.Last90Days, L["Dashboard:Range90Days"])
     };
 
-    private bool IsProductionEnvironment()
+    private async Task<bool> ShowStatsAsync()
     {
-        IHostEnvironment? environment = _hostEnvironment;
-        _hostEnvironment = LazyGetRequiredService<IHostEnvironment>(ref environment);
-        return _hostEnvironment.IsProduction();
+        var raw = await SettingProvider.GetOrNullAsync(DashboardStatsVisibility.ShowStatsSetting);
+        return DashboardStatsVisibility.IsEnabled(raw);
     }
 
     protected override void OnInitialized()
@@ -140,22 +138,8 @@ public class DashboardPageBase : DashboardComponentBase
         // Shortcuts must not wait on Dashboard.View (or a hung permission check).
         // Start them immediately; stats still need the grant.
         var shortcutsTask = LoadShortcutsAsync();
-        CanViewDashboard = await IsGrantedAsync(DashboardPermissions.Dashboard.View);
-
-        // Check if we're in production environment and skip stats entirely
-        if (IsProductionEnvironment())
-        {
-            // In production, do not load any stats - only show shortcuts
-            CanViewDashboard = false;
-            await shortcutsTask;
-
-            if (ComponentCancellationToken.IsCancellationRequested || IsDisposed)
-            {
-                return;
-            }
-            await InvokeStateHasChangedSafeAsync();
-            return;
-        }
+        CanViewDashboard = await ShowStatsAsync()
+            && await IsGrantedAsync(DashboardPermissions.Dashboard.View);
 
         if (ComponentCancellationToken.IsCancellationRequested || IsDisposed)
         {
@@ -182,12 +166,6 @@ public class DashboardPageBase : DashboardComponentBase
 
     protected async Task LoadAllAsync()
     {
-        if (IsProductionEnvironment())
-        {
-            await LoadShortcutsAsync(); // Only load shortcuts in production
-            return;
-        }
-
         if (CanViewDashboard)
         {
             await Task.WhenAll(LoadStatsAsync(), LoadShortcutsAsync());
@@ -199,11 +177,6 @@ public class DashboardPageBase : DashboardComponentBase
 
     protected async Task LoadStatsAsync()
     {
-        if (IsProductionEnvironment())
-        {
-            return; // Skip stats loading entirely in production
-        }
-
         if (!CanViewDashboard || IsDisposed)
         {
             Stats = null;
@@ -325,7 +298,7 @@ public class DashboardPageBase : DashboardComponentBase
             _statsUserId = null;
 
             var shortcutsTask = LoadShortcutsAsync();
-            CanViewDashboard = !IsProductionEnvironment()
+            CanViewDashboard = await ShowStatsAsync()
                 && await IsGrantedAsync(DashboardPermissions.Dashboard.View);
             if (!CanViewDashboard)
             {
