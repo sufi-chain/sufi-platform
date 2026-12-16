@@ -1,5 +1,7 @@
+using Microsoft.Extensions.DependencyInjection;
 using SufiChain.SufiPlatform.BackgroundJobs.Localization;
 using SufiChain.SufiPlatform.BackgroundJobs.Permissions;
+using SufiChain.SufiPlatform.UI.MultiTenancy;
 using SufiChain.SufiPlatform.UI.Navigation;
 
 namespace SufiChain.SufiPlatform.BackgroundJobs.Blazor.Menus;
@@ -18,6 +20,12 @@ public class BackgroundJobsMenuContributor : IMenuContributor
 
     private Task ConfigureMainMenuAsync(MenuConfigurationContext context)
     {
+        var currentTenant = context.ServiceProvider.GetService<ICurrentTenant>();
+        if (currentTenant?.Id.HasValue == true)
+        {
+            return Task.CompletedTask;
+        }
+
         var l = context.GetLocalizer<SufiBackgroundJobsResource>();
         var administration = context.Menu.GetAdministration();
 
