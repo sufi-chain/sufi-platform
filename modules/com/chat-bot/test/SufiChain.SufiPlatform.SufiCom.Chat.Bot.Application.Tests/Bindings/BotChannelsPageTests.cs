@@ -12,6 +12,7 @@ public class BotChannelsPageTests
         Assert.Contains("Binding:Enabled", razor, StringComparison.Ordinal);
         Assert.Contains("Binding:Disabled", razor, StringComparison.Ordinal);
         Assert.Contains("binding.IsEnabled", razor, StringComparison.Ordinal);
+        Assert.Contains("Channel:{binding.ChannelType}", razor, StringComparison.Ordinal);
     }
 
     [Fact]

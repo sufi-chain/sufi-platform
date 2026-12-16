@@ -67,6 +67,7 @@ public class BotChannelsPageRenderTests : BunitContext
         cut.Markup.ShouldContain("/help/qa-chat");
         cut.Markup.ShouldContain("qa-chat");
         cut.Markup.ShouldContain("Binding:ReregisterWebhook");
+        cut.Markup.ShouldContain("Channel:Telegram");
     }
 
     [Fact]
