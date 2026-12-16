@@ -287,6 +287,17 @@ public class GlobalAiLauncherTests
     }
 
     [Fact]
+    public void Confirmation_card_is_raised_after_the_user_prompt_is_saved()
+    {
+        var orchestrator = Read("modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application/Agents/ChatAgentOrchestratorAppService.cs");
+        var confirm = orchestrator.IndexOf("Chat agent confirmation card", StringComparison.Ordinal);
+        Assert.True(confirm > 0);
+        var save = orchestrator.IndexOf("SaveTranscriptAsync(input, null)", confirm, StringComparison.Ordinal);
+        var raise = orchestrator.IndexOf("QuestionCards.RaiseAsync", confirm, StringComparison.Ordinal);
+        Assert.True(save > confirm && raise > save);
+    }
+
+    [Fact]
     public void English_view_docks_on_the_physical_right()
     {
         using var ctx = new BunitContext();

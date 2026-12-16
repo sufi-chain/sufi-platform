@@ -312,6 +312,7 @@ public class ChatAgentOrchestratorAppService : SufiApplicationService, IChatAgen
                     "Chat agent confirmation card. SessionId={SessionId} Tool={Tool}",
                     input.SessionId,
                     pendingTool);
+                await SaveTranscriptAsync(input, null);
                 var card = await QuestionCards.RaiseAsync(new RaiseChatQuestionCardInput
                 {
                     SessionId = input.SessionId,
@@ -322,7 +323,6 @@ public class ChatAgentOrchestratorAppService : SufiApplicationService, IChatAgen
                 var paused = NewRun(input.Text, ProductAgentKeys.Chat, idempotencyKey, ChatAgentTurnKind.AwaitApproval);
                 paused.SuspendForQuestion("tool:" + pendingTool, card.Id.ToString("D"), Clock.Now, GuidGenerator);
                 await SaveAsync(paused, insert: true);
-                await SaveTranscriptAsync(input, null);
                 return new ChatAgentTurnResultDto
                 {
                     QuestionPosted = true,
