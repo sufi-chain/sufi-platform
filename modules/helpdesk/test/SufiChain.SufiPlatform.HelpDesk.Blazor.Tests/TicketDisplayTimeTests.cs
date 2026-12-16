@@ -20,7 +20,7 @@ public class TicketDisplayTimeTests
             var zone = UserTimeZoneDisplay.Resolve("Asia/Tehran");
             TicketDisplayTime.Format(Utc, zone).ShouldBe("2026-10-30 21:25");
             new TicketClockProbe(zone).Show(Utc).ShouldBe("2026-10-30 21:25");
-            TicketDisplayTime.FormatWithZone(Utc, zone).ShouldBe("2026-10-30 21:25 (Asia/Tehran)");
+            TicketDisplayTime.FormatWithZone(Utc, zone).ShouldBe("2026-10-30 21:25 (TT)");
         });
     }
 

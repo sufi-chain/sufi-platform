@@ -97,7 +97,22 @@ public class UserTimeZoneDisplay : IUserTimeZoneDisplay
 
     public static string FormatWithZone(DateTime value, string format, TimeZoneInfo zone, CultureInfo? culture = null)
     {
-        return $"{Format(value, format, zone, culture)} ({zone.Id})";
+        return $"{Format(value, format, zone, culture)} ({ShortLabel(zone)})";
+    }
+
+    /// <summary>Short clock label, for example TT for Asia/Tehran.</summary>
+    public static string ShortLabel(TimeZoneInfo zone)
+    {
+        var id = zone.Id;
+        if (id.Equals("Asia/Tehran", StringComparison.OrdinalIgnoreCase)
+            || id.Equals("Iran Standard Time", StringComparison.OrdinalIgnoreCase))
+        {
+            return "TT";
+        }
+
+        var slash = id.LastIndexOf('/');
+        var leaf = slash >= 0 ? id[(slash + 1)..] : id;
+        return leaf.Length <= 3 ? leaf.ToUpperInvariant() : leaf[..2].ToUpperInvariant();
     }
 
     /// <summary>

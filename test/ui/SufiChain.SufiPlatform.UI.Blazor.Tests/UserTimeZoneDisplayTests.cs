@@ -63,7 +63,8 @@ public class UserTimeZoneDisplayTests
         UserTimeZoneDisplay.Format(unspecified, "yyyy-MM-dd HH:mm", zone, CultureInfo.InvariantCulture)
             .ShouldBe("2026-10-30 21:25");
         UserTimeZoneDisplay.FormatWithZone(unspecified, "HH:mm", zone, CultureInfo.InvariantCulture)
-            .ShouldBe($"21:25 ({zone.Id})");
+            .ShouldBe("21:25 (TT)");
+        UserTimeZoneDisplay.ShortLabel(UserTimeZoneDisplay.Resolve("Asia/Tehran")).ShouldBe("TT");
     }
 
     [Fact]

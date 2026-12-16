@@ -1,8 +1,8 @@
 {
   "culture": "fa",
   "texts": {
-    "LiveChat": "چت زنده",
-    "Menu:LiveChat": "چت زنده",
+    "LiveChat": "گفت‌وگو",
+    "Menu:LiveChat": "گفت‌وگو",
     "Menu:LiveChatOperatorConsole": "چت اپراتور",
     "Menu:LiveChatInboxes": "صندوق‌ها",
     "HandoffMode:Waiting": "در انتظار",

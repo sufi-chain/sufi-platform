@@ -138,6 +138,16 @@ public class VisitorChatChromeTests : BunitContext
     }
 
     [Fact]
+    public void Fa_livechat_title_uses_goftogu_not_chat_zende()
+    {
+        using var doc = JsonDocument.Parse(Read(SharedProject, "Localization", "LiveChat", "fa.json"));
+        var texts = doc.RootElement.GetProperty("texts");
+        texts.GetProperty("LiveChat").GetString().ShouldBe("گفت‌وگو");
+        texts.GetProperty("Menu:LiveChat").GetString().ShouldBe("گفت‌وگو");
+        texts.GetProperty("LiveChat").GetString()!.Contains("چت زنده", StringComparison.Ordinal).ShouldBeFalse();
+    }
+
+    [Fact]
     public void Embed_script_delays_the_banner_and_retries_when_the_page_returns()
     {
         var js = Read(Project, "wwwroot", "js", "livechat-embed.js");

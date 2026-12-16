@@ -7,6 +7,7 @@ using SufiChain.SufiPlatform.SufiCom.Chat.Messages;
 using SufiChain.SufiPlatform.SufiCom.Chat.Sessions;
 using SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public.Services;
 using SufiChain.SufiBlazor.Components;
+using SufiChain.SufiPlatform.UI.Blazor.Timing;
 using Volo.Abp;
 
 namespace SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public.Components;
@@ -523,7 +524,7 @@ public partial class ChatMessageTimeline : ChatAssistantProgressComponentBase, I
         var today = GetDisplayDateTime(Clock.Now).Date;
         if (displayDate == today)
         {
-            return L["Messenger:Today"];
+            return $"{L["Messenger:Today"]} ({UserTimeZoneDisplay.ShortLabel(DisplayZone)})";
         }
 
         if (displayDate == today.AddDays(-1))
