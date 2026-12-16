@@ -122,6 +122,7 @@ public class SupportDeskLookupFixtureDataSeedContributor : IDataSeedContributor,
             "Department",
             isRequired: true,
             isIndexable: true));
+        definition.SetAllowAnonymousPublic(true);
         await FormDefinitionManager.PublishAsync(definition);
         await FormDefinitions.InsertAsync(definition, autoSave: true);
         return definition;

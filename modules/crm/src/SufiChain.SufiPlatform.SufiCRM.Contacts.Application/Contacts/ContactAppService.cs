@@ -208,7 +208,7 @@ public class ContactAppService : SufiApplicationService, IContactAppService
             InvitationUrl = invitationUrl,
             Email = contact.Email,
             PhoneNumber = contact.PhoneNumber,
-            FirstName = contact.FirstName,
+            FirstName = InvitationGreeting.Resolve(contact.FirstName, contact.Surname, contact.DisplayName),
             Surname = contact.Surname
         });
     }

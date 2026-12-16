@@ -258,6 +258,10 @@ public class GlobalAiLauncherTests
         var pageAnswer = chat.IndexOf("OnAnswerQuestionAsync", StringComparison.Ordinal);
         Assert.True(chat.IndexOf("Runtime.SendAsync", pageAnswer, StringComparison.Ordinal) > pageAnswer);
         Assert.Contains("HandleUserMessageAsync", agentChat, StringComparison.Ordinal);
+        Assert.Contains("StartNewChatAsync", agentChat, StringComparison.Ordinal);
+        Assert.Contains("GetByKeyAsync", agentChat, StringComparison.Ordinal);
+        Assert.Contains("DeskHooshvareId", agentChat, StringComparison.Ordinal);
+        Assert.Contains("JoinSessionAsync", agentChat, StringComparison.Ordinal);
         Assert.Contains("QuestionCards.AnswerAsync", agentChat, StringComparison.Ordinal);
         var agentAnswer = agentChat.IndexOf("OnAnswerQuestionAsync", StringComparison.Ordinal);
         Assert.True(agentChat.IndexOf("HandleUserMessageAsync", agentAnswer, StringComparison.Ordinal) > agentAnswer);
@@ -280,6 +284,17 @@ public class GlobalAiLauncherTests
         var chat = Read("modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public/Components/HooshvareGlobalAgentChat.razor.cs");
         Assert.Contains("ChatAgentSessionStamp.AgentKey", chat, StringComparison.Ordinal);
         Assert.DoesNotContain("AssistantId", chat, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Confirmation_card_is_raised_after_the_user_prompt_is_saved()
+    {
+        var orchestrator = Read("modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application/Agents/ChatAgentOrchestratorAppService.cs");
+        var confirm = orchestrator.IndexOf("Chat agent confirmation card", StringComparison.Ordinal);
+        Assert.True(confirm > 0);
+        var save = orchestrator.IndexOf("SaveTranscriptAsync(input, null)", confirm, StringComparison.Ordinal);
+        var raise = orchestrator.IndexOf("QuestionCards.RaiseAsync", confirm, StringComparison.Ordinal);
+        Assert.True(save > confirm && raise > save);
     }
 
     [Fact]

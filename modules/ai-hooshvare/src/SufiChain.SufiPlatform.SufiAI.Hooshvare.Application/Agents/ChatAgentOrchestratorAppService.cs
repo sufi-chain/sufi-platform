@@ -123,6 +123,8 @@ public class ChatAgentOrchestratorAppService : SufiApplicationService, IChatAgen
             await ProfileRepository.UpdateAsync(profile, autoSave: true);
         }
 
+        agentKey ??= "home";
+
         var skills = CurrentUser.Id is Guid ownerId
             ? await SkillRepository.GetListAsync(skill =>
                 skill.OwnerUserId == ownerId &&
@@ -164,6 +166,7 @@ public class ChatAgentOrchestratorAppService : SufiApplicationService, IChatAgen
         HooshvareToolSession.SessionId = input.SessionId;
         HooshvareToolSession.UserText = input.Text;
         HooshvareToolSession.AgentProfileId = input.AgentProfileId;
+        HooshvareToolSession.AgentKey = agentKey;
         HooshvareToolSession.BeginToolTrace();
         HooshvareRuntimeResultDto reply;
         List<string>? pendingChoices = null;
@@ -309,6 +312,7 @@ public class ChatAgentOrchestratorAppService : SufiApplicationService, IChatAgen
                     "Chat agent confirmation card. SessionId={SessionId} Tool={Tool}",
                     input.SessionId,
                     pendingTool);
+                await SaveTranscriptAsync(input, null);
                 var card = await QuestionCards.RaiseAsync(new RaiseChatQuestionCardInput
                 {
                     SessionId = input.SessionId,
@@ -319,7 +323,6 @@ public class ChatAgentOrchestratorAppService : SufiApplicationService, IChatAgen
                 var paused = NewRun(input.Text, ProductAgentKeys.Chat, idempotencyKey, ChatAgentTurnKind.AwaitApproval);
                 paused.SuspendForQuestion("tool:" + pendingTool, card.Id.ToString("D"), Clock.Now, GuidGenerator);
                 await SaveAsync(paused, insert: true);
-                await SaveTranscriptAsync(input, null);
                 return new ChatAgentTurnResultDto
                 {
                     QuestionPosted = true,
@@ -525,14 +528,13 @@ public class ChatAgentOrchestratorAppService : SufiApplicationService, IChatAgen
                 AgentMemorySubjectKinds.DeskSubjectId(userId, agentKey),
                 exactKey: null);
             var lines = hits
-                .Where(hit => hit.Key != null && hit.Key.StartsWith("cms.", StringComparison.OrdinalIgnoreCase))
                 .Select(hit => hit.Text)
                 .Where(text => !string.IsNullOrWhiteSpace(text))
                 .Take(12)
                 .ToList();
             return lines.Count == 0
                 ? string.Empty
-                : Environment.NewLine + "CMS memory for this agent, from earlier conversations:" + Environment.NewLine + string.Join(Environment.NewLine, lines);
+                : Environment.NewLine + "Memory for this agent, from earlier conversations:" + Environment.NewLine + string.Join(Environment.NewLine, lines);
         }
         catch (Exception exception)
         {
@@ -627,10 +629,10 @@ public class ChatAgentOrchestratorAppService : SufiApplicationService, IChatAgen
         var correlation = run.PendingApprovalToolName ?? string.Empty;
         var pageId = ChatAgentAudit.TryReadDraftOrPage(
             run.AuditTrail.LastOrDefault(entry => entry.Action == ChatAgentAudit.Asked)?.Detail);
-        run.ApprovePending(Clock.Now, GuidGenerator);
 
         if (!input.Accepted)
         {
+            run.ApprovePending(Clock.Now, GuidGenerator);
             var declined = Say(ChatAgentBehavior.DeclinedKey);
             Finish(run, declined);
             run.RecordAudit(ChatAgentAudit.Refused, declined, Clock.Now, GuidGenerator);
@@ -642,6 +644,10 @@ public class ChatAgentOrchestratorAppService : SufiApplicationService, IChatAgen
                 MissReason = ChatAgentMissReason.NotOnAllowlist
             };
         }
+
+        // Claim before executing so a parallel decision cannot run the same confirmation twice.
+        LiveAgentRunResume.ClaimApproval(run, Clock.Now, GuidGenerator);
+        await RunRepository.UpdateAsync(run, autoSave: true);
 
         if (correlation.StartsWith("tool:", StringComparison.Ordinal))
         {

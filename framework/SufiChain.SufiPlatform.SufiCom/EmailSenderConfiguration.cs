@@ -20,7 +20,7 @@ public class EmailSenderConfiguration : IEmailSenderConfiguration, ITransientDep
 
     public virtual async Task<string> GetDefaultFromDisplayNameAsync()
     {
-        return await SettingProvider.GetOrNullAsync(SufiComSenderSettingNames.Email.DefaultFromDisplayName) 
-               ?? "Application";
+        return await SettingProvider.GetOrNullAsync(SufiComSenderSettingNames.Email.DefaultFromDisplayName)
+               ?? EmailSenderBase.ProductFromDisplayName;
     }
 }

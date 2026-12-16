@@ -30,11 +30,11 @@ public class LiveChatWidgetRedesignTests
     }
 
     [Theory]
-    [InlineData("در حال بارگذاری گفتگو…")]
-    [InlineData("بستن گفتگو")]
-    [InlineData("گفتگو بارگذاری نشد.")]
+    [InlineData("در حال بارگذاری گفت‌وگو…")]
+    [InlineData("بستن گفت‌وگو")]
+    [InlineData("گفت‌وگو بارگذاری نشد.")]
     [InlineData("تلاش دوباره")]
-    [InlineData("گفتگو با پشتیبانی")]
+    [InlineData("گفت‌وگو با پشتیبانی")]
     public void Widget_has_persian_chrome_strings(string text)
     {
         WidgetJs.ShouldContain(text);

@@ -32,6 +32,25 @@ public class LiveChatSessionHandoffTests : AbpIntegratedTest<HelpDeskLiveChatTes
     }
 
     [Fact]
+    public async Task Transfer_to_another_operator_writes_an_operator_to_operator_audit()
+    {
+        var manager = GetRequiredService<SufiChain.SufiPlatform.HelpDesk.LiveChat.Services.LiveChatHandoffManager>();
+        var profile = NewProfile();
+        var first = Guid.NewGuid();
+        var second = Guid.NewGuid();
+        profile.AssignToOperator(first, LiveChatHandoffReason.OperatorClaimed, DateTime.UtcNow);
+
+        await manager.AssignOperatorAsync(profile, second, LiveChatHandoffReason.OperatorTransferred);
+
+        profile.AssignedOperatorId.ShouldBe(second);
+        profile.HandoffMode.ShouldBe(HandoffMode.Operator);
+        profile.HandoffAudits.ShouldContain(audit =>
+            audit.FromMode == HandoffMode.Operator &&
+            audit.ToMode == HandoffMode.Operator &&
+            audit.Reason == LiveChatHandoffReason.OperatorTransferred);
+    }
+
+    [Fact]
     public void AssignToOperator_Should_Reject_An_Empty_Operator()
     {
         var profile = NewProfile();

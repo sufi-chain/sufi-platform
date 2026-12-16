@@ -45,6 +45,8 @@ public static class SufiComDomainErrorCodes
     public const string InvalidTelegramAuthStateTransition = Namespace + ":InvalidTelegramAuthStateTransition";
     public const string TelegramDefaultOutboundConflict = Namespace + ":TelegramDefaultOutboundConflict";
     public const string TelegramGatewayUnavailable = Namespace + ":TelegramGatewayUnavailable";
+    /// <summary>COM-18: same tenant, display name and phone cannot be added twice (no unique index yet).</summary>
+    public const string TelegramConnectionDuplicate = Namespace + ":TelegramConnectionDuplicate";
 
     public const string TelegramSpamRestricted = Namespace + ":TelegramSpamRestricted";
     public const string TelegramRateLimited = Namespace + ":TelegramRateLimited";

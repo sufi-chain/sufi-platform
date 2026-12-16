@@ -192,8 +192,12 @@
     "Dashboard:ChatAgent": "Chat Agent",
     "Permission:SufiDashboard.Settings": "Dashboard settings",
     "Settings:Dashboard": "Dashboard",
-    "Settings:Dashboard:Hint": "How long aggregated stats stay cached. Per-user shortcuts stay separate.",
+    "Settings:Dashboard:Hint": "How long aggregated stats stay cached, and whether stats show in Production.",
     "Settings:Dashboard:CacheMinutes": "Cache minutes",
-    "Settings:Dashboard:CacheMinutes:Hint": "From 1 to 1440."
+    "Settings:Dashboard:CacheMinutes:Hint": "From 1 to 1440.",
+    "Settings:Dashboard:ShowStats": "Show dashboard stats",
+    "Settings:Dashboard:ShowStats:Hint": "When off, the dashboard shows shortcuts only. Default is on, including Production.",
+    "Setting:SufiDashboard.ShowStats": "Show dashboard stats",
+    "Setting:SufiDashboard.ShowStats.Description": "Load stats widgets. Off shows shortcuts only."
   }
 }

@@ -3,6 +3,7 @@ using SufiChain.SufiPlatform.BackgroundJobs.Dtos;
 using SufiChain.SufiPlatform.BackgroundJobs.Permissions;
 using SufiChain.SufiPlatform.Application.Dtos;
 using SufiChain.SufiPlatform.Application.Services;
+using Volo.Abp.Authorization;
 using Volo.Abp.Domain.Repositories;
 
 namespace SufiChain.SufiPlatform.BackgroundJobs;
@@ -22,6 +23,7 @@ public class BackgroundJobAppService : SufiApplicationService, IBackgroundJobApp
 
     public virtual async Task<PagedResultDto<BackgroundJobListItemDto>> GetListAsync(GetBackgroundJobListInput input)
     {
+        EnsureHost();
         // Get all jobs and filter in memory since IBackgroundJobRepository has limited query methods
         var allJobs = await _backgroundJobRepository.GetListAsync();
         
@@ -69,6 +71,7 @@ public class BackgroundJobAppService : SufiApplicationService, IBackgroundJobApp
 
     public virtual async Task<BackgroundJobDto> GetAsync(Guid id)
     {
+        EnsureHost();
         var job = await _backgroundJobRepository.GetAsync(id);
         return ObjectMapper.Map<BackgroundJobRecord, BackgroundJobDto>(job);
     }
@@ -76,12 +79,14 @@ public class BackgroundJobAppService : SufiApplicationService, IBackgroundJobApp
     [Authorize(BackgroundJobsPermissions.BackgroundJobs.Delete)]
     public virtual async Task DeleteAsync(Guid id)
     {
+        EnsureHost();
         await _backgroundJobRepository.DeleteAsync(id);
     }
 
     [Authorize(BackgroundJobsPermissions.BackgroundJobs.Retry)]
     public virtual async Task RetryAsync(Guid id)
     {
+        EnsureHost();
         var job = await _backgroundJobRepository.GetAsync(id);
         job.TryCount = 0;
         job.IsAbandoned = false;
@@ -92,9 +97,18 @@ public class BackgroundJobAppService : SufiApplicationService, IBackgroundJobApp
     [Authorize(BackgroundJobsPermissions.BackgroundJobs.Retry)]
     public virtual async Task AbandonAsync(Guid id)
     {
+        EnsureHost();
         var job = await _backgroundJobRepository.GetAsync(id);
         job.IsAbandoned = true;
         await _backgroundJobRepository.UpdateAsync(job);
+    }
+
+    private void EnsureHost()
+    {
+        if (CurrentTenant.Id.HasValue)
+        {
+            throw new AbpAuthorizationException();
+        }
     }
 
     private static IQueryable<BackgroundJobRecord> ApplySorting(IQueryable<BackgroundJobRecord> query, string sorting)

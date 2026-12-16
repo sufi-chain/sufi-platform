@@ -103,7 +103,10 @@ else
                         <ul>
                             @foreach (var note in _memory)
                             {
-                                <li>@note.Text</li>
+                                <li>
+                                    <span>@note.Text</span>
+                                    <SbButton Variant="SbButtonVariant.Ghost" Size="SbSize.Sm" OnClick="() => ForgetNoteAsync(note)">@L["Hooshvare:AgentMemoryErase"]</SbButton>
+                                </li>
                             }
                         </ul>
                     }

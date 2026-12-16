@@ -38,7 +38,7 @@ public class LiveChatHandoffManager : DomainService
         CancellationToken cancellationToken = default)
     {
         EnsureNotClosed(profile);
-        EnsureTransitionAllowed(profile, target: HandoffMode.Operator);
+        EnsureTransitionAllowed(profile, target: HandoffMode.Operator, newOperatorUserId: operatorUserId);
 
         var fromMode = profile.HandoffMode;
         var occurredAt = Clock.Now;
@@ -181,13 +181,26 @@ public class LiveChatHandoffManager : DomainService
     /// (the aggregate clears the opposite owner on entry, but we also reject no-op
     /// self-transitions that would otherwise masquerade as a handoff).
     /// </summary>
-    protected static void EnsureTransitionAllowed(LiveChatSessionProfile profile, HandoffMode target)
+    protected static void EnsureTransitionAllowed(
+        LiveChatSessionProfile profile,
+        HandoffMode target,
+        Guid? newOperatorUserId = null)
     {
-        if (profile.HandoffMode == target)
+        if (profile.HandoffMode != target)
         {
-            throw new BusinessException(LiveChatErrorCodes.InvalidHandoffTransition)
-                .WithData("From", profile.HandoffMode)
-                .WithData("To", target);
+            return;
         }
+
+        if (target == HandoffMode.Operator &&
+            newOperatorUserId is Guid operatorId &&
+            operatorId != Guid.Empty &&
+            profile.AssignedOperatorId != operatorId)
+        {
+            return;
+        }
+
+        throw new BusinessException(LiveChatErrorCodes.InvalidHandoffTransition)
+            .WithData("From", profile.HandoffMode)
+            .WithData("To", target);
     }
 }

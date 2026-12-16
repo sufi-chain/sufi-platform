@@ -6,6 +6,7 @@ public static class SufiFinanceErrorCodes
     public const string CurrencyCodeAlreadyExists = Namespace + ":CurrencyCodeAlreadyExists";
     public const string CurrencyCannotReferenceItself = Namespace + ":CurrencyCannotReferenceItself";
     public const string InvalidCurrencyUnitRelationship = Namespace + ":InvalidCurrencyUnitRelationship";
+    public const string CurrencyInUse = Namespace + ":CurrencyInUse";
     public const string AccountingCodeAlreadyExists = Namespace + ":AccountingCodeAlreadyExists";
     public const string AccountingNameRequired = Namespace + ":AccountingNameRequired";
     public const string AccountingAccountNotFound = Namespace + ":AccountingAccountNotFound";

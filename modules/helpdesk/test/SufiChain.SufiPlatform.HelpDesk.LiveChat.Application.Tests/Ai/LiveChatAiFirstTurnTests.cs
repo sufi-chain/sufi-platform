@@ -437,6 +437,20 @@ public class LiveChatAiFirstTurnTests
     }
 
     [Fact]
+    public async Task Claimed_operator_session_does_not_return_to_ai_while_the_claim_is_recent()
+    {
+        var fixture = new Fixture(initialMode: HandoffMode.Operator, operatorOnline: false);
+        var visitorMessage = fixture.AddVisitorMessage("still talking to the operator");
+
+        await fixture.Handler.ProcessVisitorMessageAsync(fixture.MessageSentEvent(visitorMessage));
+
+        await fixture.Handoff.DidNotReceiveWithAnyArgs().TransferToAiAsync(default, default, default, default);
+        await fixture.Runtime.DidNotReceive().SendAsync(
+            Arg.Any<HooshvareRuntimeRequestDto>(),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task A_waiting_visitor_question_is_answered_by_the_visitor_hooshvare()
     {
         var fixture = new Fixture(initialMode: HandoffMode.Waiting);
@@ -630,7 +644,10 @@ public class LiveChatAiFirstTurnTests
     [Fact]
     public async Task An_operator_owned_session_gets_an_ai_reply_when_the_assigned_operator_is_offline()
     {
-        var fixture = new Fixture(initialMode: HandoffMode.Operator, operatorOnline: false);
+        var fixture = new Fixture(
+            initialMode: HandoffMode.Operator,
+            operatorOnline: false,
+            operatorAssignedAt: DateTime.UtcNow.AddMinutes(-10));
         var visitorMessage = fixture.AddVisitorMessage("hello");
 
         await fixture.Handler.ProcessVisitorMessageAsync(fixture.MessageSentEvent(visitorMessage));
@@ -655,7 +672,8 @@ public class LiveChatAiFirstTurnTests
         var fixture = new Fixture(
             initialMode: HandoffMode.Operator,
             operatorOnline: false,
-            policyResult: LiveChatAiPolicyResult.Deny("InboxAiDisabled"));
+            policyResult: LiveChatAiPolicyResult.Deny("InboxAiDisabled"),
+            operatorAssignedAt: DateTime.UtcNow.AddMinutes(-10));
         var first = fixture.AddVisitorMessage("hello");
         var second = fixture.AddVisitorMessage("still there?");
 
@@ -804,7 +822,8 @@ public class LiveChatAiFirstTurnTests
             bool operatorOnline = false,
             int turnDeadlineSeconds = 0,
             bool cultureAwareLocalizer = false,
-            bool bindingReady = true)
+            bool bindingReady = true,
+            DateTime? operatorAssignedAt = null)
         {
             _visitorCulture = visitorCulture;
             Profile = new LiveChatSessionProfile(
@@ -822,7 +841,7 @@ public class LiveChatAiFirstTurnTests
                 Profile.AssignToOperator(
                     AssignedOperatorId,
                     LiveChatHandoffReason.OperatorTakeover,
-                    DateTime.UtcNow);
+                    operatorAssignedAt ?? DateTime.UtcNow);
             }
 
             var sessions = Substitute.For<ILiveChatSessionProfileRepository>();

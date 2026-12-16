@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using SufiChain.SufiPlatform.Application.Dtos;
 using SufiChain.SufiPlatform.Application.Services;
+using SufiChain.SufiPlatform.SufiFinance.Localization;
 using SufiChain.SufiPlatform.SufiFinance.Permissions;
+using Volo.Abp;
 
 namespace SufiChain.SufiPlatform.SufiFinance.Currencies;
 
@@ -15,6 +17,7 @@ public class SufiFinanceCurrencyAppService : SufiApplicationService, ISufiFinanc
     {
         _repository = repository;
         _manager = manager;
+        LocalizationResource = typeof(SufiFinanceResource);
     }
 
     public async Task<CurrencyDto> GetAsync(Guid id) => Map(await _repository.GetAsync(id));
@@ -58,6 +61,18 @@ public class SufiFinanceCurrencyAppService : SufiApplicationService, ISufiFinanc
             entity.Deactivate(GuidGenerator.Create(), Clock.Now);
         }
         await _repository.UpdateAsync(entity, autoSave: true);
+    }
+
+    [Authorize(SufiFinancePermissions.Currencies.Delete)]
+    public async Task DeleteAsync(Guid id)
+    {
+        var entity = await _repository.GetAsync(id);
+        if (await _repository.IsReferencedAsBaseUnitAsync(entity.Code, entity.Id))
+        {
+            throw new BusinessException(SufiFinanceErrorCodes.CurrencyInUse).WithData("Code", entity.Code);
+        }
+
+        await _repository.DeleteAsync(entity, autoSave: true);
     }
 
     private static CurrencyDto Map(Currency entity) => new()

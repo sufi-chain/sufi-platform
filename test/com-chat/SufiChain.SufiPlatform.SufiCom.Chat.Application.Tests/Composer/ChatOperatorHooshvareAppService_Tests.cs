@@ -1,3 +1,4 @@
+using SufiChain.SufiPlatform.SufiCom.Chat;
 using SufiChain.SufiPlatform.SufiCom.Chat.Composer;
 using SufiChain.SufiPlatform.SufiCom.Chat.Features;
 using SufiChain.SufiPlatform.SufiCom.Chat.Settings;
@@ -47,6 +48,30 @@ public class ChatOperatorHooshvareAppService_Tests : ChatApplicationTestBase<Suf
 
             result.SuggestedText.ShouldBe("Rewritten draft");
             result.WorkspaceName.ShouldBe(ChatTestData.DefaultWorkspaceName);
+        }
+    }
+
+    [Fact]
+    public async Task Should_Reject_When_The_Assistant_Returns_No_Text()
+    {
+        await ConfigureHooshvareAsync();
+        _aiService.ResponseContent = "   ";
+
+        var session = await CreateSupportSessionAsync();
+
+        using (CurrentUser.Change(ChatTestData.UserAId))
+        {
+            var exception = await Should.ThrowAsync<Volo.Abp.BusinessException>(async () =>
+            {
+                await _hooshvareAppService.AssistAsync(new ChatOperatorHooshvareInput
+                {
+                    SessionId = session.Id,
+                    Prompt = "Suggest a reply",
+                    Operation = ChatOperatorHooshvareOperation.GenerateFromPrompt
+                });
+            });
+
+            exception.Code.ShouldBe(ChatErrorCodes.AiUnavailable);
         }
     }
 

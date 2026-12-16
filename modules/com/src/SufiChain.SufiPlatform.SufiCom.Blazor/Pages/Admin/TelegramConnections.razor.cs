@@ -34,22 +34,13 @@ public partial class TelegramConnections : SufiComComponentBase
 
     protected bool IsBusy => _busy;
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
         PageLayout.Title = L["TelegramConnections:Title"];
-    }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        await base.OnAfterRenderAsync(firstRender);
-
-        if (firstRender)
-        {
-            _canManage = await AuthorizationService.IsGrantedAsync(SufiComPermissions.Admin.TelegramConnections.Manage);
-            _canConnect = await AuthorizationService.IsGrantedAsync(SufiComPermissions.Admin.TelegramConnections.Connect);
-            _canDisconnect = await AuthorizationService.IsGrantedAsync(SufiComPermissions.Admin.TelegramConnections.Disconnect);
-            await LoadAsync();
-        }
+        _canManage = await AuthorizationService.IsGrantedAsync(SufiComPermissions.Admin.TelegramConnections.Manage);
+        _canConnect = await AuthorizationService.IsGrantedAsync(SufiComPermissions.Admin.TelegramConnections.Connect);
+        _canDisconnect = await AuthorizationService.IsGrantedAsync(SufiComPermissions.Admin.TelegramConnections.Disconnect);
+        await LoadAsync();
     }
 
     protected async Task LoadAsync()
@@ -58,6 +49,10 @@ public partial class TelegramConnections : SufiComComponentBase
         try
         {
             _connections = await ConnectionAppService.GetListAsync();
+        }
+        catch (Exception ex)
+        {
+            await HandleErrorAsync(ex);
         }
         finally
         {
@@ -89,6 +84,10 @@ public partial class TelegramConnections : SufiComComponentBase
             await ConnectionAppService.CreateAsync(_createInput);
             _showCreate = false;
             await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            await HandleErrorAsync(ex);
         }
         finally
         {
@@ -165,6 +164,38 @@ public partial class TelegramConnections : SufiComComponentBase
             await ConnectionAppService.DisconnectAsync(connection.Id);
             await LoadAsync();
         }
+        catch (Exception ex)
+        {
+            await HandleErrorAsync(ex);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    protected async Task DeleteAsync(TelegramConnectionDto connection)
+    {
+        if (!_canManage)
+        {
+            return;
+        }
+
+        if (!await Message.ConfirmAsync(L["TelegramConnections:DeleteConfirm"]))
+        {
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            await ConnectionAppService.DeleteAsync(connection.Id);
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            await HandleErrorAsync(ex);
+        }
         finally
         {
             _busy = false;
@@ -182,6 +213,10 @@ public partial class TelegramConnections : SufiComComponentBase
         try
         {
             _wizardConnection = await step();
+        }
+        catch (Exception ex)
+        {
+            await HandleErrorAsync(ex);
         }
         finally
         {

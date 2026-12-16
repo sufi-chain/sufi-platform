@@ -1,3 +1,4 @@
+using System.Linq;
 using Microsoft.AspNetCore.Components;
 using SufiChain.SufiPlatform.SufiAI;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Services;
@@ -47,9 +48,10 @@ public partial class HooshvareModelSelector : AIHooshvarePublicComponentBase
     private Guid _publishedRouteId;
 
     protected bool ShouldRenderPicker =>
-        AllowUserModelSelection &&
-        WorkspaceId != Guid.Empty &&
-        _routes.Count > 1;
+        HooshvareModelSelection.ShouldRenderPicker(
+            AllowUserModelSelection,
+            WorkspaceId,
+            _routes.Count(route => route.IsUserSelectable));
 
     protected bool ShowSelectedModel =>
         WorkspaceId != Guid.Empty &&

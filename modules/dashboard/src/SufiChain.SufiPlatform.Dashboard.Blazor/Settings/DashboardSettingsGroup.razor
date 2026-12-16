@@ -18,6 +18,7 @@
         else
         {
             <SbNumberField TNumber="int" @bind-Value="_settings.CacheMinutes" Label="@L["Settings:Dashboard:CacheMinutes"]" HelperText="@L["Settings:Dashboard:CacheMinutes:Hint"]" />
+            <SbSwitch @bind-Value="_settings.ShowStats" Label="@L["Settings:Dashboard:ShowStats"]" HelperText="@L["Settings:Dashboard:ShowStats:Hint"]" />
         }
     </SbStack>
 </CascadingValue>

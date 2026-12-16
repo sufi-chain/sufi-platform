@@ -15,7 +15,7 @@ namespace SufiChain.SufiPlatform.Account.Blazor.Pages;
 
 public partial class ConfirmEmail : IDisposable
 {
-    private const string PanelPath = "/panel";
+    private const string PanelPath = "/panel?emailConfirmed=true";
     private static readonly TimeSpan RedirectDelay = TimeSpan.FromSeconds(3);
 
     private readonly CancellationTokenSource _redirectCancellation = new();

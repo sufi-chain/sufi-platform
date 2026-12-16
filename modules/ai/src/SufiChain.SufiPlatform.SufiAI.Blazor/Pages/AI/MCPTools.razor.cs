@@ -23,7 +23,10 @@ public partial class MCPTools
 
     [Inject] private IServiceScopeFactory ServiceScopeFactory { get; set; } = default!;
 
+    private List<MCPToolDto> _catalog = new();
     private List<MCPToolDto> _tools = new();
+    private string? _typeFilter;
+    private string? _sourceFilter;
     private bool _schemaDialogOpen;
     private MCPToolDto? _selectedTool;
     private bool _toolsLoadStarted;
@@ -63,11 +66,13 @@ public partial class MCPTools
 
         try
         {
-            _tools = await LoadCatalogOffCircuitAsync();
+            _catalog = await LoadCatalogOffCircuitAsync();
+            ApplyGridFilters();
         }
         catch (Exception ex)
         {
             Logger.LogWarning(ex, "MCP tools page catalog load failed");
+            _catalog = new List<MCPToolDto>();
             _tools = new List<MCPToolDto>();
             _catalogLoadError = UserExceptionInformer.GetLocalizedMessage(ex);
         }
@@ -92,7 +97,8 @@ public partial class MCPTools
                 await app.RefreshToolRegistryAsync();
             }, ComponentCancellationToken);
 
-            _tools = await LoadCatalogOffCircuitAsync();
+            _catalog = await LoadCatalogOffCircuitAsync();
+            ApplyGridFilters();
             _catalogLoadError = null;
         }
         catch (Exception ex)
@@ -127,6 +133,11 @@ public partial class MCPTools
             Logger.LogWarning("MCP catalog load timed out after {Timeout}s", CatalogLoadTimeout.TotalSeconds);
             return new List<MCPToolDto>();
         }
+    }
+
+    private void ApplyGridFilters()
+    {
+        _tools = McpToolGridFilter.Apply(_catalog, _typeFilter, _sourceFilter).ToList();
     }
 
     private async Task SetEffectAsync(MCPToolDto tool, string effect)

@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using System.Linq.Dynamic.Core;
 using SufiChain.SufiPlatform.Application.Dtos;
 using SufiChain.SufiPlatform.Application.Services;
+using SufiChain.SufiPlatform.SufiFinance.Localization;
 using SufiChain.SufiPlatform.SufiFinance.Payments.Permissions;
 using SufiChain.SufiPlatform.Tenants;
 using Volo.Abp;
@@ -40,6 +41,7 @@ public class AdminGatewayConfigAppService : SufiApplicationService, IAdminGatewa
         _publicBaseUrlResolver = publicBaseUrlResolver;
         _tenantDomainStore = tenantDomainStore;
         _recoverySettings = recoverySettings;
+        LocalizationResource = typeof(SufiFinanceResource);
     }
 
     public virtual Task<List<ProviderDescriptorDto>> GetProvidersAsync()

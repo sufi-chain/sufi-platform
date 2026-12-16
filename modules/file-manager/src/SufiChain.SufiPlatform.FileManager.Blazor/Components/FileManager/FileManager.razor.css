@@ -460,7 +460,7 @@
 }
 
 ::deep .fm-col-name {
-    min-width: 200px;
+    min-width: 8rem;
 }
 
 ::deep .fm-col-date {
@@ -477,9 +477,25 @@
 }
 
 @media (max-width: 767px) {
+    ::deep .fm-details-scroll {
+        overflow-inline: hidden;
+    }
+
+    ::deep .fm-details-table {
+        min-width: 0;
+    }
+
     ::deep .fm-col-date,
-    ::deep .fm-col-type {
-        min-width: 4.5rem;
+    ::deep .fm-col-type,
+    ::deep .fm-col-size {
+        display: none;
+    }
+
+    ::deep .fm-col-name {
+        min-width: 0;
+        width: 100%;
+        white-space: normal;
+        word-break: break-word;
     }
 }
 
@@ -559,13 +575,25 @@
 /* Mobile: center context menu and keep it above bottom nav, scroll if needed */
 @media (max-width: 767px) {
     ::deep .fm-context-menu.visible {
-        inset: 0 !important;
-        margin: auto !important;
-        width: max-content;
-        height: fit-content;
-        transform: none !important;
-        max-height: min(400px, calc(100vh - 140px));
+        inset: auto 0 0 0 !important;
+        top: auto !important;
+        left: 0 !important;
+        right: 0 !important;
+        margin: 0 !important;
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        max-height: min(70vh, calc(100dvh - 4rem));
         overflow-y: auto;
+        transform: none !important;
+        border-radius: var(--sb-radius-md) var(--sb-radius-md) 0 0;
+    }
+
+    ::deep .fm-context-menu-content {
+        max-height: none;
+        overflow: visible;
+        min-width: 0;
+        width: 100%;
     }
 }
 

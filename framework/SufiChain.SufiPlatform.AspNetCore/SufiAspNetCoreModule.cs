@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using SufiChain.SufiPlatform.AspNetCore.Auditing;
+using SufiChain.SufiPlatform.AspNetCore.DataProtection;
 using Volo.Abp.AspNetCore;
 using Volo.Abp.AspNetCore.Auditing;
 using Volo.Abp.AspNetCore.Uow;
@@ -18,6 +19,7 @@ public class SufiAspNetCoreModule : AbpModule
     public override void ConfigureServices(ServiceConfigurationContext context)
     {
         context.Services.AddSufiPublicRateLimiter();
+        context.Services.AddHostedService<SufiDataProtectionRingStartupLogger>();
 
         // Replace default AuditingInterceptor so app service calls are audited even when
         // invoked via interface (method.DeclaringType would be the interface, which doesn't

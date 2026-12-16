@@ -45,7 +45,8 @@ public class CurrencyListLoadingTests : BunitContext
             SufiFinancePermissions.Currencies.Default,
             SufiFinancePermissions.Currencies.Create,
             SufiFinancePermissions.Currencies.Edit,
-            SufiFinancePermissions.Currencies.ChangeStatus));
+            SufiFinancePermissions.Currencies.ChangeStatus,
+            SufiFinancePermissions.Currencies.Delete));
         Renderer.SetRendererInfo(new RendererInfo("Server", isInteractive: true));
     }
 
@@ -68,6 +69,30 @@ public class CurrencyListLoadingTests : BunitContext
             () => cut.Markup.ShouldContain("NoCurrencies"),
             timeout: TimeSpan.FromSeconds(10));
         cut.FindAll(".sb-datagrid__row--skeleton").Count.ShouldBe(0);
+    }
+
+    [Fact]
+    public void Currency_list_has_a_delete_action()
+    {
+        var markup = File.ReadAllText(Find("modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Blazor/Pages/Currencies/CurrencyList.razor"));
+        markup.ShouldContain("SufiFinancePermissions.Currencies.Delete");
+        markup.ShouldContain("DeleteAsync");
+        File.ReadAllText(Find("modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Blazor/Pages/Currencies/CurrencyList.razor.cs"))
+            .ShouldContain("Service.DeleteAsync");
+    }
+
+    private static string Find(string relative)
+    {
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
+        {
+            var candidate = Path.Combine(directory.FullName, relative);
+            if (File.Exists(candidate))
+            {
+                return candidate;
+            }
+        }
+
+        throw new FileNotFoundException(relative);
     }
 
     private sealed class PageLayoutStub : IPageLayout

@@ -22,6 +22,7 @@ public partial class BackgroundJobsManagement : BackgroundJobsComponentBase
     }
 
     [Inject] protected IPageLayout PageLayout { get; set; } = default!;
+    [Inject] protected NavigationManager NavigationManager { get; set; } = default!;
     
     private IBackgroundJobAppService BackgroundJobAppService => LazyGetRequiredService(ref _backgroundJobAppService);
     private IBackgroundJobAppService? _backgroundJobAppService;
@@ -71,6 +72,12 @@ public partial class BackgroundJobsManagement : BackgroundJobsComponentBase
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
+        if (CurrentTenant.Id.HasValue)
+        {
+            NavigationManager.NavigateTo("/account/access-denied", replace: true);
+            return;
+        }
+
         SetupPageLayout();
         _canRetry = await IsGrantedAsync(BackgroundJobsPermissions.BackgroundJobs.Retry);
         _canDelete = await IsGrantedAsync(BackgroundJobsPermissions.BackgroundJobs.Delete);

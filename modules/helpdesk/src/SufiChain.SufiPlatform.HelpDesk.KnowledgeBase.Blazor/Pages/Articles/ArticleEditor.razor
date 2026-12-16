@@ -11,7 +11,7 @@
 <SufiPageToolbar>
     @if (!_editDenied)
     {
-        <SbButton Color="SbColor.Primary" OnClick="@SaveDraftAsync" Loading="@IsOperationLoading(LoadingKeys.SaveDraft)" Disabled="@IsArchived">
+        <SbButton Color="SbColor.Primary" OnClick="@SaveDraftAsync" Loading="@IsOperationLoading(LoadingKeys.SaveDraft)" Disabled="@SaveBlocked" title="@(_loadFailed ? L["KnowledgeBase:ArticleLoadFailed"] : null)">
             <StartIcon><SbIcon Name="save" /></StartIcon>
             <ChildContent>@L["KnowledgeBase:SaveDraft"]</ChildContent>
         </SbButton>
@@ -26,7 +26,7 @@
     @if (!IsCreateMode)
     {
         <AuthorizeView Policy="@KnowledgeBasePermissions.Articles.Publish">
-            <SbButton Color="SbColor.Success" Variant="SbButtonVariant.Outline" OnClick="@PublishAsync" Loading="@IsOperationLoading(LoadingKeys.Publish)" Disabled="@IsArchived">
+            <SbButton Color="SbColor.Success" Variant="SbButtonVariant.Outline" OnClick="@PublishAsync" Loading="@IsOperationLoading(LoadingKeys.Publish)" Disabled="@SaveBlocked">
                 <StartIcon><SbIcon Name="send" /></StartIcon>
                 <ChildContent>@L["Publish"]</ChildContent>
             </SbButton>
@@ -50,6 +50,14 @@
 {
     <SbAlert Severity="SbAlertSeverity.Warning" data-testid="archived-article">
         @L["KnowledgeBase:CannotUpdateArchivedArticle"]
+    </SbAlert>
+}
+
+@if (_loadFailed)
+{
+    <SbAlert Severity="SbAlertSeverity.Danger" data-testid="kb-editor-load-failed">
+        @L["KnowledgeBase:ArticleLoadFailed"]
+        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@RetryLoadAsync" Loading="@IsOperationLoading(LoadingKeys.LoadArticle)">@L["Retry"]</SbButton>
     </SbAlert>
 }
 
@@ -78,8 +86,8 @@
                 }
             </SbButton>
             <div class="kb-editor-metadata__actions">
-                <SbText Variant="SbTextVariant.Caption" Color="@(IsDirty ? SbColor.Warning : SbColor.Muted)">
-                    @(IsDirty ? L["KnowledgeBase:UnsavedChanges"] : L["KnowledgeBase:SavedState"])
+                <SbText Variant="SbTextVariant.Caption" Color="@SaveStateColor" data-testid="kb-editor-save-state">
+                    @SaveStateText
                 </SbText>
                 <div class="kb-editor-mode" role="tablist">
                     <SbButton Size="SbSize.Sm"
@@ -316,7 +324,7 @@
                         <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@RefreshStorageStatusAsync" Loading="@IsOperationLoading(LoadingKeys.Storage)">@L["KnowledgeBase:RefreshStorageStatus"]</SbButton>
                         @if (!IsCreateMode)
                         {
-                            <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@SaveDraftAsync" Loading="@IsOperationLoading(LoadingKeys.SaveDraft)">@L["KnowledgeBase:CommitCurrentDraft"]</SbButton>
+                            <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@SaveDraftAsync" Loading="@IsOperationLoading(LoadingKeys.SaveDraft)" Disabled="@SaveBlocked">@L["KnowledgeBase:CommitCurrentDraft"]</SbButton>
                         }
                     </SbStack>
                 </SbStack>

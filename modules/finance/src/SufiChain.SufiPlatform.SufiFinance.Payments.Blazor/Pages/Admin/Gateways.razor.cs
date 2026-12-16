@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Components;
 using SufiChain.SufiBlazor.Components.Data;
 using SufiChain.SufiBlazor.Contracts.Data;
+using SufiChain.SufiPlatform.SufiFinance.Payments;
 using SufiChain.SufiPlatform.SufiFinance.Payments.Blazor;
 using SufiChain.SufiPlatform.UI.Layout;
+using Volo.Abp.Http.Client;
 
 namespace SufiChain.SufiPlatform.SufiFinance.Payments.Pages.Admin;
 
@@ -15,6 +17,8 @@ public partial class Gateways : SufiFinancePaymentsComponentBase
     protected SaveGatewayConfigDto _edit=new(); protected List<ProviderDescriptorDto> _providers=[]; protected ProviderDescriptorDto? _descriptor; protected List<GatewayParameterRow> _parameterRows=[]; protected string _currencies=""; protected List<string> _currencyTags=[];
     protected PaymentCallbackOriginDto? _callbackOrigin; protected string? _editCallbackUrl;
     protected HashSet<string> _clearedParameters = new(StringComparer.OrdinalIgnoreCase);
+    protected string? _parameterErrorName;
+    protected string? _parameterError;
     [Inject] protected IPageLayout PageLayout { get; set; } = default!;
     protected override async Task OnInitializedAsync()
     {
@@ -36,7 +40,59 @@ public partial class Gateways : SufiFinancePaymentsComponentBase
         _callbackOrigin = origin;
         _editCallbackUrl = origin.SampleCallbackUrl;
     }
-    protected async Task SaveAsync(){await ExecuteWithLoadingAsync(async()=>{_edit.SupportedCurrencyCodes=_currencies.Split(',',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries).Select(x=>x.ToUpperInvariant()).Distinct().ToList();_edit.Parameters=_parameterRows.ToDictionary(row=>row.Name,row=>row.Value);_edit.ClearedParameterNames=_clearedParameters.ToList();if(_editId.HasValue)await AppService.UpdateAsync(_editId.Value,_edit);else await AppService.CreateAsync(_edit);_open=false;await Message.SuccessAsync(L["SavedSuccessfully"]);await RefreshAsync();},LoadingKeys.Save);}
+    protected async Task SaveAsync()
+    {
+        await ExecuteWithLoadingAsync(async () =>
+        {
+            _parameterErrorName = null;
+            _parameterError = null;
+            _edit.SupportedCurrencyCodes = _currencies.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(x => x.ToUpperInvariant()).Distinct().ToList();
+            _edit.Parameters = _parameterRows.ToDictionary(row => row.Name, row => row.Value);
+            _edit.ClearedParameterNames = _clearedParameters.ToList();
+            var missing = _parameterRows.FirstOrDefault(row =>
+                row.IsRequired && string.IsNullOrWhiteSpace(row.Value) && !ShowsSavedSecret(row));
+            if (missing != null)
+            {
+                SetParameterError(missing.Name, missing.DisplayName);
+                return;
+            }
+
+            try
+            {
+                if (_editId.HasValue)
+                {
+                    await AppService.UpdateAsync(_editId.Value, _edit);
+                }
+                else
+                {
+                    await AppService.CreateAsync(_edit);
+                }
+            }
+            catch (AbpRemoteCallException ex)
+                when (ex.Error?.Code == SufiFinancePaymentsErrorCodes.GatewayParameterRequired)
+            {
+                var display = ex.Error.Data?["ParameterName"]?.ToString() ?? string.Empty;
+                var name = _parameterRows.FirstOrDefault(row =>
+                    string.Equals(row.DisplayName, display, StringComparison.OrdinalIgnoreCase))?.Name
+                    ?? _parameterRows.FirstOrDefault(row =>
+                        string.Equals(row.Name, display, StringComparison.OrdinalIgnoreCase))?.Name;
+                SetParameterError(name ?? display, string.IsNullOrWhiteSpace(display) ? name ?? display : display);
+                return;
+            }
+
+            _open = false;
+            await Message.SuccessAsync(L["SavedSuccessfully"]);
+            await RefreshAsync();
+        }, LoadingKeys.Save);
+    }
+
+    private void SetParameterError(string name, string displayName)
+    {
+        _parameterErrorName = name;
+        _parameterError = L["SufiFinance.Payments:GatewayParameterRequired"].Value
+            .Replace("{ParameterName}", displayName);
+    }
     protected async Task ClearSecretAsync(GatewayParameterRow parameter)
     {
         if (!await Message.ConfirmAsync(L["Payments:ConfirmRemoveSecret", parameter.DisplayName]))

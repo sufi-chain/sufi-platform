@@ -218,6 +218,18 @@ public class AgentMemoryAppService : SufiApplicationService, IAgentMemoryAppServ
         return erased.Removed;
     }
 
+    public virtual async Task ForgetFactAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        var row = await _facts.GetAsync(id, cancellationToken: cancellationToken);
+        if (!AgentMemoryCatalog.SameTenant(row.TenantId, CurrentTenant.Id)
+            || !CanEditFact(row.SubjectKind, row.SubjectId))
+        {
+            throw new BusinessException(AIHooshvareErrorCodes.MemoryEraseNotAllowed);
+        }
+
+        await _facts.DeleteAsync(row, autoSave: true, cancellationToken);
+    }
+
     private async Task<AgentMemoryCatalog> CatalogAsync()
     {
         var catalog = new AgentMemoryCatalog();

@@ -91,6 +91,8 @@
     "Binding:RelativeFallback": "No hay un host configurado. Esta es una ruta relativa.",
     "Binding:ReregisterWebhook": "Volver a registrar el webhook",
     "Binding:WebhookNotRegistered": "El webhook de Telegram no se registró porque su dirección pública no está configurada. La conversación entrante no llegará a la consola hasta que se registre el webhook.",
+    "Binding:WebhookRegistered": "Webhook de Telegram registrado.",
+    "Binding:WebhookUrlInvalid": "La dirección del webhook debe ser /api/telegram-bot/webhook/{bindingId} en el ForeignHost.",
     "Validation:BindingKeyRequired": "La clave de enlace es obligatoria.",
     "Flow:Versions": "Versiones",
     "Flow:VersionLabel": "Versión {0} · {1}",

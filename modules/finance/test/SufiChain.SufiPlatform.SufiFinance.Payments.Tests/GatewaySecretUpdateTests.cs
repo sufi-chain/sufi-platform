@@ -61,6 +61,27 @@ public class GatewaySecretUpdateTests : AbpIntegratedTest<ZarinPalSandboxTestMod
         }
     }
 
+    [Fact]
+    public void Gateway_admin_localizes_parameter_errors()
+    {
+        var path = Find("modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Payments.Application/Gateways/AdminGatewayConfigAppService.cs");
+        File.ReadAllText(path).ShouldContain("LocalizationResource = typeof(SufiFinanceResource)");
+    }
+
+    private static string Find(string relative)
+    {
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
+        {
+            var candidate = Path.Combine(directory.FullName, relative);
+            if (File.Exists(candidate))
+            {
+                return candidate;
+            }
+        }
+
+        throw new FileNotFoundException(relative);
+    }
+
     private static SaveGatewayConfigDto Gateway(bool includeToken, IEnumerable<string>? cleared = null) => new()
     {
         Name = "Sandbox ZarinPal",

@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Microsoft.Extensions.Logging;
 using SufiChain.SufiPlatform.SufiAI;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Agents;
+using SufiChain.SufiPlatform.SufiAI.Hooshvare.Features;
 using SufiChain.SufiPlatform.SufiAI.MCP.Execution;
 using SufiChain.SufiPlatform.SufiAI.Workspaces;
 using SufiChain.SufiPlatform.SufiCom.Chat;
@@ -81,15 +82,41 @@ public partial class HooshvareRuntimeAppService
             BufferMcpStreamingResponse = false,
             AllowedMcpToolNames = toolNames
         };
+        AgentTurnGovernance.Apply(
+            orchestration,
+            null,
+            await FeatureChecker.GetOrNullAsync(SufiAiHooshvaresFeatures.AgentAccessCeiling));
+        try
+        {
+            orchestration.LiveAgentRunId = await LazyServiceProvider
+                .LazyGetRequiredService<LiveAgentRunCoordinator>()
+                .BeginAsync(ProductAgentKeys.Chat, input.SessionId, input.Message, cancellationToken);
+        }
+        catch (BusinessException exception) when (exception.Code == AIHooshvareErrorCodes.AgentNotInPlan)
+        {
+        }
+        catch (Exception exception)
+        {
+            Logger.LogWarning(exception, "Live agent run was not opened for desk turn. SessionId={SessionId}", input.SessionId);
+        }
 
         var stopwatch = Stopwatch.StartNew();
         using var progressScope = input.ProgressTurnId is Guid progressTurnId && CurrentUser.Id is Guid userId
             ? LazyServiceProvider.LazyGetRequiredService<IHooshvareTurnProgressAccessor>()
                 .BeginTurn(progressTurnId, userId, CurrentUser.TenantId)
             : null;
-        SufiAIChatResponse response = useTools
-            ? await CompleteWithMcpToolsAsync(orchestration, input.SessionId, cancellationToken)
-            : await ChatService.CompleteAsync(request, cancellationToken);
+        SufiAIChatResponse response;
+        try
+        {
+            response = useTools
+                ? await CompleteWithMcpToolsAsync(orchestration, input.SessionId, cancellationToken)
+                : await ChatService.CompleteAsync(request, cancellationToken);
+        }
+        catch
+        {
+            try { await LazyServiceProvider.LazyGetRequiredService<LiveAgentRunCoordinator>().AbandonAsync(orchestration.LiveAgentRunId, cancellationToken); } catch { }
+            throw;
+        }
         stopwatch.Stop();
 
         if (input.SessionId is Guid sessionId)

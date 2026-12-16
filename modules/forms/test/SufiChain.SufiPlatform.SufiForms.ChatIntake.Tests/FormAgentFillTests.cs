@@ -10,6 +10,8 @@ using SufiChain.SufiPlatform.SufiForms.Mcp;
 using SufiChain.SufiPlatform.SufiForms.Permissions;
 using SufiChain.SufiPlatform.SufiForms.Records;
 using SufiChain.SufiPlatform.SufiForms.Records.Dtos;
+using SufiChain.SufiPlatform.SufiForms.Settings;
+using Volo.Abp.Settings;
 using Shouldly;
 using Volo.Abp;
 using Volo.Abp.Authorization;
@@ -161,14 +163,16 @@ public class FormAgentFillTests
     }
 
     [Fact]
-    public void Agent_fill_is_a_tenant_feature_that_defaults_off()
+    public void Agent_fill_host_feature_defaults_on()
     {
         SufiFormsFeatures.AgentFill.ShouldBe("SufiForms.AgentFill");
+        SufiFormsSettings.AgentFillEnabled.ShouldBe("SufiForms.AgentFillEnabled");
         var context = new Volo.Abp.Features.FeatureDefinitionContext();
         new SufiFormsFeatureDefinitionProvider().Define(context);
         var feature = context.GetGroupOrNull(SufiFormsFeatures.GroupName)!
             .Features.Single(item => item.Name == SufiFormsFeatures.AgentFill);
-        feature.DefaultValue.ShouldBe("false");
+        feature.DefaultValue.ShouldBe("true");
+        SufiFormsSettings.AgentFillEnabled.ShouldBe("SufiForms.AgentFillEnabled");
     }
 
     [Fact]
@@ -176,12 +180,20 @@ public class FormAgentFillTests
     {
         var features = new FlagFeatureChecker();
         var permissions = new FlagPermissionChecker();
-        var access = new FormAgentFillAccess(features, permissions);
+        var settings = new FlagSettingProvider();
+        var access = new FormAgentFillAccess(features, permissions, settings);
         var harness = CreateHarness(access);
 
-        var disabled = await Should.ThrowAsync<BusinessException>(() =>
+        features.Enabled = true;
+        var settingOff = await Should.ThrowAsync<BusinessException>(() =>
             harness.Coordinator.AskUserAsync(TenantA, "intake", Guid.Empty, "سن؟", null, true, null));
-        disabled.Code.ShouldBe(SufiFormsErrorCodes.AgentFillDisabled);
+        settingOff.Code.ShouldBe(SufiFormsErrorCodes.AgentFillDisabled);
+
+        settings.Enabled = true;
+        features.Enabled = false;
+        var featureOff = await Should.ThrowAsync<BusinessException>(() =>
+            harness.Coordinator.AskUserAsync(TenantA, "intake", Guid.Empty, "سن؟", null, true, null));
+        featureOff.Code.ShouldBe(SufiFormsErrorCodes.AgentFillDisabled);
 
         features.Enabled = true;
         var denied = await Should.ThrowAsync<AbpAuthorizationException>(() =>
@@ -267,6 +279,20 @@ public class FormAgentFillTests
     private sealed class AllowAccess : IFormAgentFillAccess
     {
         public Task EnsureAsync(string permission) => Task.CompletedTask;
+    }
+
+    private sealed class FlagSettingProvider : ISettingProvider
+    {
+        public bool Enabled { get; set; }
+
+        public Task<string?> GetOrNullAsync(string name) =>
+            Task.FromResult<string?>(Enabled ? "true" : "false");
+
+        public Task<List<SettingValue>> GetAllAsync(string[] names) =>
+            Task.FromResult(names.Select(name => new SettingValue(name, Enabled ? "true" : "false")).ToList());
+
+        public Task<List<SettingValue>> GetAllAsync() =>
+            Task.FromResult(new List<SettingValue>());
     }
 
     private sealed class FlagFeatureChecker : IFeatureChecker

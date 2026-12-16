@@ -46,6 +46,7 @@ public partial class UserEditor : IdentityComponentBase
     private string? _emailError;
     private string? _passwordError;
     private Guid? _loadedUserId;
+    private bool _emailConfirmed;
 
     private bool IsEdit => UserId.HasValue;
 
@@ -88,6 +89,7 @@ public partial class UserEditor : IdentityComponentBase
                     LockoutEnabled = user.LockoutEnabled,
                     ConcurrencyStamp = user.ConcurrencyStamp
                 };
+                _emailConfirmed = user.EmailConfirmed;
                 PageTrail.SetEntity(user.UserName);
 
                 var userRoles = await UserAppService.GetRolesAsync(userId);

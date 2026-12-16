@@ -26,7 +26,24 @@ public class EmailSenderDisplayNameTests
             });
 
         sender.CapturedAddress.ShouldBe("no-reply@sufichain.com");
-        sender.CapturedDisplayName.ShouldBe("SufiAPP - Account");
+        sender.CapturedDisplayName.ShouldBe("SufiAPP");
+    }
+
+    [Fact]
+    public async Task SendAsync_Uses_The_Product_Name_When_The_Smtp_Name_Is_The_Placeholder()
+    {
+        var sender = CreateSender("Application");
+
+        await sender.SendAsync(
+            "user@example.com",
+            "subject",
+            "body",
+            additionalArgs: new AdditionalMessageSendingArgs
+            {
+                FromDisplayName = "Account"
+            });
+
+        sender.CapturedDisplayName.ShouldBe(EmailSenderBase.ProductFromDisplayName);
     }
 
     [Fact]
@@ -43,7 +60,7 @@ public class EmailSenderDisplayNameTests
                 FromDisplayName = "Account"
             });
 
-        sender.CapturedDisplayName.ShouldBe("Account");
+        sender.CapturedDisplayName.ShouldBe(EmailSenderBase.ProductFromDisplayName);
     }
 
     [Fact]

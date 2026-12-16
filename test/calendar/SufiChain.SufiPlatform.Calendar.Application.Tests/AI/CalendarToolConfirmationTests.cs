@@ -26,9 +26,13 @@ public class CalendarToolConfirmationTests
         var preview = await new CalendarMoveEventTool(events).MoveEventAsync(EventId, MovedStart, MovedEnd);
 
         preview.RequiresConfirmation.ShouldBeTrue();
+        preview.Written.ShouldBeFalse();
         preview.Id.ShouldBe(EventId);
-        preview.StartUtc.ShouldBe(MovedStart);
-        preview.EndUtc.ShouldBe(MovedEnd);
+        preview.StartUtc.ShouldBe(Start);
+        preview.EndUtc.ShouldBe(End);
+        preview.ProposedStartUtc.ShouldBe(MovedStart);
+        preview.ProposedEndUtc.ShouldBe(MovedEnd);
+        preview.Message.ShouldBe(CalendarAIEventResult.WaitingForConfirmMessage);
         preview.ConfirmationSummary.ShouldBe("move");
         await events.DidNotReceive().UpdateAsync(Arg.Any<Guid>(), Arg.Any<CreateUpdateCalendarEventDto>());
     }
@@ -64,6 +68,7 @@ public class CalendarToolConfirmationTests
         var moved = await new CalendarMoveEventTool(events).MoveEventAsync(EventId, MovedStart, MovedEnd, confirmed: true);
 
         moved.RequiresConfirmation.ShouldBeFalse();
+        moved.Written.ShouldBeTrue();
         moved.StartUtc.ShouldBe(MovedStart);
         moved.EndUtc.ShouldBe(MovedEnd);
     }

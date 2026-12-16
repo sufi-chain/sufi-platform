@@ -71,6 +71,15 @@ public class AIMenuContributor : IMenuContributor
             ).RequirePermissions(AIPermissions.AI.Default)
             .RequireFeatures(SufiAIFeatures.Enable, SufiAIFeatures.UsageAnalytics));
 
+        aiMenu.AddItem(new ApplicationMenuItem(
+                AIMenus.McpToolCallAudit,
+                l["Menu:McpToolCallAudit"],
+                url: "/panel/admin/ai/mcp-tool-calls",
+                icon: "list",
+                order: 4
+            ).RequirePermissions(AIPermissions.McpAudit.Default)
+            .RequireFeatures(SufiAIFeatures.Enable, SufiAIFeatures.MCP));
+
         var ragMenu = new ApplicationMenuItem(
                 AIMenus.RAGGroup,
                 l["Menu:RAG"],
@@ -158,4 +167,5 @@ public static class AIMenus
     public const string MCPGroup = GroupName + ".MCP";
     public const string MCPTools = MCPGroup + ".MCPTools";
     public const string MCPServers = MCPGroup + ".MCPServers";
+    public const string McpToolCallAudit = GroupName + ".McpToolCallAudit";
 }

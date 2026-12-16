@@ -29,6 +29,11 @@
     }
 </SufiPageToolbar>
 
+@if (!string.IsNullOrWhiteSpace(_loadError))
+{
+    <SbAlert Color="SbColor.Danger">@_loadError</SbAlert>
+}
+
 @if (_loading && _definition == null)
 {
     <SbCard>

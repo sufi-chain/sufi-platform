@@ -46,6 +46,18 @@ public class MongoSufiFinanceCurrencyRepository
             .LongCountAsync(cancellationToken);
     }
 
+    public virtual async Task<bool> IsReferencedAsBaseUnitAsync(
+        string code,
+        Guid exceptId,
+        CancellationToken cancellationToken = default)
+    {
+        var normalizedCode = code.Trim().ToUpperInvariant();
+        return await (await GetQueryableAsync(cancellationToken))
+            .AnyAsync(
+                currency => currency.Id != exceptId && currency.BaseUnitCode == normalizedCode,
+                cancellationToken);
+    }
+
     protected virtual IQueryable<Currency> ApplyFilter(IQueryable<Currency> query, string? filter)
     {
         if (string.IsNullOrWhiteSpace(filter))

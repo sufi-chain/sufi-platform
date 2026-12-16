@@ -64,6 +64,8 @@
     "Composer:MicrophoneNotFound": "میکروفون پیدا نشد. میکروفون را وصل کنید و دوباره تلاش کنید.",
     "Composer:MicrophonePermissionDenied": "دسترسی به میکروفون رد شد. اجازه دسترسی مرورگر را فعال کنید و دوباره تلاش کنید.",
     "Composer:VoiceDisabled": "پیام صوتی خاموش است.",
+    "Composer:NoTranscriptionModel": "برای این فضای کاری مدل رونویسی پیکربندی نشده است.",
+    "Composer:SelectSessionForVoice": "برای ضبط پیام صوتی یک گفت‌وگو را باز کنید.",
     "Composer:MicrophoneInUse": "میکروفون در اختیار برنامه دیگری است.",
     "Composer:MicrophoneInsecureContext": "دسترسی به میکروفون به HTTPS یا localhost نیاز دارد. چت را با اتصال امن باز کنید و دوباره تلاش کنید.",
     "Composer:MicrophoneUnavailable": "ضبط صدا در این دستگاه در دسترس نیست.",

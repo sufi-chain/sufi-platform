@@ -142,6 +142,7 @@ public class AIToolChatExecutor : IAIToolChatExecutor, ITransientDependency
         // HTTP abort, circuit close, shutdown) is cancelled, or the round budget is spent.
         var loopLimit = new AIToolLoopLimitFilter(maxRounds);
         kernel.AutoFunctionInvocationFilters.Add(loopLimit);
+        kernel.AutoFunctionInvocationFilters.Add(new AIToolNonRetryableRefusalFilter());
         var stopwatch = Stopwatch.StartNew();
         try
         {

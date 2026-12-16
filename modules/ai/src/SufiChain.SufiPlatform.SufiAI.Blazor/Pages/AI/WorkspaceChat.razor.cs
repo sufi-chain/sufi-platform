@@ -84,7 +84,10 @@ public partial class WorkspaceChat : AIComponentBase
 
     protected bool AcceptsFile => _selectedRoute?.AcceptsFileInput == true;
 
-    protected bool HideVoice => !_savedMode || !_hasTranscriptionRoute || !HasSelectedSession;
+    protected bool HideVoice => ComposerVoiceVisibility.HideVoice(_savedMode);
+
+    protected string? VoiceUnavailableHint =>
+        ComposerVoiceVisibility.UnavailableReasonKey(_hasTranscriptionRoute, HasSelectedSession);
 
     protected bool HideAttachments => !_savedMode || (!AcceptsImage && !AcceptsFile) || !HasSelectedSession;
 
@@ -895,7 +898,11 @@ public partial class WorkspaceChat : AIComponentBase
         capabilities.CanShareLocation = false;
         var allowFiles = _savedMode && HasSelectedSession && (AcceptsImage || AcceptsFile);
         capabilities.CanAttachFiles = capabilities.CanAttachFiles && allowFiles;
-        capabilities.CanRecordVoice = capabilities.CanRecordVoice && _savedMode && HasSelectedSession && _hasTranscriptionRoute;
+        capabilities.CanRecordVoice = ComposerVoiceVisibility.CanRecord(
+            capabilities.CanRecordVoice,
+            _savedMode,
+            HasSelectedSession,
+            _hasTranscriptionRoute);
         var fileTypes = ChatAttachmentAllowedFileTypes.None;
         if (AcceptsImage)
         {

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.JSInterop;
 using SufiChain.SufiPlatform.Settings.Blazor.Settings;
 using SufiChain.SufiPlatform.SufiCRM.Contacts.Components;
 using SufiChain.SufiPlatform.SufiCRM.Contacts.Contacts;
@@ -16,6 +17,7 @@ public partial class Contacts : ContactsComponentBase
 {
     [Inject] protected NavigationManager NavigationManager { get; set; } = default!;
     [Inject] protected IContactInvitationSettingsAppService InvitationSettings { get; set; } = default!;
+    [Inject] protected IJSRuntime JsRuntime { get; set; } = default!;
 
     protected static class LoadingKeys
     {
@@ -132,6 +134,10 @@ public partial class Contacts : ContactsComponentBase
             {
                 await ShowInvitationDestinationMissingAsync();
             }
+            catch (BusinessException exception) when (exception.Code == CrmContacts.ContactsErrorCodes.InvitationNotSent)
+            {
+                await Message.ErrorAsync(L[CrmContacts.ContactsErrorCodes.InvitationNotSent]);
+            }
         }, LoadingKeys.Invite);
     }
 
@@ -159,7 +165,29 @@ public partial class Contacts : ContactsComponentBase
             {
                 await ShowInvitationDestinationMissingAsync();
             }
+            catch (BusinessException exception) when (exception.Code == CrmContacts.ContactsErrorCodes.InvitationNotSent)
+            {
+                await Message.ErrorAsync(L[CrmContacts.ContactsErrorCodes.InvitationNotSent]);
+            }
         }, LoadingKeys.Invite);
+    }
+
+    protected virtual async Task CopyInvitationLinkAsync(ContactDto contact)
+    {
+        if (string.IsNullOrWhiteSpace(contact.InvitationShortUrl))
+        {
+            return;
+        }
+
+        try
+        {
+            await JsRuntime.InvokeVoidAsync("navigator.clipboard.writeText", contact.InvitationShortUrl);
+            await Message.SuccessAsync(L["CopiedToClipboard"]);
+        }
+        catch
+        {
+            await Message.ErrorAsync(contact.InvitationShortUrl);
+        }
     }
 
     protected virtual async Task<bool> EnsureInvitationDestinationAsync()

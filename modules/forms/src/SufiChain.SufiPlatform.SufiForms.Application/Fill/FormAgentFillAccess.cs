@@ -2,10 +2,12 @@ using SufiChain.SufiPlatform.Features;
 using SufiChain.SufiPlatform.SufiForms;
 using SufiChain.SufiPlatform.SufiForms.Features;
 using SufiChain.SufiPlatform.SufiForms.Permissions;
+using SufiChain.SufiPlatform.SufiForms.Settings;
 using Volo.Abp;
 using Volo.Abp.Authorization;
 using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.DependencyInjection;
+using Volo.Abp.Settings;
 
 namespace SufiChain.SufiPlatform.SufiForms.Fill;
 
@@ -15,23 +17,25 @@ public interface IFormAgentFillAccess
 }
 
 /// <summary>
-/// Agent fill is a per-tenant feature, off until enabled. It is not a paid plan.
-/// The caller still needs the form-record permission for the tool.
+/// Agent fill needs the host feature and the tenant setting. Both default so fill stays off until a tenant turns the setting on.
 /// </summary>
 public class FormAgentFillAccess : IFormAgentFillAccess, ITransientDependency
 {
     private readonly IFeatureChecker _features;
     private readonly IPermissionChecker _permissions;
+    private readonly ISettingProvider _settings;
 
-    public FormAgentFillAccess(IFeatureChecker features, IPermissionChecker permissions)
+    public FormAgentFillAccess(IFeatureChecker features, IPermissionChecker permissions, ISettingProvider settings)
     {
         _features = features;
         _permissions = permissions;
+        _settings = settings;
     }
 
     public virtual async Task EnsureAsync(string permission)
     {
-        if (!await _features.IsEnabledAsync(SufiFormsFeatures.AgentFill))
+        if (!await _features.IsEnabledAsync(SufiFormsFeatures.AgentFill)
+            || !await SettingOnAsync())
         {
             throw new BusinessException(SufiFormsErrorCodes.AgentFillDisabled);
         }
@@ -40,5 +44,11 @@ public class FormAgentFillAccess : IFormAgentFillAccess, ITransientDependency
         {
             throw new AbpAuthorizationException(SufiFormsPermissions.GroupName + ":" + permission);
         }
+    }
+
+    private async Task<bool> SettingOnAsync()
+    {
+        var raw = await _settings.GetOrNullAsync(SufiFormsSettings.AgentFillEnabled);
+        return string.Equals(raw, "true", StringComparison.OrdinalIgnoreCase) || raw == "1";
     }
 }

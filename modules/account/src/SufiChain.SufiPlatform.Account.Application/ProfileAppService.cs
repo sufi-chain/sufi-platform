@@ -146,6 +146,7 @@ public class ProfileAppService : SufiApplicationService, IProfileAppService
             PhoneNumber = user.PhoneNumber,
             IsExternal = user.IsExternal,
             HasPassword = !string.IsNullOrWhiteSpace(user.PasswordHash),
+            EmailConfirmed = user.EmailConfirmed,
             ConcurrencyStamp = user.ConcurrencyStamp
         };
 
@@ -172,6 +173,7 @@ public class ProfileAppService : SufiApplicationService, IProfileAppService
                 PhoneNumber = user.PhoneNumber,
                 IsExternal = user.IsExternal,
                 HasPassword = !string.IsNullOrWhiteSpace(user.PasswordHash),
+                EmailConfirmed = user.EmailConfirmed,
                 ConcurrencyStamp = user.ConcurrencyStamp
             };
         }

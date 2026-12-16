@@ -1,0 +1,53 @@
+@namespace SufiChain.SufiPlatform.SufiAI.Blazor.Pages.AI
+@page "/panel/admin/ai/mcp-tool-calls"
+@attribute [Authorize(Policy = AIPermissions.McpAudit.Default)]
+@attribute [RequiresFeature(SufiAIFeatures.Enable, SufiAIFeatures.MCP, RequiresAll = true)]
+@inherits AIComponentBase
+@using SufiChain.SufiPlatform.Features
+@using SufiChain.SufiPlatform.SufiAI.Features
+@using SufiChain.SufiPlatform.SufiAI.MCP.Audit
+
+<SufiPageToolbar>
+    <SbButton Color="SbColor.Secondary" OnClick="@LoadAsync">
+        <StartIcon><SbIcon Name="refresh" /></StartIcon>
+        <ChildContent>@L["Refresh"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+
+<SbStack Direction="SbStackDirection.Column" Gap="3">
+    <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true">
+        <SbTextField @bind-Value="_toolName" Label="@L["ToolName"]" />
+        <SbTextField @bind-Value="_decision" Label="@L["McpAudit:Decision"]" Placeholder="Allowed / Denied / NeedsApproval" />
+        <SbButton Color="SbColor.Primary" OnClick="@LoadAsync">@L["Search"]</SbButton>
+    </SbStack>
+
+    @if (!string.IsNullOrWhiteSpace(_error))
+    {
+        <SbAlert Severity="SbAlertSeverity.Danger">@_error</SbAlert>
+    }
+
+    <SbDataGrid TItem="McpToolCallAuditLogDto"
+                Items="@_items"
+                Loading="@_loading"
+                Striped="true"
+                Hoverable="true"
+                KeySelector="@(item => item.Id.ToString())">
+        <ChildContent>
+            <SbColumn TItem="McpToolCallAuditLogDto" Title="@L["CreationTime"]">
+                <CellTemplate Context="cellContext">@cellContext.Item.CreationTime</CellTemplate>
+            </SbColumn>
+            <SbColumn TItem="McpToolCallAuditLogDto" Title="@L["ToolName"]">
+                <CellTemplate Context="cellContext">@cellContext.Item.ToolName</CellTemplate>
+            </SbColumn>
+            <SbColumn TItem="McpToolCallAuditLogDto" Title="@L["McpAudit:Decision"]">
+                <CellTemplate Context="cellContext">@cellContext.Item.Decision</CellTemplate>
+            </SbColumn>
+            <SbColumn TItem="McpToolCallAuditLogDto" Title="@L["McpAudit:Args"]">
+                <CellTemplate Context="cellContext">@cellContext.Item.ArgumentsSummary</CellTemplate>
+            </SbColumn>
+            <SbColumn TItem="McpToolCallAuditLogDto" Title="@L["McpAudit:CorrelationId"]">
+                <CellTemplate Context="cellContext">@cellContext.Item.CorrelationId</CellTemplate>
+            </SbColumn>
+        </ChildContent>
+    </SbDataGrid>
+</SbStack>

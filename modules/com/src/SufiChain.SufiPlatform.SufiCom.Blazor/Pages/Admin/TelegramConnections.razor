@@ -54,6 +54,10 @@
                                   OnClick="@(() => DisconnectAsync(conn))">
                             @L["TelegramConnections:Disconnect"]
                         </SbButton>
+                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" Color="SbColor.Danger"
+                                  OnClick="@(() => DeleteAsync(conn))">
+                            @L["TelegramConnections:Delete"]
+                        </SbButton>
                     </SbStack>
                 </ChildContent>
             </SbCard>

@@ -41,6 +41,11 @@
 			<SbAlert Severity="SbAlertSeverity.Info">@AccountL["LinkAccountSignInHint"]</SbAlert>
 		}
 
+		@if (EmailConfirmed)
+		{
+			<SbAlert Severity="SbAlertSeverity.Success">@AccountL["ConfirmEmailSuccess"]</SbAlert>
+		}
+
 		<form method="post" @onsubmit="HandleLogin" @formname="login" class="w-full">
 			<AntiforgeryToken />
 			<input type="hidden" name="ReturnUrl" value="@ReturnUrl" />
@@ -117,6 +122,9 @@
 
 	[SupplyParameterFromQuery]
 	public bool CreateLink { get; set; }
+
+	[SupplyParameterFromQuery]
+	public bool EmailConfirmed { get; set; }
 
 	private string OtpLoginHref =>
 		LinkAccountHandshake.BuildSignInPath("/account/login-otp", CreateLink, ReturnUrl);

@@ -37,6 +37,8 @@ public sealed record AgentMemorySubject(string Kind, string Id)
 
     public const string TenantKind = "tenant";
 
+    public const string ChatAgentKind = "chat-agent";
+
     public static AgentMemorySubject User(Guid userId) => new(UserKind, userId.ToString("D"));
 
     public static AgentMemorySubject Contact(string id) => new(ContactKind, id.Trim());
@@ -147,9 +149,19 @@ public sealed class AgentMemoryCatalog
             return true;
         }
 
-        return subject.Kind == AgentMemorySubject.UserKind
-            && callerUserId.HasValue
-            && string.Equals(subject.Id, callerUserId.Value.ToString("D"), StringComparison.OrdinalIgnoreCase);
+        if (!callerUserId.HasValue)
+        {
+            return false;
+        }
+
+        if (subject.Kind == AgentMemorySubject.UserKind
+            && string.Equals(subject.Id, callerUserId.Value.ToString("D"), StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        return subject.Kind == AgentMemorySubject.ChatAgentKind
+            && subject.Id.StartsWith(callerUserId.Value.ToString("D") + ":", StringComparison.OrdinalIgnoreCase);
     }
 
     public void SetPolicy(Guid? tenantId, AgentMemoryPolicy policy)

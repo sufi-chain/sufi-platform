@@ -177,6 +177,8 @@
     "CreateUser": "Create User",
     "UserInformation": "User Information",
     "LeaveEmptyToKeepCurrentPassword": "Leave empty to keep current password",
+    "EmailConfirmed": "Email confirmed",
+    "EmailUnconfirmed": "Email not confirmed",
     "StartDate": "Start Date",
     "EndDate": "End Date",
     "SearchByUser": "Search by user",

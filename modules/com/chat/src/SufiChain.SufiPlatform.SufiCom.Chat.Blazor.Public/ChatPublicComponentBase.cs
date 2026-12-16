@@ -25,6 +25,8 @@ public abstract class ChatPublicComponentBase : SufiComponentBase
     private TimeZoneInfo _displayZone = UserTimeZoneDisplay.DefaultZone;
     private bool _displayZoneLoaded;
 
+    protected TimeZoneInfo DisplayZone => _displayZone;
+
     /// <summary>
     /// Authenticated user id resolved from the Blazor authentication state.
     /// <see cref="SufiChain.SufiPlatform.UI.Users.ICurrentUserAccessor"/> defaults to an anonymous stub in UI hosts.

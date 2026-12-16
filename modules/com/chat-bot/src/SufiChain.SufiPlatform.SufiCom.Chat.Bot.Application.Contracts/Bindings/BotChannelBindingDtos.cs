@@ -26,6 +26,9 @@ public class BotChannelBindingDto : FullAuditedEntityDto<Guid>
     /// Not stored.
     /// </summary>
     public bool WebhookUrlMissing { get; set; }
+
+    /// <summary>True when TelegramBot:WebhookUrl is set but is not /api/telegram-bot/webhook/{bindingId}.</summary>
+    public bool WebhookUrlInvalid { get; set; }
 }
 
 public class CreateBotChannelBindingInput

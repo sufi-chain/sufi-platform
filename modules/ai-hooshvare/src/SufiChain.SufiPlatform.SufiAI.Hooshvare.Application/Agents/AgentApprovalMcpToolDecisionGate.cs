@@ -37,12 +37,9 @@ public class AgentApprovalMcpToolDecisionGate : IMcpToolDecisionGate, ITransient
         var level = ReadLevel(context);
         if (string.IsNullOrEmpty(level))
         {
-            // Inbox HomeAgent turns have no stored scope. Host-minimum write tools still pause.
-            if (!HooshvareToolSession.IsTracing)
-            {
-                return null;
-            }
-
+            // No stored scope means inherit the caller's own permissions (Full). Tenant and
+            // host-minimum approval rules must still be enforced. If a rule matches but there
+            // is no run to pause, the call is blocked (safe default).
             level = "Full";
         }
 
@@ -82,6 +79,9 @@ public class AgentApprovalMcpToolDecisionGate : IMcpToolDecisionGate, ITransient
             {
                 return decision.Message + " runId=" + id.ToString("D");
             }
+
+            // No run to pause (or pause failed): block rather than execute.
+            return decision.Message;
         }
 
         if (decision.Kind == AgentToolDecisionKind.PausedForApproval && tool.IsPublishClass)

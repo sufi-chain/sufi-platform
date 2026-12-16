@@ -30,12 +30,23 @@ public class HooshvareModelSelectionTests
     }
 
     [Fact]
+    public void Picker_opens_when_selection_is_on_and_the_workspace_has_a_selectable_route()
+    {
+        Assert.True(HooshvareModelSelection.ShouldRenderPicker(true, Guid.NewGuid(), 1));
+        Assert.True(HooshvareModelSelection.ShouldRenderPicker(true, Guid.NewGuid(), 2));
+        Assert.False(HooshvareModelSelection.ShouldRenderPicker(true, Guid.NewGuid(), 0));
+        Assert.False(HooshvareModelSelection.ShouldRenderPicker(true, Guid.Empty, 2));
+        Assert.False(HooshvareModelSelection.ShouldRenderPicker(false, Guid.NewGuid(), 2));
+    }
+
+    [Fact]
     public void Selector_uses_the_shared_rule_and_reloads_when_selection_is_toggled()
     {
         var source = File.ReadAllText(Path.Combine(RepoRoot(),
             "modules/ai-hooshvare/src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public/Components/HooshvareModelSelector.razor.cs"));
 
         Assert.Contains("var implicitId = HooshvareModelSelection.ImplicitModelConfigurationId(", source, StringComparison.Ordinal);
+        Assert.Contains("HooshvareModelSelection.ShouldRenderPicker(", source, StringComparison.Ordinal);
         Assert.Contains("_loadedAllowUserModelSelection != AllowUserModelSelection", source, StringComparison.Ordinal);
     }
 

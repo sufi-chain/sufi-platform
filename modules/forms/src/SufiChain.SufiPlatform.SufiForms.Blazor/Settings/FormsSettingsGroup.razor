@@ -22,6 +22,7 @@
                 <SbNumberField TNumber="long" @bind-Value="_settings.MaxImportFileSizeBytes" ShowSpinButtons="false" Label="@L["Settings:Forms:MaxImportBytes"]" />
             </div>
             <SbTextField @bind-Value="_settings.AgentFillSessionIdleTimeout" Label="@L["Settings:Forms:IdleTimeout"]" dir="ltr" HelperText="@L["Settings:Forms:IdleTimeout:Hint"]" />
+            <SbSwitch @bind-Value="_settings.AgentFillEnabled" Label="@L["Settings:Forms:AgentFill"]" HelperText="@L["Settings:Forms:AgentFill:Hint"]" />
         }
     </SbStack>
 </CascadingValue>

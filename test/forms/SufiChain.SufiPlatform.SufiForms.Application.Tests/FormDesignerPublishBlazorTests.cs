@@ -29,6 +29,8 @@ public class FormDesignerPublishBlazorTests
         markup.ShouldContain("OnClick=\"@UnpublishAsync\"");
         markup.ShouldContain("L[\"Forms.Unpublish\"]");
         markup.ShouldContain("L[$\"Forms.PublishState.{Definition.PublishState}\"]");
+        markup.ShouldContain("!Definition.AllowAnonymousPublic");
+        markup.ShouldContain("L[\"Forms.PublicSubmitOffWarning\"]");
 
         var code = Read(DesignerCode);
         code.ShouldContain("AuthorizationService.IsGrantedAsync(SufiFormsPermissions.Forms.Publish)");

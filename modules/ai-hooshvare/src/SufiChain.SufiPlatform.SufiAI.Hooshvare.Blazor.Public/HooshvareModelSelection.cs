@@ -21,4 +21,14 @@ public static class HooshvareModelSelection
 
         return routeIsUserSelectable ? id : null;
     }
+
+    public static bool ShouldRenderPicker(
+        bool allowUserModelSelection,
+        Guid workspaceId,
+        int selectableRouteCount)
+    {
+        return allowUserModelSelection
+            && workspaceId != Guid.Empty
+            && selectableRouteCount > 0;
+    }
 }

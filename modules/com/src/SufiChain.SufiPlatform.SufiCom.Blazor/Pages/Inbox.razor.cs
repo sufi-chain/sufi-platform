@@ -34,6 +34,7 @@ public partial class Inbox : SufiComComponentBase
 
     private bool _canDelete;
     private bool _initialLoadCompleted;
+    private bool _loadFailed;
 
     [Inject] protected IPageLayout PageLayout { get; set; } = default!;
     [Inject] protected IInboxNotificationAppService InboxAppService { get; set; } = default!;
@@ -58,7 +59,10 @@ public partial class Inbox : SufiComComponentBase
         InboxFeedPresentation.ShowEmpty(
             _initialLoadCompleted,
             IsOperationLoading(LoadingKeys.LoadNotifications),
-            _items.Count);
+            _items.Count) && !_loadFailed;
+
+    private bool ShowFeedError =>
+        InboxFeedPresentation.ShowError(_initialLoadCompleted, _loadFailed, _items.Count);
 
     private bool HasActiveFilters =>
         _onlyUnread
@@ -72,29 +76,11 @@ public partial class Inbox : SufiComComponentBase
         PageLayout.Title = L["Inbox"];
     }
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    protected override async Task OnInitializedAsync()
     {
-        await base.OnAfterRenderAsync(firstRender);
-
-        if (firstRender)
-        {
-            _canDelete = await AuthorizationService.IsGrantedAsync(SufiComPermissions.Inbox.Default);
-            await LoadCategoriesAsync();
-            await RefreshAsync();
-            StateHasChanged();
-        }
-    }
-
-    private async Task LoadCategoriesAsync()
-    {
-        try
-        {
-            _categories = await InboxAppService.GetCategoriesAsync();
-        }
-        catch (Exception ex)
-        {
-            await HandleErrorAsync(ex);
-        }
+        await base.OnInitializedAsync();
+        _canDelete = await AuthorizationService.IsGrantedAsync(SufiComPermissions.Inbox.Default);
+        await RefreshAsync();
     }
 
     private Task RefreshAsync()
@@ -106,7 +92,8 @@ public partial class Inbox : SufiComComponentBase
     {
         try
         {
-            var result = await InboxAppService.GetListAsync(new GetInboxInput
+            _pageSize = InboxFeedPresentation.CapPageSize(_pageSize);
+            var listTask = InboxAppService.GetListAsync(new GetInboxInput
             {
                 SkipCount = Math.Max(0, _pageIndex * _pageSize),
                 MaxResultCount = _pageSize,
@@ -116,14 +103,23 @@ public partial class Inbox : SufiComComponentBase
                 Severity = _severityFilter,
                 Filter = string.IsNullOrWhiteSpace(_appliedTextFilter) ? null : _appliedTextFilter
             });
+            var unreadTask = InboxAppService.GetUnreadCountAsync();
+            var categoriesTask = _categories.Count == 0
+                ? InboxAppService.GetCategoriesAsync()
+                : Task.FromResult(_categories);
 
+            await Task.WhenAll(listTask, unreadTask, categoriesTask);
+
+            var result = await listTask;
             _items = InboxUnreadFilter.Apply(result.Items, _onlyUnread, item => item.IsRead).ToList();
             _totalCount = result.TotalCount;
-            var unread = await InboxAppService.GetUnreadCountAsync();
-            _unreadCount = unread.UnreadCount;
+            _unreadCount = (await unreadTask).UnreadCount;
+            _categories = await categoriesTask;
+            _loadFailed = false;
         }
         catch (Exception ex)
         {
+            _loadFailed = true;
             await HandleErrorAsync(ex);
         }
         finally

@@ -92,6 +92,27 @@
                                              AutoComplete="new-password"
                                              name="Input.Password" />
                             </SbFormField>
+                            <SbText Color="SbColor.Muted">@AccountL["PasswordMinLengthHint", PasswordMinLength]</SbText>
+                            @if (FieldErrors.TryGetValue("Password", out var passwordError))
+                            {
+                                <SbAlert Severity="SbAlertSeverity.Danger">@passwordError</SbAlert>
+                            }
+                            <SbFormField Label="@L["ConfirmPassword"]" InputId="ConfirmPassword" Required="true">
+                                <SbTextField @bind-Value="ConfirmPassword"
+                                             Id="ConfirmPassword"
+                                             Type="password"
+                                             Placeholder="@L["ConfirmPassword"]"
+                                             AutoComplete="new-password"
+                                             name="ConfirmPassword" />
+                            </SbFormField>
+                            @if (FieldErrors.TryGetValue("Email", out var emailError))
+                            {
+                                <SbAlert Severity="SbAlertSeverity.Danger">@emailError</SbAlert>
+                            }
+                            @if (FieldErrors.TryGetValue("UserName", out var userNameError))
+                            {
+                                <SbAlert Severity="SbAlertSeverity.Danger">@userNameError</SbAlert>
+                            }
             <SufiCaptcha @bind-CaptchaChallengeId="CaptchaChallengeId"
                             @bind-CaptchaAnswer="CaptchaAnswer"
                             @bind-CaptchaToken="CaptchaToken"

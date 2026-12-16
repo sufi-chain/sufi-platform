@@ -12,6 +12,8 @@ public static class SufiFormsErrorCodes
     public const string FormDefinitionKeyAlreadyExists = Namespace + ":FormDefinitionKeyAlreadyExists";
     public const string FormDefinitionNotPublished = Namespace + ":FormDefinitionNotPublished";
     public const string FormDefinitionArchived = Namespace + ":FormDefinitionArchived";
+    public const string FormDefinitionInactive = Namespace + ":FormDefinitionInactive";
+    public const string FormNotOpenToPublic = Namespace + ":FormNotOpenToPublic";
     public const string FormDefinitionPublishRequiresFields = Namespace + ":FormDefinitionPublishRequiresFields";
     public const string FormDefinitionFieldNameConflict = Namespace + ":FormDefinitionFieldNameConflict";
     public const string FormDefinitionPageKeyConflict = Namespace + ":FormDefinitionPageKeyConflict";

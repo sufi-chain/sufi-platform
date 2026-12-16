@@ -11,7 +11,7 @@ namespace SufiChain.SufiPlatform.Calendar.Assistant.Hooshvare
 
         public const string LocalizationResourceName = PlatformHooshvareKeys.LocalizationResources.Calendar;
 
-        public const int EntityVersion = 2;
+        public const int EntityVersion = 3;
 
         public static readonly string[] ShortcutIds =
         [

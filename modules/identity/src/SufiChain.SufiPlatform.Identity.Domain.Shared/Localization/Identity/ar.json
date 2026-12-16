@@ -193,6 +193,8 @@
     "Application": "التطبيق",
     "Identity": "الهوية",
     "LeaveEmptyToKeepCurrentPassword": "اتركه فارغاً للإبقاء على كلمة المرور الحالية",
+    "EmailConfirmed": "تم تأكيد البريد الإلكتروني",
+    "EmailUnconfirmed": "البريد الإلكتروني غير مؤكد",
     "Setting:EnableSelfRegistration": "تفعيل التسجيل الذاتي",
     "Setting:RequireEmailConfirmation": "إرسال بريد التأكيد بعد التسجيل",
     "Setting:RequireConfirmedAccount": "طلب حساب مؤكد قبل تسجيل الدخول",

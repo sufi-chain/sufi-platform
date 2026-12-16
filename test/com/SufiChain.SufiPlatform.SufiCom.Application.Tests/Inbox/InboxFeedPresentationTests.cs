@@ -29,4 +29,21 @@ public class InboxFeedPresentationTests
         InboxFeedPresentation.ShowSkeleton(initialLoadCompleted: true, isLoading: true, itemCount: 16).ShouldBeFalse();
         InboxFeedPresentation.ShowEmpty(initialLoadCompleted: true, isLoading: true, itemCount: 16).ShouldBeFalse();
     }
+
+    [Fact]
+    public void Error_state_shows_after_a_failed_empty_load()
+    {
+        InboxFeedPresentation.ShowError(initialLoadCompleted: false, loadFailed: true, itemCount: 0).ShouldBeFalse();
+        InboxFeedPresentation.ShowError(initialLoadCompleted: true, loadFailed: true, itemCount: 0).ShouldBeTrue();
+        InboxFeedPresentation.ShowError(initialLoadCompleted: true, loadFailed: true, itemCount: 3).ShouldBeFalse();
+        InboxFeedPresentation.ShowError(initialLoadCompleted: true, loadFailed: false, itemCount: 0).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Page_size_is_capped()
+    {
+        InboxFeedPresentation.CapPageSize(0).ShouldBe(1);
+        InboxFeedPresentation.CapPageSize(20).ShouldBe(20);
+        InboxFeedPresentation.CapPageSize(500).ShouldBe(50);
+    }
 }

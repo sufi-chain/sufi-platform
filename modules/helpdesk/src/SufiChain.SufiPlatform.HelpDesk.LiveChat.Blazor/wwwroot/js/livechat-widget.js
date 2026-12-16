@@ -120,11 +120,11 @@ if (typeof module === "object" && module.exports) {
   // #464: built-in chrome strings follow the page culture instead of hard-coded English.
   var STRINGS = {
     fa: {
-      launcherLabel: "گفتگو با پشتیبانی",
+      launcherLabel: "گفت‌وگو با پشتیبانی",
       headerTitle: "پشتیبانی",
-      loading: "در حال بارگذاری گفتگو…",
-      close: "بستن گفتگو",
-      error: "گفتگو بارگذاری نشد.",
+      loading: "در حال بارگذاری گفت‌وگو…",
+      close: "بستن گفت‌وگو",
+      error: "گفت‌وگو بارگذاری نشد.",
       retry: "تلاش دوباره"
     },
     ar: {

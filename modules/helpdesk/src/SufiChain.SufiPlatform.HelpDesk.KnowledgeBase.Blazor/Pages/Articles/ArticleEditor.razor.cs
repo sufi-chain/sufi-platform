@@ -16,10 +16,12 @@ using SufiChain.SufiPlatform.HelpDesk.Projects;
 using SufiChain.SufiPlatform.Application.Dtos;
 using SufiChain.SufiPlatform.UI.Layout;
 using SufiChain.SufiPlatform.Menus.Menus;
+using SufiChain.SufiBlazor.Components;
 using SufiChain.SufiBlazor.Components.Actions;
 using SufiChain.SufiBlazor.Components.Feedback;
 using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Toolbars;
 using SufiChain.SufiPlatform.SufiCom.Chat;
+using SufiChain.SufiPlatform.SufiCom.Chat.Settings;
 using SufiChain.SufiPlatform.SufiCom.Chat.Composer;
 using SufiChain.SufiPlatform.SufiCom.Chat.Messages;
 using SufiChain.SufiPlatform.SufiCom.Chat.Sessions;
@@ -35,6 +37,7 @@ using Microsoft.Extensions.Logging;
 using SufiChain.SufiPlatform.HelpDesk.Features;
 using Volo.Abp;
 using Volo.Abp.Features;
+using Volo.Abp.Settings;
 
 namespace SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Pages.Articles;
 
@@ -181,12 +184,36 @@ public partial class ArticleEditor : KnowledgeBaseComponentBase, IDisposable, IA
     private bool _leavingAfterCreate;
     private bool _initialized;
     private Guid? _initializedArticleId;
+    // HDK-08: a failed load leaves an empty editor. It must not say "Saved" and must not save.
+    private bool _loadFailed;
+    // HDK-08: a language with no translation starts empty and has nothing saved yet.
+    private bool _isNewTranslation;
+    private ISettingProvider? _settingProvider;
+    private ISettingProvider SettingProvider => LazyGetRequiredService(ref _settingProvider);
 
     private bool IsDirty =>
         !_leavingAfterCreate && (
         !string.Equals(_content, _loadedContent, StringComparison.Ordinal) ||
         !string.Equals(_title, _article?.Title ?? string.Empty, StringComparison.Ordinal) ||
         !TagsEqual(_articleTags, _loadedArticleTags));
+    private ArticleEditorSaveState SaveState => ArticleEditorSaveStateResolver.Resolve(
+        _loadFailed,
+        IsCreateMode || _isNewTranslation,
+        IsDirty);
+    private string SaveStateText => SaveState switch
+    {
+        ArticleEditorSaveState.LoadFailed => L["KnowledgeBase:ArticleLoadFailed"],
+        ArticleEditorSaveState.NotSavedYet => L["KnowledgeBase:NotSavedYet"],
+        ArticleEditorSaveState.Unsaved => L["KnowledgeBase:UnsavedChanges"],
+        _ => L["KnowledgeBase:SavedState"]
+    };
+    private SbColor SaveStateColor => SaveState switch
+    {
+        ArticleEditorSaveState.LoadFailed => SbColor.Danger,
+        ArticleEditorSaveState.Unsaved => SbColor.Warning,
+        _ => SbColor.Muted
+    };
+    private bool SaveBlocked => IsArchived || _loadFailed;
     private bool ShowHooshvare => !IsCreateMode;
     private bool IsEditTab => string.Equals(_editorModeTab, "edit", StringComparison.Ordinal);
     private string EditorShellClass =>
@@ -340,6 +367,9 @@ public partial class ArticleEditor : KnowledgeBaseComponentBase, IDisposable, IA
             return;
         }
 
+        // HDK-08: cleared only when the article was read. A failed load shows an error state,
+        // keeps the editor empty and blocks saving, so nothing replaces the saved body.
+        _loadFailed = true;
         await ExecuteWithLoadingAsync(async () =>
         {
             // Pass null so the app service resolves the project's primary language
@@ -361,8 +391,22 @@ public partial class ArticleEditor : KnowledgeBaseComponentBase, IDisposable, IA
            await LoadArticleTagsAsync();
            await LoadSelectedProjectAsync();
            SyncToolbarActionState();
+            _isNewTranslation = false;
+            _loadFailed = false;
        }, LoadingKeys.LoadArticle);
    }
+
+    private async Task RetryLoadAsync()
+    {
+        await LoadArticleAsync();
+        if (_loadFailed)
+        {
+            return;
+        }
+
+        await LoadStorageStatusAsync();
+        SyncToolbarActionState();
+    }
 
     private async Task ApplyArticleHooshvareFeatureAsync()
     {
@@ -440,8 +484,14 @@ public partial class ArticleEditor : KnowledgeBaseComponentBase, IDisposable, IA
 
     private string? TryDescribeArticleEditorAiFailure(Exception exception)
     {
+        // HDK-08: a turn that ran out of its wait names the timeout instead of a generic failure.
+        if (ArticleEditorAiTurn.IsTimeout(exception))
+        {
+            return L["KnowledgeBase:AiReplyTimedOut"];
+        }
+
         if (exception is not BusinessException business ||
-            !IsArticleEditorHooshvareFailure(business.Code))
+            !IsArticleEditorAiFailure(business.Code))
         {
             return null;
         }
@@ -450,6 +500,31 @@ public partial class ArticleEditor : KnowledgeBaseComponentBase, IDisposable, IA
                string.Equals(business.Message, business.Code, StringComparison.Ordinal)
             ? L["KnowledgeBase:AiUnavailable"]
             : business.Message;
+    }
+
+    private async Task<TimeSpan> AiTurnTimeoutAsync()
+    {
+        var raw = await SettingProvider.GetOrNullAsync(ChatSettingNames.Ai.ResponseWaitSeconds);
+        return ArticleEditorAiTurn.ResolveTimeout(raw);
+    }
+
+    private async Task JoinHooshvareHubQuietlyAsync(Guid sessionId)
+    {
+        try
+        {
+            await JoinHooshvareHubAsync(sessionId);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogDebug(ex, "Joining the KB editor AI session {SessionId} failed.", sessionId);
+            _activeHubSessionId = null;
+        }
+    }
+
+    private static bool IsArticleEditorAiFailure(string? code)
+    {
+        // HDK-08: the missing-workspace refusal is a configuration reason, so it keeps its own text.
+        return IsArticleEditorHooshvareFailure(code) || code == KnowledgeBaseErrorCodes.AiWorkspaceNotConfigured;
     }
 
     private static bool IsArticleEditorHooshvareFailure(string? code)
@@ -506,6 +581,13 @@ public partial class ArticleEditor : KnowledgeBaseComponentBase, IDisposable, IA
     {
         if (IsArchived || _editDenied)
         {
+            return;
+        }
+
+        // HDK-08: an editor whose article did not load must not save over the stored article.
+        if (_loadFailed)
+        {
+            await Message.ErrorAsync(L["KnowledgeBase:ArticleLoadFailed"]);
             return;
         }
 
@@ -571,7 +653,7 @@ public partial class ArticleEditor : KnowledgeBaseComponentBase, IDisposable, IA
 
     private async Task PublishAsync()
     {
-        if (IsCreateMode || !ArticleId.HasValue)
+        if (IsCreateMode || !ArticleId.HasValue || _loadFailed)
         {
             return;
         }
@@ -674,6 +756,9 @@ public partial class ArticleEditor : KnowledgeBaseComponentBase, IDisposable, IA
             _hooshvareState.SelectSession(_aiSession.SessionId);
         }
 
+        // HDK-08: join so a reply that arrives after the wait limit still shows in the editor.
+        await JoinHooshvareHubQuietlyAsync(_aiSession.SessionId);
+
         await ExecuteWithLoadingAsync(async () =>
         {
             var prompt = request.Body;
@@ -711,7 +796,10 @@ public partial class ArticleEditor : KnowledgeBaseComponentBase, IDisposable, IA
             EditorAiMessageDto result;
             try
             {
-                result = await EditorAiAppService.SendMessageAsync(input);
+                result = await ArticleEditorAiTurn.WaitAsync(
+                    EditorAiAppService.SendMessageAsync(input),
+                    await AiTurnTimeoutAsync(),
+                    Logger);
             }
             catch (Exception ex)
             {
@@ -1022,6 +1110,7 @@ public partial class ArticleEditor : KnowledgeBaseComponentBase, IDisposable, IA
                 _loadedContent = view.Content;
                 _languageCode = view.LanguageCode;
                 _hasPendingPublication = view.IsNew ? false : _article.HasPendingPublication;
+                 _isNewTranslation = view.IsNew;
                 _versions = _article.Versions;
                 await LoadArticleTagsAsync();
                 SyncToolbarActionState();

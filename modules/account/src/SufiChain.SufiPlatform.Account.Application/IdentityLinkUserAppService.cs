@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Logging;
 using SufiChain.SufiPlatform.Application.Services;
 using SufiChain.SufiPlatform.Identity;
 using Volo.Abp;
@@ -56,17 +57,28 @@ public class IdentityLinkUserAppService : SufiApplicationService, IIdentityLinkU
         foreach (var ((userId, tenantId), directlyLinked) in targets)
         {
             string? userName = null;
-            using (CurrentTenant.Change(tenantId))
-            {
-                var user = await UserManager.FindByIdAsync(userId.ToString());
-                userName = user?.UserName;
-            }
-
             string? tenantName = null;
-            if (tenantId.HasValue)
+            try
             {
-                var tenant = await TenantStore.FindAsync(tenantId.Value);
-                tenantName = tenant?.Name;
+                using (CurrentTenant.Change(tenantId))
+                {
+                    var user = await UserManager.FindByIdAsync(userId.ToString());
+                    userName = user?.UserName;
+                }
+
+                if (tenantId.HasValue)
+                {
+                    var tenant = await TenantStore.FindAsync(tenantId.Value);
+                    tenantName = tenant?.Name;
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogWarning(
+                    ex,
+                    "Linked account {UserId} tenant {TenantId} could not be resolved for the current user.",
+                    userId,
+                    tenantId);
             }
 
             dtos.Add(new LinkUserDto
@@ -82,18 +94,31 @@ public class IdentityLinkUserAppService : SufiApplicationService, IIdentityLinkU
         return new ListResultDto<LinkUserDto>(dtos);
     }
 
+    public static (Guid UserId, Guid? TenantId) PeekOtherSide(
+        IdentityLinkUser link,
+        IdentityLinkUserInfo currentUserInfo) =>
+        GetOtherSideCore(link, currentUserInfo);
+
     protected virtual (Guid UserId, Guid? TenantId) GetOtherSide(
+        IdentityLinkUser link,
+        IdentityLinkUserInfo currentUserInfo) =>
+        GetOtherSideCore(link, currentUserInfo);
+
+    private static (Guid UserId, Guid? TenantId) GetOtherSideCore(
         IdentityLinkUser link,
         IdentityLinkUserInfo currentUserInfo)
     {
         var isSource =
             link.SourceUserId == currentUserInfo.UserId &&
-            link.SourceTenantId == currentUserInfo.TenantId;
+            SameTenant(link.SourceTenantId, currentUserInfo.TenantId);
 
         return isSource
             ? (link.TargetUserId, link.TargetTenantId)
             : (link.SourceUserId, link.SourceTenantId);
     }
+
+    public static bool SameTenant(Guid? left, Guid? right) =>
+        (left ?? Guid.Empty) == (right ?? Guid.Empty);
 
     public virtual async Task LinkAsync(LinkUserInput input)
     {

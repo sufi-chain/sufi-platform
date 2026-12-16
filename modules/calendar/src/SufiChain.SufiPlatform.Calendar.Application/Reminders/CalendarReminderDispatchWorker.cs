@@ -63,7 +63,7 @@ public class CalendarReminderDispatchWorker : AsyncPeriodicBackgroundWorkerBase
         using var unitOfWork = unitOfWorkManager.Begin(requiresNew: true, isTransactional: true);
         var dispatcher = serviceProvider.GetRequiredService<IEventReminderDispatcher>();
         var clock = serviceProvider.GetRequiredService<IClock>();
-        var count = await dispatcher.DispatchDueAsync(clock.Now);
+        var count = await dispatcher.DispatchDueAsync(clock.Now.ToUniversalTime());
         await unitOfWork.CompleteAsync();
         return count;
     }

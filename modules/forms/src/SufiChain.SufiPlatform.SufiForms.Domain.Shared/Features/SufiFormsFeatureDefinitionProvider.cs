@@ -32,7 +32,7 @@ public class SufiFormsFeatureDefinitionProvider : FeatureDefinitionProvider
 
         group.AddFeature(
             SufiFormsFeatures.AgentFill,
-            defaultValue: "false",
+            defaultValue: "true",
             displayName: L("Feature:SufiForms.AgentFill"),
             description: L("Feature:SufiForms.AgentFill.Description"));
 

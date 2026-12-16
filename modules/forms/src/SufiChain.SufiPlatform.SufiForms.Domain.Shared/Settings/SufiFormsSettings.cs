@@ -15,4 +15,7 @@ public static class SufiFormsSettings
 
     /// <summary>Sliding idle timeout for an agent fill session (TimeSpan).</summary>
     public const string AgentFillSessionIdleTimeout = GroupName + ".AgentFillSessionIdleTimeout";
+
+    /// <summary>Tenant switch for agent form fill. Host feature SufiForms.AgentFill must also be on.</summary>
+    public const string AgentFillEnabled = GroupName + ".AgentFillEnabled";
 }

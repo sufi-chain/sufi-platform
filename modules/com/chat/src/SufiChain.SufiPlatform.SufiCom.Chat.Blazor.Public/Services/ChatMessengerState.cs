@@ -211,7 +211,7 @@ public class ChatMessengerState
             }
         }
 
-        Messages.Sort((left, right) => left.CreationTime.CompareTo(right.CreationTime));
+        SortTranscript();
         NotifyTranscriptChanged();
     }
 
@@ -273,11 +273,14 @@ public class ChatMessengerState
         if (Messages.All(item => item.Id != message.Id))
         {
             Messages.Add(message);
+            SortTranscript();
         }
         LogTranscript("applied", message, accepted: true);
         NotifyTranscriptChanged();
         return true;
     }
+    private void SortTranscript() => Messages.Sort(ChatTranscriptOrder.Compare);
+
     private void LogTranscript(string outcome, ChatMessageDto message, bool accepted)
     {
         var last = Messages.LastOrDefault();

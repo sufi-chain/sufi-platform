@@ -79,6 +79,8 @@ public partial class HooshvarePlaygroundPage : AIHooshvareComponentBase
 
     private bool _loading;
 
+    private string? _loadError;
+
     private bool _loadingSession;
 
     private bool _creatingSession;
@@ -229,13 +231,27 @@ public partial class HooshvarePlaygroundPage : AIHooshvareComponentBase
 
         PageLayout.Title = L["Hooshvare:Playground"];
 
-        _canEdit = await IsGrantedAsync(AIHooshvarePermissions.Edit);
+        try
 
-        _canViewRuns = await IsGrantedAsync(AIHooshvarePermissions.ViewRuns);
+        {
 
-        _canManagePrompts = await IsGrantedAsync(AIHooshvarePermissions.ManagePrompts);
+            _canEdit = await IsGrantedAsync(AIHooshvarePermissions.Edit);
 
-        await LoadAsync();
+            _canViewRuns = await IsGrantedAsync(AIHooshvarePermissions.ViewRuns);
+
+            _canManagePrompts = await IsGrantedAsync(AIHooshvarePermissions.ManagePrompts);
+
+            await LoadAsync();
+
+        }
+
+        catch (Exception ex)
+
+        {
+
+            HandleLoadException(ex);
+
+        }
 
     }
 
@@ -244,6 +260,8 @@ public partial class HooshvarePlaygroundPage : AIHooshvareComponentBase
     protected virtual async Task LoadAsync()
 
     {
+
+        _loadError = null;
 
         _loading = true;
 
@@ -305,6 +323,14 @@ public partial class HooshvarePlaygroundPage : AIHooshvareComponentBase
 
         }
 
+        catch (Exception ex)
+
+        {
+
+            HandleLoadException(ex);
+
+        }
+
         finally
 
         {
@@ -312,6 +338,16 @@ public partial class HooshvarePlaygroundPage : AIHooshvareComponentBase
             _loading = false;
 
         }
+
+    }
+
+    protected virtual void HandleLoadException(Exception exception)
+
+    {
+
+        Logger.LogError(exception, "Failed to load Hooshvare playground {HooshvareId}", HooshvareId);
+
+        _loadError = L[HooshvarePlaygroundLoadErrorResolver.ResolveKey(exception)];
 
     }
 

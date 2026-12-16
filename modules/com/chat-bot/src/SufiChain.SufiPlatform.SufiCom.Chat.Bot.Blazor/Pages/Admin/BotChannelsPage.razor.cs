@@ -107,6 +107,18 @@ public partial class BotChannelsPage
         {
             var saved = await Bindings.RegisterWebhookAsync(binding.Id);
             _webhookUrlMissing = saved.WebhookUrlMissing;
+            if (saved.WebhookUrlInvalid)
+            {
+                await Notify.ErrorAsync(L["Binding:WebhookUrlInvalid"]);
+            }
+            else if (saved.WebhookUrlMissing)
+            {
+                await Notify.WarnAsync(L["Binding:WebhookNotRegistered"]);
+            }
+            else
+            {
+                await Notify.SuccessAsync(L["Binding:WebhookRegistered"]);
+            }
         }, "binding-webhook");
     }
 

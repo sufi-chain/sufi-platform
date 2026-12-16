@@ -15,6 +15,9 @@
             <ChildContent>
                 <SbStack Gap="2">
                     <SbText>@binding.BindingKey</SbText>
+                    <SbChip Size="SbSize.Sm" Color="SbColor.Primary">
+                        @L[$"Channel:{binding.ChannelType}"]
+                    </SbChip>
                     <SbChip Size="SbSize.Sm" Color="@(binding.IsEnabled ? SbColor.Success : SbColor.Muted)">
                         @(binding.IsEnabled ? L["Binding:Enabled"] : L["Binding:Disabled"])
                     </SbChip>

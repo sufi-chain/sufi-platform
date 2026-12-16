@@ -15,6 +15,8 @@ public static class LiveAgentRunResume
 
     public const string PendingToolArtifact = "pending-tool";
 
+    public const string ApprovalClaimedArtifact = "approval-claimed";
+
     public const string RunIdMetadataKey = "SufiAI.AgentRunId";
 
     public const string ApprovalGrantedMetadataKey = "SufiAI.AgentApprovalGranted";
@@ -79,6 +81,30 @@ public static class LiveAgentRunResume
     public static string? Approve(AgentRun run, DateTime now, IGuidGenerator guidGenerator)
     {
         run.ApprovePending(now, guidGenerator);
+        return run.Artifacts.LastOrDefault(item => item.Name == PendingToolArtifact)?.Content;
+    }
+
+    /// <summary>
+    /// Approves and persists the "executing" state before the tool runs, so a parallel decision
+    /// sees the run is no longer suspended and cannot execute the same tool twice.
+    /// </summary>
+    public static string? ClaimApproval(AgentRun run, DateTime now, IGuidGenerator guidGenerator)
+    {
+        if (run.Artifacts.Any(item => item.Name == ApprovalClaimedArtifact))
+        {
+            throw new BusinessException(AIHooshvareErrorCodes.AgentRunNotSuspended);
+        }
+
+        if (run.Status == AgentRunStatus.Suspended)
+        {
+            run.ApprovePending(now, guidGenerator);
+        }
+        else if (run.Status != AgentRunStatus.Running || !run.PendingApprovalGranted)
+        {
+            throw new BusinessException(AIHooshvareErrorCodes.AgentRunNotSuspended);
+        }
+
+        run.AddArtifact(guidGenerator.Create(), ApprovalClaimedArtifact, "t:" + run.Id.ToString("N"));
         return run.Artifacts.LastOrDefault(item => item.Name == PendingToolArtifact)?.Content;
     }
 

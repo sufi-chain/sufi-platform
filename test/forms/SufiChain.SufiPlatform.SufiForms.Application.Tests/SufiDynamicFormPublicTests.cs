@@ -74,7 +74,7 @@ public class SufiDynamicFormPublicTests : BunitContext
 
         var cut = Render<SufiDynamicForm>(parameters => parameters.Add(form => form.FormKey, "intake"));
 
-        cut.Markup.ShouldContain("Forms.FormNotFound");
+        cut.Markup.ShouldContain("Forms.FormNotOpenToPublic");
     }
 
     private static FormDefinitionDto Definition() => new()
