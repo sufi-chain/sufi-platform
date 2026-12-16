@@ -13,6 +13,7 @@ public class SufiFinancePermissionDefinitionProvider : PermissionDefinitionProvi
         currencies.AddChild(SufiFinancePermissions.Currencies.Create, L("Permission:SufiFinance.Currencies.Create"));
         currencies.AddChild(SufiFinancePermissions.Currencies.Edit, L("Permission:SufiFinance.Currencies.Edit"));
         currencies.AddChild(SufiFinancePermissions.Currencies.ChangeStatus, L("Permission:SufiFinance.Currencies.ChangeStatus"));
+        currencies.AddChild(SufiFinancePermissions.Currencies.Delete, L("Permission:SufiFinance.Currencies.Delete"));
         group.AddPermission(SufiFinancePermissions.Settings.Manage, L("Permission:SufiFinance.Settings"));
 
         var accounting = group.AddPermission(SufiFinanceAccountingPermissions.GroupName, L("Permission:SufiFinance.Accounting"));

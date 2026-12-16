@@ -10,4 +10,5 @@ public interface ISufiFinanceCurrencyAppService : IApplicationService
     Task<CurrencyDto> CreateAsync(CreateUpdateCurrencyDto input);
     Task<CurrencyDto> UpdateAsync(Guid id, CreateUpdateCurrencyDto input);
     Task SetActiveAsync(Guid id, bool isActive);
+    Task DeleteAsync(Guid id);
 }

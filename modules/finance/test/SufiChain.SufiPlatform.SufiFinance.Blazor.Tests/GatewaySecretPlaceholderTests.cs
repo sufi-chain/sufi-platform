@@ -96,6 +96,30 @@ public class GatewaySecretPlaceholderTests : BunitContext
         cut.Markup.ShouldContain("Payments:RemoveSecret");
     }
 
+    [Fact]
+    public void Gateways_markup_shows_required_parameter_inline()
+    {
+        var markup = File.ReadAllText(Find("modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Payments.Blazor/Pages/Admin/Gateways.razor"));
+        markup.ShouldContain("_parameterErrorName==parameter.Name");
+        markup.ShouldContain("_parameterError");
+        File.ReadAllText(Find("modules/finance/src/SufiChain.SufiPlatform.SufiFinance.Payments.Blazor/Pages/Admin/Gateways.razor.cs"))
+            .ShouldContain("GatewayParameterRequired");
+    }
+
+    private static string Find(string relative)
+    {
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
+        {
+            var candidate = Path.Combine(directory.FullName, relative);
+            if (File.Exists(candidate))
+            {
+                return candidate;
+            }
+        }
+
+        throw new FileNotFoundException(relative);
+    }
+
     private static async Task InvokeOpenEdit(IRenderedComponent<GatewaysPage> cut, Guid id)
     {
         var method = typeof(GatewaysPage).GetMethod("OpenEditAsync", BindingFlags.Instance | BindingFlags.NonPublic)!;

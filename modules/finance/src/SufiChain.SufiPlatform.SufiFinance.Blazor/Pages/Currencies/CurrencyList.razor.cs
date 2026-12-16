@@ -25,6 +25,20 @@ public partial class CurrencyList : SufiFinanceComponentBase
  protected Task OpenEditAsync(CurrencyDto item){_editingId=item.Id;_model=new(){Code=item.Code,Name=item.Name,Symbol=item.Symbol,Precision=item.Precision,RoundingMode=item.RoundingMode,BaseUnitCode=item.BaseUnitCode,BaseUnitRatio=item.BaseUnitRatio};_precisionText=item.Precision.ToString();_ratioText=item.BaseUnitRatio.ToString(System.Globalization.CultureInfo.InvariantCulture);_dialogOpen=true;return Task.CompletedTask;}
  protected async Task SaveAsync(){await ExecuteWithLoadingAsync(async()=>{if(!int.TryParse(_precisionText,out var precision)||!decimal.TryParse(_ratioText,System.Globalization.NumberStyles.Number,System.Globalization.CultureInfo.InvariantCulture,out var ratio)){await Message.ErrorAsync(L["InvalidCurrencyMetadata"]);return;}_model.Precision=precision;_model.BaseUnitRatio=ratio;if(_editingId.HasValue)await Service.UpdateAsync(_editingId.Value,_model);else await Service.CreateAsync(_model);_dialogOpen=false;await Message.SuccessAsync(L["SavedSuccessfully"]);await RefreshAsync();},LoadingKeys.Save);}
  protected async Task ToggleActiveAsync(CurrencyDto item){if(!await Message.ConfirmAsync(item.IsActive?L["ConfirmDeactivateCurrency"]:L["ConfirmActivateCurrency"]))return;await Service.SetActiveAsync(item.Id,!item.IsActive);await RefreshAsync();}
+ protected async Task DeleteAsync(CurrencyDto item)
+ {
+  if (!await Message.ConfirmAsync(L["ConfirmDeleteCurrency"]))
+  {
+   return;
+  }
+
+  await ExecuteWithLoadingAsync(async () =>
+  {
+   await Service.DeleteAsync(item.Id);
+   await Message.SuccessAsync(L["DeletedSuccessfully"]);
+   await RefreshAsync();
+  }, LoadingKeys.Save);
+ }
  protected Task OnRoundingModeChangedAsync(CurrencyRoundingMode value){_model.RoundingMode=value;return Task.CompletedTask;}
  protected Task CloseDialogAsync(){_dialogOpen=false;return Task.CompletedTask;} protected Task OnDialogOpenChangedAsync(bool value){_dialogOpen=value;return Task.CompletedTask;}
  protected async Task OnPageIndexChangedAsync(int value){_pageIndex=value;await RefreshAsync();} protected async Task OnPageSizeChangedAsync(int value){_pageSize=value;_pageIndex=0;await RefreshAsync();}
