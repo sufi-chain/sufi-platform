@@ -256,6 +256,7 @@
     "Hooshvare:PlaygroundDescription": "تغییرات پیش‌نویسِ دستور و تنظیمات اجرا را بدون دست زدن به هوشوارهٔ فعال آزمایش کنید.",
     "Hooshvare:BackToCatalog": "بازگشت به فهرست",
     "Hooshvare:PlaygroundLoading": "در حال بارگذاری آزمایشگاه...",
+    "Hooshvare:PlaygroundLoadFailed": "بارگذاری آزمایشگاه امکانپذیر نبود. دوباره تلاش کنید یا با پشتیبانی تماس بگیرید.",
     "Hooshvare:PlaygroundSessions": "نشست‌های آزمایشی",
     "Hooshvare:NewPlaygroundSession": "نشست آزمایشی جدید",
     "Hooshvare:StartPlaygroundSession": "شروع نشست",

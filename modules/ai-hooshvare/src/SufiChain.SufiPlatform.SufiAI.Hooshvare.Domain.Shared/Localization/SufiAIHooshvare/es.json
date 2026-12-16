@@ -253,6 +253,7 @@
     "Hooshvare:PlaygroundDescription": "Prueba cambios de borrador y ejecución sin modificar el hooshvare activo.",
     "Hooshvare:BackToCatalog": "Volver al catálogo",
     "Hooshvare:PlaygroundLoading": "Cargando laboratorio...",
+    "Hooshvare:PlaygroundLoadFailed": "No se pudo cargar el laboratorio. Inténtelo de nuevo o contacte con soporte.",
     "Hooshvare:PlaygroundSessions": "Sesiones de prueba",
     "Hooshvare:NewPlaygroundSession": "Nueva sesión de prueba",
     "Hooshvare:StartPlaygroundSession": "Iniciar sesión de prueba",

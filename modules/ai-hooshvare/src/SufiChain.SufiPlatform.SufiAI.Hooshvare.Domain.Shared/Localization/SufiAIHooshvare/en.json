@@ -256,6 +256,7 @@
     "Hooshvare:PlaygroundDescription": "Test draft prompt and runtime changes without modifying the live hooshvare.",
     "Hooshvare:BackToCatalog": "Back to catalog",
     "Hooshvare:PlaygroundLoading": "Loading playground...",
+    "Hooshvare:PlaygroundLoadFailed": "The playground could not be loaded. Try again or contact support.",
     "Hooshvare:PlaygroundSessions": "Test sessions",
     "Hooshvare:NewPlaygroundSession": "New test session",
     "Hooshvare:StartPlaygroundSession": "Start session",

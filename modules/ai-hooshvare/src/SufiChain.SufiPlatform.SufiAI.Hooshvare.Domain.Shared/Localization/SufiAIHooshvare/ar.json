@@ -254,6 +254,7 @@
     "Hooshvare:PlaygroundDescription": "اختبر تغييرات المسودة ووقت التشغيل دون تعديل المساعد المباشر.",
     "Hooshvare:BackToCatalog": "العودة إلى الفهرس",
     "Hooshvare:PlaygroundLoading": "جارٍ تحميل ساحة الاختبار...",
+    "Hooshvare:PlaygroundLoadFailed": "تعذر تحميل ساحة الاختبار. حاول مرة أخرى أو اتصل بالدعم.",
     "Hooshvare:PlaygroundSessions": "جلسات الاختبار",
     "Hooshvare:NewPlaygroundSession": "جلسة اختبار جديدة",
     "Hooshvare:StartPlaygroundSession": "بدء الجلسة",
