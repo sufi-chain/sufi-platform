@@ -50,6 +50,8 @@ public class TelegramConnectionAppService : SufiApplicationService, ITelegramCon
     [Authorize(SufiComPermissions.Admin.TelegramConnections.Manage)]
     public virtual async Task<TelegramConnectionDto> CreateAsync(CreateTelegramConnectionInput input)
     {
+        await EnsureUniqueNameAndPhoneAsync(input.DisplayName, input.PhoneNumber);
+
         var connection = await Manager.CreateAsync(
             input.PhoneNumber,
             input.DisplayName,
@@ -96,12 +98,21 @@ public class TelegramConnectionAppService : SufiApplicationService, ITelegramCon
     {
         var connection = await GetConnectionAsync(id);
 
-        var result = await Gateway.PrepareConnectionAsync(new PrepareTelegramConnectionRequest
+        TelegramGatewayResult result;
+        try
         {
-            ConnectionId = connection.Id,
-            TenantId = connection.TenantId,
-            PhoneNumber = connection.PhoneNumber
-        });
+            result = await Gateway.PrepareConnectionAsync(new PrepareTelegramConnectionRequest
+            {
+                ConnectionId = connection.Id,
+                TenantId = connection.TenantId,
+                PhoneNumber = connection.PhoneNumber
+            });
+        }
+        catch (Exception ex) when (ex is not BusinessException)
+        {
+            throw new BusinessException(SufiComDomainErrorCodes.TelegramGatewayUnavailable)
+                .WithData("Reason", ex.Message);
+        }
 
         EnsureGatewaySucceeded(result);
 
@@ -229,6 +240,21 @@ public class TelegramConnectionAppService : SufiApplicationService, ITelegramCon
         connection.SetEnabled(isEnabled);
         await Repository.UpdateAsync(connection, autoSave: true);
         return Map(connection);
+    }
+
+    protected virtual async Task EnsureUniqueNameAndPhoneAsync(string displayName, string phoneNumber)
+    {
+        var name = (displayName ?? string.Empty).Trim();
+        var phone = (phoneNumber ?? string.Empty).Trim();
+        var existing = await Repository.GetListByTenantAsync(CurrentTenant.Id);
+        if (existing.Any(x =>
+                string.Equals(x.DisplayName.Trim(), name, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(x.PhoneNumber.Trim(), phone, StringComparison.OrdinalIgnoreCase)))
+        {
+            throw new BusinessException(SufiComDomainErrorCodes.TelegramConnectionDuplicate)
+                .WithData("DisplayName", name)
+                .WithData("PhoneNumber", phone);
+        }
     }
 
     protected virtual async Task<TelegramConnection> GetConnectionAsync(Guid id)
