@@ -22,12 +22,14 @@ public class FormsSettingsSectionTests
         {
             MaxExportRows = 1000,
             MaxImportFileSizeBytes = 0,
-            AgentFillSessionIdleTimeout = "00:00:00"
+            AgentFillSessionIdleTimeout = "00:00:00",
+            AgentFillEnabled = true
         });
 
         store.Get(SufiFormsSettings.MaxExportRows).ShouldBe("1000");
         store.Get(SufiFormsSettings.MaxImportFileSizeBytes).ShouldBe("0");
         store.Get(SufiFormsSettings.AgentFillSessionIdleTimeout).ShouldBe("00:00:00");
+        store.Get(SufiFormsSettings.AgentFillEnabled).ShouldBe("true");
     }
 
     [Fact]

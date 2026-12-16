@@ -28,6 +28,13 @@ public class SufiFormsSettingDefinitionProvider : SettingDefinitionProvider
                 defaultValue: SufiFormsConsts.DefaultAgentFillSessionIdleTimeout,
                 displayName: L("Setting:SufiForms.AgentFillSessionIdleTimeout"),
                 description: L("Setting:SufiForms.AgentFillSessionIdleTimeout.Description"),
+                isVisibleToClients: false),
+
+            new SettingDefinition(
+                SufiFormsSettings.AgentFillEnabled,
+                defaultValue: "false",
+                displayName: L("Setting:SufiForms.AgentFillEnabled"),
+                description: L("Setting:SufiForms.AgentFillEnabled.Description"),
                 isVisibleToClients: false));
     }
 

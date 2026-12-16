@@ -31,7 +31,8 @@ public class FormsSettingsAppService : SufiApplicationService, IFormsSettingsApp
             MaxExportRows = await ReadIntAsync(SufiFormsSettings.MaxExportRows, SufiFormsConsts.DefaultMaxExportRows),
             MaxImportFileSizeBytes = await ReadLongAsync(SufiFormsSettings.MaxImportFileSizeBytes, SufiFormsConsts.DefaultMaxImportFileSizeBytes),
             AgentFillSessionIdleTimeout = await _settingProvider.GetOrNullAsync(SufiFormsSettings.AgentFillSessionIdleTimeout)
-                ?? SufiFormsConsts.DefaultAgentFillSessionIdleTimeout
+                ?? SufiFormsConsts.DefaultAgentFillSessionIdleTimeout,
+            AgentFillEnabled = await ReadBoolAsync(SufiFormsSettings.AgentFillEnabled, false)
         };
     }
 
@@ -53,6 +54,7 @@ public class FormsSettingsAppService : SufiApplicationService, IFormsSettingsApp
         await SetAsync(SufiFormsSettings.MaxExportRows, input.MaxExportRows.ToString(CultureInfo.InvariantCulture));
         await SetAsync(SufiFormsSettings.MaxImportFileSizeBytes, input.MaxImportFileSizeBytes.ToString(CultureInfo.InvariantCulture));
         await SetAsync(SufiFormsSettings.AgentFillSessionIdleTimeout, idle.ToString("c", CultureInfo.InvariantCulture));
+        await SetAsync(SufiFormsSettings.AgentFillEnabled, input.AgentFillEnabled ? "true" : "false");
     }
 
     private async Task<long> ReadLongAsync(string name, long fallback)

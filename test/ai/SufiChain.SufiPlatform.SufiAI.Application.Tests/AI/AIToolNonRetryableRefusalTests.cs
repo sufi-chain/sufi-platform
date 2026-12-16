@@ -6,7 +6,7 @@ namespace SufiChain.SufiPlatform.SufiAI.Application.Tests.AI;
 public class AIToolNonRetryableRefusalTests
 {
     [Theory]
-    [InlineData("SufiForms:AgentFillDisabled Agent form fill is off for this tenant.")]
+    [InlineData("SufiForms:AgentFillDisabled Agent form filling is off for this workspace. Turn it on under Settings > Forms.")]
     [InlineData("Feature is disabled: SufiForms.AgentFill")]
     [InlineData("AbpAuthorization:SufiForms.Records")]
     public void Config_refusals_are_non_retryable(string text)
