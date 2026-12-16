@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using SufiChain.SufiPlatform.Account.Localization;
+using SufiChain.SufiPlatform.UI.Messages;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.Users;
 
@@ -26,6 +27,9 @@ public partial class LinkedAccountsSettings
 
     [Inject]
     protected ILogger<LinkedAccountsSettings> Logger { get; set; } = default!;
+
+    [Inject]
+    protected IUiMessageService Message { get; set; } = default!;
 
     private List<LinkUserDto> _links = new();
     private bool _loading = true;
@@ -123,6 +127,11 @@ public partial class LinkedAccountsSettings
 
     private async Task UnlinkAsync(LinkUserDto link)
     {
+        if (!await Message.ConfirmAsync(AccountL["UnlinkAccountConfirm"]))
+        {
+            return;
+        }
+
         _busyUserId = link.TargetUserId;
         _errorMessage = null;
         try
@@ -133,6 +142,7 @@ public partial class LinkedAccountsSettings
                 TenantId = link.TargetTenantId
             });
             await LoadAsync();
+            await Message.Success(AccountL["UnlinkAccountSuccess"]);
         }
         catch (Exception ex)
         {

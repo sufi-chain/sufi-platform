@@ -129,6 +129,8 @@
     "LinkedAccounts": "Linked accounts",
     "LinkedAccountsEmpty": "No linked accounts yet.",
     "LinkedAccountsLoadFailed": "Could not load linked accounts.",
+    "UnlinkAccountConfirm": "Unlink this account?",
+    "UnlinkAccountSuccess": "The account was unlinked.",
     "LoginAsThisAccount": "Login as this account",
     "UnlinkAccount": "Unlink",
     "UnlinkAccountConfirm": "Unlink this account?",

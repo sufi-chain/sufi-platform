@@ -129,6 +129,8 @@
     "LinkedAccounts": "حساب‌های پیوندی",
     "LinkedAccountsEmpty": "هنوز حساب پیوندی وجود ندارد.",
     "LinkedAccountsLoadFailed": "بارگذاری حساب‌های پیوندی ممکن نشد.",
+    "UnlinkAccountConfirm": "این حساب را از پیوند خارج می‌کنید؟",
+    "UnlinkAccountSuccess": "حساب از پیوند خارج شد.",
     "LoginAsThisAccount": "ورود با این حساب",
     "UnlinkAccount": "لغو پیوند",
     "UnlinkAccountConfirm": "این حساب لغو پیوند شود؟",
