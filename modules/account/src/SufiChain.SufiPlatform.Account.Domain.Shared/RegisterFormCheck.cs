@@ -16,4 +16,14 @@ public static class RegisterFormCheck
 
         return null;
     }
+
+    public static string? PasswordLengthError(string? password, int minLength)
+    {
+        if (minLength <= 0 || string.IsNullOrEmpty(password) || password.Length >= minLength)
+        {
+            return null;
+        }
+
+        return "IdentityError:PasswordTooShort";
+    }
 }

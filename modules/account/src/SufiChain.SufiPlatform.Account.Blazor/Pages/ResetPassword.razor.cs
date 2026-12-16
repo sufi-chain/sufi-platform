@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
+using Microsoft.JSInterop;
 using SufiChain.SufiPlatform.Account.Localization;
 using SufiChain.SufiPlatform.Identity.Localization;
 
@@ -22,6 +23,9 @@ public partial class ResetPassword
 
     [Inject]
     protected NavigationManager Navigation { get; set; } = default!;
+
+    [Inject]
+    protected IJSRuntime JsRuntime { get; set; } = default!;
 
     [SupplyParameterFromQuery]
     public Guid? UserId { get; set; }
@@ -91,6 +95,8 @@ public partial class ResetPassword
             return;
         }
 
+        await SyncAutofilledFieldsAsync();
+
         if (string.IsNullOrWhiteSpace(Input.Password) || string.IsNullOrWhiteSpace(Input.ConfirmPassword))
         {
             ErrorMessage = L["PleaseEnterAllFields"];
@@ -128,6 +134,32 @@ public partial class ResetPassword
         finally
         {
             IsSubmitting = false;
+        }
+    }
+
+    public static void ApplyDomValues(ResetPasswordInputModel input, string? password, string? confirmPassword)
+    {
+        if (string.IsNullOrWhiteSpace(input.Password) && !string.IsNullOrWhiteSpace(password))
+        {
+            input.Password = password;
+        }
+
+        if (string.IsNullOrWhiteSpace(input.ConfirmPassword) && !string.IsNullOrWhiteSpace(confirmPassword))
+        {
+            input.ConfirmPassword = confirmPassword;
+        }
+    }
+
+    private async Task SyncAutofilledFieldsAsync()
+    {
+        try
+        {
+            var password = await JsRuntime.InvokeAsync<string>("sufiAccountFields.getValue", "Password");
+            var confirm = await JsRuntime.InvokeAsync<string>("sufiAccountFields.getValue", "ConfirmPassword");
+            ApplyDomValues(Input, password, confirm);
+        }
+        catch (JSException)
+        {
         }
     }
 

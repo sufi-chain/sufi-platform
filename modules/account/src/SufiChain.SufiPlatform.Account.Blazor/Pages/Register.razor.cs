@@ -77,6 +77,10 @@ public partial class Register
 
     protected string? ErrorMessage { get; set; }
 
+    protected Dictionary<string, string> FieldErrors { get; } = new(StringComparer.Ordinal);
+
+    protected int PasswordMinLength { get; private set; } = 6;
+
     protected bool IsSubmitting { get; set; }
 
     protected IList<AuthenticationScheme> ExternalSchemes { get; set; } = Array.Empty<AuthenticationScheme>();
@@ -125,6 +129,7 @@ public partial class Register
             && await SettingProvider.IsTrueAsync(IdentitySettingNames.Otp.IsEnabled)
             && await SettingProvider.IsTrueAsync(IdentitySettingNames.Otp.AllowRegistration);
         RequiresPhoneConfirmation = await IdentityPhoneConfirmationRules.IsRequiredForRegistrationAsync(SettingProvider);
+        PasswordMinLength = await SettingProvider.GetAsync(IdentitySettingNames.Password.RequiredLength, 6);
     }
 
     protected virtual async Task OnRegisterAsync()
@@ -143,6 +148,7 @@ public partial class Register
         }
 
         Input ??= new RegisterInputModel();
+        FieldErrors.Clear();
 
         if (string.IsNullOrWhiteSpace(Input.UserName) ||
             string.IsNullOrWhiteSpace(Input.EmailAddress) ||
@@ -157,7 +163,19 @@ public partial class Register
         var formError = RegisterFormCheck.Error(Input.EmailAddress, Input.Password, ConfirmPassword);
         if (formError != null)
         {
+            var field = formError == "InvalidEmail"
+                ? AccountIdentityErrorMap.EmailField
+                : AccountIdentityErrorMap.PasswordField;
+            FieldErrors[field] = L[formError];
             ErrorMessage = L[formError];
+            return;
+        }
+
+        var lengthError = RegisterFormCheck.PasswordLengthError(Input.Password, PasswordMinLength);
+        if (lengthError != null)
+        {
+            FieldErrors[AccountIdentityErrorMap.PasswordField] = L[lengthError];
+            ErrorMessage = L[lengthError];
             return;
         }
 
@@ -232,6 +250,7 @@ public partial class Register
         catch (Exception ex)
         {
             Logger.LogError(ex, "Account UI operation failed ({Key}).", "RegistrationFailed");
+            ApplyIdentityFieldErrors(ex);
             ErrorMessage = GetRegistrationErrorMessage(ex);
         }
         finally
@@ -241,6 +260,27 @@ public partial class Register
                 IsSubmitting = false;
                 CaptchaResetVersion++;
             }
+        }
+    }
+
+    private void ApplyIdentityFieldErrors(Exception exception)
+    {
+        if (exception is not AbpIdentityResultException identityException)
+        {
+            return;
+        }
+
+        var messages = AccountIdentityErrorMap.FieldMessages(
+            identityException.IdentityResult.Errors,
+            error =>
+            {
+                var localized = L[$"IdentityError:{error.Code}"];
+                return localized.ResourceNotFound ? error.Description : localized.Value;
+            });
+
+        foreach (var pair in messages)
+        {
+            FieldErrors[pair.Key] = pair.Value;
         }
     }
 

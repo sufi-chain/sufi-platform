@@ -30,6 +30,11 @@ public static class AccountUiErrors
             logger.LogError(exception, "Account UI operation failed ({Key}). Code={Code}.", localizationKey, code);
         }
 
+        if (AccountIdentityErrorMap.IsCurrentPasswordMismatch(exception))
+        {
+            return accountL[AccountIdentityErrorMap.CurrentPasswordIncorrectKey];
+        }
+
         return accountL[localizationKey];
     }
 

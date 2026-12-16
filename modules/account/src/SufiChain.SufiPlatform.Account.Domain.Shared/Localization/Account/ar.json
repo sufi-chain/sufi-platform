@@ -154,6 +154,8 @@
     "ProfileSaveFailed": "تعذر حفظ الملف الشخصي. يرجى المحاولة مرة أخرى.",
     "PhoneNumber:Invalid": "الحقل {0} لا يمثل رقم هاتف صالح.",
     "PasswordChangeFailed": "تعذر تغيير كلمة المرور. يرجى المحاولة مرة أخرى.",
+    "CurrentPasswordIncorrect": "كلمة المرور الحالية غير صحيحة.",
+    "PasswordMinLengthHint": "استخدم {0} أحرف على الأقل.",
     "LinkNewAccount": "ربط حساب جديد",
     "LinkAccountSignInHint": "سجّل الدخول بالحساب الذي تريد ربطه. بعد تسجيل الدخول يكتمل الربط.",
     "LinkAccountProcessing": "جارٍ ربط الحسابات...",

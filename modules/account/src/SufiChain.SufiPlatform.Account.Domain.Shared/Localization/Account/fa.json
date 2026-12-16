@@ -155,6 +155,8 @@
     "ProfileSaveFailed": "ذخیره نمایه انجام نشد. لطفاً دوباره تلاش کنید.",
     "PhoneNumber:Invalid": "فیلد {0} یک شماره تلفن معتبر نیست.",
     "PasswordChangeFailed": "تغییر گذرواژه انجام نشد. لطفاً دوباره تلاش کنید.",
+    "CurrentPasswordIncorrect": "گذرواژه فعلی نادرست است.",
+    "PasswordMinLengthHint": "حداقل {0} نویسه وارد کنید.",
     "LinkNewAccount": "پیوند حساب جدید",
     "LinkAccountSignInHint": "با حسابی که می‌خواهید پیوند دهید وارد شوید. پس از ورود، پیوند کامل می‌شود.",
     "LinkAccountProcessing": "در حال پیوند حساب‌ها...",
