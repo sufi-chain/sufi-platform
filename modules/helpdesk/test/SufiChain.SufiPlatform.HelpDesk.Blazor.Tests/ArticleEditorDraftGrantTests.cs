@@ -29,7 +29,10 @@ public class ArticleEditorDraftGrantTests
         var enabled = markup.IndexOf("@if (!_editDenied)", StringComparison.Ordinal);
         var button = markup.IndexOf("OnClick=\"@SaveDraftAsync\"", enabled, StringComparison.Ordinal);
         Assert.True(enabled >= 0 && button > enabled);
-        Assert.Contains("Disabled=\"@IsArchived\"", markup.Substring(button, 180), StringComparison.Ordinal);
+        // HDK-08 disables Save draft through SaveBlocked, which still includes archived articles.
+        var source = Read(EditorPath);
+        Assert.Contains("Disabled=\"@SaveBlocked\"", markup.Substring(button, 180), StringComparison.Ordinal);
+        Assert.Contains("private bool SaveBlocked => IsArchived || _loadFailed;", source, StringComparison.Ordinal);
     }
 
     [Fact]
