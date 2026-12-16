@@ -644,7 +644,7 @@ public class ChatAgentOrchestratorAppService : SufiApplicationService, IChatAgen
         }
 
         // Claim before executing so a parallel decision cannot run the same confirmation twice.
-        run.ApprovePending(Clock.Now, GuidGenerator);
+        LiveAgentRunResume.ClaimApproval(run, Clock.Now, GuidGenerator);
         await RunRepository.UpdateAsync(run, autoSave: true);
 
         if (correlation.StartsWith("tool:", StringComparison.Ordinal))

@@ -15,6 +15,8 @@ public static class LiveAgentRunResume
 
     public const string PendingToolArtifact = "pending-tool";
 
+    public const string ApprovalClaimedArtifact = "approval-claimed";
+
     public const string RunIdMetadataKey = "SufiAI.AgentRunId";
 
     public const string ApprovalGrantedMetadataKey = "SufiAI.AgentApprovalGranted";
@@ -88,6 +90,11 @@ public static class LiveAgentRunResume
     /// </summary>
     public static string? ClaimApproval(AgentRun run, DateTime now, IGuidGenerator guidGenerator)
     {
+        if (run.Artifacts.Any(item => item.Name == ApprovalClaimedArtifact))
+        {
+            throw new BusinessException(AIHooshvareErrorCodes.AgentRunNotSuspended);
+        }
+
         if (run.Status == AgentRunStatus.Suspended)
         {
             run.ApprovePending(now, guidGenerator);
@@ -97,6 +104,7 @@ public static class LiveAgentRunResume
             throw new BusinessException(AIHooshvareErrorCodes.AgentRunNotSuspended);
         }
 
+        run.AddArtifact(guidGenerator.Create(), ApprovalClaimedArtifact, "t:" + run.Id.ToString("N"));
         return run.Artifacts.LastOrDefault(item => item.Name == PendingToolArtifact)?.Content;
     }
 
