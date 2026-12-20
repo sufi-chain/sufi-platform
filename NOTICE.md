@@ -4,7 +4,7 @@ SufiTheme (`SufiChain.SufiTheme*`) was merged into this repository on 14 Decembe
 
 Copyright © Pooria Shariatzadeh and contributors
 
-The theme packages are AGPL-3.0-only from this merge onward. Releases of SufiTheme published from the former sufi-theme repository remain available under LGPL-3.0-only.
+The theme packages are AGPL-3.0-only from this merge onward. Releases of SufiTheme published before 14 December 2026 remain available under LGPL-3.0-only.
 
 ## Third-party fonts
 
