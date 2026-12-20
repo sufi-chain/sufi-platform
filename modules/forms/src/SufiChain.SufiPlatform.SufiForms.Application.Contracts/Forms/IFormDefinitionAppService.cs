@@ -27,4 +27,8 @@ public interface IFormDefinitionAppService : IApplicationService
     Task<FormDefinitionDto> ArchiveAsync(Guid id);
 
     Task<FormDefinitionDto> UnpublishAsync(Guid id);
+
+    Task<CreateUpdateFormDefinitionDto> ExportDefinitionAsync(Guid id);
+
+    Task<FormDefinitionDto> ImportDefinitionAsync(CreateUpdateFormDefinitionDto input);
 }

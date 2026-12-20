@@ -333,6 +333,7 @@
   
     "LiveChat:AiMediaUnauthorized": "این پیوست برای این جلسه موجود نیست. ارتباط شما با یک نماینده",
     "LiveChat:AiMediaUnsupported": "این نوع رسانه پشتیبانی نمی شود. ارتباط شما با یک نماینده",
+    "LiveChat:RestoringSession": "در حال بازیابی گفت‌وگو…",
     "LiveChat:AiTranscriptionFailed": "پیام صوتی رونویسی نشد. ارتباط شما با یک نماینده"
   }
 }

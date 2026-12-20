@@ -159,6 +159,16 @@ public partial class EmailSettingsGroup : SettingsComponentBase, IEditableSettin
 
     private async Task UpdateSettingsAsync()
     {
+        if (string.IsNullOrWhiteSpace(_settings.SmtpHost))
+        {
+            throw new Volo.Abp.UserFriendlyException(L["SmtpHost:Required"]);
+        }
+
+        if (_settings.SmtpPort is < 1 or > 65535)
+        {
+            throw new Volo.Abp.UserFriendlyException(L["SmtpPort:Invalid"]);
+        }
+
         await EmailSettingsAppService.UpdateAsync(new UpdateEmailSettingsDto
         {
             SmtpHost = _settings.SmtpHost,

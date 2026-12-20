@@ -10,6 +10,7 @@ namespace SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Pages;
 
 public partial class KnowledgeBaseHome : KnowledgeBasePublicComponentBase
 {
+    [Parameter] public string? Culture { get; set; }
     [Parameter] public string? ProjectKey { get; set; }
     [Parameter] public string? LanguageCode { get; set; }
 
@@ -27,7 +28,14 @@ public partial class KnowledgeBaseHome : KnowledgeBasePublicComponentBase
     private bool _canonicalRedirect;
     private bool _emptyCatalog;
     private string EffectiveLanguage => LanguageCode ?? _project?.DefaultLanguage ?? "en";
-    private string HomeTitle => string.IsNullOrWhiteSpace(_project?.Name) ? L["KnowledgeBase"].Value : _project!.Name;
+    private string HomeTitle => LocalizedPublicText(_project?.Name, EffectiveLanguage, L["KnowledgeBase"].Value);
+    private string HomeDescription => LocalizedPublicText(_project?.Description, EffectiveLanguage, HomeTitle);
+    private string HomeCanonicalUrl => NavigationManager.ToAbsoluteUri(
+        _project == null ? "/kb" : $"/kb/{_project.Slug}/{EffectiveLanguage}").ToString();
+    private IEnumerable<string> HomeAlternateLanguages =>
+        _project?.Languages.Select(language => language.LanguageCode) ?? [];
+    private string HomeAlternateUrl(string language) =>
+        NavigationManager.ToAbsoluteUri(_project == null ? "/kb" : $"/kb/{_project.Slug}/{language}").ToString();
     private string TextDirection => _project?.Languages.FirstOrDefault(x => x.LanguageCode == EffectiveLanguage)?.Direction == LanguageDirection.RTL ? "rtl" : "ltr";
 
     protected override async Task OnParametersSetAsync()
@@ -83,12 +91,18 @@ public partial class KnowledgeBaseHome : KnowledgeBasePublicComponentBase
             return;
         }
 
-        // Land on the project primary language when the URL omits a language segment.
-        if (string.IsNullOrWhiteSpace(LanguageCode) && !string.IsNullOrWhiteSpace(_project!.DefaultLanguage))
+        // Land on the requested culture, or the project primary language, when the URL omits a language segment.
+        if (string.IsNullOrWhiteSpace(LanguageCode))
         {
-            _canonicalRedirect = true;
-            NavigationManager.NavigateTo($"/kb/{_project.Slug}/{_project.DefaultLanguage}", forceLoad: true);
-            return;
+            var languageSegment = !string.IsNullOrWhiteSpace(Culture)
+                ? Culture
+                : _project!.DefaultLanguage;
+            if (!string.IsNullOrWhiteSpace(languageSegment))
+            {
+                _canonicalRedirect = true;
+                NavigationManager.NavigateTo($"/kb/{_project!.Slug}/{languageSegment}", forceLoad: true);
+                return;
+            }
         }
 
         _categories = await CategoryAppService.GetCategoryTreeAsync(_project!.Id, EffectiveLanguage);
@@ -139,4 +153,26 @@ public partial class KnowledgeBaseHome : KnowledgeBasePublicComponentBase
 
     private string BuildCategoryUrl(PublicMenuItemTreeDto category) => $"/kb/{_project!.Slug}/{EffectiveLanguage}/categories/{category.Slug}";
     private string BuildArticleUrl(KBPublicArticleListDto article) => $"/kb/{_project!.Slug}/{article.LanguageCode}/articles/{article.Slug}";
+
+    internal static string LocalizedPublicText(string? value, string language, string fallback)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return fallback;
+        }
+
+        if (!IsRightToLeftLanguage(language) && ContainsPersian(value))
+        {
+            return fallback;
+        }
+
+        return value;
+    }
+
+    private static bool IsRightToLeftLanguage(string language) =>
+        language.StartsWith("fa", StringComparison.OrdinalIgnoreCase)
+        || language.StartsWith("ar", StringComparison.OrdinalIgnoreCase);
+
+    private static bool ContainsPersian(string value) =>
+        value.Any(character => character is >= '\u0600' and <= '\u06FF');
 }

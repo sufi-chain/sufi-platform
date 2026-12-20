@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Authorization;
 using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Articles;
+using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Permissions;
 using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Repositories;
 using SufiChain.SufiPlatform.HelpDesk.Projects;
 using SufiChain.SufiPlatform.Menus.Menus;
@@ -14,15 +15,21 @@ public class KBPublicCategoryAppService : SufiApplicationService, IKBPublicCateg
     private readonly IHelpDeskProjectRepository _projectRepository;
     private readonly IKBArticleRepository _articleRepository;
     private readonly IPublicMenuAppService _publicMenuAppService;
+    private readonly IMenuRepository _menuRepository;
+    private readonly IMenuItemRepository _menuItemRepository;
 
     public KBPublicCategoryAppService(
         IHelpDeskProjectRepository projectRepository,
         IKBArticleRepository articleRepository,
-        IPublicMenuAppService publicMenuAppService)
+        IPublicMenuAppService publicMenuAppService,
+        IMenuRepository menuRepository,
+        IMenuItemRepository menuItemRepository)
     {
         _projectRepository = projectRepository;
         _articleRepository = articleRepository;
         _publicMenuAppService = publicMenuAppService;
+        _menuRepository = menuRepository;
+        _menuItemRepository = menuItemRepository;
     }
 
     /// <summary>
@@ -69,6 +76,48 @@ public class KBPublicCategoryAppService : SufiApplicationService, IKBPublicCateg
 
         return KeepCategoriesWithArticles(tree, categoryIds);
     }
+
+    [Authorize(KnowledgeBasePermissions.Articles.Default)]
+    public virtual async Task<List<PublicMenuItemTreeDto>> GetEditorCategoryTreeAsync(Guid projectId)
+    {
+        var project = await _projectRepository.FindAsync(projectId);
+        if (project == null)
+        {
+            throw new EntityNotFoundException(typeof(HelpDeskProject), projectId);
+        }
+
+        await HelpDeskProjectAccessLookup.EnsureAsync(LazyServiceProvider, projectId);
+        var menu = await _menuRepository.FindByNameAsync(
+            KnowledgeBaseConsts.CategoryMenuContextType,
+            projectId,
+            KnowledgeBaseConsts.CategoryMenuName,
+            CurrentTenant.Id,
+            includeDetails: false);
+        if (menu == null || !menu.IsActive)
+        {
+            return [];
+        }
+
+        var items = await _menuItemRepository.GetTreeItemsAsync(menu.Id, CurrentTenant.Id);
+        return BuildEditorTree(items, null);
+    }
+
+    private static List<PublicMenuItemTreeDto> BuildEditorTree(List<MenuItem> items, Guid? parentId) =>
+        items
+            .Where(item => item.ParentId == parentId)
+            .OrderBy(item => item.DisplayOrder)
+            .ThenBy(item => item.DisplayName)
+            .Select(item => new PublicMenuItemTreeDto
+            {
+                Id = item.Id,
+                ParentId = item.ParentId,
+                Name = item.Name,
+                DisplayName = item.DisplayName,
+                Slug = item.Slug,
+                DisplayOrder = item.DisplayOrder,
+                Children = BuildEditorTree(items, item.Id)
+            })
+            .ToList();
 
     private static string ResolveLanguage(HelpDeskProject project, string? languageCode)
     {

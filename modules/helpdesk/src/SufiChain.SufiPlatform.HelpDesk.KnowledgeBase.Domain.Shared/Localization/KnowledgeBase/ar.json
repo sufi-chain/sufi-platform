@@ -6,7 +6,7 @@
     "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase:InvalidEvidenceOffset": "يجب أن يبدأ المقطع عند حرف كامل داخل النص المصدر.",
     "KnowledgeBase": "قاعدة المعرفة",
     "Menu:KnowledgeBase": "قاعدة المعرفة",
-    "Menu:HelpDesk": "إدارة الخدمات وسير العمل",
+    "Menu:HelpDesk": "دعم العملاء",
     "Menu:KBPlatformGuide": "دليل المنصة",
     "Menu:KBArticles": "المقالات",
     "Menu:CreateKBArticle": "إنشاء مقال",

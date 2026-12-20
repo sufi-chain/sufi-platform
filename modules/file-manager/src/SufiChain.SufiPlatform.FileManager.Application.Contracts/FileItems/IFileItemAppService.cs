@@ -22,6 +22,12 @@ public interface IFileItemAppService : IApplicationService
     Task<FileItemDto> UploadAsync(UploadFileInput input);
 
     /// <summary>
+    /// Uploads a file for trusted in-process callers such as background jobs.
+    /// </summary>
+    [RemoteService(false)]
+    Task<FileItemDto> UploadForIntegrationAsync(UploadFileInput input);
+
+    /// <summary>
     /// Upload a single file using streaming (memory efficient - suitable for large files)
     /// </summary>
     [RemoteService(false)]

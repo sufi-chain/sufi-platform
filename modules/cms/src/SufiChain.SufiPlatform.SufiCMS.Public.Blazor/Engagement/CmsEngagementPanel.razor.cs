@@ -41,18 +41,64 @@ public partial class CmsEngagementPanel : PublicCMSComponentBase
     protected virtual async Task ReactAsync(string kind)
     {
         IsSubmitting = true;
-        await EngagementAppService.ReactAsync(new ReactToContentDto { PageId = PageId, Kind = kind });
-        Summary = await EngagementAppService.GetSummaryAsync(PageId);
-        IsSubmitting = false;
+        try
+        {
+            var reaction = await EngagementAppService.ReactAsync(new ReactToContentDto { PageId = PageId, Kind = kind });
+            ApplyReaction(reaction);
+            Summary = await EngagementAppService.GetSummaryAsync(PageId);
+            ApplyReaction(reaction);
+        }
+        finally
+        {
+            IsSubmitting = false;
+        }
     }
 
     protected virtual async Task RateAsync(int value)
     {
         IsSubmitting = true;
-        SelectedRating = value;
-        await EngagementAppService.RateAsync(new RateContentDto { PageId = PageId, Value = value });
-        Summary = await EngagementAppService.GetSummaryAsync(PageId);
-        IsSubmitting = false;
+        try
+        {
+            SelectedRating = value;
+            var rating = await EngagementAppService.RateAsync(new RateContentDto { PageId = PageId, Value = value });
+            ApplyRating(rating);
+            Summary = await EngagementAppService.GetSummaryAsync(PageId);
+            ApplyRating(rating);
+        }
+        finally
+        {
+            IsSubmitting = false;
+        }
+    }
+
+    private void ApplyReaction(ReactionSummaryDto reaction)
+    {
+        if (Summary == null)
+        {
+            return;
+        }
+
+        var existing = Summary.Reactions.FirstOrDefault(x => x.Kind == reaction.Kind);
+        if (existing == null)
+        {
+            Summary.Reactions.Add(reaction);
+            return;
+        }
+
+        existing.Count = Math.Max(existing.Count, reaction.Count);
+    }
+
+    private void ApplyRating(RatingSummaryDto rating)
+    {
+        if (Summary == null)
+        {
+            return;
+        }
+
+        if (Summary.Rating.Count < rating.Count)
+        {
+            Summary.Rating = rating;
+        }
     }
 
     private async Task OnComposerSendAsync(ChatComposerSendRequest request)

@@ -1,7 +1,13 @@
 <PageTitle>@PageTitleText</PageTitle>
 <HeadContent>
     <meta name="description" content="@MetaDescription" />
-    <link rel="canonical" href="@CanonicalUrl" />
+    <meta property="og:title" content="@PageTitleText" />
+    <meta property="og:description" content="@MetaDescription" />
+    <link rel="canonical" href="@AbsoluteCanonicalUrl" />
+    @foreach (var language in ArticleAlternateLanguages)
+    {
+        <link rel="alternate" hreflang="@language.LanguageCode" href="@ArticleAlternateUrl(language)" />
+    }
 </HeadContent>
 
 @page "/kb/{ProjectKey}/{LanguageCode}/articles/{Slug}"

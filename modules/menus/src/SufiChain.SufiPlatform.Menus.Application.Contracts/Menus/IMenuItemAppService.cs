@@ -14,4 +14,5 @@ public interface IMenuItemAppService : IApplicationService
     Task DeleteAsync(Guid id);
     Task<MenuItemDto> MoveAsync(Guid id, MoveMenuItemDto input);
     Task<MenuItemDto> ReorderAsync(Guid id, int displayOrder);
+    Task<List<MenuPermissionOptionDto>> GetPermissionOptionsAsync();
 }

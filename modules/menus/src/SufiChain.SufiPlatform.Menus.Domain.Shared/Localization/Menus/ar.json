@@ -148,6 +148,7 @@
     "NoParent": "(المستوى الأعلى)",
     "Parent": "العنصر الأصلي",
     "PermissionName": "اسم الإذن",
+    "PermissionName:None": "بدون إذن",
     "ReorderItem": "إعادة ترتيب العنصر",
     "SearchMenus": "قوائم البحث",
     "Slug": "المعرف",

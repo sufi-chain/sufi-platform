@@ -272,8 +272,39 @@ public class SufiDashboardAppService : SufiApplicationService, IDashboardAppServ
             _ => 30
         };
 
-        var from = days == 0 ? to.Date : to.AddDays(-days);
+        var zone = ResolveDashboardTimeZone();
+        var localNow = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(to, DateTimeKind.Utc), zone);
+        var localFrom = days == 0 ? localNow.Date : localNow.AddDays(-days);
+        var from = TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(localFrom, DateTimeKind.Unspecified), zone);
         return (from, to);
+    }
+
+    private TimeZoneInfo ResolveDashboardTimeZone()
+    {
+        try
+        {
+            var configured = SettingProvider.GetOrNullAsync(SufiChain.SufiPlatform.Settings.TimingSettingNames.TimeZone)
+                .GetAwaiter()
+                .GetResult();
+            if (!string.IsNullOrWhiteSpace(configured)
+                && !string.Equals(configured, "Unspecified", StringComparison.OrdinalIgnoreCase))
+            {
+                return TimeZoneInfo.FindSystemTimeZoneById(configured);
+            }
+        }
+        catch (Exception exception) when (exception is TimeZoneNotFoundException or InvalidTimeZoneException or InvalidOperationException)
+        {
+            // Fall through to Tehran, the platform default clock.
+        }
+
+        try
+        {
+            return TimeZoneInfo.FindSystemTimeZoneById("Asia/Tehran");
+        }
+        catch (TimeZoneNotFoundException)
+        {
+            return TimeZoneInfo.FindSystemTimeZoneById("Iran Standard Time");
+        }
     }
 
     private string BuildCacheKey(DateTime fromUtc, DateTime toUtc, IReadOnlyList<string> visibleModules)

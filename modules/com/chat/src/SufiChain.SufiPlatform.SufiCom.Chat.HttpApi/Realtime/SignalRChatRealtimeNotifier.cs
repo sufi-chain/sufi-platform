@@ -34,13 +34,19 @@ public class SignalRChatRealtimeNotifier : IChatRealtimeNotifier, ITransientDepe
     /// </summary>
     public virtual Task NotifyMessageSentAsync(ChatMessageDto message)
     {
-        var group = message.IsInternal
-            ? ChatRealtimeGroups.OperatorSession(message.SessionId)
-            : ChatRealtimeGroups.Session(message.SessionId);
+        if (message.IsInternal)
+        {
+            return HubContext.Clients
+                .Group(ChatRealtimeGroups.OperatorSession(message.SessionId))
+                .MessageReceived(message);
+        }
 
-        return HubContext.Clients
-            .Group(group)
-            .MessageReceived(message);
+        // Visitor widgets join the public session group. The operator console also joins
+        // the operator-only group for typing and notes. Deliver public messages to both
+        // so a missed session-group join still updates the operator transcript (HDL-15).
+        return Task.WhenAll(
+            HubContext.Clients.Group(ChatRealtimeGroups.Session(message.SessionId)).MessageReceived(message),
+            HubContext.Clients.Group(ChatRealtimeGroups.OperatorSession(message.SessionId)).MessageReceived(message));
     }
 
     public virtual Task NotifySessionUpdatedAsync(ChatSessionDto session)

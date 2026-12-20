@@ -54,4 +54,12 @@ public class FormDefinitionController : SufiControllerBase, IFormDefinitionAppSe
     [HttpPost("{id:guid}/unpublish")]
     public virtual Task<FormDefinitionDto> UnpublishAsync(Guid id)
         => _service.UnpublishAsync(id);
+
+    [HttpGet("{id:guid}/export")]
+    public virtual Task<CreateUpdateFormDefinitionDto> ExportDefinitionAsync(Guid id)
+        => _service.ExportDefinitionAsync(id);
+
+    [HttpPost("import")]
+    public virtual Task<FormDefinitionDto> ImportDefinitionAsync([FromBody] CreateUpdateFormDefinitionDto input)
+        => _service.ImportDefinitionAsync(input);
 }

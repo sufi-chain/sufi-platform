@@ -38,7 +38,7 @@ public class InternalNoteRealtimeIsolationTests
     }
 
     [Fact]
-    public async Task A_visitor_visible_reply_keeps_using_the_public_session_group()
+    public async Task A_visitor_visible_reply_reaches_the_public_and_operator_session_groups()
     {
         var sessionId = Guid.NewGuid();
         var (notifier, clients, publicClient, operatorClient) = CreateNotifier(sessionId);
@@ -46,9 +46,9 @@ public class InternalNoteRealtimeIsolationTests
         await notifier.NotifyMessageSentAsync(Message(sessionId, isInternal: false));
 
         await publicClient.Received(1).MessageReceived(Arg.Any<ChatMessageDto>());
-        await operatorClient.DidNotReceive().MessageReceived(Arg.Any<ChatMessageDto>());
+        await operatorClient.Received(1).MessageReceived(Arg.Any<ChatMessageDto>());
         clients.Received(1).Group(ChatRealtimeGroups.Session(sessionId));
-        clients.DidNotReceive().Group(ChatRealtimeGroups.OperatorSession(sessionId));
+        clients.Received(1).Group(ChatRealtimeGroups.OperatorSession(sessionId));
     }
 
     [Fact]

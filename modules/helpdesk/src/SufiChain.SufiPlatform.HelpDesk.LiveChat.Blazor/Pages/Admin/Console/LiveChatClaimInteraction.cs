@@ -14,5 +14,7 @@ public static class LiveChatClaimInteraction
         exception is JSDisconnectedException
             or JSException
             or InvalidOperationException
+            or InvalidCastException
+            or ArgumentException
             or ObjectDisposedException;
 }

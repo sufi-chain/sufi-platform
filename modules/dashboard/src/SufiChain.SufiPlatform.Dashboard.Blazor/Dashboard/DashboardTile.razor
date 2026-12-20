@@ -104,8 +104,20 @@
 
     [Parameter] public DateTime ToUtc { get; set; }
 
-    private static string WindowText(DateTime value) =>
-        value.ToUniversalTime().ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+    [Inject] private SufiChain.SufiPlatform.UI.Blazor.Timing.IUserTimeZoneDisplay TimeZoneDisplay { get; set; } = default!;
+
+    private string WindowText(DateTime value)
+    {
+        try
+        {
+            var zone = TimeZoneDisplay.GetAsync().GetAwaiter().GetResult();
+            return SufiChain.SufiPlatform.UI.Blazor.Timing.UserTimeZoneDisplay.Format(value, "yyyy-MM-dd HH:mm", zone);
+        }
+        catch
+        {
+            return value.ToUniversalTime().ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+        }
+    }
 
     private string TitleId => $"sb-dashboard-tile-{Module.Module}";
 

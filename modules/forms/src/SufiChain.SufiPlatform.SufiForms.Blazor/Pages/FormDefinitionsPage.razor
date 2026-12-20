@@ -5,6 +5,7 @@
 @using SufiChain.SufiPlatform.SufiForms.Enums
 @using SufiChain.SufiPlatform.SufiForms.Forms.Dtos
 @using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Forms
 
 <SufiPageToolbar>
     @if (HasCreatePermission)
@@ -18,6 +19,13 @@
         <StartIcon><SbIcon Name="refresh" /></StartIcon>
         <ChildContent>@L["Refresh"]</ChildContent>
     </SbButton>
+    @if (HasCreatePermission)
+    {
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => IsImportDefinitionOpen = true)">
+            <StartIcon><SbIcon Name="upload" /></StartIcon>
+            <ChildContent>@L["Forms.ImportDefinition"]</ChildContent>
+        </SbButton>
+    }
 </SufiPageToolbar>
 
 <SbCard>
@@ -47,6 +55,11 @@
                             <SbTooltip Text="@L["Forms.Records"]">
                                 <SbIconButton Size="SbSize.Sm" AriaLabel="@L["Forms.Records"]" OnClick="@(() => NavigateToRecords(cellContext.Item))">
                                     <Icon><SbIcon Name="table" /></Icon>
+                                </SbIconButton>
+                            </SbTooltip>
+                            <SbTooltip Text="@L["Forms.ExportDefinition"]">
+                                <SbIconButton Size="SbSize.Sm" AriaLabel="@L["Forms.ExportDefinition"]" OnClick="@(() => ExportDefinitionAsync(cellContext.Item))">
+                                    <Icon><SbIcon Name="download" /></Icon>
                                 </SbIconButton>
                             </SbTooltip>
                             @if (HasEditPermission)
@@ -177,3 +190,15 @@
         }
     </ChildContent>
 </SbConfirmDialog>
+
+<SbDialog @bind-Open="IsImportDefinitionOpen" Title="@L["Forms.ImportDefinition"]" Size="SbDialogSize.Md">
+    <ChildContent>
+        <SbStack Gap="2">
+            <SbText Color="SbColor.Muted">@L["Forms.ImportDefinitionHint"]</SbText>
+            <InputFile OnChange="@OnImportDefinitionFileAsync" accept=".json,application/json" />
+        </SbStack>
+    </ChildContent>
+    <Footer>
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => IsImportDefinitionOpen = false)">@L["Cancel"]</SbButton>
+    </Footer>
+</SbDialog>

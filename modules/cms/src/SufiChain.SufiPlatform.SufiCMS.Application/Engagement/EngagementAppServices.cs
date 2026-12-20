@@ -174,6 +174,11 @@ public class PublicEngagementAppService : SufiApplicationService, IPublicEngagem
         var occurredAt = Clock.Now;
         var eventId = GuidGenerator.Create();
 
+        // React/rate refresh the summary on the same request. Event-driven stamp
+        // bumps can land after that read, so invalidate the engagement cache now.
+        await StampService.BumpAsync(CurrentTenant.Id, CMSCacheBuckets.Engagement(pageId));
+        await Cache.RemoveAsync($"{CurrentTenant.Id?.ToString("N") ?? "host"}:{CMSCacheBuckets.Engagement(pageId)}");
+
         await DistributedEventBus.PublishAsync(new SufiCMSContentChangedEto
         {
             Id = eventId,

@@ -9,9 +9,11 @@ public class UpdateEmailSettingsDto
     public string? DefaultFromDisplayName { get; set; }
     
     [Required]
+    [Display(Name = "SmtpHost")]
     public string SmtpHost { get; set; } = string.Empty;
     
     [Range(1, 65535)]
+    [Display(Name = "SmtpPort")]
     public int SmtpPort { get; set; } = 587;
     
     public bool SmtpEnableSsl { get; set; } = true;

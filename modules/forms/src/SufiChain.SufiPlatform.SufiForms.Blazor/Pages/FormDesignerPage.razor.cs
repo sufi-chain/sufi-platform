@@ -25,6 +25,9 @@ public partial class FormDesignerPage : SufiFormsComponentBase
     protected bool IsPublishing { get; set; }
     protected bool HasPublishPermission { get; set; }
 
+    protected string PublicSubmitUrl =>
+        NavigationManager.BaseUri.TrimEnd('/') + "/forms/" + Uri.EscapeDataString(Definition?.Key ?? string.Empty);
+
     protected FormFieldType[] AllFieldTypes { get; } = Enum.GetValues<FormFieldType>();
 
     protected string FieldDialogTitle => IsEditingExistingField

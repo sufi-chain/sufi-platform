@@ -64,6 +64,7 @@ public partial class Tenants : TenantsComponentBase
         {
             await RefreshGridAsync();
             _showInitialSkeleton = false;
+            await InvokeAsync(StateHasChanged);
         }
     }
 

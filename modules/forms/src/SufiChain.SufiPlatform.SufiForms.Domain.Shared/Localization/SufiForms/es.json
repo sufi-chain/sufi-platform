@@ -410,6 +410,14 @@
     "SufiForms:ImportFileNotFound": "No se encontró el archivo de origen de la importación.",
     "Forms.FormNotFound": "No se encontró el formulario.",
     "Forms.FormNotOpenToPublic": "Este formulario no está abierto al público.",
-    "Forms.PublicSubmitOffWarning": "Los visitantes anónimos no pueden enviar este formulario hasta que se active el envío público."
+    "Forms.PublicSubmitOffWarning": "Los visitantes anónimos no pueden enviar este formulario hasta que se active el envío público.",
+    "Forms.PublicSubmitUrl": "URL pública del formulario",
+    "Forms.PublicForm": "Formulario público",
+    "Forms.ImportDefinition": "Importar definición",
+    "Forms.ExportDefinition": "Exportar definición",
+    "Forms.ImportDefinitionHint": "Elija un JSON de definición de formulario exportado desde esta lista.",
+    "Forms.ImportDefinitionInvalid": "El archivo seleccionado no es una definición de formulario válida.",
+    "Forms.ImportDefinitionSucceeded": "Se importó la definición del formulario.",
+    "Forms.OpenChatSession": "Abrir sesión de chat"
   }
 }

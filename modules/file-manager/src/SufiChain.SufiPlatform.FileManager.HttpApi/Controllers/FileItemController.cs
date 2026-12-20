@@ -580,6 +580,10 @@ public class FileItemController : SufiControllerBase, IFileItemAppService
     }
 
     [NonAction]
+    Task<FileItemDto> IFileItemAppService.UploadForIntegrationAsync(UploadFileInput input)
+        => _fileItemAppService.UploadForIntegrationAsync(input);
+
+    [NonAction]
     Task<FileItemDto> IFileItemAppService.UploadStreamAsync(UploadFileStreamInput input)
         => _fileItemAppService.UploadStreamAsync(input);
 

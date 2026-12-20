@@ -62,6 +62,7 @@
     "Icon": "Icon",
     "CssClass": "CSS class",
     "PermissionName": "Permission name",
+    "PermissionName:None": "No permission",
     "ComponentName": "Component name",
     "IsVisible": "Visible",
     "Parent": "Parent item",

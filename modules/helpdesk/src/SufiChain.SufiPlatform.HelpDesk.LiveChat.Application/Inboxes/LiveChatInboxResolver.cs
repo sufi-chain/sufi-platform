@@ -88,7 +88,7 @@ public class LiveChatInboxResolver : ILiveChatInboxResolver, ITransientDependenc
             AllowAiToOperatorHandoff = inbox.AllowAiToOperatorHandoff,
             AllowCreateTicket = inbox.AllowCreateTicket,
             AutoCreateTicketOnClose = inbox.AutoCreateTicketOnClose,
-            PostCloseRatingEnabled = inbox.WidgetOptions?.PostCloseRatingEnabled ?? false,
+            PostCloseRatingEnabled = inbox.WidgetOptions?.PostCloseRatingEnabled ?? true,
             AllowedOrigins = inbox.AllowedOrigins,
             AllowComposerEmoji = resolved.AllowEmoji,
             AllowComposerAudio = resolved.AllowAudio,

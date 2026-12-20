@@ -332,6 +332,7 @@
     "LiveChat:IntakeRequired": "This question needs an answer.",
     "LiveChat:IntakeAnswers": "Intake answers",
     "LiveChat:FormRecord": "Form record",
-    "LiveChat:VisitorLanguage": "Visitor language"
+    "LiveChat:VisitorLanguage": "Visitor language",
+    "LiveChat:RestoringSession": "Restoring the conversation…"
   }
 }

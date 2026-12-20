@@ -1,9 +1,22 @@
 @page "/kb"
 @page "/kb/{ProjectKey}"
 @page "/kb/{ProjectKey}/{LanguageCode}"
+@page "/{Culture}/kb"
+@page "/{Culture}/kb/{ProjectKey}"
+@page "/{Culture}/kb/{ProjectKey}/{LanguageCode}"
 @inherits KnowledgeBasePublicComponentBase
 
 <PageTitle>@HomeTitle</PageTitle>
+<HeadContent>
+    <meta name="description" content="@HomeDescription" />
+    <meta property="og:title" content="@HomeTitle" />
+    <meta property="og:description" content="@HomeDescription" />
+    <link rel="canonical" href="@HomeCanonicalUrl" />
+    @foreach (var language in HomeAlternateLanguages)
+    {
+        <link rel="alternate" hreflang="@language" href="@HomeAlternateUrl(language)" />
+    }
+</HeadContent>
 
 <div class="kb-public kb-public-home" dir="@TextDirection">
     @if (_emptyCatalog)

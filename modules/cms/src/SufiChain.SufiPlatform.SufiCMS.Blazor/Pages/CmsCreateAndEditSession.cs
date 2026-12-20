@@ -16,6 +16,15 @@ public sealed class CmsCreateAndEditSession
 
     public Guid? NavigatedTo { get; private set; }
 
+    public void Reset()
+    {
+        CreatedId = null;
+        DialogOpen = true;
+        CreateCount = 0;
+        OpenError = null;
+        NavigatedTo = null;
+    }
+
     public async Task CompleteAsync(Func<Task<Guid>> create, Func<Guid, Task> navigate)
     {
         if (CreatedId is Guid existing)

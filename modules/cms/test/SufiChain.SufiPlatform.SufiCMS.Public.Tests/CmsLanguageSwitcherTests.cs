@@ -166,6 +166,10 @@ public class CmsLanguageSwitcherTests
         // sufi-chain#359 "/en returns 404": the route matcher yields the culture, and the prefix resolver serves
         // the enabled default culture instead of rejecting it.
         CMSRouteMatcher.TryMatch("/en/p/about", out var route).ShouldBeTrue();
+        CMSRouteMatcher.TryMatch("/contact", out var contact).ShouldBeTrue();
+        contact.Slug.ShouldBe("contact");
+        CMSRouteMatcher.TryMatch("/fa/contact", out var faContact).ShouldBeTrue();
+        faContact.Slug.ShouldBe("contact");
         route.Kind.ShouldBe(CmsRouteKind.Page);
         route.Slug.ShouldBe("about");
         route.Culture.ShouldBe("en");

@@ -974,7 +974,12 @@ public class PublicKnowledgeBaseAccessTests
             var currentUser = Substitute.For<ICurrentUser>();
             currentUser.IsAuthenticated.Returns(true);
             CurrentUser = currentUser;
-            Categories = new KBPublicCategoryAppService(_projectRepository, _articleRepository, Menus);
+            Categories = new KBPublicCategoryAppService(
+                _projectRepository,
+                _articleRepository,
+                Menus,
+                Substitute.For<IMenuRepository>(),
+                Substitute.For<IMenuItemRepository>());
             Projects = new KBProjectAppService(_projectRepository, assignments, mapper);
             _versionRepository.FindByVersionNumberAsync(
                     Arg.Any<Guid>(),

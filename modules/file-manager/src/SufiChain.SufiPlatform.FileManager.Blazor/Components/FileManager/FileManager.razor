@@ -1041,20 +1041,21 @@
             return null;
         }
 
-        // Prefer CurrentPath — it is updated synchronously in NavigateTo, unlike
-        // Contents.CurrentFolder which still reflects the previous folder until refresh completes.
-        var firstSegment = _state.CurrentPath.Split('/', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
-        if (!string.IsNullOrWhiteSpace(firstSegment))
-        {
-            return firstSegment;
-        }
-
+        // Prefer the folder's registered structure. A newly created folder name is not a
+        // structure key, so using the first path segment made uploads fail with
+        // File structure '<folder>' not found (FM-16).
         var currentFolder = _state.Contents?.CurrentFolder;
         if (currentFolder != null &&
             currentFolder.Id == _state.CurrentFolderId &&
             !string.IsNullOrWhiteSpace(currentFolder.StructureKey))
         {
             return currentFolder.StructureKey;
+        }
+
+        var firstSegment = _state.CurrentPath.Split('/', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+        if (!string.IsNullOrWhiteSpace(firstSegment))
+        {
+            return firstSegment;
         }
 
         return null;

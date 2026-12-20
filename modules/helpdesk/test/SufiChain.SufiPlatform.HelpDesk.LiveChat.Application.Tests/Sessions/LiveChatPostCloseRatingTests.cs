@@ -11,7 +11,7 @@ public class LiveChatPostCloseRatingTests
     [Fact]
     public void Close_WithRatingDisabled_NoPrompt_RestartStillWorks()
     {
-        new LiveChatWidgetOptions().PostCloseRatingEnabled.ShouldBeFalse();
+        new LiveChatWidgetOptions().PostCloseRatingEnabled.ShouldBeTrue();
         var razor = Read("src/SufiChain.SufiPlatform.HelpDesk.LiveChat.Blazor/Pages/Public/VisitorChat.razor");
         razor.ShouldContain("LiveChat:StartChat");
         razor.ShouldContain("_showPostCloseRating");

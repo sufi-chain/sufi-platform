@@ -181,6 +181,27 @@ public class FormDefinitionAppService : SufiApplicationService, IFormDefinitionA
         return MapToDto(definition);
     }
 
+    public virtual async Task<CreateUpdateFormDefinitionDto> ExportDefinitionAsync(Guid id)
+    {
+        var definition = await GetAsync(id);
+        return new CreateUpdateFormDefinitionDto
+        {
+            Key = definition.Key,
+            Name = definition.Name,
+            DisplayName = definition.DisplayName,
+            Description = definition.Description,
+            TagScope = definition.TagScope,
+            IsActive = definition.IsActive,
+            AllowAnonymousPublic = definition.AllowAnonymousPublic,
+            Fields = definition.Fields.Select(CreateUpdateFormFieldDto.From).ToList(),
+            Pages = definition.Pages.Select(CreateUpdateFormPageDto.From).ToList()
+        };
+    }
+
+    [Authorize(SufiFormsPermissions.Forms.Create)]
+    public virtual Task<FormDefinitionDto> ImportDefinitionAsync(CreateUpdateFormDefinitionDto input)
+        => CreateAsync(input);
+
     // ── Mapping helpers ─────────────────────────────────────────
 
     protected virtual FormDefinitionDto MapToDto(FormDefinition entity) =>

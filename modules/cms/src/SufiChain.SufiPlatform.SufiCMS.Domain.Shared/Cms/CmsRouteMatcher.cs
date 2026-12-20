@@ -121,6 +121,9 @@ public static class CMSRouteMatcher
             case 1 when Is(segments[0], "search"):
                 route = new CmsRoute(CmsRouteKind.Search, culture, null);
                 return true;
+            case 1 when Is(segments[0], "contact"):
+                route = new CmsRoute(CmsRouteKind.Page, culture, "contact");
+                return true;
             case 2 when Is(segments[0], "p"):
                 route = new CmsRoute(CmsRouteKind.Page, culture, segments[1]);
                 return true;

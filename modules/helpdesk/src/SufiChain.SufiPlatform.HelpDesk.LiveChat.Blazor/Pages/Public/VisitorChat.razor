@@ -209,6 +209,12 @@
                 </SbStack>
             </div>
         }
+        else if (!_storedSessionRestoreCompleted)
+        {
+            <div class="livechat-visitor-shell__start">
+                <SbText Color="SbColor.Muted">@L["LiveChat:RestoringSession"]</SbText>
+            </div>
+        }
         else if (_session is null)
         {
             <div class="livechat-visitor-shell__start">
