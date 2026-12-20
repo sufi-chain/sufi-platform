@@ -11,7 +11,7 @@
 </SufiPageToolbar>
 
 <div class="user-editor">
-	<SbForm Class="user-editor__form" Model="@FormModel" OnValidSubmit="SaveAsync">
+	<SbForm Class="user-editor__form" Model="@FormModel" OnValidSubmit="SaveAsync" ShowValidationSummary="false">
 		<ChildContent>
 			<div class="user-editor__body">
 				@if (!_ready && !_loadFailed)
@@ -33,7 +33,6 @@
 											<SbTextField @bind-Value="Editor.UserName"
 														 Label="@L["Username"]"
 														 Required="true" />
-											<ValidationMessage For="@(() => Editor.UserName)" />
 											@if (_userNameError is not null)
 											{
 												<SbText Color="SbColor.Danger">@_userNameError</SbText>
@@ -58,7 +57,6 @@
 															 Type="password"
 															 AutoComplete="new-password"
 															 Required="true" />
-												<ValidationMessage For="@(() => _createModel.Password)" />
 												@if (_passwordError is not null)
 												{
 													<SbText Color="SbColor.Danger">@_passwordError</SbText>
@@ -69,7 +67,6 @@
 														 Label="@L["Email"]"
 														 Type="email"
 														 Required="true" />
-											<ValidationMessage For="@(() => Editor.Email)" />
 											@if (_emailError is not null)
 											{
 												<SbText Color="SbColor.Danger">@_emailError</SbText>

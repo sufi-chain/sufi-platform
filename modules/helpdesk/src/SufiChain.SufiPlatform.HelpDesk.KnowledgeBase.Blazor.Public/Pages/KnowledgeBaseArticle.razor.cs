@@ -50,9 +50,22 @@ public partial class KnowledgeBaseArticle : KnowledgeBasePublicComponentBase
     private string EffectiveLanguageCode => _article?.LanguageCode ?? LanguageCode;
     private string TextDirection => _project?.Languages.FirstOrDefault(x => x.LanguageCode == EffectiveLanguageCode)?.Direction == LanguageDirection.RTL ? "rtl" : "ltr";
     private int ReadingMinutes => Math.Max(1, GetReadableText(_article).Split(' ', StringSplitOptions.RemoveEmptyEntries).Length / 220);
-    private string PageTitleText => _article == null ? L["KnowledgeBase"] : $"{_article.Title} - {_project?.Name}";
-    private string MetaDescription => _article == null ? string.Empty : BuildMetaDescription(GetReadableText(_article));
+    private string PageTitleText => _article == null
+        ? L["KnowledgeBase"]
+        : $"{_article.Title} - {KnowledgeBaseHome.LocalizedPublicText(_project?.Name, EffectiveLanguageCode, L["KnowledgeBase"].Value)}";
+    private string MetaDescription => _article == null
+        ? string.Empty
+        : KnowledgeBaseHome.LocalizedPublicText(BuildMetaDescription(GetReadableText(_article)), EffectiveLanguageCode, _article.Title);
+    private IEnumerable<KBPublicArticleLanguageDto> ArticleAlternateLanguages =>
+        _article?.Languages.Count > 0
+            ? _article.Languages
+            : string.IsNullOrWhiteSpace(LanguageCode)
+                ? []
+                : [new KBPublicArticleLanguageDto { LanguageCode = LanguageCode, Slug = Slug }];
+    private string ArticleAlternateUrl(KBPublicArticleLanguageDto language) =>
+        NavigationManager.ToAbsoluteUri($"/kb/{_project?.Slug ?? ProjectKey}/{language.LanguageCode}/articles/{language.Slug}").ToString();
     private string CanonicalUrl => $"/kb/{_project?.Slug}/{LanguageCode}/articles/{Slug}";
+    private string AbsoluteCanonicalUrl => NavigationManager.ToAbsoluteUri(CanonicalUrl).ToString();
 
     protected override async Task OnParametersSetAsync()
     {

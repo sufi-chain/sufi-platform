@@ -215,7 +215,7 @@ public class FormRecordImportJob : AsyncBackgroundJob<FormRecordImportJobArgs>, 
 
     private async Task<Guid> UploadErrorReportAsync(FormDataJob job, string report)
     {
-        var uploaded = await FileItemAppService.UploadAsync(new UploadFileInput
+        var uploaded = await FileItemAppService.UploadForIntegrationAsync(new UploadFileInput
         {
             FileName = $"{job.FormKey}-import-errors-{Clock.Now:yyyyMMddHHmmss}.txt",
             Content = Encoding.UTF8.GetBytes(report),

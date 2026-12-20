@@ -4,9 +4,9 @@
 
   "texts": {
 
-    "HelpDesk": "Gestión de servicios y flujo de trabajo",
+    "HelpDesk": "Atención al cliente",
 
-    "Menu:HelpDesk": "Gestión de servicios y flujo de trabajo",
+    "Menu:HelpDesk": "Atención al cliente",
 
     "HelpDeskProjects": "Proyectos de gestión de servicios y flujo de trabajo",
 
@@ -22,7 +22,7 @@
 
     "TagModule": "Módulo",
 
-    "Permission:SufiHelpDesk": "Gestión de servicios y flujo de trabajo",
+    "Permission:SufiHelpDesk": "Atención al cliente",
 
     "Permission:SufiHelpDesk.Tags": "Gestión de etiquetas",
 
@@ -414,7 +414,7 @@
     "Feature:SufiHelpDesk.Usage.MaxKbArticles": "Máximo de artículos",
     "Feature:SufiHelpDesk.Usage.MaxKbStorageMb": "Almacenamiento de conocimiento (MB)",
     "Permission:SufiHelpDesk.Settings": "Ajustes de gestión de servicios y flujo de trabajo",
-    "Settings:HelpDesk": "Gestión de servicios y flujo de trabajo",
+    "Settings:HelpDesk": "Atención al cliente",
     "Settings:HelpDesk:Hint": "Valores de tickets y chat en vivo. Las respuestas preparadas siguen en su página.",
     "Settings:HelpDesk:GroupTickets": "Tickets",
     "Settings:HelpDesk:GroupLiveChat": "Chat en vivo",

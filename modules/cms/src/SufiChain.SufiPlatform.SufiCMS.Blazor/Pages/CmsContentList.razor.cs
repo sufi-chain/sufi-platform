@@ -71,7 +71,7 @@ public partial class CmsContentList : CMSComponentBase
     protected string? WriteError { get; set; }
 
     private Guid? _createdId;
-    private readonly CmsCreateAndEditSession _createSession = new();
+    private CmsCreateAndEditSession _createSession = new();
     private CmsHooshvareConversation? _wizardConversation;
 
     protected string WizardHooshvareKey =>
@@ -245,6 +245,7 @@ public partial class CmsContentList : CMSComponentBase
         CreateBrief = null;
         WriteError = null;
         _createdId = null;
+        _createSession.Reset();
         _wizardConversation = null;
         IsCreateOpen = true;
     }
@@ -300,6 +301,7 @@ public partial class CmsContentList : CMSComponentBase
 
     protected async Task CreateOrOpenAsync()
     {
+        EnsureCreateSlug();
         if (!HasCreateIdentity())
         {
             await Message.WarnAsync(L["CmsPages:TitleAndSlugRequired"]);
@@ -422,6 +424,17 @@ public partial class CmsContentList : CMSComponentBase
 
     private bool HasCreateIdentity() =>
         !string.IsNullOrWhiteSpace(NewPage.Title) && !string.IsNullOrWhiteSpace(NewPage.Slug);
+
+    private void EnsureCreateSlug()
+    {
+        CancelSlugDebounce();
+        if (_newPageSlug.Edited || !string.IsNullOrWhiteSpace(NewPage.Slug) || string.IsNullOrWhiteSpace(NewPage.Title))
+        {
+            return;
+        }
+
+        NewPage.Slug = CmsUi.Slugify(NewPage.Title);
+    }
 
     private async Task<Guid> EnsureCreatedAsync()
     {
@@ -565,6 +578,7 @@ public partial class CmsContentList : CMSComponentBase
 
     protected async Task CreateAsync()
     {
+        EnsureCreateSlug();
         if (string.IsNullOrWhiteSpace(NewPage.Title) || string.IsNullOrWhiteSpace(NewPage.Slug))
         {
             await Message.WarnAsync(L["CmsPages:TitleAndSlugRequired"]);

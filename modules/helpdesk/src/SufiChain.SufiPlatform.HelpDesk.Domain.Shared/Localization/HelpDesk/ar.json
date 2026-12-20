@@ -1,8 +1,8 @@
 {
   "culture": "ar",
   "texts": {
-    "HelpDesk": "إدارة الخدمات وسير العمل",
-    "Menu:HelpDesk": "إدارة الخدمات وسير العمل",
+    "HelpDesk": "دعم العملاء",
+    "Menu:HelpDesk": "دعم العملاء",
     "HelpDeskProjects": "مشاريع إدارة الخدمات وسير العمل",
     "Menu:HelpDeskProjects": "المشاريع",
     "Tags": "الوسوم",
@@ -10,7 +10,7 @@
     "TagName": "الاسم",
     "TagColor": "اللون",
     "TagModule": "الوحدة",
-    "Permission:SufiHelpDesk": "إدارة الخدمات وسير العمل",
+    "Permission:SufiHelpDesk": "دعم العملاء",
     "Permission:SufiHelpDesk.Tags": "إدارة الوسوم",
     "Permission:SufiHelpDesk.Tags.Create": "إنشاء وسوم",
     "Permission:SufiHelpDesk.Tags.Edit": "تعديل الوسوم",
@@ -240,7 +240,7 @@
     "Feature:SufiHelpDesk.Usage.MaxKbArticles": "الحد الأقصى للمقالات",
     "Feature:SufiHelpDesk.Usage.MaxKbStorageMb": "تخزين المعرفة (ميغابايت)",
     "Permission:SufiHelpDesk.Settings": "إعدادات إدارة الخدمات وسير العمل",
-    "Settings:HelpDesk": "إدارة الخدمات وسير العمل",
+    "Settings:HelpDesk": "دعم العملاء",
     "Settings:HelpDesk:Hint": "إعدادات التذاكر والدردشة. الردود الجاهزة تبقى في صفحتها.",
     "Settings:HelpDesk:GroupTickets": "التذاكر",
     "Settings:HelpDesk:GroupLiveChat": "الدردشة المباشرة",

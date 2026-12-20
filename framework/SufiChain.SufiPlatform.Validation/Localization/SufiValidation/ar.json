@@ -57,6 +57,8 @@
     "Field:RoleName": "اسم الدور",
     "Field:TenantName": "اسم المستأجر",
     "Field:AdminEmailAddress": "بريد المدير الإلكتروني",
-    "Field:AdminPassword": "كلمة مرور المدير"
+    "Field:AdminPassword": "كلمة مرور المدير",
+    "SmtpHost": "مضيف SMTP",
+    "SmtpPort": "منفذ SMTP"
   }
 }

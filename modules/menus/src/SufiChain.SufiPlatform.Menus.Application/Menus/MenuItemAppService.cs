@@ -6,6 +6,7 @@ using SufiChain.SufiPlatform.Menus.Features;
 using SufiChain.SufiPlatform.Menus.Permissions;
 using Volo.Abp;
 using Volo.Abp.Caching;
+using Volo.Abp.Localization;
 using SufiChain.SufiPlatform.Application.Services;
 using SufiChain.SufiPlatform.Data;
 using SufiChain.SufiPlatform.Features;
@@ -23,6 +24,7 @@ public class MenuItemAppService : SufiApplicationService, IMenuItemAppService
     private readonly IDistributedCache<MenuCacheItem> _menuCache;
     private readonly MenuLabelLocalization _labels;
     private readonly MenuBusinessLocalizationService _businessLocalization;
+    private readonly Volo.Abp.Authorization.Permissions.IPermissionDefinitionManager _permissionDefinitionManager;
 
     public MenuItemAppService(
         IMenuRepository menuRepository,
@@ -31,7 +33,8 @@ public class MenuItemAppService : SufiApplicationService, IMenuItemAppService
         IDistributedCache<MenuTreeCacheItem> treeCache,
         IDistributedCache<MenuCacheItem> menuCache,
         MenuLabelLocalization labels,
-        MenuBusinessLocalizationService businessLocalization)
+        MenuBusinessLocalizationService businessLocalization,
+        Volo.Abp.Authorization.Permissions.IPermissionDefinitionManager permissionDefinitionManager)
     {
         _menuRepository = menuRepository;
         _menuItemRepository = menuItemRepository;
@@ -40,6 +43,27 @@ public class MenuItemAppService : SufiApplicationService, IMenuItemAppService
         _menuCache = menuCache;
         _labels = labels;
         _businessLocalization = businessLocalization;
+        _permissionDefinitionManager = permissionDefinitionManager;
+    }
+
+    public virtual async Task<List<MenuPermissionOptionDto>> GetPermissionOptionsAsync()
+    {
+        var options = new List<MenuPermissionOptionDto>();
+        foreach (var group in await _permissionDefinitionManager.GetGroupsAsync())
+        {
+            foreach (var permission in group.GetPermissionsWithChildren())
+            {
+                options.Add(new MenuPermissionOptionDto
+                {
+                    Name = permission.Name,
+                    DisplayName = permission.DisplayName?.Localize(StringLocalizerFactory) ?? permission.Name
+                });
+            }
+        }
+
+        return options
+            .OrderBy(option => option.DisplayName, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
     }
 
     public virtual async Task<MenuItemDto> GetAsync(Guid id)

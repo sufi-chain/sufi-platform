@@ -141,6 +141,7 @@
     "Icon": "آیکون",
     "CssClass": "کلاس CSS",
     "PermissionName": "نام مجوز",
+    "PermissionName:None": "بدون مجوز",
     "ComponentName": "نام جزء",
     "IsVisible": "نمایان بودن",
     "Parent": "آیتم والد",

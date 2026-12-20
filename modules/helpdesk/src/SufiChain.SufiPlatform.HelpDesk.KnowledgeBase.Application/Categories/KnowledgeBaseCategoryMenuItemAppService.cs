@@ -30,8 +30,9 @@ public class KnowledgeBaseCategoryMenuItemAppService : MenuItemAppService
         IDistributedCache<MenuCacheItem> menuCache,
         MenuLabelLocalization labels,
         MenuBusinessLocalizationService businessLocalization,
-        IStringLocalizer<KnowledgeBaseResource> localizer)
-        : base(menuRepository, menuItemRepository, menuManager, treeCache, menuCache, labels, businessLocalization)
+        IStringLocalizer<KnowledgeBaseResource> localizer,
+        Volo.Abp.Authorization.Permissions.IPermissionDefinitionManager permissionDefinitionManager)
+        : base(menuRepository, menuItemRepository, menuManager, treeCache, menuCache, labels, businessLocalization, permissionDefinitionManager)
     {
         _menus = menuRepository;
         _items = menuItemRepository;

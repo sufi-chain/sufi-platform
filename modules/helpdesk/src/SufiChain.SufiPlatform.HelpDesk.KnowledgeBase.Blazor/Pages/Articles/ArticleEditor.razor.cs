@@ -5,6 +5,7 @@ using Microsoft.JSInterop;
 using SufiChain.SufiPlatform.HelpDesk;
 using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase;
 using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Articles;
+using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Categories;
 using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Permissions;
 using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Projects;
 using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.AI;
@@ -80,11 +81,8 @@ public partial class ArticleEditor : KnowledgeBaseComponentBase, IDisposable, IA
     private IKBProjectAppService ProjectAppService => LazyGetRequiredService(ref _projectAppService);
     private IKBProjectAppService? _projectAppService;
 
-    private IMenuAppService MenuAppService => LazyGetRequiredService(ref _menuAppService);
-    private IMenuAppService? _menuAppService;
-
-    private IMenuItemAppService MenuItemAppService => LazyGetRequiredService(ref _menuItemAppService);
-    private IMenuItemAppService? _menuItemAppService;
+    private IKBPublicCategoryAppService CategoryAppService => LazyGetRequiredService(ref _categoryAppService);
+    private IKBPublicCategoryAppService? _categoryAppService;
 
     private IKBArticleVersionAppService VersionAppService => LazyGetRequiredService(ref _versionAppService);
     private IKBArticleVersionAppService? _versionAppService;
@@ -387,7 +385,7 @@ public partial class ArticleEditor : KnowledgeBaseComponentBase, IDisposable, IA
             _categoryIdText = _article.CategoryId.ToString();
             _visibility = _article.Visibility.ToString();
             _hasPendingPublication = _article.HasPendingPublication;
-            _versions = _article.Versions;
+            await LoadVersionsAsync();
            await LoadArticleTagsAsync();
            await LoadSelectedProjectAsync();
            SyncToolbarActionState();
@@ -545,11 +543,8 @@ public partial class ArticleEditor : KnowledgeBaseComponentBase, IDisposable, IA
 
         try
         {
-            var menu = await MenuAppService.GetByNameAsync(
-                KnowledgeBaseConsts.CategoryMenuContextType,
-                ProjectId.Value,
-                KnowledgeBaseConsts.CategoryMenuName);
-            _categories = Flatten(await MenuItemAppService.GetTreeAsync(new GetMenuTreeInput { MenuId = menu.Id })).ToList();
+            var tree = await CategoryAppService.GetEditorCategoryTreeAsync(ProjectId.Value);
+            _categories = Flatten(tree.Select(ToMenuItem)).ToList();
             _categoryIdText = _categories.FirstOrDefault()?.Id.ToString() ?? string.Empty;
         }
         catch (Exception ex)
@@ -1111,7 +1106,7 @@ public partial class ArticleEditor : KnowledgeBaseComponentBase, IDisposable, IA
                 _languageCode = view.LanguageCode;
                 _hasPendingPublication = view.IsNew ? false : _article.HasPendingPublication;
                  _isNewTranslation = view.IsNew;
-                _versions = _article.Versions;
+                await LoadVersionsAsync();
                 await LoadArticleTagsAsync();
                 SyncToolbarActionState();
             }, LoadingKeys.LoadArticle);
@@ -1225,6 +1220,20 @@ public partial class ArticleEditor : KnowledgeBaseComponentBase, IDisposable, IA
         return EditorAiActionType.Suggest;
     }
 
+    private async Task LoadVersionsAsync()
+    {
+        if (!ArticleId.HasValue || !_canViewHistory)
+        {
+            _versions = _article?.Versions ?? [];
+            return;
+        }
+
+        var page = await VersionAppService.GetVersionsAsync(
+            ArticleId.Value,
+            new PagedAndSortedResultRequestDto { MaxResultCount = 100 });
+        _versions = page.Items;
+    }
+
    private async Task SelectToolAsync(EditorTool tool)
    {
        if (IsToolDisabled(tool))
@@ -1233,6 +1242,10 @@ public partial class ArticleEditor : KnowledgeBaseComponentBase, IDisposable, IA
        }
 
        _activeTool = tool;
+       if (tool == EditorTool.Versions && ArticleId.HasValue && _canViewHistory)
+       {
+           await LoadVersionsAsync();
+       }
 
        await InvokeAsync(StateHasChanged);
    }
@@ -1564,6 +1577,17 @@ public partial class ArticleEditor : KnowledgeBaseComponentBase, IDisposable, IA
             ? string.Empty
             : commitHash[..Math.Min(12, commitHash.Length)];
     }
+
+    private static MenuItemTreeDto ToMenuItem(PublicMenuItemTreeDto item) => new()
+    {
+        Id = item.Id,
+        MenuId = item.MenuId,
+        ParentId = item.ParentId,
+        Name = item.Name,
+        DisplayName = item.DisplayName,
+        Slug = item.Slug,
+        Children = item.Children.Select(ToMenuItem).ToList()
+    };
 
     private static IEnumerable<MenuItemTreeDto> Flatten(IEnumerable<MenuItemTreeDto> items)
     {

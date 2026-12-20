@@ -108,6 +108,12 @@ public class GetMenuItemsInput : PagedAndSortedResultRequestDto
     public bool? IsVisible { get; set; }
 }
 
+public class MenuPermissionOptionDto
+{
+    public string Name { get; set; } = string.Empty;
+    public string DisplayName { get; set; } = string.Empty;
+}
+
 public class GetMenuTreeInput
 {
     public Guid? MenuId { get; set; }

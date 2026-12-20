@@ -6,7 +6,7 @@
     "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase:InvalidEvidenceOffset": "El pasaje debe comenzar en un carácter completo dentro del texto fuente.",
     "KnowledgeBase": "Base de conocimiento",
     "Menu:KnowledgeBase": "Base de conocimiento",
-    "Menu:HelpDesk": "Gestión de servicios y flujo de trabajo",
+    "Menu:HelpDesk": "Atención al cliente",
     "Menu:KBPlatformGuide": "Guía de la plataforma",
     "KBProjects": "Proyectos de KB",
     "KBArticles": "Artículos",

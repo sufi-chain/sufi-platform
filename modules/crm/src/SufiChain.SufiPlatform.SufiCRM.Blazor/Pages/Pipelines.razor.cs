@@ -23,13 +23,10 @@ public partial class Pipelines : CrmDealComponentBase
     private bool _editorOpen;
     private Guid? _editingId;
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    protected override async Task OnInitializedAsync()
     {
-        await base.OnAfterRenderAsync(firstRender);
-        if (firstRender)
-        {
-            await ExecuteWithLoadingAsync(LoadAsync);
-        }
+        await base.OnInitializedAsync();
+        await ExecuteWithLoadingAsync(LoadAsync);
     }
 
     protected virtual async Task LoadAsync()

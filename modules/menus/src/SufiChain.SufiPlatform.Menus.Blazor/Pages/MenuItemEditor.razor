@@ -222,7 +222,15 @@
                         <SbTextField @bind-Value="_model.Icon" Label="@L["Icon"]" dir="ltr" />
                         <SbTextField @bind-Value="_model.CssClass" Label="@L["CssClass"]" dir="ltr" />
                         <SbTextField @bind-Value="_model.ComponentName" Label="@L["ComponentName"]" dir="ltr" />
-                        <SbTextField @bind-Value="_model.PermissionName" Label="@L["PermissionName"]" dir="ltr" />
+                        <SbSimpleSelect TValue="string"
+                                        @bind-Value="PermissionNameValue"
+                                        Label="@L["PermissionName"]">
+                            <SbSelectOption TValue="string" Value="@string.Empty">@L["PermissionName:None"]</SbSelectOption>
+                            @foreach (var permission in _permissionOptions)
+                            {
+                                <SbSelectOption TValue="string" Value="@permission.Name">@permission.DisplayName</SbSelectOption>
+                            }
+                        </SbSimpleSelect>
                         <SbSimpleSelect TValue="MenuItemDisplayType"
                                         @bind-Value="_model.DisplayType"
                                         Label="@L["DisplayType"]">

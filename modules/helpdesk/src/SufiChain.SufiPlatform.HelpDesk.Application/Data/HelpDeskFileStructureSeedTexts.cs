@@ -8,16 +8,16 @@ public static class HelpDeskFileStructureSeedTexts
 
     public static IReadOnlyDictionary<string, string> DisplayName { get; } = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
-        ["fa"] = "پیوست‌های مدیریت خدمات و گردش کار",
-        ["en"] = "Service and Workflow Management attachments",
+        ["fa"] = "پیوست‌های پشتیبانی مشتری",
+        ["en"] = "Customer Support attachments",
         ["ar"] = "مرفقات إدارة الخدمات وسير العمل",
         ["es"] = "Adjuntos de gestión de servicios y flujo de trabajo"
     };
 
     public static IReadOnlyDictionary<string, string> Description { get; } = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
-        ["fa"] = "تصاویر، اسناد و فایل‌های مدیریت خدمات و گردش کار. نظر درخواست پشتیبانی و مقاله پایگاه دانش هر کدام پوشهٔ جدا دارند.",
-        ["en"] = "Service and Workflow Management images, documents, and files. Ticket comments and knowledge base articles each have their own folder.",
+        ["fa"] = "تصاویر، اسناد و فایل‌های پشتیبانی مشتری. نظر درخواست پشتیبانی و مقاله پایگاه دانش هر کدام پوشهٔ جدا دارند.",
+        ["en"] = "Customer Support images, documents, and files. Ticket comments and knowledge base articles each have their own folder.",
         ["ar"] = "صور ومستندات وملفات إدارة الخدمات وسير العمل. تعليقات الطلبات ومقالات قاعدة المعرفة لكل منها مجلد خاص.",
         ["es"] = "Imágenes, documentos y archivos de gestión de servicios y flujo de trabajo. Los comentarios de tickets y los artículos de la base de conocimiento tienen cada uno su carpeta."
     };

@@ -1,0 +1,13 @@
+@page "/forms/{FormKey}"
+@page "/{Culture}/forms/{FormKey}"
+@page "/f/{FormKey}"
+@page "/forms/public/{FormKey}"
+@page "/public/forms/{FormKey}"
+@page "/forms/submit/{FormKey}"
+@inherits SufiFormsPublicComponentBase
+
+<PageTitle>@(_title ?? L["Forms.PublicForm"].Value)</PageTitle>
+
+<div class="sufi-public-form" dir="auto">
+    <SufiDynamicForm FormKey="@FormKey" />
+</div>

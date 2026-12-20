@@ -252,7 +252,8 @@ public class FormRecordAppService : SufiApplicationService, IFormRecordAppServic
             SourceModule = record.SourceModule,
             ExternalReference = record.ExternalReference,
             WorkflowInstanceId = record.WorkflowInstanceId,
-            ChatSessionId = record.ChatSessionId,
+            ChatSessionId = record.ChatSessionId
+                ?? (Guid.TryParse(record.ExternalReference, out var linkedSession) ? linkedSession : null),
             CreationTime = record.CreationTime,
             CreatorId = record.CreatorId,
             LastModificationTime = record.LastModificationTime,

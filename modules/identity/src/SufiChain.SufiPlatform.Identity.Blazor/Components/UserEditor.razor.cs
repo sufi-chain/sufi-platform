@@ -129,12 +129,6 @@ public partial class UserEditor : IdentityComponentBase
             return;
         }
 
-        var context = new Microsoft.AspNetCore.Components.Forms.EditContext(FormModel);
-        if (!context.Validate())
-        {
-            return;
-        }
-
         await SaveAsync();
     }
 
