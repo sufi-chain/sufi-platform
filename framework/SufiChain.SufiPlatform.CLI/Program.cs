@@ -29,6 +29,10 @@ public class Program
             
             config.AddCommand<VersionCommand>("version")
                 .WithDescription("Shows version information.");
+
+            config.AddCommand<UpCommand>("up")
+                .WithDescription("Starts a named local server.")
+                .WithExample("up", "--name", "shop");
         });
         
         return await app.RunAsync(args);
