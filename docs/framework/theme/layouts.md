@@ -57,7 +57,7 @@ Shell pieces: `SufiIconRail`, `SufiExpandPanel`, `SufiDualSidebar` — see [Shel
 
 ## Account layout (external definition)
 
-`AccountLayout` is **not** defined in the SufiTheme repo. At startup, SufiTheme registers:
+`AccountLayout` is defined in Sufi Platform UI (`SufiChain.SufiPlatform.UI.Blazor.Layouts`). At startup, SufiTheme registers:
 
 ```csharp
 SufiLayouts.Account = typeof(AccountLayout); // SufiChain.SufiPlatform.UI.Blazor.Layouts
