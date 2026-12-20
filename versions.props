@@ -12,12 +12,12 @@
 
   <!-- Nedded in Sufi-Abp -->
   <PropertyGroup>
-      <SufiBlazorVersion>0.1.0-beta.14.0.0</SufiBlazorVersion>
+      <SufiBlazorVersion>0.1.0-beta.15.0.0</SufiBlazorVersion>
   </PropertyGroup>
 
   <!-- Nedded in Hosts -->
   <PropertyGroup>
-    <SufiVersion>0.1.0-beta.14.0.0</SufiVersion>
+    <SufiVersion>0.1.0-beta.15.0.0</SufiVersion>
   </PropertyGroup>
 
 
