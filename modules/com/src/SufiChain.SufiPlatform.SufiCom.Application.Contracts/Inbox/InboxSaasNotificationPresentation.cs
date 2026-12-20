@@ -18,9 +18,11 @@ public static class InboxSaasNotificationPresentation
     public const string BodyKeyProperty = "BodyKey";
     public const string TenantNameProperty = "TenantName";
 
-    public const string HostLimitTitlePrefix = "Tenant AI credits exhausted: ";
+    public const string HostLimitTitlePrefix = "Tenant SufiBotCredit exhausted: ";
+    public const string LegacyHostLimitTitlePrefix = "Tenant AI credits exhausted: ";
     public const string HostLimitBodyPrefix = "Tenant ";
-    public const string HostLimitBodySuffix = " has used 100% of its AI credits this period.";
+    public const string HostLimitBodySuffix = " has used 100% of its SufiBotCredit this period.";
+    public const string LegacyHostLimitBodySuffix = " has used 100% of its AI credits this period.";
 
     public static void ApplyDisplay(InboxNotificationDto dto, IStringLocalizerFactory stringLocalizerFactory)
     {
@@ -63,18 +65,23 @@ public static class InboxSaasNotificationPresentation
         }
 
         if (title.StartsWith(HostLimitTitlePrefix, StringComparison.OrdinalIgnoreCase) ||
+            title.StartsWith(LegacyHostLimitTitlePrefix, StringComparison.OrdinalIgnoreCase) ||
+            title.StartsWith("SufiBotCredit مستأجر تمام شد:", StringComparison.Ordinal) ||
             title.StartsWith("اعتبار هوش مصنوعی مستأجر تمام شد:", StringComparison.Ordinal))
         {
             return "AiCredits:HostLimitTitle";
         }
 
-        if (string.Equals(title, "AI credits exhausted", StringComparison.OrdinalIgnoreCase) ||
+        if (string.Equals(title, "SufiBotCredit exhausted", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(title, "SufiBotCredit used up", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(title, "AI credits exhausted", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(title, "AI credits used up", StringComparison.OrdinalIgnoreCase))
         {
             return "AiCredits:NoticeLimitTitle";
         }
 
-        if (string.Equals(title, "AI credits running low", StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(title, "SufiBotCredit running low", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(title, "AI credits running low", StringComparison.OrdinalIgnoreCase))
         {
             return "AiCredits:NoticeLowTitle";
         }
@@ -116,11 +123,24 @@ public static class InboxSaasNotificationPresentation
             return title[HostLimitTitlePrefix.Length..].Trim();
         }
 
+        if (!string.IsNullOrWhiteSpace(title) &&
+            title.StartsWith(LegacyHostLimitTitlePrefix, StringComparison.OrdinalIgnoreCase))
+        {
+            return title[LegacyHostLimitTitlePrefix.Length..].Trim();
+        }
+
         if (!string.IsNullOrWhiteSpace(body) &&
             body.StartsWith(HostLimitBodyPrefix, StringComparison.Ordinal) &&
             body.EndsWith(HostLimitBodySuffix, StringComparison.Ordinal))
         {
             return body[HostLimitBodyPrefix.Length..^HostLimitBodySuffix.Length].Trim();
+        }
+
+        if (!string.IsNullOrWhiteSpace(body) &&
+            body.StartsWith(HostLimitBodyPrefix, StringComparison.Ordinal) &&
+            body.EndsWith(LegacyHostLimitBodySuffix, StringComparison.Ordinal))
+        {
+            return body[HostLimitBodyPrefix.Length..^LegacyHostLimitBodySuffix.Length].Trim();
         }
 
         return null;

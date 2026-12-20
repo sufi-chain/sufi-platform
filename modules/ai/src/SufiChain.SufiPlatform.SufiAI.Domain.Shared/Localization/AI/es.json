@@ -1,7 +1,7 @@
 {
   "culture": "es",
   "texts": {
-    "SufiAI:AICreditsExhausted": "Su espacio de trabajo ha utilizado todos sus créditos de IA. Compre más créditos o espere los créditos del próximo mes para seguir usando la IA compartida.",
+    "SufiAI:AICreditsExhausted": "Su espacio de trabajo ha utilizado todos sus SufiBotCredit. Compre más créditos o espere los créditos del próximo mes para seguir usando la IA compartida.",
     "AI:GuardModelReply": "El modelo seleccionado devolvió un veredicto de seguridad en lugar de una respuesta. Elija un modelo de chat para este espacio de trabajo e inténtelo de nuevo.",
     "AI:ToolLoopLimitReached": "Esto tardó demasiado y se detuvo. Los cambios ya mostrados se conservan. Prueba con una solicitud más pequeña.",
     "AI:TextToolCallMarkupStripped": "No pude ejecutar esa llamada de herramienta desde el texto del modelo, así que la eliminé y continué.",
@@ -395,8 +395,8 @@
     "Permission:SufiAI.FunctionCalling": "Llamada a funciones",
     "Permission:SufiAI.ManageConfigurations": "Administrar configuraciones",
     "Permission:SufiAI.ViewUsage": "Ver uso",
-    "Permission:SufiAI.AiCredits": "Créditos de IA",
-    "Permission:SufiAI.AiCredits.ViewAll": "Ver créditos de IA de todos los inquilinos",
+    "Permission:SufiAI.AiCredits": "SufiBotCredit",
+    "Permission:SufiAI.AiCredits.ViewAll": "Ver SufiBotCredit de todos los inquilinos",
     "InputCostPer1MTokens": "Costo de entrada / 1 millón de tokens",
     "OutputCostPer1MTokens": "Costo de salida / 1 millón de tokens",
     "RouteInputPrice": "Precio de entrada",

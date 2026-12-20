@@ -162,8 +162,10 @@ public class InvoiceAppService : SufiApplicationService, IInvoiceAppService
             throw new BusinessException(SufiFinanceInvoicingErrorCodes.InvoiceNotPayable);
     }
 
-    private static void EnsureReadyForNewPayment(Invoice invoice)
+    private void EnsureReadyForNewPayment(Invoice invoice)
     {
+        if (invoice.DueDate.HasValue && invoice.DueDate.Value <= Clock.Now)
+            throw new BusinessException(SufiFinanceInvoicingErrorCodes.InvoiceNotPayable);
         if (invoice.Status != InvoiceStatus.Pending)
             throw new BusinessException(SufiFinanceInvoicingErrorCodes.InvoiceNotPayable);
     }

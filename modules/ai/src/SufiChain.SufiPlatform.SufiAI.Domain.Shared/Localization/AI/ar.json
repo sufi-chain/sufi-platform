@@ -1,7 +1,7 @@
 {
   "culture": "ar",
   "texts": {
-    "SufiAI:AICreditsExhausted": "استخدمت مساحة العمل الخاصة بك جميع أرصدة الذكاء الاصطناعي الخاصة بها. قم بشراء المزيد من الأرصدة أو انتظر أرصدة الشهر المقبل لمواصلة استخدام الذكاء الاصطناعي المشترك.",
+    "SufiAI:AICreditsExhausted": "استخدمت مساحة العمل الخاصة بك جميع SufiBotCredit الخاصة بها. قم بشراء المزيد من الأرصدة أو انتظر أرصدة الشهر المقبل لمواصلة استخدام الذكاء الاصطناعي المشترك.",
     "AI:KnowledgeReviewInvalid": "مراجعة المعرفة قديمة أو أن انتقال حالتها غير صالح.",
     "AI:KnowledgeReviewDenied": "لا يمكن إنشاء مقترح المعرفة أو مراجعته بالهوية أو الإذن أو الدليل الحالي.",
     "AI:ApiBaseUrlRequired": "عنوان URL الأساسي لواجهة برمجة التطبيقات مطلوب لمزود {Provider} في مساحة العمل '{WorkspaceName}'.",
@@ -395,8 +395,8 @@
     "Permission:SufiAI.FunctionCalling": "استدعاء الدوال",
     "Permission:SufiAI.ManageConfigurations": "إدارة الإعدادات",
     "Permission:SufiAI.ViewUsage": "عرض الاستخدام",
-    "Permission:SufiAI.AiCredits": "اعتمادات الذكاء الاصطناعي",
-    "Permission:SufiAI.AiCredits.ViewAll": "عرض اعتمادات الذكاء الاصطناعي لجميع المستأجرين",
+    "Permission:SufiAI.AiCredits": "SufiBotCredit",
+    "Permission:SufiAI.AiCredits.ViewAll": "عرض SufiBotCredit لجميع المستأجرين",
     "InputCostPer1MTokens": "تكلفة الإدخال / مليون رمز",
     "OutputCostPer1MTokens": "تكلفة الإخراج / مليون رمز",
     "RouteInputPrice": "سعر الإدخال",
