@@ -5,8 +5,11 @@
 [![GitHub release](https://img.shields.io/github/v/release/sufi-chain/sufi-platform?include_prereleases&sort=semver)](https://github.com/sufi-chain/sufi-platform/releases/latest)
 [![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-blue)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/sufi-chain/sufi-platform)](https://github.com/sufi-chain/sufi-platform/stargazers)
+[![SufiChain.SufiPlatform.Core](https://img.shields.io/nuget/vpre/SufiChain.SufiPlatform.Core?label=SufiChain.SufiPlatform.Core)](https://www.nuget.org/packages/SufiChain.SufiPlatform.Core)
+[![SufiChain.SufiPlatform.CLI](https://img.shields.io/nuget/vpre/SufiChain.SufiPlatform.CLI?label=SufiChain.SufiPlatform.CLI)](https://www.nuget.org/packages/SufiChain.SufiPlatform.CLI)
+[![SufiChain.SufiTheme](https://img.shields.io/nuget/vpre/SufiChain.SufiTheme?label=SufiChain.SufiTheme)](https://www.nuget.org/packages/SufiChain.SufiTheme)
 
-**Modular Blazor platform for one organization.** Version `0.1.0-beta.14.0.0`.
+**Modular Blazor platform for one organization.**
 
 Sufi Platform is an application platform on [.NET 10](https://dotnet.microsoft.com/) and [ABP Framework](https://abp.io) 10.6.1. It is not an ABP fork. ABP supplies modularity, permissions, settings, auditing, and persistence through `Volo.Abp.*` packages. This repository adds the Sufi application layer: framework packages, SufiTheme, 28 modules, the `sufi` CLI, and the application template.
 
