@@ -148,6 +148,7 @@
     "NoParent": "(Nivel superior)",
     "Parent": "elemento principal",
     "PermissionName": "Nombre del permiso",
+    "PermissionName:None": "Sin permiso",
     "ReorderItem": "Reordenar artículo",
     "SearchMenus": "Menús de búsqueda",
     "Slug": "Código",

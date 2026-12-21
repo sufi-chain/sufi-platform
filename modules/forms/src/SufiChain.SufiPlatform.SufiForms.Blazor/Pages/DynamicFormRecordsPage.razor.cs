@@ -34,6 +34,9 @@ public partial class DynamicFormRecordsPage : SufiFormsComponentBase
 
     protected List<FormDefinitionListItemDto> AvailableForms { get; set; } = [];
     protected FormDefinitionDto? ActiveDefinition { get; set; }
+
+    protected string PublicSubmitUrl =>
+        NavigationManager.BaseUri.TrimEnd('/') + "/forms/" + Uri.EscapeDataString(ActiveDefinition?.Key ?? ActiveFormKey);
     protected List<FormFieldDto> DisplayFields { get; set; } = [];
     protected string ActiveFormKey { get; set; } = string.Empty;
 
@@ -342,7 +345,7 @@ public partial class DynamicFormRecordsPage : SufiFormsComponentBase
     protected virtual Task OpenEditRecordDialogAsync(FormRecordDto record)
     {
         EditingRecordId = record.Id;
-        EditingChatSessionId = record.ChatSessionId;
+        EditingChatSessionId = ResolveChatSessionId(record);
         EditingRecordValues = new Dictionary<string, object?>(record.Values);
         IsEditRecordDialogOpen = true;
         return Task.CompletedTask;
@@ -355,6 +358,18 @@ public partial class DynamicFormRecordsPage : SufiFormsComponentBase
         EditingRecordId = Guid.Empty;
         EditingChatSessionId = null;
         return Task.CompletedTask;
+    }
+
+    protected static Guid? ResolveChatSessionId(FormRecordDto record)
+    {
+        if (record.ChatSessionId is Guid sessionId && sessionId != Guid.Empty)
+        {
+            return sessionId;
+        }
+
+        return Guid.TryParse(record.ExternalReference, out var linked) && linked != Guid.Empty
+            ? linked
+            : null;
     }
 
     protected virtual async Task UpdateRecordAsync()

@@ -234,6 +234,7 @@ public class KBArticleAppService : SufiApplicationService, IKBArticleAppService
         article.SetVisibility(input.Visibility);
         await _articleRepository.InsertAsync(article);
         var translation = article.GetTranslation(input.LanguageCode);
+        await CreateVersionAsync(article, translation, L["KnowledgeBase:ArticleCreated"].Value);
         await _storageManager.SyncArticleContentAsync(article, translation, L["KnowledgeBase:ArticleCreated"].Value);
 
         return MapToDto(article, translation);
@@ -301,6 +302,7 @@ public class KBArticleAppService : SufiApplicationService, IKBArticleAppService
             : input.CommitMessage;
 
         translation = article.GetTranslation(input.LanguageCode);
+        await CreateVersionAsync(article, translation, commitMessage);
         await _storageManager.SyncArticleContentAsync(article, translation, commitMessage);
         await _articleRepository.UpdateAsync(article);
 
@@ -674,7 +676,7 @@ public class KBArticleAppService : SufiApplicationService, IKBArticleAppService
             gitCommitHash,
             CurrentUser.Id,
             Clock.Now,
-            isDraft: false,
+            isDraft: article.Status != ArticleStatus.Published,
             authorName: CurrentAuthorName());
 
         article.AddVersion(version);

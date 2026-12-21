@@ -333,6 +333,7 @@
     "Permission:SufiHelpDesk.LiveChat.Sessions.Manage": "Administrar sesiones",
     "Permission:SufiHelpDesk.LiveChat.Sessions.View": "Ver sesiones",
     "Permission:SufiHelpDesk.LiveChat.UseAi": "Usa IA",
-    "Permission:SufiHelpDesk.LiveChat.ViewTranscripts": "Ver transcripciones"
+    "Permission:SufiHelpDesk.LiveChat.ViewTranscripts": "Ver transcripciones",
+    "LiveChat:RestoringSession": "Restaurando la conversación…"
   }
 }

@@ -57,6 +57,8 @@
     "Field:RoleName": "نام نقش",
     "Field:TenantName": "نام مستاجر",
     "Field:AdminEmailAddress": "آدرس ایمیل مدیر",
-    "Field:AdminPassword": "رمز عبور مدیر"
+    "Field:AdminPassword": "رمز عبور مدیر",
+    "SmtpHost": "میزبان SMTP",
+    "SmtpPort": "درگاه SMTP"
   }
 }

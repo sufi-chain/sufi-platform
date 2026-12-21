@@ -78,8 +78,8 @@ public class LiveChatWidgetOptions
     /// <summary>Visitor composer context-usage toolbar. Null inherits the bound hooshvare.</summary>
     public bool? AllowComposerContext { get; set; }
 
-    /// <summary>Ask the visitor for a 1–5 rating and an optional comment after the session closes. Off by default.</summary>
-    public bool PostCloseRatingEnabled { get; set; }
+    /// <summary>Ask the visitor for a 1–5 rating and an optional comment after the session closes.</summary>
+    public bool PostCloseRatingEnabled { get; set; } = true;
 
     public string FontFamily { get; set; } = string.Empty;
 

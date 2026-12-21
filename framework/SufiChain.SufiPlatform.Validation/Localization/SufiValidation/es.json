@@ -57,6 +57,8 @@
     "Field:RoleName": "Nombre del rol",
     "Field:TenantName": "Nombre del inquilino",
     "Field:AdminEmailAddress": "Dirección de correo del administrador",
-    "Field:AdminPassword": "Contraseña del administrador"
+    "Field:AdminPassword": "Contraseña del administrador",
+    "SmtpHost": "Servidor SMTP",
+    "SmtpPort": "Puerto SMTP"
   }
 }

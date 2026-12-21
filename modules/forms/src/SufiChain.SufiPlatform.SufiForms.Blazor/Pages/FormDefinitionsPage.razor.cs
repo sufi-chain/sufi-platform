@@ -1,5 +1,9 @@
+using System.Text;
+using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.JSInterop;
 using SufiChain.SufiBlazor.Components.Overlays;
 using SufiChain.SufiPlatform.Application.Dtos;
 using SufiChain.SufiPlatform.SufiForms.Forms;
@@ -12,6 +16,7 @@ public partial class FormDefinitionsPage : SufiFormsComponentBase
 {
     [Inject] protected IFormDefinitionAppService FormDefinitionAppService { get; set; } = default!;
     [Inject] protected NavigationManager NavigationManager { get; set; } = default!;
+    [Inject] protected IJSRuntime JsRuntime { get; set; } = default!;
 
     protected List<FormDefinitionListItemDto> Items { get; set; } = [];
     protected CreateUpdateFormDefinitionDto EditingEntity { get; set; } = new();
@@ -39,6 +44,7 @@ public partial class FormDefinitionsPage : SufiFormsComponentBase
     protected bool HasEditPermission { get; set; }
     protected bool HasDeletePermission { get; set; }
     protected bool HasPublishPermission { get; set; }
+    protected bool IsImportDefinitionOpen { get; set; }
 
     protected int PageIndex { get; set; }
     protected int PageSize { get; set; } = 10;
@@ -108,6 +114,50 @@ public partial class FormDefinitionsPage : SufiFormsComponentBase
     protected virtual void NavigateToCreate()
     {
         NavigationManager.NavigateTo("/panel/admin/forms/definitions/create");
+    }
+
+    protected virtual async Task ExportDefinitionAsync(FormDefinitionListItemDto item)
+    {
+        try
+        {
+            var definition = await FormDefinitionAppService.ExportDefinitionAsync(item.Id);
+            var json = JsonSerializer.Serialize(definition, new JsonSerializerOptions { WriteIndented = true });
+            var bytes = Encoding.UTF8.GetBytes(json);
+            await JsRuntime.InvokeVoidAsync(
+                "SufiBlazor.dataGrid.downloadFile",
+                item.Key + ".json",
+                Convert.ToBase64String(bytes),
+                "application/json");
+        }
+        catch (Exception exception)
+        {
+            await HandleErrorAsync(exception);
+        }
+    }
+
+    protected virtual async Task OnImportDefinitionFileAsync(InputFileChangeEventArgs args)
+    {
+        try
+        {
+            await using var stream = args.File.OpenReadStream(maxAllowedSize: 2 * 1024 * 1024);
+            var input = await JsonSerializer.DeserializeAsync<CreateUpdateFormDefinitionDto>(
+                stream,
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            if (input == null)
+            {
+                await Message.ErrorAsync(L["Forms.ImportDefinitionInvalid"]);
+                return;
+            }
+
+            var created = await FormDefinitionAppService.ImportDefinitionAsync(input);
+            IsImportDefinitionOpen = false;
+            await Notify.SuccessAsync(L["Forms.ImportDefinitionSucceeded"]);
+            NavigationManager.NavigateTo($"/panel/admin/forms/designer/{created.Id}");
+        }
+        catch (Exception exception)
+        {
+            await HandleErrorAsync(exception);
+        }
     }
 
     protected virtual async Task OpenEditDialogAsync(FormDefinitionListItemDto item)

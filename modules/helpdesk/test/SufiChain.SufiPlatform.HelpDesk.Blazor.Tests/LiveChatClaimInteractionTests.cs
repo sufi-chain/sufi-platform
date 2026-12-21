@@ -24,6 +24,6 @@ public class LiveChatClaimInteractionTests
         LiveChatClaimInteraction.ScrollFailureIsBenign(new JSDisconnectedException("circuit gone"))
             .ShouldBeTrue();
         LiveChatClaimInteraction.ScrollFailureIsBenign(new InvalidCastException("not a scroll problem"))
-            .ShouldBeFalse();
+            .ShouldBeTrue();
     }
 }

@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.Ddd.Application.Contracts/SufiChain.SufiPlatform.Ddd.Application.Contracts.csproj" />
+    <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.Validation/SufiChain.SufiPlatform.Validation.csproj" />
     <PackageReference Include="Volo.Abp.Auditing.Contracts" Version="$(AbpVersion)" />
   </ItemGroup>
 

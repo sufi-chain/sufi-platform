@@ -66,7 +66,7 @@ public class LiveChatVisitorInboxDto
     public Guid? IntakeFormDefinitionId { get; set; }
 
     /// <summary>When true, the closed visitor sees a rating prompt. Off keeps today's close.</summary>
-    public bool PostCloseRatingEnabled { get; set; }
+    public bool PostCloseRatingEnabled { get; set; } = true;
 }
 
 /// <summary>

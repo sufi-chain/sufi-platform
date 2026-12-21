@@ -100,6 +100,11 @@
 </SufiPageToolbar>
 
 <SbStack Gap="4">
+    @if (ActiveDefinition?.AllowAnonymousPublic == true)
+    {
+        <SbText Color="SbColor.Muted">@L["Forms.PublicSubmitUrl"]</SbText>
+        <SbText dir="ltr">@PublicSubmitUrl</SbText>
+    }
     @if (string.IsNullOrWhiteSpace(ActiveFormKey))
     {
         <SbCard>
@@ -244,7 +249,7 @@
                         {
                             <SbColumn TItem="FormRecordDto" Title="@L["Forms.ChatSession"]" MinWidth="140px">
                                 <CellTemplate Context="cellContext">
-                                    @if (cellContext.Item.ChatSessionId is Guid sessionId && sessionId != Guid.Empty)
+                                    @if (ResolveChatSessionId(cellContext.Item) is Guid sessionId)
                                     {
                                         <a href="@($"/panel/helpdesk/livechat/console?session={sessionId:D}")">@L["Forms.ChatSession"]</a>
                                     }
@@ -309,7 +314,7 @@
             <DynamicFormRenderer Definition="@ActiveDefinition" Values="@EditingRecordValues" />
             @if (HasLiveChatSessionView && EditingChatSessionId is Guid editSessionId && editSessionId != Guid.Empty)
             {
-                <p><a href="@($"/panel/helpdesk/livechat/console?session={editSessionId:D}")">@L["Forms.ChatSession"]</a></p>
+                <p><a href="@($"/panel/helpdesk/livechat/console?session={editSessionId:D}")">@L["Forms.OpenChatSession"]</a></p>
             }
         }
     </ChildContent>

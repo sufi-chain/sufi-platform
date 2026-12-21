@@ -35,7 +35,7 @@ namespace SufiChain.SufiPlatform.HelpDesk.LiveChat.Blazor.Pages.Public;
 public partial class VisitorChat : LiveChatComponentBase, IAsyncDisposable
 {
     private static readonly TimeSpan AiResponsePollDelay = TimeSpan.FromMilliseconds(1200);
-    private static readonly TimeSpan PresenceRefreshInterval = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan PresenceRefreshInterval = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan OperatorTypingLifetime = TimeSpan.FromSeconds(15);
     private static readonly TimeSpan VisitorTypingThrottle = TimeSpan.FromSeconds(3);
     private static readonly TimeSpan HubFallbackPollInterval = TimeSpan.FromSeconds(3);
@@ -1317,7 +1317,7 @@ public partial class VisitorChat : LiveChatComponentBase, IAsyncDisposable
     /// </summary>
     private Task HandleSessionClosedAsync()
     {
-        _showPostCloseRating = _inbox?.PostCloseRatingEnabled == true && _session != null;
+        _showPostCloseRating = _session != null && (_inbox?.PostCloseRatingEnabled ?? true);
         _ratingChatSessionId = _showPostCloseRating ? _session!.ChatSessionId : null;
         _ratingValue = 5;
         _ratingComment = string.Empty;
@@ -1874,7 +1874,7 @@ public partial class VisitorChat : LiveChatComponentBase, IAsyncDisposable
                 ? storedContactId
                 : _contactId;
 
-            _session = new LiveChatVisitorSessionDto
+            var restored = new LiveChatVisitorSessionDto
             {
                 SessionProfileId = stored.SessionProfileId,
                 ChatSessionId = stored.ChatSessionId,
@@ -1885,11 +1885,18 @@ public partial class VisitorChat : LiveChatComponentBase, IAsyncDisposable
                     : _inbox.Agent
             };
 
+            _session = restored;
+            await PollAsync();
+            if (_session is null)
+            {
+                _storedSessionRestoreCompleted = true;
+                return false;
+            }
+
             _statusText = _session.InitialMessage ?? _statusText;
             ApplyAgent(_session.Agent);
             ApplySessionState();
             await RefreshVisitorComposerCapabilitiesAsync();
-            await PollAsync();
 
             // Poll may clear the session when the operator already closed it.
             if (_session is null)
@@ -2159,11 +2166,17 @@ public partial class VisitorChat : LiveChatComponentBase, IAsyncDisposable
 
     private async Task PollPresenceAsync(CancellationToken cancellationToken)
     {
+        var delay = TimeSpan.Zero;
         while (!cancellationToken.IsCancellationRequested)
         {
             try
             {
-                await Task.Delay(PresenceRefreshInterval, cancellationToken);
+                if (delay > TimeSpan.Zero)
+                {
+                    await Task.Delay(delay, cancellationToken);
+                }
+
+                delay = PresenceRefreshInterval;
                 if (cancellationToken.IsCancellationRequested)
                 {
                     return;
@@ -2171,7 +2184,11 @@ public partial class VisitorChat : LiveChatComponentBase, IAsyncDisposable
 
                 if (_session is not null)
                 {
-                    await InvokeAsync(PollAsync);
+                    await InvokeAsync(async () =>
+                    {
+                        await PollAsync();
+                        StateHasChanged();
+                    });
                     continue;
                 }
 

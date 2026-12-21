@@ -38,6 +38,10 @@ public class KBArticleVersionAppService : SufiApplicationService, IKBArticleVers
         await EnsureArticleExistsAsync(articleId);
 
         var versions = await _versionRepository.GetByArticleAsync(articleId);
+        if (versions.Count == 0)
+        {
+            versions = await RecordCurrentArticleVersionsAsync(articleId);
+        }
         var query = ApplySorting(versions.AsEnumerable(), input.Sorting);
         var totalCount = query.LongCount();
         var items = query
@@ -228,5 +232,38 @@ public class KBArticleVersionAppService : SufiApplicationService, IKBArticleVers
     {
         var article = await _articleRepository.GetAsync(articleId);
         await HelpDeskProjectAccessLookup.EnsureAsync(LazyServiceProvider, article.ProjectId);
+    }
+
+    /// <summary>
+    /// Published and draft articles created before version recording still need a
+    /// first snapshot so the editor Versions panel is not empty (HDK-23).
+    /// </summary>
+    protected virtual async Task<List<KBArticleVersion>> RecordCurrentArticleVersionsAsync(Guid articleId)
+    {
+        var article = await _articleRepository.GetAsync(articleId, includeDetails: true);
+        await HelpDeskProjectAccessLookup.EnsureAsync(LazyServiceProvider, article.ProjectId);
+        if (article.Translations.Count == 0)
+        {
+            return [];
+        }
+
+        foreach (var translation in article.Translations)
+        {
+            var version = KBArticleVersion.CreateFromArticle(
+                GuidGenerator.Create(),
+                article,
+                translation,
+                "Initial snapshot",
+                gitCommitHash: null,
+                CurrentUser.Id,
+                Clock.Now,
+                isDraft: article.Status != ArticleStatus.Published,
+                authorName: CurrentAuthorName());
+            article.AddVersion(version);
+            await _versionRepository.InsertAsync(version);
+        }
+
+        await _articleRepository.UpdateAsync(article);
+        return await _versionRepository.GetByArticleAsync(articleId);
     }
 }

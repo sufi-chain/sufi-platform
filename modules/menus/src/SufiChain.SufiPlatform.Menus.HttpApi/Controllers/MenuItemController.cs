@@ -22,4 +22,5 @@ public class MenuItemController : SufiControllerBase, IMenuItemAppService
     [HttpDelete("{id}")] public virtual Task DeleteAsync(Guid id) => _service.DeleteAsync(id);
     [HttpPut("{id}/move")] public virtual Task<MenuItemDto> MoveAsync(Guid id, MoveMenuItemDto input) => _service.MoveAsync(id, input);
     [HttpPut("{id}/reorder")] public virtual Task<MenuItemDto> ReorderAsync(Guid id, int displayOrder) => _service.ReorderAsync(id, displayOrder);
+    [HttpGet("permission-options")] public virtual Task<List<MenuPermissionOptionDto>> GetPermissionOptionsAsync() => _service.GetPermissionOptionsAsync();
 }

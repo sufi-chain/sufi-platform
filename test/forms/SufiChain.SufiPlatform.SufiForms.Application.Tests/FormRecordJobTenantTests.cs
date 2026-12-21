@@ -54,7 +54,7 @@ public class FormRecordJobTenantTests
                 Arg.Any<CancellationToken>())
             .Returns(new List<FormRecord>());
         var files = Substitute.For<IFileItemAppService>();
-        files.UploadAsync(Arg.Any<UploadFileInput>()).Returns(new FileItemDto { Id = Guid.NewGuid() });
+        files.UploadForIntegrationAsync(Arg.Any<UploadFileInput>()).Returns(new FileItemDto { Id = Guid.NewGuid() });
         var events = Substitute.For<IDistributedEventBus>();
         events.PublishAsync(Arg.Any<FormDataJobCompletedEto>()).Returns(Task.CompletedTask);
         var settings = Substitute.For<Volo.Abp.Settings.ISettingProvider>();
@@ -83,7 +83,7 @@ public class FormRecordJobTenantTests
 
         job.Status.ShouldBe(FormDataJobStatus.Succeeded);
         job.ResultFileItemId.ShouldNotBeNull();
-        await files.Received(1).UploadAsync(Arg.Is<UploadFileInput>(input =>
+        await files.Received(1).UploadForIntegrationAsync(Arg.Is<UploadFileInput>(input =>
             input.FolderPath == "/SufiForms/exports/qa-form"));
     }
 

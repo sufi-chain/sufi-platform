@@ -90,6 +90,7 @@ public partial class BackgroundJobsManagement : BackgroundJobsComponentBase
         if (firstRender)
         {
             await RefreshGridAsync();
+            await InvokeAsync(StateHasChanged);
         }
     }
 

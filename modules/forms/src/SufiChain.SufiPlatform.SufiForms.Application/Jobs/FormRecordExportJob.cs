@@ -170,7 +170,7 @@ public class FormRecordExportJob : AsyncBackgroundJob<FormRecordExportJobArgs>, 
                 organizationUnitNames: organizationUnitNames);
             var bytes = Encoding.UTF8.GetBytes(csv);
 
-            var uploaded = await FileItemAppService.UploadAsync(new UploadFileInput
+            var uploaded = await FileItemAppService.UploadForIntegrationAsync(new UploadFileInput
             {
                 FileName = $"{job.FormKey}-export-{Clock.Now:yyyyMMddHHmmss}.csv",
                 Content = bytes,

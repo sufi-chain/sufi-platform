@@ -133,6 +133,12 @@ public partial class IdentitySettingsGroup : SettingsComponentBase, IEditableSet
         _settings.OtpDefaultChannel,
         IsChannelAvailable(VerificationDeliveryChannel.Sms));
 
+    protected bool ShowTwoFactorSmsWarning =>
+        _settings.TwoFactorEnabled
+        && _settings.TwoFactorAllowCodeDelivery
+        && _settings.TwoFactorAllowSmsChannel
+        && !IsChannelAvailable(VerificationDeliveryChannel.Sms);
+
     protected virtual string GetChannelLabel(VerificationDeliveryChannel channel) => channel switch
     {
         VerificationDeliveryChannel.Sms => AccountL["ChannelSms"],

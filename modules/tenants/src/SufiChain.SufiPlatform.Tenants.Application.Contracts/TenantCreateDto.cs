@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using SufiChain.SufiPlatform.Validation;
 using Volo.Abp.Auditing;
 
 namespace SufiChain.SufiPlatform.Tenants;
@@ -6,7 +7,7 @@ namespace SufiChain.SufiPlatform.Tenants;
 public class TenantCreateDto : TenantCreateOrUpdateDtoBase
 {
     [Required]
-    [EmailAddress]
+    [SufiEmailAddress]
     [MaxLength(256)]
     [Display(Name = "Field:AdminEmailAddress")]
     public virtual string AdminEmailAddress { get; set; }

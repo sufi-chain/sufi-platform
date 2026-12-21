@@ -142,11 +142,11 @@ public class ThemeSwitchService : IThemeSwitchService
                     return;
                 }
 
-                await _jsRuntime.InvokeVoidAsync(
-                    "eval",
-                    isLight
-                        ? "document.documentElement.classList.add('sufi-theme-light','sufi-startup-theme-light'); document.documentElement.classList.remove('sufi-theme-dark','sufi-startup-theme-dark','sb-theme-dark','sb-theme-light'); document.cookie='sufi-theme-resolved=Light;path=/;max-age=31536000;SameSite=Lax';"
-                        : "document.documentElement.classList.add('sufi-theme-dark','sufi-startup-theme-dark'); document.documentElement.classList.remove('sufi-theme-light','sufi-startup-theme-light','sb-theme-dark','sb-theme-light'); document.cookie='sufi-theme-resolved=Dark;path=/;max-age=31536000;SameSite=Lax';");
+                await _jsRuntime.InvokeVoidAsync("sufiTheme.applyFallback", isLight);
+            }
+            catch (JSDisconnectedException)
+            {
+                // Theme is a DOM preference. A disconnected circuit must not reload the page.
             }
         }
         catch

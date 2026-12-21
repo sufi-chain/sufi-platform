@@ -106,6 +106,10 @@
                 <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@L["IdentityAllowedChannels"]</SbText>
                 <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.TwoFactorAllowEmailChannel" Label="@GetChannelLabel(VerificationDeliveryChannel.Email)" Disabled="@(!IsChannelAvailable(VerificationDeliveryChannel.Email))" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:TwoFactorAllowEmailChannel"]</SbText></div>
                 <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.TwoFactorAllowSmsChannel" Label="@GetChannelLabel(VerificationDeliveryChannel.Sms)" Disabled="@(!IsChannelAvailable(VerificationDeliveryChannel.Sms))" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:TwoFactorAllowSmsChannel"]</SbText></div>
+                @if (ShowTwoFactorSmsWarning)
+                {
+                    <SbAlert Severity="SbAlertSeverity.Warning">@IdentityL["SettingWarning:TwoFactorSmsWithoutSms"]</SbAlert>
+                }
                 <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.TwoFactorAllowVoiceChannel" Label="@GetChannelLabel(VerificationDeliveryChannel.Voice)" Disabled="@(!IsChannelAvailable(VerificationDeliveryChannel.Voice))" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:TwoFactorAllowVoiceChannel"]</SbText></div>
             </SbStack>
         }

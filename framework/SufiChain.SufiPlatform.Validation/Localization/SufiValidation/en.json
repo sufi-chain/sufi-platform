@@ -57,6 +57,8 @@
     "Field:RoleName": "Role name",
     "Field:TenantName": "Tenant Name",
     "Field:AdminEmailAddress": "Admin Email Address",
-    "Field:AdminPassword": "Admin Password"
+    "Field:AdminPassword": "Admin Password",
+    "SmtpHost": "SMTP host",
+    "SmtpPort": "SMTP port"
   }
 }

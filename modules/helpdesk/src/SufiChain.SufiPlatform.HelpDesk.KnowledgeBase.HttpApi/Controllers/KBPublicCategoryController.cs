@@ -25,4 +25,10 @@ public class KBPublicCategoryController : SufiControllerBase, IKBPublicCategoryA
     {
         return _categoryAppService.GetCategoryTreeAsync(projectId, languageCode);
     }
+
+    [HttpGet("categories/editor-tree")]
+    public virtual Task<List<PublicMenuItemTreeDto>> GetEditorCategoryTreeAsync(Guid projectId)
+    {
+        return _categoryAppService.GetEditorCategoryTreeAsync(projectId);
+    }
 }

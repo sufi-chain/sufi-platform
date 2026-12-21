@@ -5,7 +5,7 @@ namespace SufiChain.SufiPlatform.HelpDesk.Ticketing.Data;
 /// </summary>
 public static class TicketingBaselineSeedTexts
 {
-    public const string SlaCalendarName = "ساعات کاری مدیریت خدمات و گردش کار";
+    public const string SlaCalendarName = "ساعات کاری پشتیبانی مشتری";
 
     public const string StandardSlaPolicyName = "توافق‌نامه سطح خدمت استاندارد";
     public const string ExpressSlaPolicyName = "توافق‌نامه سطح خدمت سریع";

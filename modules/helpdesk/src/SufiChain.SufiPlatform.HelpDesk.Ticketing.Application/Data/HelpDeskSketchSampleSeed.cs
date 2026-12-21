@@ -29,7 +29,7 @@ public class HelpDeskSketchSampleSeed : ITransientDependency
         new("جستجوی مقاله", TicketPriority.Normal, TicketWorkflowStatusKeys.InProgress, true),
         new("دسترسی نقش پشتیبان", TicketPriority.High, TicketWorkflowStatusKeys.InProgress, true),
         new("خروجی PDF راهنما", TicketPriority.Low, TicketWorkflowStatusKeys.Resolved, false),
-        new("لینک منوی مدیریت خدمات و گردش کار", TicketPriority.Normal, TicketWorkflowStatusKeys.Resolved, true),
+        new("لینک منوی پشتیبانی مشتری", TicketPriority.Normal, TicketWorkflowStatusKeys.Resolved, true),
         new("به‌روزرسانی فهرست", TicketPriority.Critical, TicketWorkflowStatusKeys.New, false)
     ];
 

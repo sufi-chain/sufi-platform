@@ -40,6 +40,7 @@ public partial class MenuItemEditor : MenusComponentBase
 
     private readonly List<MenuItemTreeDto> _tree = new();
     private List<MenuItemOption> _parentOptions = new();
+    private List<MenuPermissionOptionDto> _permissionOptions = new();
     private CreateMenuItemDto _model = new();
     private string _displayOrderText = "0";
     private string _targetIdText = string.Empty;
@@ -53,6 +54,11 @@ public partial class MenuItemEditor : MenusComponentBase
     };
 
     private string LabelKeyText => _labelKey ?? string.Empty;
+    private string PermissionNameValue
+    {
+        get => _model.PermissionName ?? string.Empty;
+        set => _model.PermissionName = string.IsNullOrWhiteSpace(value) ? null : value;
+    }
     private List<MultilingualCulture> _labelCultures = new();
     private MultilingualTextField? _labels;
     private string? _labelKey;
@@ -104,11 +110,22 @@ public partial class MenuItemEditor : MenusComponentBase
         {
             MenuId = menuId
         });
+        _permissionOptions = await MenuItemAppService.GetPermissionOptionsAsync();
         await LoadCulturesAsync();
         MenuItemDto? item = null;
         if (!isCreate)
         {
             item = await MenuItemAppService.GetAsync(itemId!.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(item?.PermissionName)
+            && _permissionOptions.All(option => option.Name != item.PermissionName))
+        {
+            _permissionOptions.Insert(0, new MenuPermissionOptionDto
+            {
+                Name = item.PermissionName,
+                DisplayName = item.PermissionName
+            });
         }
 
         if (version != _loadVersion)

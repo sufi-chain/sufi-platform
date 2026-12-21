@@ -47,7 +47,7 @@
         }
 
         var format = string.IsNullOrWhiteSpace(Format) ? DefaultFormat : Format;
-        _zoneLabel = zone.Id;
+        _zoneLabel = UserTimeZoneDisplay.ShortLabel(zone);
         _text = UserTimeZoneDisplay.Format(Value.Value, format, zone);
         _zoneSuffix = ShowZone ? $" ({_zoneLabel})" : "";
         _ariaLabel = $"{_text} ({_zoneLabel})";
