@@ -164,6 +164,11 @@
     "LinkAccountSameUser": "لقد سجلت الدخول بنفس الحساب. سجّل الخروج ثم ادخل بالحساب الآخر لإكمال الربط.",
     "LinkAccountSignInOther": "تسجيل الدخول بحساب آخر",
     "ContinueWith": "المتابعة باستخدام",
+    "EmailOptional": "البريد الإلكتروني (اختياري)",
+    "EnterEmailOptional": "اتركه فارغًا لاستخدام username@sufichain.com",
+    "InvalidMailboxUserName": "اختر اسم مستخدم يصلح اسم صندوق بريد: حروف أو أرقام أو نقاط أو شرطات.",
+    "Sufi.Account:InvalidEmail": "أدخل بريدًا إلكترونيًا صالحًا، أو اترك الحقل فارغًا.",
+    "Sufi.Account:InvalidMailboxUserName": "اختر اسم مستخدم يصلح اسم صندوق بريد: حروف أو أرقام أو نقاط أو شرطات.",
   
     "ConfirmPhoneSessionInvalid": "رابط تأكيد الهاتف هذا غير صالح أو انتهت صلاحيته. قم بالتسجيل أو تسجيل الدخول مرة أخرى."
   }

@@ -73,10 +73,20 @@ public class AccountAppService : SufiApplicationService, IAccountAppService
             throw new BusinessException(IdentitySecurityErrorCodes.PhoneNumberRequired);
         }
 
+        if (!RegistrationEmailResolver.TryResolve(input.UserName, input.EmailAddress, out var email, out var emailError))
+        {
+            throw new BusinessException(
+                emailError == "InvalidMailboxUserName"
+                    ? AccountErrorCodes.InvalidMailboxUserName
+                    : AccountErrorCodes.InvalidEmail);
+        }
+
+        var assignedMailbox = string.IsNullOrWhiteSpace(input.EmailAddress);
+
         var user = new IdentityUser(
             GuidGenerator.Create(),
             input.UserName,
-            input.EmailAddress,
+            email,
             CurrentTenant.Id
         );
         PortalUserClaims.Tag(user, GuidGenerator);
@@ -84,7 +94,7 @@ public class AccountAppService : SufiApplicationService, IAccountAppService
         await IdentityOptions.SetAsync();
         (await UserManager.CreateAsync(user, input.Password)).CheckErrors();
 
-        await UserManager.SetEmailAsync(user, input.EmailAddress);
+        await UserManager.SetEmailAsync(user, email);
         await UserManager.AddDefaultRolesAsync(user);
 
         if (requirePhoneConfirmation)
@@ -96,7 +106,12 @@ public class AccountAppService : SufiApplicationService, IAccountAppService
         }
 
         string? confirmationToken = null;
-        if (await IdentityEmailConfirmationRules.ShouldSendRegistrationConfirmationEmailAsync(SettingProvider))
+        if (assignedMailbox)
+        {
+            var mailboxToken = await UserManager.GenerateEmailConfirmationTokenAsync(user);
+            (await UserManager.ConfirmEmailAsync(user, mailboxToken)).CheckErrors();
+        }
+        else if (await IdentityEmailConfirmationRules.ShouldSendRegistrationConfirmationEmailAsync(SettingProvider))
         {
             confirmationToken = await UserManager.GenerateEmailConfirmationTokenAsync(user);
         }
@@ -104,7 +119,7 @@ public class AccountAppService : SufiApplicationService, IAccountAppService
         await LocalEventBus.PublishAsync(new UserRegisteredEvent
         {
             UserId = user.Id,
-            Email = input.EmailAddress,
+            Email = email,
             AppName = input.AppName,
             EmailConfirmationToken = confirmationToken,
             ReturnUrl = input.ReturnUrl,

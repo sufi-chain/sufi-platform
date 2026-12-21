@@ -164,6 +164,11 @@
     "LinkAccountFailed": "پیوند حساب انجام نشد. لطفاً از حساب‌های پیوندی دوباره شروع کنید.",
     "LinkAccountSameUser": "با همان حساب وارد شدید. برای تکمیل پیوند، خارج شوید و با حساب دیگر وارد شوید.",
     "LinkAccountSignInOther": "ورود با حساب دیگر",
-    "ContinueWith": "ادامه با"
+    "ContinueWith": "ادامه با",
+    "EmailOptional": "ایمیل (اختیاری)",
+    "EnterEmailOptional": "خالی بگذارید تا از username@sufichain.com استفاده شود",
+    "InvalidMailboxUserName": "نام کاربری باید بتواند نام صندوق پستی باشد: حروف، رقم، نقطه، خط تیره یا زیرخط.",
+    "Sufi.Account:InvalidEmail": "یک ایمیل معتبر وارد کنید، یا ایمیل را خالی بگذارید.",
+    "Sufi.Account:InvalidMailboxUserName": "نام کاربری باید بتواند نام صندوق پستی باشد: حروف، رقم، نقطه، خط تیره یا زیرخط."
   }
 }

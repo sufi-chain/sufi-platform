@@ -164,6 +164,11 @@
     "LinkAccountFailed": "The account could not be linked. Start again from linked accounts.",
     "LinkAccountSameUser": "You signed in with the same account. Sign out and sign in with the other account to finish the link.",
     "LinkAccountSignInOther": "Sign in with another account",
-    "ContinueWith": "Continue with"
+    "ContinueWith": "Continue with",
+    "EmailOptional": "Email (optional)",
+    "EnterEmailOptional": "Leave blank to use username@sufichain.com",
+    "InvalidMailboxUserName": "Choose a username that can be used as a mailbox name: letters, digits, dots, hyphens, or underscores.",
+    "Sufi.Account:InvalidEmail": "Enter a valid email address, or leave email blank.",
+    "Sufi.Account:InvalidMailboxUserName": "Choose a username that can be used as a mailbox name: letters, digits, dots, hyphens, or underscores."
   }
 }

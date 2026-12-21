@@ -151,12 +151,19 @@ public partial class Register
         FieldErrors.Clear();
 
         if (string.IsNullOrWhiteSpace(Input.UserName) ||
-            string.IsNullOrWhiteSpace(Input.EmailAddress) ||
             string.IsNullOrWhiteSpace(Input.Password) ||
             string.IsNullOrWhiteSpace(ConfirmPassword) ||
             (RequiresPhoneConfirmation && string.IsNullOrWhiteSpace(Input.PhoneNumber)))
         {
             ErrorMessage = L["PleaseEnterAllFields"];
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(Input.EmailAddress) &&
+            !RegistrationEmailResolver.IsValidMailboxLocalPart(Input.UserName))
+        {
+            FieldErrors[AccountIdentityErrorMap.EmailField] = L["InvalidMailboxUserName"];
+            ErrorMessage = L["InvalidMailboxUserName"];
             return;
         }
 
@@ -187,7 +194,7 @@ public partial class Register
             var registered = await AccountAppService.RegisterAsync(new RegisterDto
             {
                 UserName = Input.UserName,
-                EmailAddress = Input.EmailAddress,
+                EmailAddress = string.IsNullOrWhiteSpace(Input.EmailAddress) ? null : Input.EmailAddress,
                 Password = Input.Password,
                 PhoneNumber = RequiresPhoneConfirmation ? Input.PhoneNumber : null,
                 AppName = "DemoApp",
@@ -212,11 +219,14 @@ public partial class Register
                 return;
             }
 
-            if (await RequiresEmailConfirmationBeforeSignInAsync())
+            if (!registered.EmailConfirmed && await RequiresEmailConfirmationBeforeSignInAsync())
             {
                 navigationStarted = true;
+                var confirmationEmail = string.IsNullOrWhiteSpace(registered.Email)
+                    ? Input.EmailAddress
+                    : registered.Email;
                 Navigation.NavigateTo(
-                    $"/account/email-confirmation-sent?email={Uri.EscapeDataString(Input.EmailAddress)}",
+                    $"/account/email-confirmation-sent?email={Uri.EscapeDataString(confirmationEmail ?? string.Empty)}",
                     forceLoad: true);
                 return;
             }

@@ -164,6 +164,11 @@
     "LinkAccountSameUser": "Inició sesión con la misma cuenta. Cierre sesión e inicie sesión con la otra cuenta para terminar el vínculo.",
     "LinkAccountSignInOther": "Iniciar sesión con otra cuenta",
     "ContinueWith": "Continuar con",
+    "EmailOptional": "Correo (opcional)",
+    "EnterEmailOptional": "Déjelo en blanco para usar username@sufichain.com",
+    "InvalidMailboxUserName": "Elija un nombre de usuario que sirva como buzón: letras, números, puntos, guiones o guiones bajos.",
+    "Sufi.Account:InvalidEmail": "Escriba un correo válido o deje el campo vacío.",
+    "Sufi.Account:InvalidMailboxUserName": "Elija un nombre de usuario que sirva como buzón: letras, números, puntos, guiones o guiones bajos.",
   
     "ConfirmPhoneSessionInvalid": "Este enlace de confirmación telefónica no es válido o ha caducado. Regístrese o inicie sesión nuevamente."
   }

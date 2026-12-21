@@ -4,7 +4,7 @@ public static class RegisterFormCheck
 {
     public static string? Error(string? email, string? password, string? confirmPassword)
     {
-        if (string.IsNullOrWhiteSpace(email) || !email.Contains('@') || email.StartsWith('@') || email.EndsWith('@'))
+        if (!string.IsNullOrWhiteSpace(email) && !RegistrationEmailResolver.IsValidEmail(email))
         {
             return "InvalidEmail";
         }

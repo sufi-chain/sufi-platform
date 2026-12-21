@@ -14,10 +14,9 @@ public class RegisterWithOtpDto
     [DynamicStringLength(typeof(IdentityUserConsts), nameof(IdentityUserConsts.MaxUserNameLength))]
     public string UserName { get; set; } = string.Empty;
 
-    [Required]
     [EmailAddress]
     [DynamicStringLength(typeof(IdentityUserConsts), nameof(IdentityUserConsts.MaxEmailLength))]
-    public string EmailAddress { get; set; } = string.Empty;
+    public string? EmailAddress { get; set; }
 
     [Required]
     [DynamicStringLength(typeof(IdentityUserConsts), nameof(IdentityUserConsts.MaxPasswordLength))]

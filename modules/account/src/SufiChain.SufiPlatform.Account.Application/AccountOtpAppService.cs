@@ -283,19 +283,26 @@ public class AccountOtpAppService : SufiApplicationService, IAccountOtpAppServic
             throw new BusinessException(IdentitySecurityErrorCodes.OtpInvalidOrExpired);
         }
 
-        var email = VerificationIdentifierHelper.NormalizeEmail(input.EmailAddress);
         var verifiedIsEmail = verifiedIdentifier.Contains('@', StringComparison.Ordinal);
-
+        string email;
         if (verifiedIsEmail)
         {
-            if (!string.Equals(verifiedIdentifier, email, StringComparison.OrdinalIgnoreCase))
+            email = VerificationIdentifierHelper.NormalizeEmail(verifiedIdentifier);
+            if (!string.IsNullOrWhiteSpace(input.EmailAddress) &&
+                !string.Equals(
+                    VerificationIdentifierHelper.NormalizeEmail(input.EmailAddress),
+                    email,
+                    StringComparison.OrdinalIgnoreCase))
             {
                 throw new BusinessException(IdentitySecurityErrorCodes.OtpInvalidOrExpired);
             }
         }
-        else if (string.IsNullOrWhiteSpace(email))
+        else if (!RegistrationEmailResolver.TryResolve(input.UserName, input.EmailAddress, out email, out var emailError))
         {
-            throw new BusinessException(IdentitySecurityErrorCodes.OtpInvalidOrExpired);
+            throw new BusinessException(
+                emailError == "InvalidMailboxUserName"
+                    ? AccountErrorCodes.InvalidMailboxUserName
+                    : AccountErrorCodes.InvalidEmail);
         }
 
         var user = new IdentityUser(
