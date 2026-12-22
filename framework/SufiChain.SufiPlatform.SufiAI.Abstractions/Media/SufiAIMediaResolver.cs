@@ -57,6 +57,7 @@ public sealed class SufiAIMediaResolver : ISufiAIMediaResolver, ITransientDepend
         SufiAIMediaResolutionContext? context = null,
         CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(fileIds);
         context ??= new SufiAIMediaResolutionContext();
         var result = new List<SufiAIMedia>();
         foreach (var id in fileIds.Where(x => x != Guid.Empty).Distinct())
@@ -74,7 +75,7 @@ public sealed class SufiAIMediaResolver : ISufiAIMediaResolver, ITransientDepend
             if (metadata.Id != id)
                 throw new BusinessException(SufiAIMediaErrorCodes.StorageFailure);
 
-            if (context.TenantId.HasValue && metadata.TenantId != context.TenantId)
+            if (metadata.TenantId != context.TenantId)
                 throw new BusinessException(SufiAIMediaErrorCodes.Unauthorized);
 
             if (!context.AllowOperatorGallery &&
@@ -86,11 +87,12 @@ public sealed class SufiAIMediaResolver : ISufiAIMediaResolver, ITransientDepend
             if (metadata.SizeInBytes > MaxBytes)
                 throw new BusinessException(SufiAIMediaErrorCodes.TooLarge);
 
-            var kind = metadata.MimeType.StartsWith("image/", StringComparison.OrdinalIgnoreCase)
+            var metadataMimeType = metadata.MimeType ?? string.Empty;
+            var kind = metadataMimeType.StartsWith("image/", StringComparison.OrdinalIgnoreCase)
                 ? SufiAIMediaKind.Image
-                : metadata.MimeType.StartsWith("audio/", StringComparison.OrdinalIgnoreCase)
+                : metadataMimeType.StartsWith("audio/", StringComparison.OrdinalIgnoreCase)
                     ? SufiAIMediaKind.Audio
-                    : string.Equals(metadata.MimeType, "application/pdf", StringComparison.OrdinalIgnoreCase)
+                    : string.Equals(metadataMimeType, "application/pdf", StringComparison.OrdinalIgnoreCase)
                         ? SufiAIMediaKind.Pdf
                         : SufiAIMediaKind.Unsupported;
             if (kind == SufiAIMediaKind.Unsupported)
@@ -108,14 +110,14 @@ public sealed class SufiAIMediaResolver : ISufiAIMediaResolver, ITransientDepend
 
             if (content.Id != id)
                 throw new BusinessException(SufiAIMediaErrorCodes.StorageFailure);
-            if (content.Content.Length == 0 || content.Content.LongLength > MaxBytes)
+            if (content.Content is null || content.Content.Length == 0 || content.Content.LongLength > MaxBytes)
                 throw new BusinessException(
-                    content.Content.LongLength > MaxBytes
+                    content.Content is { LongLength: > MaxBytes }
                         ? SufiAIMediaErrorCodes.TooLarge
                         : SufiAIMediaErrorCodes.StorageFailure);
 
-            var mimeType = string.IsNullOrWhiteSpace(content.MimeType) ? metadata.MimeType : content.MimeType;
-            if (!string.Equals(mimeType, metadata.MimeType, StringComparison.OrdinalIgnoreCase))
+            var mimeType = string.IsNullOrWhiteSpace(content.MimeType) ? metadataMimeType : content.MimeType;
+            if (!string.Equals(mimeType, metadataMimeType, StringComparison.OrdinalIgnoreCase))
                 throw new BusinessException(SufiAIMediaErrorCodes.Unsupported);
 
             result.Add(new SufiAIMedia

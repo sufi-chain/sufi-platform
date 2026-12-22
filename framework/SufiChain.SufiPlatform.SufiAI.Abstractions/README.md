@@ -21,7 +21,7 @@ The project source is `sufi-platform/framework/SufiChain.SufiPlatform.SufiAI.Abs
 | --- | --- |
 | Project file | `sufi-platform/framework/SufiChain.SufiPlatform.SufiAI.Abstractions/SufiChain.SufiPlatform.SufiAI.Abstractions.csproj` |
 | Target framework(s) | `netstandard2.1;net10.0` |
-| Project references | None declared |
+| Project references | ../SufiChain.SufiPlatform.FileManager.Abstractions/SufiChain.SufiPlatform.FileManager.Abstractions.csproj |
 
 ## Developer wiki
 

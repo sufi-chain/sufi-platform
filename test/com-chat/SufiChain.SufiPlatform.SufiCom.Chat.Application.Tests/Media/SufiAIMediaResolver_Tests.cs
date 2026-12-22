@@ -83,11 +83,12 @@ public class SufiAIMediaResolver_Tests
     public async Task Should_reject_file_owned_by_another_session()
     {
         var fileId = Guid.NewGuid();
+        var tenantId = Guid.NewGuid();
 
         _storage.GetAsync(fileId).Returns(new FileReferenceDto
         {
             Id = fileId,
-            TenantId = Guid.NewGuid(),
+            TenantId = tenantId,
             MimeType = "audio/webm",
             EntityType = "Chat.Session",
             EntityId = Guid.NewGuid()
@@ -98,7 +99,7 @@ public class SufiAIMediaResolver_Tests
                 new[] { fileId },
                 new SufiAIMediaResolutionContext
                 {
-                    TenantId = Guid.NewGuid(),
+                    TenantId = tenantId,
                     SessionId = Guid.NewGuid()
                 }));
 

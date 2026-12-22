@@ -21,7 +21,7 @@ The project source is `sufi-platform/framework/SufiChain.SufiPlatform.SufiAI.Hoo
 | --- | --- |
 | Project file | `sufi-platform/framework/SufiChain.SufiPlatform.SufiAI.Hooshvare.Abstractions/SufiChain.SufiPlatform.SufiAI.Hooshvare.Abstractions.csproj` |
 | Target framework(s) | `netstandard2.1;net10.0` |
-| Project references | ../SufiChain.SufiPlatform.EventBus.Abstractions/SufiChain.SufiPlatform.EventBus.Abstractions.csproj,../SufiChain.SufiPlatform.Ddd.Application.Contracts/SufiChain.SufiPlatform.Ddd.Application.Contracts.csproj |
+| Project references | ../SufiChain.SufiPlatform.Ddd.Application.Contracts/SufiChain.SufiPlatform.Ddd.Application.Contracts.csproj |
 
 ## Developer wiki
 
