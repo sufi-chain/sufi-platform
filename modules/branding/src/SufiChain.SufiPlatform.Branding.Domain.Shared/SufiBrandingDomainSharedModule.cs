@@ -1,5 +1,7 @@
 using Volo.Abp.Domain;
 using SufiChain.SufiPlatform.Branding.Localization;
+using SufiChain.SufiPlatform.Settings;
+using SufiChain.SufiPlatform.Settings.Localization;
 using SufiChain.SufiPlatform.Validation;
 using SufiChain.SufiPlatform.Validation.Localization;
 using Volo.Abp.Localization;
@@ -12,7 +14,8 @@ namespace SufiChain.SufiPlatform.Branding;
 
 [DependsOn(
     typeof(AbpDddDomainSharedModule),
-    typeof(SufiValidationModule)
+    typeof(SufiValidationModule),
+    typeof(SufiSettingsDomainSharedModule)
 )]
 public class SufiBrandingDomainSharedModule : AbpModule
 {
@@ -27,7 +30,7 @@ public class SufiBrandingDomainSharedModule : AbpModule
         {
             options.Resources
                 .Add<SufiBrandingResource>("en")
-                .AddBaseTypes(typeof(SufiValidationResource))
+                .AddBaseTypes(typeof(SufiValidationResource), typeof(SufiSettingsResource))
                 .AddVirtualJson("/Localization/Branding");
         });
 

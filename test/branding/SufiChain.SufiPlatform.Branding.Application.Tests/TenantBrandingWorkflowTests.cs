@@ -68,6 +68,7 @@ public class TenantBrandingWorkflowTests
     [Theory]
     [InlineData("#abc")]
     [InlineData("#A1B2C3")]
+    [InlineData("#A1B2C3FF")]
     [InlineData(null)]
     public void Hex_theme_colours_are_accepted(string? color)
     {

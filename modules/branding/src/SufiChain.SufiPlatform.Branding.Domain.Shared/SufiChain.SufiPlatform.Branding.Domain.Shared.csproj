@@ -11,6 +11,7 @@
     <PackageReference Include="Volo.Abp.Features" Version="$(AbpVersion)" />
     <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.Validation/SufiChain.SufiPlatform.Validation.csproj" />
     <ProjectReference Include="../../../../framework/SufiChain.SufiPlatform.Features/SufiChain.SufiPlatform.Features.csproj" />
+    <ProjectReference Include="../../../settings/src/SufiChain.SufiPlatform.Settings.Domain.Shared/SufiChain.SufiPlatform.Settings.Domain.Shared.csproj" />
         <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="$(MicrosoftExtensionsFileProvidersEmbeddedVersion)" />
     </ItemGroup>
 

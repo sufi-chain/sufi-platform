@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using Volo.Abp.Application.Services;
 
 namespace SufiChain.SufiPlatform.Branding.Branding;
 
@@ -7,7 +8,7 @@ namespace SufiChain.SufiPlatform.Branding.Branding;
 /// Read methods resolve the effective value (tenant override, else global/host default).
 /// Write methods set the value for the current tenant (or global when on host).
 /// </summary>
-public interface ITenantBrandingAppService
+public interface ITenantBrandingAppService : IApplicationService
 {
     /// <summary>Gets the effective branding for the current tenant/host.</summary>
     Task<TenantBrandingDto> GetAsync();

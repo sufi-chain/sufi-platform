@@ -44,7 +44,7 @@ The project source is `modules/branding/src/SufiChain.SufiPlatform.Branding.Doma
 
 | Target framework(s) | `netstandard2.1;net10.0` |
 
-| Project references | ../../../../sufi-platform/framework/SufiChain.SufiPlatform.Validation/SufiChain.SufiPlatform.Validation.csproj,../../../../sufi-platform/framework/SufiChain.SufiPlatform.Features/SufiChain.SufiPlatform.Features.csproj |
+| Project references | ../../../../sufi-platform/framework/SufiChain.SufiPlatform.Validation/SufiChain.SufiPlatform.Validation.csproj,../../../../sufi-platform/framework/SufiChain.SufiPlatform.Features/SufiChain.SufiPlatform.Features.csproj,../../../settings/src/SufiChain.SufiPlatform.Settings.Domain.Shared/SufiChain.SufiPlatform.Settings.Domain.Shared.csproj |
 
 
 
