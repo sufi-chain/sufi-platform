@@ -16,7 +16,9 @@ public class AlwaysAllowPermissionChecker : ISufiPermissionChecker
 
     public Task<Dictionary<string, bool>> IsGrantedAsync(IEnumerable<string> permissionNames)
     {
-        var result = permissionNames.ToDictionary(p => p, _ => true);
+        var result = permissionNames
+            .Distinct(StringComparer.Ordinal)
+            .ToDictionary(p => p, _ => true, StringComparer.Ordinal);
         return Task.FromResult(result);
     }
 }

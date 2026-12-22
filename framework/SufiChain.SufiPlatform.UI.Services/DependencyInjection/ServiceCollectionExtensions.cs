@@ -92,6 +92,9 @@ public static class ServiceCollectionExtensions
         // Tenant lookup (default: empty list; replace with tenant-management implementation when module is loaded)
         services.TryAddScoped<ITenantLookupService, DefaultTenantLookupService>();
 
+        // Current tenant (default: host; Blazor Server replaces this with the ABP adapter)
+        services.TryAddScoped<ICurrentTenant, DefaultCurrentTenant>();
+
         return services;
     }
 }

@@ -1,6 +1,7 @@
 using System.Globalization;
 using SufiChain.SufiPlatform.UI.Layout;
 using SufiChain.SufiPlatform.UI.Navigation;
+using SufiChain.SufiPlatform.UI.Users;
 
 namespace SufiChain.SufiPlatform.UI.Services.Layout;
 
@@ -11,15 +12,17 @@ namespace SufiChain.SufiPlatform.UI.Services.Layout;
 public class DefaultBreadcrumbService : IBreadcrumbService
 {
     private readonly IMenuManager _menuManager;
-    
-    // Cache menu per UI culture so localized DisplayName values stay correct.
+    private readonly ICurrentUserAccessor _currentUser;
+
+    // Cache menu per user and UI culture so permission-filtered and localized names stay correct.
     private ApplicationMenu? _cachedMenu;
-    private string? _cachedCulture;
+    private string? _cachedCacheKey;
     private readonly SemaphoreSlim _cacheLock = new(1, 1);
 
-    public DefaultBreadcrumbService(IMenuManager menuManager)
+    public DefaultBreadcrumbService(IMenuManager menuManager, ICurrentUserAccessor currentUser)
     {
         _menuManager = menuManager;
+        _currentUser = currentUser;
     }
 
     /// <inheritdoc/>
@@ -165,13 +168,13 @@ public class DefaultBreadcrumbService : IBreadcrumbService
     }
 
     /// <summary>
-    /// Gets the menu, using a culture-scoped cache when available.
+    /// Gets the menu, using a user-and-culture cache when available.
     /// </summary>
     private async Task<ApplicationMenu?> GetMenuAsync()
     {
-        var culture = CultureInfo.CurrentUICulture.Name;
+        var cacheKey = BuildCacheKey();
         if (_cachedMenu != null &&
-            string.Equals(_cachedCulture, culture, StringComparison.Ordinal))
+            string.Equals(_cachedCacheKey, cacheKey, StringComparison.Ordinal))
         {
             return _cachedMenu;
         }
@@ -179,20 +182,25 @@ public class DefaultBreadcrumbService : IBreadcrumbService
         await _cacheLock.WaitAsync();
         try
         {
-            culture = CultureInfo.CurrentUICulture.Name;
+            cacheKey = BuildCacheKey();
             if (_cachedMenu != null &&
-                string.Equals(_cachedCulture, culture, StringComparison.Ordinal))
+                string.Equals(_cachedCacheKey, cacheKey, StringComparison.Ordinal))
             {
                 return _cachedMenu;
             }
 
             _cachedMenu = await _menuManager.GetMainMenuAsync();
-            _cachedCulture = culture;
+            _cachedCacheKey = cacheKey;
             return _cachedMenu;
         }
         finally
         {
             _cacheLock.Release();
         }
+    }
+
+    private string BuildCacheKey()
+    {
+        return (_currentUser.Id?.ToString("N") ?? "anon") + "|" + CultureInfo.CurrentUICulture.Name;
     }
 }

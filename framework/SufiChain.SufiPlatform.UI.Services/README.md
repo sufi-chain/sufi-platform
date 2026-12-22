@@ -22,6 +22,7 @@ The project source is `sufi-platform/framework/SufiChain.SufiPlatform.UI.Service
 | Project file | `sufi-platform/framework/SufiChain.SufiPlatform.UI.Services/SufiChain.SufiPlatform.UI.Services.csproj` |
 | Target framework(s) | `netstandard2.1;net10.0` |
 | Project references | ../SufiChain.SufiPlatform.UI.Abstractions/SufiChain.SufiPlatform.UI.Abstractions.csproj |
+| Package references | Microsoft.AspNetCore.Authorization, Microsoft.Extensions.DependencyInjection.Abstractions, Microsoft.Extensions.Options, Microsoft.Extensions.Logging.Abstractions, Volo.Abp.Authorization, Volo.Abp.Features, Volo.Abp.Localization |
 
 ## Developer wiki
 

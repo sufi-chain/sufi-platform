@@ -223,7 +223,7 @@ public class DefaultMenuManager : NavigationIMenuManager
 
         // Then remove empty parent items (no URL and no children)
         var emptyParents = menuWithItems.Items
-            .Where(item => string.IsNullOrEmpty(item.Url) && item.Items.Count == 0)
+            .Where(item => string.IsNullOrEmpty(item.Url) && item.Items.Count == 0 && !item.IsDivider())
             .ToList();
 
         foreach (var item in emptyParents)
