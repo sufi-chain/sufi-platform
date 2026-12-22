@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../../../framework/SufiChain.SufiPlatform.AspNetCore.Authentication.Abstractions/SufiChain.SufiPlatform.AspNetCore.Authentication.Abstractions.csproj" />
+    <ProjectReference Include="../../../framework/SufiChain.SufiPlatform.AspNetCore.Authentication.Server/SufiChain.SufiPlatform.AspNetCore.Authentication.Server.csproj" />
+    <ProjectReference Include="../../../framework/SufiChain.SufiPlatform.AspNetCore.Authentication.WebAssembly/SufiChain.SufiPlatform.AspNetCore.Authentication.WebAssembly.csproj" />
+    <ProjectReference Include="../../../framework/SufiChain.SufiPlatform.AspNetCore.Authentication.OpenIdConnect/SufiChain.SufiPlatform.AspNetCore.Authentication.OpenIdConnect.csproj" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNetTestSdkVersion)" />
+    <PackageReference Include="xunit" Version="$(XunitVersion)" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="$(XunitRunnerVisualStudioVersion)" PrivateAssets="All" />
+    <PackageReference Include="NSubstitute" Version="$(NSubstituteVersion)" />
+    <PackageReference Include="Shouldly" Version="$(ShouldlyVersion)" />
+    <PackageReference Include="Volo.Abp.OpenIddict.AspNetCore" Version="$(AbpVersion)" />
+  </ItemGroup>
+</Project>

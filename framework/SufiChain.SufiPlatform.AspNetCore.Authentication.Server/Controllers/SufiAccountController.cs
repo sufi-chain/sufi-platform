@@ -208,7 +208,12 @@ public abstract class SufiAccountController : AbpController
             loginInfo.LoginProvider,
             loginInfo.ProviderKey,
             isPersistent: false,
-            bypassTwoFactor: true);
+            bypassTwoFactor: false);
+
+        if (result.RequiresTwoFactor)
+        {
+            return Redirect($"/account/login-2fa?returnUrl={Uri.EscapeDataString(returnUrl)}");
+        }
 
         if (result.IsLockedOut)
         {
@@ -234,20 +239,11 @@ public abstract class SufiAccountController : AbpController
             var user = await _userManager.FindByEmailAsync(email);
             if (user != null)
             {
-                if (await _userManager.FindByLoginAsync(loginInfo.LoginProvider, loginInfo.ProviderKey) == null)
-                {
-                    var addResult = await _userManager.AddLoginAsync(user, loginInfo);
-                    if (!addResult.Succeeded)
-                    {
-                        var errors = string.Join("; ", addResult.Errors.Select(e => e.Description));
-                        throw new UserFriendlyException($"Failed to link external login: {errors}");
-                    }
-                }
-
-                await _signInManager.SignInAsync(user, isPersistent: false);
-                await _securityLogAppService.SaveLoginEventAsync(IdentitySecurityLogIdentityConsts.IdentityExternal, IdentitySecurityLogActionConsts.LoginSucceeded, user.UserName);
-
-                return LocalRedirect(returnUrl);
+                Logger.LogWarning(
+                    "External login callback refused to auto-link provider {LoginProvider} to existing user {UserId}.",
+                    loginInfo.LoginProvider,
+                    user.Id);
+                return Redirect($"/account/login?error=ExternalLoginNotLinked&returnUrl={Uri.EscapeDataString(returnUrl)}");
             }
         }
 

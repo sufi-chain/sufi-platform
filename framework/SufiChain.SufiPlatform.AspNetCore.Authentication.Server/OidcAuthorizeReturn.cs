@@ -28,16 +28,34 @@ public static class OidcAuthorizeReturn
             decoded = Uri.UnescapeDataString(decoded);
         }
 
-        if (!decoded.StartsWith("/connect/authorize", StringComparison.OrdinalIgnoreCase)
+        if (!IsAuthorizePath(decoded)
             || decoded.Contains('\\', StringComparison.Ordinal)
             || decoded.Contains('\r')
-            || decoded.Contains('\n'))
+            || decoded.Contains('\n')
+            || decoded.Contains("..", StringComparison.Ordinal))
         {
             return false;
         }
 
         pathAndQuery = decoded;
         return true;
+    }
+
+    private static bool IsAuthorizePath(string decoded)
+    {
+        const string authorizePath = "/connect/authorize";
+        if (!decoded.StartsWith(authorizePath, StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        if (decoded.Length == authorizePath.Length)
+        {
+            return true;
+        }
+
+        var next = decoded[authorizePath.Length];
+        return next is '?' or '/';
     }
 
     public static string? ReadCookie(HttpRequest request)

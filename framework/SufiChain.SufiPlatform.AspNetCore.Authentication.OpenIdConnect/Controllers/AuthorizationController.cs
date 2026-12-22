@@ -185,19 +185,21 @@ public class AuthorizeController : Controller
 
         // Copy the session ID from the authenticated principal if present
         var sid = authenticatedPrincipal.FindFirst(JwtRegisteredClaimNames.Sid);
-        if (sid != null)
+        var identity = principal.Identities.FirstOrDefault();
+        if (sid != null && identity != null)
         {
-            var identity = principal.Identities.FirstOrDefault();
-            if (identity != null)
+            var existingSidClaims = identity.Claims.Where(c => c.Type == JwtRegisteredClaimNames.Sid).ToList();
+            foreach (var claim in existingSidClaims)
             {
-                // Remove existing sid claims and add the new one
-                var existingSidClaims = identity.Claims.Where(c => c.Type == JwtRegisteredClaimNames.Sid).ToList();
-                foreach (var claim in existingSidClaims)
-                {
-                    identity.RemoveClaim(claim);
-                }
-                identity.AddClaim(new Claim(JwtRegisteredClaimNames.Sid, sid.Value));
+                identity.RemoveClaim(claim);
             }
+            identity.AddClaim(new Claim(JwtRegisteredClaimNames.Sid, sid.Value));
+        }
+
+        var authentication = await HttpContext.AuthenticateAsync(IdentityConstants.ApplicationScheme);
+        if (authentication.Succeeded && authentication.Properties?.IsPersistent == true && identity != null)
+        {
+            identity.AddClaim(new Claim(Volo.Abp.Security.Claims.AbpClaimTypes.RememberMe, true.ToString()));
         }
 
         // Set the scopes and resources
@@ -281,9 +283,14 @@ public class AuthorizeController : Controller
         // Sign out the user from Identity
         await _signInManager.SignOutAsync();
 
-        // Sign out from OpenIddict
+        var request = HttpContext.GetOpenIddictServerRequest();
+        var redirectUri = string.IsNullOrWhiteSpace(request?.PostLogoutRedirectUri)
+            ? "/"
+            : request.PostLogoutRedirectUri;
+
+        // Sign out from OpenIddict. OpenIddict already validated post_logout_redirect_uri.
         return SignOut(
             authenticationSchemes: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme,
-            properties: new AuthenticationProperties { RedirectUri = "/" });
+            properties: new AuthenticationProperties { RedirectUri = redirectUri });
     }
 }

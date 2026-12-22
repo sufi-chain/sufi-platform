@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc.ApplicationParts;
 using Microsoft.AspNetCore.Mvc.Controllers;
+using Microsoft.Extensions.DependencyInjection;
 using SufiChain.SufiPlatform.Account;
 using SufiChain.SufiPlatform.Identity.AspNetCore;
 using SufiChain.SufiPlatform.OpenIddict;
@@ -28,11 +29,8 @@ public class SufiAuthenticationOpenIdConnectModule : AbpModule
     {
         // Remove ABP's OpenIddict AuthorizeController to avoid route conflicts
         // with our custom AuthorizationController that redirects to Blazor login pages.
-        var partManager = context.Services
-            .FirstOrDefault(s => s.ServiceType == typeof(ApplicationPartManager))
-            ?.ImplementationInstance as ApplicationPartManager;
-
-        partManager?.FeatureProviders.Add(new ExcludeAbpOpenIddictControllerFeatureProvider());
+        var partManager = context.Services.GetSingletonInstance<ApplicationPartManager>();
+        partManager.FeatureProviders.Add(new ExcludeAbpOpenIddictControllerFeatureProvider());
     }
 }
 
@@ -40,7 +38,7 @@ public class SufiAuthenticationOpenIdConnectModule : AbpModule
 /// Feature provider that excludes ABP's OpenIddict AuthorizeController
 /// to allow our custom implementation to handle /connect/authorize.
 /// </summary>
-internal class ExcludeAbpOpenIddictControllerFeatureProvider : IApplicationFeatureProvider<ControllerFeature>
+public class ExcludeAbpOpenIddictControllerFeatureProvider : IApplicationFeatureProvider<ControllerFeature>
 {
     public void PopulateFeature(IEnumerable<ApplicationPart> parts, ControllerFeature feature)
     {

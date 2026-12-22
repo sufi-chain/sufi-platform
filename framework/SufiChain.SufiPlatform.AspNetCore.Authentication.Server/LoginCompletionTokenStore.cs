@@ -18,6 +18,7 @@ public class LoginCompletionTokenStore : ILoginCompletionTokenStore
     private readonly IMemoryCache _cache;
     private readonly ICurrentTenantAccessor _currentTenantAccessor;
     private readonly TimeProvider _time;
+    private readonly object _gate = new();
 
     public bool IsSupported => true;
 
@@ -59,20 +60,24 @@ public class LoginCompletionTokenStore : ILoginCompletionTokenStore
 
         var key = CacheKeyPrefix + token.Trim();
         LoginCompletionEntry? entry;
-        try
+        lock (_gate)
         {
-            if (!_cache.TryGetValue(key, out entry) || entry == null)
+            try
             {
+                if (!_cache.TryGetValue(key, out entry) || entry == null)
+                {
+                    return Task.FromResult<LoginCompletionToken?>(null);
+                }
+            }
+            catch (InvalidCastException)
+            {
+                _cache.Remove(key);
                 return Task.FromResult<LoginCompletionToken?>(null);
             }
-        }
-        catch (InvalidCastException)
-        {
+
             _cache.Remove(key);
-            return Task.FromResult<LoginCompletionToken?>(null);
         }
 
-        _cache.Remove(key);
         if (entry.ExpiresAt <= _time.GetUtcNow())
         {
             return Task.FromResult<LoginCompletionToken?>(null);

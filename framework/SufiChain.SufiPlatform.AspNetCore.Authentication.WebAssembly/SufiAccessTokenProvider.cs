@@ -66,6 +66,13 @@ public class SufiAccessTokenProvider : ISufiAccessTokenProvider
             });
         }
 
-        return SufiAccessTokenResult.RequiresRedirect(_options.WebAssemblyLoginUrl);
+        var redirectUrl = _options.WebAssemblyLoginUrl;
+        if (!string.IsNullOrEmpty(options.ReturnUrl))
+        {
+            redirectUrl += (redirectUrl.Contains('?', StringComparison.Ordinal) ? "&" : "?")
+                + "returnUrl=" + Uri.EscapeDataString(options.ReturnUrl);
+        }
+
+        return SufiAccessTokenResult.RequiresRedirect(redirectUrl);
     }
 }

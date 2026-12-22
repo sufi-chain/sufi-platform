@@ -25,6 +25,9 @@ public class OidcAuthorizeReturnTests
     [Theory]
     [InlineData("/panel/dashboard")]
     [InlineData("https://evil.example/connect/authorize")]
+    [InlineData("/connect/authorize.evil")]
+    [InlineData("/connect/authorize/../panel/dashboard")]
+    [InlineData("/connect/authorizex")]
     [InlineData(null)]
     public void Other_return_urls_are_not_an_authorize_callback(string? url)
     {

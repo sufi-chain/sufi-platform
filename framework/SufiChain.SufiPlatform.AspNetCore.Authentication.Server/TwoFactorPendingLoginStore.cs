@@ -11,6 +11,7 @@ public class TwoFactorPendingLoginStore : ITwoFactorPendingLoginStore
     private const string CacheKeyPrefix = "TwoFactorPending:";
     private static readonly TimeSpan TokenExpiry = TimeSpan.FromMinutes(5);
     private readonly IMemoryCache _cache;
+    private readonly object _gate = new();
 
     public bool IsSupported => true;
 
@@ -59,10 +60,13 @@ public class TwoFactorPendingLoginStore : ITwoFactorPendingLoginStore
         }
 
         var key = CacheKeyPrefix + token.Trim();
-        if (_cache.TryGetValue(key, out (Guid userId, string? returnUrl, bool rememberMe) value))
+        lock (_gate)
         {
-            _cache.Remove(key);
-            return Task.FromResult<(Guid, string?, bool)?>(value);
+            if (_cache.TryGetValue(key, out (Guid userId, string? returnUrl, bool rememberMe) value))
+            {
+                _cache.Remove(key);
+                return Task.FromResult<(Guid, string?, bool)?>(value);
+            }
         }
 
         return Task.FromResult<(Guid, string?, bool)?>(null);

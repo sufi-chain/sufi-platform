@@ -482,6 +482,7 @@
   <Folder Name="/Tests/AspNetCore/">
     <Project Path="test/platform/SufiChain.SufiPlatform.AspNetCore.Tests/SufiChain.SufiPlatform.AspNetCore.Tests.csproj" />
     <Project Path="test/platform/SufiChain.SufiPlatform.AspNetCore.Mvc.Tests/SufiChain.SufiPlatform.AspNetCore.Mvc.Tests.csproj" />
+    <Project Path="test/platform/SufiChain.SufiPlatform.AspNetCore.Authentication.Tests/SufiChain.SufiPlatform.AspNetCore.Authentication.Tests.csproj" />
   </Folder>
   <Folder Name="/Tests/Core/">
     <Project Path="test/platform/SufiChain.SufiPlatform.Core.Tests/SufiChain.SufiPlatform.Core.Tests.csproj" />
