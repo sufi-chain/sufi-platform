@@ -13,9 +13,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Volo.Abp.Features" Version="$(AbpVersion)" />
     <PackageReference Include="Volo.Abp.Localization" Version="$(AbpVersion)" />
-    <ProjectReference Include="../SufiChain.SufiPlatform.UI.Domain.Shared/SufiChain.SufiPlatform.UI.Domain.Shared.csproj" />
-    <PackageReference Include="Volo.Abp.Features" Version="$(AbpVersion)"/>
+    <PackageReference Include="Volo.Abp.Validation" Version="$(AbpVersion)" />
   </ItemGroup>
 
 </Project>

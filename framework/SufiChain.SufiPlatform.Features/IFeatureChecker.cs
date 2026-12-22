@@ -5,7 +5,7 @@ namespace SufiChain.SufiPlatform.Features;
 /// </summary>
 public interface IFeatureChecker
 {
-    Task<string> GetOrNullAsync(string name);
+    Task<string?> GetOrNullAsync(string name);
 
     Task<bool> IsEnabledAsync(string name);
 }

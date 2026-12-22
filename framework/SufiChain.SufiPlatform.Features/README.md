@@ -21,7 +21,7 @@ The project source is `sufi-platform/framework/SufiChain.SufiPlatform.Features/S
 | --- | --- |
 | Project file | `sufi-platform/framework/SufiChain.SufiPlatform.Features/SufiChain.SufiPlatform.Features.csproj` |
 | Target framework(s) | `netstandard2.1;net10.0` |
-| Project references | ../SufiChain.SufiPlatform.UI.Domain.Shared/SufiChain.SufiPlatform.UI.Domain.Shared.csproj |
+| Project references | none |
 
 ## Developer wiki
 

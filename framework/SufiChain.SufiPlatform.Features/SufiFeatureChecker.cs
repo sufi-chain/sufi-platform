@@ -16,7 +16,7 @@ public class SufiFeatureChecker : IFeatureChecker, ITransientDependency
         _featureChecker = featureChecker;
     }
 
-    public Task<string> GetOrNullAsync(string name)
+    public Task<string?> GetOrNullAsync(string name)
     {
         return _featureChecker.GetOrNullAsync(name);
     }
