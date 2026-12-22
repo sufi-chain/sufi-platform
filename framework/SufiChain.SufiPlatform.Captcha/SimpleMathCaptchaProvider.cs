@@ -76,13 +76,14 @@ public class SimpleMathCaptchaProvider : ICaptchaProvider, ITransientDependency
         }
 
         var answerHash = CaptchaAnswerHasher.Hash(CaptchaDigits.Normalize(context.Answer.Trim()));
-        if (!string.Equals(cacheItem.AnswerHash, answerHash, StringComparison.OrdinalIgnoreCase))
-        {
-            return CaptchaValidationResult.Failure(IdentitySecurityErrorCodes.CaptchaValidationFailed);
-        }
+        var matches = HashesEqual(cacheItem.AnswerHash, answerHash);
 
+        // One attempt per challenge: a wrong answer must not leave the same sum available for guessing.
         await Cache.RemoveAsync(GetCacheKey(context.ChallengeId), token: cancellationToken);
-        return CaptchaValidationResult.Success();
+
+        return matches
+            ? CaptchaValidationResult.Success()
+            : CaptchaValidationResult.Failure(IdentitySecurityErrorCodes.CaptchaValidationFailed);
     }
 
     protected virtual async Task<int> GetExpirationMinutesAsync()
@@ -96,5 +97,20 @@ public class SimpleMathCaptchaProvider : ICaptchaProvider, ITransientDependency
     protected static string GetCacheKey(string challengeId)
     {
         return $"Sufi:Captcha:SimpleMath:{challengeId}";
+    }
+
+    private static bool HashesEqual(string left, string right)
+    {
+        try
+        {
+            var leftBytes = Convert.FromHexString(left);
+            var rightBytes = Convert.FromHexString(right);
+            return leftBytes.Length == rightBytes.Length
+                && System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(leftBytes, rightBytes);
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
     }
 }

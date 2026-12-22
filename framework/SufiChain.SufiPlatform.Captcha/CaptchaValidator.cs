@@ -48,17 +48,17 @@ public class CaptchaValidator : ICaptchaValidator, ITransientDependency
 
     protected virtual async Task<bool> IsRequiredForPurposeAsync(CaptchaPurpose purpose)
     {
-        var settingName = purpose switch
+        var (settingName, defaultRequired) = purpose switch
         {
-            CaptchaPurpose.Register => IdentitySettingNames.Captcha.RequiredOnRegister,
-            CaptchaPurpose.Login => IdentitySettingNames.Captcha.RequiredOnLogin,
-            CaptchaPurpose.ForgotPassword => IdentitySettingNames.Captcha.RequiredOnForgotPassword,
-            CaptchaPurpose.OtpSend => IdentitySettingNames.Captcha.RequiredOnOtpSend,
-            CaptchaPurpose.EmailConfirmationResend => IdentitySettingNames.Captcha.RequiredOnEmailConfirmationResend,
+            CaptchaPurpose.Register => (IdentitySettingNames.Captcha.RequiredOnRegister, true),
+            CaptchaPurpose.Login => (IdentitySettingNames.Captcha.RequiredOnLogin, false),
+            CaptchaPurpose.ForgotPassword => (IdentitySettingNames.Captcha.RequiredOnForgotPassword, true),
+            CaptchaPurpose.OtpSend => (IdentitySettingNames.Captcha.RequiredOnOtpSend, true),
+            CaptchaPurpose.EmailConfirmationResend => (IdentitySettingNames.Captcha.RequiredOnEmailConfirmationResend, true),
             _ => throw new ArgumentOutOfRangeException(nameof(purpose), purpose, null)
         };
 
-        return ReadBool(await SettingProvider.GetOrNullAsync(settingName), defaultValue: false);
+        return ReadBool(await SettingProvider.GetOrNullAsync(settingName), defaultRequired);
     }
 
     private static bool ReadBool(string? value, bool defaultValue)
