@@ -110,7 +110,7 @@ public class AvailabilityCalendarAppService : SufiApplicationService, IAvailabil
         var calendar = await _calendarManager.CreateAsync(
             GuidGenerator.Create(),
             CurrentTenant.Id,
-            CurrentUser.UserName ?? CurrentUser.Email ?? "Personal Calendar",
+            CurrentUser.UserName ?? CurrentUser.Email ?? CalendarConsts.PersonalCalendarDisplayNameKey,
             CalendarKind.Personal,
             TimeZoneInfo.Local.Id,
             userId.Value,

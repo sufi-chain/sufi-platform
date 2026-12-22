@@ -74,6 +74,6 @@ public class UserPersonalCalendarCreationEventHandler :
             return user.Email;
         }
 
-        return "Personal Calendar";
+        return CalendarConsts.PersonalCalendarDisplayNameKey;
     }
 }

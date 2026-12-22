@@ -1,22 +1,26 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/SufiChain.SufiAbp.Calendar.AI/SufiChain.SufiAbp.Calendar.AI.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.Calendar.Application.Contracts/SufiChain.SufiAbp.Calendar.Application.Contracts.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.Calendar.Application/SufiChain.SufiAbp.Calendar.Application.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.Calendar.Blazor.Public/SufiChain.SufiAbp.Calendar.Blazor.Public.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.Calendar.Blazor/SufiChain.SufiAbp.Calendar.Blazor.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.Calendar.Domain.Shared/SufiChain.SufiAbp.Calendar.Domain.Shared.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.Calendar.Domain/SufiChain.SufiAbp.Calendar.Domain.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.Calendar.EntityFrameworkCore/SufiChain.SufiAbp.Calendar.EntityFrameworkCore.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.Calendar.HttpApi.Client/SufiChain.SufiAbp.Calendar.HttpApi.Client.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.Calendar.HttpApi/SufiChain.SufiAbp.Calendar.HttpApi.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.Calendar.MongoDB/SufiChain.SufiAbp.Calendar.MongoDB.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Calendar.AI/SufiChain.SufiPlatform.Calendar.AI.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Calendar.Application.Contracts/SufiChain.SufiPlatform.Calendar.Application.Contracts.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Calendar.Application/SufiChain.SufiPlatform.Calendar.Application.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Calendar.Assistant.Blazor/SufiChain.SufiPlatform.Calendar.Assistant.Blazor.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Calendar.Assistant/SufiChain.SufiPlatform.Calendar.Assistant.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Calendar.Blazor.Public/SufiChain.SufiPlatform.Calendar.Blazor.Public.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Calendar.Blazor/SufiChain.SufiPlatform.Calendar.Blazor.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Calendar.Domain.Shared/SufiChain.SufiPlatform.Calendar.Domain.Shared.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Calendar.Domain/SufiChain.SufiPlatform.Calendar.Domain.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Calendar.EntityFrameworkCore/SufiChain.SufiPlatform.Calendar.EntityFrameworkCore.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Calendar.HttpApi.Client/SufiChain.SufiPlatform.Calendar.HttpApi.Client.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Calendar.HttpApi/SufiChain.SufiPlatform.Calendar.HttpApi.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Calendar.MongoDB/SufiChain.SufiPlatform.Calendar.MongoDB.csproj" />
   </Folder>
   <Folder Name="/test/">
-    <Project Path="test/SufiChain.SufiAbp.Calendar.Application.Tests/SufiChain.SufiAbp.Calendar.Application.Tests.csproj" />
-    <Project Path="test/SufiChain.SufiAbp.Calendar.Domain.Tests/SufiChain.SufiAbp.Calendar.Domain.Tests.csproj" />
-    <Project Path="test/SufiChain.SufiAbp.Calendar.EntityFrameworkCore.Tests/SufiChain.SufiAbp.Calendar.EntityFrameworkCore.Tests.csproj" />
-    <Project Path="test/SufiChain.SufiAbp.Calendar.MongoDB.Tests/SufiChain.SufiAbp.Calendar.MongoDB.Tests.csproj" />
-    <Project Path="test/SufiChain.SufiAbp.Calendar.TestBase/SufiChain.SufiAbp.Calendar.TestBase.csproj" />
+    <Project Path="../../test/calendar/SufiChain.SufiPlatform.Calendar.Application.Tests/SufiChain.SufiPlatform.Calendar.Application.Tests.csproj" />
+    <Project Path="../../test/calendar/SufiChain.SufiPlatform.Calendar.Assistant.Tests/SufiChain.SufiPlatform.Calendar.Assistant.Tests.csproj" />
+    <Project Path="../../test/calendar/SufiChain.SufiPlatform.Calendar.Blazor.Tests/SufiChain.SufiPlatform.Calendar.Blazor.Tests.csproj" />
+    <Project Path="../../test/calendar/SufiChain.SufiPlatform.Calendar.Domain.Tests/SufiChain.SufiPlatform.Calendar.Domain.Tests.csproj" />
+    <Project Path="../../test/calendar/SufiChain.SufiPlatform.Calendar.EntityFrameworkCore.Tests/SufiChain.SufiPlatform.Calendar.EntityFrameworkCore.Tests.csproj" />
+    <Project Path="../../test/calendar/SufiChain.SufiPlatform.Calendar.MongoDB.Tests/SufiChain.SufiPlatform.Calendar.MongoDB.Tests.csproj" />
+    <Project Path="../../test/calendar/SufiChain.SufiPlatform.Calendar.TestBase/SufiChain.SufiPlatform.Calendar.TestBase.csproj" />
   </Folder>
 </Solution>

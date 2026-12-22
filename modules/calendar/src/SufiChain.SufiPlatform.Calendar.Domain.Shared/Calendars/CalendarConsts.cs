@@ -13,6 +13,8 @@ public static class CalendarConsts
 
     public const string HostHijriCalendarName = "Hijri Shamsi";
 
+    public const string PersonalCalendarDisplayNameKey = "SeededCalendar:personal:DisplayName";
+
     public static string GetDefaultColor(CalendarKind kind)
     {
         return kind switch

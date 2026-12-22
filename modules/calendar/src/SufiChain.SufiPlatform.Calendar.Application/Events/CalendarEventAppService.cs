@@ -306,7 +306,14 @@ public class CalendarEventAppService : SufiApplicationService, ICalendarEventApp
     {
         await CheckPolicyAsync(CalendarPermissions.Events.Default);
         var calendarEvent = await _eventRepository.GetAsync(id, includeDetails: true);
-        await EnsureCanEditCalendarAsync(calendarEvent.CalendarId);
+        await EnsureCanSeeCalendarAsync(calendarEvent.CalendarId);
+        var attendee = calendarEvent.Attendees.FirstOrDefault(x => x.Id == attendeeId);
+        var isOwnRsvp = CurrentUser.Id.HasValue && attendee?.UserId == CurrentUser.Id;
+        if (!isOwnRsvp)
+        {
+            await EnsureCanEditCalendarAsync(calendarEvent.CalendarId);
+        }
+
         calendarEvent.SetRsvp(attendeeId, rsvpStatus);
         await _eventRepository.UpdateAsync(calendarEvent, autoSave: true);
         return CalendarEventDtoMapper.ToDto(calendarEvent);

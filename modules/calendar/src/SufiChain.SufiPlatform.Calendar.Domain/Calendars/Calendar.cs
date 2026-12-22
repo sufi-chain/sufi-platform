@@ -1,6 +1,5 @@
 using Volo.Abp.Domain.Entities.Auditing;
 using Volo.Abp;
-
 using Volo.Abp.MultiTenancy;
 namespace SufiChain.SufiPlatform.Calendar.Calendars;
 
@@ -70,14 +69,19 @@ public class Calendar : FullAuditedAggregateRoot<Guid>, IMultiTenant
     public virtual void SetTimeZone(string timeZoneId)
     {
         Check.NotNullOrWhiteSpace(timeZoneId, nameof(timeZoneId), CalendarConsts.MaxTimeZoneIdLength);
-        _ = TimeZoneInfo.FindSystemTimeZoneById(timeZoneId);
+        var zone = CalendarTimeZoneResolver.TryFind(timeZoneId);
+        if (zone == null)
+        {
+            throw new BusinessException(CalendarErrorCodes.InvalidTimeZone);
+        }
+
         var previous = TimeZoneId;
-        if (previous == timeZoneId)
+        if (previous == zone.Id)
         {
             return;
         }
 
-        TimeZoneId = timeZoneId;
+        TimeZoneId = zone.Id;
         // Skip constructor/first-assign noise; only invalidate when an existing value changes.
         if (!string.IsNullOrEmpty(previous))
         {

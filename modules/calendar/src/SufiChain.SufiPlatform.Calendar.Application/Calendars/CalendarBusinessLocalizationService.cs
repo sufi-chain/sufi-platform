@@ -25,6 +25,11 @@ public class CalendarBusinessLocalizationService : ITransientDependency
             return string.Empty;
         }
 
+        if (string.Equals(storedName, "Personal Calendar", StringComparison.Ordinal))
+        {
+            storedName = CalendarConsts.PersonalCalendarDisplayNameKey;
+        }
+
         return BusinessLocalizationHelper.ResolveText(
             StringLocalizerFactory,
             ResourceName,
