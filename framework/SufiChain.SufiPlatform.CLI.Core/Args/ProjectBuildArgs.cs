@@ -124,6 +124,11 @@ public class ProjectBuildArgs
     public string? LogoUrl { get; init; }
 
     /// <summary>
+    /// When true, pipeline steps that ask for console confirmation skip the prompt.
+    /// </summary>
+    public bool SkipInteractivePrompts { get; init; }
+
+    /// <summary>
     /// Returns the published template source name.
     /// <paramref name="solutionKind"/> and <paramref name="isTiered"/> select hosts
     /// and pipeline steps, not a different zip.

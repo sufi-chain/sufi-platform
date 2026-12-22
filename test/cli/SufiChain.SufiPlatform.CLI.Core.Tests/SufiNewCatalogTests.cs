@@ -71,10 +71,35 @@ public class SufiNewCatalogTests
         text.ShouldNotContain("sufi login");
         text.ShouldNotContain("--license");
         text.ShouldNotContain("SufiPlatform_CLI");
+        text.ShouldNotContain("saas");
         text.ShouldContain("ModuleCatalog");
         text.ShouldContain("ai-hooshvare");
         text.ShouldContain("com");
         text.ShouldContain("finance");
+        text.ShouldContain("--no-interactive");
+    }
+
+    [Fact]
+    public void Cli_source_does_not_register_up_or_hardcode_the_spectre_version()
+    {
+        var root = FindRepoRoot();
+        var program = File.ReadAllText(Path.Combine(root, "framework", "SufiChain.SufiPlatform.CLI", "Program.cs"));
+        program.ShouldNotContain("UpCommand");
+        program.ShouldNotContain("0.0.1-alpha");
+        program.ShouldContain("AssemblyInformationalVersionAttribute");
+        File.Exists(Path.Combine(root, "framework", "SufiChain.SufiPlatform.CLI", "Commands", "UpCommand.cs"))
+            .ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData("SQL Server (recommended)", "sqlserver")]
+    [InlineData("PostgreSQL", "postgresql")]
+    [InlineData("MySQL", "mysql")]
+    [InlineData("MariaDB", "mariadb")]
+    [InlineData("SQLite", "sqlite")]
+    public void Wizard_ef_provider_choice_maps_to_the_cli_key(string choice, string expected)
+    {
+        NewCommand.ParseWizardEfProvider(choice).ShouldBe(expected);
     }
 
     [Fact]

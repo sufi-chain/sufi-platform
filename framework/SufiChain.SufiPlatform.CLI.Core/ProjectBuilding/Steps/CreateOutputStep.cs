@@ -35,7 +35,19 @@ public class CreateOutputStep : ProjectBuildPipelineStep
             if (context.FilesToRemove.Contains(file.Key))
                 continue;
 
-            var fullPath = Path.Combine(outputDir, file.Key);
+            if (IsUnsafeOutputPath(file.Key))
+            {
+                throw new InvalidOperationException($"Refusing to write unsafe output path '{file.Key}'.");
+            }
+
+            var fullPath = Path.GetFullPath(Path.Combine(outputDir, file.Key));
+            var outputRoot = Path.GetFullPath(outputDir)
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                + Path.DirectorySeparatorChar;
+            if (!fullPath.StartsWith(outputRoot, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException($"Refusing to write outside the output directory: '{file.Key}'.");
+            }
             var directory = Path.GetDirectoryName(fullPath);
 
             if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
@@ -45,5 +57,12 @@ public class CreateOutputStep : ProjectBuildPipelineStep
 
             await File.WriteAllBytesAsync(fullPath, file.Value);
         }
+    }
+
+    private static bool IsUnsafeOutputPath(string relativePath)
+    {
+        return Path.IsPathRooted(relativePath) ||
+               relativePath.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries)
+                   .Any(segment => segment == "..");
     }
 }

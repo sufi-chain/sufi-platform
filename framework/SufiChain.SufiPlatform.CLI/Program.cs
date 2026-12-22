@@ -1,3 +1,4 @@
+using System.Reflection;
 using SufiChain.SufiPlatform.CLI.Commands;
 using Spectre.Console.Cli;
 
@@ -12,7 +13,9 @@ public class Program
         app.Configure(config =>
         {
             config.SetApplicationName("sufi");
-            config.SetApplicationVersion("0.0.1-alpha");
+            config.SetApplicationVersion(Assembly.GetExecutingAssembly()
+                .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+                ?? "0.0.0");
             
             config.AddCommand<NewCommand>("new")
                 .WithDescription("Creates a new Sufi Platform solution.")
@@ -29,10 +32,6 @@ public class Program
             
             config.AddCommand<VersionCommand>("version")
                 .WithDescription("Shows version information.");
-
-            config.AddCommand<UpCommand>("up")
-                .WithDescription("Starts a named local server.")
-                .WithExample("up", "--name", "shop");
         });
         
         return await app.RunAsync(args);

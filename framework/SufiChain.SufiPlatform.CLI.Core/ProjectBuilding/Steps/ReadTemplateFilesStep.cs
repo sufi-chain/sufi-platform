@@ -90,7 +90,7 @@ public class ReadTemplateFilesStep : ProjectBuildPipelineStep
             if (ShouldSkipFile(file))
                 continue;
 
-            var relativePath = Path.GetRelativePath(basePath, file);
+            var relativePath = Path.GetRelativePath(basePath, file).Replace('\\', '/');
             var content = await File.ReadAllBytesAsync(file);
             
             context.Files[relativePath] = content;

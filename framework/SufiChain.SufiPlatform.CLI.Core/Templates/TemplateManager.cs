@@ -126,6 +126,12 @@ public class TemplateManager
             }
 
             var relativePath = NormalizeEntryPath(entry.FullName);
+            if (IsUnsafePath(relativePath))
+            {
+                throw new InvalidOperationException(
+                    $"Template ZIP contains an unsafe path: {entry.FullName}");
+            }
+
             if (ShouldSkipFile(relativePath))
             {
                 continue;
@@ -381,20 +387,27 @@ public class TemplateManager
 
     private static string NormalizeEntryPath(string path)
     {
-        return path.Replace('/', '\\');
+        return path.Replace('\\', '/');
+    }
+
+    private static bool IsUnsafePath(string relativePath)
+    {
+        return Path.IsPathRooted(relativePath) ||
+               relativePath.Split('/', StringSplitOptions.RemoveEmptyEntries)
+                   .Any(segment => segment == "..");
     }
 
     private static bool ShouldSkipFile(string relativePath)
     {
-        var path = NormalizeEntryPath(relativePath).ToLowerInvariant();
+        var path = "/" + NormalizeEntryPath(relativePath).ToLowerInvariant();
 
-        return path.Contains("\\bin\\", StringComparison.Ordinal) ||
-               path.Contains("\\obj\\", StringComparison.Ordinal) ||
-               path.Contains("\\.git\\", StringComparison.Ordinal) ||
-               path.Contains("\\.vs\\", StringComparison.Ordinal) ||
-               path.Contains("\\.idea\\", StringComparison.Ordinal) ||
-               path.Contains("\\node_modules\\", StringComparison.Ordinal) ||
-               path.Contains("\\logs\\", StringComparison.Ordinal) ||
+        return path.Contains("/bin/", StringComparison.Ordinal) ||
+               path.Contains("/obj/", StringComparison.Ordinal) ||
+               path.Contains("/.git/", StringComparison.Ordinal) ||
+               path.Contains("/.vs/", StringComparison.Ordinal) ||
+               path.Contains("/.idea/", StringComparison.Ordinal) ||
+               path.Contains("/node_modules/", StringComparison.Ordinal) ||
+               path.Contains("/logs/", StringComparison.Ordinal) ||
                path.EndsWith(".user", StringComparison.Ordinal) ||
                path.EndsWith(".suo", StringComparison.Ordinal) ||
                path.EndsWith(".log", StringComparison.Ordinal) ||

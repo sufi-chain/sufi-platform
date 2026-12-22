@@ -22,7 +22,7 @@ public class CreateReadmeStep : ProjectBuildPipelineStep
     {
         var dbSection = args.DatabaseProvider == DatabaseProvider.MongoDB
             ? GetMongoDbSection()
-            : GetEfCoreSection(args.SolutionName);
+            : GetEfCoreSection(args);
 
         var architectureSection = args.IsTiered
             ? GetTieredSection(args.SolutionName)
@@ -42,7 +42,7 @@ This solution was generated using the Sufi Platform CLI.
 ### Prerequisites
 
 - .NET 10.0 SDK or later
-- {(args.DatabaseProvider == DatabaseProvider.MongoDB ? "MongoDB Server" : "SQL Server (LocalDB or full instance)")}
+- {(args.DatabaseProvider == DatabaseProvider.MongoDB ? "MongoDB Server" : $"{args.EfProvider ?? EfProviderKind.SqlServer} database")}
 - Node.js (for frontend asset bundling)
 
 ### Running the Application
@@ -89,14 +89,15 @@ The Sufi Platform framework and modules stay under AGPL-3.0-only.
 4. Update `appsettings.json` if your MongoDB is on a different host/port";
     }
 
-    private string GetEfCoreSection(string solutionName)
+    private string GetEfCoreSection(ProjectBuildArgs args)
     {
-        return $@"### Database Setup (SQL Server)
+        var provider = args.EfProvider ?? EfProviderKind.SqlServer;
+        return $@"### Database Setup ({provider})
 
 1. Update the connection string in `appsettings.json`
 2. Run migrations:
    ```bash
-   cd {solutionName}.EntityFrameworkCore
+   cd {args.SolutionName}.EntityFrameworkCore
    dotnet ef database update
    ```
 3. Or use the DbMigrator project if available";

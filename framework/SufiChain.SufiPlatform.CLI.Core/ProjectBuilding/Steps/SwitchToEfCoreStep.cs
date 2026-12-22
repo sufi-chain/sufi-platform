@@ -170,31 +170,31 @@ public class SwitchToEfCoreStep : ProjectBuildPipelineStep
     {
         var solutionName = context.Args.SolutionName;
         var projectName = context.Args.ProjectName;
-        var projectFolder = $"src\\{solutionName}.EntityFrameworkCore";
+        var projectFolder = $"src/{solutionName}.EntityFrameworkCore";
         var hasFileManager = context.Symbols.Contains("module:file-manager");
 
         // Create .csproj file
         var csprojContent = GenerateCsprojContent(solutionName, provider, hasFileManager);
-        context.Files[$"{projectFolder}\\{solutionName}.EntityFrameworkCore.csproj"] = Encoding.UTF8.GetBytes(csprojContent);
+        context.Files[$"{projectFolder}/{solutionName}.EntityFrameworkCore.csproj"] = Encoding.UTF8.GetBytes(csprojContent);
 
         // Create DbContext
         var dbContextContent = GenerateDbContextContent(solutionName, projectName, hasFileManager);
-        context.Files[$"{projectFolder}\\{projectName}DbContext.cs"] = Encoding.UTF8.GetBytes(dbContextContent);
+        context.Files[$"{projectFolder}/{projectName}DbContext.cs"] = Encoding.UTF8.GetBytes(dbContextContent);
 
         // Create Module
         var moduleContent = GenerateModuleContent(solutionName, projectName, provider, hasFileManager);
-        context.Files[$"{projectFolder}\\{projectName}EntityFrameworkCoreModule.cs"] = Encoding.UTF8.GetBytes(moduleContent);
+        context.Files[$"{projectFolder}/{projectName}EntityFrameworkCoreModule.cs"] = Encoding.UTF8.GetBytes(moduleContent);
 
         // Create DbContextFactory (for migrations)
         var factoryContent = GenerateDbContextFactoryContent(solutionName, projectName, provider);
-        context.Files[$"{projectFolder}\\{projectName}DbContextFactory.cs"] = Encoding.UTF8.GetBytes(factoryContent);
+        context.Files[$"{projectFolder}/{projectName}DbContextFactory.cs"] = Encoding.UTF8.GetBytes(factoryContent);
 
         // Create DbSchemaMigrator
         var migratorContent = GenerateDbSchemaMigratorContent(solutionName, projectName);
-        context.Files[$"{projectFolder}\\EntityFrameworkCore{projectName}DbSchemaMigrator.cs"] = Encoding.UTF8.GetBytes(migratorContent);
+        context.Files[$"{projectFolder}/EntityFrameworkCore{projectName}DbSchemaMigrator.cs"] = Encoding.UTF8.GetBytes(migratorContent);
 
         // Create empty Migrations folder marker
-        context.Files[$"{projectFolder}\\Migrations\\.gitkeep"] = Array.Empty<byte>();
+        context.Files[$"{projectFolder}/Migrations/.gitkeep"] = Array.Empty<byte>();
     }
 
     private static bool HasEfCoreProject(ProjectBuildContext context)

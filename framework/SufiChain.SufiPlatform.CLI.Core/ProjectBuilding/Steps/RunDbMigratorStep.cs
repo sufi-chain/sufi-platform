@@ -15,9 +15,8 @@ public class RunDbMigratorStep : ProjectBuildPipelineStep
         // Find DbMigrator project
         var dbMigratorProject = FindProjectFile(context, "DbMigrator");
 
-        if (dbMigratorProject == null)
+        if (dbMigratorProject == null || context.Args.SkipInteractivePrompts)
         {
-            Console.WriteLine("Warning: DbMigrator project not found. Skipping.");
             return;
         }
 

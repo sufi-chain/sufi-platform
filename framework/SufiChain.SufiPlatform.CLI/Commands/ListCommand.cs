@@ -42,9 +42,12 @@ public class ListCommand : Command<ListCommand.Settings>
 
         foreach (var template in templates)
         {
-            var source = template.Source == "embedded" 
-                ? "[blue]embedded[/]" 
-                : $"[green]filesystem[/] ({template.Path})";
+            var source = template.Source switch
+            {
+                "embedded" => "[blue]embedded[/]",
+                "cdn" => $"[yellow]cdn[/] ({template.Path})",
+                _ => $"[green]filesystem[/] ({template.Path})"
+            };
             
             table.AddRow(
                 $"[bold]{template.Name}[/]",

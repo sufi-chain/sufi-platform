@@ -32,6 +32,7 @@ internal static class BlazorWebAppHostCleanup
             var content = Encoding.UTF8.GetString(context.Files[file]);
 
             content = RemoveReferenceLines(content, ".HttpApi\\");
+            content = RemoveReferenceLines(content, ".HttpApi/");
             content = RemoveReferenceLines(content, ".HttpApi\"");
             content = RemovePackageReferenceLines(content, ".HttpApi");
             content = RemovePackageReferenceLines(content, ".Swashbuckle");
@@ -106,8 +107,11 @@ internal static class BlazorWebAppHostCleanup
             var content = Encoding.UTF8.GetString(context.Files[file]);
 
             content = RemoveReferenceLines(content, ".Application\\");
+            content = RemoveReferenceLines(content, ".Application/");
             content = RemoveReferenceLines(content, ".EntityFrameworkCore\\");
+            content = RemoveReferenceLines(content, ".EntityFrameworkCore/");
             content = RemoveReferenceLines(content, ".MongoDB\\");
+            content = RemoveReferenceLines(content, ".MongoDB/");
             content = RemovePackageReferenceLines(content, "Identity.Application");
             content = RemovePackageReferenceLines(content, "Tenants.Application");
             content = RemovePackageReferenceLines(content, "FileManager.Application");

@@ -28,6 +28,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="SufiChain.SufiPlatform.CLI.Core.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Folder Include="nupkg\" />
   </ItemGroup>
 

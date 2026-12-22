@@ -15,7 +15,7 @@ public class GenerateInitialMigrationStep : ProjectBuildPipelineStep
     public override async Task ExecuteAsync(ProjectBuildContext context)
     {
         // Only run for EF Core projects
-        if (!context.Symbols.Contains("db:efcore"))
+        if (!context.Symbols.Contains("db:efcore") || context.Args.SkipInteractivePrompts)
         {
             return;
         }

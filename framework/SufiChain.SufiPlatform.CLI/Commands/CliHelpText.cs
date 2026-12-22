@@ -41,11 +41,12 @@ public static class CliHelpText
           --include-website       Optional Blazor.WebSite host (tiered only)
           -o, --output            Output directory
           --list-modules          List modules and exit
+          --no-interactive        Disable the wizard; requires NAME
 
         sufi new does not ask you to sign in and does not write licensing settings.
         ModuleCatalog offers every published module, including:
           ai-hooshvare, branding, cms, crm, dashboard,
-          finance, forms, helpdesk, saas, com
+          finance, forms, helpdesk, com
         """;
 
     public const string Persian = """
@@ -68,11 +69,12 @@ public static class CliHelpText
           --include-website       میزبان وب‌سایت اختیاری (فقط tiered)
           -o, --output            پوشه خروجی
           --list-modules          فهرست ماژول‌ها و خروج
+          --no-interactive        ویزارد را خاموش می‌کند؛ NAME لازم است
 
         sufi new ورود نمی‌خواهد و تنظیم مجوز نمی‌نویسد.
         ModuleCatalog همه ماژول‌های منتشرشده را دارد، از جمله:
           ai-hooshvare, branding, cms, crm, dashboard,
-          finance, forms, helpdesk, saas, com
+          finance, forms, helpdesk, com
         """;
 
     public const string Arabic = """
@@ -95,11 +97,12 @@ public static class CliHelpText
           --include-website       موقع اختياري (layered tiered فقط)
           -o, --output            مجلد الإخراج
           --list-modules          عرض الوحدات ثم الخروج
+          --no-interactive        يعطّل المعالج؛ يتطلب NAME
 
         لا يطلب sufi new تسجيل الدخول ولا يكتب إعدادات ترخيص.
         يعرض ModuleCatalog كل الوحدات المنشورة، ومنها:
           ai-hooshvare, branding, cms, crm, dashboard,
-          finance, forms, helpdesk, saas, com
+          finance, forms, helpdesk, com
         """;
 
     public const string Spanish = """
@@ -122,10 +125,11 @@ public static class CliHelpText
           --include-website       Host web opcional (solo tiered)
           -o, --output            Directorio de salida
           --list-modules          Lista los módulos y termina
+          --no-interactive        Desactiva el asistente; requiere NAME
 
         sufi new no pide iniciar sesión y no escribe ajustes de licencia.
         ModuleCatalog ofrece todos los módulos publicados, entre ellos:
           ai-hooshvare, branding, cms, crm, dashboard,
-          finance, forms, helpdesk, saas, com
+          finance, forms, helpdesk, com
         """;
 }

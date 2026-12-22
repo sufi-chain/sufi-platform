@@ -353,7 +353,7 @@ public class NewCommand : AsyncCommand<NewCommand.Settings>
                         "MariaDB",
                         "SQLite"
                     }));
-            settings.EfProvider = efProviderChoice.Replace(" ", "").ToLowerInvariant();
+            settings.EfProvider = ParseWizardEfProvider(efProviderChoice);
             
             // Connection string (optional)
             var connStr = AnsiConsole.Prompt(
@@ -474,6 +474,16 @@ public class NewCommand : AsyncCommand<NewCommand.Settings>
         return settings;
     }
 
+    internal static string ParseWizardEfProvider(string efProviderChoice)
+    {
+        if (efProviderChoice.StartsWith("SQL Server", StringComparison.OrdinalIgnoreCase))
+        {
+            return "sqlserver";
+        }
+
+        return efProviderChoice.Trim().ToLowerInvariant();
+    }
+
     private static ProjectBuildArgs ParseBuildArgs(Settings settings)
     {
         var parts = settings.Name.Split('.', 2);
@@ -559,7 +569,8 @@ public class NewCommand : AsyncCommand<NewCommand.Settings>
             IncludedHosts = includedHosts,
             IncludedModules = includedModules,
             AppName = settings.AppName,
-            LogoUrl = settings.LogoUrl
+            LogoUrl = settings.LogoUrl,
+            SkipInteractivePrompts = settings.NoInteractive
         };
     }
     
