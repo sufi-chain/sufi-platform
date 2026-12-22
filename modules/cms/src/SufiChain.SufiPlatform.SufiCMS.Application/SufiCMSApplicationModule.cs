@@ -28,8 +28,7 @@ namespace SufiChain.SufiPlatform.SufiCMS;
     typeof(AbpBackgroundJobsAbstractionsModule),
     typeof(AbpBackgroundWorkersModule),
     typeof(SufiChain.SufiPlatform.EventBus.SufiEventBusAbstractionsModule),
-    typeof(SufiUsersAbstractionModule),
-    typeof(SufiAIHooshvareApplicationModule))]
+    typeof(SufiUsersAbstractionModule))]
 public class SufiCMSApplicationModule : AbpModule
 {
     public override void ConfigureServices(ServiceConfigurationContext context)

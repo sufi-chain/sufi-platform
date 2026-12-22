@@ -13,16 +13,11 @@ public sealed class ZarinPalRecoveryOptions
     public int ExpiryScanPeriodSeconds { get; init; }
     public int MinimumTimeoutMinutes { get; init; }
     public int ExpiryReverifyAttempts { get; init; }
-    public int ReconciliationHour { get; init; }
-    public int ReconciliationCheckPeriodMinutes { get; init; }
     public int LockWaitSeconds { get; init; }
-    public int ReportPageSize { get; init; }
-    public int ReportMaxPages { get; init; }
 
     public int VerifyRetryPeriodMilliseconds => ZarinPalRecoveryPeriods.MillisecondsFromMinutes(VerifyRetryPeriodMinutes);
     public int InquiryPeriodMilliseconds => ZarinPalRecoveryPeriods.MillisecondsFromMinutes(InquiryPeriodMinutes);
     public int ExpiryScanPeriodMilliseconds => ZarinPalRecoveryPeriods.MillisecondsFromSeconds(ExpiryScanPeriodSeconds);
-    public int ReconciliationCheckPeriodMilliseconds => ZarinPalRecoveryPeriods.MillisecondsFromMinutes(ReconciliationCheckPeriodMinutes);
     public TimeSpan LockWait => TimeSpan.FromSeconds(LockWaitSeconds);
 }
 
@@ -48,11 +43,7 @@ public class ZarinPalRecoverySettingsReader : ITransientDependency
             ExpiryScanPeriodSeconds = await ReadAsync(ZarinPalRecoverySettings.ExpiryScanPeriodSeconds, ZarinPalRecoverySettings.ExpiryScanPeriodSecondsDefault, 1, 3600),
             MinimumTimeoutMinutes = await ReadAsync(ZarinPalRecoverySettings.MinimumTimeoutMinutes, ZarinPalRecoverySettings.MinimumTimeoutMinutesDefault, 1, 1440),
             ExpiryReverifyAttempts = await ReadAsync(ZarinPalRecoverySettings.ExpiryReverifyAttempts, ZarinPalRecoverySettings.ExpiryReverifyAttemptsDefault, 1, 20),
-            ReconciliationHour = await ReadAsync(ZarinPalRecoverySettings.ReconciliationHour, ZarinPalRecoverySettings.ReconciliationHourDefault, 0, 23),
-            ReconciliationCheckPeriodMinutes = await ReadAsync(ZarinPalRecoverySettings.ReconciliationCheckPeriodMinutes, ZarinPalRecoverySettings.ReconciliationCheckPeriodMinutesDefault, 1, 1440),
-            LockWaitSeconds = await ReadAsync(ZarinPalRecoverySettings.LockWaitSeconds, ZarinPalRecoverySettings.LockWaitSecondsDefault, 1, 600),
-            ReportPageSize = await ReadAsync(ZarinPalRecoverySettings.ReportPageSize, ZarinPalRecoverySettings.ReportPageSizeDefault, 1, 100),
-            ReportMaxPages = await ReadAsync(ZarinPalRecoverySettings.ReportMaxPages, ZarinPalRecoverySettings.ReportMaxPagesDefault, 1, 50)
+            LockWaitSeconds = await ReadAsync(ZarinPalRecoverySettings.LockWaitSeconds, ZarinPalRecoverySettings.LockWaitSecondsDefault, 1, 600)
         };
     }
 

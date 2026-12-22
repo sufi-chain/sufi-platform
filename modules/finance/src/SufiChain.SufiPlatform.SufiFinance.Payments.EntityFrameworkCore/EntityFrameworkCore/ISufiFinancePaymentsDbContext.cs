@@ -11,6 +11,6 @@ public interface ISufiFinancePaymentsDbContext : IEfCoreDbContext
     DbSet<PaymentAttempt> PaymentAttempts { get; }
     DbSet<GatewayConfig> GatewayConfigs { get; }
     DbSet<EfCorePaymentTrackingNumberSequence> PaymentTrackingNumberSequences { get; }
-    DbSet<ZarinPalReconciliationRun> ZarinPalReconciliationRuns { get; }
-    DbSet<ZarinPalReconciliationItem> ZarinPalReconciliationItems { get; }
+    DbSet<PaymentReconciliationRun> ReconciliationRuns { get; }
+    DbSet<PaymentReconciliationItem> ReconciliationItems { get; }
 }

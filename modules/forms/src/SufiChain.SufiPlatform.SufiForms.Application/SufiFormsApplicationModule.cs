@@ -45,8 +45,6 @@ namespace SufiChain.SufiPlatform.SufiForms;
 
     typeof(SufiIdentityApplicationContractsModule),
 
-    typeof(SufiAIHooshvareApplicationModule),
-
     typeof(SufiComChatApplicationModule),
 
     typeof(SufiTagsApplicationModule),

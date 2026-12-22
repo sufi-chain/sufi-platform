@@ -1,8 +1,8 @@
 # Module Catalog
 
-This catalog describes the **28** module folders under `modules/` in Sufi Platform `0.1.0-beta.14.0.0`. That version is the 14 line. SufiBlazor uses the same version number. ABP packages are `10.6.1`.
+This catalog describes the module folders under `modules/` in Sufi Platform `0.1.0-beta.15.0.0`. ABP packages are `10.6.1`.
 
-This repository keeps one docs tree. It matches the 14 source: product modules live under `modules/`, SufiCom lives under `modules/com`, the Calendar assistant lives under `modules/calendar`, and SufiTheme lives under `framework/`. Earlier 12.x and 13.x packages are earlier lines of the same product. Use this catalog with the 14 source and the `0.1.0-beta.14.0.0` packages.
+v0.1.0 production modules are Calendar, CMS, Com, CRM, File Manager, Finance, Forms, HelpDesk, Short Links, Tags, and Menus. AI and AI Hooshvare are experimental. They are not part of SufiOSS.
 
 Each module page set is `index`, `overview`, `features`, `installation`, `configuration`, `usage`, `architecture`, `permissions`, `settings`, `extending`, and `api`.
 
@@ -27,8 +27,8 @@ Open-source hosts keep tenant administration off. The tenants module stays in th
 
 | Module | Source folder | Responsibility | Docs |
 | --- | --- | --- | --- |
-| AI | `ai` | Workspaces, RAG, MCP, usage analytics | [AI](ai/index.md) |
-| AI Hooshvare | `ai-hooshvare` | Hooshvare definitions and management UI | [AI Hooshvare](ai-hooshvare/index.md) |
+| AI | `ai` | Experimental. Not part of SufiOSS | [AI](ai/index.md) |
+| AI Hooshvare | `ai-hooshvare` | Experimental. Not part of SufiOSS | [AI Hooshvare](ai-hooshvare/index.md) |
 | Branding | `branding` | Application name, logos, and colors | [Branding](branding/index.md) |
 | Calendar | `calendar` | Events, availability, assistant, MCP scheduling tools | [Calendar](calendar/index.md) |
 | SufiCMS | `cms` | Pages, publishing, and public content delivery | [SufiCMS](cms/index.md) |

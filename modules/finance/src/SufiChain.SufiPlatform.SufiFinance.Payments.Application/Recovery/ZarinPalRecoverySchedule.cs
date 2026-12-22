@@ -7,7 +7,7 @@ public static class ZarinPalRecoverySchedule
     public const string TehranTimeZoneId = "Asia/Tehran";
     public const string WindowsTehranTimeZoneId = "Iran Standard Time";
     public const string InquiryCacheKey = "SufiFinance:ZarinPalRecovery:LastInquiry";
-    public const string ReconciliationCacheKeyPrefix = "SufiFinance:ZarinPalRecovery:Reconciled:";
+    public const string ReconciliationCacheKeyPrefix = "SufiFinance:Payments:Reconciled:";
 
     public static TimeZoneInfo Tehran()
     {

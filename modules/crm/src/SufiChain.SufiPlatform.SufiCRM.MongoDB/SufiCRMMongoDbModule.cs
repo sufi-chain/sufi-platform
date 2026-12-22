@@ -28,8 +28,12 @@ public class SufiCRMMongoDbModule : AbpModule
                 database.IsUsedByTenants = true;
             });
 
-            // Deals uses SufiCRM. When that name is absent, use the CRM contacts
-            // catalog, then Default. An explicit SufiCRM value still wins.
+            // Composition uses SufiCRM. Current appsettings still name SufiCRMContacts,
+            // so that catalog is mapped onto SufiCRM. An explicit SufiCRM value still wins.
+            options.Databases.Configure(SufiCRMDbProperties.ConnectionStringName, database =>
+            {
+                database.MapConnection(SufiCRMContactsDbProperties.ConnectionStringName);
+            });
             options.Databases.Configure(SufiCRMContactsDbProperties.ConnectionStringName, database =>
             {
                 database.MapConnection(SufiCRMDbProperties.ConnectionStringName);

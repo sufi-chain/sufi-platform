@@ -1,3 +1,5 @@
+using System;
+using Microsoft.Extensions.DependencyInjection;
 using SufiChain.SufiPlatform.Data;
 using SufiChain.SufiPlatform.Localization;
 using SufiChain.SufiPlatform.ShortLinks.Features;
@@ -10,18 +12,15 @@ namespace SufiChain.SufiPlatform.ShortLinks.Data;
 
 public class ShortLinksAnalyticsHooshvareDataSeedContributor : IDataSeedContributor, ITransientDependency, IPlatformHooshvareSeedSource
 {
-    protected IPlatformHooshvareDefinitionSeeder Seeder { get; }
-    protected HooshvareLocalizedShortcutPromptsBuilder ShortcutPromptsBuilder { get; }
-    protected ILocalizationTextSeeder LocalizationTextSeeder { get; }
+    protected IPlatformHooshvareDefinitionSeeder Seeder => ServiceProvider.GetRequiredService<IPlatformHooshvareDefinitionSeeder>();
+    protected HooshvareLocalizedShortcutPromptsBuilder ShortcutPromptsBuilder => ServiceProvider.GetRequiredService<HooshvareLocalizedShortcutPromptsBuilder>();
+    protected ILocalizationTextSeeder LocalizationTextSeeder => ServiceProvider.GetRequiredService<ILocalizationTextSeeder>();
 
-    public ShortLinksAnalyticsHooshvareDataSeedContributor(
-        IPlatformHooshvareDefinitionSeeder seeder,
-        HooshvareLocalizedShortcutPromptsBuilder shortcutPromptsBuilder,
-        ILocalizationTextSeeder localizationTextSeeder)
+    protected IServiceProvider ServiceProvider { get; }
+
+    public ShortLinksAnalyticsHooshvareDataSeedContributor(IServiceProvider serviceProvider)
     {
-        Seeder = seeder;
-        ShortcutPromptsBuilder = shortcutPromptsBuilder;
-        LocalizationTextSeeder = localizationTextSeeder;
+        ServiceProvider = serviceProvider;
     }
 
     public virtual IReadOnlyList<PlatformHooshvareSeedSnapshot> GetSnapshots()
@@ -76,6 +75,11 @@ public class ShortLinksAnalyticsHooshvareDataSeedContributor : IDataSeedContribu
 
     public virtual async Task SeedAsync(DataSeedContext context)
     {
+        if (ServiceProvider.GetService<IPlatformHooshvareDefinitionSeeder>() is null)
+        {
+            return;
+        }
+
         foreach (var snapshot in GetSnapshots())
         {
             await PlatformHooshvareLocalizationSeeder.SeedAsync(

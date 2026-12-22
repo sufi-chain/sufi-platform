@@ -25,7 +25,7 @@ public class SufiFinancePaymentsApplicationModule : AbpModule
         await context.AddBackgroundWorkerAsync<PaymentExpiryWorker>();
         await context.AddBackgroundWorkerAsync<PaymentVerifyRetryWorker>();
         await context.AddBackgroundWorkerAsync<ZarinPalUnverifiedInquiryWorker>();
-        await context.AddBackgroundWorkerAsync<ZarinPalReconciliationWorker>();
+        await context.AddBackgroundWorkerAsync<PaymentReconciliationWorker>();
         await context.AddBackgroundWorkerAsync<GatewayHealthWorker>();
     }
 }

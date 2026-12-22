@@ -1,4 +1,6 @@
+using Microsoft.Extensions.DependencyInjection;
 using SufiChain.SufiPlatform.HelpDesk.Projects;
+using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
 using Volo.Abp.Data;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.MultiTenancy;
@@ -11,29 +13,40 @@ namespace SufiChain.SufiPlatform.HelpDesk.Data;
 /// </summary>
 public class HelpDeskProjectAiWorkspaceAssignmentDataSeedContributor : IDataSeedContributor, ITransientDependency
 {
+    private readonly IServiceProvider _serviceProvider;
     private readonly IHelpDeskProjectRepository _projectRepository;
-    private readonly IHelpDeskProjectAiWorkspaceAssignmentInitializer _assignmentInitializer;
     private readonly ICurrentTenant _currentTenant;
 
     public HelpDeskProjectAiWorkspaceAssignmentDataSeedContributor(
+        IServiceProvider serviceProvider,
         IHelpDeskProjectRepository projectRepository,
-        IHelpDeskProjectAiWorkspaceAssignmentInitializer assignmentInitializer,
         ICurrentTenant currentTenant)
     {
+        _serviceProvider = serviceProvider;
         _projectRepository = projectRepository;
-        _assignmentInitializer = assignmentInitializer;
         _currentTenant = currentTenant;
     }
 
     [UnitOfWork]
     public virtual async Task SeedAsync(DataSeedContext context)
     {
+        if (_serviceProvider.GetService<IPlatformHooshvareResolver>() is null)
+        {
+            return;
+        }
+
+        var assignmentInitializer = _serviceProvider.GetService<IHelpDeskProjectAiWorkspaceAssignmentInitializer>();
+        if (assignmentInitializer is null)
+        {
+            return;
+        }
+
         using (_currentTenant.Change(context?.TenantId))
         {
             var projects = await _projectRepository.GetListAsync();
             foreach (var project in projects.Where(project => project.TenantId == context?.TenantId))
             {
-                await _assignmentInitializer.EnsureDefaultAssignmentsAsync(project.Id, project.TenantId);
+                await assignmentInitializer.EnsureDefaultAssignmentsAsync(project.Id, project.TenantId);
             }
         }
     }

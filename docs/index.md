@@ -44,5 +44,5 @@ If you are contributing to the platform itself, read:
 | **`SufiChain.SufiPlatform.*`** | Open-source package family under `sufi-platform/` |
 | **`Sufi*` types** | Code prefix for framework and module types |
 | **ABP Framework** | Upstream foundation that Sufi Platform extends |
-| **Product modules** | CMS, CRM, Forms, HelpDesk, SufiCom, Finance, Branding, Dashboard, and AI Hooshvare. Source is in this repository under AGPL-3.0-only |
+| **Product modules** | v0.1.0 production modules: Calendar, CMS, Com, CRM, File Manager, Finance, Forms, HelpDesk, Short Links, Tags, and Menus. AI and Hooshvare are experimental and are not part of SufiOSS. Source is in this repository under AGPL-3.0-only |
 | **Sufi Cloud** | Hosted multi-tenant onboarding at [sufichain.com](https://sufichain.com). Open-source hosts run as one organization |

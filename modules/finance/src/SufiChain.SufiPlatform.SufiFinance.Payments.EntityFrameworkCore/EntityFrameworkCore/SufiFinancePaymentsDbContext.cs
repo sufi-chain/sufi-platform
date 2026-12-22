@@ -12,8 +12,8 @@ public class SufiFinancePaymentsDbContext
     public DbSet<PaymentAttempt> PaymentAttempts { get; set; } = null!;
     public DbSet<GatewayConfig> GatewayConfigs { get; set; } = null!;
     public DbSet<EfCorePaymentTrackingNumberSequence> PaymentTrackingNumberSequences { get; set; } = null!;
-    public DbSet<ZarinPalReconciliationRun> ZarinPalReconciliationRuns { get; set; } = null!;
-    public DbSet<ZarinPalReconciliationItem> ZarinPalReconciliationItems { get; set; } = null!;
+    public DbSet<PaymentReconciliationRun> ReconciliationRuns { get; set; } = null!;
+    public DbSet<PaymentReconciliationItem> ReconciliationItems { get; set; } = null!;
 
     public SufiFinancePaymentsDbContext(DbContextOptions<SufiFinancePaymentsDbContext> options)
         : base(options)

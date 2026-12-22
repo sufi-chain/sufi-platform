@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using SufiChain.SufiPlatform.SufiCom;
 using SufiChain.SufiPlatform.SufiCom.Chat.Composer;
@@ -23,8 +24,9 @@ public partial class ReadOnlyHooshvareDrawer
     [Parameter] public EventCallback<bool> OpenChanged { get; set; }
     [Parameter] public Func<IReadOnlyDictionary<string, string>>? ContextProvider { get; set; }
 
-    [Inject] protected IHooshvareCatalogAppService Catalog { get; set; } = default!;
-    [Inject] protected IHooshvareRuntimeAppService Runtime { get; set; } = default!;
+    [Inject] protected IServiceProvider Services { get; set; } = default!;
+    protected IHooshvareCatalogAppService? Catalog => Services.GetService<IHooshvareCatalogAppService>();
+    protected IHooshvareRuntimeAppService? Runtime => Services.GetService<IHooshvareRuntimeAppService>();
     [Inject] new IStringLocalizerFactory StringLocalizerFactory { get; set; } = default!;
 
     protected ChatMessengerState MessengerState { get; } = new();
@@ -88,7 +90,7 @@ public partial class ReadOnlyHooshvareDrawer
 
     private async Task OnSendMessageAsync(ChatComposerSendRequest request)
     {
-        if (!IsAvailable || _loading || string.IsNullOrWhiteSpace(request.Body) || !_resolvedHooshvareId.HasValue)
+        if (!IsAvailable || _loading || Runtime is null || string.IsNullOrWhiteSpace(request.Body) || !_resolvedHooshvareId.HasValue)
         {
             return;
         }
@@ -151,6 +153,14 @@ public partial class ReadOnlyHooshvareDrawer
     {
         if (_loaded || string.IsNullOrWhiteSpace(HooshvareKey))
         {
+            return;
+        }
+
+        if (Catalog is null)
+        {
+            IsAvailable = false;
+            UnavailableMessage = EmptyText;
+            _loaded = true;
             return;
         }
 

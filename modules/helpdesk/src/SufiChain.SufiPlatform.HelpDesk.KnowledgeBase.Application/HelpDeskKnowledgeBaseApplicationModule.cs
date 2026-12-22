@@ -19,8 +19,6 @@ namespace SufiChain.SufiPlatform.HelpDesk.KnowledgeBase;
     typeof(HelpDeskApplicationModule),
     typeof(HelpDeskKnowledgeBaseApplicationContractsModule),
     typeof(SufiComChatApplicationModule),
-    typeof(SufiAIHooshvareApplicationContractsModule),
-    typeof(SufiAIHooshvareApplicationModule),
     typeof(SufiMenusApplicationModule),
     typeof(SufiTagsApplicationModule),
     typeof(SufiTagsAbstractionsModule),

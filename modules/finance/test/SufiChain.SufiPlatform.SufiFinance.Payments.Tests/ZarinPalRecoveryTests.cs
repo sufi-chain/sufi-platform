@@ -123,9 +123,8 @@ public class ZarinPalRecoveryTests : AbpIntegratedTest<ZarinPalSandboxTestModule
     [Fact]
     public async Task Csv_reconciliation_fills_four_buckets_and_alerts_only_when_they_differ()
     {
-        Enable();
         var admin = new IdentityUser(Guid.NewGuid(), "admin", "admin@sufichain.ir");
-        Users().GetListByNormalizedRoleNameAsync(ZarinPalRecoveryCoordinator.HostAdminRole, Arg.Any<bool>(), Arg.Any<CancellationToken>())
+        Users().GetListByNormalizedRoleNameAsync(PaymentReconciliationCoordinator.HostAdminRole, Arg.Any<bool>(), Arg.Any<CancellationToken>())
             .Returns(new List<IdentityUser> { admin });
         var gatewayId = await CreateGatewayAsync(20);
         var matched = await PayAsync(gatewayId, 1_000m, "csv-matched");
@@ -141,23 +140,23 @@ public class ZarinPalRecoveryTests : AbpIntegratedTest<ZarinPalSandboxTestModule
             $"{matched.GatewayReference},1,1000,PAID",
             $"{mismatch.GatewayReference},2,9999,PAID",
             "A-unknown,3,4000,PAID");
-        var imported = await Reconcile().ImportCsvAsync(new ImportZarinPalReconciliationDto
+        var imported = await Reconcile().ImportCsvAsync(new ImportPaymentReconciliationDto
         {
             GatewayConfigId = gatewayId,
             ReportDay = day,
             Csv = csv
         });
 
-        imported.Status.ShouldBe(ZarinPalReconciliationStatus.Completed);
+        imported.Status.ShouldBe(PaymentReconciliationStatus.Completed);
         imported.MatchedCount.ShouldBe(1);
         imported.AmountMismatchCount.ShouldBe(1);
         imported.OursOnlyCount.ShouldBe(1);
-        imported.ZarinPalOnlyCount.ShouldBe(1);
+        imported.ProviderOnlyCount.ShouldBe(1);
         Notifications().Envelopes.Count.ShouldBe(1);
         Notifications().Envelopes[0].Channels.ShouldBe(NotificationChannels.InApp | NotificationChannels.Email);
         Notifications().Envelopes[0].Recipients.Single().UserId.ShouldBe(admin.Id);
 
-        var matchedOnly = await Reconcile().ImportCsvAsync(new ImportZarinPalReconciliationDto
+        var matchedOnly = await Reconcile().ImportCsvAsync(new ImportPaymentReconciliationDto
         {
             GatewayConfigId = gatewayId,
             ReportDay = day,
@@ -166,21 +165,20 @@ public class ZarinPalRecoveryTests : AbpIntegratedTest<ZarinPalSandboxTestModule
         matchedOnly.MatchedCount.ShouldBe(1);
         matchedOnly.HasDifference.ShouldBeTrue();
         var stored = await Reconcile().GetAsync(matchedOnly.Id);
-        stored.Items.Count.ShouldBe(stored.MatchedCount + stored.ZarinPalOnlyCount + stored.OursOnlyCount + stored.AmountMismatchCount);
+        stored.Items.Count.ShouldBe(stored.MatchedCount + stored.ProviderOnlyCount + stored.OursOnlyCount + stored.AmountMismatchCount);
     }
 
     [Fact]
     public async Task A_matched_csv_does_not_alert()
     {
-        Enable();
-        Users().GetListByNormalizedRoleNameAsync(ZarinPalRecoveryCoordinator.HostAdminRole, Arg.Any<bool>(), Arg.Any<CancellationToken>())
+        Users().GetListByNormalizedRoleNameAsync(PaymentReconciliationCoordinator.HostAdminRole, Arg.Any<bool>(), Arg.Any<CancellationToken>())
             .Returns(new List<IdentityUser> { new(Guid.NewGuid(), "admin", "admin@sufichain.ir") });
         var gatewayId = await CreateGatewayAsync(20);
         var payment = await PayAsync(gatewayId, 1_500m, "quiet");
         await CallbackAsync(payment.Id);
         var day = await ReportDayAsync(payment.Id);
 
-        var run = await Reconcile().ImportCsvAsync(new ImportZarinPalReconciliationDto
+        var run = await Reconcile().ImportCsvAsync(new ImportPaymentReconciliationDto
         {
             GatewayConfigId = gatewayId,
             ReportDay = day,
@@ -195,25 +193,24 @@ public class ZarinPalRecoveryTests : AbpIntegratedTest<ZarinPalSandboxTestModule
     [Fact]
     public async Task Report_api_waits_for_a_terminal_then_matches_the_sandbox_session()
     {
-        Enable();
-        Users().GetListByNormalizedRoleNameAsync(ZarinPalRecoveryCoordinator.HostAdminRole, Arg.Any<bool>(), Arg.Any<CancellationToken>())
+        Users().GetListByNormalizedRoleNameAsync(PaymentReconciliationCoordinator.HostAdminRole, Arg.Any<bool>(), Arg.Any<CancellationToken>())
             .Returns(new List<IdentityUser> { new(Guid.NewGuid(), "admin", "admin@sufichain.ir") });
         var gatewayId = await CreateGatewayAsync(20);
         var payment = await PayAsync(gatewayId, 7_000m, "api");
         await CallbackAsync(payment.Id);
         var day = await ReportDayAsync(payment.Id);
 
-        var waiting = await Reconcile().RunForGatewayAsync(new RunZarinPalReconciliationDto
+        var waiting = await Reconcile().RunForGatewayAsync(new RunPaymentReconciliationDto
         {
             GatewayConfigId = gatewayId,
             ReportDay = day
         });
-        waiting.Status.ShouldBe(ZarinPalReconciliationStatus.AwaitingUpload);
+        waiting.Status.ShouldBe(PaymentReconciliationStatus.AwaitingUpload);
         waiting.FailureReason.ShouldBe("ZarinPalReportCredentialsMissing");
         Notifications().Envelopes.Count.ShouldBe(1);
         Script.Calls.ShouldNotContain(call => call.Url.Contains("/api/v4/graphql", StringComparison.Ordinal));
 
-        var again = await Reconcile().RunForGatewayAsync(new RunZarinPalReconciliationDto
+        var again = await Reconcile().RunForGatewayAsync(new RunPaymentReconciliationDto
         {
             GatewayConfigId = gatewayId,
             ReportDay = day
@@ -229,13 +226,13 @@ public class ZarinPalRecoveryTests : AbpIntegratedTest<ZarinPalSandboxTestModule
             Status = "PAID",
             CreatedAt = day + "T12:00:00+03:30"
         });
-        var completed = await Reconcile().RunForGatewayAsync(new RunZarinPalReconciliationDto
+        var completed = await Reconcile().RunForGatewayAsync(new RunPaymentReconciliationDto
         {
             GatewayConfigId = gatewayId,
             ReportDay = day
         });
-        completed.Status.ShouldBe(ZarinPalReconciliationStatus.Completed);
-        completed.Source.ShouldBe(ZarinPalReportSource.Api);
+        completed.Status.ShouldBe(PaymentReconciliationStatus.Completed);
+        completed.Source.ShouldBe(PaymentReportSource.Api);
         completed.MatchedCount.ShouldBe(1);
         completed.HasDifference.ShouldBeFalse();
         Script.Calls.ShouldContain(call => call.Url == "https://sandbox.zarinpal.com/api/v4/graphql");
@@ -305,29 +302,29 @@ public class ZarinPalRecoveryTests : AbpIntegratedTest<ZarinPalSandboxTestModule
     }
 
     [Fact]
-    public async Task Reconciliation_is_rejected_while_recovery_is_off()
+    public async Task Reconciliation_runs_while_recovery_is_off()
     {
         var gatewayId = await CreateGatewayAsync(20);
         using (As())
         {
-            var exception = await Should.ThrowAsync<BusinessException>(() =>
-                GetRequiredService<IZarinPalReconciliationAppService>().ImportCsvAsync(new ImportZarinPalReconciliationDto
-                {
-                    GatewayConfigId = gatewayId,
-                    ReportDay = "2026-11-02",
-                    Csv = "authority,amount\nA,1000"
-                }));
-            exception.Code.ShouldBe(SufiFinancePaymentsErrorCodes.ZarinPalRecoveryDisabled);
+            var imported = await GetRequiredService<IPaymentReconciliationAppService>().ImportCsvAsync(new ImportPaymentReconciliationDto
+            {
+                GatewayConfigId = gatewayId,
+                ReportDay = "2026-11-02",
+                Csv = "authority,amount\nA,1000"
+            });
+            imported.Status.ShouldBe(PaymentReconciliationStatus.Completed);
+            imported.ProviderOnlyCount.ShouldBe(1);
         }
 
-        (await GetRequiredService<IZarinPalReconciliationAppService>().GetStatusAsync()).Enabled.ShouldBeFalse();
+        (await GetRequiredService<IPaymentReconciliationAppService>().GetStatusAsync()).ReconciliationHour.ShouldBe(3);
     }
 
     private ZarinPalSandboxScript Script => GetRequiredService<ZarinPalSandboxScript>();
 
     private ZarinPalRecoveryCoordinator Coordinator() => GetRequiredService<ZarinPalRecoveryCoordinator>();
 
-    private IZarinPalReconciliationAppService Reconcile() => GetRequiredService<IZarinPalReconciliationAppService>();
+    private IPaymentReconciliationAppService Reconcile() => GetRequiredService<IPaymentReconciliationAppService>();
 
     private RecordingNotificationPublisher Notifications() => GetRequiredService<RecordingNotificationPublisher>();
 

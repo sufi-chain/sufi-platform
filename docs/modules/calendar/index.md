@@ -1,6 +1,6 @@
 # Calendar Module
 
-Calendars, events, availability, free/busy, recurrence, and reminders — including public scheduler components and **12 MCP tools** for hooshvare scheduling.
+Calendars, events, availability, free/busy, recurrence, and reminders, including public scheduler components. The 12 MCP tools for assistant scheduling depend on experimental Hooshvare and are not part of SufiOSS v0.1.0.
 
 ## Code location
 

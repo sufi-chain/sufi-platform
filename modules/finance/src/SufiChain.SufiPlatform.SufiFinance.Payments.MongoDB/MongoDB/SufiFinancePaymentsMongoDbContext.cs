@@ -12,7 +12,7 @@ public class SufiFinancePaymentsMongoDbContext
     public IMongoCollection<GatewayConfig> GatewayConfigs => Collection<GatewayConfig>();
     public IMongoCollection<MongoPaymentTrackingNumberSequence> PaymentTrackingNumberSequences =>
         Collection<MongoPaymentTrackingNumberSequence>();
-    public IMongoCollection<ZarinPalReconciliationRun> ZarinPalReconciliationRuns => Collection<ZarinPalReconciliationRun>();
+    public IMongoCollection<PaymentReconciliationRun> ReconciliationRuns => Collection<PaymentReconciliationRun>();
 
     protected override void CreateModel(IMongoModelBuilder modelBuilder)
     {

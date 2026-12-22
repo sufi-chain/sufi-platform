@@ -22,6 +22,12 @@ public class FinanceInitialMigrationTests
         source.ShouldContain("FxRate");
         source.ShouldContain("IX_SufiFinance_PaymentRequests_CallbackToken");
         source.ShouldContain("[CallbackToken] IS NOT NULL");
+        source.ShouldContain("SufiFinance.Payments.ReconciliationRuns");
+        source.ShouldContain("SufiFinance.Payments.ReconciliationItems");
+        source.ShouldContain("ProviderOnlyCount");
+        source.ShouldContain("GatewayReference");
+        source.ShouldContain("ProviderAmount");
+        source.ShouldNotContain("ZarinPalReconciliation");
         source.ShouldNotContain("// Note: all tables below are created with the same pattern for brevity");
     }
 

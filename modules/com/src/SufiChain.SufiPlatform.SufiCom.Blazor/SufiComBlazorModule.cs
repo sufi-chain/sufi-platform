@@ -22,7 +22,6 @@ namespace SufiChain.SufiPlatform.SufiCom;
 
 [DependsOn(
     typeof(SufiComBlazorPublicModule),
-    typeof(SufiAIHooshvareBlazorPublicModule),
     typeof(SufiFileManagerBlazorPublicModule),
     typeof(SufiUsersBlazorPublicModule),
     typeof(SufiSettingsBlazorModule),

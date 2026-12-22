@@ -1,3 +1,5 @@
+using System;
+using Microsoft.Extensions.DependencyInjection;
 using SufiChain.SufiPlatform.Data;
 using SufiChain.SufiPlatform.Localization.Hooshvare;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
@@ -8,18 +10,15 @@ namespace SufiChain.SufiPlatform.Localization.Data;
 
 public class LocalizationEditorHooshvareDataSeedContributor : IDataSeedContributor, ITransientDependency, IPlatformHooshvareSeedSource
 {
-    protected IPlatformHooshvareDefinitionSeeder Seeder { get; }
-    protected HooshvareLocalizedShortcutPromptsBuilder ShortcutPromptsBuilder { get; }
-    protected global::SufiChain.SufiPlatform.Localization.ILocalizationTextSeeder LocalizationTextSeeder { get; }
+    protected IPlatformHooshvareDefinitionSeeder Seeder => ServiceProvider.GetRequiredService<IPlatformHooshvareDefinitionSeeder>();
+    protected HooshvareLocalizedShortcutPromptsBuilder ShortcutPromptsBuilder => ServiceProvider.GetRequiredService<HooshvareLocalizedShortcutPromptsBuilder>();
+    protected global::SufiChain.SufiPlatform.Localization.ILocalizationTextSeeder LocalizationTextSeeder => ServiceProvider.GetRequiredService<global::SufiChain.SufiPlatform.Localization.ILocalizationTextSeeder>();
 
-    public LocalizationEditorHooshvareDataSeedContributor(
-        IPlatformHooshvareDefinitionSeeder seeder,
-        HooshvareLocalizedShortcutPromptsBuilder shortcutPromptsBuilder,
-        global::SufiChain.SufiPlatform.Localization.ILocalizationTextSeeder localizationTextSeeder)
+    protected IServiceProvider ServiceProvider { get; }
+
+    public LocalizationEditorHooshvareDataSeedContributor(IServiceProvider serviceProvider)
     {
-        Seeder = seeder;
-        ShortcutPromptsBuilder = shortcutPromptsBuilder;
-        LocalizationTextSeeder = localizationTextSeeder;
+        ServiceProvider = serviceProvider;
     }
 
     public virtual IReadOnlyList<PlatformHooshvareSeedSnapshot> GetSnapshots()
@@ -67,6 +66,11 @@ public class LocalizationEditorHooshvareDataSeedContributor : IDataSeedContribut
 
     public virtual async Task SeedAsync(DataSeedContext context)
     {
+        if (ServiceProvider.GetService<IPlatformHooshvareDefinitionSeeder>() is null)
+        {
+            return;
+        }
+
         foreach (var snapshot in GetSnapshots())
         {
             await PlatformHooshvareLocalizationSeeder.SeedAsync(

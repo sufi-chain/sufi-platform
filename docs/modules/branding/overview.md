@@ -4,7 +4,7 @@ Branding stores the application name, logos, and colors a host shows in the shel
 
 Source folder: `modules/branding`.
 
-These pages describe that folder in Sufi Platform `0.1.0-beta.14.0.0`.
+These pages describe that folder in Sufi Platform `0.1.0-beta.15.0.0`.
 
 ## Where it fits
 

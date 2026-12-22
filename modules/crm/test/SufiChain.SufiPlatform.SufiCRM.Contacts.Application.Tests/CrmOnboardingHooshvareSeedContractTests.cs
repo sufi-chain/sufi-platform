@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using Shouldly;
 using SufiChain.SufiPlatform.Localization;
@@ -31,7 +32,10 @@ public class CrmOnboardingHooshvareSeedContractTests
                 Arg.Any<bool>(),
                 Arg.Any<CancellationToken>())
             .Returns(Task.CompletedTask);
-        var contributor = new CrmOnboardingHooshvareDataSeedContributor(seeder, localization);
+        var services = new ServiceCollection();
+        services.AddSingleton(seeder);
+        services.AddSingleton(localization);
+        var contributor = new CrmOnboardingHooshvareDataSeedContributor(services.BuildServiceProvider());
 
         await contributor.SeedAsync(new DataSeedContext(null));
 

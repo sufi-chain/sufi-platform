@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using SufiChain.SufiPlatform.SufiAI;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
 using SufiChain.SufiPlatform.SufiCom.Chat.Hooshvare;
@@ -13,14 +14,14 @@ public class SufiAIChatAssistantWorkspaceResolver : IChatAssistantWorkspaceResol
 {
     protected ISufiAIWorkspaceCatalog WorkspaceCatalog { get; }
 
-    protected IHooshvareCatalogAppService HooshvareCatalogAppService { get; }
+    protected IHooshvareCatalogAppService? HooshvareCatalogAppService { get; }
 
     public SufiAIChatAssistantWorkspaceResolver(
         ISufiAIWorkspaceCatalog workspaceCatalog,
-        IHooshvareCatalogAppService hooshvareCatalogAppService)
+        IServiceProvider serviceProvider)
     {
         WorkspaceCatalog = workspaceCatalog;
-        HooshvareCatalogAppService = hooshvareCatalogAppService;
+        HooshvareCatalogAppService = serviceProvider.GetService<IHooshvareCatalogAppService>();
     }
 
     public virtual async Task<string?> ResolveWorkspaceNameAsync(ChatAssistantWorkspaceResolveContext context)
@@ -76,6 +77,11 @@ public class SufiAIChatAssistantWorkspaceResolver : IChatAssistantWorkspaceResol
 
     protected virtual async Task<HooshvareCatalogItemDto?> ResolveHooshvareWorkspaceAsync(Guid? assistantId)
     {
+        if (HooshvareCatalogAppService is null)
+        {
+            return null;
+        }
+
         if (assistantId.HasValue && assistantId.Value != Guid.Empty)
         {
             return await HooshvareCatalogAppService.GetAsync(assistantId.Value);

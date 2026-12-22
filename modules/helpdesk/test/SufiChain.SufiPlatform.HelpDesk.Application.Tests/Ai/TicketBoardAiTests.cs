@@ -128,10 +128,9 @@ public class TicketBoardAiTests
         fa.ShouldNotContain("پرامپت");
         fa.ShouldNotContain("فرمان");
 
-        var contributor = new HelpDeskTicketingHooshvareDataSeedContributor(
-            null!,
-            new HooshvareLocalizedShortcutPromptsBuilder(OptionsFactory.Create(new AbpLocalizationOptions())),
-            null!);
+        var services = new ServiceCollection();
+        services.AddSingleton(new HooshvareLocalizedShortcutPromptsBuilder(OptionsFactory.Create(new AbpLocalizationOptions())));
+        var contributor = new HelpDeskTicketingHooshvareDataSeedContributor(services.BuildServiceProvider());
         var board = contributor.GetSnapshots().Single(snapshot => snapshot.Key == HelpDeskBoardHooshvareKeys.Key);
         board.Definition.RuntimeOptions.UseMcpTools.ShouldBeTrue();
         board.Definition.RuntimeOptions.AllowedMcpToolNames.ShouldBe(new List<string>

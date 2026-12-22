@@ -105,13 +105,13 @@ public static class SufiFinancePaymentsMongoDbContextExtensions
             });
         });
 
-        builder.Entity<ZarinPalReconciliationRun>(entity =>
+        builder.Entity<PaymentReconciliationRun>(entity =>
         {
-            entity.CollectionName = SufiFinancePaymentsDbProperties.DbTablePrefix + "ZarinPalReconciliationRuns";
+            entity.CollectionName = SufiFinancePaymentsDbProperties.DbTablePrefix + "ReconciliationRuns";
             entity.ConfigureIndexes(indexes =>
             {
                 indexes.CreateOne(CreateUniqueIndex(
-                    "IX_ZarinPalReconciliationRun_GatewayConfigId_ReportDay",
+                    "IX_PaymentReconciliationRun_GatewayConfigId_ReportDay",
                     Builders<BsonDocument>.IndexKeys.Ascending("GatewayConfigId").Ascending("ReportDay")));
             });
         });

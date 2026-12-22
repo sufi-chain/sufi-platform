@@ -115,32 +115,27 @@ public class ZarinPalUnverifiedInquiryWorker : AsyncPeriodicBackgroundWorkerBase
     }
 }
 
-public class ZarinPalReconciliationWorker : AsyncPeriodicBackgroundWorkerBase
+public class PaymentReconciliationWorker : AsyncPeriodicBackgroundWorkerBase
 {
-    public ZarinPalReconciliationWorker(AbpAsyncTimer timer, IServiceScopeFactory serviceScopeFactory)
+    public PaymentReconciliationWorker(AbpAsyncTimer timer, IServiceScopeFactory serviceScopeFactory)
         : base(timer, serviceScopeFactory)
     {
         Timer.Period = ZarinPalRecoveryPeriods.MillisecondsFromMinutes(
-            int.Parse(ZarinPalRecoverySettings.ReconciliationCheckPeriodMinutesDefault, System.Globalization.CultureInfo.InvariantCulture));
+            int.Parse(PaymentReconciliationSettings.CheckPeriodMinutesDefault, System.Globalization.CultureInfo.InvariantCulture));
     }
 
     protected override async Task DoWorkAsync(PeriodicBackgroundWorkerContext workerContext)
     {
         var services = workerContext.ServiceProvider;
-        var logger = services.GetRequiredService<ILogger<ZarinPalReconciliationWorker>>();
+        var logger = services.GetRequiredService<ILogger<PaymentReconciliationWorker>>();
         try
         {
-            var reader = services.GetRequiredService<ZarinPalRecoverySettingsReader>();
-            var options = await reader.GetAsync();
-            Timer.Period = options.ReconciliationCheckPeriodMilliseconds;
-            if (!options.Enabled)
-            {
-                return;
-            }
+            var options = await services.GetRequiredService<PaymentReconciliationSettingsReader>().GetAsync();
+            Timer.Period = options.CheckPeriodMilliseconds;
 
             var clock = services.GetRequiredService<IClock>();
             var reportDay = ZarinPalRecoverySchedule.PreviousTehranDay(clock.Now);
-            if (!ZarinPalRecoverySchedule.IsReconciliationDue(clock.Now, options.ReconciliationHour, reportDay))
+            if (!ZarinPalRecoverySchedule.IsReconciliationDue(clock.Now, options.Hour, reportDay))
             {
                 return;
             }
@@ -153,10 +148,10 @@ public class ZarinPalReconciliationWorker : AsyncPeriodicBackgroundWorkerBase
             }
 
             using var unitOfWork = services.GetRequiredService<IUnitOfWorkManager>().Begin();
-            var runs = await services.GetRequiredService<ZarinPalRecoveryCoordinator>()
+            var runs = await services.GetRequiredService<PaymentReconciliationCoordinator>()
                 .ReconcileDueGatewaysAsync(workerContext.CancellationToken);
             await unitOfWork.CompleteAsync();
-            if (runs.Count > 0 && runs.All(run => run.Status == ZarinPalReconciliationStatus.Completed))
+            if (runs.Count > 0 && runs.All(run => run.Status == PaymentReconciliationStatus.Completed))
             {
                 await cache.SetStringAsync(
                     cacheKey,
@@ -165,15 +160,15 @@ public class ZarinPalReconciliationWorker : AsyncPeriodicBackgroundWorkerBase
                     {
                         AbsoluteExpirationRelativeToNow = ZarinPalRecoverySchedule.UntilNextReconciliation(
                             clock.Now,
-                            options.ReconciliationHour,
-                            options.ReconciliationCheckPeriodMinutes)
+                            options.Hour,
+                            options.CheckPeriodMinutes)
                     },
                     workerContext.CancellationToken);
             }
         }
         catch (Exception exception)
         {
-            logger.LogError(exception, "ZarinPal reconciliation worker iteration failed");
+            logger.LogError(exception, "Payment reconciliation worker iteration failed");
         }
     }
 }

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using SufiChain.SufiPlatform.HelpDesk.Ai;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare;
@@ -13,21 +14,20 @@ public class HelpDeskProjectAiWorkspaceAssignmentInitializer :
 {
     private readonly IProjectAiWorkspaceAssignmentRepository _assignmentRepository;
     private readonly IProjectAiWorkspaceAssignmentCacheInvalidator _cacheInvalidator;
-    private readonly IPlatformHooshvareResolver _hooshvareResolver;
-    private readonly IHooshvareRagProjectBindingRepository _ragProjectBindingRepository;
+    private readonly IPlatformHooshvareResolver? _hooshvareResolver;
+    private readonly IHooshvareRagProjectBindingRepository? _ragProjectBindingRepository;
     private readonly ILogger<HelpDeskProjectAiWorkspaceAssignmentInitializer> _logger;
 
     public HelpDeskProjectAiWorkspaceAssignmentInitializer(
         IProjectAiWorkspaceAssignmentRepository assignmentRepository,
         IProjectAiWorkspaceAssignmentCacheInvalidator cacheInvalidator,
-        IPlatformHooshvareResolver hooshvareResolver,
-        IHooshvareRagProjectBindingRepository ragProjectBindingRepository,
+        IServiceProvider serviceProvider,
         ILogger<HelpDeskProjectAiWorkspaceAssignmentInitializer> logger)
     {
         _assignmentRepository = assignmentRepository;
         _cacheInvalidator = cacheInvalidator;
-        _hooshvareResolver = hooshvareResolver;
-        _ragProjectBindingRepository = ragProjectBindingRepository;
+        _hooshvareResolver = serviceProvider.GetService<IPlatformHooshvareResolver>();
+        _ragProjectBindingRepository = serviceProvider.GetService<IHooshvareRagProjectBindingRepository>();
         _logger = logger;
     }
 
@@ -38,6 +38,12 @@ public class HelpDeskProjectAiWorkspaceAssignmentInitializer :
     {
         Check.NotNull(projectId, nameof(projectId));
 
+        if (_hooshvareResolver is null || _ragProjectBindingRepository is null)
+        {
+            return;
+        }
+
+        var hooshvareResolver = _hooshvareResolver;
         var createdAny = false;
         var assignedHooshvareIds = new HashSet<Guid>();
 
@@ -53,7 +59,7 @@ public class HelpDeskProjectAiWorkspaceAssignmentInitializer :
             var hooshvareKey = HelpDeskAiWorkspacePurposeHooshvareDefaults.GetDefaultHooshvareKey(purpose);
             // Seed/assignment wiring: resolve by key even when DefaultEnabled=false.
             // Runtime invocation still goes through GetRuntimeDefinitionByKeyAsync (enabled + features).
-            var hooshvare = await _hooshvareResolver.FindDefinitionByKeyAsync(hooshvareKey, cancellationToken);
+            var hooshvare = await hooshvareResolver.FindDefinitionByKeyAsync(hooshvareKey, cancellationToken);
             if (hooshvare == null)
             {
                 _logger.LogWarning(
@@ -107,9 +113,15 @@ public class HelpDeskProjectAiWorkspaceAssignmentInitializer :
         Guid? tenantId,
         CancellationToken cancellationToken)
     {
+        if (_ragProjectBindingRepository is null)
+        {
+            return;
+        }
+
+        var ragProjectBindingRepository = _ragProjectBindingRepository;
         foreach (var hooshvareId in hooshvareIds)
         {
-            var binding = await _ragProjectBindingRepository.FindAsync(
+            var binding = await ragProjectBindingRepository.FindAsync(
                 hooshvareId,
                 projectId,
                 HelpDeskRagSourceNames.KnowledgeBase,
@@ -119,7 +131,7 @@ public class HelpDeskProjectAiWorkspaceAssignmentInitializer :
                 continue;
             }
 
-            await _ragProjectBindingRepository.InsertAsync(
+            await ragProjectBindingRepository.InsertAsync(
                 new HooshvareRagProjectBinding(
                     GuidGenerator.Create(),
                     tenantId ?? CurrentTenant.Id,

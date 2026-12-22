@@ -18,8 +18,7 @@ namespace SufiChain.SufiPlatform.HelpDesk.KnowledgeBase;
 [DependsOn(
     typeof(HelpDeskKnowledgeBaseApplicationContractsModule),
     typeof(SufiMenusBlazorModule),
-    typeof(SufiFileManagerBlazorModule),
-    typeof(SufiAIHooshvareBlazorPublicModule))]
+    typeof(SufiFileManagerBlazorModule))]
 public class HelpDeskKnowledgeBaseBlazorModule : AbpModule
 {
     public override void ConfigureServices(ServiceConfigurationContext context)

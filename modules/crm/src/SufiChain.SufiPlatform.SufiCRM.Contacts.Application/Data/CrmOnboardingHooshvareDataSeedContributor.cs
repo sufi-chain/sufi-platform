@@ -1,3 +1,5 @@
+using System;
+using Microsoft.Extensions.DependencyInjection;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
 using SufiChain.SufiPlatform.Data;
 using SufiChain.SufiPlatform.Localization;
@@ -14,15 +16,14 @@ namespace SufiChain.SufiPlatform.SufiCRM.Contacts.Data;
 /// </summary>
 public class CrmOnboardingHooshvareDataSeedContributor : IDataSeedContributor, ITransientDependency, IPlatformHooshvareSeedSource
 {
-    protected IPlatformHooshvareDefinitionSeeder Seeder { get; }
-    protected ILocalizationTextSeeder LocalizationTextSeeder { get; }
+    protected IPlatformHooshvareDefinitionSeeder Seeder => ServiceProvider.GetRequiredService<IPlatformHooshvareDefinitionSeeder>();
+    protected ILocalizationTextSeeder LocalizationTextSeeder => ServiceProvider.GetRequiredService<ILocalizationTextSeeder>();
 
-    public CrmOnboardingHooshvareDataSeedContributor(
-        IPlatformHooshvareDefinitionSeeder seeder,
-        ILocalizationTextSeeder localizationTextSeeder)
+    protected IServiceProvider ServiceProvider { get; }
+
+    public CrmOnboardingHooshvareDataSeedContributor(IServiceProvider serviceProvider)
     {
-        Seeder = seeder;
-        LocalizationTextSeeder = localizationTextSeeder;
+        ServiceProvider = serviceProvider;
     }
 
     public virtual IReadOnlyList<PlatformHooshvareSeedSnapshot> GetSnapshots()
@@ -74,6 +75,11 @@ public class CrmOnboardingHooshvareDataSeedContributor : IDataSeedContributor, I
 
     public virtual async Task SeedAsync(DataSeedContext context)
     {
+        if (ServiceProvider.GetService<IPlatformHooshvareDefinitionSeeder>() is null)
+        {
+            return;
+        }
+
         foreach (var snapshot in GetSnapshots())
         {
             await PlatformHooshvareLocalizationSeeder.SeedAsync(

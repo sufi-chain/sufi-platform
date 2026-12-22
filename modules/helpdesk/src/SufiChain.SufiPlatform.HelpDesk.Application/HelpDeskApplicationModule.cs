@@ -17,8 +17,6 @@ namespace SufiChain.SufiPlatform.HelpDesk;
     typeof(HelpDeskApplicationContractsModule),
     typeof(HelpDeskDomainModule),
     typeof(SufiComChatApplicationModule),
-    typeof(SufiAIHooshvareApplicationModule),
-    typeof(SufiAIHooshvareApplicationContractsModule),
     typeof(SufiAIAbstractionsModule),
     typeof(SufiDddApplicationModule),
     typeof(SufiFileManagerApplicationModule)

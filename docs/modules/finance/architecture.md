@@ -88,7 +88,7 @@ Persistence projects in this module: EF Core and MongoDB.
 - `PaymentRequest`
 - `PostingRule`
 - `Wallet`
-- `ZarinPalReconciliationRun`
+- `PaymentReconciliationRun`
 
 ## Module classes
 

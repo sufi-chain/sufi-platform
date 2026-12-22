@@ -27,7 +27,6 @@ namespace SufiChain.SufiPlatform.SufiCMS.Blazor;
     typeof(SufiCMSApplicationContractsModule),
     typeof(ContentRenderingModule),
     typeof(SufiFileManagerBlazorModule),
-    typeof(SufiAIHooshvareBlazorPublicModule),
     typeof(SufiSettingsBlazorModule))]
 public class SufiCMSBlazorModule : AbpModule
 {

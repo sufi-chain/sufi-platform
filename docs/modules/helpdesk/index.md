@@ -2,7 +2,7 @@
 
 HelpDesk covers the help desk core, knowledge base, ticketing, and live chat.
 
-Source folder: `modules/helpdesk`. Package version documented here: `0.1.0-beta.14.0.0`.
+Source folder: `modules/helpdesk`. Package version documented here: `0.1.0-beta.15.0.0`.
 
 ## Pages
 

@@ -1,0 +1,63 @@
+@page "/panel/admin/finance/payments/reconciliation"
+@attribute [Authorize(Policy = SufiFinancePaymentsPermissions.Reconcile)]
+@inherits SufiFinancePaymentsComponentBase
+@using Microsoft.AspNetCore.Components.Forms
+
+<SbContainer MaxWidth="SbContainerMaxWidth.Lg">
+    <SbStack Direction="SbStackDirection.Column" Gap="4">
+        <SbHeading Level="4">@L["Payments:Reconciliation"]</SbHeading>
+        <SbCard>
+            <ChildContent>
+                <SbStack Direction="SbStackDirection.Column" Gap="3">
+                    <SbText Variant="SbTextVariant.BodySmall">@L["Payments:Reconciliation:Hint"]</SbText>
+                    <SbSimpleSelect TValue="string" Value="@_gatewayId" ValueChanged="@OnGatewayChanged" Label="@L["Payments:Provider"]">
+                        <SbSelectOption TValue="string" Value="@string.Empty">@L["Payments:Reconciliation:ChooseGateway"]</SbSelectOption>
+                        @foreach (var gateway in _gateways)
+                        {
+                            <SbSelectOption TValue="string" Value="@gateway.Id.ToString()">@gateway.Name</SbSelectOption>
+                        }
+                    </SbSimpleSelect>
+                    <SbTextField @bind-Value="_reportDay" Label="@L["Payments:Reconciliation:ReportDay"]" />
+                    <InputFile OnChange="OnCsvFileAsync" accept=".csv,text/csv,text/plain" />
+                    <SbTextArea @bind-Value="_csv" Label="@L["Payments:Reconciliation:Csv"]" />
+                    <SbStack Direction="SbStackDirection.Row" Gap="2">
+                        <SbButton Color="SbColor.Primary" Disabled="@(!CanSubmit)" Loading="@IsOperationLoading(LoadingKeys.Import)" OnClick="ImportAsync">@L["Payments:Reconciliation:Import"]</SbButton>
+                        <SbButton Variant="SbButtonVariant.Outline" Disabled="@(!CanSubmit)" Loading="@IsOperationLoading(LoadingKeys.Run)" OnClick="RunAsync">@L["Payments:Reconciliation:Run"]</SbButton>
+                    </SbStack>
+                </SbStack>
+            </ChildContent>
+        </SbCard>
+        @if (_run is not null)
+        {
+            <SbCard>
+                <ChildContent>
+                    <SbStack Direction="SbStackDirection.Column" Gap="2">
+                        <SbText Weight="SbFontWeight.Medium">@_run.ReportDay — @L[$"Payments:Reconciliation:Status:{_run.Status}"]</SbText>
+                        @if (!string.IsNullOrWhiteSpace(_run.FailureReason))
+                        {
+                            <SbText Variant="SbTextVariant.BodySmall">@L[$"Payments:Reconciliation:Reason:{_run.FailureReason}"]</SbText>
+                        }
+                        <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true">
+                            <SbBadge Color="SbColor.Success">@L["Payments:Reconciliation:Matched"]: @_run.MatchedCount</SbBadge>
+                            <SbBadge Color="SbColor.Warning">@L["Payments:Reconciliation:ProviderOnly"]: @_run.ProviderOnlyCount</SbBadge>
+                            <SbBadge Color="SbColor.Danger">@L["Payments:Reconciliation:OursOnly"]: @_run.OursOnlyCount</SbBadge>
+                            <SbBadge Color="SbColor.Danger">@L["Payments:Reconciliation:AmountMismatch"]: @_run.AmountMismatchCount</SbBadge>
+                        </SbStack>
+                        @foreach (var item in _run.Items)
+                        {
+                            <SbText Variant="SbTextVariant.BodySmall">
+                                @L[$"Payments:Reconciliation:Bucket:{item.Bucket}"]
+                                @item.GatewayReference
+                                @item.ReferenceId
+                                @item.ProviderAmount
+                                @item.OurAmount
+                                @item.CurrencyCode
+                                @item.Note
+                            </SbText>
+                        }
+                    </SbStack>
+                </ChildContent>
+            </SbCard>
+        }
+    </SbStack>
+</SbContainer>

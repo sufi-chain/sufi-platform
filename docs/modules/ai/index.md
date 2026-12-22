@@ -1,5 +1,7 @@
 # AI Management
 
+**Experimental.** Not part of the SufiOSS v0.1.0 product.
+
 The AI Management module is the platform's unified layer for multi-modal AI operations, usage tracking, semantic search (RAG), and MCP tool integration. Use this section when a product needs chat, audio, vision, embeddings, or document-grounded answers without building a separate AI stack.
 
 ## Pages

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
@@ -181,11 +182,10 @@ public class KbArticleEditorHooshvareResolverTests
     [Fact]
     public void Article_Editor_Seed_Should_Require_The_ArticleHooshvare_Feature()
     {
-        var contributor = new HelpDeskKbArticleEditorHooshvareDataSeedContributor(
-            null!,
-            new HooshvareLocalizedShortcutPromptsBuilder(
-                Microsoft.Extensions.Options.Options.Create(new AbpLocalizationOptions())),
-            null!);
+        var services = new ServiceCollection();
+        services.AddSingleton(new HooshvareLocalizedShortcutPromptsBuilder(
+            Microsoft.Extensions.Options.Options.Create(new AbpLocalizationOptions())));
+        var contributor = new HelpDeskKbArticleEditorHooshvareDataSeedContributor(services.BuildServiceProvider());
 
         var snapshot = contributor.GetSnapshots().ShouldHaveSingleItem();
 

@@ -16,11 +16,12 @@ public class ZarinPalRecoverySettingDefinitionProvider : SettingDefinitionProvid
             Define(ZarinPalRecoverySettings.ExpiryScanPeriodSeconds, ZarinPalRecoverySettings.ExpiryScanPeriodSecondsDefault),
             Define(ZarinPalRecoverySettings.MinimumTimeoutMinutes, ZarinPalRecoverySettings.MinimumTimeoutMinutesDefault),
             Define(ZarinPalRecoverySettings.ExpiryReverifyAttempts, ZarinPalRecoverySettings.ExpiryReverifyAttemptsDefault),
-            Define(ZarinPalRecoverySettings.ReconciliationHour, ZarinPalRecoverySettings.ReconciliationHourDefault),
-            Define(ZarinPalRecoverySettings.ReconciliationCheckPeriodMinutes, ZarinPalRecoverySettings.ReconciliationCheckPeriodMinutesDefault),
             Define(ZarinPalRecoverySettings.LockWaitSeconds, ZarinPalRecoverySettings.LockWaitSecondsDefault),
-            Define(ZarinPalRecoverySettings.ReportPageSize, ZarinPalRecoverySettings.ReportPageSizeDefault),
-            Define(ZarinPalRecoverySettings.ReportMaxPages, ZarinPalRecoverySettings.ReportMaxPagesDefault),
+            Define(PaymentReconciliationSettings.Hour, PaymentReconciliationSettings.HourDefault),
+            Define(PaymentReconciliationSettings.CheckPeriodMinutes, PaymentReconciliationSettings.CheckPeriodMinutesDefault),
+            Define(PaymentReconciliationSettings.LockWaitSeconds, PaymentReconciliationSettings.LockWaitSecondsDefault),
+            Define(PaymentReconciliationSettings.ReportPageSize, PaymentReconciliationSettings.ReportPageSizeDefault),
+            Define(PaymentReconciliationSettings.ReportMaxPages, PaymentReconciliationSettings.ReportMaxPagesDefault),
             DefineManualExpiry());
     }
 

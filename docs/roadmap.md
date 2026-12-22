@@ -2,12 +2,12 @@
 
 Product roadmap for Sufi Platform. Canonical short form also lives in the repository [README](../README.md#roadmap).
 
-**Current position:** `0.1.0-beta.14.0.0` is the release line documented here. Foundation modules and the product modules below are in this repository under AGPL-3.0-only.
+**Current position:** `0.1.0-beta.15.0.0`. v0.1.0 production modules are Calendar, CMS, Com, CRM, File Manager, Finance, Forms, HelpDesk, Short Links, Tags, and Menus. AI and Hooshvare stay in this repository as experimental modules and are not part of SufiOSS.
 
 | Phase | Focus | Status |
 | --- | --- | --- |
-| 1 | Foundation (identity, tenants, audit, jobs, settings, SufiBlazor, SufiTheme, files, calendar, AI, tags, menus) | In this repository |
-| 2 | Product modules (SufiCom, HelpDesk, AI Hooshvares, CRM, CMS, Forms, Branding, Dashboard) | In this repository |
+| 1 | Foundation (identity, tenants, audit, jobs, settings, SufiBlazor, SufiTheme, files, calendar, tags, menus, short links) | In this repository. AI stays experimental |
+| 2 | Production modules (SufiCom, HelpDesk, CRM, CMS, Forms, Finance, Branding, Dashboard) | In this repository. Hooshvare stays experimental |
 | 3 | Finance (payments, wallets, invoicing, exchange rates) | In this repository |
 | 4 | Commerce (subscriptions, booking, events) | Planned |
 | 5 | ERP (workflows, approvals, procurement, projects, documents) | Planned |
@@ -19,7 +19,7 @@ Product roadmap for Sufi Platform. Canonical short form also lives in the reposi
 | Phase | Where it lives | Detail |
 | --- | --- | --- |
 | 1 | `sufi-platform/` | Identity, tenancy storage, editions, permissions, features, settings, localization, OpenIddict, audit, jobs, SufiBlazor, SufiTheme, File Manager, Calendar (including the assistant), AI workspaces, tags, menus, short links, blob database |
-| 2 | `sufi-platform/modules/` | SufiCom (chat, channels, providers), HelpDesk, AI Hooshvares, CRM, CMS, Forms, Branding, Dashboard |
+| 2 | `sufi-platform/modules/` | SufiCom, HelpDesk, CRM, CMS, Forms, Branding, Dashboard. Hooshvare stays experimental |
 | 3 | `sufi-platform/modules/finance/` | Payments, wallets, invoicing, exchange rates, and payment provider projects |
 | 4 | Planned | Subscriptions, services, booking, events |
 | 5 | Planned | Workflows, approvals, procurement, projects, documents |

@@ -1,7 +1,7 @@
 namespace SufiChain.SufiPlatform.SufiFinance.Payments;
 
 /// <summary>
-/// ZarinPal callback recovery and daily reconciliation. Off until an operator sets
+/// ZarinPal callback recovery. Off until an operator sets
 /// <see cref="Enabled"/> to true. Every interval used by that behavior is a setting.
 /// </summary>
 public static class ZarinPalRecoverySettings
@@ -17,11 +17,7 @@ public static class ZarinPalRecoverySettings
     public const string ExpiryScanPeriodSeconds = Prefix + ".ExpiryScanPeriodSeconds";
     public const string MinimumTimeoutMinutes = Prefix + ".MinimumTimeoutMinutes";
     public const string ExpiryReverifyAttempts = Prefix + ".ExpiryReverifyAttempts";
-    public const string ReconciliationHour = Prefix + ".ReconciliationHour";
-    public const string ReconciliationCheckPeriodMinutes = Prefix + ".ReconciliationCheckPeriodMinutes";
     public const string LockWaitSeconds = Prefix + ".LockWaitSeconds";
-    public const string ReportPageSize = Prefix + ".ReportPageSize";
-    public const string ReportMaxPages = Prefix + ".ReportMaxPages";
 
     public const string EnabledDefault = "false";
     public const string HttpTimeoutSecondsDefault = "20";
@@ -32,11 +28,7 @@ public static class ZarinPalRecoverySettings
     public const string ExpiryScanPeriodSecondsDefault = "60";
     public const string MinimumTimeoutMinutesDefault = "20";
     public const string ExpiryReverifyAttemptsDefault = "3";
-    public const string ReconciliationHourDefault = "3";
-    public const string ReconciliationCheckPeriodMinutesDefault = "15";
     public const string LockWaitSecondsDefault = "50";
-    public const string ReportPageSizeDefault = "100";
-    public const string ReportMaxPagesDefault = "20";
 }
 
 /// <summary>

@@ -4,7 +4,7 @@ SufiFinance covers payments, wallets, invoicing, and exchange rates, plus the pa
 
 Source folder: `modules/finance`.
 
-These pages describe that folder in Sufi Platform `0.1.0-beta.14.0.0`.
+These pages describe that folder in Sufi Platform `0.1.0-beta.15.0.0`.
 
 ## Where it fits
 

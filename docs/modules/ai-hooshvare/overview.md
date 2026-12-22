@@ -1,10 +1,12 @@
 # AI Hooshvare Overview
 
+**Experimental.** Not part of the SufiOSS v0.1.0 product.
+
 AI Hooshvare stores assistant definitions, runtime configuration, and the management UI that runs on the SufiAI workspace runtime.
 
 Source folder: `modules/ai-hooshvare`.
 
-These pages describe that folder in Sufi Platform `0.1.0-beta.14.0.0`.
+These pages describe that folder in Sufi Platform `0.1.0-beta.15.0.0`.
 
 ## Where it fits
 

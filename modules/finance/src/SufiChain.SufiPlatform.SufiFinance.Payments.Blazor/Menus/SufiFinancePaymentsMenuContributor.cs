@@ -1,9 +1,7 @@
-using Microsoft.Extensions.DependencyInjection;
 using SufiChain.SufiPlatform.SufiFinance.Localization;
 using SufiChain.SufiPlatform.SufiFinance.Blazor.Menus;
 using SufiChain.SufiPlatform.SufiFinance.Payments.Permissions;
 using SufiChain.SufiPlatform.UI.Navigation;
-using Volo.Abp.Settings;
 
 namespace SufiChain.SufiPlatform.SufiFinance.Payments.Blazor.Menus;
 
@@ -74,18 +72,12 @@ public class SufiFinancePaymentsMenuContributor : IMenuContributor
             "settings",
             order: 3).RequirePermissions(SufiFinancePaymentsPermissions.ManageGateways));
 
-        // FIN-46: hide the reconciliation sidebar entry while recovery is off.
-        // GetService: unit hosts that build menus without ISettingProvider treat recovery as off.
-        var settings = context.ServiceProvider.GetService<ISettingProvider>();
-        if (settings != null && await settings.IsTrueAsync(ZarinPalRecoverySettings.Enabled))
-        {
-            setup.AddItem(new ApplicationMenuItem(
-                "SufiFinance.Payments.ZarinPalReconciliation",
-                localizer["Menu:SufiFinance.Payments.ZarinPalReconciliation"],
-                "/panel/admin/finance/payments/zarinpal-reconciliation",
-                "scale",
-                order: 4).RequirePermissions(SufiFinancePaymentsPermissions.Reconcile));
-        }
+        setup.AddItem(new ApplicationMenuItem(
+            "SufiFinance.Payments.Reconciliation",
+            localizer["Menu:SufiFinance.Payments.Reconciliation"],
+            "/panel/admin/finance/payments/reconciliation",
+            "scale",
+            order: 4).RequirePermissions(SufiFinancePaymentsPermissions.Reconcile));
 
         setup.AddItem(new ApplicationMenuItem(
             "SufiFinance.Payments.Virtual",

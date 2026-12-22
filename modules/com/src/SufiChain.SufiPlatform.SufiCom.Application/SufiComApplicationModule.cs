@@ -51,10 +51,6 @@ namespace SufiChain.SufiPlatform.SufiCom;
 
     typeof(SufiComApplicationContractsModule),
 
-    typeof(SufiAIHooshvareApplicationContractsModule),
-
-    typeof(SufiAIHooshvareApplicationModule),
-
     typeof(SufiDddApplicationModule),
 
 

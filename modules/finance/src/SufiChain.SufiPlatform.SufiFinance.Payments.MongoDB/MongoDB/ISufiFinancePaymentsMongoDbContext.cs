@@ -10,5 +10,5 @@ public interface ISufiFinancePaymentsMongoDbContext : IAbpMongoDbContext
     IMongoCollection<PaymentRequest> PaymentRequests { get; }
     IMongoCollection<GatewayConfig> GatewayConfigs { get; }
     IMongoCollection<MongoPaymentTrackingNumberSequence> PaymentTrackingNumberSequences { get; }
-    IMongoCollection<ZarinPalReconciliationRun> ZarinPalReconciliationRuns { get; }
+    IMongoCollection<PaymentReconciliationRun> ReconciliationRuns { get; }
 }

@@ -21,7 +21,7 @@ public class SufiFinancePaymentsEntityFrameworkCoreModule : AbpModule
             options.AddDefaultRepositories<ISufiFinancePaymentsDbContext>();
             options.AddRepository<PaymentRequest, EfCorePaymentRequestRepository>();
             options.AddRepository<GatewayConfig, EfCoreGatewayConfigRepository>();
-            options.Entity<ZarinPalReconciliationRun>(entity =>
+            options.Entity<PaymentReconciliationRun>(entity =>
             {
                 entity.DefaultWithDetailsFunc = query => query.Include(run => run.Items);
             });

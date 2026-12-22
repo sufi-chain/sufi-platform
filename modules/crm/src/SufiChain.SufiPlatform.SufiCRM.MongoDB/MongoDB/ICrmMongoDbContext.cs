@@ -1,6 +1,7 @@
 using MongoDB.Driver;
 using SufiChain.SufiPlatform.SufiCRM.Activities;
 using SufiChain.SufiPlatform.SufiCRM.Companies;
+using SufiChain.SufiPlatform.SufiCRM.Contacts.Contacts;
 using SufiChain.SufiPlatform.SufiCRM.Deals;
 using SufiChain.SufiPlatform.SufiCRM.Pipelines;
 using Volo.Abp.Data;
@@ -11,6 +12,7 @@ namespace SufiChain.SufiPlatform.SufiCRM.MongoDB;
 [ConnectionStringName(SufiCRMDbProperties.ConnectionStringName)]
 public interface ICrmMongoDbContext : IAbpMongoDbContext
 {
+    IMongoCollection<Contact> Contacts { get; }
     IMongoCollection<Company> Companies { get; }
     IMongoCollection<ContactCompanyLink> ContactCompanyLinks { get; }
     IMongoCollection<Pipeline> Pipelines { get; }

@@ -24,7 +24,7 @@
 - `ISufiFinanceCurrencyAppService`
 - `ISufiFinanceCurrencyLookupAppService`
 - `IWalletAppService`
-- `IZarinPalReconciliationAppService`
+- `IPaymentReconciliationAppService`
 
 ## HTTP controllers
 

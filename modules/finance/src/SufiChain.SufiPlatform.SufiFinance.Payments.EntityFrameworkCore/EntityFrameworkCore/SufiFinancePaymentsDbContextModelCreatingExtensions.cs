@@ -153,15 +153,15 @@ public static class SufiFinancePaymentsDbContextModelCreatingExtensions
             entity.HasIndex(gateway => new { gateway.TenantId, gateway.Environment, gateway.IsActive });
         });
 
-        builder.Entity<ZarinPalReconciliationRun>(entity =>
+        builder.Entity<PaymentReconciliationRun>(entity =>
         {
             entity.ToTable(
-                SufiFinancePaymentsDbProperties.DbTablePrefix + "ZarinPalReconciliationRuns",
+                SufiFinancePaymentsDbProperties.DbTablePrefix + "ReconciliationRuns",
                 SufiFinancePaymentsDbProperties.DbSchema);
             entity.ConfigureByConvention();
             entity.Property(run => run.ReportDay)
                 .IsRequired()
-                .HasMaxLength(ZarinPalReconciliationRun.ReportDayLength);
+                .HasMaxLength(PaymentReconciliationRun.ReportDayLength);
             entity.Property(run => run.FailureReason)
                 .HasMaxLength(SufiFinancePaymentsConsts.FailureReasonLength);
             entity.HasIndex(run => new { run.GatewayConfigId, run.ReportDay }).IsUnique();
@@ -173,16 +173,17 @@ public static class SufiFinancePaymentsDbContextModelCreatingExtensions
                 .UsePropertyAccessMode(PropertyAccessMode.Field);
         });
 
-        builder.Entity<ZarinPalReconciliationItem>(entity =>
+        builder.Entity<PaymentReconciliationItem>(entity =>
         {
             entity.ToTable(
-                SufiFinancePaymentsDbProperties.DbTablePrefix + "ZarinPalReconciliationItems",
+                SufiFinancePaymentsDbProperties.DbTablePrefix + "ReconciliationItems",
                 SufiFinancePaymentsDbProperties.DbSchema);
             entity.ConfigureByConvention();
-            entity.Property(item => item.Authority)
+            entity.Property(item => item.GatewayReference)
                 .HasMaxLength(SufiFinancePaymentsConsts.GatewayReferenceLength);
             entity.Property(item => item.ReferenceId)
                 .HasMaxLength(SufiFinancePaymentsConsts.ProviderReferenceLength);
+            entity.Property(item => item.ProviderAmount).HasPrecision(28, 12);
             entity.Property(item => item.OurAmount).HasPrecision(28, 12);
             entity.Property(item => item.CurrencyCode)
                 .HasMaxLength(SufiFinancePaymentsConsts.CurrencyCodeLength);

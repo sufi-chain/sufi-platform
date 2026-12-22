@@ -26,7 +26,7 @@ SufiFinance covers payments, wallets, invoicing, and exchange rates, plus the pa
 - `ISufiFinanceCurrencyAppService`
 - `ISufiFinanceCurrencyLookupAppService`
 - `IWalletAppService`
-- `IZarinPalReconciliationAppService`
+- `IPaymentReconciliationAppService`
 
 ## Routes
 
@@ -36,7 +36,7 @@ SufiFinance covers payments, wallets, invoicing, and exchange rates, plus the pa
 - `/panel/admin/finance/currencies`
 - `/panel/admin/finance/payments/gateways`
 - `/panel/admin/finance/payments/virtual`
-- `/panel/admin/finance/payments/zarinpal-reconciliation`
+- `/panel/admin/finance/payments/reconciliation`
 - `/panel/finance/accounting`
 - `/panel/finance/exchange-rates`
 - `/panel/finance/invoices`

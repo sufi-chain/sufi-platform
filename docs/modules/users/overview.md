@@ -4,7 +4,7 @@ Users provides lookup and selector components. Identity remains the user adminis
 
 Source folder: `modules/users`.
 
-These pages describe that folder in Sufi Platform `0.1.0-beta.14.0.0`.
+These pages describe that folder in Sufi Platform `0.1.0-beta.15.0.0`.
 
 ## Where it fits
 

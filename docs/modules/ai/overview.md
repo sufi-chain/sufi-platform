@@ -1,5 +1,7 @@
 # AI Management Overview
 
+**Experimental.** Not part of the SufiOSS v0.1.0 product.
+
 The AI Management module provides reusable multi-modal AI capabilities for Sufi Platform applications. It is a horizontal infrastructure module: products depend on it for workspaces, model configuration, RAG indexing, usage analytics, and MCP integration instead of calling providers directly.
 
 ## What it covers

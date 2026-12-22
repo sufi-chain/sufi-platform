@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using NSubstitute;
 using Shouldly;
@@ -42,10 +43,11 @@ public class SufiCMSHooshvareSeedContractTests
                 Arg.Any<bool>(),
                 Arg.Any<CancellationToken>())
             .Returns(Task.CompletedTask);
-        var contributor = new SufiCMSHooshvareDataSeedContributor(
-            seeder,
-            new HooshvareLocalizedShortcutPromptsBuilder(Options.Create(new AbpLocalizationOptions())),
-            localizationSeeder);
+        var services = new ServiceCollection();
+        services.AddSingleton(seeder);
+        services.AddSingleton(new HooshvareLocalizedShortcutPromptsBuilder(Options.Create(new AbpLocalizationOptions())));
+        services.AddSingleton(localizationSeeder);
+        var contributor = new SufiCMSHooshvareDataSeedContributor(services.BuildServiceProvider());
 
         await contributor.SeedAsync(new DataSeedContext(null));
 

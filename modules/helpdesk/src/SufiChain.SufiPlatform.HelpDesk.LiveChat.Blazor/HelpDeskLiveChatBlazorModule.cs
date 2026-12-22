@@ -12,8 +12,7 @@ namespace SufiChain.SufiPlatform.HelpDesk.LiveChat.Blazor;
 
 [DependsOn(
     typeof(HelpDeskLiveChatApplicationContractsModule),
-    typeof(SufiComChatBlazorPublicModule),
-    typeof(SufiAIHooshvareBlazorPublicModule)
+    typeof(SufiComChatBlazorPublicModule)
 )]
 public class HelpDeskLiveChatBlazorModule : AbpModule
 {

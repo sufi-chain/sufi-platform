@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using Shouldly;
 using SufiChain.SufiPlatform.HelpDesk.LiveChat.Hooshvare;
@@ -16,10 +17,11 @@ public class HelpDeskLiveChatHooshvareSeedContractTests
     [Fact]
     public void Visitor_support_seed_allowlists_only_crm_onboarding_tools()
     {
-        var contributor = new HelpDeskLiveChatHooshvareDataSeedContributor(
-            Substitute.For<IPlatformHooshvareDefinitionSeeder>(),
-            new HooshvareLocalizedShortcutPromptsBuilder(Microsoft.Extensions.Options.Options.Create(new AbpLocalizationOptions())),
-            Substitute.For<ILocalizationTextSeeder>());
+        var services = new ServiceCollection();
+        services.AddSingleton(Substitute.For<IPlatformHooshvareDefinitionSeeder>());
+        services.AddSingleton(new HooshvareLocalizedShortcutPromptsBuilder(Microsoft.Extensions.Options.Options.Create(new AbpLocalizationOptions())));
+        services.AddSingleton(Substitute.For<ILocalizationTextSeeder>());
+        var contributor = new HelpDeskLiveChatHooshvareDataSeedContributor(services.BuildServiceProvider());
 
         var snapshot = contributor.GetSnapshots().ShouldHaveSingleItem();
         snapshot.Definition.RuntimeOptions.UseMcpTools.ShouldBeTrue();

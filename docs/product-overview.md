@@ -6,7 +6,7 @@ For delivery teams, the platform gives each generated solution a starting point:
 
 Sufi Platform is licensed as an AGPL-3.0-only open-source base product. It respects the ABP Framework as the upstream foundation and extends it with a focused Sufi Platform experience for enterprise Blazor applications.
 
-Product modules in this repository are AGPL-3.0-only together with the framework: SufiCom, HelpDesk, AI Hooshvares, CRM, CMS, Forms, Branding, Dashboard, and Finance. Open-source hosts run as one organization. Multi-tenant onboarding is available through hosted Sufi Cloud SaaS or a custom Enterprise license at [sufichain.com](https://sufichain.com).
+v0.1.0 production modules are Calendar, CMS, Com, CRM, File Manager, Finance, Forms, HelpDesk, Short Links, Tags, and Menus. AI and Hooshvare are experimental and are not part of SufiOSS. Open-source hosts run as one organization. Multi-tenant onboarding is available through hosted Sufi Cloud SaaS or a custom Enterprise license at [sufichain.com](https://sufichain.com).
 
 ## Naming model
 

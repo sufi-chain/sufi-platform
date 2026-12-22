@@ -8,7 +8,7 @@ using Volo.Abp.DependencyInjection;
 namespace SufiChain.SufiPlatform.SufiFinance.Payments.Shaparak.ZarinPal;
 
 public class ShaparakZarinPalPaymentProvider
-    : ISufiPaymentProvider, IPaymentServerReverify, IZarinPalRecoveryGateway, ITransientDependency
+    : ISufiPaymentProvider, IPaymentServerReverify, IZarinPalRecoveryGateway, IPaymentReportGateway, ITransientDependency
 {
     public const string ProviderKey = "Shaparak.ZarinPal";
     public const string MerchantIdParameter = "MerchantId";
@@ -160,7 +160,7 @@ public class ShaparakZarinPalPaymentProvider
             : ZarinPalRecoveryReader.ReadUnverified(response.Body, response.Code);
     }
 
-    public virtual async Task<ZarinPalReportPull> ListTransactionsAsync(
+    public virtual async Task<PaymentReportPull> ListTransactionsAsync(
         GatewayEnvironment environment,
         IReadOnlyDictionary<string, string> parameters,
         DateTimeOffset fromInclusive,
@@ -173,10 +173,10 @@ public class ShaparakZarinPalPaymentProvider
         var token = GetOptionalParameter(parameters, AuthorizationTokenParameter);
         if (string.IsNullOrWhiteSpace(terminalId) || string.IsNullOrWhiteSpace(token))
         {
-            return new ZarinPalReportPull(false, "ZarinPalReportCredentialsMissing", []);
+            return new PaymentReportPull(false, "ZarinPalReportCredentialsMissing", []);
         }
 
-        var collected = new List<ZarinPalReportTransaction>();
+        var collected = new List<PaymentReportTransaction>();
         for (var page = 0; page < maxPages; page++)
         {
             var pull = await PostReportPageAsync(
@@ -188,7 +188,7 @@ public class ShaparakZarinPalPaymentProvider
                 cancellationToken);
             if (!pull.Available)
             {
-                return page == 0 ? pull : new ZarinPalReportPull(true, null, collected);
+                return page == 0 ? pull : new PaymentReportPull(true, null, collected);
             }
 
             if (pull.Transactions.Count == 0)
@@ -214,10 +214,10 @@ public class ShaparakZarinPalPaymentProvider
             }
         }
 
-        return new ZarinPalReportPull(true, null, collected);
+        return new PaymentReportPull(true, null, collected);
     }
 
-    private async Task<ZarinPalReportPull> PostReportPageAsync(
+    private async Task<PaymentReportPull> PostReportPageAsync(
         GatewayEnvironment environment,
         string authorizationToken,
         string terminalId,
@@ -243,7 +243,7 @@ public class ShaparakZarinPalPaymentProvider
             retryTransientFailure: true,
             authorizationToken);
         return string.IsNullOrWhiteSpace(response.Body)
-            ? new ZarinPalReportPull(false, "ZarinPalReportUnavailable", [])
+            ? new PaymentReportPull(false, "ZarinPalReportUnavailable", [])
             : ZarinPalRecoveryReader.ReadSessions(response.Body, response.Code);
     }
 

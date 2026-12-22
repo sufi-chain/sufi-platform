@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using SufiChain.SufiPlatform.HelpDesk.LiveChat.Hooshvare;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
@@ -13,25 +14,31 @@ namespace SufiChain.SufiPlatform.HelpDesk.LiveChat.Data;
 /// </summary>
 public class HelpDeskOperatorAssistRetirementDataSeedContributor : IDataSeedContributor, ITransientDependency
 {
-    protected IHooshvareDefinitionRepository Repository { get; }
+    private readonly IServiceProvider _serviceProvider;
     protected ICurrentTenant CurrentTenant { get; }
     protected ILogger<HelpDeskOperatorAssistRetirementDataSeedContributor> Logger { get; }
 
     public HelpDeskOperatorAssistRetirementDataSeedContributor(
-        IHooshvareDefinitionRepository repository,
+        IServiceProvider serviceProvider,
         ICurrentTenant currentTenant,
         ILogger<HelpDeskOperatorAssistRetirementDataSeedContributor> logger)
     {
-        Repository = repository;
+        _serviceProvider = serviceProvider;
         CurrentTenant = currentTenant;
         Logger = logger;
     }
 
     public virtual async Task SeedAsync(DataSeedContext context)
     {
+        var repository = _serviceProvider.GetService<IHooshvareDefinitionRepository>();
+        if (repository is null)
+        {
+            return;
+        }
+
         using (CurrentTenant.Change(context.TenantId))
         {
-            var existing = await Repository.FindByKeyAsync(
+            var existing = await repository.FindByKeyAsync(
                 HelpDeskOperatorAssistHooshvareKeys.Key,
                 context.TenantId);
 
@@ -41,7 +48,7 @@ public class HelpDeskOperatorAssistRetirementDataSeedContributor : IDataSeedCont
             }
 
             existing.Disable();
-            await Repository.UpdateAsync(existing, autoSave: true);
+            await repository.UpdateAsync(existing, autoSave: true);
 
             Logger.LogInformation(
                 "Disabled retired hooshvare '{HooshvareKey}' ({HooshvareId}) for tenant {TenantId}.",

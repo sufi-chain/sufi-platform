@@ -17,7 +17,6 @@ namespace SufiChain.SufiPlatform.HelpDesk.LiveChat;
     typeof(HelpDeskApplicationModule),
     typeof(SufiDddApplicationModule),
     typeof(SufiAuthorizationModule),
-    typeof(SufiAIHooshvareApplicationModule),
     typeof(AbpBackgroundWorkersModule),
     typeof(SufiChain.SufiPlatform.EventBus.SufiEventBusAbstractionsModule)
 )]

@@ -20,7 +20,6 @@ namespace SufiChain.SufiPlatform.SufiForms.Blazor;
     typeof(SufiFileManagerBlazorModule),
     typeof(SufiUsersBlazorPublicModule),
     typeof(SufiIdentityBlazorPublicModule),
-    typeof(SufiAIHooshvareBlazorPublicModule),
     typeof(SufiSettingsBlazorModule))]
 public class SufiFormsBlazorModule : AbpModule
 {

@@ -27,8 +27,6 @@ namespace SufiChain.SufiPlatform.SufiCom.Chat;
     typeof(SufiComChannelsModule),
     typeof(SufiComChatDomainModule),
     typeof(SufiComChatApplicationContractsModule),
-    typeof(SufiAIHooshvareApplicationContractsModule),
-    typeof(SufiAIHooshvareApplicationModule),
     typeof(SufiAIAbstractionsModule),
     typeof(SufiDddApplicationModule),
     typeof(SufiIdentityDomainModule),

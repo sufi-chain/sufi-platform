@@ -43,7 +43,7 @@ internal static class ZarinPalRecoveryReader
         }
     }
 
-    public static ZarinPalReportPull ReadSessions(string content, int httpStatusCode)
+    public static PaymentReportPull ReadSessions(string content, int httpStatusCode)
     {
         try
         {
@@ -53,7 +53,7 @@ internal static class ZarinPalRecoveryReader
                 && errors.ValueKind == JsonValueKind.Array
                 && errors.GetArrayLength() > 0)
             {
-                return new ZarinPalReportPull(false, "ZarinPalReportUnavailable", []);
+                return new PaymentReportPull(false, "ZarinPalReportUnavailable", []);
             }
 
             if (!root.TryGetProperty("data", out var data)
@@ -61,10 +61,10 @@ internal static class ZarinPalRecoveryReader
                 || !data.TryGetProperty("Session", out var sessions)
                 || sessions.ValueKind != JsonValueKind.Array)
             {
-                return new ZarinPalReportPull(false, "ZarinPalReportUnavailable", []);
+                return new PaymentReportPull(false, "ZarinPalReportUnavailable", []);
             }
 
-            var rows = new List<ZarinPalReportTransaction>();
+            var rows = new List<PaymentReportTransaction>();
             foreach (var session in sessions.EnumerateArray())
             {
                 var amount = ReadLong(session, "amount");
@@ -73,27 +73,28 @@ internal static class ZarinPalRecoveryReader
                     continue;
                 }
 
-                rows.Add(new ZarinPalReportTransaction(
+                rows.Add(new PaymentReportTransaction(
                     ReadString(session, "authority"),
                     ReadString(session, "reference_id") ?? ReadLong(session, "reference_id")?.ToString(CultureInfo.InvariantCulture),
                     amount.Value,
+                    "IRR",
                     MapStatus(ReadString(session, "status")),
                     ReadTimestamp(session, "created_at")));
             }
 
-            return new ZarinPalReportPull(true, null, rows);
+            return new PaymentReportPull(true, null, rows);
         }
         catch (JsonException)
         {
-            return new ZarinPalReportPull(false, "ZarinPalReportUnavailable", []);
+            return new PaymentReportPull(false, "ZarinPalReportUnavailable", []);
         }
     }
 
-    public static ZarinPalReportRowKind MapStatus(string? status)
+    public static PaymentReportRowKind MapStatus(string? status)
     {
         if (string.IsNullOrWhiteSpace(status))
         {
-            return ZarinPalReportRowKind.Captured;
+            return PaymentReportRowKind.Captured;
         }
 
         var normalized = status.Trim();
@@ -102,14 +103,14 @@ internal static class ZarinPalRecoveryReader
             || normalized.Equals("ACTIVE", StringComparison.OrdinalIgnoreCase)
             || normalized is "موفق" or "تایید شده" or "تأیید شده")
         {
-            return ZarinPalReportRowKind.Captured;
+            return PaymentReportRowKind.Captured;
         }
 
         if (normalized.Contains("refund", StringComparison.OrdinalIgnoreCase)
             || normalized.Contains("revers", StringComparison.OrdinalIgnoreCase)
             || normalized is "برگشت" or "استرداد")
         {
-            return ZarinPalReportRowKind.Reversed;
+            return PaymentReportRowKind.Reversed;
         }
 
         if (normalized.Equals("FAILED", StringComparison.OrdinalIgnoreCase)
@@ -117,10 +118,10 @@ internal static class ZarinPalRecoveryReader
             || normalized.Contains("cancel", StringComparison.OrdinalIgnoreCase)
             || normalized is "ناموفق")
         {
-            return ZarinPalReportRowKind.Ignored;
+            return PaymentReportRowKind.Ignored;
         }
 
-        return ZarinPalReportRowKind.Captured;
+        return PaymentReportRowKind.Captured;
     }
 
     private static JsonElement? Object(JsonElement root, string name)

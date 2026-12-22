@@ -1,3 +1,5 @@
+using System;
+using Microsoft.Extensions.DependencyInjection;
 using SufiChain.SufiPlatform.Data;
 using SufiChain.SufiPlatform.Localization;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
@@ -9,10 +11,10 @@ namespace SufiChain.SufiPlatform.SufiForms.Data;
 
 public class FormCreatorHooshvareDataSeedContributor : IDataSeedContributor, ITransientDependency, IPlatformHooshvareSeedSource
 {
-    private readonly IPlatformHooshvareDefinitionSeeder _seeder;
-    private readonly ILocalizationTextSeeder _localization;
-    public FormCreatorHooshvareDataSeedContributor(IPlatformHooshvareDefinitionSeeder seeder,
-        ILocalizationTextSeeder localization) { _seeder = seeder; _localization = localization; }
+    private IServiceProvider ServiceProvider { get; }
+    private IPlatformHooshvareDefinitionSeeder _seeder => ServiceProvider.GetRequiredService<IPlatformHooshvareDefinitionSeeder>();
+    private ILocalizationTextSeeder _localization => ServiceProvider.GetRequiredService<ILocalizationTextSeeder>();
+    public FormCreatorHooshvareDataSeedContributor(IServiceProvider serviceProvider) { ServiceProvider = serviceProvider; }
 
     public virtual IReadOnlyList<PlatformHooshvareSeedSnapshot> GetSnapshots()
     {
@@ -47,6 +49,11 @@ public class FormCreatorHooshvareDataSeedContributor : IDataSeedContributor, ITr
 
     public virtual async Task SeedAsync(DataSeedContext context)
     {
+        if (ServiceProvider.GetService<IPlatformHooshvareDefinitionSeeder>() is null)
+        {
+            return;
+        }
+
         foreach (var snapshot in GetSnapshots())
         {
             await PlatformHooshvareLocalizationSeeder.SeedAsync(_localization,

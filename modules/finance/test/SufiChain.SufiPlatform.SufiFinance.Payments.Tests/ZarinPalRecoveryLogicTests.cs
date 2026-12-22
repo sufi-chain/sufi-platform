@@ -49,21 +49,21 @@ public class ZarinPalRecoveryLogicTests
         var completed = Ledger(PaymentStatus.Completed, 2_000m, "A-done", "ref-done");
         var rows = new[]
         {
-            Row("A-refund", "ref-refund", 1_000, ZarinPalReportRowKind.Reversed),
-            Row("A-done", "ref-done", 2_000, ZarinPalReportRowKind.Reversed)
+            Row("A-refund", "ref-refund", 1_000, PaymentReportRowKind.Reversed),
+            Row("A-done", "ref-done", 2_000, PaymentReportRowKind.Reversed)
         };
 
-        var drafts = ZarinPalReconciliationMatcher.Match(rows, [refunded, completed], (amount, _) => (long)amount);
+        var drafts = PaymentReconciliationMatcher.Match(rows, [refunded, completed]);
 
-        drafts.Single(item => item.PaymentRequestId == refunded.Id).Bucket.ShouldBe(ZarinPalReconciliationBucket.Matched);
+        drafts.Single(item => item.PaymentRequestId == refunded.Id).Bucket.ShouldBe(PaymentReconciliationBucket.Matched);
         var mismatch = drafts.Single(item => item.PaymentRequestId == completed.Id);
-        mismatch.Bucket.ShouldBe(ZarinPalReconciliationBucket.AmountMismatch);
+        mismatch.Bucket.ShouldBe(PaymentReconciliationBucket.AmountMismatch);
         mismatch.Note.ShouldBe("ReversedAtGateway");
     }
 
-    private static ZarinPalLedgerPayment Ledger(PaymentStatus status, decimal amount, string authority, string reference)
+    private static PaymentLedgerPayment Ledger(PaymentStatus status, decimal amount, string authority, string reference)
         => new(Guid.NewGuid(), authority, reference, amount, "IRR", status, new DateTime(2026, 11, 2, 8, 0, 0, DateTimeKind.Utc));
 
-    private static ZarinPalReportTransaction Row(string authority, string reference, long rials, ZarinPalReportRowKind kind)
-        => new(authority, reference, rials, kind, null);
+    private static PaymentReportTransaction Row(string authority, string reference, long rials, PaymentReportRowKind kind)
+        => new(authority, reference, rials, "IRR", kind, null);
 }

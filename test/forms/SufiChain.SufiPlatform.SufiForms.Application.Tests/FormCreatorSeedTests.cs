@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using Shouldly;
 using SufiChain.SufiPlatform.Localization;
@@ -23,7 +24,10 @@ public class FormCreatorSeedTests
                 definitions.Add(call.Arg<PlatformHooshvareSeedDefinition>());
                 return Task.CompletedTask;
             });
-        var contributor = new FormCreatorHooshvareDataSeedContributor(seeder, Substitute.For<ILocalizationTextSeeder>());
+        var services = new ServiceCollection();
+        services.AddSingleton(seeder);
+        services.AddSingleton(Substitute.For<ILocalizationTextSeeder>());
+        var contributor = new FormCreatorHooshvareDataSeedContributor(services.BuildServiceProvider());
         await contributor.SeedAsync(new DataSeedContext(tenantId));
         var definition = definitions.ShouldHaveSingleItem();
         definition.Key.ShouldBe(PlatformHooshvareKeys.SufiFormsFormCreator);

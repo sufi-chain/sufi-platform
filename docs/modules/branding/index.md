@@ -2,7 +2,7 @@
 
 Branding stores the application name, logos, and colors a host shows in the shell.
 
-Source folder: `modules/branding`. Package version documented here: `0.1.0-beta.14.0.0`.
+Source folder: `modules/branding`. Package version documented here: `0.1.0-beta.15.0.0`.
 
 ## Pages
 
