@@ -479,6 +479,7 @@
   </Folder>
   <Folder Name="/Tests/Core/">
     <Project Path="test/platform/SufiChain.SufiPlatform.Core.Tests/SufiChain.SufiPlatform.Core.Tests.csproj" />
+    <Project Path="test/platform/SufiChain.SufiPlatform.Data.Tests/SufiChain.SufiPlatform.Data.Tests.csproj" />
   </Folder>
   <Folder Name="/Tests/Branding/">
     <Project Path="test/branding/SufiChain.SufiPlatform.Branding.Application.Tests/SufiChain.SufiPlatform.Branding.Application.Tests.csproj" />
