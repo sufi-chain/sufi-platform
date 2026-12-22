@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.RegularExpressions;
 using Markdig;
 
@@ -25,19 +26,48 @@ public sealed class MarkdigMarkdownRenderer : IMarkdownRenderer
             return string.Empty;
         }
 
-        var source = ExpandCallouts(markdown);
         var pipeline = options?.AllowRawHtml == true ? HtmlPipeline : SafePipeline;
-        return Markdown.ToHtml(source, pipeline).Trim();
+        return Render(markdown, pipeline).Trim();
     }
 
-    private static string ExpandCallouts(string markdown)
+    private static string Render(string markdown, MarkdownPipeline pipeline)
     {
-        return CalloutFence.Replace(markdown, match =>
+        var matches = CalloutFence.Matches(markdown);
+        if (matches.Count == 0)
         {
+            return Markdown.ToHtml(markdown, pipeline);
+        }
+
+        var builder = new StringBuilder();
+        var index = 0;
+        foreach (Match match in matches)
+        {
+            if (match.Index > index)
+            {
+                builder.Append(Markdown.ToHtml(markdown[index..match.Index], pipeline));
+            }
+
             var kind = NormalizeKind(match.Groups[1].Value);
             var body = match.Groups[2].Value.Trim();
-            return $"<div class=\"sb-callout sb-callout--{kind}\" data-sb-callout=\"{kind}\">\n\n{body}\n\n</div>\n";
-        });
+            var bodyHtml = string.IsNullOrWhiteSpace(body)
+                ? string.Empty
+                : Markdown.ToHtml(body, pipeline).Trim();
+            builder.Append("<div class=\"sb-callout sb-callout--");
+            builder.Append(kind);
+            builder.Append("\" data-sb-callout=\"");
+            builder.Append(kind);
+            builder.Append("\">\n");
+            builder.Append(bodyHtml);
+            builder.Append("\n</div>\n");
+            index = match.Index + match.Length;
+        }
+
+        if (index < markdown.Length)
+        {
+            builder.Append(Markdown.ToHtml(markdown[index..], pipeline));
+        }
+
+        return builder.ToString();
     }
 
     private static string NormalizeKind(string value)
