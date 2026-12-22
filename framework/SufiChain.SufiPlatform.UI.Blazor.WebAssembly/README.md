@@ -15,6 +15,8 @@ tags:
 This README describes the `SufiChain.SufiPlatform.UI.Blazor.WebAssembly` project.
 The project source is `sufi-platform/framework/SufiChain.SufiPlatform.UI.Blazor.WebAssembly/SufiChain.SufiPlatform.UI.Blazor.WebAssembly.csproj`.
 
+`RedirectToLogin` sends an unauthenticated WebAssembly user to `authentication/login` through `NavigationManager.NavigateToLogin`. `AuthenticationRedirect` renders `RemoteAuthenticatorView` and shows localized `LoginFailed` and `LogoutFailed` alerts from `SufiFrameworkResource`.
+
 ## Project metadata
 
 | Field | Value |
@@ -25,7 +27,7 @@ The project source is `sufi-platform/framework/SufiChain.SufiPlatform.UI.Blazor.
 
 ## Developer wiki
 
-[Open the canonical developer wiki](../../documents/developer-wiki/SufiPlatform/Overview.md).
+[Open the canonical developer wiki](../../../documents/developer-wiki/SufiPlatform/Overview.md).
 
 ## Validation
 

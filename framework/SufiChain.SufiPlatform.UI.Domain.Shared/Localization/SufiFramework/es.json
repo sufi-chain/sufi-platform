@@ -166,6 +166,8 @@
     "Title": "Título",
     "Unpublish": "Despublicar",
     "Views": "Vistas",
-    "Visibility": "Visibilidad"
+    "Visibility": "Visibilidad",
+    "LoginFailed": "Se produjo un error al iniciar sesión. Inténtelo de nuevo.",
+    "LogoutFailed": "Se produjo un error al cerrar sesión. Inténtelo de nuevo."
   }
 }

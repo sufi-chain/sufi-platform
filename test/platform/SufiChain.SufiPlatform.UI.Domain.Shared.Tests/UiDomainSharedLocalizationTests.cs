@@ -31,6 +31,15 @@ public class UiDomainSharedLocalizationTests : SufiUiDomainSharedTestBase
                 }
 
                 framework["Theme"].Value.ShouldNotBeNullOrWhiteSpace();
+                framework["LoginFailed"].ResourceNotFound.ShouldBeFalse();
+                framework["LogoutFailed"].ResourceNotFound.ShouldBeFalse();
+                framework["LoginFailed"].Value.ShouldNotBeNullOrWhiteSpace();
+                framework["LogoutFailed"].Value.ShouldNotBeNullOrWhiteSpace();
+                if (culture != "en")
+                {
+                    framework["LoginFailed"].Value.ShouldNotBe("There was an error logging you in. Please try again.");
+                    framework["LogoutFailed"].Value.ShouldNotBe("There was an error logging you out. Please try again.");
+                }
 
                 var ui = GetRequiredService<IStringLocalizer<SufiUiResource>>();
                 ui["Theme"].Value.ShouldNotBeNullOrWhiteSpace();

@@ -14,7 +14,7 @@ public class SufiFrameworkLocalizationKeyParityTests
         var ar = LoadTexts("ar.json");
         var es = LoadTexts("es.json");
 
-        foreach (var key in new[] { "EntityNotFound", "DefaultErrorMessageWithReference", "Unauthorized", "AnErrorOccurred", "PleaseCorrectErrors", "ValidationError" })
+        foreach (var key in new[] { "EntityNotFound", "DefaultErrorMessageWithReference", "Unauthorized", "AnErrorOccurred", "PleaseCorrectErrors", "ValidationError", "LoginFailed", "LogoutFailed" })
         {
             en.ContainsKey(key).ShouldBeTrue(key);
             fa.ContainsKey(key).ShouldBeTrue(key);

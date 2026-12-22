@@ -1,15 +1,17 @@
 @using Microsoft.AspNetCore.Components.WebAssembly.Authentication
-@inject NavigationManager Navigation
+@using Microsoft.Extensions.Localization
+@using SufiChain.SufiPlatform.UI.Localization
+@inject IStringLocalizer<SufiFrameworkResource> L
 
 <RemoteAuthenticatorView Action="@Action">
     <LogInFailed>
-        <div class="alert alert-danger">
-            There was an error logging you in. Please try again.
+        <div class="alert alert-danger" role="alert">
+            @L["LoginFailed"]
         </div>
     </LogInFailed>
     <LogOutFailed>
-        <div class="alert alert-danger">
-            There was an error logging you out. Please try again.
+        <div class="alert alert-danger" role="alert">
+            @L["LogoutFailed"]
         </div>
     </LogOutFailed>
 </RemoteAuthenticatorView>

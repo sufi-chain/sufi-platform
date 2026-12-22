@@ -172,6 +172,8 @@
         "FooterContact": "Contact us",
         "FooterRelease": "Alpha / 2026",
         "SufiPlatform": "Sufi Platform",
-        "MadeInIran": "Made in Iran"
+        "MadeInIran": "Made in Iran",
+        "LoginFailed": "There was an error logging you in. Please try again.",
+        "LogoutFailed": "There was an error logging you out. Please try again."
     }
 }
