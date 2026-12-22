@@ -6,7 +6,11 @@ using Volo.Abp.Validation;
 
 namespace SufiChain.SufiPlatform.Validation;
 
-[DependsOn(typeof(AbpValidationModule))]
+[DependsOn(
+    typeof(AbpValidationModule),
+    typeof(AbpLocalizationModule),
+    typeof(AbpVirtualFileSystemModule)
+)]
 public class SufiValidationModule : AbpModule
 {
     public override void ConfigureServices(ServiceConfigurationContext context)

@@ -2,7 +2,7 @@
   "culture": "hu",
   "texts": {
     "'{0}' and '{1}' do not match.": "'{0}' és '{1}' nem egyforma.",
-    "The {0} field is not a valid credit card number.": "A {0} érvényes bankkártya szám.",
+    "The {0} field is not a valid credit card number.": "A {0} nem érvényes bankkártya szám.",
     "{0} is not valid.": "{0} nem érvényes.",
     "The {0} field is not a valid e-mail address.": "A {0} nem érvényes email cím.",
     "The {0} field only accepts files with the following extensions: {1}": "A {0} mező csak olyan fileokat tartalmazhat melynek kiterjesztése ezek: {1}",
