@@ -42,7 +42,8 @@ public class DatabaseBlob : AggregateRoot<Guid>, IMultiTenant
 
         if (content.Length >= DatabaseBlobConsts.MaxContentLength)
         {
-            throw new AbpException($"Blob content size cannot be more than {DatabaseBlobConsts.MaxContentLength} Bytes.");
+            throw new BusinessException(BlobDatabaseErrorCodes.BlobContentTooLarge)
+                .WithData("MaxContentLength", DatabaseBlobConsts.MaxContentLength);
         }
 
         return content;

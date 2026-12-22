@@ -30,7 +30,8 @@ public class DatabaseBlobTests
         try
         {
             DatabaseBlobConsts.MaxContentLength = 4;
-            Should.Throw<AbpException>(() => new DatabaseBlob(Guid.NewGuid(), Guid.NewGuid(), "note.txt", new byte[4]));
+            var exception = Should.Throw<BusinessException>(() => new DatabaseBlob(Guid.NewGuid(), Guid.NewGuid(), "note.txt", new byte[4]));
+            exception.Code.ShouldBe(BlobDatabaseErrorCodes.BlobContentTooLarge);
         }
         finally
         {

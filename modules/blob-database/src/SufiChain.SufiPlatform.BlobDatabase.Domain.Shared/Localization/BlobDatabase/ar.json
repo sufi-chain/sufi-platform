@@ -1,6 +1,7 @@
 {
   "culture": "ar",
   "texts": {
-    "MyAccount": "حسابي"
+    "MyAccount": "حسابي",
+    "SufiChain.SufiPlatform.BlobDatabase:BlobContentTooLarge": "لا يمكن أن يتجاوز حجم محتوى blob {MaxContentLength} بايت."
   }
 }
