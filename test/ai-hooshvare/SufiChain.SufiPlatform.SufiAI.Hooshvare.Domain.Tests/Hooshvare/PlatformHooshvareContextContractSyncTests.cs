@@ -20,7 +20,9 @@ public class PlatformHooshvareContextContractSyncTests
             .Where(cells => cells.Length > 5)
             .ToDictionary(
                 cells => cells[1].Trim().Trim('`'),
-                cells => KeyPattern.Matches(cells[4]).Select(match => match.Groups[1].Value).ToHashSet(StringComparer.Ordinal),
+                cells => KeyPattern.Matches(cells[3] + " " + cells[4])
+                    .Select(match => match.Groups[1].Value)
+                    .ToHashSet(StringComparer.Ordinal),
                 StringComparer.Ordinal);
 
         foreach (var (hooshvareKey, fields) in PlatformHooshvareContextFields.ByHooshvareKey)
