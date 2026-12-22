@@ -1,6 +1,7 @@
 using Volo.Abp.Features;
 using Volo.Abp.Localization;
-using Volo.Abp.SimpleStateChecking;
+using Volo.Abp.MultiTenancy;
+
 namespace SufiChain.SufiPlatform.Authorization.Permissions;
 
 public class PermissionDefinition
@@ -12,9 +13,19 @@ public class PermissionDefinition
         Inner = inner;
     }
 
-    public virtual PermissionDefinition AddChild(string name, ILocalizableString? displayName = null)
+    public virtual PermissionDefinition AddChild(
+        string name,
+        ILocalizableString? displayName = null,
+        MultiTenancySides multiTenancySide = MultiTenancySides.Both,
+        bool isEnabled = true)
     {
-        return new PermissionDefinition(Inner.AddChild(name, displayName));
+        return new PermissionDefinition(Inner.AddChild(name, displayName, multiTenancySide, isEnabled));
+    }
+
+    public virtual PermissionDefinition WithProviders(params string[] providers)
+    {
+        Inner.WithProviders(providers);
+        return this;
     }
 
     /// <summary>

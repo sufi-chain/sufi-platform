@@ -1,4 +1,6 @@
 using Volo.Abp.Localization;
+using Volo.Abp.MultiTenancy;
+
 namespace SufiChain.SufiPlatform.Authorization.Permissions;
 
 public class PermissionGroupDefinition
@@ -10,8 +12,18 @@ public class PermissionGroupDefinition
         Inner = inner;
     }
 
-    public virtual PermissionDefinition AddPermission(string name, ILocalizableString? displayName = null)
+    public virtual PermissionDefinition AddPermission(
+        string name,
+        ILocalizableString? displayName = null,
+        MultiTenancySides multiTenancySide = MultiTenancySides.Both,
+        bool isEnabled = true)
     {
-        return new PermissionDefinition(Inner.AddPermission(name, displayName));
+        return new PermissionDefinition(Inner.AddPermission(name, displayName, multiTenancySide, isEnabled));
+    }
+
+    public virtual PermissionDefinition? GetPermissionOrNull(string name)
+    {
+        var permission = Inner.GetPermissionOrNull(name);
+        return permission == null ? null : new PermissionDefinition(permission);
     }
 }

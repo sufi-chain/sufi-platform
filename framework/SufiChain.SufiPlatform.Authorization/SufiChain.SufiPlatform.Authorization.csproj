@@ -13,9 +13,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Volo.Abp.Authorization" Version="$(AbpVersion)"/>
-    <PackageReference Include="Volo.Abp.Features" Version="$(AbpVersion)"/>
-    <PackageReference Include="Volo.Abp.Security" Version="$(AbpVersion)"/>
+    <PackageReference Include="Volo.Abp.Authorization" Version="$(AbpVersion)" />
+    <PackageReference Include="Volo.Abp.Features" Version="$(AbpVersion)" />
+    <PackageReference Include="Volo.Abp.MultiTenancy.Abstractions" Version="$(AbpVersion)" />
+    <PackageReference Include="Volo.Abp.Security" Version="$(AbpVersion)" />
   </ItemGroup>
 
 </Project>
