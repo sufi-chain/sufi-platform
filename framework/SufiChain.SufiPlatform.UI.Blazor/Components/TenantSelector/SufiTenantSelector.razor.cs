@@ -25,6 +25,7 @@ public partial class SufiTenantSelector
     private const int PageSize = 10;
     private long _totalCount;
     private bool _wasOpen;
+    private bool _inlineListLoaded;
 
     private bool IsListMode => Mode is "SelectFromList" or "Search";
 
@@ -35,11 +36,16 @@ public partial class SufiTenantSelector
             return;
         }
 
-        // Load tenants when dialog opens (SelectFromList only; Search uses SearchFunc on demand)
-        if (Open && !_wasOpen && Mode == "SelectFromList")
+        // Dialog list mode loads when the dialog opens. Inline list mode has no Open
+        // flag, so the first parameter set has to fetch the first page.
+        var shouldLoadList = Mode == "SelectFromList" &&
+            ((RenderMode == TenantSelectorRenderMode.Inline && !_inlineListLoaded) ||
+             (Open && !_wasOpen));
+        if (shouldLoadList)
         {
             _pageIndex = 0;
             _tenantItems.Clear();
+            _inlineListLoaded = true;
             await LoadTenantsAsync();
         }
 

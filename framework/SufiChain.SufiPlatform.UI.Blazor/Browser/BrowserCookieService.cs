@@ -33,15 +33,16 @@ public class BrowserCookieService : ICookieService
 
             if (!string.IsNullOrEmpty(options.Path))
             {
-                cookieString += $"; path={options.Path}";
+                cookieString += $"; path={SanitizeCookieAttribute(options.Path)}";
             }
 
             if (!string.IsNullOrEmpty(options.Domain))
             {
-                cookieString += $"; domain={options.Domain}";
+                cookieString += $"; domain={SanitizeCookieAttribute(options.Domain)}";
             }
 
-            if (options.Secure)
+            var sameSiteNone = options.SameSite == CookieSameSiteMode.None;
+            if (options.Secure || sameSiteNone)
             {
                 cookieString += "; secure";
             }
@@ -55,7 +56,7 @@ public class BrowserCookieService : ICookieService
             };
         }
 
-        await _jsRuntime.InvokeVoidAsync("eval", $"document.cookie = '{cookieString}'");
+        await SetDocumentCookieAsync(cookieString);
     }
 
     public async ValueTask<string?> GetAsync(string key)
@@ -87,13 +88,37 @@ public class BrowserCookieService : ICookieService
         
         if (!string.IsNullOrEmpty(path))
         {
-            cookieString += $"; path={path}";
+            cookieString += $"; path={SanitizeCookieAttribute(path)}";
         }
         else
         {
             cookieString += "; path=/";
         }
 
-        await _jsRuntime.InvokeVoidAsync("eval", $"document.cookie = '{cookieString}'");
+        await SetDocumentCookieAsync(cookieString);
+    }
+
+    private async ValueTask SetDocumentCookieAsync(string cookieString)
+    {
+        await _jsRuntime.InvokeVoidAsync("eval", $"document.cookie = '{EscapeJsSingleQuoted(cookieString)}'");
+    }
+
+    private static string EscapeJsSingleQuoted(string value)
+    {
+        return value
+            .Replace("\\", "\\\\", StringComparison.Ordinal)
+            .Replace("'", "\\'", StringComparison.Ordinal)
+            .Replace("\r", "\\r", StringComparison.Ordinal)
+            .Replace("\n", "\\n", StringComparison.Ordinal);
+    }
+
+    private static string SanitizeCookieAttribute(string value)
+    {
+        return value
+            .Replace(";", string.Empty, StringComparison.Ordinal)
+            .Replace("'", string.Empty, StringComparison.Ordinal)
+            .Replace("\\", string.Empty, StringComparison.Ordinal)
+            .Replace("\r", string.Empty, StringComparison.Ordinal)
+            .Replace("\n", string.Empty, StringComparison.Ordinal);
     }
 }

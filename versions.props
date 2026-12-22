@@ -38,6 +38,7 @@
 
     <!-- Microsoft Package Versions -->
     <PropertyGroup>
+        <MicrosoftExtensionsOptionsVersion>10.0.16</MicrosoftExtensionsOptionsVersion>
         <MicrosoftExtensionsLocalizationVersion>10.0.9</MicrosoftExtensionsLocalizationVersion>
         <MicrosoftExtensionsFileProvidersEmbeddedVersion>10.0.9</MicrosoftExtensionsFileProvidersEmbeddedVersion>
         <MicrosoftExtensionsConfigurationBinderVersion>10.0.9</MicrosoftExtensionsConfigurationBinderVersion>

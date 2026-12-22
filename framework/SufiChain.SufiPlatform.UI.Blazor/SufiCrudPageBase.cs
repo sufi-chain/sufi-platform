@@ -185,20 +185,9 @@ public abstract class SufiCrudPageBase<TGetOutputDto, TGetListOutputDto, TKey, T
     /// </summary>
     protected virtual async Task SetPermissionsAsync()
     {
-        if (CreatePolicyName != null)
-        {
-            HasCreatePermission = await IsGrantedAsync(CreatePolicyName);
-        }
-
-        if (UpdatePolicyName != null)
-        {
-            HasUpdatePermission = await IsGrantedAsync(UpdatePolicyName);
-        }
-
-        if (DeletePolicyName != null)
-        {
-            HasDeletePermission = await IsGrantedAsync(DeletePolicyName);
-        }
+        HasCreatePermission = CreatePolicyName == null || await IsGrantedAsync(CreatePolicyName);
+        HasUpdatePermission = UpdatePolicyName == null || await IsGrantedAsync(UpdatePolicyName);
+        HasDeletePermission = DeletePolicyName == null || await IsGrantedAsync(DeletePolicyName);
     }
 
     /// <summary>
@@ -270,12 +259,8 @@ public abstract class SufiCrudPageBase<TGetOutputDto, TGetListOutputDto, TKey, T
     /// </summary>
     protected virtual async Task SearchEntitiesAsync()
     {
-        var currentPage = CurrentPage;
         CurrentPage = 1;
-        if (currentPage == 1)
-        {
-            await RefreshEntitiesAsync();
-        }
+        await RefreshEntitiesAsync();
         await InvokeAsync(StateHasChanged);
     }
 

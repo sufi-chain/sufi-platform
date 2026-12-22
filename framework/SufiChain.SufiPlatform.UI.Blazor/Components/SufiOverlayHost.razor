@@ -270,9 +270,13 @@
                 messageService.RegisterMessageHandler(HandleMessageAsync);
                 _messageHandlersRegistered = true;
             }
-            else if (isNullAccessor)
+            else if (isNullAccessor && MessageService is SufiBlazorMessageService wasmMessageService)
             {
-                // WASM / no circuit isolation: MessageService is circuit-scoped only; stop retrying.
+                // WASM has no circuit id. Register on the fallback key so confirm and
+                // message dialogs still reach this host.
+                _messageCircuitId = SufiBlazorMessageService.FallbackCircuitKey;
+                wasmMessageService.RegisterConfirmHandler(HandleConfirmAsync);
+                wasmMessageService.RegisterMessageHandler(HandleMessageAsync);
                 _messageHandlersRegistered = true;
             }
             else
@@ -430,6 +434,7 @@
     // ====== CONFIRM HANDLERS ======
     private async Task<bool> HandleConfirmAsync(ConfirmRequest request)
     {
+        _confirmTcs?.TrySetResult(false);
         _confirmRequest = request;
         _confirmTcs = new TaskCompletionSource<bool>();
         _showConfirm = true;
@@ -476,6 +481,7 @@
     // ====== MESSAGE HANDLERS ======
     private async Task HandleMessageAsync(MessageRequest request)
     {
+        _messageTcs?.TrySetResult();
         _messageRequest = request;
         _messageTcs = new TaskCompletionSource();
         _showMessage = true;
@@ -591,6 +597,15 @@
 
     private void RemoveToast(ToastItem toast)
     {
+        if (NotificationService is SufiBlazorNotificationService notificationService)
+        {
+            var item = notificationService.GetNotifications().FirstOrDefault(notification => notification.Id == toast.Id);
+            if (item != null)
+            {
+                notificationService.RemoveNotification(item);
+            }
+        }
+
         _ = RemoveToastWithAnimation(toast);
     }
 

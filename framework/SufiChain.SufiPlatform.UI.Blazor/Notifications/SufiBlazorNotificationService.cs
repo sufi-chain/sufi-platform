@@ -15,6 +15,7 @@ public class SufiBlazorNotificationService : IUiNotificationService
     private readonly IJSRuntime _jsRuntime;
     private readonly IBlazorCircuitIdAccessor? _circuitIdAccessor;
     private readonly List<NotificationItem> _notifications = new();
+    private readonly object _notificationsLock = new();
     private readonly ConcurrentDictionary<string, CircuitHandlers> _handlersByCircuitId = new();
     private readonly ConcurrentDictionary<Guid, string> _notificationCircuitIds = new();
 
@@ -94,7 +95,11 @@ public class SufiBlazorNotificationService : IUiNotificationService
             CreatedAt = DateTime.UtcNow
         };
 
-        _notifications.Add(notification);
+        lock (_notificationsLock)
+        {
+            _notifications.Add(notification);
+        }
+
         var circuitId = _circuitIdAccessor?.CurrentCircuitId;
         if (!string.IsNullOrEmpty(circuitId))
         {
@@ -129,7 +134,13 @@ public class SufiBlazorNotificationService : IUiNotificationService
 
     public void RemoveNotification(NotificationItem notification)
     {
-        if (_notifications.Remove(notification))
+        bool removed;
+        lock (_notificationsLock)
+        {
+            removed = _notifications.Remove(notification);
+        }
+
+        if (removed)
         {
             var hadCircuitId = _notificationCircuitIds.TryRemove(notification.Id, out var circuitId);
             InvokeRemovedHandlerForCircuit(notification, hadCircuitId ? circuitId : null);
@@ -153,7 +164,13 @@ public class SufiBlazorNotificationService : IUiNotificationService
         }
     }
 
-    public IReadOnlyList<NotificationItem> GetNotifications() => _notifications.AsReadOnly();
+    public IReadOnlyList<NotificationItem> GetNotifications()
+    {
+        lock (_notificationsLock)
+        {
+            return _notifications.ToList();
+        }
+    }
 
     private static int GetDefaultDuration(UiNotificationType type)
     {

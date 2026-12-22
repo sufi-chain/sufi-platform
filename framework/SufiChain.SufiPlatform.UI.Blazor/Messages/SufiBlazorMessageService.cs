@@ -12,6 +12,11 @@ namespace SufiChain.SufiPlatform.UI.Blazor.Messages;
 /// </summary>
 public class SufiBlazorMessageService : IUiMessageService
 {
+    /// <summary>
+    /// Handler key used when no Blazor Server circuit id is available, such as WebAssembly.
+    /// </summary>
+    public const string FallbackCircuitKey = "__sufi_no_circuit__";
+
     private readonly ConcurrentDictionary<string, CircuitHandlers> _handlersByCircuitId = new();
     private readonly ConcurrentDictionary<string, List<MessageRequest>> _pendingMessagesByCircuit = new();
     private readonly ILogger<SufiBlazorMessageService>? _logger;
@@ -33,13 +38,7 @@ public class SufiBlazorMessageService : IUiMessageService
     /// </summary>
     public void RegisterConfirmHandler(Func<ConfirmRequest, Task<bool>> handler)
     {
-        var circuitId = _circuitIdAccessor?.CurrentCircuitId;
-        if (string.IsNullOrEmpty(circuitId))
-        {
-            _logger?.LogWarning("Cannot register confirm handler: circuit ID is null");
-            return;
-        }
-        
+        var circuitId = ResolveHandlerKey();
         var handlers = _handlersByCircuitId.GetOrAdd(circuitId, _ => new CircuitHandlers());
         handlers.ConfirmHandler = handler;
         _logger?.LogInformation("Registered confirm handler for circuit {CircuitId}", circuitId);
@@ -50,26 +49,16 @@ public class SufiBlazorMessageService : IUiMessageService
     /// </summary>
     public void RegisterMessageHandler(Func<MessageRequest, Task> handler)
     {
-        var circuitId = _circuitIdAccessor?.CurrentCircuitId;
-        if (string.IsNullOrEmpty(circuitId))
-        {
-            _logger?.LogWarning("Cannot register message handler: circuit ID is null");
-            return;
-        }
-        
+        var circuitId = ResolveHandlerKey();
         var handlers = _handlersByCircuitId.GetOrAdd(circuitId, _ => new CircuitHandlers());
         handlers.MessageHandler = handler;
         
         _logger?.LogInformation("Registered message handler for circuit {CircuitId}", circuitId);
-        
-        // Process any pending messages for this circuit
-        if (_pendingMessagesByCircuit.TryRemove(circuitId, out var pendingMessages))
+
+        DrainPendingMessages(circuitId, handler);
+        if (!string.Equals(circuitId, FallbackCircuitKey, StringComparison.Ordinal))
         {
-            _logger?.LogInformation("Processing {Count} pending messages for circuit {CircuitId}", pendingMessages.Count, circuitId);
-            foreach (var msg in pendingMessages)
-            {
-                _ = handler(msg);
-            }
+            DrainPendingMessages(FallbackCircuitKey, handler);
         }
     }
 
@@ -85,11 +74,11 @@ public class SufiBlazorMessageService : IUiMessageService
 
     public async Task<bool> ConfirmAsync(string message, string? title = null, Action<UiMessageOptions>? options = null)
     {
-        var circuitId = _circuitIdAccessor?.CurrentCircuitId;
-        if (string.IsNullOrEmpty(circuitId) || !_handlersByCircuitId.TryGetValue(circuitId, out var handlers) || handlers.ConfirmHandler == null)
+        var circuitId = ResolveHandlerKey();
+        if (!_handlersByCircuitId.TryGetValue(circuitId, out var handlers) || handlers.ConfirmHandler == null)
         {
             // Fallback: no handler registered, return false
-            _logger?.LogWarning("Confirm handler not available for circuit {CircuitId}", circuitId ?? "null");
+            _logger?.LogWarning("Confirm handler not available for circuit {CircuitId}", circuitId);
             return false;
         }
 
@@ -141,21 +130,25 @@ public class SufiBlazorMessageService : IUiMessageService
         var opts = new UiMessageOptions();
         options?.Invoke(opts);
         
-        var circuitId = _circuitIdAccessor?.CurrentCircuitId;
-        if (string.IsNullOrEmpty(circuitId) || !_handlersByCircuitId.TryGetValue(circuitId, out var handlers) || handlers.MessageHandler == null)
+        var circuitId = ResolveHandlerKey();
+        if (!_handlersByCircuitId.TryGetValue(circuitId, out var handlers) || handlers.MessageHandler == null)
         {
             // Queue the message until handler is registered (happens during layout initialization)
-            _logger?.LogWarning("Message handler not available for circuit {CircuitId}. Queueing message: {Type} - {Message}", circuitId ?? "null", type, message);
-            
-            if (!string.IsNullOrEmpty(circuitId))
-            {
-                var messageRequest = new MessageRequest { Type = type, Message = message, Title = title, OkButtonText = opts.OkButtonText };
-                _pendingMessagesByCircuit.AddOrUpdate(
-                    circuitId,
-                    _ => new List<MessageRequest> { messageRequest },
-                    (_, list) => { list.Add(messageRequest); return list; }
-                );
-            }
+            _logger?.LogWarning("Message handler not available for circuit {CircuitId}. Queueing message: {Type} - {Message}", circuitId, type, message);
+
+            var messageRequest = new MessageRequest { Type = type, Message = message, Title = title, OkButtonText = opts.OkButtonText };
+            _pendingMessagesByCircuit.AddOrUpdate(
+                circuitId,
+                _ => new List<MessageRequest> { messageRequest },
+                (_, list) =>
+                {
+                    lock (list)
+                    {
+                        list.Add(messageRequest);
+                    }
+
+                    return list;
+                });
             return;
         }
 
@@ -168,6 +161,26 @@ public class SufiBlazorMessageService : IUiMessageService
         };
 
         await handlers.MessageHandler(request);
+    }
+
+    private string ResolveHandlerKey()
+    {
+        var circuitId = _circuitIdAccessor?.CurrentCircuitId;
+        return string.IsNullOrEmpty(circuitId) ? FallbackCircuitKey : circuitId;
+    }
+
+    private void DrainPendingMessages(string circuitId, Func<MessageRequest, Task> handler)
+    {
+        if (!_pendingMessagesByCircuit.TryRemove(circuitId, out var pendingMessages))
+        {
+            return;
+        }
+
+        _logger?.LogInformation("Processing {Count} pending messages for circuit {CircuitId}", pendingMessages.Count, circuitId);
+        foreach (var msg in pendingMessages)
+        {
+            _ = handler(msg);
+        }
     }
 
     public Task Success(LocalizedString localizedString)

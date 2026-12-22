@@ -3,19 +3,23 @@ using NSubstitute;
 using Shouldly;
 using SufiChain.SufiPlatform.UI.Navigation;
 using SufiChain.SufiPlatform.UI.Services.Layout;
+using SufiChain.SufiPlatform.UI.Services.Users;
+using SufiChain.SufiPlatform.UI.Users;
 using Xunit;
 
 namespace SufiChain.SufiPlatform.UI.Blazor.Tests;
 
 public class DefaultBreadcrumbServiceTests
 {
+    private static readonly ICurrentUserAccessor AnonymousUser = new DefaultCurrentUserAccessor();
+
     [Fact]
     public async Task Matched_menu_item_returns_localized_display_name()
     {
         var menuManager = Substitute.For<IMenuManager>();
         menuManager.GetMainMenuAsync().Returns(BuildMenu("Editions"));
 
-        var service = new DefaultBreadcrumbService(menuManager);
+        var service = new DefaultBreadcrumbService(menuManager, AnonymousUser);
         var crumbs = await service.GetBreadcrumbsForUrlAsync("/panel/admin/editions");
 
         crumbs.ShouldHaveSingleItem().Text.ShouldBe("Editions");
@@ -31,7 +35,7 @@ public class DefaultBreadcrumbServiceTests
         try
         {
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fa");
-            var service = new DefaultBreadcrumbService(menuManager);
+            var service = new DefaultBreadcrumbService(menuManager, AnonymousUser);
             var crumbs = await service.GetBreadcrumbsForUrlAsync("/panel/admin/editions");
             crumbs.ShouldHaveSingleItem().Text.ShouldBe("نسخه‌ها");
         }
@@ -47,7 +51,7 @@ public class DefaultBreadcrumbServiceTests
         var menuManager = Substitute.For<IMenuManager>();
         menuManager.GetMainMenuAsync().Returns(BuildMenu("Editions"));
 
-        var service = new DefaultBreadcrumbService(menuManager);
+        var service = new DefaultBreadcrumbService(menuManager, AnonymousUser);
         var crumbs = await service.GetBreadcrumbsForUrlAsync("/panel/admin/unknown-page");
 
         crumbs.ShouldBeEmpty();
@@ -63,7 +67,7 @@ public class DefaultBreadcrumbServiceTests
                 _ => BuildMenu("Editions"),
                 _ => BuildMenu("نسخه‌ها"));
 
-        var service = new DefaultBreadcrumbService(menuManager);
+        var service = new DefaultBreadcrumbService(menuManager, AnonymousUser);
         var previous = CultureInfo.CurrentUICulture;
         try
         {
@@ -91,7 +95,7 @@ public class DefaultBreadcrumbServiceTests
         group.AddItem(new ApplicationMenuItem("HooshvareList", "هوشواره‌ها", url: "/panel/admin/ai/hooshvare"));
         menu.AddItem(group);
 
-        var service = new DefaultBreadcrumbService(Menu(menu));
+        var service = new DefaultBreadcrumbService(Menu(menu), AnonymousUser);
         var crumbs = await service.GetBreadcrumbsForUrlAsync("/panel/admin/ai/hooshvare");
         crumbs.Count.ShouldBe(1);
         crumbs[0].Text.ShouldBe("هوشواره‌ها");
@@ -102,7 +106,7 @@ public class DefaultBreadcrumbServiceTests
     {
         var menu = new ApplicationMenu("Main");
         menu.AddItem(new ApplicationMenuItem("Tickets", "تیکت‌ها", url: "/panel/helpdesk/tickets"));
-        var service = new DefaultBreadcrumbService(Menu(menu));
+        var service = new DefaultBreadcrumbService(Menu(menu), AnonymousUser);
         var crumbs = await service.GetBreadcrumbsForUrlAsync("/panel/helpdesk/tickets/hd-1");
         crumbs.ShouldHaveSingleItem().Url.ShouldBe("/panel/helpdesk/tickets");
     }
