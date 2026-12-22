@@ -140,7 +140,18 @@ public class S3BlobProviderConfiguration
 
     public string? TemporaryCredentialsCacheKey
     {
-        get => _containerConfiguration.GetConfigurationOrDefault(S3BlobProviderConfigurationNames.TemporaryCredentialsCacheKey, _temporaryCredentialsCacheKey);
+        get
+        {
+            var existing = _containerConfiguration.GetConfigurationOrDefault<string>(S3BlobProviderConfigurationNames.TemporaryCredentialsCacheKey);
+            if (!string.IsNullOrWhiteSpace(existing))
+            {
+                return existing;
+            }
+
+            // Persist the first generated key so later wrappers over the same container reuse cached STS credentials.
+            _containerConfiguration.SetConfiguration(S3BlobProviderConfigurationNames.TemporaryCredentialsCacheKey, _temporaryCredentialsCacheKey);
+            return _temporaryCredentialsCacheKey;
+        }
         set => _containerConfiguration.SetConfiguration(S3BlobProviderConfigurationNames.TemporaryCredentialsCacheKey, value);
     }
 

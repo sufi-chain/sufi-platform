@@ -9,7 +9,7 @@ using Volo.Abp.DependencyInjection;
 namespace SufiChain.SufiPlatform.BlobStoring.S3Provider;
 
 /// <summary>
-/// Generates presigned download URLs for S3 blobs when IsPublicAccess is false and PublicBaseUrl is configured.
+/// Generates presigned download URLs for private S3 blobs.
 /// S3 key format matches DefaultS3BlobNameCalculator: host/{blobName} or tenants/{tenantId}/{blobName}.
 /// </summary>
 public class S3PresignedUrlProvider : IS3PresignedUrlProvider, ITransientDependency
@@ -19,15 +19,18 @@ public class S3PresignedUrlProvider : IS3PresignedUrlProvider, ITransientDepende
 
     protected IBlobContainerConfigurationProvider ConfigurationProvider { get; }
     protected IAmazonS3ClientFactory AmazonS3ClientFactory { get; }
+    protected IBlobNormalizeNamingService BlobNormalizeNamingService { get; }
     protected ILogger<S3PresignedUrlProvider>? Logger { get; }
 
     public S3PresignedUrlProvider(
         IBlobContainerConfigurationProvider configurationProvider,
         IAmazonS3ClientFactory amazonS3ClientFactory,
+        IBlobNormalizeNamingService blobNormalizeNamingService,
         ILogger<S3PresignedUrlProvider>? logger = null)
     {
         ConfigurationProvider = configurationProvider;
         AmazonS3ClientFactory = amazonS3ClientFactory;
+        BlobNormalizeNamingService = blobNormalizeNamingService;
         Logger = logger;
     }
 
@@ -38,7 +41,7 @@ public class S3PresignedUrlProvider : IS3PresignedUrlProvider, ITransientDepende
             return null;
 
         var s3Config = configuration.GetS3Configuration();
-        if (s3Config.IsPublicAccess || string.IsNullOrWhiteSpace(s3Config.PublicBaseUrl))
+        if (s3Config.IsPublicAccess)
             return null;
 
         if (string.IsNullOrWhiteSpace(blobName))
@@ -50,7 +53,7 @@ public class S3PresignedUrlProvider : IS3PresignedUrlProvider, ITransientDepende
         var s3Key = S3PublicUrlBuilder.BuildObjectKey(blobName, tenantId);
         var bucketName = string.IsNullOrWhiteSpace(s3Config.ContainerName)
             ? containerName
-            : s3Config.ContainerName;
+            : BlobNormalizeNamingService.NormalizeContainerName(configuration, s3Config.ContainerName!);
 
         try
         {

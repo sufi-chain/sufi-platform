@@ -140,14 +140,9 @@ public class S3BlobProvider : BlobProviderBase, ITransientDependency
         {
             await amazonS3Client.GetObjectMetadataAsync(containerName, blobName);
         }
-        catch (Exception ex)
+        catch (AmazonS3Exception ex) when (S3BlobExistence.IsMissingObject(ex))
         {
-            if (ex is AmazonS3Exception)
-            {
-                return false;
-            }
-
-            throw;
+            return false;
         }
 
         return true;

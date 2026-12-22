@@ -119,7 +119,7 @@ public class DefaultAmazonS3ClientFactory : IAmazonS3ClientFactory, ITransientDe
             {
                 var getSessionTokenRequest = new GetSessionTokenRequest
                 {
-                    DurationSeconds = configuration.DurationSeconds
+                    DurationSeconds = ResolveTemporaryCredentialDurationSeconds(configuration.DurationSeconds)
                 };
 
                 var sessionTokenResponse = await stsClient.GetSessionTokenAsync(getSessionTokenRequest);
@@ -170,7 +170,7 @@ public class DefaultAmazonS3ClientFactory : IAmazonS3ClientFactory, ITransientDe
             {
                 var federationTokenRequest = new GetFederationTokenRequest
                 {
-                    DurationSeconds = configuration.DurationSeconds,
+                    DurationSeconds = ResolveTemporaryCredentialDurationSeconds(configuration.DurationSeconds),
                     Name = configuration.Name,
                     Policy = configuration.Policy
                 };
@@ -198,12 +198,25 @@ public class DefaultAmazonS3ClientFactory : IAmazonS3ClientFactory, ITransientDe
             StringEncryptionService.Encrypt(credentials.SecretAccessKey)!,
             StringEncryptionService.Encrypt(credentials.SessionToken)!);
 
+        var durationSeconds = ResolveTemporaryCredentialDurationSeconds(configuration.DurationSeconds);
         await Cache.SetAsync(configuration.TemporaryCredentialsCacheKey!, temporaryCredentialsCache,
             new DistributedCacheEntryOptions
             {
-                AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(configuration.DurationSeconds - 10)
+                AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(Math.Max(1, durationSeconds - 10))
             });
 
         return temporaryCredentialsCache;
+    }
+
+    public static int ResolveTemporaryCredentialDurationSeconds(int durationSeconds)
+    {
+        const int minDurationSeconds = 900;
+        const int maxDurationSeconds = 129600;
+        if (durationSeconds < minDurationSeconds)
+        {
+            return minDurationSeconds;
+        }
+
+        return durationSeconds > maxDurationSeconds ? maxDurationSeconds : durationSeconds;
     }
 }

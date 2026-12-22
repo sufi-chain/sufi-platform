@@ -4,8 +4,8 @@ using System.Threading.Tasks;
 namespace SufiChain.SufiPlatform.BlobStoring.S3Provider;
 
 /// <summary>
-/// Generates presigned download URLs for S3 blobs when IsPublicAccess is false and PublicBaseUrl is configured.
-/// Use when the file structure uses S3, BaseUrl is set, and files are private (require temporary access).
+/// Generates presigned download URLs for private S3 blobs.
+/// Use when the file structure uses S3 and files are private (require temporary access).
 /// </summary>
 public interface IS3PresignedUrlProvider
 {
