@@ -23,7 +23,7 @@ public class SufiBlazorTheme : ITheme
             StandardLayouts.Application => typeof(SideMenuLayout),
             StandardLayouts.Account => typeof(AccountLayout),
             StandardLayouts.Empty => typeof(EmptyLayout),
-            _ => fallbackToDefault ? typeof(SideMenuLayout) : typeof(SufiNullLayout)
+            _ => fallbackToDefault ? typeof(SideMenuLayout) : null
         };
     }
 

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Globalization;
 using System.Threading.Tasks;
 using SufiChain.SufiBlazor.Contracts.Editors;
@@ -33,13 +32,7 @@ public class FontFamilyToolbarContributor : IEditorToolbarContributor
                 new() { Label = "Gandom FD", Value = "gandom-fd" },
                 new() { Label = "Sahel FD", Value = "sahel-fd" },
             },
-            OnClickAsync = async action =>
-            {
-                await action.Document.ApplyMarkAsync("textStyle", new Dictionary<string, object?>
-                {
-                    ["fontFamily"] = action.State?.ActiveMarkAttrs.GetValueOrDefault("fontFamily")
-                });
-            }
+            OnClickAsync = _ => Task.CompletedTask
         });
 
         return Task.CompletedTask;

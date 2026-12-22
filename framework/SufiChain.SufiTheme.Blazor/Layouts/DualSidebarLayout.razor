@@ -153,7 +153,7 @@
                             <Header>
                                 <div class="sufi-expand-panel__header-content">
                                     <span class="sufi-expand-panel__title">@BrandingProvider.AppName</span>
-                                    <SbButton Variant="SbButtonVariant.Ghost" Size="SbSize.Sm" OnClick="ToggleSidebarPin" title="@(SectionHeldOpen ? "Collapse sidebar" : "Pin sidebar")" aria-label="@(SectionHeldOpen ? "Collapse sidebar" : "Pin sidebar")">
+                                    <SbButton Variant="SbButtonVariant.Ghost" Size="SbSize.Sm" OnClick="ToggleSidebarPin" title="@(SectionHeldOpen ? L["CollapseSidebar"] : L["PinSidebar"])" aria-label="@(SectionHeldOpen ? L["CollapseSidebar"] : L["PinSidebar"])">
                                         <SbIcon Name="@(_sidebarPinned ? "unpin" : "thumbtack")" Size="SbSize.Sm" />
                                     </SbButton>
                                 </div>

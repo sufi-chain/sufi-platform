@@ -169,6 +169,12 @@
     "Views": "Vistas",
     "Visibility": "Visibilidad",
     "LoginFailed": "Se produjo un error al iniciar sesión. Inténtelo de nuevo.",
-    "LogoutFailed": "Se produjo un error al cerrar sesión. Inténtelo de nuevo."
+    "LogoutFailed": "Se produjo un error al cerrar sesión. Inténtelo de nuevo.",
+    "Expand": "Expandir",
+    "Collapse": "Contraer",
+    "ToggleMenu": "Alternar menú",
+    "PinSidebar": "Fijar barra lateral",
+    "CollapseSidebar": "Contraer barra lateral",
+    "OpenMainMenu": "Abrir menú principal"
   }
 }

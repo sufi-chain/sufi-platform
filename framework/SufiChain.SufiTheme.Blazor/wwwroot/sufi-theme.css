@@ -599,7 +599,9 @@ body:has(.sufi-app-shell--dual-sidebar) {
 
 /* Footer variant for SideMenuLayout */
 .sufi-footer--side-menu {
-    left: 250px;
+    left: auto;
+    right: auto;
+    inset-inline-start: 250px;
     /* Standard sidebar width */
 }
 
@@ -716,6 +718,17 @@ body:has(.sufi-app-shell--dual-sidebar) {
 .sufi-topbar__menu-btn:hover {
     color: var(--sb-color-text);
     background-color: var(--sb-color-surface-hover);
+}
+
+/* Classic SideMenu shows the burger only on a phone. DualSidebar uses the bottom bar. */
+.sufi-app-shell:not(.sufi-app-shell--dual-sidebar) .sufi-topbar__menu-btn {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .sufi-app-shell:not(.sufi-app-shell--dual-sidebar) .sufi-topbar__menu-btn {
+        display: flex;
+    }
 }
 
 .sufi-topbar__title {
@@ -1762,7 +1775,7 @@ body:has(.sufi-app-shell--dual-sidebar) {
 .sufi-sidebar-user-avatar__status {
     position: absolute;
     bottom: 2px;
-    right: 2px;
+    inset-inline-end: 2px;
     width: 10px;
     height: 10px;
     border-radius: var(--sb-radius-full);
@@ -2054,7 +2067,9 @@ body:has(.sufi-app-shell--dual-sidebar) {
 @media (max-width: 768px) {
     .sufi-sidebar {
         position: fixed;
-        left: 0;
+        left: auto;
+        right: auto;
+        inset-inline-start: 0;
         top: 0;
         bottom: 0;
         z-index: var(--sb-z-fixed);
@@ -2062,7 +2077,12 @@ body:has(.sufi-app-shell--dual-sidebar) {
         transition: transform var(--sb-duration-normal) var(--sb-easing-default);
     }
 
-    .sufi-sidebar--open {
+    [dir="rtl"] .sufi-sidebar {
+        transform: translateX(100%);
+    }
+
+    .sufi-sidebar--open,
+    [dir="rtl"] .sufi-sidebar--open {
         transform: translateX(0);
     }
 
@@ -2471,7 +2491,9 @@ body:has(.sufi-app-shell--dual-sidebar) {
 
     .sufi-app-shell__sidebar {
         position: fixed;
-        left: 0;
+        left: auto;
+        right: auto;
+        inset-inline-start: 0;
         top: 0;
         bottom: 0;
         z-index: var(--sb-z-fixed);
@@ -2479,7 +2501,12 @@ body:has(.sufi-app-shell--dual-sidebar) {
         transition: transform var(--sb-duration-normal) var(--sb-easing-default);
     }
 
-    .sufi-app-shell__sidebar--open {
+    [dir="rtl"] .sufi-app-shell__sidebar {
+        transform: translateX(100%);
+    }
+
+    .sufi-app-shell__sidebar--open,
+    [dir="rtl"] .sufi-app-shell__sidebar--open {
         transform: translateX(0);
     }
 }

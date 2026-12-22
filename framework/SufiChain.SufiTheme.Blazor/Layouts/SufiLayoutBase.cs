@@ -598,5 +598,6 @@ public abstract class SufiLayoutBase : LayoutComponentBase, IDisposable
         }
 
         _shellPersist?.Dispose();
+        _breadcrumbGate.Dispose();
     }
 }

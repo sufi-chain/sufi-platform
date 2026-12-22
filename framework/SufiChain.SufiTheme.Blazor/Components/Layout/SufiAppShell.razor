@@ -41,7 +41,7 @@
         <div class="sufi-app-shell__body">
             @if (Sidebar != null)
             {
-                <aside class="sufi-app-shell__sidebar @(_sidebarCollapsed ? "sufi-app-shell__sidebar--collapsed" : "")">
+                <aside class="sufi-app-shell__sidebar @(_sidebarCollapsed ? "sufi-app-shell__sidebar--collapsed" : "") @(SidebarOpen ? "sufi-app-shell__sidebar--open" : "")">
                     <CascadingValue Value="this">
                         @Sidebar
                     </CascadingValue>
@@ -95,6 +95,12 @@
     /// </summary>
     [Parameter]
     public bool SidebarCollapsed { get; set; }
+
+    /// <summary>
+    /// Whether the classic sidebar drawer is open on a phone.
+    /// </summary>
+    [Parameter]
+    public bool SidebarOpen { get; set; }
     
     /// <summary>
     /// Callback when sidebar collapsed state changes.

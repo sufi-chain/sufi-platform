@@ -3,6 +3,7 @@ using SufiChain.SufiBlazor;
 using SufiChain.SufiTheme.Blazor.DependencyInjection;
 using SufiChain.SufiTheme.Blazor.Menus;
 using SufiChain.SufiTheme.Blazor.Toolbar;
+using SufiChain.SufiPlatform.UI;
 using SufiChain.SufiPlatform.UI.Navigation;
 using SufiChain.SufiPlatform.UI.Routing;
 using SufiChain.SufiPlatform.UI.Theming;
@@ -15,6 +16,7 @@ namespace SufiChain.SufiTheme.Blazor;
 /// Uses SufiAbp's theming system with SufiBlazor design system.
 /// No dependency on ABP UI packages.
 /// </summary>
+[DependsOn(typeof(SufiUiDomainSharedModule))]
 public class SufiThemeBlazorModule : AbpModule
 {
     public override void ConfigureServices(ServiceConfigurationContext context)

@@ -9,7 +9,7 @@
 *@
 
 <SbThemeProvider Theme="@CurrentTheme" Direction="@Direction">
-    <SufiAppShell SidebarCollapsed="@_sidebarCollapsed" SidebarCollapsedChanged="OnSidebarCollapsedChanged">
+    <SufiAppShell SidebarCollapsed="@_sidebarCollapsed" SidebarCollapsedChanged="OnSidebarCollapsedChanged" SidebarOpen="@_mobileSidebarOpen">
         <TopBar>
             <SufiTopBar ShowMenuButton="true" OnMenuClick="ToggleMobileSidebar" ContentVersion="@LayoutContentVersion" RenderPageToolbar="true">
                 <Logo>
@@ -56,7 +56,7 @@
         </TopBar>
 
         <Sidebar>
-            <SufiSidebar Collapsible="@BlazorOptions.Value.ShowSidebarToggle">
+            <SufiSidebar Collapsible="@BlazorOptions.Value.ShowSidebarToggle" Open="@_mobileSidebarOpen">
                 <Header>
                     <a href="/" class="sb-stack sb-stack--row sb-stack--align-center" style="gap: var(--sb-space-2); text-decoration: none;">
                         @if (!string.IsNullOrEmpty(BrandingProvider.LogoUrl))
@@ -81,6 +81,10 @@
 
         <ChildContent>
             <div class="sufi-content-wrapper">
+                @if (_mobileSidebarOpen)
+                {
+                    <div class="sufi-dual-sidebar-backdrop" @onclick="ToggleMobileSidebar" aria-hidden="true"></div>
+                }
                 <SufiPageAlert />
                 <SufiLayoutHook Name="@LayoutHooks.Body.First" />
                 
@@ -117,8 +121,31 @@
         _sidebarCollapsed = collapsed;
     }
 
+    protected override Task OnInitializedLayoutAsync()
+    {
+        NavigationManager.LocationChanged += CloseMobileSidebarOnNavigate;
+        return Task.CompletedTask;
+    }
+
     private void ToggleMobileSidebar()
     {
         _mobileSidebarOpen = !_mobileSidebarOpen;
+    }
+
+    private void CloseMobileSidebarOnNavigate(object? sender, LocationChangedEventArgs e)
+    {
+        if (!_mobileSidebarOpen)
+        {
+            return;
+        }
+
+        _mobileSidebarOpen = false;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public override void Dispose()
+    {
+        NavigationManager.LocationChanged -= CloseMobileSidebarOnNavigate;
+        base.Dispose();
     }
 }

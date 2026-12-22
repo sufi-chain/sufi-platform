@@ -3,7 +3,7 @@
 @using SufiChain.SufiPlatform.UI.Localization
 @inject IStringLocalizer<SufiFrameworkResource> L
 
-<div class="sufi-sidebar @(_isCollapsed ? "sufi-sidebar--collapsed" : "") @Class">
+<div class="sufi-sidebar @(_isCollapsed ? "sufi-sidebar--collapsed" : "") @(Open ? "sufi-sidebar--open" : "") @Class">
     @if (Header != null)
     {
         <div class="sufi-sidebar__header">
@@ -29,8 +29,8 @@
                   Color="SbColor.Default"
                   Class="sufi-sidebar__toggle"
                   OnClick="ToggleCollapse"
-                  aria-label="@(_isCollapsed ? "Expand" : "Collapse")">
-            @(_isCollapsed ? "→" : "←")
+                  aria-label="@(_isCollapsed ? L["Expand"] : L["Collapse"])">
+            <SbIcon Name="@(_isCollapsed ? "chevron-right" : "chevron-left")" Size="SbSize.Sm" Mirror="true" />
         </SbButton>
     }
 </div>
@@ -67,6 +67,12 @@
     /// </summary>
     [Parameter]
     public bool Collapsed { get; set; }
+
+    /// <summary>
+    /// Whether the phone drawer is open.
+    /// </summary>
+    [Parameter]
+    public bool Open { get; set; }
     
     /// <summary>
     /// Callback when collapsed state changes.

@@ -1,7 +1,10 @@
 @namespace SufiChain.SufiTheme.Blazor.Components.Layout
+@using Microsoft.Extensions.Localization
+@using SufiChain.SufiPlatform.UI.Localization
+@inject IStringLocalizer<SufiFrameworkResource> L
 @*
     MobileHeader - Compact mobile top bar for DualSidebarLayout.
-    Logo (start) + optional "Page Actions" button (end) that opens a drawer.
+    Logo (start) + optional page-actions button (end) that opens a drawer.
     Row2Content is the visible page heading.
 *@
 
@@ -16,9 +19,9 @@
         @if (ShowPageActionsButton)
         {
             <SbButton Variant="SbButtonVariant.Outline" Size="SbSize.Sm" Class="sufi-mobile-header__actions-btn"
-                      OnClick="OnPageActionsClick" aria-label="@PageActionsLabel">
+                      OnClick="OnPageActionsClick" aria-label="@EffectivePageActionsLabel">
                 <StartIcon><SbIcon Name="more-vertical" Size="SbSize.Sm" /></StartIcon>
-                <ChildContent>@PageActionsLabel</ChildContent>
+                <ChildContent>@EffectivePageActionsLabel</ChildContent>
             </SbButton>
         }
     </div>
@@ -47,7 +50,10 @@
     /// Label for the Page Actions button and aria-label.
     /// </summary>
     [Parameter]
-    public string PageActionsLabel { get; set; } = "Page Actions";
+    public string? PageActionsLabel { get; set; }
+
+    private string EffectivePageActionsLabel =>
+        string.IsNullOrWhiteSpace(PageActionsLabel) ? L["PageActions"] : PageActionsLabel;
 
     /// <summary>
     /// Callback when the Page Actions button is clicked (open top drawer).

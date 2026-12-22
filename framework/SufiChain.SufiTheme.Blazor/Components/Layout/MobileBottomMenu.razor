@@ -37,7 +37,7 @@
         <SbIconButton Type="button"
                       Class="sufi-mobile-bottom-menu__menu-btn"
                       OnClick="@(() => OnOpenMenu.InvokeAsync())"
-                      AriaLabel="@OpenMenuAriaLabel">
+                      AriaLabel="@EffectiveOpenMenuAriaLabel">
             <SbIcon Name="menu" Size="SbSize.Xl" />
         </SbIconButton>
     </div>
@@ -60,10 +60,13 @@
     public string? AriaLabel { get; set; }
 
     /// <summary>
-    /// Aria-label for the menu button. Defaults to "Open main menu".
+    /// Aria-label for the menu button. Defaults to the localized open-menu label.
     /// </summary>
     [Parameter]
-    public string? OpenMenuAriaLabel { get; set; } = "Open main menu";
+    public string? OpenMenuAriaLabel { get; set; }
+
+    private string EffectiveOpenMenuAriaLabel =>
+        string.IsNullOrWhiteSpace(OpenMenuAriaLabel) ? L["OpenMainMenu"] : OpenMenuAriaLabel;
 
     /// <summary>
     /// Host shortcuts followed by the first N main items.

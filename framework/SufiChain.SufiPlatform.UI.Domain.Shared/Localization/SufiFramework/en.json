@@ -175,6 +175,12 @@
         "SufiPlatform": "Sufi Platform",
         "MadeInIran": "Made in Iran",
         "LoginFailed": "There was an error logging you in. Please try again.",
-        "LogoutFailed": "There was an error logging you out. Please try again."
+        "LogoutFailed": "There was an error logging you out. Please try again.",
+        "Expand": "Expand",
+        "Collapse": "Collapse",
+        "ToggleMenu": "Toggle menu",
+        "PinSidebar": "Pin sidebar",
+        "CollapseSidebar": "Collapse sidebar",
+        "OpenMainMenu": "Open main menu"
     }
 }
