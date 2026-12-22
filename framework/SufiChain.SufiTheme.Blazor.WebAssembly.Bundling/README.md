@@ -21,7 +21,7 @@ The project source is `framework/SufiChain.SufiTheme.Blazor.WebAssembly.Bundling
 | --- | --- |
 | Project file | `framework/SufiChain.SufiTheme.Blazor.WebAssembly.Bundling/SufiChain.SufiTheme.Blazor.WebAssembly.Bundling.csproj` |
 | Target framework(s) | `net10.0` |
-| Project references | ../SufiChain.SufiPlatform.Core/SufiChain.SufiPlatform.Core.csproj,../SufiChain.SufiPlatform.UI.Abstractions/SufiChain.SufiPlatform.UI.Abstractions.csproj ../SufiChain.SufiPlatform.Core/SufiChain.SufiPlatform.Core.csproj,../SufiChain.SufiPlatform.UI.Abstractions/SufiChain.SufiPlatform.UI.Abstractions.csproj |
+| Project references | ../SufiChain.SufiPlatform.Core/SufiChain.SufiPlatform.Core.csproj, ../SufiChain.SufiPlatform.UI.Abstractions/SufiChain.SufiPlatform.UI.Abstractions.csproj |
 
 ## Developer wiki
 

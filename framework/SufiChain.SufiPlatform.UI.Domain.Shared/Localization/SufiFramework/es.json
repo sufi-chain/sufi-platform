@@ -175,6 +175,9 @@
     "ToggleMenu": "Alternar menú",
     "PinSidebar": "Fijar barra lateral",
     "CollapseSidebar": "Contraer barra lateral",
-    "OpenMainMenu": "Abrir menú principal"
+    "OpenMainMenu": "Abrir menú principal",
+    "LoggingIn": "Iniciando sesión...",
+    "LoggingOut": "Cerrando sesión...",
+    "LoggedOut": "Ha cerrado sesión correctamente."
   }
 }

@@ -1,23 +1,35 @@
 @page "/authentication/{action}"
 @using Microsoft.AspNetCore.Components.WebAssembly.Authentication
-@using SufiChain.SufiTheme.Blazor.Layouts
+@using Microsoft.Extensions.Localization
+@using SufiChain.SufiPlatform.UI.Localization
+@inject IStringLocalizer<SufiFrameworkResource> L
 
 <RemoteAuthenticatorView Action="@Action">
     <LoggingIn>
         <div class="sb-stack sb-stack--center" style="min-height: 100vh;">
-            Logging in...
+            @L["LoggingIn"]
         </div>
     </LoggingIn>
     <LogOut>
         <div class="sb-stack sb-stack--center" style="min-height: 100vh;">
-            Logging out...
+            @L["LoggingOut"]
         </div>
     </LogOut>
     <LogOutSucceeded>
         <div class="sb-stack sb-stack--center" style="min-height: 100vh;">
-            You have been logged out successfully.
+            @L["LoggedOut"]
         </div>
     </LogOutSucceeded>
+    <LogInFailed>
+        <div class="alert alert-danger" role="alert">
+            @L["LoginFailed"]
+        </div>
+    </LogInFailed>
+    <LogOutFailed>
+        <div class="alert alert-danger" role="alert">
+            @L["LogoutFailed"]
+        </div>
+    </LogOutFailed>
 </RemoteAuthenticatorView>
 
 @code {

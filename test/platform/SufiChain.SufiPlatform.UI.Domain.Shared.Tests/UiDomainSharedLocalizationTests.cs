@@ -39,6 +39,9 @@ public class UiDomainSharedLocalizationTests : SufiUiDomainSharedTestBase
                 framework["PinSidebar"].ResourceNotFound.ShouldBeFalse();
                 framework["CollapseSidebar"].ResourceNotFound.ShouldBeFalse();
                 framework["OpenMainMenu"].ResourceNotFound.ShouldBeFalse();
+                framework["LoggingIn"].ResourceNotFound.ShouldBeFalse();
+                framework["LoggingOut"].ResourceNotFound.ShouldBeFalse();
+                framework["LoggedOut"].ResourceNotFound.ShouldBeFalse();
                 framework["LoginFailed"].Value.ShouldNotBeNullOrWhiteSpace();
                 framework["LogoutFailed"].Value.ShouldNotBeNullOrWhiteSpace();
                 if (culture != "en")

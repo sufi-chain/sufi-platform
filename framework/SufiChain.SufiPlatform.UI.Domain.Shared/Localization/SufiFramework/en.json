@@ -181,6 +181,9 @@
         "ToggleMenu": "Toggle menu",
         "PinSidebar": "Pin sidebar",
         "CollapseSidebar": "Collapse sidebar",
-        "OpenMainMenu": "Open main menu"
+        "OpenMainMenu": "Open main menu",
+        "LoggingIn": "Logging in...",
+        "LoggingOut": "Logging out...",
+        "LoggedOut": "You have been logged out successfully."
     }
 }

@@ -181,6 +181,9 @@
     "ToggleMenu": "تغییر وضعیت منو",
     "PinSidebar": "سنجاق کردن نوار کناری",
     "CollapseSidebar": "جمع کردن نوار کناری",
-    "OpenMainMenu": "باز کردن منوی اصلی"
+    "OpenMainMenu": "باز کردن منوی اصلی",
+    "LoggingIn": "در حال ورود...",
+    "LoggingOut": "در حال خروج...",
+    "LoggedOut": "با موفقیت خارج شدید."
   }
 }

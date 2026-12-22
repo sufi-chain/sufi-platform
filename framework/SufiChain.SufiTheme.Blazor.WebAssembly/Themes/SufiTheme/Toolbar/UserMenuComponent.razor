@@ -5,6 +5,7 @@
 @inject ICurrentUser CurrentUser
 @inject IJSRuntime JSRuntime
 @inject IOptions<AuthenticationOptions> AuthenticationOptions
+@inject IStringLocalizer<SufiFrameworkResource> L
 @implements IDisposable
 
 @if (CurrentUser.IsAuthenticated)
@@ -50,22 +51,23 @@
             }
             <SbMenuItem OnClick="BeginSignOut">
                 <SbIcon Name="log-out" />
-                Logout
+                @L["Logout"]
             </SbMenuItem>
         </ChildContent>
     </SbMenu>
 }
 else
 {
-    <SbButton Variant="SbButtonVariant.Solid" Size="SbSize.Sm" OnClick="Login" title="Login">
+    <SbButton Variant="SbButtonVariant.Solid" Size="SbSize.Sm" OnClick="Login" title="@L["SignIn"]">
         <SbIcon Name="log-in" Size="SbSize.Md" />
-        Login
+        @L["SignIn"]
     </SbButton>
 }
 
 @code {
     private ApplicationMenu? _userMenu;
     private bool _menuOpen;
+    private bool _disposed;
 
     protected override async Task OnInitializedAsync()
     {
@@ -85,8 +87,25 @@ else
 
     private async void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
-        _userMenu = await MenuManager.GetAsync(StandardMenus.User);
-        await InvokeAsync(StateHasChanged);
+        if (_disposed)
+        {
+            return;
+        }
+
+        try
+        {
+            _userMenu = await MenuManager.GetAsync(StandardMenus.User);
+            if (!_disposed)
+            {
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+        catch (InvalidOperationException) when (_disposed)
+        {
+        }
     }
 
     private async Task NavigateToAsync(string? uri, string? target = null)
@@ -105,7 +124,7 @@ else
 
     private void Login()
     {
-        NavigationManager.NavigateTo(AuthenticationOptions.Value.LoginUrl, forceLoad: true);
+        NavigationManager.NavigateToLogin(AuthenticationOptions.Value.LoginUrl);
     }
 
     private void BeginSignOut()
@@ -116,6 +135,7 @@ else
 
     public void Dispose()
     {
+        _disposed = true;
         NavigationManager.LocationChanged -= OnLocationChanged;
     }
 }
