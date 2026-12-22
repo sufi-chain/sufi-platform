@@ -8,8 +8,11 @@ alwaysApply: true
 Start on `dev`.
 
 - Small framework and module changes land on `dev`.
-- A long-running task gets its own branch, cut from `dev`, and merges back to `dev` when it is done.
 - `main` stays the integration branch. Do not commit, push, or open a pull request onto `main` unless that exact target was requested.
+
+## Local Cursor session
+
+On the primary checkout in a local Cursor session, stay on `dev`. Do not create git worktrees or feature branches for agent work unless the user explicitly asks.
 
 ## When the request is unclear
 
@@ -19,10 +22,6 @@ If a requested change has more than one reasonable meaning, stop and ask.
 
 Parallel edits are allowed only when this repo is on `dev`. If the task also updates a parent submodule pointer, that parent must already be on `dev`. If either is on another branch, stop and ask before editing.
 
-## Several agents
+## When the user asks for a branch or PR
 
-Different agents may work on different branches at the same time. Each agent needs its own git worktree or clone. One folder is one branch.
-
-## Before a new branch
-
-A pull request into `dev`, or any task large enough to need its own branch, starts with a check. Stop if `dev` has uncommitted work. Report the files and wait. Do not branch, stash, or discard that work.
+Stop if `dev` has uncommitted work. Report the files and wait. Do not branch, stash, or discard that work unless the user directs otherwise.
