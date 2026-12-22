@@ -3,6 +3,11 @@
   "texts": {
     "Volo.Feature:010001": "Bu özellik etkin değil: {FeatureName}",
     "Volo.Feature:010002": "Gerekli özellikler etkinleştirilmemiş. Bu özelliklerin tümü etkinleştirilmelidir: {FeatureNames}",
-    "Volo.Feature:010003": "Gerekli özellikler etkinleştirilmemiş. Bu özelliklerden en az birinin etkinleştirilmesi gerekir: {FeatureNames}"
+    "Volo.Feature:010003": "Gerekli özellikler etkinleştirilmemiş. Bu özelliklerden en az birinin etkinleştirilmesi gerekir: {FeatureNames}",
+    "Permission:Features": "Özellik yönetimi",
+    "Permission:Features.ManageHostFeatures": "Ana bilgisayar özelliklerini yönet",
+    "NoFeatureFoundMessage": "Kullanılabilir özellik yok.",
+    "Features": "Özellikler",
+    "Volo.Abp.Features:InvalidFeatureValue": "{0} geçerli bir özellik değeri değil!"
   }
 }

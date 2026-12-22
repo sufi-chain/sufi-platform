@@ -57,5 +57,11 @@
     "Apply": "Ισχύουν",
     "EntityActionsDisabledTooltip": "Δεν έχετε δικαίωμα να εκτελέσετε καμία ενέργεια.",
     "ResourcePermissions": "Δικαιώματα",
+    "CopiedToTheClipboard": "Αντιγράφηκε στο πρόχειρο",
+    "InternetConnectionInfo": "Δεν ήταν δυνατή η εκτέλεση της λειτουργίας. Η σύνδεσή σας στο διαδίκτυο δεν είναι διαθέσιμη αυτή τη στιγμή.",
+    "Theme": "Θέμα",
+    "NotAssigned": "Δεν έχει ανατεθεί",
+    "AddNew": "Προσθήκη νέου",
+    "ProfilePicture": "Εικόνα προφίλ"
   }
 }

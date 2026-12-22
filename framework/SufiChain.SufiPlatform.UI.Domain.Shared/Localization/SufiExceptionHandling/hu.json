@@ -15,7 +15,7 @@
     "EntityNotFoundErrorMessage": "Nincs {0} elem, amelynek id értéke {1}!",
     "EntityNotFoundErrorMessageWithoutId": "Nincs {0} elem!",
     "AbpDbConcurrencyErrorMessage": "Az Ön által elküldött adatokat egy másik felhasználó/ügyfél már megváltoztatta. Kérjük, dobja el az elvégzett módosításokat, és próbálja elölről.",
-    "Error": "Nincs {0} elem, amelynek id értéke {1}!",
+    "Error": "Hiba",
     "UnhandledException": "Nem kezelt kivétel!",
     "Authorizing": "Engedélyezés…",
     "401Message": "Jogosulatlan",
@@ -25,7 +25,7 @@
     "403MessageDetail": "Ön nem jogosult ennek a műveletnek a végrehajtására!",
     "404MessageDetail": "Sajnos ezen a címen nincs semmi.",
     "Unauthorized": "Nem jogosult",
-    "invalid_token": "A token érv",
+    "invalid_token": "A token érvénytelen",
     "SessionExpired": "A munkamenete lejárt. Kérjük, jelentkezzen be újra az alkalmazásban való folytatáshoz."
   }
 }

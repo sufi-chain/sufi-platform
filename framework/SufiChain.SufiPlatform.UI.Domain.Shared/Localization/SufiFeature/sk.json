@@ -3,6 +3,11 @@
   "texts": {
     "Volo.Feature:010001": "Funkcia nie je povolená: {FeatureName}",
     "Volo.Feature:010002": "Požadované funkcie nie sú povolené. Všetky tieto funkcie musia byť povolené: {FeatureNames}.",
-    "Volo.Feature:010003": "Požadované funkcie nie sú povolené. Aspoň jedna z týchto funkcií musí byť povolená: {FeatureNames}"
+    "Volo.Feature:010003": "Požadované funkcie nie sú povolené. Aspoň jedna z týchto funkcií musí byť povolená: {FeatureNames}",
+    "Permission:Features": "Správa funkcií",
+    "Permission:Features.ManageHostFeatures": "Spravovať funkcie hostiteľa",
+    "NoFeatureFoundMessage": "Nie sú k dispozícii žiadne funkcie.",
+    "Features": "Funkcie",
+    "Volo.Abp.Features:InvalidFeatureValue": "{0} nie je platná hodnota funkcie!"
   }
 }

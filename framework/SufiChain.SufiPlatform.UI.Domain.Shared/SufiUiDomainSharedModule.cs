@@ -1,6 +1,5 @@
 using SufiChain.SufiPlatform.UI.Localization;
 using SufiChain.SufiPlatform.Validation;
-using SufiChain.SufiPlatform.Validation.Localization;
 using Volo.Abp.Localization;
 using Volo.Abp.Modularity;
 using Volo.Abp.Localization.ExceptionHandling;

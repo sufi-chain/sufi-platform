@@ -3,6 +3,11 @@
   "texts": {
     "Volo.Feature:010001": "A funkció nincs engedélyezve: {FeatureName}",
     "Volo.Feature:010002": "A szükséges funkciók nincsenek engedélyezve. A következő funkciók mindegyikét engedélyezni kell: {FeatureNames}",
-    "Volo.Feature:010003": "A szükséges funkciók nincsenek engedélyezve. A következő funkciók közül legalább egyet engedélyezni kell: {FeatureNames}"
+    "Volo.Feature:010003": "A szükséges funkciók nincsenek engedélyezve. A következő funkciók közül legalább egyet engedélyezni kell: {FeatureNames}",
+    "Permission:Features": "Funkciókezelés",
+    "Permission:Features.ManageHostFeatures": "Gazdagép funkcióinak kezelése",
+    "NoFeatureFoundMessage": "Nincsenek elérhető funkciók.",
+    "Features": "Funkciók",
+    "Volo.Abp.Features:InvalidFeatureValue": "A(z) {0} nem érvényes funkcióérték!"
   }
 }

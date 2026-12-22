@@ -3,6 +3,11 @@
   "texts": {
     "Volo.Feature:010001": "Ominaisuus ei ole käytössä: {FeatureName}",
     "Volo.Feature:010002": "Vaaditut ominaisuudet eivät ole käytössä. Kaikkien näiden ominaisuuksien on oltava käytössä: {FeatureNames}",
-    "Volo.Feature:010003": "Vaaditut ominaisuudet eivät ole käytössä. Ainakin yhden näistä ominaisuuksista on oltava käytössä: {FeatureNames}"
+    "Volo.Feature:010003": "Vaaditut ominaisuudet eivät ole käytössä. Ainakin yhden näistä ominaisuuksista on oltava käytössä: {FeatureNames}",
+    "Permission:Features": "Ominaisuuksien hallinta",
+    "Permission:Features.ManageHostFeatures": "Hallitse isännän ominaisuuksia",
+    "NoFeatureFoundMessage": "Ominaisuuksia ei ole saatavilla.",
+    "Features": "Ominaisuudet",
+    "Volo.Abp.Features:InvalidFeatureValue": "{0} ei ole kelvollinen ominaisuusarvo!"
   }
 }

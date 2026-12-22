@@ -33,7 +33,7 @@
     "PagerPrevious": "पहले का",
     "PagerFirst": "प्रथम",
     "PagerLast": "पिछले",
-    "PagerInfo": "_TARTAL_ प्रविष्टियों में से _START_ से _END_ दिखा रहा है",
+    "PagerInfo": "_TOTAL_ प्रविष्टियों में से _START_ से _END_ दिखा रहा है",
     "PagerInfo{0}{1}{2}": "{2} प्रविष्टियों में {0} से {1} दिखा रहा है",
     "PagerInfoEmpty": "0 से 0 प्रविष्टियों को दिखा रहा है",
     "PagerInfoFiltered": "(_MAX_ कुल प्रविष्टियों से फ़िल्टर किया गया)",

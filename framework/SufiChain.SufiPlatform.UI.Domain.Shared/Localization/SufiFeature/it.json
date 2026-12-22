@@ -3,6 +3,11 @@
   "texts": {
     "Volo.Feature:010001": "La funzione non è abilitata: {FeatureName}",
     "Volo.Feature:010002": "Le funzionalità richieste non sono abilitate. Tutte queste funzioni devono essere abilitate: {FeatureNames}",
-    "Volo.Feature:010003": "Le funzionalità richieste non sono abilitate. Almeno una di queste funzioni deve essere abilitata: {FeatureNames}"
+    "Volo.Feature:010003": "Le funzionalità richieste non sono abilitate. Almeno una di queste funzioni deve essere abilitata: {FeatureNames}",
+    "Permission:Features": "Gestione funzionalità",
+    "Permission:Features.ManageHostFeatures": "Gestisci le funzionalità host",
+    "NoFeatureFoundMessage": "Nessuna funzionalità disponibile.",
+    "Features": "Funzionalità",
+    "Volo.Abp.Features:InvalidFeatureValue": "{0} non è un valore di funzionalità valido!"
   }
 }

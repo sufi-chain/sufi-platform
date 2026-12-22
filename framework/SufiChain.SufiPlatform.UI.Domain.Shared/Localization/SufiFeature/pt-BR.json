@@ -3,6 +3,11 @@
   "texts": {
     "Volo.Feature:010001": "Recurso não habilitado: {FeatureName}",
     "Volo.Feature:010002": "Os recursos necessários não estão habilitados. Todos esses recursos devem ser ativados: {FeatureNames}",
-    "Volo.Feature:010003": "Os recursos necessários não estão habilitados. Pelo menos um desses recursos deve ser ativado: {FeatureNames}"
+    "Volo.Feature:010003": "Os recursos necessários não estão habilitados. Pelo menos um desses recursos deve ser ativado: {FeatureNames}",
+    "Permission:Features": "Gerenciamento de recursos",
+    "Permission:Features.ManageHostFeatures": "Gerenciar recursos do host",
+    "NoFeatureFoundMessage": "Nenhum recurso está disponível.",
+    "Features": "Recursos",
+    "Volo.Abp.Features:InvalidFeatureValue": "{0} não é um valor de recurso válido!"
   }
 }

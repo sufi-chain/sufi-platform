@@ -1,9 +1,9 @@
 {
   "culture": "fa",
   "texts": {
-    "TenantNotFoundMessage": "Tenant not found!",
-    "TenantNotFoundDetails": "There is no tenant with the tenant id or name: {0}",
-    "TenantNotActiveMessage": "Tenant is not active!",
-    "TenantNotActiveDetails": "The tenant is not active with the tenant id or name: {0}"
+    "TenantNotFoundMessage": "فضای کاری پیدا نشد!",
+    "TenantNotFoundDetails": "فضای کاری با شناسه یا نام {0} وجود ندارد.",
+    "TenantNotActiveMessage": "فضای کاری فعال نیست!",
+    "TenantNotActiveDetails": "فضای کاری با شناسه یا نام {0} فعال نیست."
   }
 }

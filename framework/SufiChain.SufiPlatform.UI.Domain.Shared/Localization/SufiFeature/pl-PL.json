@@ -3,6 +3,11 @@
   "texts": {
     "Volo.Feature:010001": "Funkcja nie jest włączona: {FeatureName}",
     "Volo.Feature:010002": "Wymagane funkcje nie są włączone. Wszystkie te funkcje muszą być włączone: {FeatureNames}",
-    "Volo.Feature:010003": "Wymagane funkcje nie są włączone. Co najmniej jedna z tych funkcji musi być włączona: {FeatureNames}"
+    "Volo.Feature:010003": "Wymagane funkcje nie są włączone. Co najmniej jedna z tych funkcji musi być włączona: {FeatureNames}",
+    "Permission:Features": "Zarządzanie funkcjami",
+    "Permission:Features.ManageHostFeatures": "Zarządzaj funkcjami hosta",
+    "NoFeatureFoundMessage": "Brak dostępnych funkcji.",
+    "Features": "Funkcje",
+    "Volo.Abp.Features:InvalidFeatureValue": "{0} nie jest prawidłową wartością funkcji!"
   }
 }

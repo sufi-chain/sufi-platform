@@ -3,6 +3,11 @@
   "texts": {
     "Volo.Feature:010001": "Caracteristica nu este activată: {FeatureName}",
     "Volo.Feature:010002": "Caracteristicile necesare nu sunt activate. Toate aceste caracteristici trebuie activate: {FeatureNames}",
-    "Volo.Feature:010003": "Caracteristicile necesare nu sunt activate. Cel puţin una din aceste caracteristici trebuie activată: {FeatureNames}"
+    "Volo.Feature:010003": "Caracteristicile necesare nu sunt activate. Cel puţin una din aceste caracteristici trebuie activată: {FeatureNames}",
+    "Permission:Features": "Administrare funcționalități",
+    "Permission:Features.ManageHostFeatures": "Administrare funcționalități gazdă",
+    "NoFeatureFoundMessage": "Nu sunt disponibile funcționalități.",
+    "Features": "Funcționalități",
+    "Volo.Abp.Features:InvalidFeatureValue": "{0} nu este o valoare de funcționalitate validă!"
   }
 }

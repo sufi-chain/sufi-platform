@@ -3,6 +3,11 @@
   "texts": {
     "Volo.Feature:010001": "Функция не включена: {FeatureName}",
     "Volo.Feature:010002": "Необходимые функции не включены. Все эти функции должны быть включены: {FeatureNames}",
-    "Volo.Feature:010003": "Необходимые функции не включены. Должна быть включена хотя бы одна из этих функций: {FeatureNames}"
+    "Volo.Feature:010003": "Необходимые функции не включены. Должна быть включена хотя бы одна из этих функций: {FeatureNames}",
+    "Permission:Features": "Управление функциями",
+    "Permission:Features.ManageHostFeatures": "Управление функциями узла",
+    "NoFeatureFoundMessage": "Нет доступных функций.",
+    "Features": "Функции",
+    "Volo.Abp.Features:InvalidFeatureValue": "{0} не является допустимым значением функции!"
   }
 }

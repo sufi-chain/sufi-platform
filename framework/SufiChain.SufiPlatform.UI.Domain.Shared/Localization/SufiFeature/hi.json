@@ -3,6 +3,11 @@
   "texts": {
     "Volo.Feature:010001": "फ़ीचर सक्षम नहीं है: {FeatureName}",
     "Volo.Feature:010002": "आवश्यक सुविधाएँ सक्षम नहीं हैं। ये सभी सुविधाएँ सक्षम होनी चाहिए: {FeatureNames}",
-    "Volo.Feature:010003": "आवश्यक सुविधाएँ सक्षम नहीं हैं। इन विशेषताओं में से कम से कम एक सक्षम होना चाहिए: {FeatureNames}"
+    "Volo.Feature:010003": "आवश्यक सुविधाएँ सक्षम नहीं हैं। इन विशेषताओं में से कम से कम एक सक्षम होना चाहिए: {FeatureNames}",
+    "Permission:Features": "सुविधा प्रबंधन",
+    "Permission:Features.ManageHostFeatures": "होस्ट सुविधाएँ प्रबंधित करें",
+    "NoFeatureFoundMessage": "कोई सुविधा उपलब्ध नहीं है।",
+    "Features": "सुविधाएँ",
+    "Volo.Abp.Features:InvalidFeatureValue": "{0} मान्य सुविधा मान नहीं है!"
   }
 }

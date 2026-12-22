@@ -3,6 +3,11 @@
   "texts": {
     "Volo.Feature:010001": "Funkce není povolena: {FeatureName}",
     "Volo.Feature:010002": "Požadované funkce nejsou povoleny. Všechny tyto funkce musí být povoleny: {FeatureNames}",
-    "Volo.Feature:010003": "Požadované funkce nejsou povoleny. Musí být povolena alespoň jedna z těchto funkcí: {FeatureNames}"
+    "Volo.Feature:010003": "Požadované funkce nejsou povoleny. Musí být povolena alespoň jedna z těchto funkcí: {FeatureNames}",
+    "Permission:Features": "Správa funkcí",
+    "Permission:Features.ManageHostFeatures": "Spravovat funkce hostitele",
+    "NoFeatureFoundMessage": "Nejsou k dispozici žádné funkce.",
+    "Features": "Funkce",
+    "Volo.Abp.Features:InvalidFeatureValue": "{0} není platná hodnota funkce!"
   }
 }

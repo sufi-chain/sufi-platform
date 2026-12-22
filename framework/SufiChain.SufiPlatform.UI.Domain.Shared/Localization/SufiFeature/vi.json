@@ -3,6 +3,11 @@
   "texts": {
     "Volo.Feature:010001": "Tính năng chưa được bật: {FeatureName}",
     "Volo.Feature:010002": "Các tính năng bắt buộc không được kích hoạt. Tất cả các tính năng này phải được bật: {FeatureNames}",
-    "Volo.Feature:010003": "Các tính năng bắt buộc không được kích hoạt. Ít nhất một trong các tính năng này phải được bật: {FeatureNames}"
+    "Volo.Feature:010003": "Các tính năng bắt buộc không được kích hoạt. Ít nhất một trong các tính năng này phải được bật: {FeatureNames}",
+    "Permission:Features": "Quản lý tính năng",
+    "Permission:Features.ManageHostFeatures": "Quản lý tính năng máy chủ",
+    "NoFeatureFoundMessage": "Không có tính năng nào.",
+    "Features": "Tính năng",
+    "Volo.Abp.Features:InvalidFeatureValue": "{0} không phải là giá trị tính năng hợp lệ!"
   }
 }

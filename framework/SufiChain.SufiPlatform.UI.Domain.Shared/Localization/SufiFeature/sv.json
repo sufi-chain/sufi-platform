@@ -1,8 +1,13 @@
 {
   "culture": "sv",
   "texts": {
-    "Volo.Feature:010001": "Funktionen är inte aktiverad: {Funktionsnamn}",
-    "Volo.Feature:010002": "Obligatoriska funktioner är inte aktiverade. Alla dessa funktioner måste vara aktiverade: {Funktionsnamn}",
-    "Volo.Feature:010003": "Nödvändiga funktioner är inte aktiverade. Åtminstone en av dessa funktioner måste vara aktiverad: {Funktionsnamn}"
+    "Volo.Feature:010001": "Funktionen är inte aktiverad: {FeatureName}",
+    "Volo.Feature:010002": "Obligatoriska funktioner är inte aktiverade. Alla dessa funktioner måste vara aktiverade: {FeatureNames}",
+    "Volo.Feature:010003": "Nödvändiga funktioner är inte aktiverade. Åtminstone en av dessa funktioner måste vara aktiverad: {FeatureNames}",
+    "Permission:Features": "Funktionshantering",
+    "Permission:Features.ManageHostFeatures": "Hantera värdfunktioner",
+    "NoFeatureFoundMessage": "Inga funktioner är tillgängliga.",
+    "Features": "Funktioner",
+    "Volo.Abp.Features:InvalidFeatureValue": "{0} är inte ett giltigt funktionsvärde!"
   }
 }

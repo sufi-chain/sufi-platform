@@ -3,6 +3,11 @@
   "texts": {
     "Volo.Feature:010001": "功能尚未啟用: {FeatureName}",
     "Volo.Feature:010002": "請求的功能尚未啟用。這些功能被須全部啟用: {FeatureNames}",
-    "Volo.Feature:010003": "請求的功能尚未啟用。這些功能至少需啟用一個: {FeatureNames}"
+    "Volo.Feature:010003": "請求的功能尚未啟用。這些功能至少需啟用一個: {FeatureNames}",
+    "Permission:Features": "功能管理",
+    "Permission:Features.ManageHostFeatures": "管理主機功能",
+    "NoFeatureFoundMessage": "沒有可用的功能。",
+    "Features": "功能",
+    "Volo.Abp.Features:InvalidFeatureValue": "{0} 不是有效的功能值！"
   }
 }

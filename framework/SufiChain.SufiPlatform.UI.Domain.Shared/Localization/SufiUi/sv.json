@@ -33,14 +33,14 @@
     "PagerPrevious": "Föregående",
     "PagerFirst": "Första",
     "PagerLast": "Sista",
-    "PagerInfo": "Visar _START_ till _Slut_ av _TOTAL_ poster",
+    "PagerInfo": "Visar _START_ till _END_ av _TOTAL_ poster",
     "PagerInfo{0}{1}{2}": "Visar {0} till {1} av {2} poster",
     "PagerInfoEmpty": "Visar 0 till 0 av 0 poster",
     "PagerInfoFiltered": "(filtrerat från _MAX_ totala poster)",
     "NoDataAvailableInDatatable": "Inga uppgifter tillgängliga",
     "Total": "totalt",
     "Selected": "utvalda",
-    "PagerShowMenuEntries": "Visa _MENY_-poster",
+    "PagerShowMenuEntries": "Visa _MENU_-poster",
     "DatatableActionDropdownDefaultText": "Åtgärder",
     "ChangePassword": "Ändra lösenord",
     "PersonalInfo": "Min profil",
@@ -61,6 +61,7 @@
     "Theme": "Tema",
     "NotAssigned": "Ej tilldelad",
     "EntityActionsDisabledTooltip": "Du har inte tillgång till dessa åtgärder.",
-    "ResourcePermissions": "Behörigheter"
+    "ResourcePermissions": "Behörigheter",
+    "ErrorLoadingDatatable": "Ett fel uppstod under begäran. Kontrollera meddelandet för detaljer."
   }
 }

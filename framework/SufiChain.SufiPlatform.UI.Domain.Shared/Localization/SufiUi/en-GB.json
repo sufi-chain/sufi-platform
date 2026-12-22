@@ -57,6 +57,11 @@
     "Today": "Today",
     "Apply": "Apply",
     "EntityActionsDisabledTooltip": "You do not have permission to perform any action.",
-    "ResourcePermissions": "Permissions"
+    "ResourcePermissions": "Permissions",
+    "ProfilePicture": "Profile picture",
+    "InternetConnectionInfo": "The operation could not be performed. Your internet connection is not available at the moment.",
+    "CopiedToTheClipboard": "Copied to the clipboard",
+    "Theme": "Theme",
+    "AddNew": "Add new"
   }
 }
