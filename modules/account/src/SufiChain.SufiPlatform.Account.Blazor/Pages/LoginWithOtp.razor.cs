@@ -68,6 +68,8 @@ public partial class LoginWithOtp
 
     protected string? CaptchaToken { get; set; }
 
+    protected int CaptchaResetVersion { get; set; }
+
     protected bool CodeSent { get; set; }
 
     protected string? ErrorMessage { get; set; }
@@ -149,6 +151,7 @@ public partial class LoginWithOtp
                 "OtpSendFailed",
                 out var resendAvailableAt);
             ResendAvailableAt = resendAvailableAt ?? ResendAvailableAt;
+            CaptchaResetVersion++;
         }
         finally
         {

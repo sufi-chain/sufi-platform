@@ -74,6 +74,8 @@ public partial class RegisterWithOtp
 
     protected string? CaptchaToken { get; set; }
 
+    protected int CaptchaResetVersion { get; set; }
+
     protected int Step { get; set; } = 1;
 
     protected string? ErrorMessage { get; set; }
@@ -176,6 +178,7 @@ public partial class RegisterWithOtp
                 "OtpSendFailed",
                 out var resendAvailableAt);
             ResendAvailableAt = resendAvailableAt ?? ResendAvailableAt;
+            CaptchaResetVersion++;
         }
         finally
         {
