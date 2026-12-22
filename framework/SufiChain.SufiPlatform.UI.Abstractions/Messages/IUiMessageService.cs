@@ -31,5 +31,9 @@ public interface IUiMessageService
     /// Shows a success message dialog.
     /// </summary>
     Task SuccessAsync(string message, string? title = null, Action<UiMessageOptions>? options = null);
+
+    /// <summary>
+    /// Shows a success message for a localized string.
+    /// </summary>
     Task Success(LocalizedString localizedString);
 }

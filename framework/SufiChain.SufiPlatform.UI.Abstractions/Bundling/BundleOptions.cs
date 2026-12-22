@@ -39,6 +39,16 @@ public class BundleConfiguration
     /// <param name="filePath">The file path to add.</param>
     public void Add(string bundleName, string filePath)
     {
+        if (string.IsNullOrWhiteSpace(bundleName))
+        {
+            throw new ArgumentException("Bundle name cannot be null or whitespace.", nameof(bundleName));
+        }
+
+        if (string.IsNullOrWhiteSpace(filePath))
+        {
+            throw new ArgumentException("File path cannot be null or whitespace.", nameof(filePath));
+        }
+
         if (!_bundles.TryGetValue(bundleName, out var files))
         {
             files = new List<string>();
@@ -54,6 +64,11 @@ public class BundleConfiguration
     /// <returns>The list of file paths.</returns>
     public IReadOnlyList<string> GetFiles(string bundleName)
     {
+        if (string.IsNullOrWhiteSpace(bundleName))
+        {
+            return Array.Empty<string>();
+        }
+
         return _bundles.TryGetValue(bundleName, out var files)
             ? files.AsReadOnly()
             : Array.Empty<string>();

@@ -502,6 +502,7 @@
     <Project Path="test/platform/SufiChain.SufiPlatform.SufiAI.Abstractions.Tests/SufiChain.SufiPlatform.SufiAI.Abstractions.Tests.csproj" />
     <Project Path="test/platform/SufiChain.SufiPlatform.SufiAI.Hooshvare.Abstractions.Tests/SufiChain.SufiPlatform.SufiAI.Hooshvare.Abstractions.Tests.csproj" />
     <Project Path="test/platform/SufiChain.SufiPlatform.SufiCom.Tests/SufiChain.SufiPlatform.SufiCom.Tests.csproj" />
+    <Project Path="test/platform/SufiChain.SufiPlatform.UI.Abstractions.Tests/SufiChain.SufiPlatform.UI.Abstractions.Tests.csproj" />
   </Folder>
   <Folder Name="/Tests/Branding/">
     <Project Path="test/branding/SufiChain.SufiPlatform.Branding.Application.Tests/SufiChain.SufiPlatform.Branding.Application.Tests.csproj" />

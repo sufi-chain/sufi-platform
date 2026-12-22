@@ -28,7 +28,7 @@ public class BreadcrumbItem
     /// <param name="icon">Optional icon.</param>
     public BreadcrumbItem(string text, string? url = null, object? icon = null)
     {
-        Text = text;
+        Text = text ?? throw new ArgumentNullException(nameof(text));
         Url = url;
         Icon = icon;
     }

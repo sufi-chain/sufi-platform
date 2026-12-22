@@ -20,10 +20,16 @@ public class ApplicationMenuItemList : List<ApplicationMenuItem>
     }
 
     /// <summary>
-    /// Normalizes the list by removing empty items and sorting by order.
+    /// Normalizes this list and every child list: drop empty leaves, then sort by order.
+    /// Dividers stay even when they have no URL.
     /// </summary>
     public void Normalize()
     {
+        foreach (var item in this)
+        {
+            item.Items.Normalize();
+        }
+
         RemoveEmptyItems();
         OrderItems();
     }

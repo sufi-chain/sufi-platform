@@ -10,7 +10,7 @@ public static class ThemeExtensions
     /// <summary>
     /// Gets the Application layout from the theme.
     /// </summary>
-    public static Type GetApplicationLayout(this ITheme theme, bool fallbackToDefault = true)
+    public static Type? GetApplicationLayout(this ITheme theme, bool fallbackToDefault = true)
     {
         return theme.GetLayout(StandardLayouts.Application, fallbackToDefault);
     }
@@ -18,7 +18,7 @@ public static class ThemeExtensions
     /// <summary>
     /// Gets the Account layout from the theme.
     /// </summary>
-    public static Type GetAccountLayout(this ITheme theme, bool fallbackToDefault = true)
+    public static Type? GetAccountLayout(this ITheme theme, bool fallbackToDefault = true)
     {
         return theme.GetLayout(StandardLayouts.Account, fallbackToDefault);
     }
@@ -26,7 +26,7 @@ public static class ThemeExtensions
     /// <summary>
     /// Gets the Public layout from the theme.
     /// </summary>
-    public static Type GetPublicLayout(this ITheme theme, bool fallbackToDefault = true)
+    public static Type? GetPublicLayout(this ITheme theme, bool fallbackToDefault = true)
     {
         return theme.GetLayout(StandardLayouts.Public, fallbackToDefault);
     }
@@ -34,7 +34,7 @@ public static class ThemeExtensions
     /// <summary>
     /// Gets the Empty layout from the theme.
     /// </summary>
-    public static Type GetEmptyLayout(this ITheme theme, bool fallbackToDefault = true)
+    public static Type? GetEmptyLayout(this ITheme theme, bool fallbackToDefault = true)
     {
         return theme.GetLayout(StandardLayouts.Empty, fallbackToDefault);
     }
