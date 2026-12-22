@@ -155,7 +155,7 @@ public class FileItemBlobAccessService
         var providerStr = entry?.ExtraProperties?.GetOrDefault(FileStructureStorageConstants.Provider) as string;
         var isS3 = string.Equals(providerStr, "S3Provider", StringComparison.OrdinalIgnoreCase);
 
-        if (isS3 && entry is { IsPublicAccess: false } && !string.IsNullOrWhiteSpace(entry.BaseUrl))
+        if (isS3 && entry is { IsPublicAccess: false })
         {
             FileShareDuration.Ensure(durationMinutes);
             var validity = TimeSpan.FromMinutes(durationMinutes);
