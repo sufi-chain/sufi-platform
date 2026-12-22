@@ -1,5 +1,4 @@
-using SufiChain.SufiPlatform.AuditLogging;
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Volo.Abp.Auditing;
@@ -7,8 +6,8 @@ using Volo.Abp.Data;
 using Volo.Abp.Domain.Entities;
 using Volo.Abp.Guids;
 using Volo.Abp.MultiTenancy;
-
 using Volo.Abp.ObjectExtending;
+
 namespace SufiChain.SufiPlatform.AuditLogging;
 
 [DisableAuditing]
@@ -49,7 +48,7 @@ public class EntityChange : Entity<Guid>, IMultiTenant, IHasExtraProperties
         ChangeTime = entityChangeInfo.ChangeTime;
         ChangeType = entityChangeInfo.ChangeType;
         EntityTenantId = entityChangeInfo.EntityTenantId;
-        EntityId = entityChangeInfo.EntityId.Truncate(EntityChangeConsts.MaxEntityTypeFullNameLength);
+        EntityId = (entityChangeInfo.EntityId ?? string.Empty).Truncate(EntityChangeConsts.MaxEntityIdLength);
         EntityTypeFullName = entityChangeInfo.EntityTypeFullName.TruncateFromBeginning(EntityChangeConsts.MaxEntityTypeFullNameLength);
 
         PropertyChanges = entityChangeInfo

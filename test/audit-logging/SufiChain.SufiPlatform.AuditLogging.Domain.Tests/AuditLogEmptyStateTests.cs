@@ -9,6 +9,7 @@ public class AuditLogEmptyStateTests
     [InlineData("en")]
     [InlineData("fa")]
     [InlineData("ar")]
+    [InlineData("es")]
     public void Empty_state_keys_exist(string culture)
     {
         var json = File.ReadAllText(Find($"Localization/AuditLogging/{culture}.json"));

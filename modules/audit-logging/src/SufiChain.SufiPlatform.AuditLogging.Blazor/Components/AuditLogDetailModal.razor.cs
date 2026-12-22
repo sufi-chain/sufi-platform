@@ -114,4 +114,15 @@ public partial class AuditLogDetailModal : AuditLoggingComponentBase
         var parts = fullName.Split('.');
         return parts.Length > 0 ? parts[^1] : fullName;
     }
+
+    private string GetChangeTypeLabel(EntityChangeType changeType)
+    {
+        return changeType switch
+        {
+            EntityChangeType.Created => L["EntityChangeType:Created"],
+            EntityChangeType.Updated => L["EntityChangeType:Updated"],
+            EntityChangeType.Deleted => L["EntityChangeType:Deleted"],
+            _ => changeType.ToString()
+        };
+    }
 }

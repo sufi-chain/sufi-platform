@@ -14,11 +14,11 @@
         "Url": "آدرس",
         "User": "کاربر",
         "Anonymous": "ناشناس",
-        "ClientIpAddress": "آدرس IP کاربر",
+        "ClientIpAddress": "آدرس IP کلاینت",
         "Application": "برنامه",
         "CorrelationId": "شناسه همبستگی",
-        "ClientId": "شناسه کاربر",
-        "ClientName": "نام کاربر",
+        "ClientId": "شناسه کلاینت",
+        "ClientName": "نام کلاینت",
         "BrowserInfo": "اطلاعات مرورگر",
         "Comments": "نظرات",
         "ServiceName": "نام سرویس",
@@ -65,5 +65,5 @@
         "Placeholder:DurationExample": "0",
         "IdLabel": "شناسه",
         "EmptyValue": "-"
-    ,"Hooshvare:SufiAudit:Investigator:DisplayName":"بازرس ممیزی","HttpMethodPost":"ایجاد","HttpMethodDelete":"حذف","HttpMethodPatch":"ویرایش جزئی"}
+    ,"Hooshvare:SufiAudit:Investigator:DisplayName":"بازرس ممیزی","HttpMethodGet":"خواندن","HttpMethodPost":"ایجاد","HttpMethodPut":"جایگزینی","HttpMethodDelete":"حذف","HttpMethodPatch":"ویرایش جزئی","DurationMs":"{0} میلی‌ثانیه","EntityChangeType:Created":"ایجاد","EntityChangeType:Updated":"ویرایش","EntityChangeType:Deleted":"حذف"}
 }

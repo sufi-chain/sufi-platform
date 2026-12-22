@@ -33,9 +33,9 @@
 									ValueChanged="@((string? v) => _httpMethod = v)"
 									Label="@((string)L["HttpMethod"])">
 						<SbSelectOption TValue="string" Value="@((string?)null)">@L["All"]</SbSelectOption>
-						<SbSelectOption TValue="string" Value="@("GET")">GET</SbSelectOption>
+						<SbSelectOption TValue="string" Value="@("GET")">GET · @L["HttpMethodGet"]</SbSelectOption>
 						<SbSelectOption TValue="string" Value="@("POST")">POST · @L["HttpMethodPost"]</SbSelectOption>
-						<SbSelectOption TValue="string" Value="@("PUT")">PUT</SbSelectOption>
+						<SbSelectOption TValue="string" Value="@("PUT")">PUT · @L["HttpMethodPut"]</SbSelectOption>
 						<SbSelectOption TValue="string" Value="@("DELETE")">DELETE · @L["HttpMethodDelete"]</SbSelectOption>
 						<SbSelectOption TValue="string" Value="@("PATCH")">PATCH · @L["HttpMethodPatch"]</SbSelectOption>
 					</SbSimpleSelect>
@@ -124,7 +124,7 @@
 				<SbColumn TItem="AuditLogListItemDto" Title="@L["Duration"]" MinWidth="100px">
 					<CellTemplate Context="cellContext">
 						<span class="@(cellContext.Item.ExecutionDuration > 1000 ? "text-warning" : "")">
-							@cellContext.Item.ExecutionDuration ms
+							@L["DurationMs", cellContext.Item.ExecutionDuration]
 						</span>
 					</CellTemplate>
 				</SbColumn>

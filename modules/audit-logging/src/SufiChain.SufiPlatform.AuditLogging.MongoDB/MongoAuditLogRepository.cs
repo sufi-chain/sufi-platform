@@ -169,10 +169,12 @@ public class MongoAuditLogRepository : MongoDbRepository<IAuditLoggingMongoDbCon
         Guid entityChangeId,
         CancellationToken cancellationToken = default)
     {
-        var entityChange = (await (await GetQueryableAsync(cancellationToken))
+        var auditLog = await (await GetQueryableAsync(cancellationToken))
             .Where(x => x.EntityChanges.Any(y => y.Id == entityChangeId))
             .OrderBy(x => x.Id)
-            .FirstAsync(GetCancellationToken(cancellationToken))).EntityChanges.FirstOrDefault(x => x.Id == entityChangeId);
+            .FirstOrDefaultAsync(GetCancellationToken(cancellationToken));
+
+        var entityChange = auditLog?.EntityChanges.FirstOrDefault(x => x.Id == entityChangeId);
 
         if (entityChange == null)
         {
@@ -227,7 +229,12 @@ public class MongoAuditLogRepository : MongoDbRepository<IAuditLoggingMongoDbCon
     {
         var auditLog = await (await GetQueryableAsync(cancellationToken))
                         .Where(x => x.EntityChanges.Any(y => y.Id == entityChangeId))
-                        .FirstAsync(GetCancellationToken(cancellationToken));
+                        .FirstOrDefaultAsync(GetCancellationToken(cancellationToken));
+
+        if (auditLog == null)
+        {
+            throw new EntityNotFoundException(typeof(EntityChange));
+        }
 
         return new EntityChangeWithUsername()
         {
@@ -269,7 +276,7 @@ public class MongoAuditLogRepository : MongoDbRepository<IAuditLoggingMongoDbCon
         return (await GetQueryableAsync(cancellationToken))
                 .WhereIf(userId.HasValue, x => x.UserId == userId)
                 .SelectMany(x => x.EntityChanges)
-                .WhereIf(auditLogId.HasValue, e => e.Id == auditLogId)
+                .WhereIf(auditLogId.HasValue, e => e.AuditLogId == auditLogId)
                 .WhereIf(startTime.HasValue, e => e.ChangeTime >= startTime)
                 .WhereIf(endTime.HasValue, e => e.ChangeTime <= endTime)
                 .WhereIf(changeType.HasValue, e => e.ChangeType == changeType.Value)

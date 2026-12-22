@@ -22,7 +22,7 @@
                             </div>
                             <div class="audit-detail-field">
                                 <span class="audit-detail-field__label">@L["Duration"]</span>
-                                <span class="audit-detail-field__value">@_auditLog.ExecutionDuration ms</span>
+                                <span class="audit-detail-field__value">@L["DurationMs", _auditLog.ExecutionDuration]</span>
                             </div>
                             <div class="audit-detail-field">
                                 <span class="audit-detail-field__label">@L["HttpStatus"]</span>
@@ -118,7 +118,7 @@
                                     <td>@action.MethodName</td>
                                     <td>
                                         <span class="@(action.ExecutionDuration > 500 ? "text-warning" : "")">
-                                            @action.ExecutionDuration ms
+                                            @L["DurationMs", action.ExecutionDuration]
                                         </span>
                                     </td>
                                     <td><SufiUserTime Value="@action.ExecutionTime" Format="HH:mm:ss.fff" /></td>
@@ -157,7 +157,7 @@
                                     <ChildContent>
                                         <SbStack Direction="SbStackDirection.Row" Gap="3" Align="SbAlign.Center" class="mb-3">
                                             <SbBadge Color="@GetChangeTypeColor(entityChange.ChangeType)">
-                                                @entityChange.ChangeType
+                                                @GetChangeTypeLabel(entityChange.ChangeType)
                                             </SbBadge>
                                             <strong>@GetEntityTypeName(entityChange.EntityTypeFullName)</strong>
                                             <span class="text-muted small">@L["IdLabel"]: @entityChange.EntityId</span>

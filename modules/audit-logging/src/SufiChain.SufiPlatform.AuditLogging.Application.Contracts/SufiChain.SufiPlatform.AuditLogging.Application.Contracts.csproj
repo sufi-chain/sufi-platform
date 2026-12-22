@@ -20,8 +20,4 @@
     <ProjectReference Include="../SufiChain.SufiPlatform.AuditLogging.Domain.Shared/SufiChain.SufiPlatform.AuditLogging.Domain.Shared.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\SufiChain.SufiPlatform.AuditLogging.Domain.Shared\SufiChain.SufiPlatform.AuditLogging.Domain.Shared.csproj" />
-  </ItemGroup>
-
 </Project>

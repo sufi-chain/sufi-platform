@@ -202,12 +202,12 @@ public partial class AuditLogs : AuditLoggingComponentBase
 
         if (_startDate.HasValue)
         {
-            context[AuditInvestigatorHooshvareKeys.Context.FromUtc] = _startDate.Value.ToString("yyyy-MM-dd");
+            context[AuditInvestigatorHooshvareKeys.Context.FromUtc] = UserTimeZoneDisplay.WallStartToUtc(_startDate.Value, _userZone).ToString("o");
         }
 
         if (_endDate.HasValue)
         {
-            context[AuditInvestigatorHooshvareKeys.Context.ToUtc] = _endDate.Value.ToString("yyyy-MM-dd");
+            context[AuditInvestigatorHooshvareKeys.Context.ToUtc] = UserTimeZoneDisplay.WallEndToUtc(_endDate.Value, _userZone).ToString("o");
         }
 
         return context;

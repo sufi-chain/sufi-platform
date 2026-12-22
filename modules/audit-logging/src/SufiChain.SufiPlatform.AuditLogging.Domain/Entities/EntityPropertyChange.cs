@@ -1,5 +1,4 @@
-using SufiChain.SufiPlatform.AuditLogging;
-﻿using System;
+using System;
 using Volo.Abp.Auditing;
 using Volo.Abp.Domain.Entities;
 using Volo.Abp.Guids;
@@ -24,7 +23,6 @@ public class EntityPropertyChange : Entity<Guid>, IMultiTenant
 
     protected EntityPropertyChange()
     {
-
     }
 
     public EntityPropertyChange(

@@ -1,11 +1,10 @@
-using SufiChain.SufiPlatform.AuditLogging;
-﻿using System;
+using System;
 using Volo.Abp.Auditing;
 using Volo.Abp.Data;
 using Volo.Abp.Domain.Entities;
 using Volo.Abp.MultiTenancy;
-
 using Volo.Abp.ObjectExtending;
+
 namespace SufiChain.SufiPlatform.AuditLogging;
 
 [DisableAuditing]
@@ -33,7 +32,6 @@ public class AuditLogAction : Entity<Guid>, IMultiTenant, IHasExtraProperties
 
     public AuditLogAction(Guid id, Guid auditLogId, AuditLogActionInfo actionInfo, Guid? tenantId = null)
     {
-
         Id = id;
         TenantId = tenantId;
         AuditLogId = auditLogId;

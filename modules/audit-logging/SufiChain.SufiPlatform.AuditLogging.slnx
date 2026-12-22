@@ -1,13 +1,16 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/SufiChain.SufiAbp.AuditLogging.Application.Contracts/SufiChain.SufiAbp.AuditLogging.Application.Contracts.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.AuditLogging.Application/SufiChain.SufiAbp.AuditLogging.Application.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.AuditLogging.Blazor/SufiChain.SufiAbp.AuditLogging.Blazor.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.AuditLogging.Domain.Shared/SufiChain.SufiAbp.AuditLogging.Domain.Shared.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.AuditLogging.Domain/SufiChain.SufiAbp.AuditLogging.Domain.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.AuditLogging.EntityFrameworkCore/SufiChain.SufiAbp.AuditLogging.EntityFrameworkCore.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.AuditLogging.HttpApi.Client/SufiChain.SufiAbp.AuditLogging.HttpApi.Client.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.AuditLogging.HttpApi/SufiChain.SufiAbp.AuditLogging.HttpApi.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.AuditLogging.MongoDB/SufiChain.SufiAbp.AuditLogging.MongoDB.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.AuditLogging.Application.Contracts/SufiChain.SufiPlatform.AuditLogging.Application.Contracts.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.AuditLogging.Application/SufiChain.SufiPlatform.AuditLogging.Application.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.AuditLogging.Blazor/SufiChain.SufiPlatform.AuditLogging.Blazor.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.AuditLogging.Domain.Shared/SufiChain.SufiPlatform.AuditLogging.Domain.Shared.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.AuditLogging.Domain/SufiChain.SufiPlatform.AuditLogging.Domain.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.AuditLogging.EntityFrameworkCore/SufiChain.SufiPlatform.AuditLogging.EntityFrameworkCore.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.AuditLogging.HttpApi.Client/SufiChain.SufiPlatform.AuditLogging.HttpApi.Client.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.AuditLogging.HttpApi/SufiChain.SufiPlatform.AuditLogging.HttpApi.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.AuditLogging.MongoDB/SufiChain.SufiPlatform.AuditLogging.MongoDB.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="../../test/audit-logging/SufiChain.SufiPlatform.AuditLogging.Domain.Tests/SufiChain.SufiPlatform.AuditLogging.Domain.Tests.csproj" />
   </Folder>
 </Solution>
