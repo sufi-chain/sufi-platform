@@ -490,6 +490,7 @@
     <Project Path="test/platform/SufiChain.SufiPlatform.FileManager.Abstractions.Tests/SufiChain.SufiPlatform.FileManager.Abstractions.Tests.csproj" />
     <Project Path="test/platform/SufiChain.SufiPlatform.Tags.Abstractions.Tests/SufiChain.SufiPlatform.Tags.Abstractions.Tests.csproj" />
     <Project Path="test/platform/SufiChain.SufiPlatform.Content.Rendering.Tests/SufiChain.SufiPlatform.Content.Rendering.Tests.csproj" />
+    <Project Path="test/platform/SufiChain.SufiPlatform.Validation.Tests/SufiChain.SufiPlatform.Validation.Tests.csproj" />
   </Folder>
   <Folder Name="/Tests/Branding/">
     <Project Path="test/branding/SufiChain.SufiPlatform.Branding.Application.Tests/SufiChain.SufiPlatform.Branding.Application.Tests.csproj" />
