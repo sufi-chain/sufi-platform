@@ -8,6 +8,8 @@ public class CaptchaOptionsDto
 
     public string? SiteKey { get; set; }
 
+    public string? RecaptchaVersion { get; set; }
+
     public bool RequiredOnRegister { get; set; }
 
     public bool RequiredOnForgotPassword { get; set; }

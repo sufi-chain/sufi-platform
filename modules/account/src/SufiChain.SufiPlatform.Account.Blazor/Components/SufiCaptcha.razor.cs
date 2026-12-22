@@ -86,6 +86,10 @@ public partial class SufiCaptcha : ComponentBase, IAsyncDisposable
     protected bool IsRecaptchaProvider =>
         string.Equals(Options?.Provider, CaptchaProviderNames.Recaptcha, StringComparison.OrdinalIgnoreCase);
 
+    protected bool IsRecaptchaV3 =>
+        IsRecaptchaProvider &&
+        string.Equals(Options?.RecaptchaVersion, "v3", StringComparison.OrdinalIgnoreCase);
+
     protected string CaptchaAnswerValue { get; set; } = string.Empty;
 
     protected string ShownQuestion => Challenge?.Question ?? string.Empty;
@@ -117,6 +121,10 @@ public partial class SufiCaptcha : ComponentBase, IAsyncDisposable
         if (IsTurnstileProvider && !string.IsNullOrWhiteSpace(Options?.SiteKey))
         {
             await RenderTurnstileAsync();
+        }
+        else if (IsRecaptchaV3 && !string.IsNullOrWhiteSpace(Options?.SiteKey))
+        {
+            await ExecuteRecaptchaV3Async();
         }
         else if (IsRecaptchaProvider && !string.IsNullOrWhiteSpace(Options?.SiteKey))
         {
@@ -189,6 +197,13 @@ public partial class SufiCaptcha : ComponentBase, IAsyncDisposable
             return;
         }
 
+        if (IsRecaptchaV3 && Options?.IsEnabled == true)
+        {
+            _externalWidgetRendered = false;
+            await ExecuteRecaptchaV3Async();
+            return;
+        }
+
         if (_externalWidgetRendered)
         {
             try
@@ -235,6 +250,30 @@ public partial class SufiCaptcha : ComponentBase, IAsyncDisposable
             else
             {
                 _externalWidgetRendered = true;
+            }
+        }
+        catch (Exception ex)
+        {
+            LoadError = AccountUiErrors.LocalizedFailure(
+                Logger,
+                AccountL,
+                ex,
+                "CaptchaLoadFailed");
+        }
+    }
+
+    protected virtual async Task ExecuteRecaptchaV3Async()
+    {
+        try
+        {
+            var scriptUrl = $"https://www.google.com/recaptcha/api.js?render={Uri.EscapeDataString(Options!.SiteKey!)}";
+            await JsRuntime.InvokeVoidAsync("sufiAbpCaptcha.loadScript", scriptUrl);
+            var token = await JsRuntime.InvokeAsync<string?>("sufiAbpCaptcha.executeRecaptcha", Options.SiteKey, "submit");
+            await OnExternalCaptchaTokenAsync(token);
+            _externalWidgetRendered = !string.IsNullOrWhiteSpace(token);
+            if (!_externalWidgetRendered)
+            {
+                LoadError = AccountL["CaptchaExternalProviderNotConfigured"];
             }
         }
         catch (Exception ex)

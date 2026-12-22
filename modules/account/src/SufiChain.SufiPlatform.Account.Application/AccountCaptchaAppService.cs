@@ -73,6 +73,9 @@ public class AccountCaptchaAppService : SufiApplicationService, ICaptchaAppServi
             IsEnabled = await SettingProvider.IsTrueAsync(IdentitySettingNames.Captcha.IsEnabled),
             Provider = provider.Name,
             SiteKey = siteKey,
+            RecaptchaVersion = string.Equals(provider.Name, CaptchaProviderNames.Recaptcha, StringComparison.OrdinalIgnoreCase)
+                ? await SettingProvider.GetOrNullAsync(IdentitySettingNames.Captcha.Recaptcha.Version)
+                : null,
             RequiredOnRegister = await SettingProvider.IsTrueAsync(
                 IdentitySettingNames.Captcha.RequiredOnRegister),
             RequiredOnForgotPassword = await SettingProvider.IsTrueAsync(

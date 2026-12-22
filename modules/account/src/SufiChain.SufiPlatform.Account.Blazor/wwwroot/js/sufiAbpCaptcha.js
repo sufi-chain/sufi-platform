@@ -65,5 +65,20 @@ window.sufiAbpCaptcha = {
         if (window.grecaptcha && typeof window.grecaptcha.reset === 'function') {
             window.grecaptcha.reset();
         }
+    },
+
+    executeRecaptcha: function (siteKey, action) {
+        return new Promise(function (resolve, reject) {
+            if (!window.grecaptcha || !siteKey) {
+                resolve(null);
+                return;
+            }
+
+            window.grecaptcha.ready(function () {
+                window.grecaptcha.execute(siteKey, { action: action || 'submit' })
+                    .then(resolve)
+                    .catch(reject);
+            });
+        });
     }
 };

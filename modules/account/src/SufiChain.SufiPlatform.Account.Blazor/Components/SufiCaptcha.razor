@@ -64,10 +64,11 @@
             {
                 <SbAlert Severity="SbAlertSeverity.Warning">@AccountL["CaptchaExternalProviderNotConfigured"]</SbAlert>
             }
-            else
+            else if (!IsRecaptchaV3)
             {
                 <div id="@_recaptchaElementId" class="sufi-abp-captcha-recaptcha"></div>
             }
+            <input type="hidden" name="CaptchaToken" value="@CaptchaToken" />
         }
 
         @if (!string.IsNullOrEmpty(ErrorText) && !(IsSimpleProvider && Challenge != null))
