@@ -1,7 +1,6 @@
 using System.Net.Http.Json;
+using System.Text.Json;
 using System.Text.Json.Serialization;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using SufiChain.SufiPlatform.Identity;
 using SufiChain.SufiPlatform.Identity.Settings;
 using Volo.Abp.DependencyInjection;
@@ -58,19 +57,29 @@ public class TurnstileCaptchaProvider : ICaptchaProvider, ITransientDependency
             return CaptchaValidationResult.Failure(IdentitySecurityErrorCodes.CaptchaValidationFailed);
         }
 
-        using var requestContent = new FormUrlEncodedContent(BuildVerifyForm(context, secretKey));
+        try
+        {
+            using var requestContent = new FormUrlEncodedContent(BuildVerifyForm(context, secretKey));
+            var httpClient = HttpClientFactory.CreateClient(HttpClientName);
+            using var response = await httpClient.PostAsync(SiteVerifyUrl, requestContent, cancellationToken);
+            if (!response.IsSuccessStatusCode)
+            {
+                return CaptchaValidationResult.Failure(IdentitySecurityErrorCodes.CaptchaValidationFailed);
+            }
 
-        var httpClient = HttpClientFactory.CreateClient(HttpClientName);
-        using var response = await httpClient.PostAsync(SiteVerifyUrl, requestContent, cancellationToken);
-        if (!response.IsSuccessStatusCode)
+            var payload = await response.Content.ReadFromJsonAsync<TurnstileSiteVerifyResponse>(cancellationToken: cancellationToken);
+            return payload?.Success == true
+                ? CaptchaValidationResult.Success()
+                : CaptchaValidationResult.Failure(IdentitySecurityErrorCodes.CaptchaValidationFailed);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or NotSupportedException)
         {
             return CaptchaValidationResult.Failure(IdentitySecurityErrorCodes.CaptchaValidationFailed);
         }
-
-        var payload = await response.Content.ReadFromJsonAsync<TurnstileSiteVerifyResponse>(cancellationToken: cancellationToken);
-        return payload?.Success == true
-            ? CaptchaValidationResult.Success()
-            : CaptchaValidationResult.Failure(IdentitySecurityErrorCodes.CaptchaValidationFailed);
     }
 
     private static Dictionary<string, string> BuildVerifyForm(CaptchaValidationContext context, string secretKey)
