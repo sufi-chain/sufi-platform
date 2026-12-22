@@ -103,6 +103,7 @@
         <DocumentFormatOpenXmlVersion>3.5.1</DocumentFormatOpenXmlVersion>
         <ExcelDataReaderVersion>3.9.0</ExcelDataReaderVersion>
         <SpectreConsoleVersion>0.49.1</SpectreConsoleVersion>
+        <ScribanVersion>7.2.1</ScribanVersion>
         <BunitVersion>2.4.2</BunitVersion>
         <CoverletCollectorVersion>6.0.2</CoverletCollectorVersion>
         <ShortidVersion>5.0.0</ShortidVersion>

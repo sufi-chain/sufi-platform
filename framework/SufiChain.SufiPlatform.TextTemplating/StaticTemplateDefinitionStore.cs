@@ -83,6 +83,11 @@ public class StaticTemplateDefinitionStore : IStaticTemplateDefinitionStore, ISi
             }
         }
 
+        foreach (var deletedTemplate in Options.DeletedTemplates)
+        {
+            templates.Remove(deletedTemplate);
+        }
+
         return Task.FromResult(templates);
     }
 }

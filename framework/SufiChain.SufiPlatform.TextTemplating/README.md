@@ -21,7 +21,7 @@ The project source is `sufi-platform/framework/SufiChain.SufiPlatform.TextTempla
 | --- | --- |
 | Project file | `sufi-platform/framework/SufiChain.SufiPlatform.TextTemplating/SufiChain.SufiPlatform.TextTemplating.csproj` |
 | Target framework(s) | `net10.0` |
-| Project references | ../SufiChain.SufiPlatform.UI.Domain.Shared/SufiChain.SufiPlatform.UI.Domain.Shared.csproj,../SufiChain.SufiPlatform.Core/SufiChain.SufiPlatform.Core.csproj |
+| Project references | ../SufiChain.SufiPlatform.Core/SufiChain.SufiPlatform.Core.csproj |
 
 ## Developer wiki
 

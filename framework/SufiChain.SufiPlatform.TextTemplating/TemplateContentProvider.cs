@@ -31,7 +31,11 @@ public class TemplateContentProvider : ITemplateContentProvider, ITransientDepen
         bool useCurrentCultureIfCultureNameIsNull = true)
     {
         var template = await _templateDefinitionManager.GetAsync(templateName);
-        return await GetContentOrNullAsync(template, cultureName);
+        return await GetContentOrNullAsync(
+            template,
+            cultureName,
+            tryDefaults,
+            useCurrentCultureIfCultureNameIsNull);
     }
 
     public virtual async Task<string?> GetContentOrNullAsync(

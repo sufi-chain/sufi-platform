@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Volo.Abp;
 using Volo.Abp.DependencyInjection;
 
 namespace SufiChain.SufiPlatform.TextTemplating;
@@ -11,7 +12,7 @@ public class NullIDynamicTemplateDefinitionStore : IDynamicTemplateDefinitionSto
 
     public Task<TemplateDefinition> GetAsync(string name)
     {
-        return CachedTemplateResult!;
+        throw new AbpException("Undefined template: " + name);
     }
 
     public Task<IReadOnlyList<TemplateDefinition>> GetAllAsync()

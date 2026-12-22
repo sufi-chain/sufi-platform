@@ -47,6 +47,6 @@ public class SufiTemplateRenderer : ITemplateRenderer, ITransientDependency
             }
         }
 
-        throw new AbpException("There is no rendering engine found with template name: " + templateName);
+        throw new AbpException("There is no rendering engine found for template: " + templateName);
     }
 }

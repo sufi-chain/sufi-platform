@@ -1,3 +1,4 @@
+using System.Reflection;
 using JetBrains.Annotations;
 using Microsoft.Extensions.Localization;
 using Scriban;
@@ -29,10 +30,9 @@ public class ScribanTemplateRenderingEngine : TemplateRenderingEngineBase, ITran
     {
         Check.NotNullOrWhiteSpace(templateName, nameof(templateName));
 
-        if (globalContext == null)
-        {
-            globalContext = new Dictionary<string, object>();
-        }
+        globalContext = globalContext == null
+            ? new Dictionary<string, object>()
+            : new Dictionary<string, object>(globalContext, globalContext.Comparer);
 
         if (cultureName == null)
         {
@@ -87,10 +87,14 @@ public class ScribanTemplateRenderingEngine : TemplateRenderingEngineBase, ITran
         object? model = null)
     {
         var rawTemplateContent = await GetContentOrNullAsync(templateDefinition);
+        if (rawTemplateContent == null)
+        {
+            throw new AbpException("Could not find the template content for: " + templateDefinition.Name);
+        }
 
         return await RenderTemplateContentWithScribanAsync(
             templateDefinition,
-            rawTemplateContent!,
+            rawTemplateContent,
             globalContext,
             model
         );
@@ -108,9 +112,15 @@ public class ScribanTemplateRenderingEngine : TemplateRenderingEngineBase, ITran
             model
         );
 
-        return await Template
-                .Parse(templateContent)
-                .RenderAsync(context);
+        var parsed = Template.Parse(templateContent);
+        if (parsed.HasErrors)
+        {
+            throw new AbpException(
+                "Template '" + templateDefinition.Name + "' has Scriban parse errors: " +
+                string.Join("; ", parsed.Messages));
+        }
+
+        return await parsed.RenderAsync(context);
     }
 
     protected virtual TemplateContext CreateScribanTemplateContext(
@@ -118,7 +128,10 @@ public class ScribanTemplateRenderingEngine : TemplateRenderingEngineBase, ITran
         Dictionary<string, object> globalContext,
         object? model = null)
     {
-        var context = new TemplateContext();
+        var context = new TemplateContext
+        {
+            MemberFilter = IsMemberAllowed
+        };
 
         var scriptObject = new ScriptObject();
 
@@ -139,5 +152,10 @@ public class ScribanTemplateRenderingEngine : TemplateRenderingEngineBase, ITran
         context.PushCulture(System.Globalization.CultureInfo.CurrentCulture);
 
         return context;
+    }
+
+    protected virtual bool IsMemberAllowed(MemberInfo member)
+    {
+        return member is PropertyInfo;
     }
 }
