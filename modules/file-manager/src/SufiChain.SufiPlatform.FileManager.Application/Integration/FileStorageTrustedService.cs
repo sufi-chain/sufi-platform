@@ -211,7 +211,7 @@ public class FileStorageTrustedService : IFileStorageTrustedService, ITransientD
         var changed = false;
         if (!input.Name.IsNullOrWhiteSpace() && !string.Equals(folder.Name, input.Name!.Trim(), StringComparison.Ordinal))
         {
-            folder.Name = input.Name.Trim();
+            folder.Rename(input.Name.Trim(), folder.Path);
             changed = true;
         }
 
@@ -235,7 +235,7 @@ public class FileStorageTrustedService : IFileStorageTrustedService, ITransientD
 
         if (!input.Description.IsNullOrWhiteSpace() && !string.Equals(folder.Description, input.Description, StringComparison.Ordinal))
         {
-            folder.Description = input.Description;
+            folder.SetDisplayProperties(folder.Icon, folder.Color, input.Description);
             changed = true;
         }
 

@@ -182,10 +182,10 @@ public class HelpDeskAttachmentFolderDataSeedContributor : IDataSeedContributor,
         }
         else
         {
-            dedicated.ParentId = root.Id;
-            dedicated.StructureKey = HelpDeskConsts.AttachmentStructureKey;
-            dedicated.Type = FolderType.Custom;
-            dedicated.Name = displayNameKey;
+            dedicated.MoveTo(root.Id, dedicated.Path);
+            dedicated.SetStructureKey(HelpDeskConsts.AttachmentStructureKey);
+            dedicated.MarkAsCustom();
+            dedicated.Rename(displayNameKey, dedicated.Path);
             dedicated.SetDisplayProperties("folder", null, descriptionKey);
             await _fileFolderRepository.UpdateAsync(dedicated, autoSave: true);
         }
@@ -212,9 +212,9 @@ public class HelpDeskAttachmentFolderDataSeedContributor : IDataSeedContributor,
         var descendants = await _fileFolderRepository.GetDescendantsAsync(legacy.Id);
         var oldPath = legacy.Path;
         legacy.MoveTo(root.Id, path);
-        legacy.StructureKey = HelpDeskConsts.AttachmentStructureKey;
-        legacy.Type = FolderType.Custom;
-        legacy.Name = displayNameKey;
+        legacy.MarkAsCustom();
+        legacy.SetStructureKey(HelpDeskConsts.AttachmentStructureKey);
+        legacy.Rename(displayNameKey, path);
         legacy.SetDisplayProperties("folder", null, descriptionKey);
         await _fileFolderRepository.UpdateAsync(legacy, autoSave: true);
 
@@ -226,8 +226,8 @@ public class HelpDeskAttachmentFolderDataSeedContributor : IDataSeedContributor,
                 continue;
             }
 
-            descendant.Path = path + descendant.Path[oldPath.Length..];
-            descendant.StructureKey = HelpDeskConsts.AttachmentStructureKey;
+            descendant.SetPath(path + descendant.Path[oldPath.Length..]);
+            descendant.SetStructureKey(HelpDeskConsts.AttachmentStructureKey);
             await _fileFolderRepository.UpdateAsync(descendant, autoSave: true);
         }
 

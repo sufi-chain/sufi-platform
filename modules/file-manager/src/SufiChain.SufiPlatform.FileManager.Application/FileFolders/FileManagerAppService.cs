@@ -786,7 +786,7 @@ public class FileManagerAppService : SufiApplicationService, IFileManagerAppServ
         foreach (var descendant in descendants2.Where(d => d.Id != folderId))
         {
             var updatedPath = newPath + descendant.Path.Substring(oldPath.Length);
-            descendant.Path = updatedPath;
+            descendant.SetPath(updatedPath);
             await _folderRepository.UpdateAsync(descendant);
         }
 

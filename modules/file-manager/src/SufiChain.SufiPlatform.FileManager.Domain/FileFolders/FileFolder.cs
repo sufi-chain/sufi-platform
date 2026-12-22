@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Volo.Abp;
 using Volo.Abp.Domain.Entities.Auditing;
 using Volo.Abp.MultiTenancy;
 
@@ -14,77 +15,77 @@ public class FileFolder : FullAuditedAggregateRoot<Guid>, IMultiTenant
     /// <summary>
     /// Tenant ID for multi-tenancy support
     /// </summary>
-    public Guid? TenantId { get; set; }
+    public Guid? TenantId { get; protected set; }
 
     /// <summary>
     /// Display name of the folder
     /// </summary>
-    public string Name { get; set; } = default!;
+    public string Name { get; protected set; } = default!;
 
     /// <summary>
     /// Full path in the folder hierarchy (e.g., "tenant-guid/custom/my-folder/subfolder")
     /// </summary>
-    public string Path { get; set; } = default!;
+    public string Path { get; protected set; } = default!;
 
     /// <summary>
     /// Parent folder ID (null for root folders)
     /// </summary>
-    public Guid? ParentId { get; set; }
+    public Guid? ParentId { get; protected set; }
 
     /// <summary>
     /// Type of folder (System, Structure, Custom)
     /// </summary>
-    public FolderType Type { get; set; }
+    public FolderType Type { get; protected set; }
 
     /// <summary>
     /// Associated FileStructure key for Structure folders
     /// </summary>
-    public string? StructureKey { get; set; }
+    public string? StructureKey { get; protected set; }
 
     /// <summary>
     /// Icon identifier for UI display
     /// </summary>
-    public string? Icon { get; set; }
+    public string? Icon { get; protected set; }
 
     /// <summary>
     /// Color code for UI display (hex or named color)
     /// </summary>
-    public string? Color { get; set; }
+    public string? Color { get; protected set; }
 
     /// <summary>
     /// Sort order within parent folder
     /// </summary>
-    public int SortOrder { get; set; }
+    public int SortOrder { get; protected set; }
 
     /// <summary>
     /// Whether the folder is shared with other tenants
     /// </summary>
-    public bool IsShared { get; set; }
+    public bool IsShared { get; protected set; }
 
     /// <summary>
     /// JSON array of tenant IDs this folder is shared with
     /// </summary>
-    public string? SharedWithTenants { get; set; }
+    public string? SharedWithTenants { get; protected set; }
 
     /// <summary>
     /// Optional description of the folder
     /// </summary>
-    public string? Description { get; set; }
+    public string? Description { get; protected set; }
 
     /// <summary>
     /// Navigation property for parent folder
     /// </summary>
-    public virtual FileFolder? Parent { get; set; }
+    public virtual FileFolder? Parent { get; protected set; }
 
     /// <summary>
     /// Navigation property for child folders
     /// </summary>
-    public virtual ICollection<FileFolder> Children { get; set; } = new List<FileFolder>();
+    public virtual ICollection<FileFolder> Children { get; protected set; } = new List<FileFolder>();
 
     /// <summary>
     /// Navigation property for folder permissions
     /// </summary>
-    public virtual ICollection<FolderPermission> Permissions { get; set; } = new List<FolderPermission>();
+    public virtual ICollection<FolderPermission> Permissions { get; protected set; } = new List<FolderPermission>();
 
     protected FileFolder()
     {
@@ -100,8 +101,8 @@ public class FileFolder : FullAuditedAggregateRoot<Guid>, IMultiTenant
         string? structureKey = null) : base(id)
     {
         TenantId = tenantId;
-        Name = name;
-        Path = path;
+        Name = Check.NotNullOrWhiteSpace(name, nameof(name));
+        Path = Check.NotNullOrWhiteSpace(path, nameof(path));
         Type = type;
         ParentId = parentId;
         StructureKey = structureKey;
@@ -124,8 +125,8 @@ public class FileFolder : FullAuditedAggregateRoot<Guid>, IMultiTenant
     /// </summary>
     public void Rename(string newName, string newPath)
     {
-        Name = newName;
-        Path = newPath;
+        Name = Check.NotNullOrWhiteSpace(newName, nameof(newName));
+        Path = Check.NotNullOrWhiteSpace(newPath, nameof(newPath));
     }
 
     /// <summary>
@@ -134,7 +135,42 @@ public class FileFolder : FullAuditedAggregateRoot<Guid>, IMultiTenant
     public void MoveTo(Guid? newParentId, string newPath)
     {
         ParentId = newParentId;
-        Path = newPath;
+        Path = Check.NotNullOrWhiteSpace(newPath, nameof(newPath));
+    }
+
+    /// <summary>
+    /// Replace the stored path after a parent rename or move.
+    /// </summary>
+    public void SetPath(string path)
+    {
+        Path = Check.NotNullOrWhiteSpace(path, nameof(path));
+    }
+
+    /// <summary>
+    /// Bind the folder to a file-structure key.
+    /// </summary>
+    public void SetStructureKey(string? structureKey)
+    {
+        StructureKey = structureKey;
+    }
+
+    /// <summary>
+    /// Convert an existing folder into a structure root.
+    /// </summary>
+    public void ConvertToStructureRoot(string name, string structureKey)
+    {
+        Type = FolderType.Structure;
+        StructureKey = Check.NotNullOrWhiteSpace(structureKey, nameof(structureKey));
+        Name = Check.NotNullOrWhiteSpace(name, nameof(name));
+        ParentId = null;
+    }
+
+    /// <summary>
+    /// Mark the folder as a custom folder.
+    /// </summary>
+    public void MarkAsCustom()
+    {
+        Type = FolderType.Custom;
     }
 
     /// <summary>
@@ -143,8 +179,8 @@ public class FileFolder : FullAuditedAggregateRoot<Guid>, IMultiTenant
     public void ShareWith(List<Guid> tenantIds)
     {
         IsShared = tenantIds.Count > 0;
-        SharedWithTenants = tenantIds.Count > 0 
-            ? System.Text.Json.JsonSerializer.Serialize(tenantIds) 
+        SharedWithTenants = tenantIds.Count > 0
+            ? System.Text.Json.JsonSerializer.Serialize(tenantIds)
             : null;
     }
 
@@ -158,17 +194,17 @@ public class FileFolder : FullAuditedAggregateRoot<Guid>, IMultiTenant
             return new List<Guid>();
         }
 
-        return System.Text.Json.JsonSerializer.Deserialize<List<Guid>>(SharedWithTenants) 
+        return System.Text.Json.JsonSerializer.Deserialize<List<Guid>>(SharedWithTenants)
             ?? new List<Guid>();
     }
 
-   /// <summary>
-   /// Set the sort order for this folder
-   /// </summary>
-   public void SetSortOrder(int sortOrder)
-   {
-       SortOrder = sortOrder;
-   }
+    /// <summary>
+    /// Set the sort order for this folder
+    /// </summary>
+    public void SetSortOrder(int sortOrder)
+    {
+        SortOrder = sortOrder;
+    }
 
     /// <summary>
     /// Replaces all folder permissions with the given set.

@@ -361,10 +361,7 @@ public class FileStructureAppService :
         var existingFolder = await _folderRepository.FindByPathAsync(path, CurrentTenant.Id);
         if (existingFolder != null)
         {
-            existingFolder.Type = FolderType.Structure;
-            existingFolder.StructureKey = structure.Key;
-            existingFolder.Name = GetStructureRootName(structure);
-            existingFolder.ParentId = null;
+            existingFolder.ConvertToStructureRoot(GetStructureRootName(structure), structure.Key);
             existingFolder.SetDisplayProperties("folder", null, structure.Description);
             await _folderRepository.UpdateAsync(existingFolder, autoSave: true);
             return;

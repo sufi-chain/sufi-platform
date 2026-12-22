@@ -34,8 +34,8 @@ public class FolderListingGrantTests
     public async Task FolderTree_PublicStructure_SetsStructureIsPublicAccess()
     {
         var tree = SampleTree();
-        tree.Single(folder => folder.Path == "/open").StructureKey = "general";
-        tree.Single(folder => folder.Path == "/docs").StructureKey = "private-docs";
+        tree.Single(folder => folder.Path == "/open").SetStructureKey("general");
+        tree.Single(folder => folder.Path == "/docs").SetStructureKey("private-docs");
         var service = Service(tree, grantedRole: _roleId, permissions: FileManagerPermissions.FileItems.Default);
 
         var nodes = await service.GetTreeAsync();
@@ -157,10 +157,7 @@ public class FolderListingGrantTests
 
     private FileFolder Folder(string name, string path, Guid? parentId)
     {
-        return new FileFolder(Guid.NewGuid(), _tenantId, name, path, FolderType.Custom)
-        {
-            ParentId = parentId
-        };
+        return new FileFolder(Guid.NewGuid(), _tenantId, name, path, FolderType.Custom, parentId);
     }
 
     private FolderAppService Service(List<FileFolder> tree, Guid grantedRole, params string[] permissions)

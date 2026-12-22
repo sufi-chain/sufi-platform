@@ -150,10 +150,7 @@ public class FileStructureDataSeedContributor : IDataSeedContributor, ITransient
         var existingFolder = await _fileFolderRepository.FindByPathAsync(path, _currentTenant.Id);
         if (existingFolder != null)
         {
-            existingFolder.Type = FolderType.Structure;
-            existingFolder.StructureKey = structure.Key;
-            existingFolder.Name = GetStructureRootName(structure);
-            existingFolder.ParentId = null;
+            existingFolder.ConvertToStructureRoot(GetStructureRootName(structure), structure.Key);
             existingFolder.SetDisplayProperties("folder", null, structure.Description);
             await _fileFolderRepository.UpdateAsync(existingFolder, autoSave: true);
             return;

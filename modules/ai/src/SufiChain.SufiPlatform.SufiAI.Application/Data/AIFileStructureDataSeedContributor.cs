@@ -192,10 +192,7 @@ public class AIFileStructureDataSeedContributor : IDataSeedContributor, ITransie
         var existingFolder = await _fileFolderRepository.FindByPathAsync(path, _currentTenant.Id);
         if (existingFolder != null)
         {
-            existingFolder.Type = FolderType.Structure;
-            existingFolder.StructureKey = structure.Key;
-            existingFolder.Name = structure.DisplayName;
-            existingFolder.ParentId = null;
+            existingFolder.ConvertToStructureRoot(structure.DisplayName, structure.Key);
             existingFolder.SetDisplayProperties("folder", null, structure.Description);
             await _fileFolderRepository.UpdateAsync(existingFolder, autoSave: true);
             return;
