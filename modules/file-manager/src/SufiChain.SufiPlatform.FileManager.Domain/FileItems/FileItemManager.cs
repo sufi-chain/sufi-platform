@@ -118,8 +118,8 @@ public class FileItemManager : DomainService
         var oldDirectoryPath = ExtractDirectoryPath(oldBlobName);
 
         // Update file item
-        fileItem.Name = newName;
-        fileItem.BlobName = newBlobName;
+        fileItem.Rename(newName);
+        fileItem.SetBlobName(newBlobName);
 
         await _fileItemRepository.UpdateAsync(fileItem, autoSave: true);
 

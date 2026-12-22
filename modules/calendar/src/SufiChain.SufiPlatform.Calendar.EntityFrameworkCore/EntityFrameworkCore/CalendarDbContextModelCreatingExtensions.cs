@@ -165,6 +165,7 @@ public static class CalendarDbContextModelCreatingExtensions
             b.Property(x => x.Offset)
                 .HasConversion(value => value.Ticks, ticks => TimeSpan.FromTicks(ticks))
                 .HasColumnType("bigint");
+            b.Property(x => x.SkipReason).HasMaxLength(EventConsts.MaxSkipReasonLength);
             b.HasIndex(x => x.EventId);
             b.HasIndex(x => x.AttendeeId);
             b.HasIndex(x => x.SentAtUtc);

@@ -71,7 +71,7 @@ public class HelpDeskProjectAppService : SufiApplicationService, IHelpDeskProjec
         }
         if (input.IsKnowledgeBasePublic.HasValue)
         {
-            query = query.Where(x => x.GetIsKnowledgeBasePublic() == input.IsKnowledgeBasePublic.Value);
+            query = query.Where(x => x.IsKnowledgeBasePublic == input.IsKnowledgeBasePublic.Value);
         }
         var scope = await HelpDeskProjectAccessLookup.GetScopeAsync(LazyServiceProvider);
         query = query.Where(x => scope.Allows(x.Id));

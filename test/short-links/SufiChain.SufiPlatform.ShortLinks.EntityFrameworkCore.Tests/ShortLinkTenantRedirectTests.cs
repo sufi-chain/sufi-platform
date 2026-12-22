@@ -53,6 +53,24 @@ public class ShortLinkTenantRedirectTests : AbpIntegratedTest<ShortLinkTenantRed
         (await ClickCountAsync(ShortLinkTenantRedirectTestModule.HostDbTenantId, hostCode)).ShouldBe(1);
     }
 
+    [Fact]
+    public async Task Shared_database_tenants_can_reuse_the_same_short_code()
+    {
+        await EnsureSchemaAsync(ShortLinkTenantRedirectTestModule.HostDbTenantId);
+        await EnsureSchemaAsync(ShortLinkTenantRedirectTestModule.SharedDbTenantId);
+
+        await InsertAsync(ShortLinkTenantRedirectTestModule.HostDbTenantId, "shared1", "https://demo.example/a");
+        await InsertAsync(ShortLinkTenantRedirectTestModule.SharedDbTenantId, "shared1", "https://other.example/b");
+
+        var hostRedirect = await RedirectAsync(ShortLinkTenantRedirectTestModule.HostDbTenantId, "shared1");
+        hostRedirect.ShouldNotBeNull();
+        hostRedirect!.Destination.ShouldBe("https://demo.example/a");
+
+        var sharedRedirect = await RedirectAsync(ShortLinkTenantRedirectTestModule.SharedDbTenantId, "shared1");
+        sharedRedirect.ShouldNotBeNull();
+        sharedRedirect!.Destination.ShouldBe("https://other.example/b");
+    }
+
     private async Task EnsureSchemaAsync(Guid tenantId)
     {
         var current = GetRequiredService<ICurrentTenant>();
@@ -74,10 +92,7 @@ public class ShortLinkTenantRedirectTests : AbpIntegratedTest<ShortLinkTenantRed
         using (current.Change(tenantId))
         using (var unit = uow.Begin(requiresNew: true, isTransactional: false))
         {
-            var link = new ShortUrl(Guid.NewGuid(), code, destination, "Manual")
-            {
-                TenantId = tenantId
-            };
+            var link = new ShortUrl(Guid.NewGuid(), code, destination, "Manual", tenantId: tenantId);
             await GetRequiredService<IShortUrlRepository>().InsertAsync(link, autoSave: true);
             await unit.CompleteAsync();
         }
@@ -121,6 +136,7 @@ public class ShortLinkTenantRedirectTestModule : AbpModule
 {
     public static readonly Guid HostDbTenantId = Guid.Parse("11111111-1111-1111-1111-111111111111");
     public static readonly Guid SeparateDbTenantId = Guid.Parse("22222222-2222-2222-2222-222222222222");
+    public static readonly Guid SharedDbTenantId = Guid.Parse("33333333-3333-3333-3333-333333333333");
 
     private static readonly string Root = Path.Combine(Path.GetTempPath(), "sufi-short-links-" + Guid.NewGuid().ToString("N"));
     private static readonly string HostFile = Path.Combine(Root, "host.db");
@@ -155,6 +171,10 @@ public class ShortLinkTenantRedirectTestModule : AbpModule
                 {
                     [ConnectionStrings.DefaultConnectionStringName] = separateConnection
                 }
+            },
+            [SharedDbTenantId] = new TenantConfiguration(SharedDbTenantId, "shareddb")
+            {
+                ConnectionStrings = new ConnectionStrings()
             }
         };
         context.Services.AddTransient<ISufiShortLinksDbContext>(sp => sp.GetRequiredService<ShortLinksDbContext>());

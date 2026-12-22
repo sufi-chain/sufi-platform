@@ -192,6 +192,7 @@ public class PermissionAppService : SufiApplicationService, IPermissionAppServic
 
     public virtual async Task<GetResourcePermissionListResultDto> GetResourceAsync(string resourceName, string resourceKey)
     {
+        await CheckAnyProviderPolicyAsync();
         var resourcePermissionGrants = await ResourcePermissionManager.GetAllGroupAsync(resourceName, resourceKey);
         return new GetResourcePermissionListResultDto
         {
@@ -212,6 +213,7 @@ public class PermissionAppService : SufiApplicationService, IPermissionAppServic
 
     public virtual async Task<GetResourcePermissionWithProviderListResultDto> GetResourceByProviderAsync(string resourceName, string resourceKey, string providerName, string providerKey)
     {
+        await CheckProviderPolicyAsync(providerName);
         var grants = await ResourcePermissionManager.GetAllAsync(resourceName, resourceKey, providerName, providerKey);
         return new GetResourcePermissionWithProviderListResultDto
         {
@@ -227,15 +229,17 @@ public class PermissionAppService : SufiApplicationService, IPermissionAppServic
 
     public virtual async Task UpdateResourceAsync(string resourceName, string resourceKey, UpdateResourcePermissionsDto input)
     {
+        await CheckProviderPolicyAsync(input.ProviderName);
         foreach (var permissionName in input.Permissions ?? new List<string>())
         {
             await ResourcePermissionManager.SetAsync(permissionName, resourceName, resourceKey, input.ProviderName, input.ProviderKey, true);
         }
     }
 
-    public virtual Task DeleteResourceAsync(string resourceName, string resourceKey, string providerName, string providerKey)
+    public virtual async Task DeleteResourceAsync(string resourceName, string resourceKey, string providerName, string providerKey)
     {
-        return ResourcePermissionManager.DeleteAsync(resourceName, resourceKey, providerName, providerKey);
+        await CheckProviderPolicyAsync(providerName);
+        await ResourcePermissionManager.DeleteAsync(resourceName, resourceKey, providerName, providerKey);
     }
 
     protected virtual async Task CheckProviderPolicyAsync(string providerName)
@@ -246,5 +250,25 @@ public class PermissionAppService : SufiApplicationService, IPermissionAppServic
         }
 
         await CheckPolicyAsync(policyName);
+    }
+
+    protected virtual async Task CheckAnyProviderPolicyAsync()
+    {
+        foreach (var policyName in Options.ProviderPolicies.Values
+                     .Where(value => !string.IsNullOrWhiteSpace(value))
+                     .Distinct(StringComparer.Ordinal))
+        {
+            try
+            {
+                await CheckPolicyAsync(policyName);
+                return;
+            }
+            catch (Volo.Abp.Authorization.AbpAuthorizationException)
+            {
+            }
+        }
+
+        throw new Volo.Abp.Authorization.AbpAuthorizationException(
+            "No permission-management policy is granted for resource permission lookup.");
     }
 }

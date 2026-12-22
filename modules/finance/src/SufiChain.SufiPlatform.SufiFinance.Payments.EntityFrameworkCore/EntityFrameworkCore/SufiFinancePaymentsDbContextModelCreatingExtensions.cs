@@ -164,7 +164,7 @@ public static class SufiFinancePaymentsDbContextModelCreatingExtensions
                 .HasMaxLength(PaymentReconciliationRun.ReportDayLength);
             entity.Property(run => run.FailureReason)
                 .HasMaxLength(SufiFinancePaymentsConsts.FailureReasonLength);
-            entity.HasIndex(run => new { run.GatewayConfigId, run.ReportDay }).IsUnique();
+            entity.HasIndex(run => new { run.TenantId, run.GatewayConfigId, run.ReportDay }).IsUnique();
             entity.HasMany(run => run.Items)
                 .WithOne()
                 .HasForeignKey(item => item.RunId)

@@ -49,7 +49,7 @@ public class KBProjectAppService : SufiApplicationService, IKBProjectAppService
     public virtual async Task<KBPublicProjectDto> GetDefaultPublicAsync()
     {
         var project = (await _helpDeskProjectRepository.GetActiveListAsync())
-            .Where(x => x.GetIsKnowledgeBasePublic())
+            .Where(x => x.IsKnowledgeBasePublic)
             .OrderBy(x => x.Name)
             .FirstOrDefault();
 

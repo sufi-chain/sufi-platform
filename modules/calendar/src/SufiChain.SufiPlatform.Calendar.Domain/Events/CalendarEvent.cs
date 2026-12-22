@@ -220,8 +220,7 @@ public class CalendarEvent : FullAuditedAggregateRoot<Guid>, IMultiTenant
 
     public virtual void MarkReminderSkipped(EventReminder reminder, DateTime skippedAtUtc, string reason)
     {
-        reminder.MarkSkipped(skippedAtUtc);
-        this.SetProperty(CalendarReminderSkip.Key(reminder.Id), reason);
+        reminder.MarkSkipped(skippedAtUtc, reason);
     }
 
     public virtual void SetRecurrence(Guid recurrenceRuleId, string rule)

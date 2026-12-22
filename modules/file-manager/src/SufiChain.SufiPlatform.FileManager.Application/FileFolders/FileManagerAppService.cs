@@ -675,7 +675,7 @@ public class FileManagerAppService : SufiApplicationService, IFileManagerAppServ
     private async Task MoveFileToFolderAsync(Guid fileId, Guid? targetFolderId)
     {
         var file = await _fileItemRepository.GetAsync(fileId);
-        file.FolderId = targetFolderId;
+        file.PlaceInFolder(targetFolderId);
         await _fileItemRepository.UpdateAsync(file, autoSave: true);
     }
 
@@ -736,18 +736,8 @@ public class FileManagerAppService : SufiApplicationService, IFileManagerAppServ
             sourceFile.MimeType,
             sourceFile.Size,
             sourceFile.FileType,
-            sourceFile.StructureKey)
-        {
-            FolderId = targetFolderId,
-            Width = sourceFile.Width,
-            Height = sourceFile.Height,
-            Duration = sourceFile.Duration,
-            ThumbnailBlobName = newThumbnailBlobName,
-            Alt = sourceFile.Alt,
-            Tags = new List<string>(sourceFile.Tags),
-            IsProcessed = sourceFile.IsProcessed,
-            IsTemp = false
-        };
+            sourceFile.StructureKey);
+        newFile.CopyPlacementFrom(sourceFile, targetFolderId, newThumbnailBlobName);
         newFile.SetStorageProvider(writeContainer.StorageProvider);
 
         await _fileItemRepository.InsertAsync(newFile, autoSave: true);

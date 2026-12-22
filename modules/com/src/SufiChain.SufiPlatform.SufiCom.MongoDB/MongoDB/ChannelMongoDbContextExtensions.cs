@@ -27,9 +27,10 @@ public static class ChannelMongoDbContextExtensions
                 indexes.CreateOne(
                     new CreateIndexModel<BsonDocument>(
                         Builders<BsonDocument>.IndexKeys
+                            .Ascending("TenantId")
                             .Ascending("Connectors.ConnectorType")
                             .Ascending("Connectors.ExternalAccountKey"),
-                        new CreateIndexOptions { Name = "IX_Channel_ConnectorAccount", Background = true, Unique = true }));
+                        new CreateIndexOptions { Name = "IX_Channel_Tenant_ConnectorAccount", Background = true, Unique = true }));
             });
         });
 

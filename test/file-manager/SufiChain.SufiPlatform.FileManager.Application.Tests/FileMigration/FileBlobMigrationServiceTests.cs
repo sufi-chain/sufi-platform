@@ -104,7 +104,7 @@ public class FileBlobMigrationServiceTests
             3,
             FileType.Image,
             "docs");
-        item.IsTemp = false;
+        item.Confirm();
         item.SetStorageProvider(provider);
         return item;
     }

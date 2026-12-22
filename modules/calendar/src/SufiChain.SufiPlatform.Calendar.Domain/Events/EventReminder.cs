@@ -15,6 +15,8 @@ public class EventReminder : Entity<Guid>
 
     public virtual DateTime? SentAtUtc { get; private set; }
 
+    public virtual string? SkipReason { get; private set; }
+
     protected EventReminder()
     {
     }
@@ -45,15 +47,17 @@ public class EventReminder : Entity<Guid>
 
     /// <summary>
     /// Consumes a reminder that will not be delivered. <see cref="SentAtUtc"/> is set so the
-    /// unsent query stops reloading the event. The skip reason is stored on the parent event.
+    /// unsent query stops reloading the event.
     /// </summary>
-    public virtual void MarkSkipped(DateTime skippedAtUtc)
+    public virtual void MarkSkipped(DateTime skippedAtUtc, string reason)
     {
         SentAtUtc = DateTime.SpecifyKind(skippedAtUtc, DateTimeKind.Utc);
+        SkipReason = Check.NotNullOrWhiteSpace(reason, nameof(reason), EventConsts.MaxSkipReasonLength);
     }
 
     public virtual void ResetDispatch()
     {
         SentAtUtc = null;
+        SkipReason = null;
     }
 }

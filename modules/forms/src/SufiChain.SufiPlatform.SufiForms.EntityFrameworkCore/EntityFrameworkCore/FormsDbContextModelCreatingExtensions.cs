@@ -86,7 +86,7 @@ public static class FormsDbContextModelCreatingExtensions
             b.Property(x => x.DisplayName).IsRequired().HasMaxLength(SufiFormsConsts.MaxDisplayNameLength);
             b.Property(x => x.Description).HasMaxLength(SufiFormsConsts.MaxDescriptionLength);
             b.Property(x => x.TagScope).IsRequired().HasMaxLength(SufiFormsConsts.MaxTagScopeLength);
-            b.Ignore(x => x.AllowAnonymousPublic);
+            b.Property(x => x.AllowAnonymousPublic).IsRequired();
             b.HasIndex(x => new { x.TenantId, x.Key }).IsUnique();
             b.HasIndex(x => new { x.TenantId, x.PublishState, x.IsActive });
 

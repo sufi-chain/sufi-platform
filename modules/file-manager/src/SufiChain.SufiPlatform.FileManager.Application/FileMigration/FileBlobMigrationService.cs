@@ -56,10 +56,10 @@ public class FileBlobMigrationService : ITransientDependency
             throw new InvalidOperationException($"Destination blob was not verified: {item.BlobName}");
         }
 
-        item.StructureKey = destinationKey;
+        item.MoveToStructure(destinationKey);
         if (targetFolderId.HasValue || !sameStructure)
         {
-            item.FolderId = targetFolderId;
+            item.PlaceInFolder(targetFolderId);
         }
 
         item.SetStorageProvider(write.StorageProvider);

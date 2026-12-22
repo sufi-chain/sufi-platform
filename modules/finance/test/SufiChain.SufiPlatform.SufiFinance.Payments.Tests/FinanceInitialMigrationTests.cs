@@ -49,17 +49,20 @@ public class FinanceInitialMigrationTests
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir != null)
         {
-            var financeDir = Path.Combine(
-                dir.FullName,
-                "hosts",
-                "SufiChane.SufiPlatform",
-                "src",
-                "SufiChane.SufiPlatform.EntityFrameworkCore",
-                "Migrations",
-                "Finance");
-            if (Directory.Exists(financeDir))
+            foreach (var root in new[] { dir.FullName, Path.Combine(dir.FullName, "sufi-chain") })
             {
-                return financeDir;
+                var financeDir = Path.Combine(
+                    root,
+                    "hosts",
+                    "SufiChane.SufiPlatform",
+                    "src",
+                    "SufiChane.SufiPlatform.EntityFrameworkCore",
+                    "Migrations",
+                    "Finance");
+                if (Directory.Exists(financeDir))
+                {
+                    return financeDir;
+                }
             }
 
             dir = dir.Parent;

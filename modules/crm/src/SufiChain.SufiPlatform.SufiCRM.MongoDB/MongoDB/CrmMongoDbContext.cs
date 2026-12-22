@@ -34,8 +34,8 @@ public class CrmMongoDbContext : AbpMongoDbContext, ICrmMongoDbContext, IContact
             b.ConfigureIndexes(indexes =>
             {
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
-                    Builders<BsonDocument>.IndexKeys.Ascending("UserIdentityId"),
-                    new CreateIndexOptions { Name = "IX_Contact_UserId", Background = true }));
+                    Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("UserIdentityId"),
+                    new CreateIndexOptions { Name = "IX_Contact_TenantId_UserId", Background = true }));
 
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("InvitationToken"),
@@ -56,11 +56,74 @@ public class CrmMongoDbContext : AbpMongoDbContext, ICrmMongoDbContext, IContact
                     }));
             });
         });
-        modelBuilder.Entity<Company>(b => b.CollectionName = SufiCRMDbProperties.DbTablePrefix + "Companies");
-        modelBuilder.Entity<ContactCompanyLink>(b => b.CollectionName = SufiCRMDbProperties.DbTablePrefix + "ContactCompanyLinks");
-        modelBuilder.Entity<Pipeline>(b => b.CollectionName = SufiCRMDbProperties.DbTablePrefix + "Pipelines");
-        modelBuilder.Entity<Stage>(b => b.CollectionName = SufiCRMDbProperties.DbTablePrefix + "Stages");
-        modelBuilder.Entity<Deal>(b => b.CollectionName = SufiCRMDbProperties.DbTablePrefix + "Deals");
-        modelBuilder.Entity<Activity>(b => b.CollectionName = SufiCRMDbProperties.DbTablePrefix + "Activities");
+        modelBuilder.Entity<Company>(b =>
+        {
+            b.CollectionName = SufiCRMDbProperties.DbTablePrefix + "Companies";
+            b.ConfigureIndexes(indexes =>
+            {
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("Name"),
+                    new CreateIndexOptions { Name = "IX_Company_TenantId_Name", Background = true }));
+            });
+        });
+        modelBuilder.Entity<ContactCompanyLink>(b =>
+        {
+            b.CollectionName = SufiCRMDbProperties.DbTablePrefix + "ContactCompanyLinks";
+            b.ConfigureIndexes(indexes =>
+            {
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("ContactId").Ascending("CompanyId"),
+                    new CreateIndexOptions { Name = "IX_ContactCompanyLink_TenantId_ContactId_CompanyId", Unique = true, Background = true }));
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("CompanyId"),
+                    new CreateIndexOptions { Name = "IX_ContactCompanyLink_TenantId_CompanyId", Background = true }));
+            });
+        });
+        modelBuilder.Entity<Pipeline>(b =>
+        {
+            b.CollectionName = SufiCRMDbProperties.DbTablePrefix + "Pipelines";
+            b.ConfigureIndexes(indexes =>
+            {
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("IsDefault"),
+                    new CreateIndexOptions { Name = "IX_Pipeline_TenantId_IsDefault", Background = true }));
+            });
+        });
+        modelBuilder.Entity<Stage>(b =>
+        {
+            b.CollectionName = SufiCRMDbProperties.DbTablePrefix + "Stages";
+            b.ConfigureIndexes(indexes =>
+            {
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("PipelineId").Ascending("SortOrder"),
+                    new CreateIndexOptions { Name = "IX_Stage_TenantId_PipelineId_SortOrder", Background = true }));
+            });
+        });
+        modelBuilder.Entity<Deal>(b =>
+        {
+            b.CollectionName = SufiCRMDbProperties.DbTablePrefix + "Deals";
+            b.ConfigureIndexes(indexes =>
+            {
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("PipelineId").Ascending("StageId"),
+                    new CreateIndexOptions { Name = "IX_Deal_TenantId_PipelineId_StageId", Background = true }));
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("CompanyId"),
+                    new CreateIndexOptions { Name = "IX_Deal_TenantId_CompanyId", Background = true }));
+            });
+        });
+        modelBuilder.Entity<Activity>(b =>
+        {
+            b.CollectionName = SufiCRMDbProperties.DbTablePrefix + "Activities";
+            b.ConfigureIndexes(indexes =>
+            {
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("DealId").Ascending("OccurredAt"),
+                    new CreateIndexOptions { Name = "IX_Activity_TenantId_DealId_OccurredAt", Background = true }));
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("CompanyId").Ascending("OccurredAt"),
+                    new CreateIndexOptions { Name = "IX_Activity_TenantId_CompanyId_OccurredAt", Background = true }));
+            });
+        });
     }
 }

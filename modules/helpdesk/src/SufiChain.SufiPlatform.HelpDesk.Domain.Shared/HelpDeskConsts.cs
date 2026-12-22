@@ -13,14 +13,11 @@ public static class HelpDeskConsts
     public const string DefaultTicketNumberPrefix = "HD-";
     public const int MaxLanguageCodeLength = 16;
     public const int MaxLanguageDisplayNameLength = 64;
+    public const int MaxLanguagesJsonLength = 4000;
     public const int MaxWorkspaceNameLength = 128;
 
     public const string ProjectDefaultLanguagePropertyName = "DefaultLanguage";
     public const string ProjectLanguagesPropertyName = "Languages";
-
-    /// <summary>
-    /// ExtraProperties key for whether anonymous visitors can open this project's knowledge base.
-    /// </summary>
     public const string ProjectIsKnowledgeBasePublicPropertyName = "IsKnowledgeBasePublic";
 
     /// <summary>

@@ -267,7 +267,7 @@ public class FileItemDownloadAccessTests
         fixture.CurrentUser.IsAuthenticated.Returns(false);
         var fileId = Guid.NewGuid();
         var item = fixture.AddFile(fileId, null, "cms-public", isPublic: true, mimeType: "   ", originalName: "clip.mp4");
-        item.ThumbnailBlobName = "thumb.webp";
+        item.SetThumbnail("thumb.webp");
 
         var stream = await fixture.Service.GetStreamContentAsync(fileId, token: null);
         var thumbnail = await fixture.Service.GetThumbnailContentAsync(fileId, token: null);
@@ -378,13 +378,11 @@ public class FileItemDownloadAccessTests
                 string.IsNullOrWhiteSpace(mimeType) ? "application/octet-stream" : mimeType,
                 3,
                 FileType.Document,
-                structureKey)
-            {
-                FolderId = folderId
-            };
+                structureKey);
+            item.PlaceInFolder(folderId);
             if (mimeType == null || string.IsNullOrWhiteSpace(mimeType))
             {
-                item.MimeType = mimeType!;
+                item.SetMimeType(mimeType!);
             }
 
             Repository.FindAsync(id, Arg.Any<CancellationToken>()).Returns(item);

@@ -19,7 +19,7 @@ public static class ChannelModelCreatingExtensions
             b.Property(x => x.ChannelId).IsRequired();
             b.Property(x => x.ConnectorType).IsRequired();
             b.Property(x => x.ExternalAccountKey).IsRequired().HasMaxLength(ChannelConsts.MaxExternalAccountKeyLength);
-            b.HasIndex(x => new { x.ConnectorType, x.ExternalAccountKey }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.ConnectorType, x.ExternalAccountKey }).IsUnique();
             b.HasIndex(x => x.ChannelId);
         });
 

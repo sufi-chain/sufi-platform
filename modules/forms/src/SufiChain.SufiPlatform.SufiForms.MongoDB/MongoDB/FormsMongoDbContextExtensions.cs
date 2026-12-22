@@ -1,3 +1,5 @@
+using MongoDB.Bson;
+using MongoDB.Driver;
 using SufiChain.SufiPlatform.SufiForms.Forms;
 using SufiChain.SufiPlatform.SufiForms.Jobs;
 using SufiChain.SufiPlatform.SufiForms.Records;
@@ -15,37 +17,97 @@ public static class FormsMongoDbContextExtensions
         builder.Entity<FormDefinition>(b =>
         {
             b.CollectionName = SufiFormsDbProperties.DbTablePrefix + "FormDefinitions";
+            b.ConfigureIndexes(indexes =>
+            {
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("Key"),
+                    new CreateIndexOptions { Name = "IX_FormDefinition_TenantId_Key", Unique = true, Background = true }));
+
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("PublishState").Ascending("IsActive"),
+                    new CreateIndexOptions { Name = "IX_FormDefinition_TenantId_PublishState_IsActive", Background = true }));
+            });
         });
 
         builder.Entity<FormRecord>(b =>
         {
             b.CollectionName = SufiFormsDbProperties.DbTablePrefix + "FormRecords";
-            // Indexes for MongoDB:
-            // db.SufiForms.FormRecords.createIndex({ tenantId:1, formKey:1, creationTime:-1 })
-            // db.SufiForms.FormRecords.createIndex({ tenantId:1, formKey:1, externalReference:1 })
-            // db.SufiForms.FormRecords.createIndex({ tenantId:1, workflowInstanceId:1 })
-            // db.SufiForms.FormRecords.createIndex({ tenantId:1, chatSessionId:1 })
-            // For indexable field queries add compound indexes on values.{fieldName} paths:
-            // db.SufiForms.FormRecords.createIndex({ tenantId:1, formKey:1, "values.someField":1 })
+            b.ConfigureIndexes(indexes =>
+            {
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("FormKey").Descending("CreationTime"),
+                    new CreateIndexOptions { Name = "IX_FormRecord_TenantId_FormKey_CreationTime", Background = true }));
+
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("FormKey").Ascending("ExternalReference"),
+                    new CreateIndexOptions { Name = "IX_FormRecord_TenantId_FormKey_ExternalReference", Background = true }));
+
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("WorkflowInstanceId"),
+                    new CreateIndexOptions { Name = "IX_FormRecord_TenantId_WorkflowInstanceId", Background = true }));
+
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("ChatSessionId"),
+                    new CreateIndexOptions { Name = "IX_FormRecord_TenantId_ChatSessionId", Background = true }));
+            });
         });
 
         builder.Entity<FormRecordIndex>(b =>
         {
             b.CollectionName = SufiFormsDbProperties.DbTablePrefix + "FormRecordIndexes";
-            // Indexes:
-            // db.SufiForms.FormRecordIndexes.createIndex({ tenantId:1, formKey:1, fieldName:1, textValue:1 })
-            // db.SufiForms.FormRecordIndexes.createIndex({ tenantId:1, formKey:1, fieldName:1, numericValue:1 })
-            // db.SufiForms.FormRecordIndexes.createIndex({ tenantId:1, formKey:1, fieldName:1, dateTimeValue:1 })
-            // db.SufiForms.FormRecordIndexes.createIndex({ tenantId:1, formKey:1, fieldName:1, guidValue:1 })
-            // db.SufiForms.FormRecordIndexes.createIndex({ formRecordId:1 })
+            b.ConfigureIndexes(indexes =>
+            {
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys
+                        .Ascending("TenantId")
+                        .Ascending("FormKey")
+                        .Ascending("FieldName")
+                        .Ascending("TextValue"),
+                    new CreateIndexOptions { Name = "IX_FormRecordIndex_TenantId_FormKey_FieldName_TextValue", Background = true }));
+
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys
+                        .Ascending("TenantId")
+                        .Ascending("FormKey")
+                        .Ascending("FieldName")
+                        .Ascending("NumericValue"),
+                    new CreateIndexOptions { Name = "IX_FormRecordIndex_TenantId_FormKey_FieldName_NumericValue", Background = true }));
+
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys
+                        .Ascending("TenantId")
+                        .Ascending("FormKey")
+                        .Ascending("FieldName")
+                        .Ascending("DateTimeValue"),
+                    new CreateIndexOptions { Name = "IX_FormRecordIndex_TenantId_FormKey_FieldName_DateTimeValue", Background = true }));
+
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys
+                        .Ascending("TenantId")
+                        .Ascending("FormKey")
+                        .Ascending("FieldName")
+                        .Ascending("GuidValue"),
+                    new CreateIndexOptions { Name = "IX_FormRecordIndex_TenantId_FormKey_FieldName_GuidValue", Background = true }));
+
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("FormRecordId"),
+                    new CreateIndexOptions { Name = "IX_FormRecordIndex_FormRecordId", Background = true }));
+            });
         });
 
         builder.Entity<FormDataJob>(b =>
         {
             b.CollectionName = SufiFormsDbProperties.DbTablePrefix + "FormDataJobs";
-            // Indexes:
-            // db.SufiForms.FormDataJobs.createIndex({ tenantId:1, formDefinitionId:1, status:1 })
-            // db.SufiForms.FormDataJobs.createIndex({ tenantId:1, requestedByUserId:1, creationTime:-1 })
+            b.ConfigureIndexes(indexes =>
+            {
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("FormDefinitionId").Ascending("Status"),
+                    new CreateIndexOptions { Name = "IX_FormDataJob_TenantId_FormDefinitionId_Status", Background = true }));
+
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("RequestedByUserId").Descending("CreationTime"),
+                    new CreateIndexOptions { Name = "IX_FormDataJob_TenantId_RequestedByUserId_CreationTime", Background = true }));
+            });
         });
     }
 }

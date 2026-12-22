@@ -39,6 +39,20 @@ public class Ticket : FullAuditedAggregateRoot<Guid>, IMultiTenant
     /// </summary>
     public string? LabelNames { get; protected set; }
 
+    public string? PaymentState { get; protected set; }
+    public Guid? PaymentInvoiceId { get; protected set; }
+    public string? PaymentExternalReference { get; protected set; }
+    public Guid? PaymentRequestId { get; protected set; }
+    public string? PaymentCurrencyCode { get; protected set; }
+    public Guid? DeferredPaidEventId { get; protected set; }
+    public Guid? DeferredPaidInvoiceId { get; protected set; }
+    public string? DeferredPaidReference { get; protected set; }
+    public decimal? DeferredPaidAmount { get; protected set; }
+    public string? DeferredPaidCurrency { get; protected set; }
+    public DateTime? DeferredPaidOccurredAt { get; protected set; }
+    public Guid? DeferredPaidPaymentRequestId { get; protected set; }
+    public string? DeferredRefundsJson { get; protected set; }
+
     private TicketWorkflow? _workflow;
     private TicketWorkflowStatus? _boundStatus;
     private readonly List<TicketStatusHistory> _pendingStatusHistory = new();
@@ -593,18 +607,11 @@ public class Ticket : FullAuditedAggregateRoot<Guid>, IMultiTenant
 
         var incomingInvoiceId = invoiceId.ToString("D");
         var paymentId = paymentRequestId?.ToString("D");
-        this.SetProperty(TicketPaymentProperties.State, TicketPaymentStates.Paid);
-        this.SetProperty(TicketPaymentProperties.InvoiceId, incomingInvoiceId);
-        this.SetProperty(TicketPaymentProperties.ExternalReference, externalReference);
-        this.SetProperty(TicketPaymentProperties.CurrencyCode, currencyCode);
-        if (paymentId is null)
-        {
-            this.RemoveProperty(TicketPaymentProperties.PaymentRequestId);
-        }
-        else
-        {
-            this.SetProperty(TicketPaymentProperties.PaymentRequestId, paymentId);
-        }
+        PaymentState = TicketPaymentStates.Paid;
+        PaymentInvoiceId = invoiceId;
+        PaymentExternalReference = externalReference;
+        PaymentCurrencyCode = currencyCode;
+        PaymentRequestId = paymentRequestId;
 
         var extra = new ExtraPropertyDictionary
         {
@@ -654,25 +661,18 @@ public class Ticket : FullAuditedAggregateRoot<Guid>, IMultiTenant
             return false;
         }
 
-        if (ReadGuid(TicketPaymentProperties.DeferredPaidEventId) == eventId)
+        if (DeferredPaidEventId == eventId)
         {
             return false;
         }
 
-        this.SetProperty(TicketPaymentProperties.DeferredPaidEventId, eventId.ToString("D"));
-        this.SetProperty(TicketPaymentProperties.DeferredPaidInvoiceId, invoiceId.ToString("D"));
-        this.SetProperty(TicketPaymentProperties.DeferredPaidReference, externalReference);
-        this.SetProperty(TicketPaymentProperties.DeferredPaidAmount, paidAmount.ToString(CultureInfo.InvariantCulture));
-        this.SetProperty(TicketPaymentProperties.DeferredPaidCurrency, currencyCode);
-        this.SetProperty(TicketPaymentProperties.DeferredPaidOccurredAt, occurredAt.ToString("o", CultureInfo.InvariantCulture));
-        if (paymentRequestId is Guid paymentId)
-        {
-            this.SetProperty(TicketPaymentProperties.DeferredPaidPaymentRequestId, paymentId.ToString("D"));
-        }
-        else
-        {
-            this.RemoveProperty(TicketPaymentProperties.DeferredPaidPaymentRequestId);
-        }
+        DeferredPaidEventId = eventId;
+        DeferredPaidInvoiceId = invoiceId;
+        DeferredPaidReference = externalReference;
+        DeferredPaidAmount = paidAmount;
+        DeferredPaidCurrency = currencyCode;
+        DeferredPaidOccurredAt = occurredAt;
+        DeferredPaidPaymentRequestId = paymentRequestId;
 
         return true;
     }
@@ -682,26 +682,17 @@ public class Ticket : FullAuditedAggregateRoot<Guid>, IMultiTenant
     /// </summary>
     public virtual bool TryApplyDeferredInvoicePaid(Guid invoiceId, string externalReference, string currencyCode, Guid? paymentRequestId)
     {
-        if (ReadGuid(TicketPaymentProperties.DeferredPaidEventId) is null)
+        if (DeferredPaidEventId is null)
         {
             return false;
         }
 
-        if (!DeferredMatches(
-                TicketPaymentProperties.DeferredPaidInvoiceId,
-                TicketPaymentProperties.DeferredPaidReference,
-                TicketPaymentProperties.DeferredPaidCurrency,
-                TicketPaymentProperties.DeferredPaidPaymentRequestId,
-                invoiceId,
-                externalReference,
-                currencyCode,
-                paymentRequestId))
+        if (!DeferredPaidMatches(invoiceId, externalReference, currencyCode, paymentRequestId))
         {
             return false;
         }
 
-        if (!decimal.TryParse(ReadExtra(TicketPaymentProperties.DeferredPaidAmount), NumberStyles.Number, CultureInfo.InvariantCulture, out var amount) ||
-            !DateTime.TryParse(ReadExtra(TicketPaymentProperties.DeferredPaidOccurredAt), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var occurredAt))
+        if (DeferredPaidAmount is not decimal amount || DeferredPaidOccurredAt is not DateTime occurredAt)
         {
             return false;
         }
@@ -709,7 +700,7 @@ public class Ticket : FullAuditedAggregateRoot<Guid>, IMultiTenant
         return TryMarkInvoicePaid(invoiceId, externalReference, amount, currencyCode, occurredAt, paymentRequestId);
     }
 
-    public virtual Guid? ReadDeferredPaidEventId() => ReadGuid(TicketPaymentProperties.DeferredPaidEventId);
+    public virtual Guid? ReadDeferredPaidEventId() => DeferredPaidEventId;
 
     /// <summary>
     /// Deferred paid event that is this invoice, reference, and payment.
@@ -722,20 +713,12 @@ public class Ticket : FullAuditedAggregateRoot<Guid>, IMultiTenant
         string currencyCode,
         Guid? paymentRequestId)
     {
-        if (ReadGuid(TicketPaymentProperties.DeferredPaidEventId) is not Guid eventId)
+        if (DeferredPaidEventId is not Guid eventId)
         {
             return null;
         }
 
-        return DeferredMatches(
-                TicketPaymentProperties.DeferredPaidInvoiceId,
-                TicketPaymentProperties.DeferredPaidReference,
-                TicketPaymentProperties.DeferredPaidCurrency,
-                TicketPaymentProperties.DeferredPaidPaymentRequestId,
-                invoiceId,
-                externalReference,
-                currencyCode,
-                paymentRequestId)
+        return DeferredPaidMatches(invoiceId, externalReference, currencyCode, paymentRequestId)
             ? eventId
             : null;
     }
@@ -862,14 +845,14 @@ public class Ticket : FullAuditedAggregateRoot<Guid>, IMultiTenant
         var invoiceText = invoiceId.ToString("D");
         var paymentText = paymentRequestId.ToString("D");
         if (!string.Equals(ReadInvoiceId(), invoiceText, StringComparison.Ordinal) ||
-            !SameTicketReference(ReadExtra(TicketPaymentProperties.ExternalReference), externalReference) ||
-            !string.Equals(ReadExtra(TicketPaymentProperties.PaymentRequestId), paymentText, StringComparison.Ordinal) ||
-            !string.Equals(ReadExtra(TicketPaymentProperties.CurrencyCode), currencyCode, StringComparison.OrdinalIgnoreCase))
+            !SameTicketReference(PaymentExternalReference, externalReference) ||
+            PaymentRequestId != paymentRequestId ||
+            !string.Equals(PaymentCurrencyCode, currencyCode, StringComparison.OrdinalIgnoreCase))
         {
             return false;
         }
 
-        this.SetProperty(TicketPaymentProperties.State, TicketPaymentStates.Refunded);
+        PaymentState = TicketPaymentStates.Refunded;
         AddEvent(TicketEventType.InvoiceRefunded, occurredAt, extraProperties: new ExtraPropertyDictionary
         {
             [TicketEventExtraPropertyKeys.InvoiceId] = invoiceText,
@@ -901,9 +884,9 @@ public class Ticket : FullAuditedAggregateRoot<Guid>, IMultiTenant
         }
 
         return string.Equals(ReadInvoiceId(), invoiceId.ToString("D"), StringComparison.Ordinal) &&
-               SameTicketReference(ReadExtra(TicketPaymentProperties.ExternalReference), externalReference) &&
-               string.Equals(ReadExtra(TicketPaymentProperties.CurrencyCode), currencyCode, StringComparison.OrdinalIgnoreCase) &&
-               ReadGuid(TicketPaymentProperties.PaymentRequestId) == paymentRequestId;
+               SameTicketReference(PaymentExternalReference, externalReference) &&
+               string.Equals(PaymentCurrencyCode, currencyCode, StringComparison.OrdinalIgnoreCase) &&
+               PaymentRequestId == paymentRequestId;
     }
 
     /// <summary>
@@ -921,29 +904,20 @@ public class Ticket : FullAuditedAggregateRoot<Guid>, IMultiTenant
         }
     }
 
-    public virtual string? ReadPaymentState() => ReadExtra(TicketPaymentProperties.State);
+    public virtual string? ReadPaymentState() => PaymentState;
 
-    public virtual string? ReadInvoiceId()
-    {
-        var raw = ReadExtra(TicketPaymentProperties.InvoiceId);
-        return Guid.TryParse(raw, out var invoiceId) ? invoiceId.ToString("D") : raw;
-    }
+    public virtual string? ReadInvoiceId() => PaymentInvoiceId?.ToString("D");
 
-    private bool DeferredMatches(
-        string invoiceKey,
-        string referenceKey,
-        string currencyKey,
-        string paymentKey,
+    private bool DeferredPaidMatches(
         Guid invoiceId,
         string externalReference,
         string currencyCode,
         Guid? paymentRequestId)
     {
-        var storedPayment = ReadGuid(paymentKey);
-        return ReadGuid(invoiceKey) == invoiceId &&
-               SameTicketReference(ReadExtra(referenceKey), externalReference) &&
-               string.Equals(ReadExtra(currencyKey), currencyCode, StringComparison.OrdinalIgnoreCase) &&
-               storedPayment == paymentRequestId;
+        return DeferredPaidInvoiceId == invoiceId &&
+               SameTicketReference(DeferredPaidReference, externalReference) &&
+               string.Equals(DeferredPaidCurrency, currencyCode, StringComparison.OrdinalIgnoreCase) &&
+               DeferredPaidPaymentRequestId == paymentRequestId;
     }
 
     private static bool SameTicketReference(string? left, string? right)
@@ -960,89 +934,28 @@ public class Ticket : FullAuditedAggregateRoot<Guid>, IMultiTenant
 
     private List<DeferredInvoiceRefund> ReadDeferredRefunds()
     {
-        var json = ReadExtra(TicketPaymentProperties.DeferredRefunds);
-        if (!string.IsNullOrWhiteSpace(json))
-        {
-            return JsonSerializer.Deserialize<List<DeferredInvoiceRefund>>(json) ?? new List<DeferredInvoiceRefund>();
-        }
-
-        var eventId = ReadGuid(TicketPaymentProperties.DeferredRefundEventId);
-        var invoiceId = ReadGuid(TicketPaymentProperties.DeferredRefundInvoiceId);
-        var reference = ReadExtra(TicketPaymentProperties.DeferredRefundReference);
-        var currency = ReadExtra(TicketPaymentProperties.DeferredRefundCurrency);
-        if (eventId is null ||
-            invoiceId is null ||
-            string.IsNullOrWhiteSpace(reference) ||
-            string.IsNullOrWhiteSpace(currency) ||
-            !decimal.TryParse(ReadExtra(TicketPaymentProperties.DeferredRefundAmount), NumberStyles.Number, CultureInfo.InvariantCulture, out var amount) ||
-            !DateTime.TryParse(ReadExtra(TicketPaymentProperties.DeferredRefundOccurredAt), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var occurredAt))
+        if (string.IsNullOrWhiteSpace(DeferredRefundsJson))
         {
             return new List<DeferredInvoiceRefund>();
         }
 
-        return
-        [
-            new DeferredInvoiceRefund
-            {
-                EventId = eventId.Value,
-                InvoiceId = invoiceId.Value,
-                Reference = reference,
-                PaymentRequestId = ReadGuid(TicketPaymentProperties.DeferredRefundPaymentRequestId),
-                Currency = currency,
-                Amount = amount,
-                OccurredAt = occurredAt
-            }
-        ];
+        return JsonSerializer.Deserialize<List<DeferredInvoiceRefund>>(DeferredRefundsJson) ?? new List<DeferredInvoiceRefund>();
     }
 
     private void WriteDeferredRefunds(List<DeferredInvoiceRefund> items)
     {
-        if (items.Count == 0)
-        {
-            this.RemoveProperty(TicketPaymentProperties.DeferredRefunds);
-        }
-        else
-        {
-            this.SetProperty(TicketPaymentProperties.DeferredRefunds, JsonSerializer.Serialize(items));
-        }
-
-        this.RemoveProperty(TicketPaymentProperties.DeferredRefundEventId);
-        this.RemoveProperty(TicketPaymentProperties.DeferredRefundInvoiceId);
-        this.RemoveProperty(TicketPaymentProperties.DeferredRefundReference);
-        this.RemoveProperty(TicketPaymentProperties.DeferredRefundAmount);
-        this.RemoveProperty(TicketPaymentProperties.DeferredRefundCurrency);
-        this.RemoveProperty(TicketPaymentProperties.DeferredRefundOccurredAt);
-        this.RemoveProperty(TicketPaymentProperties.DeferredRefundPaymentRequestId);
+        DeferredRefundsJson = items.Count == 0 ? null : JsonSerializer.Serialize(items);
     }
 
     private void ClearDeferredPaid()
     {
-        this.RemoveProperty(TicketPaymentProperties.DeferredPaidEventId);
-        this.RemoveProperty(TicketPaymentProperties.DeferredPaidInvoiceId);
-        this.RemoveProperty(TicketPaymentProperties.DeferredPaidReference);
-        this.RemoveProperty(TicketPaymentProperties.DeferredPaidAmount);
-        this.RemoveProperty(TicketPaymentProperties.DeferredPaidCurrency);
-        this.RemoveProperty(TicketPaymentProperties.DeferredPaidOccurredAt);
-        this.RemoveProperty(TicketPaymentProperties.DeferredPaidPaymentRequestId);
-    }
-
-    private Guid? ReadGuid(string key)
-    {
-        var raw = ReadExtra(key);
-        return Guid.TryParse(raw, out var value) && value != Guid.Empty ? value : null;
-    }
-
-    private string? ReadExtra(string key)
-    {
-        ExtraProperties.TryGetValue(key, out var value);
-        return value switch
-        {
-            null => null,
-            string text => text,
-            JsonElement element when element.ValueKind == JsonValueKind.String => element.GetString(),
-            JsonElement element => element.ToString(),
-            _ => Convert.ToString(value, CultureInfo.InvariantCulture)
-        };
+        DeferredPaidEventId = null;
+        DeferredPaidInvoiceId = null;
+        DeferredPaidReference = null;
+        DeferredPaidAmount = null;
+        DeferredPaidCurrency = null;
+        DeferredPaidOccurredAt = null;
+        DeferredPaidPaymentRequestId = null;
     }
 
     // ----- Comments -----
@@ -1099,7 +1012,7 @@ public class Ticket : FullAuditedAggregateRoot<Guid>, IMultiTenant
         Guid? actorUserId = null,
         ExtraPropertyDictionary? extraProperties = null)
     {
-        var evt = new TicketEvent(Guid.NewGuid(), Id, eventType, occurredAt, actorUserId, extraProperties);
+        var evt = new TicketEvent(Guid.NewGuid(), Id, eventType, occurredAt, actorUserId, extraProperties, TenantId);
         Events.Add(evt);
         return evt;
     }

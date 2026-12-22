@@ -30,7 +30,7 @@ public class PageListQueryTests
             root, "modules", "cms", "src",
             "SufiChain.SufiPlatform.SufiCMS.EntityFrameworkCore",
             "EntityFrameworkCore", "CmsDbContextModelCreatingExtensions.cs"));
-        model.ShouldContain("Needed index (no migration): (TenantId, LastModificationTime)");
+        model.ShouldContain("HasIndex(x => new { x.TenantId, x.LastModificationTime })");
     }
 
     private static string FindRepoRoot()

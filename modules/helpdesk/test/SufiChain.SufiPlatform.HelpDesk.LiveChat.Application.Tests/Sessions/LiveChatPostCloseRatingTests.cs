@@ -61,8 +61,8 @@ public class LiveChatPostCloseRatingTests
     [Fact]
     public void Migration_AddsVisitorRatingColumnsWithoutChangingExistingOnes()
     {
-        var migrations = Path.Combine(FindRepoRoot(), "hosts/SufiChane.SufiPlatform/src/SufiChane.SufiPlatform.EntityFrameworkCore/Migrations/HelpDesk");
-        var file = Directory.GetFiles(migrations, "*AddLiveChatVisitorRating.cs")
+        var migrations = FindHelpDeskMigrations();
+        var file = Directory.GetFiles(migrations, "*InitialHelpDesk.cs")
             .Single(path => !path.EndsWith(".Designer.cs", StringComparison.Ordinal));
         var source = File.ReadAllText(file);
         var up = source[..source.IndexOf("protected override void Down", StringComparison.Ordinal)];
@@ -101,19 +101,34 @@ public class LiveChatPostCloseRatingTests
         throw new InvalidOperationException("LiveChat module root was not found.");
     }
 
-    private static string FindRepoRoot()
+    private static string FindHelpDeskMigrations()
     {
         var dir = new DirectoryInfo(FindModuleRoot());
         while (dir != null)
         {
-            if (Directory.Exists(Path.Combine(dir.FullName, "hosts/SufiChane.SufiPlatform")))
+            foreach (var root in new[]
+                     {
+                         dir.FullName,
+                         Path.Combine(dir.FullName, "sufi-chain")
+                     })
             {
-                return dir.FullName;
+                var migrations = Path.Combine(
+                    root,
+                    "hosts",
+                    "SufiChane.SufiPlatform",
+                    "src",
+                    "SufiChane.SufiPlatform.EntityFrameworkCore",
+                    "Migrations",
+                    "HelpDesk");
+                if (Directory.Exists(migrations))
+                {
+                    return migrations;
+                }
             }
 
             dir = dir.Parent;
         }
 
-        throw new InvalidOperationException("Repository root was not found.");
+        throw new InvalidOperationException("HelpDesk migrations were not found.");
     }
 }

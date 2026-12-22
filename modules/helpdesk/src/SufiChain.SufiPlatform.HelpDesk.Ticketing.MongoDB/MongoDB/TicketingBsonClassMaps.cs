@@ -1,4 +1,3 @@
-using System.Reflection;
 using MongoDB.Bson.Serialization;
 using SufiChain.SufiPlatform.HelpDesk.Ticketing.Tickets;
 
@@ -6,8 +5,7 @@ namespace SufiChain.SufiPlatform.HelpDesk.Ticketing.MongoDB;
 
 /// <summary>
 /// Ticket comments and events are stored in their own collections. The ticket
-/// document must not embed them. <see cref="TicketEvent"/> redeclares
-/// <c>ExtraProperties</c>, which the driver refuses to automap.
+/// document must not embed them.
 /// </summary>
 public static class TicketingBsonClassMaps
 {
@@ -47,13 +45,6 @@ public static class TicketingBsonClassMaps
             {
                 map.AutoMap();
                 map.SetIgnoreExtraElements(true);
-                var shadowed = typeof(TicketEvent).GetProperty(
-                    nameof(TicketEvent.ExtraProperties),
-                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly);
-                if (shadowed != null)
-                {
-                    map.UnmapMember(shadowed);
-                }
             });
         }
     }

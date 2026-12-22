@@ -5,7 +5,6 @@ using Volo.Abp.Data;
 using Volo.Abp.Domain.Entities.Auditing;
 using Volo.Abp.MultiTenancy;
 
-using Volo.Abp.ObjectExtending;
 namespace SufiChain.SufiPlatform.SufiCom.Communication.Entities;
 
 /// <summary>
@@ -13,8 +12,6 @@ namespace SufiChain.SufiPlatform.SufiCom.Communication.Entities;
 /// </summary>
 public class ChannelMessageAudit : CreationAuditedAggregateRoot<Guid>, IMultiTenant, IHasExtraProperties
 {
-    public new ExtraPropertyDictionary ExtraProperties { get; protected set; } = new();
-
     public Guid? TenantId { get; protected set; }
 
     public Guid NotificationId { get; protected set; }

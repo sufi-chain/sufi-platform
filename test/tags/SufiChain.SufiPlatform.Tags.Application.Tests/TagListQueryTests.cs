@@ -26,7 +26,7 @@ public class TagListQueryTests
             root, "modules", "tags", "src",
             "SufiChain.SufiPlatform.Tags.EntityFrameworkCore",
             "EntityFrameworkCore", "TagsDbContextModelCreatingExtensions.cs"));
-        model.ShouldContain("Needed index (no migration): (TenantId, Name)");
+        model.ShouldContain("HasIndex(x => new { x.TenantId, x.Name })");
     }
 
     private static string FindRepoRoot()

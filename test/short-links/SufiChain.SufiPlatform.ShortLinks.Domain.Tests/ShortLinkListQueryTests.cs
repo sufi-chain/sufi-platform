@@ -21,7 +21,8 @@ public class ShortLinkListQueryTests
             root, "modules", "short-links", "src",
             "SufiChain.SufiPlatform.ShortLinks.EntityFrameworkCore",
             "EntityFrameworkCore", "ShortLinksDbContextModelCreatingExtensions.cs"));
-        model.ShouldContain("Needed index (no migration): (TenantId, CreationTime)");
+        model.ShouldContain("b.HasIndex(x => new { x.TenantId, x.ShortCode }).IsUnique();");
+        model.ShouldContain("b.HasIndex(x => new { x.TenantId, x.CreationTime });");
     }
 
     private static string FindRepoRoot()

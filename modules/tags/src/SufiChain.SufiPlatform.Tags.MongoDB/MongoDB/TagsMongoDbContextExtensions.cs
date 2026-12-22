@@ -54,11 +54,36 @@ public static class TagsMongoDbContextExtensions
         builder.Entity<Tags.Tag>(b =>
         {
             b.CollectionName = SufiTagsDbProperties.DbTablePrefix + "Tags";
+            b.ConfigureIndexes(indexes =>
+            {
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("Scope").Ascending("NormalizedName"),
+                    new CreateIndexOptions { Name = "IX_Tag_TenantId_Scope_NormalizedName", Unique = true, Background = true }));
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("Name"),
+                    new CreateIndexOptions { Name = "IX_Tag_TenantId_Name", Background = true }));
+            });
         });
 
         builder.Entity<TagLink>(b =>
         {
             b.CollectionName = SufiTagsDbProperties.DbTablePrefix + "TagLinks";
+            b.ConfigureIndexes(indexes =>
+            {
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys
+                        .Ascending("TenantId")
+                        .Ascending("EntityType")
+                        .Ascending("EntityId")
+                        .Ascending("TagId"),
+                    new CreateIndexOptions { Name = "IX_TagLink_TenantId_EntityType_EntityId_TagId", Unique = true, Background = true }));
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("EntityType").Ascending("EntityId"),
+                    new CreateIndexOptions { Name = "IX_TagLink_TenantId_EntityType_EntityId", Background = true }));
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("TagId"),
+                    new CreateIndexOptions { Name = "IX_TagLink_TenantId_TagId", Background = true }));
+            });
         });
     }
 }

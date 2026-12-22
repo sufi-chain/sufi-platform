@@ -1,6 +1,5 @@
 using SufiChain.SufiPlatform.SufiForms.Enums;
 using Volo.Abp;
-using Volo.Abp.Data;
 using Volo.Abp.Domain.Entities.Auditing;
 using Volo.Abp.MultiTenancy;
 
@@ -36,18 +35,9 @@ public class FormDefinition : FullAuditedAggregateRoot<Guid>, IMultiTenant
     public virtual bool IsActive { get; protected set; } = true;
 
     /// <summary>
-    /// ExtraProperties key. Missing or false keeps the published form off the anonymous API.
+    /// Opt-in for anonymous read and submit. Default off.
     /// </summary>
-    public const string AllowAnonymousPublicPropertyName = "AllowAnonymousPublic";
-
-    /// <summary>
-    /// Opt-in for anonymous read and submit. Stored in <see cref="ExtraProperties"/>, default off.
-    /// </summary>
-    public virtual bool AllowAnonymousPublic
-    {
-        get => this.GetProperty<bool>(AllowAnonymousPublicPropertyName);
-        protected set => this.SetProperty(AllowAnonymousPublicPropertyName, value);
-    }
+    public virtual bool AllowAnonymousPublic { get; protected set; }
 
     public virtual ICollection<FormField> Fields { get; protected set; } = new List<FormField>();
 

@@ -7,6 +7,7 @@ using SufiChain.SufiPlatform.ShortLinks.Features;
 using Volo.Abp;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Guids;
+using Volo.Abp.MultiTenancy;
 using Volo.Abp.Settings;
 using Xunit;
 
@@ -123,6 +124,9 @@ public class ShortUrlManagerTests
     {
         var services = new ServiceCollection();
         services.AddSingleton<IGuidGenerator>(SimpleGuidGenerator.Instance);
+        var currentTenant = Substitute.For<ICurrentTenant>();
+        currentTenant.Id.Returns((Guid?)null);
+        services.AddSingleton(currentTenant);
         return new AbpLazyServiceProvider(services.BuildServiceProvider());
     }
 }

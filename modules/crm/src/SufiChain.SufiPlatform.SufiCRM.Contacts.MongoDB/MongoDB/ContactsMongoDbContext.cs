@@ -21,8 +21,8 @@ public class ContactsMongoDbContext : AbpMongoDbContext, IContactsMongoDbContext
             b.ConfigureIndexes(indexes =>
             {
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
-                    Builders<BsonDocument>.IndexKeys.Ascending("UserIdentityId"),
-                    new CreateIndexOptions { Name = "IX_Contact_UserId", Background = true }));
+                    Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("UserIdentityId"),
+                    new CreateIndexOptions { Name = "IX_Contact_TenantId_UserId", Background = true }));
 
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("InvitationToken"),

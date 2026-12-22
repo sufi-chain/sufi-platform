@@ -1,3 +1,5 @@
+using MongoDB.Bson;
+using MongoDB.Driver;
 using SufiChain.SufiPlatform.Menus.Menus;
 using Volo.Abp;
 using Volo.Abp.MongoDB;
@@ -13,11 +15,33 @@ public static class MenusMongoDbContextExtensions
         builder.Entity<Menu>(b =>
         {
             b.CollectionName = SufiMenusDbProperties.DbTablePrefix + "Menus";
+            b.ConfigureIndexes(indexes =>
+            {
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys
+                        .Ascending("TenantId")
+                        .Ascending("ContextType")
+                        .Ascending("ContextId")
+                        .Ascending("Name"),
+                    new CreateIndexOptions { Name = "IX_Menu_TenantId_ContextType_ContextId_Name", Unique = true, Background = true }));
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("IsActive").Ascending("DisplayName"),
+                    new CreateIndexOptions { Name = "IX_Menu_TenantId_IsActive_DisplayName", Background = true }));
+            });
         });
 
         builder.Entity<MenuItem>(b =>
         {
             b.CollectionName = SufiMenusDbProperties.DbTablePrefix + "MenuItems";
+            b.ConfigureIndexes(indexes =>
+            {
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("MenuId").Ascending("Slug"),
+                    new CreateIndexOptions { Name = "IX_MenuItem_TenantId_MenuId_Slug", Unique = true, Background = true }));
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("MenuId").Ascending("ParentId").Ascending("DisplayOrder"),
+                    new CreateIndexOptions { Name = "IX_MenuItem_MenuId_ParentId_DisplayOrder", Background = true }));
+            });
         });
     }
 }

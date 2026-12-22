@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using SufiChain.SufiPlatform.FileManager.FileFolders;
@@ -51,15 +52,15 @@ public static class FileManagerDbContextModelCreatingExtensions
             b.Property(x => x.CustomMetadata).HasMaxLength(4000);
             b.Property(x => x.ContentHash).HasMaxLength(64);
 
-            // Configure Tags as JSON column
+
             b.Property(x => x.Tags)
                 .HasConversion(
-                    v => string.Join(',', v),
-                    v => v.Split(',', System.StringSplitOptions.RemoveEmptyEntries).ToList())
+                    v => JsonSerializer.Serialize(v ?? new List<string>(), JsonSerializerOptions.Default),
+                    v => DeserializeTags(v))
                 .Metadata.SetValueComparer(new ValueComparer<List<string>>(
-                    (left, right) => left!.SequenceEqual(right!),
-                    value => value.Aggregate(0, (hash, item) => HashCode.Combine(hash, item == null ? 0 : StringComparer.Ordinal.GetHashCode(item))),
-                    value => value.ToList()));
+                    (left, right) => (left ?? new List<string>()).SequenceEqual(right ?? new List<string>()),
+                    value => (value ?? new List<string>()).Aggregate(0, (hash, item) => HashCode.Combine(hash, item == null ? 0 : StringComparer.Ordinal.GetHashCode(item))),
+                    value => (value ?? new List<string>()).ToList()));
 
             b.Property(x => x.Tags)
                 .HasMaxLength(2048);
@@ -96,7 +97,7 @@ public static class FileManagerDbContextModelCreatingExtensions
             // Indexes
             b.HasIndex(x => x.TenantId);
             b.HasIndex(x => x.ParentId);
-            b.HasIndex(x => new { x.TenantId, x.Path });
+            b.HasIndex(x => new { x.TenantId, x.Path }).IsUnique();
             b.HasIndex(x => x.Type);
             b.HasIndex(x => x.StructureKey);
             b.HasIndex(x => x.IsShared);
@@ -141,5 +142,30 @@ public static class FileManagerDbContextModelCreatingExtensions
            b.HasIndex(x => new { x.FolderId, x.RoleId });
             b.HasIndex(x => new { x.FolderId, x.OrganizationUnitId });
         });
+    }
+
+    private static List<string> DeserializeTags(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return new List<string>();
+        }
+
+        var trimmed = value.Trim();
+        if (trimmed.StartsWith('['))
+        {
+            try
+            {
+                return JsonSerializer.Deserialize<List<string>>(trimmed, JsonSerializerOptions.Default) ?? new List<string>();
+            }
+            catch (JsonException)
+            {
+                return new List<string>();
+            }
+        }
+
+        return trimmed
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .ToList();
     }
 }

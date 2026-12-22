@@ -1,16 +1,15 @@
 using Volo.Abp.Data;
 using Volo.Abp.Domain.Entities;
+using Volo.Abp.MultiTenancy;
 
-using Volo.Abp.ObjectExtending;
 namespace SufiChain.SufiPlatform.HelpDesk.Ticketing.Tickets;
 
 /// <summary>
 /// Append-only timeline entry for a ticket.
 /// </summary>
-public class TicketEvent : AggregateRoot<Guid>, IHasExtraProperties
+public class TicketEvent : AggregateRoot<Guid>, IMultiTenant, IHasExtraProperties
 {
-    public new ExtraPropertyDictionary ExtraProperties { get; protected set; } = new();
-
+    public Guid? TenantId { get; protected set; }
     public Guid TicketId { get; protected set; }
     public TicketEventType EventType { get; protected set; }
     public DateTime OccurredAt { get; protected set; }
@@ -23,6 +22,7 @@ public class TicketEvent : AggregateRoot<Guid>, IHasExtraProperties
         FromStatusId = fromStatusId;
         ToStatusId = toStatusId;
     }
+
     protected TicketEvent()
     {
     }
@@ -33,9 +33,11 @@ public class TicketEvent : AggregateRoot<Guid>, IHasExtraProperties
         TicketEventType eventType,
         DateTime occurredAt,
         Guid? actorUserId = null,
-        ExtraPropertyDictionary? extraProperties = null)
+        ExtraPropertyDictionary? extraProperties = null,
+        Guid? tenantId = null)
         : base(id)
     {
+        TenantId = tenantId;
         TicketId = ticketId;
         EventType = eventType;
         OccurredAt = occurredAt;

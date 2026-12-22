@@ -155,9 +155,12 @@ public class PaymentReconciliationCoordinator : ITransientDependency
                 var waiting = existing ?? NewRun(gateway, reportDay);
                 waiting.Replace(PaymentReportSource.Api, PaymentReconciliationStatus.AwaitingUpload, pull.UnavailableReason, []);
                 await SaveRunAsync(waiting, existing == null, cancellationToken);
-                await AlertMissingReportAsync(gateway, waiting);
-                waiting.MarkAlerted();
-                await _runs.UpdateAsync(waiting, autoSave: true, cancellationToken);
+                if (await AlertMissingReportAsync(gateway, waiting))
+                {
+                    waiting.MarkAlerted();
+                    await _runs.UpdateAsync(waiting, autoSave: true, cancellationToken);
+                }
+
                 return waiting;
             }
 
@@ -173,9 +176,12 @@ public class PaymentReconciliationCoordinator : ITransientDependency
             var waiting = existing ?? NewRun(gateway, reportDay);
             waiting.Replace(PaymentReportSource.Api, PaymentReconciliationStatus.AwaitingUpload, "ReportApiUnavailable", []);
             await SaveRunAsync(waiting, existing == null, cancellationToken);
-            await AlertMissingReportAsync(gateway, waiting);
-            waiting.MarkAlerted();
-            await _runs.UpdateAsync(waiting, autoSave: true, cancellationToken);
+            if (await AlertMissingReportAsync(gateway, waiting))
+            {
+                waiting.MarkAlerted();
+                await _runs.UpdateAsync(waiting, autoSave: true, cancellationToken);
+            }
+
             return waiting;
         }
 
@@ -200,9 +206,11 @@ public class PaymentReconciliationCoordinator : ITransientDependency
         await SaveRunAsync(run, existing == null, cancellationToken);
         if (run.HasDifference)
         {
-            await AlertDifferencesAsync(gateway, run);
-            run.MarkAlerted();
-            await _runs.UpdateAsync(run, autoSave: true, cancellationToken);
+            if (await AlertDifferencesAsync(gateway, run))
+            {
+                run.MarkAlerted();
+                await _runs.UpdateAsync(run, autoSave: true, cancellationToken);
+            }
         }
 
         return run;
@@ -347,7 +355,7 @@ public class PaymentReconciliationCoordinator : ITransientDependency
         }
     }
 
-    private async Task AlertDifferencesAsync(GatewayConfig gateway, PaymentReconciliationRun run)
+    private async Task<bool> AlertDifferencesAsync(GatewayConfig gateway, PaymentReconciliationRun run)
     {
         var body = Text(
             "Payments:Reconciliation:AlertBody",
@@ -358,7 +366,7 @@ public class PaymentReconciliationCoordinator : ITransientDependency
             run.ProviderOnlyCount,
             run.OursOnlyCount,
             run.AmountMismatchCount);
-        await AlertAsync(
+        return await AlertAsync(
             Text("Payments:Reconciliation:AlertTitle", "Payment reconciliation found a difference"),
             body,
             run.OursOnlyCount > 0 || run.AmountMismatchCount > 0
@@ -366,7 +374,7 @@ public class PaymentReconciliationCoordinator : ITransientDependency
                 : NotificationSeverity.Warning);
     }
 
-    private Task AlertMissingReportAsync(GatewayConfig gateway, PaymentReconciliationRun run)
+    private Task<bool> AlertMissingReportAsync(GatewayConfig gateway, PaymentReconciliationRun run)
     {
         return AlertAsync(
             Text("Payments:Reconciliation:ReportMissingTitle", "Payment reconciliation is waiting for a report"),
@@ -379,7 +387,7 @@ public class PaymentReconciliationCoordinator : ITransientDependency
             NotificationSeverity.Warning);
     }
 
-    private async Task AlertAsync(string title, string body, NotificationSeverity severity)
+    private async Task<bool> AlertAsync(string title, string body, NotificationSeverity severity)
     {
         try
         {
@@ -395,7 +403,7 @@ public class PaymentReconciliationCoordinator : ITransientDependency
                 if (recipients.Count == 0)
                 {
                     Logger.LogWarning("Payment reconciliation has no host admin to alert.");
-                    return;
+                    return false;
                 }
 
                 await _notifications.PublishAsync(new NotificationEnvelope
@@ -409,11 +417,13 @@ public class PaymentReconciliationCoordinator : ITransientDependency
                     Url = "/panel/admin/finance/payments/reconciliation",
                     Recipients = recipients
                 });
+                return true;
             }
         }
         catch (Exception exception)
         {
             Logger.LogWarning(exception, "Payment reconciliation alert failed.");
+            return false;
         }
     }
 

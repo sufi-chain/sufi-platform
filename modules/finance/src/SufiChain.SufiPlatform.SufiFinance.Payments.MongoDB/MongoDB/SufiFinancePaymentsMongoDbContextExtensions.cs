@@ -111,8 +111,8 @@ public static class SufiFinancePaymentsMongoDbContextExtensions
             entity.ConfigureIndexes(indexes =>
             {
                 indexes.CreateOne(CreateUniqueIndex(
-                    "IX_PaymentReconciliationRun_GatewayConfigId_ReportDay",
-                    Builders<BsonDocument>.IndexKeys.Ascending("GatewayConfigId").Ascending("ReportDay")));
+                    "IX_PaymentReconciliationRun_TenantId_GatewayConfigId_ReportDay",
+                    Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("GatewayConfigId").Ascending("ReportDay")));
             });
         });
     }

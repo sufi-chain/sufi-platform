@@ -19,6 +19,16 @@ public class HelpDeskProject : FullAuditedAggregateRoot<Guid>, IMultiTenant
     public StorageType StorageType { get; protected set; } = StorageType.None;
     public bool IsActive { get; protected set; }
 
+    /// <summary>
+    /// Whether anonymous visitors can open this project's knowledge base.
+    /// </summary>
+    public bool IsKnowledgeBasePublic { get; protected set; } = HelpDeskConsts.DefaultIsKnowledgeBasePublic;
+
+    public string DefaultLanguage { get; protected set; } = "en";
+
+    /// <summary>Serialized <see cref="HelpDeskProjectLanguageDto"/> list.</summary>
+    public string? LanguagesJson { get; protected set; }
+
     protected HelpDeskProject()
     {
         ExtraProperties = new ExtraPropertyDictionary();
@@ -37,6 +47,27 @@ public class HelpDeskProject : FullAuditedAggregateRoot<Guid>, IMultiTenant
         SetName(name);
         SetSlug(slug);
         IsActive = true;
+        IsKnowledgeBasePublic = HelpDeskConsts.DefaultIsKnowledgeBasePublic;
+        DefaultLanguage = "en";
+    }
+
+    public virtual void SetIsKnowledgeBasePublic(bool isPublic)
+    {
+        IsKnowledgeBasePublic = isPublic;
+    }
+
+    public virtual void SetDefaultLanguage(string languageCode)
+    {
+        DefaultLanguage = Check.NotNullOrWhiteSpace(languageCode, nameof(languageCode), HelpDeskConsts.MaxLanguageCodeLength)
+            .Trim()
+            .ToLowerInvariant();
+    }
+
+    public virtual void SetLanguagesJson(string? languagesJson)
+    {
+        LanguagesJson = string.IsNullOrWhiteSpace(languagesJson)
+            ? null
+            : Check.Length(languagesJson, nameof(languagesJson), HelpDeskConsts.MaxLanguagesJsonLength);
     }
 
     public virtual void SetName(string name)

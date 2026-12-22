@@ -51,6 +51,13 @@ public static class TicketingDbContextModelCreatingExtensions
             b.HasIndex(x => new { x.TenantId, x.Number }).IsUnique();
             b.Property(x => x.BoardRank).HasMaxLength(TicketingConsts.MaxBoardRankLength);
             b.Property(x => x.LabelNames);
+            b.Property(x => x.PaymentState).HasMaxLength(32);
+            b.Property(x => x.PaymentExternalReference).HasMaxLength(TicketingConsts.MaxSubjectLength);
+            b.Property(x => x.PaymentCurrencyCode).HasMaxLength(8);
+            b.Property(x => x.DeferredPaidReference).HasMaxLength(TicketingConsts.MaxSubjectLength);
+            b.Property(x => x.DeferredPaidCurrency).HasMaxLength(8);
+            b.Property(x => x.DeferredPaidAmount).HasPrecision(28, 12);
+            b.Property(x => x.DeferredRefundsJson);
             b.HasIndex(x => new { x.TenantId, x.ProjectId, x.WorkflowStatusId });
             b.HasIndex(x => new { x.TenantId, x.ProjectId, x.WorkflowStatusId, x.BoardRank });
             b.HasIndex(x => x.Priority);
@@ -134,6 +141,7 @@ public static class TicketingDbContextModelCreatingExtensions
             b.Property(x => x.FromStatusId);
             b.Property(x => x.ToStatusId);
 
+            b.HasIndex(x => x.TenantId);
             b.HasIndex(x => x.TicketId);
             b.HasIndex(x => new { x.TicketId, x.OccurredAt });
         });

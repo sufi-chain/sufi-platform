@@ -179,6 +179,11 @@ public static class TicketingMongoDbContextExtensions
             {
                 indexes.CreateOne(
                     new CreateIndexModel<BsonDocument>(
+                        Builders<BsonDocument>.IndexKeys.Ascending("TenantId"),
+                        new CreateIndexOptions { Name = "IX_TicketEvent_TenantId", Background = true }));
+
+                indexes.CreateOne(
+                    new CreateIndexModel<BsonDocument>(
                         Builders<BsonDocument>.IndexKeys.Ascending("TicketId"),
                         new CreateIndexOptions { Name = "IX_TicketEvent_TicketId", Background = true }));
 

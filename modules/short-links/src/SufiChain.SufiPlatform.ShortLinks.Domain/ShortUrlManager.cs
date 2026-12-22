@@ -50,12 +50,13 @@ public class ShortUrlManager : DomainService
             destination,
             createdByModule,
             effectiveExpiration,
-            description);
+            description,
+            CurrentTenant.Id);
     }
 
     public virtual void ChangeDestination(ShortUrl shortUrl, string destinationUrl)
     {
-        shortUrl.DestinationUrl = NormalizeDestinationUrl(destinationUrl);
+        shortUrl.SetDestination(NormalizeDestinationUrl(destinationUrl));
     }
 
     public virtual string NormalizeDestinationUrl(string destinationUrl)

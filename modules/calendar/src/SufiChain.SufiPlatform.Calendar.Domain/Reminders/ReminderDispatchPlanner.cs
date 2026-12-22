@@ -28,7 +28,7 @@ public static class ReminderDispatchPlanner
         {
             foreach (var reminder in calendarEvent.Reminders)
             {
-                if (reminder.SentAtUtc != null || CalendarReminderSkip.IsRecorded(calendarEvent, reminder.Id))
+                if (reminder.SentAtUtc != null || CalendarReminderSkip.IsRecorded(reminder))
                 {
                     continue;
                 }

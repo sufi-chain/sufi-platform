@@ -15,44 +15,25 @@ public static class HelpDeskProjectLanguageExtensions
     {
         Check.NotNull(project, nameof(project));
 
-        if (project.ExtraProperties.TryGetValue(HelpDeskConsts.ProjectDefaultLanguagePropertyName, out var value)
-            && value != null
-            && !string.IsNullOrWhiteSpace(value.ToString()))
-        {
-            return value.ToString()!;
-        }
-
-        return "en";
+        return string.IsNullOrWhiteSpace(project.DefaultLanguage) ? "en" : project.DefaultLanguage;
     }
 
     public static void SetDefaultLanguage(this HelpDeskProject project, string languageCode)
     {
         Check.NotNull(project, nameof(project));
-        project.ExtraProperties[HelpDeskConsts.ProjectDefaultLanguagePropertyName] =
-            Check.NotNullOrWhiteSpace(languageCode, nameof(languageCode), HelpDeskConsts.MaxLanguageCodeLength)
-                .Trim()
-                .ToLowerInvariant();
+        project.SetDefaultLanguage(languageCode);
     }
 
     public static List<HelpDeskProjectLanguageDto> GetLanguages(this HelpDeskProject project)
     {
         Check.NotNull(project, nameof(project));
 
-        if (!project.ExtraProperties.TryGetValue(HelpDeskConsts.ProjectLanguagesPropertyName, out var raw)
-            || raw == null)
+        if (string.IsNullOrWhiteSpace(project.LanguagesJson))
         {
             return [];
         }
 
-        return raw switch
-        {
-            string json when !string.IsNullOrWhiteSpace(json) =>
-                JsonSerializer.Deserialize<List<HelpDeskProjectLanguageDto>>(json, SerializerOptions) ?? [],
-            List<HelpDeskProjectLanguageDto> languages => languages,
-            JsonElement element =>
-                JsonSerializer.Deserialize<List<HelpDeskProjectLanguageDto>>(element.GetRawText(), SerializerOptions) ?? [],
-            _ => []
-        };
+        return JsonSerializer.Deserialize<List<HelpDeskProjectLanguageDto>>(project.LanguagesJson, SerializerOptions) ?? [];
     }
 
     public static void SetLanguages(this HelpDeskProject project, IEnumerable<HelpDeskProjectLanguageDto> languages)
@@ -60,8 +41,7 @@ public static class HelpDeskProjectLanguageExtensions
         Check.NotNull(project, nameof(project));
         Check.NotNull(languages, nameof(languages));
 
-        project.ExtraProperties[HelpDeskConsts.ProjectLanguagesPropertyName] =
-            JsonSerializer.Serialize(languages.ToList(), SerializerOptions);
+        project.SetLanguagesJson(JsonSerializer.Serialize(languages.ToList(), SerializerOptions));
     }
 
     public static void AddLanguage(this HelpDeskProject project, HelpDeskProjectLanguageDto language)

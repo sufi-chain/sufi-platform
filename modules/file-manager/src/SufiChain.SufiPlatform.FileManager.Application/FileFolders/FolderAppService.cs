@@ -793,7 +793,7 @@ public class FolderAppService : SufiApplicationService, IFolderAppService
         var sourceFiles = await GetFilesInFolderAsync(id);
         foreach (var file in sourceFiles)
         {
-            file.FolderId = newFolder.Id;
+            file.PlaceInFolder(newFolder.Id);
             // Note: For a deep copy, you'd need to copy the actual blob data as well
         }
 

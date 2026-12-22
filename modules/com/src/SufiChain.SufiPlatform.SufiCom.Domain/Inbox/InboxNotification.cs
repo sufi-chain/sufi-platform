@@ -4,7 +4,6 @@ using Volo.Abp.Data;
 using Volo.Abp.Domain.Entities.Auditing;
 using Volo.Abp.MultiTenancy;
 
-using Volo.Abp.ObjectExtending;
 namespace SufiChain.SufiPlatform.SufiCom.Inbox;
 
 /// <summary>
@@ -12,12 +11,10 @@ namespace SufiChain.SufiPlatform.SufiCom.Inbox;
 /// </summary>
 public class InboxNotification : CreationAuditedAggregateRoot<Guid>, IMultiTenant, IHasExtraProperties
 {
-    public new ExtraPropertyDictionary ExtraProperties { get; protected set; } = new();
-
     /// <summary>
     /// Tenant ID
     /// </summary>
-    public Guid? TenantId { get; set; }
+    public Guid? TenantId { get; protected set; }
 
     /// <summary>
     /// Correlation id of the published notification (shared across fan-out rows)

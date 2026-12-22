@@ -13,6 +13,7 @@ public static class EventConsts
     public const int MaxAttendeeEmailLength = 256;
     public const int MaxAttendeeDisplayNameLength = 128;
     public const int MaxReminderOffsetDays = 30;
+    public const int MaxSkipReasonLength = 128;
     public const int MaxRecurrenceFrequencyLength = 16;
     public const int MaxExpansionWindowDays = 366;
 }

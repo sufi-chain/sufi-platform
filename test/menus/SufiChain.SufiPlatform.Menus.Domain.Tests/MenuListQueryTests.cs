@@ -26,7 +26,7 @@ public class MenuListQueryTests
             root, "modules", "menus", "src",
             "SufiChain.SufiPlatform.Menus.EntityFrameworkCore",
             "EntityFrameworkCore", "MenusDbContextModelCreatingExtensions.cs"));
-        model.ShouldContain("Needed index (no migration): (TenantId, IsActive, DisplayName)");
+        model.ShouldContain("HasIndex(x => new { x.TenantId, x.IsActive, x.DisplayName })");
     }
 
     private static string FindRepoRoot()

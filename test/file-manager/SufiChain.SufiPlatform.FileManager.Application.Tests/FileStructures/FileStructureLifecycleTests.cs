@@ -162,19 +162,21 @@ public class FileStructureLifecycleTests : FileManagerApplicationTestBase<SufiFi
         exception.Data["Key"].ShouldBe("QaDup01");
     }
 
-    private static FileItem File(Guid id, string name, string structureKey, Guid folderId) => new(
-        id,
-        tenantId: null,
-        name: name,
-        originalName: name,
-        blobName: name,
-        mimeType: "text/plain",
-        size: 4,
-        fileType: FileType.Document,
-        structureKey: structureKey)
+    private static FileItem File(Guid id, string name, string structureKey, Guid folderId)
     {
-        FolderId = folderId
-    };
+        var item = new FileItem(
+            id,
+            tenantId: null,
+            name: name,
+            originalName: name,
+            blobName: name,
+            mimeType: "text/plain",
+            size: 4,
+            fileType: FileType.Document,
+            structureKey: structureKey);
+        item.PlaceInFolder(folderId);
+        return item;
+    }
 
     private static CreateUpdateFileStructureDto Structure(string key, string displayName) => new()
     {

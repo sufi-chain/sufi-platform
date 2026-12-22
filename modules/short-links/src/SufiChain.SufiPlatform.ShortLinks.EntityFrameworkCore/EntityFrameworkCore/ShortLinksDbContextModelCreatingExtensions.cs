@@ -33,11 +33,10 @@ public static class ShortLinksDbContextModelCreatingExtensions
                 .IsRequired()
                 .HasMaxLength(ShortLinksConsts.ShortUrl.MaxCreatedByModuleLength);
 
-            b.HasIndex(x => x.ShortCode);
+            b.HasIndex(x => new { x.TenantId, x.ShortCode }).IsUnique();
             b.HasIndex(x => x.IsActive);
             b.HasIndex(x => x.ExpiresAt);
-            // Needed index (no migration): (TenantId, CreationTime) for the paged list sort.
-            // Contains on ShortCode and DestinationUrl cannot seek the ShortCode index.
+            b.HasIndex(x => new { x.TenantId, x.CreationTime });
 
         });
 

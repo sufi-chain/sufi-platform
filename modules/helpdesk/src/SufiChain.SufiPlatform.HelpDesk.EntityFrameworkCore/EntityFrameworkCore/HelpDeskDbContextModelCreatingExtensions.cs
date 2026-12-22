@@ -19,6 +19,9 @@ public static class HelpDeskDbContextModelCreatingExtensions
             b.Property(x => x.Name).IsRequired().HasMaxLength(HelpDeskConsts.MaxProjectNameLength);
             b.Property(x => x.Slug).IsRequired().HasMaxLength(HelpDeskConsts.MaxProjectSlugLength);
             b.Property(x => x.Key).HasMaxLength(HelpDeskConsts.MaxProjectKeyLength);
+            b.Property(x => x.IsKnowledgeBasePublic).IsRequired();
+            b.Property(x => x.DefaultLanguage).IsRequired().HasMaxLength(HelpDeskConsts.MaxLanguageCodeLength);
+            b.Property(x => x.LanguagesJson).HasMaxLength(HelpDeskConsts.MaxLanguagesJsonLength);
 
             b.HasIndex(x => x.TenantId);
             b.HasIndex(x => new { x.TenantId, x.Slug }).IsUnique();

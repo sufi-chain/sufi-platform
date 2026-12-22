@@ -141,9 +141,9 @@ public class ShortUrlAppService : SufiApplicationService, IShortUrlAppService
         var shortUrl = await _repository.GetAsync(id);
         
         _manager.ChangeDestination(shortUrl, input.DestinationUrl);
-        shortUrl.ExpiresAt = input.ExpiresAt;
-        shortUrl.Description = input.Description;
-        shortUrl.IsActive = input.IsActive;
+        shortUrl.SetExpiration(input.ExpiresAt);
+        shortUrl.SetDescription(input.Description);
+        shortUrl.SetActive(input.IsActive);
         
         await _repository.UpdateAsync(shortUrl, autoSave: true);
         

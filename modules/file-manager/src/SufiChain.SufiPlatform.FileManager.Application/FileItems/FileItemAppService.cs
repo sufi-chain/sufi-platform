@@ -403,14 +403,8 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
             mimeType: input.MimeType,
             size: input.Content.Length,
             fileType: fileType,
-            structureKey: input.StructureKey)
-        {
-            EntityType = input.EntityType,
-            EntityId = input.EntityId,
-            IsTemp = !input.AutoConfirm,
-            Alt = input.Alt,
-            FolderId = folderId
-        };
+            structureKey: input.StructureKey);
+        fileItem.ApplyUploadContext(input.EntityType, input.EntityId, input.AutoConfirm, input.Alt, folderId);
 
         // Process based on file type
         byte[] dataToStore = input.Content;
@@ -437,12 +431,11 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
                         _logger.LogInformation("WebP conversion successful. Original: {OriginalSize} bytes, Converted: {ConvertedSize} bytes", 
                             input.Content.Length, webpData.Length);
                         dataToStore = webpData;
-                        fileItem.MimeType = webpMimeType;
-                        fileItem.BlobName = Path.ChangeExtension(fileItem.BlobName, webpExtension);
-                        // Update OriginalName extension to match the converted format
-                        fileItem.OriginalName = Path.ChangeExtension(fileItem.OriginalName, webpExtension);
-                        // IMPORTANT: Update the size to reflect the converted file size
-                        fileItem.Size = webpData.Length;
+                        fileItem.ApplyConvertedFormat(
+                            webpMimeType,
+                            Path.ChangeExtension(fileItem.BlobName, webpExtension),
+                            Path.ChangeExtension(fileItem.OriginalName, webpExtension),
+                            webpData.Length);
                     }
                 }
                 catch (Exception ex)
@@ -484,7 +477,7 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
             await blobContainer.SaveAsync(fileItem.BlobName, dataToStore, overrideExisting: true);
             savedBlobName = fileItem.BlobName;
 
-            fileItem.IsProcessed = true;
+            fileItem.SetProcessed(true);
 
             // Insert to database
             await _fileItemRepository.InsertAsync(fileItem, autoSave: true);
@@ -574,14 +567,8 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
             mimeType: input.MimeType,
             size: input.ContentLength,
             fileType: fileType,
-            structureKey: input.StructureKey)
-        {
-            EntityType = input.EntityType,
-            EntityId = input.EntityId,
-            IsTemp = !input.AutoConfirm,
-            Alt = input.Alt,
-            FolderId = folderId
-        };
+            structureKey: input.StructureKey);
+        fileItem.ApplyUploadContext(input.EntityType, input.EntityId, input.AutoConfirm, input.Alt, folderId);
 
         // Determine if we should process or just stream
         var maxInMemorySizeBytes = (long)_options.MaxInMemoryFileSizeMB * 1024 * 1024;
@@ -612,7 +599,7 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
             await blobContainer.SaveAsync(fileItem.BlobName, input.ContentStream, overrideExisting: true);
             savedBlobName = fileItem.BlobName;
 
-            fileItem.IsProcessed = false;
+            fileItem.SetProcessed(false);
 
             // Insert to database
             await _fileItemRepository.InsertAsync(fileItem, autoSave: true);
@@ -667,10 +654,11 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
                     if (webpData != null && webpData.Length > 0)
                     {
                         dataToStore = webpData;
-                        fileItem.MimeType = webpMimeType;
-                        fileItem.BlobName = Path.ChangeExtension(fileItem.BlobName, webpExtension);
-                        fileItem.OriginalName = Path.ChangeExtension(fileItem.OriginalName, webpExtension);
-                        fileItem.Size = webpData.Length;
+                        fileItem.ApplyConvertedFormat(
+                            webpMimeType,
+                            Path.ChangeExtension(fileItem.BlobName, webpExtension),
+                            Path.ChangeExtension(fileItem.OriginalName, webpExtension),
+                            webpData.Length);
                     }
                 }
                 catch (Exception ex)
@@ -701,7 +689,7 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
 
                 await blobContainer.SaveAsync(fileItem.BlobName, dataToStore, overrideExisting: true);
                 primarySaved = true;
-                fileItem.IsProcessed = true;
+                fileItem.SetProcessed(true);
                 await _fileItemRepository.InsertAsync(fileItem, autoSave: true);
                 return ObjectMapper.Map<FileItem, FileItemDto>(fileItem);
             }
@@ -883,18 +871,10 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
 
         if (input.Name != null)
         {
-            fileItem.Name = input.Name;
+            fileItem.Rename(input.Name);
         }
 
-        if (input.Alt != null)
-        {
-            fileItem.Alt = input.Alt;
-        }
-
-        if (input.Tags != null)
-        {
-            fileItem.Tags = input.Tags.ToList();
-        }
+        fileItem.UpdateMetadata(input.Alt, input.Tags?.ToList());
 
         await _fileItemRepository.UpdateAsync(fileItem, autoSave: true);
 
@@ -1037,18 +1017,18 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
                     }
                     else
                     {
-                        fileItem.ThumbnailBlobName = null; // Original thumbnail missing in storage
+                        fileItem.ClearThumbnail();
                     }
                 }
             }
 
             // Update file item with new blob names
-            fileItem.BlobName = newBlobName;
+            fileItem.SetBlobName(newBlobName);
             if (newThumbnailBlobName != null)
             {
-                fileItem.ThumbnailBlobName = newThumbnailBlobName;
+                fileItem.SetThumbnail(newThumbnailBlobName);
             }
-            fileItem.IsTemp = false;
+            fileItem.Confirm();
 
             // Update database
             await _fileItemRepository.UpdateAsync(fileItem, autoSave: true);
@@ -1134,33 +1114,23 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
                     Path.GetExtension(fileItem.BlobName),
                     "_thumb.webp");
                 await blobContainer.SaveAsync(thumbnailBlobName, thumbnailData, overrideExisting: true);
-                fileItem.ThumbnailBlobName = thumbnailBlobName;
+                fileItem.SetThumbnail(thumbnailBlobName);
             }
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Failed to regenerate thumbnail for file {FileId}", fileItem.Id);
-                fileItem.ThumbnailBlobName = null;
+                fileItem.ClearThumbnail();
             }
         }
 
         // Update entity
-        fileItem.Size = input.Content.Length;
-        if (!string.IsNullOrEmpty(input.FileName))
-        {
-            fileItem.OriginalName = input.FileName;
-            fileItem.Name = Path.GetFileNameWithoutExtension(input.FileName);
-        }
-        if (!string.IsNullOrEmpty(input.MimeType))
-        {
-            fileItem.MimeType = input.MimeType;
-        }
+        fileItem.ReplaceContent(input.FileName, input.MimeType, input.Content.Length);
         if (fileType == FileType.Image)
         {
             try
             {
                 var (width, height) = await _imageProcessor.GetDimensionsAsync(input.Content);
-                fileItem.Width = width;
-                fileItem.Height = height;
+                fileItem.SetDimensions(width, height);
             }
             catch
             {
@@ -1204,12 +1174,10 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
             mimeType: input.MimeType,
             size: input.Content.Length,
             fileType: fileType,
-            structureKey: sourceFile.StructureKey)
-        {
-            FolderId = input.FolderId ?? sourceFile.FolderId,
-            IsTemp = false,
-            IsProcessed = false
-        };
+            structureKey: sourceFile.StructureKey);
+        fileItem.PlaceInFolder(input.FolderId ?? sourceFile.FolderId);
+        fileItem.Confirm();
+        fileItem.SetProcessed(false);
         fileItem.SetStorageProvider(writeContainer.StorageProvider);
 
         if (fileType == FileType.Image)
@@ -1217,21 +1185,20 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
             try
             {
                 var (width, height) = await _imageProcessor.GetDimensionsAsync(input.Content);
-                fileItem.Width = width;
-                fileItem.Height = height;
+                fileItem.SetDimensions(width, height);
 
                 var thumbnailData = await _imageProcessor.GenerateThumbnailAsync(input.Content, 200, 200);
                 var thumbnailBlobName = blobName.Replace(
                     Path.GetExtension(blobName),
                     "_thumb.webp");
                 await blobContainer.SaveAsync(thumbnailBlobName, thumbnailData, overrideExisting: true);
-                fileItem.ThumbnailBlobName = thumbnailBlobName;
+                fileItem.SetThumbnail(thumbnailBlobName);
             }
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Failed to process image for SaveAs file {FileName}", input.FileName);
             }
-            fileItem.IsProcessed = true;
+            fileItem.SetProcessed(true);
         }
 
         await blobContainer.SaveAsync(blobName, input.Content, overrideExisting: true);
@@ -1477,8 +1444,7 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
         }
 
         var (width, height) = await _imageProcessor.GetDimensionsAsync(content);
-        fileItem.Width = width;
-        fileItem.Height = height;
+        fileItem.SetDimensions(width, height);
 
         if (structure?.GenerateThumbnail != true)
         {
@@ -1509,8 +1475,8 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
                 Path.GetExtension(fileItem.BlobName),
                 "_thumb.webp");
 
-            fileItem.ThumbnailBlobName = thumbnailBlobName;
-            fileItem.ThumbnailByteSize = thumbnailData.Length;
+            fileItem.SetThumbnail(thumbnailBlobName);
+            fileItem.SetThumbnailSize(thumbnailData.Length);
             return thumbnailData;
         }
         catch (Exception ex)
@@ -1519,8 +1485,7 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
                 ex,
                 "Thumbnail generation failed for {FileName}; continuing without thumbnail",
                 fileItem.OriginalName);
-            fileItem.ThumbnailBlobName = null;
-            fileItem.ThumbnailByteSize = 0;
+            fileItem.ClearThumbnail();
             return null;
         }
     }
@@ -1534,9 +1499,8 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
         
         // Get metadata
         var metadata = await _videoProcessor.GetMetadataAsync(stream);
-        fileItem.Width = metadata.Width;
-        fileItem.Height = metadata.Height;
-        fileItem.Duration = metadata.Duration;
+        fileItem.SetDimensions(metadata.Width, metadata.Height);
+        fileItem.SetDuration(metadata.Duration);
 
         // Generate thumbnail if needed
         if (structure?.GenerateThumbnail == true)
@@ -1552,7 +1516,7 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
                 Path.GetExtension(fileItem.BlobName),
                 "_thumb.jpg");
 
-            fileItem.ThumbnailBlobName = thumbnailBlobName;
+            fileItem.SetThumbnail(thumbnailBlobName);
             return thumbnailData;
         }
 

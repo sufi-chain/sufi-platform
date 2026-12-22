@@ -3,7 +3,6 @@ using Volo.Abp.Data;
 using Volo.Abp.Domain.Entities;
 using Volo.Abp.MultiTenancy;
 
-using Volo.Abp.ObjectExtending;
 namespace SufiChain.SufiPlatform.HelpDesk.LiveChat.Sessions;
 
 /// <summary>
@@ -13,8 +12,6 @@ namespace SufiChain.SufiPlatform.HelpDesk.LiveChat.Sessions;
 /// </summary>
 public class LiveChatHandoffAudit : AggregateRoot<Guid>, IMultiTenant, IHasExtraProperties
 {
-    public new ExtraPropertyDictionary ExtraProperties { get; protected set; } = new();
-
     public Guid? TenantId { get; protected set; }
     public Guid SessionProfileId { get; protected set; }
     public HandoffMode FromMode { get; protected set; }

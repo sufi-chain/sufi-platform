@@ -39,12 +39,10 @@ public class ShortUrlClickedHandler : IDistributedEventHandler<ShortUrlClickedEt
                 eventData.ClickedAt,
                 eventData.UserAgent,
                 eventData.IpAddress,
-                eventData.Referrer)
-            {
-                TenantId = eventData.TenantId,
-                Token = eventData.Token,
-                DedupKey = eventData.DedupKey
-            };
+                eventData.Referrer,
+                eventData.TenantId,
+                eventData.Token,
+                eventData.DedupKey);
 
             await _clicks.InsertAsync(click, autoSave: true);
         }
