@@ -25,7 +25,7 @@ public class NullSmsSender : ISmsSender, ISingletonDependency
         string? from = null,
         AdditionalMessageSendingArgs? additionalArgs = null)
     {
-        Logger.LogWarning($"NullSmsSender: Skipping SMS send to {phoneNumber}: {message}");
+        Logger.LogWarning("NullSmsSender: Skipping SMS send to {PhoneNumber}", phoneNumber);
         return Task.CompletedTask;
     }
 
@@ -35,7 +35,7 @@ public class NullSmsSender : ISmsSender, ISingletonDependency
         string? from = null,
         AdditionalMessageSendingArgs? additionalArgs = null)
     {
-        Logger.LogWarning($"NullSmsSender: Skipping SMS queue to {phoneNumber}: {message}");
+        Logger.LogWarning("NullSmsSender: Skipping SMS queue to {PhoneNumber}", phoneNumber);
         return Task.CompletedTask;
     }
 

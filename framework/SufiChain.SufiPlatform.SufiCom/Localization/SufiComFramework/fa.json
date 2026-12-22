@@ -4,7 +4,7 @@
     "DisplayName:SufiCom.Email.DefaultFromAddress": "نشانی ایمیل پیش‌فرض فرستنده",
     "Description:SufiCom.Email.DefaultFromAddress": "نشانی ایمیلی که به‌طور پیش‌فرض به‌عنوان فرستنده استفاده می‌شود",
     "DisplayName:SufiCom.Email.DefaultFromDisplayName": "نام پیش‌فرض فرستنده",
-    "Description:SufiCom.Email.DefaultFromDisplayName": "نام برنامه که اول در صندوق ورودی دیده می‌شود و بعد از آن نام بخش",
+    "Description:SufiCom.Email.DefaultFromDisplayName": "نام نمایشی فرستنده که در صندوق ورودی دیده می‌شود",
     "DisplayName:SufiCom.Email.SmtpHost": "میزبان SMTP",
     "Description:SufiCom.Email.SmtpHost": "نام میزبان یا نشانی IP سرور SMTP",
     "DisplayName:SufiCom.Email.SmtpPort": "پورت SMTP",

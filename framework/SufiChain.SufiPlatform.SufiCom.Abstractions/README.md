@@ -21,7 +21,7 @@ The project source is `sufi-platform/framework/SufiChain.SufiPlatform.SufiCom.Ab
 | --- | --- |
 | Project file | `sufi-platform/framework/SufiChain.SufiPlatform.SufiCom.Abstractions/SufiChain.SufiPlatform.SufiCom.Abstractions.csproj` |
 | Target framework(s) | `netstandard2.1;net10.0` |
-| Project references | ../SufiChain.SufiPlatform.UI.Domain.Shared/SufiChain.SufiPlatform.UI.Domain.Shared.csproj,../SufiChain.SufiPlatform.EventBus.Abstractions/SufiChain.SufiPlatform.EventBus.Abstractions.csproj |
+| Project references | ../SufiChain.SufiPlatform.EventBus.Abstractions/SufiChain.SufiPlatform.EventBus.Abstractions.csproj |
 
 ## Developer wiki
 

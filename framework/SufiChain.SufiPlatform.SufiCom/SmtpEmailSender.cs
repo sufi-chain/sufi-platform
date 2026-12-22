@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Mail;
 using System.Threading.Tasks;
@@ -34,9 +35,13 @@ public class SmtpEmailSender : EmailSenderBase, ISmtpEmailSender, ITransientDepe
             return;
         }
 
-        var port = int.Parse(await SettingProvider.GetOrNullAsync(SufiComSenderSettingNames.Email.SmtpPort) ?? "25");
-        var enableSsl = bool.Parse(await SettingProvider.GetOrNullAsync(SufiComSenderSettingNames.Email.SmtpEnableSsl) ?? "false");
-        var useDefaultCredentials = bool.Parse(await SettingProvider.GetOrNullAsync(SufiComSenderSettingNames.Email.SmtpUseDefaultCredentials) ?? "true");
+        if (!TryReadPort(await SettingProvider.GetOrNullAsync(SufiComSenderSettingNames.Email.SmtpPort), out var port) ||
+            !TryReadBoolean(await SettingProvider.GetOrNullAsync(SufiComSenderSettingNames.Email.SmtpEnableSsl), defaultValue: false, out var enableSsl) ||
+            !TryReadBoolean(await SettingProvider.GetOrNullAsync(SufiComSenderSettingNames.Email.SmtpUseDefaultCredentials), defaultValue: true, out var useDefaultCredentials))
+        {
+            Logger.LogWarning("SMTP port, SSL, or default-credentials setting is invalid. Email will not be sent.");
+            return;
+        }
         var userName = await SettingProvider.GetOrNullAsync(SufiComSenderSettingNames.Email.SmtpUserName);
         var password = await SettingProvider.GetOrNullAsync(SufiComSenderSettingNames.Email.SmtpPassword);
         var domain = await SettingProvider.GetOrNullAsync(SufiComSenderSettingNames.Email.SmtpDomain);
@@ -55,7 +60,30 @@ public class SmtpEmailSender : EmailSenderBase, ISmtpEmailSender, ITransientDepe
         }
 
         await smtpClient.SendMailAsync(mail);
-        
-        Logger.LogInformation($"Email sent successfully to {mail.To} via SMTP");
+
+        Logger.LogInformation("Email sent successfully to {RecipientCount} recipient(s) via SMTP", mail.To.Count);
+    }
+
+    public static bool TryReadPort(string? value, out int port)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            port = 25;
+            return true;
+        }
+
+        return int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out port) &&
+               port is > 0 and <= 65535;
+    }
+
+    public static bool TryReadBoolean(string? value, bool defaultValue, out bool result)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            result = defaultValue;
+            return true;
+        }
+
+        return bool.TryParse(value, out result);
     }
 }

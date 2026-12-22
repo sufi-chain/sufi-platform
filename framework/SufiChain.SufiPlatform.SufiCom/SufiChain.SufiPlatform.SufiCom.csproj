@@ -15,10 +15,8 @@
 
   <ItemGroup>
     <PackageReference Include="Volo.Abp.Localization" Version="$(AbpVersion)" />
-    <ProjectReference Include="../SufiChain.SufiPlatform.UI.Domain.Shared/SufiChain.SufiPlatform.UI.Domain.Shared.csproj" />
     <ProjectReference Include="..\SufiChain.SufiPlatform.SufiCom.Abstractions\SufiChain.SufiPlatform.SufiCom.Abstractions.csproj" />
     <ProjectReference Include="..\SufiChain.SufiPlatform.TextTemplating\SufiChain.SufiPlatform.TextTemplating.csproj" />
-    <ProjectReference Include="..\SufiChain.SufiPlatform.UI.Abstractions\SufiChain.SufiPlatform.UI.Abstractions.csproj" />
     <PackageReference Include="Volo.Abp.VirtualFileSystem" Version="$(AbpVersion)" />
   </ItemGroup>
 

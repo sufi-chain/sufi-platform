@@ -26,7 +26,7 @@ public class NullVoiceCallSender : IVoiceCallSender, ISingletonDependency
         VoiceCallOptions? voiceOptions = null,
         AdditionalMessageSendingArgs? additionalArgs = null)
     {
-        Logger.LogWarning($"NullVoiceCallSender: Skipping voice call to {phoneNumber}: {message}");
+        Logger.LogWarning("NullVoiceCallSender: Skipping voice call to {PhoneNumber}", phoneNumber);
         return Task.CompletedTask;
     }
 
@@ -47,7 +47,7 @@ public class NullVoiceCallSender : IVoiceCallSender, ISingletonDependency
         VoiceCallOptions? voiceOptions = null,
         AdditionalMessageSendingArgs? additionalArgs = null)
     {
-        Logger.LogWarning($"NullVoiceCallSender: Skipping voice call queue to {phoneNumber}: {message}");
+        Logger.LogWarning("NullVoiceCallSender: Skipping voice call queue to {PhoneNumber}", phoneNumber);
         return Task.CompletedTask;
     }
 

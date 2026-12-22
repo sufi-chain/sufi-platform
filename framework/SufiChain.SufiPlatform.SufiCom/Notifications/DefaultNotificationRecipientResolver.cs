@@ -95,6 +95,23 @@ public class DefaultNotificationRecipientResolver : INotificationRecipientResolv
             target.Email ??= recipient.Email;
             target.PhoneNumber ??= recipient.PhoneNumber;
             target.DisplayName ??= recipient.DisplayName;
+            target.ContactId ??= recipient.ContactId;
+            target.TelegramUserId ??= recipient.TelegramUserId;
+            target.FirstName ??= recipient.FirstName;
+            target.Surname ??= recipient.Surname;
+
+            if (target.UserId is { } mergedUserId)
+            {
+                byUserId[mergedUserId] = target;
+            }
+            if (!string.IsNullOrWhiteSpace(target.Email))
+            {
+                byEmail[target.Email!] = target;
+            }
+            if (!string.IsNullOrWhiteSpace(target.PhoneNumber))
+            {
+                byPhone[target.PhoneNumber!] = target;
+            }
         }
 
         return merged;

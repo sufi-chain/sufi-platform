@@ -21,7 +21,7 @@ The project source is `sufi-platform/framework/SufiChain.SufiPlatform.SufiCom/Su
 | --- | --- |
 | Project file | `sufi-platform/framework/SufiChain.SufiPlatform.SufiCom/SufiChain.SufiPlatform.SufiCom.csproj` |
 | Target framework(s) | `net10.0` |
-| Project references | ../SufiChain.SufiPlatform.UI.Domain.Shared/SufiChain.SufiPlatform.UI.Domain.Shared.csproj,../SufiChain.SufiPlatform.SufiCom.Abstractions/SufiChain.SufiPlatform.SufiCom.Abstractions.csproj ../SufiChain.SufiPlatform.TextTemplating/SufiChain.SufiPlatform.TextTemplating.csproj,../SufiChain.SufiPlatform.UI.Abstractions/SufiChain.SufiPlatform.UI.Abstractions.csproj |
+| Project references | ../SufiChain.SufiPlatform.SufiCom.Abstractions/SufiChain.SufiPlatform.SufiCom.Abstractions.csproj,../SufiChain.SufiPlatform.TextTemplating/SufiChain.SufiPlatform.TextTemplating.csproj |
 
 ## Developer wiki
 
