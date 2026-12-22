@@ -121,5 +121,12 @@ public static class SufiLayouts
     /// <summary>
     /// Checks if the layouts have been registered.
     /// </summary>
-    public static bool IsRegistered => _sideMenuLayout != null && _topMenuLayout != null;
+    public static bool IsRegistered =>
+        _sideMenuLayout != null &&
+        _topMenuLayout != null &&
+        _dualSidebarLayout != null &&
+        _accountLayout != null &&
+        _emptyLayout != null &&
+        _nullLayout != null &&
+        _mobileLayout != null;
 }

@@ -30,14 +30,16 @@ public class Sufi1Theme : ITheme
     /// <inheritdoc />
     public virtual Type? GetLayout(string name, bool fallbackToDefault = true)
     {
-        return name switch
+        var layout = name switch
         {
             StandardLayouts.Application => _options.Layout,
-            StandardLayouts.Account => SufiLayouts.IsRegistered ? SufiLayouts.Account : _options.Layout,
-            StandardLayouts.Empty => SufiLayouts.IsRegistered ? SufiLayouts.Empty : _options.Layout,
+            StandardLayouts.Account => SufiLayouts.IsRegistered ? SufiLayouts.Account : null,
+            StandardLayouts.Empty => SufiLayouts.IsRegistered ? SufiLayouts.Empty : null,
             StandardLayouts.Public => _options.Layout,
-            _ => fallbackToDefault ? _options.Layout : GetNullLayoutType()
+            _ => null
         };
+
+        return layout ?? (fallbackToDefault ? _options.Layout : null);
     }
 
     /// <inheritdoc />
@@ -50,14 +52,5 @@ public class Sufi1Theme : ITheme
             StandardLayouts.Empty => "~/Themes/SufiTheme/Layouts/Empty.cshtml",
             _ => fallbackToDefault ? "~/Themes/SufiTheme/Layouts/Application.cshtml" : null
         };
-    }
-
-    /// <summary>
-    /// Gets a null/empty layout type for unknown layout names when fallbackToDefault is false.
-    /// </summary>
-    private static Type GetNullLayoutType()
-    {
-        // Return the Empty layout if available, otherwise fall back to a basic type
-        return SufiLayouts.IsRegistered ? SufiLayouts.Empty : typeof(object);
     }
 }
