@@ -17,7 +17,15 @@ public static class HelpDeskMongoDbContextExtensions
             b.CollectionName = SufiHelpDeskDbProperties.DbTablePrefix + "Projects";
             b.ConfigureIndexes(indexes =>
             {
-                indexes.CreateOne(new CreateIndexModel<BsonDocument>(Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("Slug"), new CreateIndexOptions { Name = "IX_HelpDeskProject_Tenant_Slug", Background = true, Unique = true }));
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("Slug"),
+                    new CreateIndexOptions<BsonDocument>
+                    {
+                        Name = "IX_HelpDeskProject_Tenant_Slug",
+                        Background = true,
+                        Unique = true,
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                    }));
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("Key"),
                     new CreateIndexOptions<BsonDocument>
@@ -25,7 +33,9 @@ public static class HelpDeskMongoDbContextExtensions
                         Name = "IX_HelpDeskProject_Tenant_Key",
                         Background = true,
                         Unique = true,
-                        PartialFilterExpression = Builders<BsonDocument>.Filter.Type("Key", BsonType.String)
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.And(
+                            Builders<BsonDocument>.Filter.Type("Key", BsonType.String),
+                            Builders<BsonDocument>.Filter.Eq("IsDeleted", false))
                     }));
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(Builders<BsonDocument>.IndexKeys.Ascending("IsActive"), new CreateIndexOptions { Name = "IX_HelpDeskProject_IsActive", Background = true }));
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("Name"), new CreateIndexOptions { Name = "IX_HelpDeskProject_Tenant_Name", Background = true }));
@@ -48,7 +58,13 @@ public static class HelpDeskMongoDbContextExtensions
             {
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("ProjectId").Ascending("PrincipalKind").Ascending("PrincipalId"),
-                    new CreateIndexOptions { Name = "IX_ProjectAccessGrant_Tenant_Project_Principal", Background = true, Unique = true }));
+                    new CreateIndexOptions<BsonDocument>
+                    {
+                        Name = "IX_ProjectAccessGrant_Tenant_Project_Principal",
+                        Background = true,
+                        Unique = true,
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                    }));
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("PrincipalKind").Ascending("PrincipalId"),
                     new CreateIndexOptions { Name = "IX_ProjectAccessGrant_Tenant_Principal", Background = true }));

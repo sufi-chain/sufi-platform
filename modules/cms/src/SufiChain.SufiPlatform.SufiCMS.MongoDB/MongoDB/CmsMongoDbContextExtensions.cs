@@ -29,7 +29,13 @@ public static class CMSMongoDbContextExtensions
             {
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("Kind").Ascending("Slug"),
-                    new CreateIndexOptions { Name = "IX_Page_TenantId_Kind_Slug", Unique = true, Background = true }));
+                    new CreateIndexOptions<BsonDocument>
+                    {
+                        Name = "IX_Page_TenantId_Kind_Slug",
+                        Unique = true,
+                        Background = true,
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                    }));
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("Kind").Ascending("Status"),
                     new CreateIndexOptions { Name = "IX_Page_TenantId_Kind_Status", Background = true }));

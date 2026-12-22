@@ -58,7 +58,13 @@ public static class TagsMongoDbContextExtensions
             {
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("Scope").Ascending("NormalizedName"),
-                    new CreateIndexOptions { Name = "IX_Tag_TenantId_Scope_NormalizedName", Unique = true, Background = true }));
+                    new CreateIndexOptions<BsonDocument>
+                    {
+                        Name = "IX_Tag_TenantId_Scope_NormalizedName",
+                        Unique = true,
+                        Background = true,
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                    }));
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("Name"),
                     new CreateIndexOptions { Name = "IX_Tag_TenantId_Name", Background = true }));

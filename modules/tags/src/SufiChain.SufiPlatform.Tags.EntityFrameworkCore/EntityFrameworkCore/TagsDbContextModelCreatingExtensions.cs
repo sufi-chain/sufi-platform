@@ -72,7 +72,9 @@ public static class TagsDbContextModelCreatingExtensions
             b.Property(x => x.Color).HasMaxLength(TagConsts.MaxColorLength);
             b.Property(x => x.Kind).HasDefaultValue(TagKind.Classification);
             b.Property(x => x.StableKey).HasMaxLength(TagEntityReference.MaxEntityTypeLength);
-            b.HasIndex(x => new { x.TenantId, x.Scope, x.NormalizedName }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.Scope, x.NormalizedName })
+                .IsUnique()
+                .HasFilter("[IsDeleted] = 0");
             b.HasIndex(x => new { x.TenantId, x.Name });
             // Scope equality can use the unique index. A Contains filter still scans.
         });

@@ -23,7 +23,13 @@ public static class MenusMongoDbContextExtensions
                         .Ascending("ContextType")
                         .Ascending("ContextId")
                         .Ascending("Name"),
-                    new CreateIndexOptions { Name = "IX_Menu_TenantId_ContextType_ContextId_Name", Unique = true, Background = true }));
+                    new CreateIndexOptions<BsonDocument>
+                    {
+                        Name = "IX_Menu_TenantId_ContextType_ContextId_Name",
+                        Unique = true,
+                        Background = true,
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                    }));
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("IsActive").Ascending("DisplayName"),
                     new CreateIndexOptions { Name = "IX_Menu_TenantId_IsActive_DisplayName", Background = true }));
@@ -37,7 +43,13 @@ public static class MenusMongoDbContextExtensions
             {
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("MenuId").Ascending("Slug"),
-                    new CreateIndexOptions { Name = "IX_MenuItem_TenantId_MenuId_Slug", Unique = true, Background = true }));
+                    new CreateIndexOptions<BsonDocument>
+                    {
+                        Name = "IX_MenuItem_TenantId_MenuId_Slug",
+                        Unique = true,
+                        Background = true,
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                    }));
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("MenuId").Ascending("ParentId").Ascending("DisplayOrder"),
                     new CreateIndexOptions { Name = "IX_MenuItem_MenuId_ParentId_DisplayOrder", Background = true }));

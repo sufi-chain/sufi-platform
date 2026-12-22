@@ -26,7 +26,9 @@ public static class CMSDbContextModelCreatingExtensions
             b.Property(x => x.Slug).IsRequired().HasMaxLength(CMSConsts.MaxSlugLength);
             b.Property(x => x.ShowBreadcrumb).HasDefaultValue(false);
             b.Property(x => x.DefaultCulture).IsRequired().HasMaxLength(CMSConsts.MaxCultureLength);
-            b.HasIndex(x => new { x.TenantId, x.Kind, x.Slug }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.Kind, x.Slug })
+                .IsUnique()
+                .HasFilter("[IsDeleted] = 0");
             b.HasIndex(x => new { x.TenantId, x.Kind, x.Status });
             b.HasIndex(x => new { x.TenantId, x.LastModificationTime });
             // Title search is a Contains on the variant and will not seek an index.

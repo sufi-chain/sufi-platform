@@ -39,7 +39,13 @@ public static class FileManagerMongoDbContextExtensions
             {
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("Path"),
-                    new CreateIndexOptions { Name = "IX_FileFolder_TenantId_Path", Unique = true, Background = true }));
+                    new CreateIndexOptions<BsonDocument>
+                    {
+                        Name = "IX_FileFolder_TenantId_Path",
+                        Unique = true,
+                        Background = true,
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                    }));
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("ParentId"),
                     new CreateIndexOptions { Name = "IX_FileFolder_ParentId", Background = true }));

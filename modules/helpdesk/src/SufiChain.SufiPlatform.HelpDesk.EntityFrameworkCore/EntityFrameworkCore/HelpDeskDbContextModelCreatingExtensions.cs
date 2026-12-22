@@ -24,8 +24,12 @@ public static class HelpDeskDbContextModelCreatingExtensions
             b.Property(x => x.LanguagesJson).HasMaxLength(HelpDeskConsts.MaxLanguagesJsonLength);
 
             b.HasIndex(x => x.TenantId);
-            b.HasIndex(x => new { x.TenantId, x.Slug }).IsUnique();
-            b.HasIndex(x => new { x.TenantId, x.Key }).IsUnique().HasFilter("[Key] IS NOT NULL");
+            b.HasIndex(x => new { x.TenantId, x.Slug })
+                .IsUnique()
+                .HasFilter("[IsDeleted] = 0");
+            b.HasIndex(x => new { x.TenantId, x.Key })
+                .IsUnique()
+                .HasFilter("[Key] IS NOT NULL AND [IsDeleted] = 0");
             b.HasIndex(x => x.IsActive);
             b.HasIndex(x => new { x.TenantId, x.Name });
         });
@@ -47,7 +51,9 @@ public static class HelpDeskDbContextModelCreatingExtensions
             b.Property(x => x.PrincipalKind).IsRequired();
             b.HasIndex(x => x.TenantId);
             b.HasIndex(x => x.ProjectId);
-            b.HasIndex(x => new { x.TenantId, x.ProjectId, x.PrincipalKind, x.PrincipalId }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.ProjectId, x.PrincipalKind, x.PrincipalId })
+                .IsUnique()
+                .HasFilter("[IsDeleted] = 0");
             b.HasIndex(x => new { x.TenantId, x.PrincipalKind, x.PrincipalId });
         });
     }

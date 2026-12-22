@@ -97,7 +97,9 @@ public static class FileManagerDbContextModelCreatingExtensions
             // Indexes
             b.HasIndex(x => x.TenantId);
             b.HasIndex(x => x.ParentId);
-            b.HasIndex(x => new { x.TenantId, x.Path }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.Path })
+                .IsUnique()
+                .HasFilter("[IsDeleted] = 0");
             b.HasIndex(x => x.Type);
             b.HasIndex(x => x.StructureKey);
             b.HasIndex(x => x.IsShared);
