@@ -1,5 +1,6 @@
 using Volo.Abp.Data;
 using Volo.Abp.Modularity;
+using Volo.Abp.Settings;
 
 namespace SufiChain.SufiPlatform.Data;
 
@@ -10,7 +11,8 @@ namespace SufiChain.SufiPlatform.Data;
 /// (<c>SufiEvents.Inbox</c> / <c>SufiEvents.Outbox</c>).
 /// </summary>
 [DependsOn(
-    typeof(AbpDataModule)
+    typeof(AbpDataModule),
+    typeof(AbpSettingsModule)
     )]
 public class SufiDataModule : AbpModule
 {

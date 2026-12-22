@@ -16,12 +16,9 @@
   <ItemGroup>
     <PackageReference Include="Volo.Abp.Core" Version="$(AbpVersion)" />
     <PackageReference Include="Volo.Abp.Data" Version="$(AbpVersion)" />
+    <PackageReference Include="Volo.Abp.Localization" Version="$(AbpVersion)" />
+    <PackageReference Include="Volo.Abp.MultiTenancy.Abstractions" Version="$(AbpVersion)" />
     <PackageReference Include="Volo.Abp.Settings" Version="$(AbpVersion)" />
   </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\..\modules\settings\src\SufiChain.SufiPlatform.Settings.Application.Contracts\SufiChain.SufiPlatform.Settings.Application.Contracts.csproj" />
-  </ItemGroup>
-
 
 </Project>

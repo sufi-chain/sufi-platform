@@ -21,7 +21,7 @@ The project source is `sufi-platform/framework/SufiChain.SufiPlatform.Data/SufiC
 | --- | --- |
 | Project file | `sufi-platform/framework/SufiChain.SufiPlatform.Data/SufiChain.SufiPlatform.Data.csproj` |
 | Target framework(s) | `netstandard2.1;net10.0` |
-| Project references | ../../modules/settings/src/SufiChain.SufiPlatform.Settings.Application.Contracts/SufiChain.SufiPlatform.Settings.Application.Contracts.csproj |
+| Project references | none |
 
 ## Developer wiki
 
