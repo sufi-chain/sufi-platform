@@ -19,6 +19,11 @@
     <Project Path="framework/SufiChain.SufiPlatform.Data/SufiChain.SufiPlatform.Data.csproj" />
     <Project Path="framework/SufiChain.SufiPlatform.Ddd.Application.Contracts/SufiChain.SufiPlatform.Ddd.Application.Contracts.csproj" />
     <Project Path="framework/SufiChain.SufiPlatform.Ddd.Application/SufiChain.SufiPlatform.Ddd.Application.csproj" />
+    <Project Path="framework/SufiChain.SufiPlatform.Content.Rendering/SufiChain.SufiPlatform.Content.Rendering.csproj" />
+    <Project Path="framework/SufiChain.SufiPlatform.EventBus.Abstractions/SufiChain.SufiPlatform.EventBus.Abstractions.csproj" />
+    <Project Path="framework/SufiChain.SufiPlatform.FileManager.Abstractions/SufiChain.SufiPlatform.FileManager.Abstractions.csproj" />
+    <Project Path="framework/SufiChain.SufiPlatform.SufiAI.Hooshvare.Abstractions/SufiChain.SufiPlatform.SufiAI.Hooshvare.Abstractions.csproj" />
+    <Project Path="framework/SufiChain.SufiPlatform.Tags.Abstractions/SufiChain.SufiPlatform.Tags.Abstractions.csproj" />
 <Project Path="framework/SufiChain.SufiPlatform.Features/SufiChain.SufiPlatform.Features.csproj" />
     <Project Path="framework/SufiChain.SufiPlatform.SufiCom.Abstractions/SufiChain.SufiPlatform.SufiCom.Abstractions.csproj" />
     <Project Path="framework/SufiChain.SufiPlatform.SufiCom/SufiChain.SufiPlatform.SufiCom.csproj" />
@@ -480,6 +485,7 @@
   <Folder Name="/Tests/Core/">
     <Project Path="test/platform/SufiChain.SufiPlatform.Core.Tests/SufiChain.SufiPlatform.Core.Tests.csproj" />
     <Project Path="test/platform/SufiChain.SufiPlatform.Data.Tests/SufiChain.SufiPlatform.Data.Tests.csproj" />
+    <Project Path="test/platform/SufiChain.SufiPlatform.EventBus.Abstractions.Tests/SufiChain.SufiPlatform.EventBus.Abstractions.Tests.csproj" />
   </Folder>
   <Folder Name="/Tests/Branding/">
     <Project Path="test/branding/SufiChain.SufiPlatform.Branding.Application.Tests/SufiChain.SufiPlatform.Branding.Application.Tests.csproj" />
