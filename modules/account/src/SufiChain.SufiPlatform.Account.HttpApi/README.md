@@ -21,7 +21,7 @@ The project source is `sufi-platform/modules/account/src/SufiChain.SufiPlatform.
 | --- | --- |
 | Project file | `sufi-platform/modules/account/src/SufiChain.SufiPlatform.Account.HttpApi/SufiChain.SufiPlatform.Account.HttpApi.csproj` |
 | Target framework(s) | `net10.0` |
-| Project references | ../../../../framework/SufiChain.SufiPlatform.AspNetCore.Mvc/SufiChain.SufiPlatform.AspNetCore.Mvc.csproj,../SufiChain.SufiPlatform.Account.Application.Contracts/SufiChain.SufiPlatform.Account.Application.Contracts.csproj ../SufiChain.SufiPlatform.Account.Application.Contracts/SufiChain.SufiPlatform.Account.Application.Contracts.csproj |
+| Project references | ../../../../framework/SufiChain.SufiPlatform.AspNetCore.Mvc/SufiChain.SufiPlatform.AspNetCore.Mvc.csproj, ../SufiChain.SufiPlatform.Account.Application.Contracts/SufiChain.SufiPlatform.Account.Application.Contracts.csproj |
 
 ## Developer wiki
 

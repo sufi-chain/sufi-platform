@@ -24,7 +24,7 @@
                 {
                     <form method="post" action="/Account/ExternalLoginConfirmation" class="w-full">
                         <AntiforgeryToken />
-                        <input type="hidden" name="returnUrl" value="@(ReturnUrl ?? "/")" />
+                        <input type="hidden" name="returnUrl" value="@(PostLoginReturnUrl.IsLocalReturn(ReturnUrl) ? ReturnUrl : "/")" />
                         <input type="hidden" name="externalLoginAuthSchema" value="@(ExternalLoginAuthSchema ?? "")" />
                         <SbStack Gap="3">
                             <SbFormField Label="@L["UserName"]" InputId="UserName" Required="true">

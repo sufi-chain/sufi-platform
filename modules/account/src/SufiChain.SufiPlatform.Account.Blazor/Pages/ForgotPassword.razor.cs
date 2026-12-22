@@ -67,7 +67,7 @@ public partial class ForgotPassword
             await AccountAppService.SendPasswordResetCodeAsync(new SendPasswordResetCodeDto
             {
                 Email = Input.Email,
-                AppName = "DemoApp",
+                AppName = "Account",
                 ReturnUrl = ReturnUrl,
                 CaptchaChallengeId = CaptchaChallengeId,
                 CaptchaAnswer = CaptchaAnswer,

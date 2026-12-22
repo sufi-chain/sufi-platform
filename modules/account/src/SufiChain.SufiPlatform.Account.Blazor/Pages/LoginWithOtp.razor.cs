@@ -132,7 +132,7 @@ public partial class LoginWithOtp
             {
                 Identifier = Identifier,
                 Channel = SelectedChannel,
-                AppName = "DemoApp",
+                AppName = "Account",
                 CaptchaChallengeId = CaptchaChallengeId,
                 CaptchaAnswer = CaptchaAnswer,
                 CaptchaToken = CaptchaToken

@@ -159,7 +159,7 @@ public partial class RegisterWithOtp
             {
                 Identifier = Identifier,
                 Channel = SelectedChannel,
-                AppName = "DemoApp",
+                AppName = "Account",
                 CaptchaChallengeId = CaptchaChallengeId,
                 CaptchaAnswer = CaptchaAnswer,
                 CaptchaToken = CaptchaToken
@@ -273,7 +273,7 @@ public partial class RegisterWithOtp
                     ? (string.IsNullOrWhiteSpace(EmailAddress) ? null : EmailAddress)
                     : Identifier,
                 Password = Password,
-                AppName = "DemoApp",
+                AppName = "Account",
                 ReturnUrl = ReturnUrl
             });
 

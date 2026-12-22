@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
+using SufiChain.SufiPlatform.Account;
 using SufiChain.SufiPlatform.Account.Localization;
 using IdentityUser = SufiChain.SufiPlatform.Identity.IdentityUser;
 using SufiChain.SufiPlatform.Identity.AspNetCore;
@@ -163,7 +164,7 @@ public partial class LoginWith2fa
             {
                 PendingToken = PendingToken,
                 PreferredChannel = SelectedCodeChannel,
-                AppName = "DemoApp"
+                AppName = "Account"
             });
 
             ResendAvailableAt = AccountUiErrors.ToResendAvailableAt(result);
@@ -274,7 +275,9 @@ public partial class LoginWith2fa
                 user.UserName);
 
             var enforceUrl = await TwoFactorAppService.GetPostLoginRedirectUrlAsync(user.Id, ReturnUrl);
-            var target = !string.IsNullOrEmpty(enforceUrl) ? enforceUrl : (ReturnUrl ?? "/");
+            var target = !string.IsNullOrEmpty(enforceUrl) && PostLoginReturnUrl.IsLocalReturn(enforceUrl)
+                ? enforceUrl
+                : PostLoginReturnUrl.Resolve(ReturnUrl);
 
             if (HttpContext != null)
             {

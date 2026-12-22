@@ -129,6 +129,7 @@ public class AccountAppService : SufiApplicationService, IAccountAppService
         return await ToRegistrationResultAsync(user);
     }
 
+    [AllowAnonymous]
     public virtual async Task SendPasswordResetCodeAsync(SendPasswordResetCodeDto input)
     {
         await ValidateCaptchaAsync(input, CaptchaPurpose.ForgotPassword);
@@ -193,6 +194,7 @@ public class AccountAppService : SufiApplicationService, IAccountAppService
     protected IBackgroundJobManager BackgroundJobManager =>
         LazyServiceProvider.LazyGetRequiredService<IBackgroundJobManager>();
 
+    [AllowAnonymous]
     public virtual async Task<bool> VerifyPasswordResetTokenAsync(VerifyPasswordResetTokenInput input)
     {
         var user = await UserRepository.FindAsync(input.UserId);
@@ -209,6 +211,7 @@ public class AccountAppService : SufiApplicationService, IAccountAppService
         );
     }
 
+    [AllowAnonymous]
     public virtual async Task ResetPasswordAsync(ResetPasswordDto input)
     {
         await IdentityOptions.SetAsync();
@@ -218,6 +221,7 @@ public class AccountAppService : SufiApplicationService, IAccountAppService
             .CheckErrors();
     }
 
+    [AllowAnonymous]
     public virtual async Task SendEmailConfirmationTokenAsync(SendEmailConfirmationTokenDto input)
     {
         await ValidateCaptchaAsync(input, CaptchaPurpose.EmailConfirmationResend);
@@ -241,6 +245,7 @@ public class AccountAppService : SufiApplicationService, IAccountAppService
         });
     }
 
+    [AllowAnonymous]
     public virtual async Task ConfirmEmailAsync(ConfirmEmailDto input)
     {
         var user = await UserRepository.GetAsync(input.UserId);
@@ -248,6 +253,7 @@ public class AccountAppService : SufiApplicationService, IAccountAppService
         (await UserManager.ConfirmEmailAsync(user, input.ConfirmationToken)).CheckErrors();
     }
 
+    [AllowAnonymous]
     public virtual async Task<PhoneConfirmationStateDto> GetPhoneConfirmationStateAsync(string? sessionToken)
     {
         var userId = await PhoneConfirmationAccess.ResolveUserIdAsync(CurrentUser, PhoneConfirmationSessions, sessionToken);
@@ -264,6 +270,7 @@ public class AccountAppService : SufiApplicationService, IAccountAppService
         };
     }
 
+    [AllowAnonymous]
     public virtual async Task<OtpSendResultDto> SendPhoneConfirmationCodeAsync(SendPhoneConfirmationCodeDto input)
     {
         var userId = await PhoneConfirmationAccess.ResolveUserIdAsync(
@@ -303,6 +310,7 @@ public class AccountAppService : SufiApplicationService, IAccountAppService
         return new OtpSendResultDto { ResendAfterSeconds = resendAfterSeconds };
     }
 
+    [AllowAnonymous]
     public virtual async Task<ConfirmPhoneNumberResultDto> ConfirmPhoneNumberAsync(ConfirmPhoneNumberDto input)
     {
         var userId = await PhoneConfirmationAccess.ResolveUserIdAsync(
@@ -337,6 +345,7 @@ public class AccountAppService : SufiApplicationService, IAccountAppService
         };
     }
 
+    [AllowAnonymous]
     public virtual async Task<bool> VerifyEmailConfirmationTokenAsync(VerifyEmailConfirmationTokenInput input)
     {
         var user = await UserRepository.FindAsync(input.UserId);

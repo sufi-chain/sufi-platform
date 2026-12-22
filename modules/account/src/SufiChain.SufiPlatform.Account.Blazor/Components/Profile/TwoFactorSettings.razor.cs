@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
+using SufiChain.SufiPlatform.Account;
 using SufiChain.SufiPlatform.Account.Localization;
 using SufiChain.SufiPlatform.Identity.Localization;
 
@@ -205,12 +206,6 @@ public partial class TwoFactorSettings
 
     protected virtual void ContinueAfterSetup()
     {
-        if (!string.IsNullOrWhiteSpace(ReturnUrl))
-        {
-            Navigation.NavigateTo(ReturnUrl, forceLoad: true);
-            return;
-        }
-
-        Navigation.NavigateTo("/panel/dashboard", forceLoad: true);
+        Navigation.NavigateTo(PostLoginReturnUrl.Resolve(ReturnUrl), forceLoad: true);
     }
 }

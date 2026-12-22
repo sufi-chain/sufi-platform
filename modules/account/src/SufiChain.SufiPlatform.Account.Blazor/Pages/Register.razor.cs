@@ -197,7 +197,7 @@ public partial class Register
                 EmailAddress = string.IsNullOrWhiteSpace(Input.EmailAddress) ? null : Input.EmailAddress,
                 Password = Input.Password,
                 PhoneNumber = RequiresPhoneConfirmation ? Input.PhoneNumber : null,
-                AppName = "DemoApp",
+                AppName = "Account",
                 ReturnUrl = ReturnUrl,
                 CaptchaChallengeId = CaptchaChallengeId,
                 CaptchaAnswer = CaptchaAnswer,
@@ -249,7 +249,7 @@ public partial class Register
                 {
                     await SignInManager.SignInAsync(user, isPersistent: false);
                     navigationStarted = true;
-                    HttpContext.Response.Redirect(ReturnUrl ?? "/");
+                    HttpContext.Response.Redirect(PostLoginReturnUrl.Resolve(ReturnUrl));
                     return;
                 }
             }

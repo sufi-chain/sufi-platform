@@ -87,7 +87,7 @@
 			</SbStack>
 		</form>
 
-		@* External auth: uses schemes configured in host (e.g. DemoAppModule) and POSTs to /Account/ExternalLogin *@
+		@* External auth: uses schemes configured in the host and POSTs to /Account/ExternalLogin *@
 		<ExternalAuthButtons EnabledProviders="@_externalProviderNames"
 		                       ReturnUrl="@(ReturnUrl ?? "/")" />
 
@@ -307,7 +307,9 @@
 			await SecurityLogAppService.SaveLoginEventAsync(IdentitySecurityLogIdentityConsts.Identity, IdentitySecurityLogActionConsts.LoginSucceeded, user.UserName);
 
 			var enforceUrl = await TwoFactorAppService.GetPostLoginRedirectUrlAsync(user.Id, ReturnUrl);
-			var redirectTarget = !string.IsNullOrEmpty(enforceUrl) ? enforceUrl : (ReturnUrl ?? "/");
+			var redirectTarget = !string.IsNullOrEmpty(enforceUrl) && PostLoginReturnUrl.IsLocalReturn(enforceUrl)
+				? enforceUrl
+				: PostLoginReturnUrl.Resolve(ReturnUrl);
 
 			if (HttpContext != null)
 			{

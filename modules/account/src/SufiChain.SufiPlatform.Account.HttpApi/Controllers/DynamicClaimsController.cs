@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SufiChain.SufiPlatform;
 using SufiChain.SufiPlatform.Account;
@@ -7,6 +8,7 @@ using Volo.Abp;
 
 namespace SufiChain.SufiPlatform.Account.Controllers;
 
+[Authorize]
 [Area(AccountRemoteServiceConsts.ModuleName)]
 [RemoteService(Name = AccountRemoteServiceConsts.RemoteServiceName)]
 [Route("api/account/dynamic-claims")]

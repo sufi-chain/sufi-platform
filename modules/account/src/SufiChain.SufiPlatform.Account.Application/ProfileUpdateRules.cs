@@ -31,7 +31,7 @@ public static class ProfileUpdateRules
                 new List<ValidationResult>
                 {
                     new(
-                        OptionalPhoneAttribute.ErrorMessageTemplate,
+                        "PhoneNumber:Invalid",
                         new[] { nameof(UpdateProfileDto.PhoneNumber) })
                 });
         }
@@ -83,7 +83,7 @@ public static class ProfileUpdateRules
             new List<ValidationResult>
             {
                 new(
-                    $"The field PhoneNumber must be a string with a maximum length of {IdentityUserConsts.MaxPhoneNumberLength}.",
+                    "PhoneNumber:TooLong",
                     new[] { nameof(UpdateProfileDto.PhoneNumber) })
             });
     }

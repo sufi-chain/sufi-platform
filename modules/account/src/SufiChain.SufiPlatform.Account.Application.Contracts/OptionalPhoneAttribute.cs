@@ -13,7 +13,7 @@ public sealed class OptionalPhoneAttribute : ValidationAttribute
 
     public OptionalPhoneAttribute()
     {
-        ErrorMessage = ErrorMessageTemplate;
+        ErrorMessage = "PhoneNumber:Invalid";
     }
 
     public override bool IsValid(object? value) => IsValidPhone(value);

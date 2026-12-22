@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http;
+using SufiChain.SufiPlatform.Account;
 
 namespace SufiChain.SufiPlatform.Account.Blazor.Pages;
 
@@ -27,12 +28,6 @@ public static class LoginWith2faEntry
 
     public static bool IsLocalReturn(string? returnUrl)
     {
-        if (string.IsNullOrWhiteSpace(returnUrl) || !returnUrl.StartsWith('/'))
-        {
-            return false;
-        }
-
-        return !returnUrl.StartsWith("//", StringComparison.Ordinal)
-            && !returnUrl.StartsWith("/\\", StringComparison.Ordinal);
+        return PostLoginReturnUrl.IsLocalReturn(returnUrl);
     }
 }

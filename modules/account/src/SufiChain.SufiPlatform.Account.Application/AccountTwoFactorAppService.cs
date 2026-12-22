@@ -10,6 +10,7 @@ using SufiChain.SufiPlatform.Identity.Settings;
 using SufiChain.SufiPlatform.UI.Abstractions.Account;
 using Microsoft.AspNetCore.Authorization;
 using Volo.Abp;
+using Volo.Abp.Authorization;
 using SufiChain.SufiPlatform.Application.Services;
 using Volo.Abp.EventBus.Local;
 using Volo.Abp.Settings;
@@ -287,6 +288,11 @@ public class AccountTwoFactorAppService : SufiApplicationService, IAccountTwoFac
     [Authorize]
     public virtual async Task<string?> GetPostLoginRedirectUrlAsync(Guid userId, string? returnUrl)
     {
+        if (CurrentUser.Id != userId)
+        {
+            throw new AbpAuthorizationException();
+        }
+
         var user = await UserManager.FindByIdAsync(userId.ToString());
         if (user == null || user.TwoFactorEnabled)
         {
@@ -460,7 +466,7 @@ public class AccountTwoFactorAppService : SufiApplicationService, IAccountTwoFac
     {
         const string baseUrl = "/panel/portal/profile?tab=two-factor";
 
-        if (string.IsNullOrWhiteSpace(returnUrl))
+        if (string.IsNullOrWhiteSpace(returnUrl) || !PostLoginReturnUrl.IsLocalReturn(returnUrl))
         {
             return baseUrl;
         }

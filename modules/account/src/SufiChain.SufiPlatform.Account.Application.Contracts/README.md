@@ -21,7 +21,7 @@ The project source is `sufi-platform/modules/account/src/SufiChain.SufiPlatform.
 | --- | --- |
 | Project file | `sufi-platform/modules/account/src/SufiChain.SufiPlatform.Account.Application.Contracts/SufiChain.SufiPlatform.Account.Application.Contracts.csproj` |
 | Target framework(s) | `netstandard2.1;net10.0` |
-| Project references | ../../../../framework/SufiChain.SufiPlatform.Ddd.Application.Contracts/SufiChain.SufiPlatform.Ddd.Application.Contracts.csproj,../../../identity/src/SufiChain.SufiPlatform.Identity.Domain.Shared/SufiChain.SufiPlatform.Identity.Domain.Shared.csproj ../../../identity/src/SufiChain.SufiPlatform.Identity.Application.Contracts/SufiChain.SufiPlatform.Identity.Application.Contracts.csproj,../SufiChain.SufiPlatform.Account.Domain.Shared/SufiChain.SufiPlatform.Account.Domain.Shared.csproj |
+| Project references | ../../../../framework/SufiChain.SufiPlatform.Ddd.Application.Contracts/SufiChain.SufiPlatform.Ddd.Application.Contracts.csproj, ../../../identity/src/SufiChain.SufiPlatform.Identity.Domain.Shared/SufiChain.SufiPlatform.Identity.Domain.Shared.csproj, ../../../identity/src/SufiChain.SufiPlatform.Identity.Application.Contracts/SufiChain.SufiPlatform.Identity.Application.Contracts.csproj, ../SufiChain.SufiPlatform.Account.Domain.Shared/SufiChain.SufiPlatform.Account.Domain.Shared.csproj |
 
 ## Developer wiki
 

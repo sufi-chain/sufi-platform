@@ -28,6 +28,7 @@ public class AccountController : SufiControllerBase, IAccountAppService
         return _accountAppService.RegisterAsync(input);
     }
 
+    [AllowAnonymous]
     [HttpPost]
     [Route("send-password-reset-code")]
     public virtual Task SendPasswordResetCodeAsync(SendPasswordResetCodeDto input)
@@ -35,6 +36,7 @@ public class AccountController : SufiControllerBase, IAccountAppService
         return _accountAppService.SendPasswordResetCodeAsync(input);
     }
 
+    [AllowAnonymous]
     [HttpPost]
     [Route("verify-password-reset-token")]
     public virtual Task<bool> VerifyPasswordResetTokenAsync(VerifyPasswordResetTokenInput input)
@@ -42,6 +44,7 @@ public class AccountController : SufiControllerBase, IAccountAppService
         return _accountAppService.VerifyPasswordResetTokenAsync(input);
     }
 
+    [AllowAnonymous]
     [HttpPost]
     [Route("reset-password")]
     public virtual Task ResetPasswordAsync(ResetPasswordDto input)
@@ -49,6 +52,7 @@ public class AccountController : SufiControllerBase, IAccountAppService
         return _accountAppService.ResetPasswordAsync(input);
     }
 
+    [AllowAnonymous]
     [HttpPost]
     [Route("send-email-confirmation-token")]
     public virtual Task SendEmailConfirmationTokenAsync(SendEmailConfirmationTokenDto input)
@@ -56,6 +60,7 @@ public class AccountController : SufiControllerBase, IAccountAppService
         return _accountAppService.SendEmailConfirmationTokenAsync(input);
     }
 
+    [AllowAnonymous]
     [HttpPost]
     [Route("confirm-email")]
     public virtual Task ConfirmEmailAsync(ConfirmEmailDto input)
@@ -63,6 +68,7 @@ public class AccountController : SufiControllerBase, IAccountAppService
         return _accountAppService.ConfirmEmailAsync(input);
     }
 
+    [AllowAnonymous]
     [HttpPost]
     [Route("verify-email-confirmation-token")]
     public virtual Task<bool> VerifyEmailConfirmationTokenAsync(VerifyEmailConfirmationTokenInput input)
@@ -70,6 +76,7 @@ public class AccountController : SufiControllerBase, IAccountAppService
         return _accountAppService.VerifyEmailConfirmationTokenAsync(input);
     }
 
+    [AllowAnonymous]
     [HttpGet]
     [Route("phone-confirmation-state")]
     public virtual Task<PhoneConfirmationStateDto> GetPhoneConfirmationStateAsync(string? sessionToken)
@@ -77,6 +84,7 @@ public class AccountController : SufiControllerBase, IAccountAppService
         return _accountAppService.GetPhoneConfirmationStateAsync(sessionToken);
     }
 
+    [AllowAnonymous]
     [HttpPost]
     [Route("send-phone-confirmation-code")]
     public virtual Task<OtpSendResultDto> SendPhoneConfirmationCodeAsync(SendPhoneConfirmationCodeDto input)
@@ -84,6 +92,7 @@ public class AccountController : SufiControllerBase, IAccountAppService
         return _accountAppService.SendPhoneConfirmationCodeAsync(input);
     }
 
+    [AllowAnonymous]
     [HttpPost]
     [Route("confirm-phone")]
     public virtual Task<ConfirmPhoneNumberResultDto> ConfirmPhoneNumberAsync(ConfirmPhoneNumberDto input)

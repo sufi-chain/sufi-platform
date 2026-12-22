@@ -4,6 +4,7 @@
 @using SufiChain.SufiBlazor.Components.Actions
 @using SufiChain.SufiBlazor.Components.Common
 @using SufiChain.SufiBlazor.Components.Typography
+@using SufiChain.SufiPlatform.Account
 
 @inject IStringLocalizer<SufiIdentityResource> L
 
@@ -25,7 +26,7 @@
                     <form method="post" action="/Account/ExternalLogin" class="w-full">
                         <AntiforgeryToken />
                         <input type="hidden" name="provider" value="@provider.Id" />
-                        <input type="hidden" name="returnUrl" value="@(ReturnUrl ?? "/")" />
+                        <input type="hidden" name="returnUrl" value="@(PostLoginReturnUrl.IsLocalReturn(ReturnUrl) ? ReturnUrl : "/")" />
                         <SbButton Type="submit"
                                   Color="SbColor.Secondary"
                                   Variant="SbButtonVariant.Outline"

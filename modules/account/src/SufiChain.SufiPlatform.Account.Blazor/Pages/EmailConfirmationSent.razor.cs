@@ -65,7 +65,7 @@ public partial class EmailConfirmationSent
             await AccountAppService.SendEmailConfirmationTokenAsync(new SendEmailConfirmationTokenDto
             {
                 Email = ResendEmail,
-                AppName = "DemoApp",
+                AppName = "Account",
                 ReturnUrl = ReturnUrl,
                 CaptchaChallengeId = CaptchaChallengeId,
                 CaptchaAnswer = CaptchaAnswer,

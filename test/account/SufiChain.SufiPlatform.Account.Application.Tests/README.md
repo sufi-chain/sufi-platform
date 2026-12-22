@@ -21,7 +21,7 @@ The project source is `sufi-platform/test/account/SufiChain.SufiPlatform.Account
 | --- | --- |
 | Project file | `sufi-platform/test/account/SufiChain.SufiPlatform.Account.Application.Tests/SufiChain.SufiPlatform.Account.Application.Tests.csproj` |
 | Target framework(s) | `net10.0` |
-| Project references | ../../src/SufiChain.SufiPlatform.Account.Application/SufiChain.SufiPlatform.Account.Application.csproj |
+| Project references | ../../../modules/account/src/SufiChain.SufiPlatform.Account.Application/SufiChain.SufiPlatform.Account.Application.csproj, ../../../framework/SufiChain.SufiPlatform.AspNetCore.Authentication.Server/SufiChain.SufiPlatform.AspNetCore.Authentication.Server.csproj, ../../../modules/account/src/SufiChain.SufiPlatform.Account.Blazor/SufiChain.SufiPlatform.Account.Blazor.csproj, ../../../modules/account/src/SufiChain.SufiPlatform.Account.HttpApi/SufiChain.SufiPlatform.Account.HttpApi.csproj, ../../../framework/SufiChain.SufiPlatform.UI.Blazor/SufiChain.SufiPlatform.UI.Blazor.csproj, ../../../modules/identity/src/SufiChain.SufiPlatform.Identity.AspNetCore/SufiChain.SufiPlatform.Identity.AspNetCore.csproj |
 
 ## Developer wiki
 

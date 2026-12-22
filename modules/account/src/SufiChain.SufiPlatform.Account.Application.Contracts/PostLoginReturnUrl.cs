@@ -52,6 +52,27 @@ public static class PostLoginReturnUrl
         return path.Contains("change-password", StringComparison.OrdinalIgnoreCase);
     }
 
+    public static bool IsLocalReturn(string? returnUrl)
+    {
+        if (string.IsNullOrWhiteSpace(returnUrl))
+        {
+            return false;
+        }
+
+        var url = returnUrl.Trim();
+        if (url[0] == '/')
+        {
+            return url.Length == 1 || (url[1] != '/' && url[1] != '\\' && !HasControlCharacter(url));
+        }
+
+        if (url.Length > 1 && url[0] == '~' && url[1] == '/')
+        {
+            return url.Length == 2 || (url[2] != '/' && url[2] != '\\' && !HasControlCharacter(url));
+        }
+
+        return false;
+    }
+
     public static string Resolve(string? returnUrl, bool forcePasswordChange = false)
     {
         if (forcePasswordChange)
@@ -61,12 +82,26 @@ public static class PostLoginReturnUrl
 
         if (string.IsNullOrWhiteSpace(returnUrl)
             || returnUrl is "/" or "~/" or "%2F"
+            || !IsLocalReturn(returnUrl)
             || IsStalePasswordTab(returnUrl))
         {
             return DashboardPath;
         }
 
         return returnUrl;
+    }
+
+    private static bool HasControlCharacter(string url)
+    {
+        foreach (var character in url)
+        {
+            if (char.IsControl(character))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static string StripCulturePrefix(string path)

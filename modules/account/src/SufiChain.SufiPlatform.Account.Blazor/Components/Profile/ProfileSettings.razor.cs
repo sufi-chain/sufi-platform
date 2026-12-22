@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.Logging;
 using SufiChain.SufiPlatform.Account;
 using SufiChain.SufiPlatform.Account.Blazor;
+using SufiChain.SufiPlatform.Identity;
 using Volo.Abp.ObjectExtending;
 using Volo.Abp.Validation;
 
@@ -126,7 +127,10 @@ public partial class ProfileSettings : IDisposable
         catch (AbpValidationException ex) when (ex.ValidationErrors.Any(error =>
                      error.MemberNames.Contains(nameof(UpdateProfileDto.PhoneNumber))))
         {
-            _phoneError = AccountL["PhoneNumber:Invalid", L["PhoneNumber"]];
+            _phoneError = ex.ValidationErrors.Any(error =>
+                    string.Equals(error.ErrorMessage, "PhoneNumber:TooLong", StringComparison.Ordinal))
+                ? AccountL["PhoneNumber:TooLong", L["PhoneNumber"], IdentityUserConsts.MaxPhoneNumberLength]
+                : AccountL["PhoneNumber:Invalid", L["PhoneNumber"]];
         }
         catch (Exception ex)
         {
@@ -171,7 +175,7 @@ public partial class ProfileSettings : IDisposable
             await AccountAppService.SendEmailConfirmationTokenAsync(new SendEmailConfirmationTokenDto
             {
                 Email = Profile.Email,
-                AppName = "DemoApp",
+                AppName = "Account",
                 CaptchaChallengeId = _captchaChallengeId,
                 CaptchaAnswer = _captchaAnswer,
                 CaptchaToken = _captchaToken

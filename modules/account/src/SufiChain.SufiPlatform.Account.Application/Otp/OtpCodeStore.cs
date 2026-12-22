@@ -3,6 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Volo.Abp.Caching;
 using Volo.Abp.DependencyInjection;
+using Volo.Abp.DistributedLocking;
 
 namespace SufiChain.SufiPlatform.Account.Otp;
 
@@ -10,7 +11,9 @@ public class OtpCodeStore : IOtpCodeStore, ITransientDependency
 {
     private const string OtpKeyPrefix = "Account:Otp:";
     private const string RateLimitKeyPrefix = "Account:OtpRate:";
+    private const string RateLimitLockPrefix = "Account:OtpRateLock:";
     private const string RegistrationTokenKeyPrefix = "Account:OtpRegToken:";
+    private const string RegistrationTokenLockPrefix = "Account:OtpRegTokenLock:";
 
     protected IDistributedCache<OtpCacheItem> OtpCache { get; }
 
@@ -18,14 +21,18 @@ public class OtpCodeStore : IOtpCodeStore, ITransientDependency
 
     protected IDistributedCache<string> RegistrationTokenCache { get; }
 
+    protected IAbpDistributedLock DistributedLock { get; }
+
     public OtpCodeStore(
         IDistributedCache<OtpCacheItem> otpCache,
         IDistributedCache<OtpRateLimitCacheItem> rateLimitCache,
-        IDistributedCache<string> registrationTokenCache)
+        IDistributedCache<string> registrationTokenCache,
+        IAbpDistributedLock distributedLock)
     {
         OtpCache = otpCache;
         RateLimitCache = rateLimitCache;
         RegistrationTokenCache = registrationTokenCache;
+        DistributedLock = distributedLock;
     }
 
     public virtual async Task StoreAsync(
@@ -77,6 +84,16 @@ public class OtpCodeStore : IOtpCodeStore, ITransientDependency
         }
 
         var key = BuildRateLimitKey(purpose, channel, identifier);
+        await using var handle = await DistributedLock.TryAcquireAsync(
+            RateLimitLockPrefix + key,
+            TimeSpan.FromSeconds(5),
+            cancellationToken);
+
+        if (handle == null)
+        {
+            return false;
+        }
+
         var cacheItem = await RateLimitCache.GetAsync(key, token: cancellationToken);
         var count = cacheItem?.Count ?? 0;
         if (count >= maxPerHour)
@@ -123,7 +140,18 @@ public class OtpCodeStore : IOtpCodeStore, ITransientDependency
             return null;
         }
 
-        var key = RegistrationTokenKeyPrefix + registrationToken.Trim();
+        var token = registrationToken.Trim();
+        var key = RegistrationTokenKeyPrefix + token;
+        await using var handle = await DistributedLock.TryAcquireAsync(
+            RegistrationTokenLockPrefix + token,
+            TimeSpan.FromSeconds(5),
+            cancellationToken);
+
+        if (handle == null)
+        {
+            return null;
+        }
+
         var email = await RegistrationTokenCache.GetAsync(key, token: cancellationToken);
         if (email == null)
         {

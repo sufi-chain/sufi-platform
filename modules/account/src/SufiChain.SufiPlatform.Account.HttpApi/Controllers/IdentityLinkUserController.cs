@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SufiChain.SufiPlatform.AspNetCore.Mvc.Controllers;
 using Volo.Abp;
@@ -5,6 +6,7 @@ using Volo.Abp.Application.Dtos;
 
 namespace SufiChain.SufiPlatform.Account.Controllers;
 
+[Authorize]
 [Area(AccountRemoteServiceConsts.ModuleName)]
 [RemoteService(Name = AccountRemoteServiceConsts.RemoteServiceName)]
 [Route("api/account/link-user")]
@@ -51,6 +53,7 @@ public class IdentityLinkUserController : SufiControllerBase, IIdentityLinkUserA
         return _linkUserAppService.GenerateLinkTokenAsync();
     }
 
+    [AllowAnonymous]
     [HttpPost]
     [Route("verify-link-token")]
     public virtual Task<bool> VerifyLinkTokenAsync(VerifyLinkTokenInput input)
@@ -65,6 +68,7 @@ public class IdentityLinkUserController : SufiControllerBase, IIdentityLinkUserA
         return _linkUserAppService.GenerateLinkLoginTokenAsync();
     }
 
+    [AllowAnonymous]
     [HttpPost]
     [Route("verify-link-login-token")]
     public virtual Task<bool> VerifyLinkLoginTokenAsync(VerifyLinkLoginTokenInput input)

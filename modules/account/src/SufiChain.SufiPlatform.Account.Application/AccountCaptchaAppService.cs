@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using SufiChain.SufiPlatform.Captcha;
 using SufiChain.SufiPlatform.Identity.Settings;
 using SufiChain.SufiPlatform.Application.Services;
@@ -7,6 +8,7 @@ using Volo.Abp.Settings;
 
 namespace SufiChain.SufiPlatform.Account;
 
+[AllowAnonymous]
 public class AccountCaptchaAppService : SufiApplicationService, ICaptchaAppService
 {
     protected ICaptchaProviderResolver ProviderResolver { get; }

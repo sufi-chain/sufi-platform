@@ -7,6 +7,7 @@ using Volo.Abp;
 
 namespace SufiChain.SufiPlatform.Account.Controllers;
 
+[Authorize]
 [Area(AccountRemoteServiceConsts.ModuleName)]
 [RemoteService(Name = AccountRemoteServiceConsts.RemoteServiceName)]
 [Route("api/account/two-factor")]
@@ -19,6 +20,7 @@ public class AccountTwoFactorController : SufiControllerBase, IAccountTwoFactorA
         _twoFactorAppService = twoFactorAppService;
     }
 
+    [AllowAnonymous]
     [HttpGet]
     [Route("login-options")]
     public virtual Task<TwoFactorLoginOptionsDto> GetLoginOptionsAsync()
@@ -61,6 +63,7 @@ public class AccountTwoFactorController : SufiControllerBase, IAccountTwoFactorA
         return _twoFactorAppService.GenerateRecoveryCodesAsync();
     }
 
+    [AllowAnonymous]
     [HttpPost]
     [Route("send-code")]
     public virtual Task<OtpSendResultDto> SendTwoFactorCodeAsync(SendTwoFactorCodeInput input)
@@ -68,6 +71,7 @@ public class AccountTwoFactorController : SufiControllerBase, IAccountTwoFactorA
         return _twoFactorAppService.SendTwoFactorCodeAsync(input);
     }
 
+    [AllowAnonymous]
     [HttpPost]
     [Route("complete-login")]
     public virtual Task<CompleteTwoFactorLoginResultDto> CompleteTwoFactorLoginAsync(

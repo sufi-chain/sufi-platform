@@ -21,7 +21,7 @@ The project source is `sufi-platform/modules/account/src/SufiChain.SufiPlatform.
 | --- | --- |
 | Project file | `sufi-platform/modules/account/src/SufiChain.SufiPlatform.Account.Blazor/SufiChain.SufiPlatform.Account.Blazor.csproj` |
 | Target framework(s) | `net10.0` |
-| Project references | ../SufiChain.SufiPlatform.Account.Application.Contracts/SufiChain.SufiPlatform.Account.Application.Contracts.csproj,../../../../framework/SufiChain.SufiPlatform.Captcha/SufiChain.SufiPlatform.Captcha.csproj ../../../../framework/SufiChain.SufiPlatform.UI.Abstractions/SufiChain.SufiPlatform.UI.Abstractions.csproj,../../../../framework/SufiChain.SufiPlatform.UI.Blazor/SufiChain.SufiPlatform.UI.Blazor.csproj ../../../../modules/identity/src/SufiChain.SufiPlatform.Identity.Application.Contracts/SufiChain.SufiPlatform.Identity.Application.Contracts.csproj,../../../../modules/identity/src/SufiChain.SufiPlatform.Identity.AspNetCore/SufiChain.SufiPlatform.Identity.AspNetCore.csproj |
+| Project references | ../SufiChain.SufiPlatform.Account.Application.Contracts/SufiChain.SufiPlatform.Account.Application.Contracts.csproj, ../../../../framework/SufiChain.SufiPlatform.Captcha/SufiChain.SufiPlatform.Captcha.csproj, ../../../../framework/SufiChain.SufiPlatform.UI.Abstractions/SufiChain.SufiPlatform.UI.Abstractions.csproj, ../../../../framework/SufiChain.SufiPlatform.UI.Blazor/SufiChain.SufiPlatform.UI.Blazor.csproj, ../../../../modules/identity/src/SufiChain.SufiPlatform.Identity.Application.Contracts/SufiChain.SufiPlatform.Identity.Application.Contracts.csproj, ../../../../modules/identity/src/SufiChain.SufiPlatform.Identity.AspNetCore/SufiChain.SufiPlatform.Identity.AspNetCore.csproj |
 
 ## Developer wiki
 

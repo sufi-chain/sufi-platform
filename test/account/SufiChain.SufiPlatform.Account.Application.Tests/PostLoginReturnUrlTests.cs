@@ -42,4 +42,24 @@ public class PostLoginReturnUrlTests
         PostLoginReturnUrl.Resolve("/panel/portal/profile?tab=password", forcePasswordChange: false)
             .ShouldBe(PostLoginReturnUrl.DashboardPath);
     }
+
+    [Theory]
+    [InlineData("https://evil.example/phish")]
+    [InlineData("//evil.example")]
+    [InlineData("/\\evil.example")]
+    [InlineData("~/\\evil")]
+    public void Non_local_return_urls_resolve_to_the_dashboard(string returnUrl)
+    {
+        PostLoginReturnUrl.IsLocalReturn(returnUrl).ShouldBeFalse();
+        PostLoginReturnUrl.Resolve(returnUrl).ShouldBe(PostLoginReturnUrl.DashboardPath);
+    }
+
+    [Theory]
+    [InlineData("/panel/dashboard")]
+    [InlineData("~/panel/dashboard")]
+    [InlineData("/connect/authorize?client_id=app")]
+    public void Local_return_urls_are_accepted(string returnUrl)
+    {
+        PostLoginReturnUrl.IsLocalReturn(returnUrl).ShouldBeTrue();
+    }
 }

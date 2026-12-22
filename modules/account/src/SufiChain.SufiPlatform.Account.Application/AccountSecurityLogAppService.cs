@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using SufiChain.SufiPlatform.Application.Services;
 using SufiChain.SufiPlatform.Identity;
 
@@ -17,6 +18,7 @@ public class AccountSecurityLogAppService : SufiApplicationService, IAccountSecu
         _securityLogManager = securityLogManager;
     }
 
+    [AllowAnonymous]
     public async Task SaveLoginEventAsync(string identity, string action, string? userName = null)
     {
         await _securityLogManager.SaveAsync(new IdentitySecurityLogContext
