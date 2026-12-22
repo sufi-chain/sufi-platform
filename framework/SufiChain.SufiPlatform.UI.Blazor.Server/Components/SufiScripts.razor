@@ -48,7 +48,7 @@
     {
         _persistingSubscription = ApplicationState.RegisterOnPersisting(PersistState);
         
-        if (!ApplicationState.TryTakeFromJson<string>(PrerenderedKey, out _))
+        if (!ApplicationState.TryTakeFromJson<List<string>>(PrerenderedKey, out var persistedFiles))
         {
             // We are in prerendering mode - fetch from bundle manager
             if (!string.IsNullOrWhiteSpace(BundleName))
@@ -58,6 +58,7 @@
         }
         else
         {
+            ScriptFiles = persistedFiles;
             // In interactive mode, use WebAssembly-specific scripts if available
             if (OperatingSystem.IsBrowser() && WebAssemblyScriptFiles != null)
             {
@@ -68,7 +69,7 @@
 
     private Task PersistState()
     {
-        ApplicationState.PersistAsJson(PrerenderedKey, PrerenderedKey);
+        ApplicationState.PersistAsJson(PrerenderedKey, ScriptFiles);
         return Task.CompletedTask;
     }
 

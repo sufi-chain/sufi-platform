@@ -7,6 +7,10 @@
     <RootNamespace>SufiChain.SufiPlatform.UI.Blazor.Server</RootNamespace>
   </PropertyGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="SufiChain.SufiPlatform.UI.Blazor.Tests" />
+  </ItemGroup>
+
   <PropertyGroup>
     <PackageId>SufiChain.SufiPlatform.UI.Blazor.Server</PackageId>
     <Description>Blazor Server specific implementations for Sufi Platform UI.</Description>

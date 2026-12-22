@@ -29,8 +29,17 @@ public static class ApplicationBuilderExtensions
             if (context.Request.Path.Equals(SwitchTenantPath, StringComparison.OrdinalIgnoreCase)
                 && HttpMethods.IsGet(context.Request.Method))
             {
-                await HandleTenantSwitchAsync(context);
-                return; // short-circuit
+                // Hosts register this before UseRouting. Let MVC run first so
+                // SufiAccountController keeps priority when it is present.
+                await next(context);
+                if (!context.Response.HasStarted
+                    && context.Response.StatusCode == StatusCodes.Status404NotFound)
+                {
+                    context.Response.Clear();
+                    await HandleTenantSwitchAsync(context);
+                }
+
+                return;
             }
 
             await next(context);
@@ -49,8 +58,7 @@ public static class ApplicationBuilderExtensions
         var tenantName = context.Request.Query["tenantName"].FirstOrDefault();
         var returnUrl = context.Request.Query["returnUrl"].FirstOrDefault() ?? "/";
 
-        // Validate returnUrl is local (starts with "/" but not "//")
-        if (string.IsNullOrEmpty(returnUrl) || !returnUrl.StartsWith('/') || returnUrl.StartsWith("//"))
+        if (!IsLocalReturnUrl(returnUrl))
         {
             returnUrl = "/";
         }
@@ -59,10 +67,14 @@ public static class ApplicationBuilderExtensions
         {
             string value;
 
-            if (!string.IsNullOrEmpty(tenantId))
+            if (!string.IsNullOrEmpty(tenantId) && Guid.TryParse(tenantId, out var parsedTenantId))
             {
-                // Tenant ID provided directly (GUID) — use as-is
-                value = tenantId;
+                value = parsedTenantId.ToString();
+            }
+            else if (!string.IsNullOrEmpty(tenantId))
+            {
+                logger.LogWarning("SwitchTenant: tenantId '{TenantId}' is not a GUID; switching to host.", tenantId);
+                value = string.Empty;
             }
             else if (!string.IsNullOrEmpty(tenantName))
             {
@@ -92,6 +104,17 @@ public static class ApplicationBuilderExtensions
         }
 
         context.Response.Redirect(returnUrl);
+    }
+
+    internal static bool IsLocalReturnUrl(string? returnUrl)
+    {
+        if (string.IsNullOrEmpty(returnUrl) || returnUrl[0] != '/')
+        {
+            return false;
+        }
+
+        return !returnUrl.StartsWith("//", StringComparison.Ordinal)
+               && !returnUrl.StartsWith("/\\", StringComparison.Ordinal);
     }
 
     /// <summary>
