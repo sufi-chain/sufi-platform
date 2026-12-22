@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Volo.Abp.DependencyInjection;
+using Volo.Abp.Guids;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.Timing;
 
@@ -14,11 +15,16 @@ public sealed class EventEnvelopeEnricher : IEventEnvelopeEnricher, ITransientDe
 {
     private readonly ICurrentTenant _currentTenant;
     private readonly IClock _clock;
+    private readonly IGuidGenerator _guidGenerator;
 
-    public EventEnvelopeEnricher(ICurrentTenant currentTenant, IClock clock)
+    public EventEnvelopeEnricher(
+        ICurrentTenant currentTenant,
+        IClock clock,
+        IGuidGenerator guidGenerator)
     {
         _currentTenant = currentTenant;
         _clock = clock;
+        _guidGenerator = guidGenerator;
     }
 
     public void Enrich(SufiIntegrationEto integrationEvent, string source, string sourceId)
@@ -29,7 +35,7 @@ public sealed class EventEnvelopeEnricher : IEventEnvelopeEnricher, ITransientDe
         }
 
         if (integrationEvent.Id == Guid.Empty)
-            integrationEvent.Id = Guid.NewGuid();
+            integrationEvent.Id = _guidGenerator.Create();
         if (integrationEvent.OccurredAt == default)
             integrationEvent.OccurredAt = _clock.Now;
         if (integrationEvent.TenantId is null)
