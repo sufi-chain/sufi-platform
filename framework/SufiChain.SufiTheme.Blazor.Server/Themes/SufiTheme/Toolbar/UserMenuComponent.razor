@@ -4,6 +4,7 @@
 @inject NavigationManager NavigationManager
 @inject ICurrentUser CurrentUser
 @inject IOptions<AuthenticationOptions> AuthenticationOptions
+@inject IStringLocalizer<SufiFrameworkResource> L
 @implements IDisposable
 
 @if (CurrentUser.IsAuthenticated)
@@ -49,16 +50,16 @@
             }
             <SbMenuItem OnClick="Logout">
                 <SbIcon Name="log-out" />
-                Logout
+                @L["Logout"]
             </SbMenuItem>
         </ChildContent>
     </SbMenu>
 }
 else
 {
-    <SbButton Variant="SbButtonVariant.Solid" Size="SbSize.Sm" OnClick="Login" title="Login">
+    <SbButton Variant="SbButtonVariant.Solid" Size="SbSize.Sm" OnClick="Login" title="@L["SignIn"]">
         <SbIcon Name="log-in" Size="SbSize.Md" />
-        Login
+        @L["SignIn"]
     </SbButton>
 }
 

@@ -65,7 +65,10 @@
         // culture query and the saved user language from the previous sign-in.
         var relative = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
         var returnUrl = string.IsNullOrEmpty(relative) ? "/" : "/" + relative;
-        var target = "/account/set-culture?culture=" + Uri.EscapeDataString(language.CultureName ?? "fa")
+        var culture = language.CultureName
+            ?? CultureInfo.CurrentUICulture.Name
+            ?? "en";
+        var target = "/account/set-culture?culture=" + Uri.EscapeDataString(culture)
             + "&returnUrl=" + Uri.EscapeDataString(returnUrl);
         NavigationManager.NavigateTo(target, forceLoad: true);
     }
