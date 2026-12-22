@@ -22,8 +22,14 @@ public static class LocalizationDbContextModelCreatingExtensions
 
             b.ConfigureByConvention();
 
-            b.HasIndex(x => x.TenantId);
-            b.HasIndex(x => x.ResourceName);
+            b.HasIndex(x => x.ResourceName)
+                .IsUnique()
+                .HasDatabaseName("IX_SufiLocalization_Resources_Host_ResourceName")
+                .HasFilter("[TenantId] IS NULL");
+            b.HasIndex(x => new { x.TenantId, x.ResourceName })
+                .IsUnique()
+                .HasDatabaseName("IX_SufiLocalization_Resources_TenantId_ResourceName")
+                .HasFilter("[TenantId] IS NOT NULL");
             b.HasIndex(x => x.IsEnabled);
 
             b.Property(x => x.ResourceName).IsRequired().HasMaxLength(128);

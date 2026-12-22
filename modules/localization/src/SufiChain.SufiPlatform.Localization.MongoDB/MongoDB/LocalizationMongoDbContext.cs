@@ -18,11 +18,13 @@ public class LocalizationMongoDbContext : AbpMongoDbContext, ILocalizationMongoD
         modelBuilder.Entity<LocalizationText>(b =>
         {
             b.CollectionName = SufiLocalizationDbProperties.DbTablePrefix + "Texts";
+            LocalizationMongoDbContextExtensions.ConfigureTextIndexes(b);
         });
 
         modelBuilder.Entity<LocalizationResource>(b =>
         {
             b.CollectionName = SufiLocalizationDbProperties.DbTablePrefix + "Resources";
+            LocalizationMongoDbContextExtensions.ConfigureResourceIndexes(b);
         });
     }
 }

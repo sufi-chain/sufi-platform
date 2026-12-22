@@ -1,3 +1,5 @@
+using MongoDB.Bson;
+using MongoDB.Driver;
 using Volo.Abp;
 using Volo.Abp.MongoDB;
 using SufiChain.SufiPlatform.Tenants;
@@ -14,6 +16,45 @@ public static class SufiTenantsMongoDbContextExtensions
         builder.Entity<Tenant>(b =>
         {
             b.CollectionName = SufiTenantsDbProperties.DbTablePrefix + "Tenants";
+            b.ConfigureIndexes(indexes =>
+            {
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("Name"),
+                    new CreateIndexOptions { Name = "IX_Tenant_Name", Background = true }));
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("NormalizedName"),
+                    new CreateIndexOptions<BsonDocument>
+                    {
+                        Name = "IX_Tenant_NormalizedName",
+                        Unique = true,
+                        Background = true,
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                    }));
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("EditionId"),
+                    new CreateIndexOptions { Name = "IX_Tenant_EditionId", Background = true }));
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("DatabaseName"),
+                    new CreateIndexOptions<BsonDocument>
+                    {
+                        Name = "IX_Tenant_DatabaseName",
+                        Unique = true,
+                        Background = true,
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.Type("DatabaseName", BsonType.String)
+                    }));
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("PrimarySubdomain"),
+                    new CreateIndexOptions<BsonDocument>
+                    {
+                        Name = "IX_Tenant_PrimarySubdomain",
+                        Unique = true,
+                        Background = true,
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.Type("PrimarySubdomain", BsonType.String)
+                    }));
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("Domains.Host"),
+                    new CreateIndexOptions { Name = "IX_Tenant_Domains_Host", Unique = true, Background = true }));
+            });
         });
     }
 }

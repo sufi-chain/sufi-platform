@@ -1,3 +1,5 @@
+using MongoDB.Bson;
+using MongoDB.Driver;
 using Volo.Abp;
 using Volo.Abp.MongoDB;
 
@@ -11,6 +13,15 @@ public static class EditionsMongoDbContextExtensions
         builder.Entity<Edition>(b =>
         {
             b.CollectionName = EditionsDbProperties.DbTablePrefix + "Editions";
+            b.ConfigureIndexes(indexes =>
+            {
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("Name"),
+                    new CreateIndexOptions { Name = "IX_Edition_Name", Unique = true, Background = true }));
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("Code"),
+                    new CreateIndexOptions { Name = "IX_Edition_Code", Unique = true, Background = true }));
+            });
         });
     }
 }

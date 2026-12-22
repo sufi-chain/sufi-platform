@@ -62,26 +62,31 @@ public class ChatAttachmentStructureEnsurer : ITransientDependency
             config.AllowedFileTypes,
             config.AllowedExtensions,
             config.AllowedMimeTypes,
-            config.MaxFileSize)
-        {
-            Description = config.Description,
-            MinImageWidth = config.MinImageWidth,
-            MinImageHeight = config.MinImageHeight,
-            MaxImageWidth = config.MaxImageWidth,
-            MaxImageHeight = config.MaxImageHeight,
-            IsMultiple = config.IsMultiple,
-            MaxCount = config.MaxCount,
-            IsRequired = config.IsRequired,
-            GenerateThumbnail = config.GenerateThumbnail,
-            ThumbnailWidth = config.ThumbnailWidth,
-            ThumbnailHeight = config.ThumbnailHeight,
-            EnableWebPConversion = config.EnableWebPConversion,
-            WebPQuality = config.WebPQuality,
-            StorageProvider = config.StorageProvider,
-            IsPublicAccess = config.IsPublicAccess,
-            BaseUrl = config.BaseUrl,
-            ResizeLargeImages = config.ResizeLargeImages
-        };
+            config.MaxFileSize);
+        entity.Apply(
+            config.Key,
+            config.DisplayName,
+            config.Description,
+            config.AllowedFileTypes,
+            config.AllowedExtensions,
+            config.AllowedMimeTypes,
+            config.MaxFileSize,
+            config.MinImageWidth,
+            config.MinImageHeight,
+            config.MaxImageWidth,
+            config.MaxImageHeight,
+            config.IsMultiple,
+            config.MaxCount,
+            config.IsRequired,
+            config.GenerateThumbnail,
+            config.ThumbnailWidth,
+            config.ThumbnailHeight,
+            config.EnableWebPConversion,
+            config.WebPQuality,
+            config.ResizeLargeImages,
+            config.StorageProvider,
+            config.IsPublicAccess,
+            config.BaseUrl);
 
         try
         {

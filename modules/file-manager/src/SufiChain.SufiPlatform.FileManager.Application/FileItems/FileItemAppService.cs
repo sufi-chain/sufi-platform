@@ -1249,19 +1249,11 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
             entry.AllowedFileTypes,
             entry.AllowedExtensions,
             entry.AllowedMimeTypes,
-            entry.MaxFileSize)
-        {
-            IsPublicAccess = entry.IsPublicAccess,
-            GenerateThumbnail = entry.GenerateThumbnail,
-            ThumbnailWidth = entry.ThumbnailWidth,
-            ThumbnailHeight = entry.ThumbnailHeight,
-            EnableWebPConversion = entry.EnableWebPConversion,
-            WebPQuality = entry.WebPQuality,
-            MinImageWidth = entry.MinImageWidth,
-            MinImageHeight = entry.MinImageHeight,
-            MaxImageWidth = entry.MaxImageWidth,
-            MaxImageHeight = entry.MaxImageHeight
-        };
+            entry.MaxFileSize);
+        structure.SetPublicAccess(entry.IsPublicAccess);
+        structure.ConfigureThumbnail(entry.GenerateThumbnail, entry.ThumbnailWidth, entry.ThumbnailHeight);
+        structure.ConfigureWebPConversion(entry.EnableWebPConversion, entry.WebPQuality);
+        structure.SetImageConstraints(entry.MinImageWidth, entry.MinImageHeight, entry.MaxImageWidth, entry.MaxImageHeight);
         if (entry.ExtraProperties != null && entry.ExtraProperties.Count > 0)
         {
             foreach (var kv in entry.ExtraProperties)

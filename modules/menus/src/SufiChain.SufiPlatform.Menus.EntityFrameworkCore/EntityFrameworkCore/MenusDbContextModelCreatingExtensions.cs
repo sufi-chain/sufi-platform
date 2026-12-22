@@ -33,6 +33,7 @@ public static class MenusDbContextModelCreatingExtensions
             b.Property(x => x.Slug).IsRequired().HasMaxLength(MenusConsts.MaxSlugLength);
             b.Property(x => x.Description).HasMaxLength(MenusConsts.MaxDescriptionLength);
             b.Property(x => x.Url).HasMaxLength(MenusConsts.MaxUrlLength);
+            b.Property(x => x.CultureUrlsJson).HasMaxLength(MenusConsts.MaxCultureUrlsJsonLength);
             b.Property(x => x.TargetType).HasMaxLength(MenusConsts.MaxTargetTypeLength);
             b.Property(x => x.Icon).HasMaxLength(MenusConsts.MaxIconLength);
             b.Property(x => x.CssClass).HasMaxLength(MenusConsts.MaxCssClassLength);

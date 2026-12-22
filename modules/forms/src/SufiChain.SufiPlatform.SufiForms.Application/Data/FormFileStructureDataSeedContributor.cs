@@ -86,16 +86,31 @@ public class FormFileStructureDataSeedContributor : IDataSeedContributor, ITrans
                 config.AllowedFileTypes,
                 config.AllowedExtensions,
                 config.AllowedMimeTypes,
-                config.MaxFileSize)
-            {
-                Description = config.Description,
-                IsMultiple = config.IsMultiple,
-                MaxCount = config.MaxCount,
-                IsRequired = config.IsRequired,
-                StorageProvider = config.StorageProvider,
-                IsPublicAccess = config.IsPublicAccess,
-                BaseUrl = config.BaseUrl
-            };
+                config.MaxFileSize);
+            entity.Apply(
+                config.Key,
+                config.DisplayName,
+                config.Description,
+                config.AllowedFileTypes,
+                config.AllowedExtensions,
+                config.AllowedMimeTypes,
+                config.MaxFileSize,
+                config.MinImageWidth,
+                config.MinImageHeight,
+                config.MaxImageWidth,
+                config.MaxImageHeight,
+                config.IsMultiple,
+                config.MaxCount,
+                config.IsRequired,
+                config.GenerateThumbnail,
+                config.ThumbnailWidth,
+                config.ThumbnailHeight,
+                config.EnableWebPConversion,
+                config.WebPQuality,
+                config.ResizeLargeImages,
+                config.StorageProvider,
+                config.IsPublicAccess,
+                config.BaseUrl);
 
             await FileStructureRepository.InsertAsync(entity, autoSave: true);
 

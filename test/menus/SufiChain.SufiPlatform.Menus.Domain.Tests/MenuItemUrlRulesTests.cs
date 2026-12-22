@@ -134,7 +134,7 @@ public class MenuItemUrlRulesTests
     }
 
     [Fact]
-    public void MenuItem_Should_Store_Culture_Urls_In_ExtraProperties_And_Fall_Back()
+    public void MenuItem_Should_Store_Culture_Urls_In_CultureUrlsJson_And_Fall_Back()
     {
         var item = new MenuItem(Guid.NewGuid(), Guid.NewGuid(), "about", "About", "about");
         item.SetKind(MenuItemKind.ExternalUrl);
@@ -147,14 +147,15 @@ public class MenuItemUrlRulesTests
             ["en"] = "#top"
         });
 
-        item.ExtraProperties[MenuItemUrlRules.CultureUrlsPropertyName].ShouldBe("en #top\nfa-IR mailto:fa@example.com");
+        item.CultureUrlsJson.ShouldBe("en #top\nfa-IR mailto:fa@example.com");
+        item.ExtraProperties.ContainsKey(MenuItemUrlRules.CultureUrlsPropertyName).ShouldBeFalse();
         item.ResolveUrl("fa-IR").ShouldBe("mailto:fa@example.com");
         item.ResolveUrl("fa").ShouldBe("https://example.com/default");
         item.ResolveUrl("en-US").ShouldBe("#top");
 
         item.SetCultureUrls(new Dictionary<string, string>());
         item.GetCultureUrls().ShouldBeEmpty();
-        item.ExtraProperties.ContainsKey(MenuItemUrlRules.CultureUrlsPropertyName).ShouldBeFalse();
+        item.CultureUrlsJson.ShouldBeNull();
         item.ResolveUrl("fa-IR").ShouldBe("https://example.com/default");
     }
 

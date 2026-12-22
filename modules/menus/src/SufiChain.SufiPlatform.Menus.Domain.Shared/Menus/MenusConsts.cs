@@ -15,4 +15,5 @@ public static class MenusConsts
     public const int MaxPermissionNameLength = 256;
     public const int MaxCssClassLength = 256;
     public const int MaxComponentNameLength = 256;
+    public const int MaxCultureUrlsJsonLength = 40000;
 }

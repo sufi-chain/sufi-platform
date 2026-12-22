@@ -36,8 +36,22 @@ public static class SufiIdentityDbContextModelCreatingExtensions
             b.HasMany(u => u.Tokens).WithOne().HasForeignKey(ut => ut.UserId).IsRequired();
             b.HasMany(u => u.OrganizationUnits).WithOne().HasForeignKey(ou => ou.UserId).IsRequired();
 
-            b.HasIndex(u => u.NormalizedUserName);
-            b.HasIndex(u => u.NormalizedEmail);
+            b.HasIndex(u => u.NormalizedUserName)
+                .IsUnique()
+                .HasDatabaseName("IX_SufiIdentity_Users_Host_NormalizedUserName")
+                .HasFilter("[TenantId] IS NULL AND [IsDeleted] = 0");
+            b.HasIndex(u => new { u.TenantId, u.NormalizedUserName })
+                .IsUnique()
+                .HasDatabaseName("IX_SufiIdentity_Users_TenantId_NormalizedUserName")
+                .HasFilter("[TenantId] IS NOT NULL AND [IsDeleted] = 0");
+            b.HasIndex(u => u.NormalizedEmail)
+                .IsUnique()
+                .HasDatabaseName("IX_SufiIdentity_Users_Host_NormalizedEmail")
+                .HasFilter("[TenantId] IS NULL AND [IsDeleted] = 0");
+            b.HasIndex(u => new { u.TenantId, u.NormalizedEmail })
+                .IsUnique()
+                .HasDatabaseName("IX_SufiIdentity_Users_TenantId_NormalizedEmail")
+                .HasFilter("[TenantId] IS NOT NULL AND [IsDeleted] = 0");
             b.HasIndex(u => u.UserName);
             b.HasIndex(u => u.Email);
 
@@ -119,7 +133,14 @@ public static class SufiIdentityDbContextModelCreatingExtensions
 
             b.HasMany(r => r.Claims).WithOne().HasForeignKey(rc => rc.RoleId).IsRequired();
 
-            b.HasIndex(r => r.NormalizedName);
+            b.HasIndex(r => r.NormalizedName)
+                .IsUnique()
+                .HasDatabaseName("IX_SufiIdentity_Roles_Host_NormalizedName")
+                .HasFilter("[TenantId] IS NULL");
+            b.HasIndex(r => new { r.TenantId, r.NormalizedName })
+                .IsUnique()
+                .HasDatabaseName("IX_SufiIdentity_Roles_TenantId_NormalizedName")
+                .HasFilter("[TenantId] IS NOT NULL");
 
             b.ApplyObjectExtensionMappings();
         });

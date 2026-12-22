@@ -17,6 +17,8 @@ public static class HooshvareConsts
     public const int MaxUserShortcutPromptLength = 160;
     public const int MaxRagMetadataFiltersJsonLength = 4096;
     public const int MaxAllowedModelConfigurationIdsJsonLength = 4096;
+    public const int MaxRequiredContextKeysJsonLength = 2048;
+    public const int MaxAgentToolScopeLength = 32;
     public const int MaxContextSummaryLength = 64000;
     public const int MaxConfigurationJsonLength = 64000;
     public const int MaxPreviewJsonLength = 64000;

@@ -182,12 +182,18 @@ public class PermissionAppService : SufiApplicationService, IPermissionAppServic
         };
     }
 
-    public virtual Task<GetResourcePermissionDefinitionListResultDto> GetResourceDefinitionsAsync(string resourceName)
+    public virtual async Task<GetResourcePermissionDefinitionListResultDto> GetResourceDefinitionsAsync(string resourceName)
     {
-        return Task.FromResult(new GetResourcePermissionDefinitionListResultDto
+        await CheckAnyProviderPolicyAsync();
+        var permissions = await ResourcePermissionManager.GetAvailablePermissionsAsync(resourceName);
+        return new GetResourcePermissionDefinitionListResultDto
         {
-            Permissions = new List<ResourcePermissionDefinitionDto>()
-        });
+            Permissions = permissions.Select(permission => new ResourcePermissionDefinitionDto
+            {
+                Name = permission.Name,
+                DisplayName = permission.DisplayName?.Localize(StringLocalizerFactory) ?? permission.Name
+            }).ToList()
+        };
     }
 
     public virtual async Task<GetResourcePermissionListResultDto> GetResourceAsync(string resourceName, string resourceKey)

@@ -86,16 +86,31 @@ public class CmsMediaStructureSeedContributor : IDataSeedContributor, ITransient
                     FileType.Image,
                     Extensions,
                     MimeTypes,
-                    CMSConsts.MaxMediaFileSizeBytes)
-                {
-                    Description = Description["en"],
-                    IsPublicAccess = true,
-                    IsMultiple = true,
-                    EnableWebPConversion = true,
-                    WebPQuality = 85,
-                    GenerateThumbnail = true,
-                    ResizeLargeImages = true
-                };
+                    CMSConsts.MaxMediaFileSizeBytes);
+                structure.Apply(
+                    CMSConsts.MediaStructureKey,
+                    DisplayName["en"],
+                    Description["en"],
+                    FileType.Image,
+                    Extensions,
+                    MimeTypes,
+                    CMSConsts.MaxMediaFileSizeBytes,
+                    minImageWidth: null,
+                    minImageHeight: null,
+                    maxImageWidth: null,
+                    maxImageHeight: null,
+                    isMultiple: true,
+                    maxCount: null,
+                    isRequired: false,
+                    generateThumbnail: true,
+                    thumbnailWidth: 200,
+                    thumbnailHeight: 200,
+                    enableWebPConversion: true,
+                    webPQuality: 85,
+                    resizeLargeImages: true,
+                    storageProvider: null,
+                    isPublicAccess: true,
+                    baseUrl: null);
 
                 await FileStructureRepository.InsertAsync(structure, autoSave: true);
                 Logger.LogInformation("Seeded CMS media file structure {StructureKey}.", CMSConsts.MediaStructureKey);
@@ -107,8 +122,7 @@ public class CmsMediaStructureSeedContributor : IDataSeedContributor, ITransient
                 if (!string.Equals(extensions, structure.AllowedExtensions, StringComparison.Ordinal)
                     || !string.Equals(mimeTypes, structure.AllowedMimeTypes, StringComparison.Ordinal))
                 {
-                    structure.AllowedExtensions = extensions;
-                    structure.AllowedMimeTypes = mimeTypes;
+                    structure.SetAllowedTypes(structure.AllowedFileTypes, extensions, mimeTypes);
                     await FileStructureRepository.UpdateAsync(structure, autoSave: true);
                 }
             }

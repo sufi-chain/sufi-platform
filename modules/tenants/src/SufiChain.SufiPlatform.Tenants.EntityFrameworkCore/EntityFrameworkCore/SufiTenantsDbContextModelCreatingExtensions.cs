@@ -36,7 +36,9 @@ public static class SufiTenantsDbContextModelCreatingExtensions
             b.HasMany(u => u.Domains).WithOne().HasForeignKey(domain => domain.TenantId).IsRequired();
 
             b.HasIndex(u => u.Name);
-            b.HasIndex(u => u.NormalizedName);
+            b.HasIndex(u => u.NormalizedName)
+                .IsUnique()
+                .HasFilter("[IsDeleted] = 0");
             b.HasIndex(u => u.EditionId);
             b.HasIndex(u => u.DatabaseName)
                 .IsUnique()

@@ -24,7 +24,7 @@ public class FolderStructureIsolationSourceTests
             "sufi-platform/modules/file-manager/src/SufiChain.SufiPlatform.FileManager.Application/FileStructures/FileStructureAppService.cs"));
 
         source.ShouldContain("InvalidateStructureCacheAsync");
-        source.ShouldContain("structure.StorageProvider = defaultConfig.StorageProvider");
+        source.ShouldContain("defaultConfig.StorageProvider");
     }
 
     private static string FindRepoFile(string relativePath)

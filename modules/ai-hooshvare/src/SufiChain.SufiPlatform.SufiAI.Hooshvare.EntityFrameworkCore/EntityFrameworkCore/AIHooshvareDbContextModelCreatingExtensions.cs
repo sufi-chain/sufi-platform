@@ -80,6 +80,18 @@ public static class AIHooshvareDbContextModelCreatingExtensions
 
             b.Property(x => x.ShortcutPromptsJson).HasMaxLength(HooshvareConsts.MaxShortcutPromptsJsonLength);
 
+            b.Property(x => x.RequiredContextKeys)
+                .HasConversion(
+                    value => JsonSerializer.Serialize(value ?? new List<string>(), JsonSerializerOptions.Default),
+                    value => DeserializeStringList(value))
+                .HasMaxLength(HooshvareConsts.MaxRequiredContextKeysJsonLength)
+                .Metadata.SetValueComparer(new ValueComparer<List<string>>(
+                    (left, right) => left!.SequenceEqual(right!),
+                    value => value.Aggregate(0, (hash, item) => HashCode.Combine(hash, item == null ? 0 : StringComparer.Ordinal.GetHashCode(item))),
+                    value => value.ToList()));
+
+            b.Property(x => x.AgentToolScope).HasMaxLength(HooshvareConsts.MaxAgentToolScopeLength);
+
             b.Property(x => x.AllowUserModelSelection).IsRequired();
 
             b.Property(x => x.AllowedModelConfigurationIds)
@@ -522,6 +534,16 @@ public static class AIHooshvareDbContextModelCreatingExtensions
 
             ?? new Dictionary<string, string>();
 
+    }
+
+    private static List<string> DeserializeStringList(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return new List<string>();
+        }
+
+        return JsonSerializer.Deserialize<List<string>>(value, JsonSerializerOptions.Default) ?? new List<string>();
     }
 
 }

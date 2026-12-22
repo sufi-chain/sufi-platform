@@ -113,26 +113,31 @@ public class FileStructureDataSeedContributor : IDataSeedContributor, ITransient
             config.AllowedFileTypes,
             config.AllowedExtensions,
             config.AllowedMimeTypes,
-            config.MaxFileSize)
-        {
-            Description = config.Description,
-            MinImageWidth = config.MinImageWidth,
-            MinImageHeight = config.MinImageHeight,
-            MaxImageWidth = config.MaxImageWidth,
-            MaxImageHeight = config.MaxImageHeight,
-            IsMultiple = config.IsMultiple,
-            MaxCount = config.MaxCount,
-            IsRequired = config.IsRequired,
-            GenerateThumbnail = config.GenerateThumbnail,
-            ThumbnailWidth = config.ThumbnailWidth,
-            ThumbnailHeight = config.ThumbnailHeight,
-            EnableWebPConversion = config.EnableWebPConversion,
-            WebPQuality = config.WebPQuality,
-            StorageProvider = config.StorageProvider,
-            IsPublicAccess = config.IsPublicAccess,
-            BaseUrl = config.BaseUrl,
-            ResizeLargeImages = config.ResizeLargeImages
-        };
+            config.MaxFileSize);
+        entity.Apply(
+            config.Key,
+            config.DisplayName,
+            config.Description,
+            config.AllowedFileTypes,
+            config.AllowedExtensions,
+            config.AllowedMimeTypes,
+            config.MaxFileSize,
+            config.MinImageWidth,
+            config.MinImageHeight,
+            config.MaxImageWidth,
+            config.MaxImageHeight,
+            config.IsMultiple,
+            config.MaxCount,
+            config.IsRequired,
+            config.GenerateThumbnail,
+            config.ThumbnailWidth,
+            config.ThumbnailHeight,
+            config.EnableWebPConversion,
+            config.WebPQuality,
+            config.ResizeLargeImages,
+            config.StorageProvider,
+            config.IsPublicAccess,
+            config.BaseUrl);
 
         await _fileStructureRepository.InsertAsync(entity, autoSave: true);
         await EnsureStructureRootFolderAsync(entity);
@@ -198,25 +203,18 @@ public class FileStructureDataSeedContributor : IDataSeedContributor, ITransient
 
         if (structure.IsPublicAccess != config.IsPublicAccess)
         {
-            structure.IsPublicAccess = config.IsPublicAccess;
+            structure.SetPublicAccess(config.IsPublicAccess);
             changed = true;
         }
 
-        if (structure.AllowedFileTypes != config.AllowedFileTypes)
+        if (structure.AllowedFileTypes != config.AllowedFileTypes
+            || (config.AllowedExtensions != null && !string.Equals(structure.AllowedExtensions, config.AllowedExtensions, StringComparison.Ordinal))
+            || (config.AllowedMimeTypes != null && !string.Equals(structure.AllowedMimeTypes, config.AllowedMimeTypes, StringComparison.Ordinal)))
         {
-            structure.AllowedFileTypes = config.AllowedFileTypes;
-            changed = true;
-        }
-
-        if (config.AllowedExtensions != null && !string.Equals(structure.AllowedExtensions, config.AllowedExtensions, StringComparison.Ordinal))
-        {
-            structure.AllowedExtensions = config.AllowedExtensions;
-            changed = true;
-        }
-
-        if (config.AllowedMimeTypes != null && !string.Equals(structure.AllowedMimeTypes, config.AllowedMimeTypes, StringComparison.Ordinal))
-        {
-            structure.AllowedMimeTypes = config.AllowedMimeTypes;
+            structure.SetAllowedTypes(
+                config.AllowedFileTypes,
+                config.AllowedExtensions ?? structure.AllowedExtensions,
+                config.AllowedMimeTypes ?? structure.AllowedMimeTypes);
             changed = true;
         }
 

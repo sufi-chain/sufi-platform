@@ -47,8 +47,7 @@ public partial class FileStructureToFileStructureDtoMapper : MapperBase<FileStru
     public override partial void Map(FileStructure source, FileStructureDto destination);
 }
 
-[Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target)]
-public partial class CreateUpdateFileStructureDtoToFileStructureMapper : MapperBase<CreateUpdateFileStructureDto, FileStructure>
+public class CreateUpdateFileStructureDtoToFileStructureMapper : MapperBase<CreateUpdateFileStructureDto, FileStructure>
 {
     public override FileStructure Map(CreateUpdateFileStructureDto source)
     {
@@ -58,15 +57,33 @@ public partial class CreateUpdateFileStructureDtoToFileStructureMapper : MapperB
         return destination;
     }
 
-    [MapperIgnoreTarget(nameof(FileStructure.Id))]
-    [MapperIgnoreTarget(nameof(FileStructure.ExtraProperties))]
-    [MapperIgnoreTarget(nameof(FileStructure.CreationTime))]
-    [MapperIgnoreTarget(nameof(FileStructure.CreatorId))]
-    [MapperIgnoreTarget(nameof(FileStructure.LastModificationTime))]
-    [MapperIgnoreTarget(nameof(FileStructure.LastModifierId))]
-    [MapperIgnoreTarget(nameof(FileStructure.ConcurrencyStamp))]
-    [MapperIgnoreSource(nameof(CreateUpdateFileStructureDto.StorageConfig))]
-    public override partial void Map(CreateUpdateFileStructureDto source, FileStructure destination);
+    public override void Map(CreateUpdateFileStructureDto source, FileStructure destination)
+    {
+        destination.Apply(
+            source.Key,
+            source.DisplayName,
+            source.Description,
+            source.AllowedFileTypes,
+            source.AllowedExtensions,
+            source.AllowedMimeTypes,
+            source.MaxFileSize,
+            source.MinImageWidth,
+            source.MinImageHeight,
+            source.MaxImageWidth,
+            source.MaxImageHeight,
+            source.IsMultiple,
+            source.MaxCount,
+            source.IsRequired,
+            source.GenerateThumbnail,
+            source.ThumbnailWidth,
+            source.ThumbnailHeight,
+            source.EnableWebPConversion,
+            source.WebPQuality,
+            source.ResizeLargeImages,
+            source.StorageProvider,
+            source.IsPublicAccess,
+            source.BaseUrl);
+    }
 }
 
 [Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target)]

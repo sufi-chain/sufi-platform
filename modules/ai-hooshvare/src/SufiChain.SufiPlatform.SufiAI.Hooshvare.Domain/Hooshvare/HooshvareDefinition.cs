@@ -66,6 +66,10 @@ public class HooshvareDefinition : FullAuditedAggregateRoot<Guid>, IMultiTenant,
 
     public virtual HooshvareRuntimeOptions RuntimeOptions { get; protected set; } = new();
 
+    public virtual List<string> RequiredContextKeys { get; protected set; } = new();
+
+    public virtual string? AgentToolScope { get; protected set; }
+
     public virtual int EntityVersion { get; protected set; }
 
     protected HooshvareDefinition()
@@ -241,29 +245,39 @@ public class HooshvareDefinition : FullAuditedAggregateRoot<Guid>, IMultiTenant,
 
     public virtual IReadOnlyList<string> GetRequiredContextKeys()
     {
+        if (RequiredContextKeys.Count > 0)
+        {
+            return NormalizeRequiredContextKeys(RequiredContextKeys);
+        }
+
         // ExtraProperties generic GetProperty<T> only supports primitives.
         return NormalizeRequiredContextKeys(this.GetProperty(RequiredContextKeysPropertyName));
     }
 
     public virtual void SetRequiredContextKeys(IEnumerable<string>? requiredContextKeys)
     {
-        var normalized = NormalizeRequiredContextKeys(requiredContextKeys).ToList();
-        this.SetProperty(RequiredContextKeysPropertyName, normalized);
+        RequiredContextKeys = NormalizeRequiredContextKeys(requiredContextKeys).ToList();
+        ExtraProperties.Remove(RequiredContextKeysPropertyName);
     }
 
     /// <summary>
-    /// sufi-chain#384 slice 5: gets the stored agent tool scope from ExtraProperties.
+    /// Gets the stored agent tool scope.
     /// Returns null when not set (means user's own permissions), otherwise the canonical
     /// <see cref="HooshvareAgentToolScopeValues.ReadOnly"/>/<see cref="HooshvareAgentToolScopeValues.Full"/> value.
     /// </summary>
     public virtual string? GetAgentToolScope()
     {
-        var value = this.GetProperty(AgentToolScopePropertyName) as string;
+        var value = AgentToolScope;
+        if (value.IsNullOrWhiteSpace())
+        {
+            value = this.GetProperty(AgentToolScopePropertyName) as string;
+        }
+
         return HooshvareAgentToolScopeValues.Resolve(value);
     }
 
     /// <summary>
-    /// sufi-chain#384 slice 5: sets the agent tool scope on the hooshvare.
+    /// Sets the agent tool scope on the hooshvare.
     /// Use <see cref="AgentToolScopeInherit"/> to clear the scope (user's own permissions).
     /// Valid values: "ReadOnly", "Full", or "Inherit" to clear.
     /// </summary>
@@ -276,7 +290,8 @@ public class HooshvareDefinition : FullAuditedAggregateRoot<Guid>, IMultiTenant,
                 .WithData("Value", value ?? string.Empty);
         }
 
-        this.SetProperty(AgentToolScopePropertyName, normalized);
+        AgentToolScope = Check.Length(normalized, nameof(value), HooshvareConsts.MaxAgentToolScopeLength);
+        ExtraProperties.Remove(AgentToolScopePropertyName);
     }
 
     private static IReadOnlyList<string> NormalizeRequiredContextKeys(object? value)

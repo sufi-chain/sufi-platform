@@ -236,29 +236,30 @@ public class FileStructureAppService :
             throw new UserFriendlyException($"No default configuration found for structure '{structure.Key}'. This structure was created manually and cannot be reset to default.");
         }
 
-        // Reset all properties to default values
-        structure.DisplayName = defaultConfig.DisplayName;
-        structure.Description = defaultConfig.Description;
-        structure.AllowedFileTypes = defaultConfig.AllowedFileTypes;
-        structure.AllowedExtensions = defaultConfig.AllowedExtensions;
-        structure.AllowedMimeTypes = defaultConfig.AllowedMimeTypes;
-        structure.MaxFileSize = defaultConfig.MaxFileSize;
-        structure.MinImageWidth = defaultConfig.MinImageWidth;
-        structure.MinImageHeight = defaultConfig.MinImageHeight;
-        structure.MaxImageWidth = defaultConfig.MaxImageWidth;
-        structure.MaxImageHeight = defaultConfig.MaxImageHeight;
-        structure.IsMultiple = defaultConfig.IsMultiple;
-        structure.MaxCount = defaultConfig.MaxCount;
-        structure.IsRequired = defaultConfig.IsRequired;
-        structure.GenerateThumbnail = defaultConfig.GenerateThumbnail;
-        structure.ThumbnailWidth = defaultConfig.ThumbnailWidth;
-        structure.ThumbnailHeight = defaultConfig.ThumbnailHeight;
-        structure.EnableWebPConversion = defaultConfig.EnableWebPConversion;
-        structure.WebPQuality = defaultConfig.WebPQuality;
-        structure.StorageProvider = defaultConfig.StorageProvider;
-        structure.IsPublicAccess = defaultConfig.IsPublicAccess;
-        structure.BaseUrl = defaultConfig.BaseUrl;
-        structure.ResizeLargeImages = defaultConfig.ResizeLargeImages;
+        structure.Apply(
+            structure.Key,
+            defaultConfig.DisplayName,
+            defaultConfig.Description,
+            defaultConfig.AllowedFileTypes,
+            defaultConfig.AllowedExtensions,
+            defaultConfig.AllowedMimeTypes,
+            defaultConfig.MaxFileSize,
+            defaultConfig.MinImageWidth,
+            defaultConfig.MinImageHeight,
+            defaultConfig.MaxImageWidth,
+            defaultConfig.MaxImageHeight,
+            defaultConfig.IsMultiple,
+            defaultConfig.MaxCount,
+            defaultConfig.IsRequired,
+            defaultConfig.GenerateThumbnail,
+            defaultConfig.ThumbnailWidth,
+            defaultConfig.ThumbnailHeight,
+            defaultConfig.EnableWebPConversion,
+            defaultConfig.WebPQuality,
+            defaultConfig.ResizeLargeImages,
+            defaultConfig.StorageProvider,
+            defaultConfig.IsPublicAccess,
+            defaultConfig.BaseUrl);
 
         await _structureRepository.UpdateAsync(structure);
         await InvalidateStructureCacheAsync();
@@ -312,26 +313,31 @@ public class FileStructureAppService :
                     config.AllowedFileTypes,
                     config.AllowedExtensions,
                     config.AllowedMimeTypes,
-                    config.MaxFileSize)
-                {
-                    Description = config.Description,
-                    MinImageWidth = config.MinImageWidth,
-                    MinImageHeight = config.MinImageHeight,
-                    MaxImageWidth = config.MaxImageWidth,
-                    MaxImageHeight = config.MaxImageHeight,
-                    IsMultiple = config.IsMultiple,
-                    MaxCount = config.MaxCount,
-                    IsRequired = config.IsRequired,
-                    GenerateThumbnail = config.GenerateThumbnail,
-                    ThumbnailWidth = config.ThumbnailWidth,
-                    ThumbnailHeight = config.ThumbnailHeight,
-                    EnableWebPConversion = config.EnableWebPConversion,
-                    WebPQuality = config.WebPQuality,
-                    StorageProvider = config.StorageProvider,
-                    IsPublicAccess = config.IsPublicAccess,
-                    BaseUrl = config.BaseUrl,
-                    ResizeLargeImages = config.ResizeLargeImages
-                };
+                    config.MaxFileSize);
+                entity.Apply(
+                    config.Key,
+                    config.DisplayName,
+                    config.Description,
+                    config.AllowedFileTypes,
+                    config.AllowedExtensions,
+                    config.AllowedMimeTypes,
+                    config.MaxFileSize,
+                    config.MinImageWidth,
+                    config.MinImageHeight,
+                    config.MaxImageWidth,
+                    config.MaxImageHeight,
+                    config.IsMultiple,
+                    config.MaxCount,
+                    config.IsRequired,
+                    config.GenerateThumbnail,
+                    config.ThumbnailWidth,
+                    config.ThumbnailHeight,
+                    config.EnableWebPConversion,
+                    config.WebPQuality,
+                    config.ResizeLargeImages,
+                    config.StorageProvider,
+                    config.IsPublicAccess,
+                    config.BaseUrl);
 
                 await _structureRepository.InsertAsync(entity);
                 await EnsureStructureRootFolderAsync(entity);
@@ -413,7 +419,7 @@ public class FileStructureAppService :
             return;
         }
 
-        structure.IsPublicAccess = config.IsPublicAccess;
+        structure.SetPublicAccess(config.IsPublicAccess);
         await _structureRepository.UpdateAsync(structure, autoSave: true);
     }
 

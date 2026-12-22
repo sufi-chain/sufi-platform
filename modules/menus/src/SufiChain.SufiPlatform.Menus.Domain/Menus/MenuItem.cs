@@ -18,6 +18,7 @@ public class MenuItem : FullAuditedAggregateRoot<Guid>, IMultiTenant
     public MenuItemKind Kind { get; protected set; }
     public MenuItemDisplayType DisplayType { get; protected set; }
     public string? Url { get; protected set; }
+    public string? CultureUrlsJson { get; protected set; }
     public MenuLinkTarget LinkTarget { get; protected set; }
     public string? TargetType { get; protected set; }
     public Guid? TargetId { get; protected set; }
@@ -86,8 +87,7 @@ public class MenuItem : FullAuditedAggregateRoot<Guid>, IMultiTenant
     }
 
     /// <summary>
-    /// Optional per-culture URLs. Stored in the existing ExtraProperties bag under
-    /// <see cref="MenuItemUrlRules.CultureUrlsPropertyName"/>. An empty map clears them.
+    /// Optional per-culture URLs stored in <see cref="CultureUrlsJson"/>. An empty map clears them.
     /// </summary>
     public virtual void SetCultureUrls(IReadOnlyDictionary<string, string>? cultureUrls)
     {
@@ -97,17 +97,19 @@ public class MenuItem : FullAuditedAggregateRoot<Guid>, IMultiTenant
         }
 
         var serialized = MenuItemUrlRules.SerializeCultureUrls(normalized);
-        if (serialized == null)
-        {
-            ExtraProperties.Remove(MenuItemUrlRules.CultureUrlsPropertyName);
-            return;
-        }
-
-        ExtraProperties[MenuItemUrlRules.CultureUrlsPropertyName] = serialized;
+        CultureUrlsJson = serialized == null
+            ? null
+            : Check.Length(serialized, nameof(cultureUrls), MenusConsts.MaxCultureUrlsJsonLength);
+        ExtraProperties.Remove(MenuItemUrlRules.CultureUrlsPropertyName);
     }
 
     public virtual IReadOnlyDictionary<string, string> GetCultureUrls()
     {
+        if (!CultureUrlsJson.IsNullOrWhiteSpace())
+        {
+            return MenuItemUrlRules.DeserializeCultureUrls(CultureUrlsJson);
+        }
+
         if (!ExtraProperties.TryGetValue(MenuItemUrlRules.CultureUrlsPropertyName, out var value) || value == null)
         {
             return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);

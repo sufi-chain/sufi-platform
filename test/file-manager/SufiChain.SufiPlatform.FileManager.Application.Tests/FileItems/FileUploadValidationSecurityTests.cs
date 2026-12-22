@@ -177,10 +177,8 @@ public class FileUploadValidationSecurityTests
     {
         var general = new FileManagerOptions().AddDefaultStructures().Structures.Single(s => s.Key == FileStructureKeys.General);
         var stale = new FileStructure(Guid.NewGuid(), general.Key, general.Key, general.AllowedFileTypes,
-            general.AllowedExtensions, "image/png,application/pdf", general.MaxFileSize)
-        {
-            IsPublicAccess = general.IsPublicAccess
-        };
+            general.AllowedExtensions, "image/png,application/pdf", general.MaxFileSize);
+        stale.SetPublicAccess(general.IsPublicAccess);
 
         SufiChain.SufiPlatform.FileManager.Data.FileStructureDataSeedContributor.SyncStaticStructureRules(stale, general).ShouldBeTrue();
         stale.AllowedMimeTypes.ShouldBe(general.AllowedMimeTypes);
