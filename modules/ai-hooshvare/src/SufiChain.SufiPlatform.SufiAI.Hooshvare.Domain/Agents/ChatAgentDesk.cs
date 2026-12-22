@@ -164,7 +164,7 @@ public class ChatAgentRoutine : FullAuditedAggregateRoot<Guid>, IMultiTenant
     {
         if (minutes < ChatAgentProfile.MinimumScheduleMinutes)
         {
-            throw new BusinessException(AIHooshvareErrorCodes.InvalidAgentToolScope)
+            throw new BusinessException(AIHooshvareErrorCodes.InvalidAgentSchedule)
                 .WithData("MinimumMinutes", ChatAgentProfile.MinimumScheduleMinutes);
         }
 
@@ -194,18 +194,18 @@ public class ChatAgentRoutine : FullAuditedAggregateRoot<Guid>, IMultiTenant
     {
         if (hour is < 0 or > 23 || minute is < 0 or > 59)
         {
-            throw new BusinessException(AIHooshvareErrorCodes.InvalidAgentToolScope);
+            throw new BusinessException(AIHooshvareErrorCodes.InvalidAgentSchedule);
         }
 
         if (kind == ChatAgentRepeatKind.Minutes && (every is not int || every < ChatAgentRepeatRules.MinimumMinutes))
         {
-            throw new BusinessException(AIHooshvareErrorCodes.InvalidAgentToolScope)
+            throw new BusinessException(AIHooshvareErrorCodes.InvalidAgentSchedule)
                 .WithData("MinimumMinutes", ChatAgentRepeatRules.MinimumMinutes);
         }
 
         if (kind == ChatAgentRepeatKind.Hours && (every is not int || every < ChatAgentRepeatRules.MinimumHours))
         {
-            throw new BusinessException(AIHooshvareErrorCodes.InvalidAgentToolScope)
+            throw new BusinessException(AIHooshvareErrorCodes.InvalidAgentSchedule)
                 .WithData("MinimumHours", ChatAgentRepeatRules.MinimumHours);
         }
 

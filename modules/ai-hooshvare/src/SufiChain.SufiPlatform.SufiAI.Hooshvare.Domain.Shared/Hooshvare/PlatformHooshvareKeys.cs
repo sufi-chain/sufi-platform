@@ -136,7 +136,7 @@ namespace SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare
             return hooshvareKey switch
             {
                 CalendarAssistant => LocalizationResources.Calendar,
-                ChatOperatorReply or ChatPublicAssistant => LocalizationResources.Chat,
+                ChatOperatorReply or ChatPublicAssistant or ChatHomeAgent => LocalizationResources.Chat,
                 CrmOnboarding => LocalizationResources.CrmContacts,
                 HelpDeskAgentReply or HelpDeskTicketTriage or HelpDeskBoard => LocalizationResources.Ticketing,
                 HelpDeskKbDraft or HelpDeskKbArticleEditor => LocalizationResources.KnowledgeBase,

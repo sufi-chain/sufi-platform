@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts.csproj" />
     <Project Path="src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.csproj" />
     <Project Path="src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Server/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Server.csproj" />
     <Project Path="src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.WebAssembly/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.WebAssembly.csproj" />
     <Project Path="src/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.csproj" />
@@ -15,6 +16,9 @@
   <Folder Name="/test/">
     <Project Path="../../test/ai-hooshvare/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Tests/SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Tests.csproj" />
     <Project Path="../../test/ai-hooshvare/SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.Tests/SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.Tests.csproj" />
+    <Project Path="../../test/ai-hooshvare/SufiChain.SufiPlatform.SufiAI.Hooshvare.Persistence.Tests/SufiChain.SufiPlatform.SufiAI.Hooshvare.Persistence.Tests.csproj" />
     <Project Path="test/SufiChain.SufiPlatform.SufiAI.Hooshvare.AgentFoundations.Domain.Tests/SufiChain.SufiPlatform.SufiAI.Hooshvare.AgentFoundations.Domain.Tests.csproj" />
+    <Project Path="test/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Tests/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Tests.csproj" />
+    <Project Path="test/SufiChain.SufiPlatform.SufiAI.Hooshvare.Playground.Tests/SufiChain.SufiPlatform.SufiAI.Hooshvare.Playground.Tests.csproj" />
   </Folder>
 </Solution>

@@ -53,7 +53,7 @@ public class HooshvareCatalogAppService : SufiApplicationService, IHooshvareCata
         if ((definition == null || definition.IsDeleted)
             && CurrentTenant.Id.HasValue
             && IranMcpJobHooshvareAccess.IsJobKey(key)
-            && await LazyServiceProvider.LazyGetRequiredService<Volo.Abp.Features.IFeatureChecker>()
+            && await LazyServiceProvider.LazyGetRequiredService<SufiChain.SufiPlatform.Features.IFeatureChecker>()
                 .IsEnabledAsync(SufiAiHooshvaresFeatures.IranMcp))
         {
             definition = await Repository.FindByKeyAsync(key, tenantId: null);
@@ -109,7 +109,7 @@ public class HooshvareCatalogAppService : SufiApplicationService, IHooshvareCata
         GetHooshvareCatalogInput input)
     {
         if (!CurrentTenant.Id.HasValue
-            || !await LazyServiceProvider.LazyGetRequiredService<Volo.Abp.Features.IFeatureChecker>()
+            || !await LazyServiceProvider.LazyGetRequiredService<SufiChain.SufiPlatform.Features.IFeatureChecker>()
                 .IsEnabledAsync(SufiAiHooshvaresFeatures.IranMcp))
         {
             return;
@@ -172,7 +172,7 @@ public class HooshvareCatalogAppService : SufiApplicationService, IHooshvareCata
                 && !definition.IsDeleted
                 && CurrentTenant.Id.HasValue
                 && IranMcpJobHooshvareAccess.IsJobKey(definition.Key)
-                && await LazyServiceProvider.LazyGetRequiredService<Volo.Abp.Features.IFeatureChecker>()
+                && await LazyServiceProvider.LazyGetRequiredService<SufiChain.SufiPlatform.Features.IFeatureChecker>()
                     .IsEnabledAsync(SufiAiHooshvaresFeatures.IranMcp);
             if (!sharedHostJob)
             {

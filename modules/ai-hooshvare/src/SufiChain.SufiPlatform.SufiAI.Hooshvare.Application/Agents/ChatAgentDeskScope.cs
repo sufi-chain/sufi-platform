@@ -39,7 +39,7 @@ public static class ChatAgentDeskScope
             var requested = ReadProject(arguments);
             if (requested is Guid other && other != bound)
             {
-                throw new BusinessException(AIHooshvareErrorCodes.InvalidAgentToolScope)
+                throw new BusinessException(AIHooshvareErrorCodes.AgentProjectOutOfScope)
                     .WithData("ProjectId", other);
             }
 
@@ -56,7 +56,7 @@ public static class ChatAgentDeskScope
         {
             if (!state.CalendarIds.Contains(id))
             {
-                throw new BusinessException(AIHooshvareErrorCodes.InvalidAgentToolScope)
+                throw new BusinessException(AIHooshvareErrorCodes.AgentCalendarOutOfScope)
                     .WithData("CalendarId", id);
             }
 

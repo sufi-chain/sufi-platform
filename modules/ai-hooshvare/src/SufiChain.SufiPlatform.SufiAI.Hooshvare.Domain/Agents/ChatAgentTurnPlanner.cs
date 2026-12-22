@@ -138,8 +138,7 @@ public static class ChatAgentTurnPlanner
 
     private static ChatAgentTurnPlan Confirm(string culture, string agentKey, string hooshvareKey)
     {
-        var persian = !IsEnglish(culture);
-        var name = DisplayName(hooshvareKey, persian);
+        var name = DisplayName(hooshvareKey, culture);
         return new ChatAgentTurnPlan
         {
             Kind = ChatAgentTurnKind.Confirm,
@@ -148,9 +147,7 @@ public static class ChatAgentTurnPlanner
             Question = new ChatAgentQuestionSpec
             {
                 Kind = ChatAgentQuestionKind.YesNo,
-                Prompt = persian
-                    ? $"از {name} استفاده کنم، موافقید؟"
-                    : $"I'll use {name}, OK?",
+                Prompt = ConfirmPrompt(culture, name),
                 CorrelationKey = ChatAgentSessionKeys.Confirm(hooshvareKey)
             }
         };
@@ -158,7 +155,6 @@ public static class ChatAgentTurnPlanner
 
     private static ChatAgentTurnPlan AwaitApproval(string culture, string agentKey, string hooshvareKey, string? pageId)
     {
-        var persian = !IsEnglish(culture);
         return new ChatAgentTurnPlan
         {
             Kind = ChatAgentTurnKind.AwaitApproval,
@@ -169,9 +165,7 @@ public static class ChatAgentTurnPlanner
             Question = new ChatAgentQuestionSpec
             {
                 Kind = ChatAgentQuestionKind.YesNo,
-                Prompt = persian
-                    ? "این کار منتشر شود؟ بدون تأیید شما منتشر نمی‌کنم."
-                    : "Publish this? I will not publish without your approval.",
+                Prompt = PublishPrompt(culture),
                 CorrelationKey = ChatAgentSessionKeys.Approve(PublishToolName)
             }
         };
@@ -244,14 +238,9 @@ public static class ChatAgentTurnPlanner
 
     private static ChatAgentTurnPlan Miss(string culture, string reason)
     {
-        var persian = !IsEnglish(culture);
         var message = reason == ChatAgentMissReason.CmsFeatureOff
-            ? persian
-                ? "قابلیت سایت‌ساز برای این مستأجر خاموش است، بنابراین پیش‌نویسی ساخته نمی‌شود."
-                : "The site feature is off for this tenant, so no draft is created."
-            : persian
-                ? "هوشواره‌ای برای این درخواست پیدا نشد."
-                : "No Hooshvare matches this request.";
+            ? CmsFeatureOffMessage(culture)
+            : NoMatchingHooshvareMessage(culture);
         return new ChatAgentTurnPlan
         {
             Kind = ChatAgentTurnKind.Miss,
@@ -262,15 +251,12 @@ public static class ChatAgentTurnPlanner
 
     private static ChatAgentTurnPlan Refuse(string culture, string hooshvareKey)
     {
-        var persian = !IsEnglish(culture);
         return new ChatAgentTurnPlan
         {
             Kind = ChatAgentTurnKind.Refused,
             HooshvareKey = hooshvareKey,
             MissReason = ChatAgentMissReason.NotOnAllowlist,
-            Message = persian
-                ? "این هوشواره در اختیار عامل انتخاب‌شده نیست."
-                : "That Hooshvare is not on the selected agent's allowlist."
+            Message = NotOnAllowlistMessage(culture)
         };
     }
 
@@ -295,25 +281,97 @@ public static class ChatAgentTurnPlanner
             && text.Contains("landing", StringComparison.OrdinalIgnoreCase);
         var persian = text.Contains("بنر", StringComparison.Ordinal)
             && (text.Contains("فرود", StringComparison.Ordinal) || text.Contains("لندینگ", StringComparison.Ordinal));
-        return english || persian;
+        var arabic = (text.Contains("لافتة", StringComparison.Ordinal) || text.Contains("بانر", StringComparison.Ordinal))
+            && (text.Contains("هبوط", StringComparison.Ordinal)
+                || text.Contains("لاندينغ", StringComparison.Ordinal)
+                || text.Contains("landing", StringComparison.OrdinalIgnoreCase));
+        var spanish = (text.Contains("banner", StringComparison.OrdinalIgnoreCase)
+                || text.Contains("pancarta", StringComparison.OrdinalIgnoreCase))
+            && (text.Contains("aterrizaje", StringComparison.OrdinalIgnoreCase)
+                || text.Contains("landing", StringComparison.OrdinalIgnoreCase));
+        return english || persian || arabic || spanish;
     }
 
     public static bool IsPublish(string text)
     {
         return text.Contains("publish", StringComparison.OrdinalIgnoreCase)
-            || text.Contains("منتشر", StringComparison.Ordinal);
+            || text.Contains("منتشر", StringComparison.Ordinal)
+            || text.Contains("نشر", StringComparison.Ordinal)
+            || text.Contains("publicar", StringComparison.OrdinalIgnoreCase)
+            || text.Contains("publica", StringComparison.OrdinalIgnoreCase);
     }
 
-    private static bool IsEnglish(string culture)
+    private static string CultureKey(string culture)
     {
-        return culture.StartsWith("en", StringComparison.OrdinalIgnoreCase);
+        if (culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase))
+        {
+            return "fa";
+        }
+
+        if (culture.StartsWith("ar", StringComparison.OrdinalIgnoreCase))
+        {
+            return "ar";
+        }
+
+        if (culture.StartsWith("es", StringComparison.OrdinalIgnoreCase))
+        {
+            return "es";
+        }
+
+        return "en";
     }
 
-    private static string DisplayName(string hooshvareKey, bool persian)
+    private static string ConfirmPrompt(string culture, string name) => CultureKey(culture) switch
+    {
+        "fa" => $"از {name} استفاده کنم، موافقید؟",
+        "ar" => $"هل أستخدم {name}؟",
+        "es" => $"¿Uso {name}?",
+        _ => $"I'll use {name}, OK?"
+    };
+
+    private static string PublishPrompt(string culture) => CultureKey(culture) switch
+    {
+        "fa" => "این کار منتشر شود؟ بدون تأیید شما منتشر نمی‌کنم.",
+        "ar" => "هل أنشر هذا؟ لن أنشره دون موافقتك.",
+        "es" => "¿Publico esto? No lo publicaré sin su aprobación.",
+        _ => "Publish this? I will not publish without your approval."
+    };
+
+    private static string CmsFeatureOffMessage(string culture) => CultureKey(culture) switch
+    {
+        "fa" => "قابلیت سایت‌ساز برای این مستأجر خاموش است، بنابراین پیش‌نویسی ساخته نمی‌شود.",
+        "ar" => "ميزة الموقع متوقفة لهذا المستأجر، لذلك لن يُنشأ مسودة.",
+        "es" => "La función del sitio está desactivada para este inquilino, así que no se crea ningún borrador.",
+        _ => "The site feature is off for this tenant, so no draft is created."
+    };
+
+    private static string NoMatchingHooshvareMessage(string culture) => CultureKey(culture) switch
+    {
+        "fa" => "هوشواره‌ای برای این درخواست پیدا نشد.",
+        "ar" => "لم يتم العثور على هوشواره لهذا الطلب.",
+        "es" => "Ningún Hooshvare coincide con esta solicitud.",
+        _ => "No Hooshvare matches this request."
+    };
+
+    private static string NotOnAllowlistMessage(string culture) => CultureKey(culture) switch
+    {
+        "fa" => "این هوشواره در اختیار عامل انتخاب‌شده نیست.",
+        "ar" => "هذا الهوشواره ليس ضمن قائمة السماح للعامل المحدد.",
+        "es" => "Ese Hooshvare no está en la lista permitida del agente seleccionado.",
+        _ => "That Hooshvare is not on the selected agent's allowlist."
+    };
+
+    private static string DisplayName(string hooshvareKey, string culture)
     {
         if (hooshvareKey == PlatformHooshvareKeys.CMSSiteBuilder)
         {
-            return persian ? "سازنده سایت" : "CMS SiteBuilder";
+            return CultureKey(culture) switch
+            {
+                "fa" => "سازنده سایت",
+                "ar" => "منشئ الموقع",
+                "es" => "Creador del sitio",
+                _ => "CMS SiteBuilder"
+            };
         }
 
         return hooshvareKey;

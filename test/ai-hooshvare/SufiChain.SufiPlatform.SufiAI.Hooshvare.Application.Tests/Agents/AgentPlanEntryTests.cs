@@ -60,7 +60,7 @@ public class AgentPlanEntryTests
     {
         var coordinator = new LiveAgentRunCoordinator(
             Substitute.For<IRepository<AgentRun, Guid>>(),
-            Substitute.For<Volo.Abp.Features.IFeatureChecker>(),
+            Substitute.For<FeatureChecker>(),
             null!,
             null!,
             Substitute.For<Volo.Abp.BackgroundJobs.IBackgroundJobManager>(),
@@ -85,7 +85,7 @@ public class AgentPlanEntryTests
 
         var coordinator = new LiveAgentRunCoordinator(
             Substitute.For<IRepository<AgentRun, Guid>>(),
-            Substitute.For<Volo.Abp.Features.IFeatureChecker>(),
+            Substitute.For<FeatureChecker>(),
             null!,
             null!,
             Substitute.For<Volo.Abp.BackgroundJobs.IBackgroundJobManager>(),
@@ -113,7 +113,7 @@ public class AgentPlanEntryTests
         guard.ReserveCompletedAiUsageAsync(sessionId, ChatAiOperationKind.Hooshvare, Arg.Any<CancellationToken>())
             .Returns(reservationId);
 
-        var features = Substitute.For<Volo.Abp.Features.IFeatureChecker>();
+        var features = Substitute.For<FeatureChecker>();
         features.IsEnabledAsync(SufiAiHooshvaresFeatures.Agents).Returns(true);
 
         var writer = new RecordingMemoryWriter();
@@ -158,7 +158,7 @@ public class AgentPlanEntryTests
     public async Task Live_agent_record_turn_skips_metering_when_outer_gate_records()
     {
         var guard = Substitute.For<IChatUsageGuard>();
-        var features = Substitute.For<Volo.Abp.Features.IFeatureChecker>();
+        var features = Substitute.For<FeatureChecker>();
         features.IsEnabledAsync(SufiAiHooshvaresFeatures.Agents).Returns(true);
 
         var writer = new RecordingMemoryWriter();

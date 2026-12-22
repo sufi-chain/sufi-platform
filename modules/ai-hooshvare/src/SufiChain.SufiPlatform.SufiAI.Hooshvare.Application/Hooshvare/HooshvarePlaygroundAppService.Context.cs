@@ -250,11 +250,7 @@ public partial class HooshvarePlaygroundAppService
 
             var session = await ChatIntegrationService.GetOwnedSessionAsync(sessionId);
 
-            return string.IsNullOrWhiteSpace(session.Title)
-
-                ? $"Current playground session · {sessionId.ToString("D")[..8]}"
-
-                : $"Current playground session · {session.Title}";
+            return FormatPlaygroundSessionLabel(sessionId, session.Title);
 
         }
 
@@ -264,10 +260,18 @@ public partial class HooshvarePlaygroundAppService
 
             Logger.LogWarning(exception, "Unable to label current playground session {SessionId}.", sessionId);
 
-            return $"Current playground session · {sessionId.ToString("D")[..8]}";
+            return FormatPlaygroundSessionLabel(sessionId, title: null);
 
         }
 
+    }
+
+    private string FormatPlaygroundSessionLabel(Guid sessionId, string? title)
+    {
+        var prefix = L["Hooshvare:CurrentPlaygroundSession"];
+        return string.IsNullOrWhiteSpace(title)
+            ? $"{prefix} · {sessionId.ToString("D")[..8]}"
+            : $"{prefix} · {title}";
     }
 
 

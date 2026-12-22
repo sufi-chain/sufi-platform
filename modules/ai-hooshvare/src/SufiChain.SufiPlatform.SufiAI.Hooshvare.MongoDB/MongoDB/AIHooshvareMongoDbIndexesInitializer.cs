@@ -104,6 +104,8 @@ public class AIHooshvareMongoDbIndexesInitializer : ITransientDependency
 
                         PartialFilterExpression = Builders<HooshvareDefinition>.Filter.And(
 
+                            Builders<HooshvareDefinition>.Filter.Eq(x => x.IsDeleted, false),
+
                             Builders<HooshvareDefinition>.Filter.Ne(x => x.Key, null),
 
                             Builders<HooshvareDefinition>.Filter.Ne(x => x.Key, string.Empty))
@@ -148,7 +150,11 @@ public class AIHooshvareMongoDbIndexesInitializer : ITransientDependency
 
                         .Ascending(x => x.ChatSessionId),
 
-                    new CreateIndexOptions { Unique = true }),
+                    new CreateIndexOptions<HooshvarePlaygroundSessionState>
+                    {
+                        Unique = true,
+                        PartialFilterExpression = Builders<HooshvarePlaygroundSessionState>.Filter.Eq(x => x.IsDeleted, false)
+                    }),
 
                 new CreateIndexModel<HooshvarePlaygroundSessionState>(
 
@@ -236,7 +242,11 @@ public class AIHooshvareMongoDbIndexesInitializer : ITransientDependency
 
                     .Ascending(x => x.HooshvareId),
 
-                new CreateIndexOptions { Unique = true }),
+                new CreateIndexOptions<HooshvareDefinitionOverride>
+                {
+                    Unique = true,
+                    PartialFilterExpression = Builders<HooshvareDefinitionOverride>.Filter.Eq(x => x.IsDeleted, false)
+                }),
 
             cancellationToken: cancellationToken);
 
@@ -270,7 +280,11 @@ public class AIHooshvareMongoDbIndexesInitializer : ITransientDependency
 
                         .Ascending(x => x.SourceName),
 
-                    new CreateIndexOptions { Unique = true }),
+                    new CreateIndexOptions<HooshvareRagProjectBinding>
+                    {
+                        Unique = true,
+                        PartialFilterExpression = Builders<HooshvareRagProjectBinding>.Filter.Eq(x => x.IsDeleted, false)
+                    }),
 
                 new CreateIndexModel<HooshvareRagProjectBinding>(
 

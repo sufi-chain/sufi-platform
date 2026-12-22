@@ -19,6 +19,7 @@ public class HooshvareEditorBubbleReplyTests : BunitContext
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
         Services.AddSingleton<IStringLocalizerFactory>(new TestLocalizerFactory());
+        Services.AddTransient(typeof(IStringLocalizer<>), typeof(StringLocalizer<>));
         ComponentFactories.AddStub<ChatComposer>();
         ComponentFactories.AddStub<ChatAssistantThinkingBubble>();
     }

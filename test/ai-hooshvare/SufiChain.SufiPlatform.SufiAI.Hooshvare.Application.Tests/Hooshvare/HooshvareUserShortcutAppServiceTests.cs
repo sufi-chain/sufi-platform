@@ -5,7 +5,7 @@ using Shouldly;
 using SufiChain.SufiPlatform.Settings;
 using Volo.Abp;
 using Volo.Abp.DependencyInjection;
-using Volo.Abp.Features;
+using SufiChain.SufiPlatform.Features;
 using Volo.Abp.MultiTenancy;
 using Xunit;
 

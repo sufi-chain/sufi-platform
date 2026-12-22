@@ -89,7 +89,7 @@ public class HooshvareLocalizedShortcutPromptsBuilder : ITransientDependency
     {
         var firstLanguage = LocalizationOptions.Languages.FirstOrDefault()?.CultureName
                             ?? LocalizationOptions.Languages.FirstOrDefault()?.UiCultureName;
-        return NormalizeCulture(firstLanguage) ?? "fa";
+        return NormalizeCulture(firstLanguage) ?? "en";
     }
 
     protected static string? NormalizeCulture(string? culture)

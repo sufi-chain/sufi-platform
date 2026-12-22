@@ -4,12 +4,14 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using SufiChain.SufiPlatform.Localization;
+using SufiFeatureChecker = SufiChain.SufiPlatform.Features.SufiFeatureChecker;
 using SufiChain.SufiPlatform.SufiAI.Data;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Features;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
 using Volo.Abp.Data;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Features;
+using AbpFeatureChecker = Volo.Abp.Features.IFeatureChecker;
 using Volo.Abp.Guids;
 using Volo.Abp.Localization;
 using Volo.Abp.MultiTenancy;
@@ -184,11 +186,12 @@ public class IranMcpJobHooshvareAccessTests
 
     private static PlatformHooshvareResolver Resolver(MemoryHooshvares repository, FeatureHarness harness)
     {
+        var checker = new SufiFeatureChecker(harness.Checker);
         return new PlatformHooshvareResolver(
             repository.Repository,
             harness.Tenant,
-            new HooshvareAvailabilityChecker(harness.Checker),
-            new IranMcpJobHooshvareAccess(harness.Checker));
+            new HooshvareAvailabilityChecker(checker),
+            new IranMcpJobHooshvareAccess(checker));
     }
 
     private static HooshvareDefinition HostJob()
@@ -390,7 +393,7 @@ public class IranMcpJobHooshvareAccessTests
 
         public required MapFeatureStore Store { get; init; }
 
-        public required IFeatureChecker Checker { get; init; }
+        public required AbpFeatureChecker Checker { get; init; }
 
         public static FeatureHarness Create(Guid tenantId, Guid editionId)
         {

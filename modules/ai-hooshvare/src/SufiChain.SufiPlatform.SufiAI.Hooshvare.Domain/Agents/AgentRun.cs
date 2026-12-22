@@ -79,7 +79,7 @@ public class AgentRun : FullAuditedAggregateRoot<Guid>, IMultiTenant
         Status = AgentRunStatus.Running;
         if (stepCount < 1 || (stepKinds != null && stepKinds.Count != stepCount))
         {
-            throw new BusinessException(AIHooshvareErrorCodes.InvalidAgentToolScope);
+            throw new BusinessException(AIHooshvareErrorCodes.InvalidAgentRunSteps);
         }
 
         for (var sequence = 1; sequence <= stepCount; sequence++)

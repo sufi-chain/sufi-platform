@@ -13,7 +13,7 @@ using SufiChain.SufiPlatform.SufiCom.Chat.Messages;
 using SufiChain.SufiPlatform.SufiCom.Chat.Permissions;
 using Volo.Abp;
 using Volo.Abp.Domain.Repositories;
-using Volo.Abp.Features;
+using SufiChain.SufiPlatform.Features;
 
 namespace SufiChain.SufiPlatform.SufiAI.Hooshvare.Agents;
 
@@ -808,7 +808,7 @@ public class ChatAgentOrchestratorAppService : SufiApplicationService, IChatAgen
 
     private async Task<ChatMessageDto> PostQuestionAsync(Guid sessionId, ChatAgentTurnPlan plan, string culture)
     {
-        var question = plan.Question ?? throw new BusinessException(AIHooshvareErrorCodes.InvalidAgentToolScope);
+        var question = plan.Question ?? throw new BusinessException(AIHooshvareErrorCodes.AgentQuestionMissing);
         return await QuestionCards.RaiseAsync(new RaiseChatQuestionCardInput
         {
             SessionId = sessionId,

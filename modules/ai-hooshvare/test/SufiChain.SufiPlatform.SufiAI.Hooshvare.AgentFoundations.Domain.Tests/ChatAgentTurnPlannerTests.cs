@@ -105,6 +105,46 @@ public class ChatAgentTurnPlannerTests
         approved.ToolName.ShouldBe(ChatAgentTurnPlanner.PublishToolName);
     }
 
+    [Theory]
+    [InlineData("ar", "منشئ الموقع", "هل أستخدم")]
+    [InlineData("es", "Creador del sitio", "¿Uso")]
+    public void Arabic_and_spanish_banner_prompts_stay_in_the_user_culture(string culture, string displayName, string promptStart)
+    {
+        var plan = ChatAgentTurnPlanner.Plan(Request(
+            "Urgent banner on landing for the spring sale",
+            culture: culture));
+        plan.Kind.ShouldBe(ChatAgentTurnKind.Confirm);
+        plan.Question.ShouldNotBeNull();
+        plan.Question!.Prompt.ShouldStartWith(promptStart);
+        plan.Question.Prompt.ShouldContain(displayName);
+        plan.Question.Prompt.ShouldNotContain("سازنده سایت");
+        plan.Question.Prompt.ShouldNotContain("موافقید");
+    }
+
+    [Theory]
+    [InlineData("ar", "لافتة عاجلة لصفحة الهبوط")]
+    [InlineData("es", "Banner urgente en la página de aterrizaje")]
+    public void Arabic_and_spanish_banner_requests_confirm_in_the_user_culture(string culture, string text)
+    {
+        var plan = ChatAgentTurnPlanner.Plan(Request(text, culture: culture));
+        plan.Kind.ShouldBe(ChatAgentTurnKind.Confirm);
+        plan.HooshvareKey.ShouldBe(PlatformHooshvareKeys.CMSSiteBuilder);
+        plan.Question.ShouldNotBeNull();
+        plan.Question!.Prompt.ShouldNotContain("سازنده سایت");
+    }
+
+    [Theory]
+    [InlineData("ar", "انشر اللافتة على صفحة الهبوط")]
+    [InlineData("es", "Publica el banner en la página de aterrizaje")]
+    public void Arabic_and_spanish_publish_requests_wait_for_approval(string culture, string text)
+    {
+        var confirmed = new HashSet<string>(StringComparer.Ordinal) { PlatformHooshvareKeys.CMSSiteBuilder };
+        var waiting = ChatAgentTurnPlanner.Plan(Request(text, culture: culture, confirmed: confirmed));
+        waiting.Kind.ShouldBe(ChatAgentTurnKind.AwaitApproval);
+        waiting.PublishRequested.ShouldBeTrue();
+        waiting.CallsRuntime.ShouldBeFalse();
+    }
+
     [Fact]
     public void A_greeting_calls_the_home_agent_and_leaves_the_everyday_assistant_alone()
     {

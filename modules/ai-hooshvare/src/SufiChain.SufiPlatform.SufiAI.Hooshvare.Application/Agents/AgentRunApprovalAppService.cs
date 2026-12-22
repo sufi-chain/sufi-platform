@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Logging;
 using SufiChain.SufiPlatform.Application.Services;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Features;
 using SufiChain.SufiPlatform.SufiCom.Chat.Usage;
@@ -40,6 +41,7 @@ public class AgentRunApprovalAppService : SufiApplicationService, IAgentRunAppro
         _executor = executor;
         _writer = writer;
         _entitlement = entitlement;
+        LocalizationResource = typeof(AIHooshvareResource);
     }
 
     public virtual async Task<AgentRunDecisionDto> DecideAsync(DecideAgentRunInput input, CancellationToken cancellationToken = default)
@@ -77,7 +79,7 @@ public class AgentRunApprovalAppService : SufiApplicationService, IAgentRunAppro
         {
             if (payload == null || string.IsNullOrWhiteSpace(payload.ToolName) || string.IsNullOrWhiteSpace(payload.WorkspaceName))
             {
-                result = "missing tool payload";
+                result = L["Hooshvare:AgentApprovalMissingPayload"];
             }
             else
             {
@@ -88,7 +90,8 @@ public class AgentRunApprovalAppService : SufiApplicationService, IAgentRunAppro
                 }
                 catch (Exception exception) when (exception is not OperationCanceledException)
                 {
-                    result = exception.Message;
+                    Logger.LogWarning(exception, "Approved agent tool {Tool} failed for run {RunId}.", payload.ToolName, run.Id);
+                    result = L["Hooshvare:AgentTurnFailed"];
                 }
             }
         }
@@ -118,7 +121,7 @@ public class AgentRunApprovalAppService : SufiApplicationService, IAgentRunAppro
         var tool = resolution.Tools.FirstOrDefault(item => string.Equals(item.Name, payload.ToolName, StringComparison.OrdinalIgnoreCase));
         if (tool == null)
         {
-            return "tool not found";
+            return L["Hooshvare:AgentApprovalToolNotFound"];
         }
 
         var context = new WorkspaceContext
@@ -141,7 +144,8 @@ public class AgentRunApprovalAppService : SufiApplicationService, IAgentRunAppro
         var executed = await _executor.ExecuteAsync(tool, context, ReadParameters(payload.ParametersJson), cancellationToken);
         if (!executed.Success)
         {
-            return executed.ErrorMessage ?? "failed";
+            Logger.LogWarning("Approved agent tool {Tool} did not succeed for run {RunId}.", payload.ToolName, run.Id);
+            return L["Hooshvare:AgentApprovalFailed"];
         }
 
         return executed.Result switch

@@ -47,7 +47,10 @@ public class EfCoreHooshvareDefinitionRepository :
             query = tenantId.HasValue
                 ? query.Where(x => x.TenantId == tenantId.Value)
                 : query.Where(x => x.TenantId == null);
-            return await query.FirstOrDefaultAsync(cancellationToken);
+            // Soft-delete unique keys can leave a deleted row beside a live replacement.
+            return await query
+                .OrderBy(x => x.IsDeleted)
+                .FirstOrDefaultAsync(cancellationToken);
         }
     }
 

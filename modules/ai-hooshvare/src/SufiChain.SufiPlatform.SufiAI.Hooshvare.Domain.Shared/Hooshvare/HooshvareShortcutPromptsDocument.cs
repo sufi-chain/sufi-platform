@@ -122,7 +122,7 @@ public class HooshvareShortcutPromptsDocument
         {
             var normalizedCulture = NormalizeCulture(culture)
                                     ?? NormalizeCulture(DefaultCulture)
-                                    ?? "fa";
+                                    ?? "en";
 
             using (CultureHelper.Use(normalizedCulture))
             {

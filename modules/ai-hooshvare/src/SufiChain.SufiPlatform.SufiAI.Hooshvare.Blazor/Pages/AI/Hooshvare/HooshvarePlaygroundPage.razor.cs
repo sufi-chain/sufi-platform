@@ -1435,6 +1435,14 @@ public partial class HooshvarePlaygroundPage : AIHooshvareComponentBase
 
             HooshvareRagReasonCodes.EmbeddingsCredentialsMissing => "Hooshvare:RagReason:EmbeddingsCredentialsMissing",
 
+            HooshvareRagReasonCodes.EmbeddingModelRetired => "Hooshvare:RagReason:EmbeddingModelRetired",
+
+            HooshvareRagProjectResolver.NoProjectBound => "Hooshvare:RagReason:RagProjectBindingRequired",
+
+            HooshvareRagProjectResolver.ProjectNotBound => "Hooshvare:RagReason:UnboundRagProject",
+
+            HooshvareRagProjectResolver.ProjectSelectionRequired => "Hooshvare:RagReason:RagProjectSelectionRequired",
+
             _ => null
 
         };
@@ -1442,6 +1450,16 @@ public partial class HooshvarePlaygroundPage : AIHooshvareComponentBase
         if (key == null)
 
         {
+
+            var localizedReason = L[reasonCode];
+
+            if (!localizedReason.ResourceNotFound && !string.Equals(localizedReason.Value, reasonCode, StringComparison.Ordinal))
+
+            {
+
+                return $"{localizedReason.Value} ({reasonCode})";
+
+            }
 
             return reasonCode;
 

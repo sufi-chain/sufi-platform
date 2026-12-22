@@ -4,9 +4,9 @@
                 TValue="string"
                 Value="@SelectedValue"
                 ValueChanged="@OnValueChangedAsync"
-                Label="@Label"
+                Label="@EffectiveLabel"
                 Disabled="@Disabled">
-    <SbSelectOption TValue="string" Value="@string.Empty">@Placeholder</SbSelectOption>
+    <SbSelectOption TValue="string" Value="@string.Empty">@EffectivePlaceholder</SbSelectOption>
     @foreach (var hooshvare in _hooshvares)
     {
         <SbSelectOption TValue="string"

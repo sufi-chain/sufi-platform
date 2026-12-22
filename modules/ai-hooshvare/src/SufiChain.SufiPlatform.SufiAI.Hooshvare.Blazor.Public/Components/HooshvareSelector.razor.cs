@@ -8,8 +8,15 @@ public partial class HooshvareSelector : AIHooshvarePublicComponentBase
     [Parameter] public Guid? Value { get; set; }
     [Parameter] public EventCallback<Guid?> ValueChanged { get; set; }
     [Parameter] public EventCallback<HooshvareDefinitionListDto?> SelectedHooshvareChanged { get; set; }
-    [Parameter] public string Label { get; set; } = "Hooshvare";
-    [Parameter] public string Placeholder { get; set; } = "Select a hooshvare";
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? Placeholder { get; set; }
+
+    protected string EffectiveLabel =>
+        string.IsNullOrWhiteSpace(Label) ? L["Hooshvare:SelectorLabel"] : Label;
+
+    protected string EffectivePlaceholder =>
+        string.IsNullOrWhiteSpace(Placeholder) ? L["Hooshvare:SelectorPlaceholder"] : Placeholder;
+
     [Parameter] public string? Purpose { get; set; }
     [Parameter] public string? SourceModule { get; set; }
     [Parameter] public string? SourceModulePrefix { get; set; }

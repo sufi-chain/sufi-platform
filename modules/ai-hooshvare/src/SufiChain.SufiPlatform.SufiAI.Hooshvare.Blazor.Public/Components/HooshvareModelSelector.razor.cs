@@ -75,7 +75,9 @@ public partial class HooshvareModelSelector : AIHooshvarePublicComponentBase
         ResolveFamily(SelectedRoute);
 
     private string SelectedFamilyLabel =>
-        HooshvareModelFamilyMap.DisplayName(SelectedFamily);
+        SelectedFamily == HooshvareModelFamily.Other
+            ? L["Hooshvare:Model"]
+            : HooshvareModelFamilyMap.DisplayName(SelectedFamily);
 
     private string CompactTriggerLabel
     {

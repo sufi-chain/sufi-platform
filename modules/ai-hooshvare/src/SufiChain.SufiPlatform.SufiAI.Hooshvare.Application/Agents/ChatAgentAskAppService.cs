@@ -26,7 +26,7 @@ public class ChatAgentAskAppService : SufiApplicationService
     public virtual async Task<string> AskAsync(string prompt, string options)
     {
         var sessionId = HooshvareToolSession.SessionId
-            ?? throw new BusinessException(AIHooshvareErrorCodes.InvalidAgentToolScope);
+            ?? throw new BusinessException(AIHooshvareErrorCodes.AgentSessionRequired);
         var replies = (options ?? string.Empty)
             .Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Select(label => new ChatQuestionReplyInput { Value = label, Label = label })

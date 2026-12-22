@@ -27,7 +27,7 @@ public class AgentToolGovernanceSettings : FullAuditedAggregateRoot<Guid>, IMult
     {
         if (maxDistinctToolCalls is < 0)
         {
-            throw new Volo.Abp.BusinessException(AIHooshvareErrorCodes.InvalidAgentToolScope);
+            throw new Volo.Abp.BusinessException(AIHooshvareErrorCodes.InvalidAgentGovernanceBudget);
         }
 
         MaxDistinctToolCalls = maxDistinctToolCalls;

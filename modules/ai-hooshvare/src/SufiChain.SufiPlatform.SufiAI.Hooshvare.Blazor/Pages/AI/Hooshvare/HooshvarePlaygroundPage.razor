@@ -486,6 +486,10 @@ else if (_definition != null)
                                         }
                                         else
                                         {
+                                            @if (!string.IsNullOrWhiteSpace(_definition.RagProjectsLoadError))
+                                            {
+                                                <SbAlert Severity="SbAlertSeverity.Warning">@L["Hooshvare:RagProjectsLoadFailed", _definition.RagProjectsLoadError]</SbAlert>
+                                            }
                                             <SbMultiSelect TItem="HooshvarePlaygroundRagProjectDto"
                                                            TValue="Guid"
                                                            Values="@_draftRagProjectIds"
@@ -497,7 +501,7 @@ else if (_definition != null)
                                                            ValueField="@(project => project.Id)"
                                                            Searchable="true"
                                                            Disabled="@(!_canEdit || _definition.AvailableRagProjects.Count == 0)" />
-                                            @if (_definition.AvailableRagProjects.Count == 0)
+                                            @if (string.IsNullOrWhiteSpace(_definition.RagProjectsLoadError) && _definition.AvailableRagProjects.Count == 0)
                                             {
                                                 <SbEmptyState Title="@L["Hooshvare:NoRagProjects"]"
                                                               Description="@L["Hooshvare:NoRagProjectsDescription"]" />

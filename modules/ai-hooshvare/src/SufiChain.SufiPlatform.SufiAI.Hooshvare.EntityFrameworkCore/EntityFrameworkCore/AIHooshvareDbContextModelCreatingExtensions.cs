@@ -193,7 +193,7 @@ public static class AIHooshvareDbContextModelCreatingExtensions
 
                 .IsUnique()
 
-                .HasFilter("[Key] IS NOT NULL AND [Key] <> ''");
+                .HasFilter("[IsDeleted] = 0 AND [Key] IS NOT NULL AND [Key] <> ''");
 
         });
 
@@ -358,7 +358,7 @@ public static class AIHooshvareDbContextModelCreatingExtensions
 
 
 
-            b.HasIndex(x => new { x.TenantId, x.ChatSessionId }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.ChatSessionId }).IsUnique().HasFilter("[IsDeleted] = 0");
 
             b.HasIndex(x => new { x.TenantId, x.HooshvareId, x.OwnerUserId });
 
@@ -448,7 +448,7 @@ public static class AIHooshvareDbContextModelCreatingExtensions
 
 
 
-            b.HasIndex(x => new { x.TenantId, x.HooshvareId }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.HooshvareId }).IsUnique().HasFilter("[IsDeleted] = 0");
 
         });
 
@@ -484,7 +484,9 @@ public static class AIHooshvareDbContextModelCreatingExtensions
 
             b.HasIndex(x => new { x.TenantId, x.HooshvareId, x.ProjectId, x.SourceName })
 
-                .IsUnique();
+                .IsUnique()
+
+                .HasFilter("[IsDeleted] = 0");
 
             b.HasIndex(x => new { x.TenantId, x.HooshvareId, x.IsEnabled });
 

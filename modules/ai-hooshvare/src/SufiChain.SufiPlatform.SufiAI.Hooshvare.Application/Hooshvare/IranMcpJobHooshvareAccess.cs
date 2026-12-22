@@ -1,6 +1,6 @@
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Features;
 using Volo.Abp.DependencyInjection;
-using Volo.Abp.Features;
+using SufiChain.SufiPlatform.Features;
 
 namespace SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
 

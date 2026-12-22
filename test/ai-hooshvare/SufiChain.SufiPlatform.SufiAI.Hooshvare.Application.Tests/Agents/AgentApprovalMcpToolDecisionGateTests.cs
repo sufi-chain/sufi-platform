@@ -75,7 +75,7 @@ public class AgentApprovalMcpToolDecisionGateTests
         var runId = Guid.NewGuid();
         var runs = Substitute.For<LiveAgentRunCoordinator>(
             Substitute.For<Volo.Abp.Domain.Repositories.IRepository<AgentRun, Guid>>(),
-            Substitute.For<Volo.Abp.Features.IFeatureChecker>(),
+            Substitute.For<SufiChain.SufiPlatform.Features.IFeatureChecker>(),
             null!,
             null!,
             Substitute.For<Volo.Abp.BackgroundJobs.IBackgroundJobManager>(),

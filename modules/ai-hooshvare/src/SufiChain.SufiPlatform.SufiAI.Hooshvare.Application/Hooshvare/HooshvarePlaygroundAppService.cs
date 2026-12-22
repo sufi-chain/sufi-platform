@@ -384,7 +384,7 @@ public partial class HooshvarePlaygroundAppService : SufiApplicationService, IHo
             var data = exception is BusinessException businessException
                 ? string.Join(", ", businessException.Data.Keys.Cast<object>().Select(key => $"{key}={businessException.Data[key]}"))
                 : null;
-            _ragProjectsLoadError = code ?? exception.Message;
+            _ragProjectsLoadError = ResolveRagProjectsLoadError(code);
             Logger.LogWarning(
                 exception,
                 "Unable to load HelpDesk RAG projects for hooshvare playground. HooshvareId={HooshvareId} Code={Code} Data={Data}",
@@ -395,6 +395,20 @@ public partial class HooshvarePlaygroundAppService : SufiApplicationService, IHo
 
         }
 
+    }
+
+    private string ResolveRagProjectsLoadError(string? code)
+    {
+        if (!string.IsNullOrWhiteSpace(code))
+        {
+            var localized = L[code];
+            if (!localized.ResourceNotFound && !string.Equals(localized.Value, code, StringComparison.Ordinal))
+            {
+                return localized.Value;
+            }
+        }
+
+        return L["Hooshvare:RagProjectsUnavailable"];
     }
 
 
@@ -563,7 +577,7 @@ public partial class HooshvarePlaygroundAppService : SufiApplicationService, IHo
 
             Value = $"current-draft:{draftStamp}",
 
-            Label = "Current draft"
+            Label = L["Hooshvare:CurrentDraftVersion"]
 
         });
 
@@ -697,7 +711,7 @@ public partial class HooshvarePlaygroundAppService : SufiApplicationService, IHo
 
 
 
-    private static string FormatLiveChatSessionLabel(LiveChatSessionListDto session)
+    private string FormatLiveChatSessionLabel(LiveChatSessionListDto session)
 
     {
 
@@ -707,7 +721,17 @@ public partial class HooshvarePlaygroundAppService : SufiApplicationService, IHo
 
             : session.VisitorDisplayName;
 
-        return $"{visitor} · {session.HandoffMode} · {session.CreationTime:g}";
+        var modeKey = $"Hooshvare:HandoffMode:{session.HandoffMode}";
+
+        var mode = L[modeKey];
+
+        var modeLabel = mode.ResourceNotFound || string.Equals(mode.Value, modeKey, StringComparison.Ordinal)
+
+            ? session.HandoffMode.ToString()
+
+            : mode.Value;
+
+        return $"{visitor} · {modeLabel} · {session.CreationTime:g}";
 
     }
 
@@ -799,11 +823,27 @@ public partial class HooshvarePlaygroundAppService : SufiApplicationService, IHo
 
 
 
-    private static string FormatCalendarLabel(CalendarLookupDto calendar)
+    private string FormatCalendarLabel(CalendarLookupDto calendar)
 
     {
 
-        var parts = new List<string> { calendar.Name, calendar.Kind.ToString() };
+        var kindKey = $"Hooshvare:CalendarKind:{calendar.Kind}";
+
+        var kind = L[kindKey];
+
+        var parts = new List<string>
+
+        {
+
+            calendar.Name,
+
+            kind.ResourceNotFound || string.Equals(kind.Value, kindKey, StringComparison.Ordinal)
+
+                ? calendar.Kind.ToString()
+
+                : kind.Value
+
+        };
 
         if (!string.IsNullOrWhiteSpace(calendar.TimeZoneId))
 
@@ -819,7 +859,7 @@ public partial class HooshvarePlaygroundAppService : SufiApplicationService, IHo
 
         {
 
-            parts.Add("default");
+            parts.Add(L["Hooshvare:AgentDefaultCalendar"]);
 
         }
 

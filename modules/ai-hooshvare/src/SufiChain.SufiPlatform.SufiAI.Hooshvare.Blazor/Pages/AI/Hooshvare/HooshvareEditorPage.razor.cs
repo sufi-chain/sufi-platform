@@ -8,7 +8,7 @@ using SufiChain.SufiPlatform.UI.Blazor;
 using SufiChain.SufiPlatform.UI.Blazor.Layout;
 using SufiChain.SufiPlatform.UI.Layout;
 using Volo.Abp.Authorization;
-using Volo.Abp.Features;
+using SufiChain.SufiPlatform.Features;
 
 namespace SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Pages.AI.Hooshvare;
 
@@ -889,7 +889,7 @@ public partial class HooshvareEditorPage : AIHooshvareComponentBase
             var bindings = await RagProjectBindingAppService.GetListAsync(
                 hooshvareId,
                 new GetHooshvareRagProjectBindingsInput { IncludeDisabled = false });
-            _ragProjectsLoadError ??= "Hooshvare:RagProjectsLoadFailed";
+            _ragProjectsLoadError ??= L["Hooshvare:RagProjectsUnavailable"];
             _editRagProjectIds = bindings.Select(binding => binding.ProjectId).Distinct().ToList();
             AddUnknownRagProjectChips();
         }

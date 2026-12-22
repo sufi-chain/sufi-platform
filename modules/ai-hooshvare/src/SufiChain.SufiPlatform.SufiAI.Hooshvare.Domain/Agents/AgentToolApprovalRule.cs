@@ -77,7 +77,7 @@ public class AgentToolApprovalRule : FullAuditedAggregateRoot<Guid>, IMultiTenan
 
         if (!valid)
         {
-            throw new BusinessException(AIHooshvareErrorCodes.InvalidAgentToolScope);
+            throw new BusinessException(AIHooshvareErrorCodes.InvalidAgentApprovalRule);
         }
     }
 

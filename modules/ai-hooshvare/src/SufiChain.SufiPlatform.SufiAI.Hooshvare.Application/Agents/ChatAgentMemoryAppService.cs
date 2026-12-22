@@ -94,7 +94,7 @@ public class ChatAgentMemoryAppService : SufiApplicationService
     {
         if (_user.Id is not Guid userId)
         {
-            throw new BusinessException(AIHooshvareErrorCodes.InvalidAgentToolScope);
+            throw new BusinessException(AIHooshvareErrorCodes.AgentUserRequired);
         }
 
         var agentKey = string.IsNullOrWhiteSpace(HooshvareToolSession.AgentKey)

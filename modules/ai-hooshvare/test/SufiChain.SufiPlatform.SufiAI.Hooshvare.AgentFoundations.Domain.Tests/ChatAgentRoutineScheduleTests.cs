@@ -19,7 +19,7 @@ public class ChatAgentRoutineScheduleTests
         var routine = Routine();
         var error = Should.Throw<BusinessException>(() =>
             routine.SetRepeat(ChatAgentRepeatKind.Minutes, 8, 15, 14, Now));
-        error.Code.ShouldBe(AIHooshvareErrorCodes.InvalidAgentToolScope);
+        error.Code.ShouldBe(AIHooshvareErrorCodes.InvalidAgentSchedule);
     }
 
     [Fact]

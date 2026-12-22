@@ -14,7 +14,7 @@ public class HooshvareDefinition : FullAuditedAggregateRoot<Guid>, IMultiTenant,
     public const string RequiredContextKeysPropertyName = "RequiredContextKeys";
 
     /// <summary>
-    /// sufi-chain#384 slice 5: property name for the agent tool scope stored in ExtraProperties.
+    /// sufi-chain#384 slice 5: property name used to migrate agent tool scope from ExtraProperties.
     /// Values: null/empty = user's own permissions (inherit), "ReadOnly", "Full".
     /// </summary>
     public const string AgentToolScopePropertyName = HooshvareAgentToolScopeValues.PropertyName;

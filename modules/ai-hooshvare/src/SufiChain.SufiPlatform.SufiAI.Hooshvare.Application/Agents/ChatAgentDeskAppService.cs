@@ -80,7 +80,7 @@ public class ChatAgentDeskAppService : SufiApplicationService, IChatAgentDeskApp
         if (HooshvareToolSession.AgentProfileId is Guid
             && !ChatAgentBehavior.AsksToCreateAgent(HooshvareToolSession.UserText))
         {
-            throw new BusinessException(AIHooshvareErrorCodes.InvalidAgentToolScope)
+            throw new BusinessException(AIHooshvareErrorCodes.AgentAlreadyActive)
                 .WithData("Reason", "Already this agent. Save the routine here instead of creating another agent.");
         }
 
@@ -165,7 +165,7 @@ public class ChatAgentDeskAppService : SufiApplicationService, IChatAgentDeskApp
         var ownerId = RequireUser();
         if (string.IsNullOrWhiteSpace(name))
         {
-            throw new BusinessException(AIHooshvareErrorCodes.InvalidAgentToolScope);
+            throw new BusinessException(AIHooshvareErrorCodes.AgentSkillNameRequired);
         }
 
         var profileId = HooshvareToolSession.AgentProfileId;
@@ -365,7 +365,7 @@ public class ChatAgentDeskAppService : SufiApplicationService, IChatAgentDeskApp
         {
             if (input.Hour is not int repeatHour || input.Minute is not int repeatMinute)
             {
-                throw new BusinessException(AIHooshvareErrorCodes.InvalidAgentToolScope);
+                throw new BusinessException(AIHooshvareErrorCodes.AgentScheduleIncomplete);
             }
 
             routine.SetRepeat(kind, repeatHour, repeatMinute, input.RepeatEvery, now);
@@ -384,7 +384,7 @@ public class ChatAgentDeskAppService : SufiApplicationService, IChatAgentDeskApp
             return;
         }
 
-        throw new BusinessException(AIHooshvareErrorCodes.InvalidAgentToolScope);
+        throw new BusinessException(AIHooshvareErrorCodes.AgentScheduleIncomplete);
     }
 
     private async Task<string> UniqueKeyAsync(Guid ownerId, string name)
@@ -426,7 +426,7 @@ public class ChatAgentDeskAppService : SufiApplicationService, IChatAgentDeskApp
     }
 
     private Guid RequireUser() =>
-        CurrentUser.Id ?? throw new BusinessException(AIHooshvareErrorCodes.InvalidAgentToolScope);
+        CurrentUser.Id ?? throw new BusinessException(AIHooshvareErrorCodes.AgentUserRequired);
 
     private static ChatAgentProfileDto ToDto(ChatAgentProfile profile) => new()
     {
@@ -530,7 +530,7 @@ public class ChatAgentDeskAppService : SufiApplicationService, IChatAgentDeskApp
 
         if (link.IsDefault)
         {
-            throw new BusinessException(AIHooshvareErrorCodes.InvalidAgentToolScope);
+            throw new BusinessException(AIHooshvareErrorCodes.DefaultCalendarCannotDetach);
         }
 
         await _calendars.DeleteAsync(link, autoSave: true);

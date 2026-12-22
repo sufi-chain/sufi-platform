@@ -137,7 +137,20 @@ public sealed class HooshvareMcpProgressFunctionFilter : IFunctionInvocationFilt
             || text.Contains("can not be null", StringComparison.OrdinalIgnoreCase)
             || text.Contains("(Parameter '", StringComparison.Ordinal)
             || text.Contains("Already this agent", StringComparison.Ordinal)
-            || text.Contains("InvalidAgentToolScope", StringComparison.Ordinal);
+            || text.Contains("InvalidAgentToolScope", StringComparison.Ordinal)
+            || text.Contains("InvalidAgentSchedule", StringComparison.Ordinal)
+            || text.Contains("AgentSessionRequired", StringComparison.Ordinal)
+            || text.Contains("AgentAlreadyActive", StringComparison.Ordinal)
+            || text.Contains("AgentSkillNameRequired", StringComparison.Ordinal)
+            || text.Contains("AgentScheduleIncomplete", StringComparison.Ordinal)
+            || text.Contains("InvalidAgentRunSteps", StringComparison.Ordinal)
+            || text.Contains("InvalidAgentApprovalRule", StringComparison.Ordinal)
+            || text.Contains("InvalidAgentGovernanceBudget", StringComparison.Ordinal)
+            || text.Contains("AgentProjectOutOfScope", StringComparison.Ordinal)
+            || text.Contains("AgentCalendarOutOfScope", StringComparison.Ordinal)
+            || text.Contains("DefaultCalendarCannotDetach", StringComparison.Ordinal)
+            || text.Contains("AgentQuestionMissing", StringComparison.Ordinal)
+            || text.Contains("AgentUserRequired", StringComparison.Ordinal);
     }
 
     private static string ResolveToolName(KernelFunction function)
