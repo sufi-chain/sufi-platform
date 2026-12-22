@@ -1,15 +1,22 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Volo.Abp.Modularity;
+using Volo.Abp.Settings;
 
 namespace SufiChain.SufiPlatform.Captcha.Recaptcha;
 
-[DependsOn(typeof(SufiCaptchaModule))]
+[DependsOn(
+    typeof(SufiCaptchaModule),
+    typeof(AbpSettingsModule)
+)]
 public class SufiCaptchaRecaptchaModule : AbpModule
 {
     public override void ConfigureServices(ServiceConfigurationContext context)
     {
-        context.Services.AddHttpClient(RecaptchaCaptchaProvider.HttpClientName);
+        context.Services.AddHttpClient(RecaptchaCaptchaProvider.HttpClientName, client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(10);
+        });
         context.Services.TryAddEnumerable(ServiceDescriptor.Transient<ICaptchaProvider, RecaptchaCaptchaProvider>());
     }
 }
