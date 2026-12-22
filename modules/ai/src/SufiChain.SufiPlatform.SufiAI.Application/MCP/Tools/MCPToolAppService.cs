@@ -126,6 +126,7 @@ public class MCPToolAppService : SufiApplicationService, IMCPToolAppService
         await _catalogCache.InvalidateAsync();
     }
     
+    [Authorize(AIPermissions.MCPTools.Execute)]
     public async Task<MCPToolExecutionResultDto> ExecuteToolAsync(MCPToolExecutionRequestDto request)
     {
         var result = await _toolExecutor.ExecuteAsync(
@@ -140,12 +141,13 @@ public class MCPToolAppService : SufiApplicationService, IMCPToolAppService
             Success = result.Success,
             Result = result.Result,
             ErrorMessage = result.ErrorMessage,
-            ExceptionDetails = result.ExceptionDetails,
+            ExceptionDetails = null,
             ExecutionTimeMs = result.ExecutionTimeMs,
             ExecutedAt = result.ExecutedAt
         };
     }
     
+    [Authorize(AIPermissions.MCPTools.Manage)]
     public async Task RefreshToolRegistryAsync()
     {
         await _toolRegistry.RefreshAsync();

@@ -88,7 +88,7 @@ public class ExternalMCPTool : IMCPTool, IMCPToolEffect, IMCPToolCatalogAnnotati
         catch (Exception ex)
         {
             stopwatch.Stop();
-            var failure = MCPToolExecutionResult.CreateFailure(ex.Message, ex.ToString());
+            var failure = MCPToolExecutionResult.CreateFailure(ex.Message);
             await McpToolCallAudit.RecordDispatchedAsync(_auditor, this, context, parameters, failure, stopwatch.ElapsedMilliseconds);
             return failure;
         }
@@ -127,7 +127,7 @@ public class ExternalMCPTool : IMCPTool, IMCPToolEffect, IMCPToolCatalogAnnotati
         {
             stopwatch.Stop();
 
-            var failure = MCPToolExecutionResult.CreateFailure(ex.Message, ex.ToString());
+            var failure = MCPToolExecutionResult.CreateFailure(ex.Message);
             await McpToolCallAudit.RecordDispatchedAsync(_auditor, this, context, parameters, failure, stopwatch.ElapsedMilliseconds);
             return failure;
         }

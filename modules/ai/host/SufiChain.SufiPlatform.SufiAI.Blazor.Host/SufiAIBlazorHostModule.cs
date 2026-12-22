@@ -2,51 +2,57 @@ using System;
 using System.IO;
 using System.Linq;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Cors;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.OpenApi;
 using SufiChain.SufiPlatform;
 using SufiChain.SufiPlatform.Account;
-using SufiChain.SufiPlatform.Account.Blazor.Server;
+using SufiChain.SufiPlatform.Account.Blazor;
 using SufiChain.SufiPlatform.SufiAI.Blazor;
 using SufiChain.SufiPlatform.SufiAI.MongoDB;
 using SufiChain.SufiPlatform.SufiAI.Pgvector;
+using SufiChain.SufiPlatform.SufiAI.Provider.AvalAI;
+using SufiChain.SufiPlatform.SufiAI.Provider.HuggingFace;
+using SufiChain.SufiPlatform.SufiAI.Provider.Liara;
+using SufiChain.SufiPlatform.SufiAI.Provider.OpenRouter;
 using SufiChain.SufiPlatform.SufiAI.Qdrant;
 using SufiChain.SufiPlatform.AspNetCore.Mvc;
 using SufiChain.SufiPlatform.AuditLogging.MongoDB;
 using SufiChain.SufiPlatform.Data;
 using SufiChain.SufiPlatform.Features;
-using SufiChain.SufiPlatform.Features.Blazor.Server;
+using SufiChain.SufiPlatform.Features.Blazor;
 using SufiChain.SufiPlatform.Features.MongoDB;
 using SufiChain.SufiPlatform.Identity;
-using SufiChain.SufiPlatform.Identity.Blazor.Server;
+using SufiChain.SufiPlatform.Identity.Blazor;
 using SufiChain.SufiPlatform.Identity.MongoDB;
 using SufiChain.SufiPlatform.OpenIddict;
 using SufiChain.SufiPlatform.OpenIddict.MongoDB;
 using SufiChain.SufiPlatform.Permissions;
-using SufiChain.SufiPlatform.Permissions.HttpApi;
 using SufiChain.SufiPlatform.Permissions.Identity;
 using SufiChain.SufiPlatform.Permissions.MongoDB;
 using SufiChain.SufiPlatform.Settings;
-using SufiChain.SufiPlatform.Settings.Blazor.Server;
+using SufiChain.SufiPlatform.Settings.Blazor;
 using SufiChain.SufiPlatform.Settings.MongoDB;
+using Volo.Abp;
 using Volo.Abp.Modularity;
 using SufiChain.SufiPlatform.Tenants;
 using SufiChain.SufiPlatform.Tenants.MongoDB;
 using SufiChain.SufiPlatform.UI.Navigation;
-using SufiChain.SufiTheme.Blazor;
+using SufiChain.SufiTheme.Blazor.Server;
 using Volo.Abp.Threading;
 using Volo.Abp.Data;
 using SufiChain.SufiPlatform.Core;
 using SufiChain.SufiPlatform.AspNetCore;
+using SufiChain.SufiPlatform.VirtualFileSystem;
+using Volo.Abp.AspNetCore.Mvc;
 using Volo.Abp.VirtualFileSystem;
-using Microsoft.OpenApi;
-
 using Volo.Abp.Autofac;
 using Volo.Abp.Localization;
 using Volo.Abp.Swashbuckle;
 using Volo.Abp.AspNetCore.Serilog;
+using Volo.Abp.UI.Navigation.Urls;
 namespace SufiChain.SufiPlatform.SufiAI;
 
 [DependsOn(
@@ -57,6 +63,10 @@ namespace SufiChain.SufiPlatform.SufiAI;
     typeof(SufiAIMongoDbModule),
     typeof(SufiAIPgvectorModule),
     typeof(SufiAIQdrantModule),
+    typeof(SufiAIAvalAIModule),
+    typeof(SufiAIHuggingFaceModule),
+    typeof(SufiAILiaraModule),
+    typeof(SufiAIOpenRouterModule),
     
     // Sufi Modules - MongoDB
     typeof(SufiAuditLoggingMongoDbModule),
@@ -82,13 +92,13 @@ namespace SufiChain.SufiPlatform.SufiAI;
     typeof(SufiTenantsApplicationModule),
     
     // Sufi Modules - Blazor
-    typeof(SufiAccountBlazorServerModule),
-    typeof(SufiIdentityBlazorServerModule),
-    typeof(SufiFeaturesBlazorServerModule),
-    typeof(SufiSettingsBlazorServerModule),
+    typeof(SufiAccountBlazorModule),
+    typeof(SufiIdentityBlazorModule),
+    typeof(SufiFeaturesBlazorModule),
+    typeof(SufiSettingsBlazorModule),
     
     // SufiTheme
-    typeof(SufiThemeBlazorModule),
+    typeof(SufiThemeBlazorServerModule),
     
     // Sufi Framework
     typeof(AbpAutofacModule),
@@ -104,7 +114,8 @@ public class SufiAIBlazorHostModule : SufiModule
         var configuration = context.Services.GetConfiguration();
 
         ConfigureUrls(configuration);
-        ConfigureAuthentication(context, configuration);
+        context.Services.AddRazorPages();
+        context.Services.AddServerSideBlazor();
         ConfigureVirtualFileSystem(hostingEnvironment);
         ConfigureLocalizationServices();
         ConfigureSwaggerServices(context.Services);
@@ -118,17 +129,6 @@ public class SufiAIBlazorHostModule : SufiModule
         {
             options.Applications["MVC"].RootUrl = configuration["App:SelfUrl"];
         });
-    }
-
-    private void ConfigureAuthentication(ServiceConfigurationContext context, IConfiguration configuration)
-    {
-        context.Services.AddAuthentication()
-            .AddJwtBearer(options =>
-            {
-                options.Authority = configuration["AuthServer:Authority"];
-                options.RequireHttpsMetadata = Convert.ToBoolean(configuration["AuthServer:RequireHttpsMetadata"]);
-                options.Audience = "AI";
-            });
     }
 
     private void ConfigureVirtualFileSystem(IWebHostEnvironment hostingEnvironment)
@@ -165,7 +165,9 @@ public class SufiAIBlazorHostModule : SufiModule
         Configure<AbpLocalizationOptions>(options =>
         {
             options.Languages.Add(new LanguageInfo("en", "en", "English"));
+            options.Languages.Add(new LanguageInfo("fa", "fa", "فارسی"));
             options.Languages.Add(new LanguageInfo("ar", "ar", "العربية"));
+            options.Languages.Add(new LanguageInfo("es", "es", "Español"));
         });
     }
 
@@ -201,7 +203,7 @@ public class SufiAIBlazorHostModule : SufiModule
                             .Select(o => o.RemovePostFix("/"))
                             .ToArray() ?? Array.Empty<string>()
                     )
-                    .WithSufiExposedHeaders()
+                    .WithAbpExposedHeaders()
                     .SetIsOriginAllowedToAllowWildcardSubdomains()
                     .AllowAnyHeader()
                     .AllowAnyMethod()
@@ -210,7 +212,7 @@ public class SufiAIBlazorHostModule : SufiModule
         });
     }
 
-    public override void OnApplicationInitialization(ApplicationInitializationContext context)
+    public override void OnApplicationInitialization(Volo.Abp.ApplicationInitializationContext context)
     {
         var app = context.GetApplicationBuilder();
         var env = context.GetEnvironment();
@@ -221,12 +223,6 @@ public class SufiAIBlazorHostModule : SufiModule
         }
 
         app.UseAbpRequestLocalization();
-
-        if (!env.IsDevelopment())
-        {
-            app.UseErrorPage();
-        }
-
         app.UseCorrelationId();
         app.MapAbpStaticAssets();
         app.UseRouting();
@@ -246,7 +242,11 @@ public class SufiAIBlazorHostModule : SufiModule
 
         app.UseAuditing();
         app.UseAbpSerilogEnrichers();
-        app.UseConfiguredEndpoints();
+        app.UseConfiguredEndpoints(endpoints =>
+        {
+            endpoints.MapBlazorHub();
+            endpoints.MapFallbackToPage("/_Host");
+        });
 
         using (var scope = context.ServiceProvider.CreateScope())
         {

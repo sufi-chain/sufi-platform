@@ -21,7 +21,7 @@ The project source is `sufi-platform/modules/ai/src/SufiChain.SufiPlatform.SufiA
 | --- | --- |
 | Project file | `sufi-platform/modules/ai/src/SufiChain.SufiPlatform.SufiAI.HttpApi/SufiChain.SufiPlatform.SufiAI.HttpApi.csproj` |
 | Target framework(s) | `net10.0` |
-| Project references | ../../../../framework/SufiChain.SufiPlatform.SufiAI/SufiChain.SufiPlatform.SufiAI.csproj,../../../../framework/SufiChain.SufiPlatform.AspNetCore.Mvc/SufiChain.SufiPlatform.AspNetCore.Mvc.csproj ../SufiChain.SufiPlatform.SufiAI.Application.Contracts/SufiChain.SufiPlatform.SufiAI.Application.Contracts.csproj,../SufiChain.SufiPlatform.SufiAI.Application/SufiChain.SufiPlatform.SufiAI.Application.csproj |
+| Project references | ../../../../framework/SufiChain.SufiPlatform.SufiAI/SufiChain.SufiPlatform.SufiAI.csproj,../../../../framework/SufiChain.SufiPlatform.AspNetCore.Mvc/SufiChain.SufiPlatform.AspNetCore.Mvc.csproj,../SufiChain.SufiPlatform.SufiAI.Application.Contracts/SufiChain.SufiPlatform.SufiAI.Application.Contracts.csproj,../SufiChain.SufiPlatform.SufiAI.Application/SufiChain.SufiPlatform.SufiAI.Application.csproj |
 
 ## Developer wiki
 

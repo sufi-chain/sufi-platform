@@ -6,6 +6,7 @@ using Microsoft.SemanticKernel;
 using SufiChain.SufiPlatform.SufiAI;
 using SufiChain.SufiPlatform.SufiAI.Features;
 using SufiChain.SufiPlatform.SufiAI.RAG;
+using Volo.Abp;
 using Volo.Abp.Caching;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.MultiTenancy;
@@ -269,12 +270,14 @@ public class WorkspaceSyncService : ITransientDependency
     {
         if (!await _featureChecker.IsEnabledAsync(SufiAIFeatures.Enable))
         {
-            throw new Volo.Abp.BusinessException($"Feature is disabled: {SufiAIFeatures.Enable}");
+            throw new BusinessException(AIErrorCodes.FeatureDisabled)
+                .WithData("FeatureName", SufiAIFeatures.Enable);
         }
 
         if (!await _featureChecker.IsEnabledAsync(featureName))
         {
-            throw new Volo.Abp.BusinessException($"Feature is disabled: {featureName}");
+            throw new BusinessException(AIErrorCodes.FeatureDisabled)
+                .WithData("FeatureName", featureName);
         }
     }
 

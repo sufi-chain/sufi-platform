@@ -24,6 +24,7 @@ public class ChatFailureBubbleTests : BunitContext
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
         Services.AddSingleton<IStringLocalizerFactory>(new TestLocalizerFactory());
+        Services.AddTransient(typeof(IStringLocalizer<>), typeof(StringLocalizer<>));
         Services.AddSingleton<IClock, TestClock>();
         Services.AddSingleton<ChatMessageTimelineJsInterop>(sp => new DisposableTimelineJs(sp.GetRequiredService<IJSRuntime>()));
     }

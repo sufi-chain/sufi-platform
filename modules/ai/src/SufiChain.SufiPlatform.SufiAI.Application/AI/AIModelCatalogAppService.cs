@@ -92,8 +92,7 @@ public class AIModelCatalogAppService : SufiApplicationService, IAIModelCatalogA
             return;
         }
 
-        throw new AbpAuthorizationException(
-            AIModelCatalogAccess.DescribeDenial(CurrentUser.Id.HasValue));
+        throw new AbpAuthorizationException();
     }
 
     private async Task<bool> IsGrantedAnyAsync(IEnumerable<string> permissionNames)

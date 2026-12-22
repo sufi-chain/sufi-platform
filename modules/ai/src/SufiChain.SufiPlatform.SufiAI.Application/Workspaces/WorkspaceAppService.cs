@@ -1025,9 +1025,7 @@ public class WorkspaceAppService : SufiApplicationService, IWorkspaceAppService
             return;
         }
 
-        throw new AbpAuthorizationException(
-            "Loading models with the saved workspace key requires one of these permissions: "
-            + AIPermissions.Workspaces.Edit + ", " + AIPermissions.AI.ManageConfigurations + ".");
+        throw new AbpAuthorizationException();
     }
 
     private static string? FirstNonWhiteSpace(params string?[] values)

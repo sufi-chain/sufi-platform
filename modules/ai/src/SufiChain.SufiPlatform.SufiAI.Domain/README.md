@@ -21,7 +21,7 @@ The project source is `sufi-platform/modules/ai/src/SufiChain.SufiPlatform.SufiA
 | --- | --- |
 | Project file | `sufi-platform/modules/ai/src/SufiChain.SufiPlatform.SufiAI.Domain/SufiChain.SufiPlatform.SufiAI.Domain.csproj` |
 | Target framework(s) | `net10.0` |
-| Project references | ../../../../framework/SufiChain.SufiPlatform.Ddd.Application.Contracts/SufiChain.SufiPlatform.Ddd.Application.Contracts.csproj,../../../../framework/SufiChain.SufiPlatform.SufiAI/SufiChain.SufiPlatform.SufiAI.csproj ../../../file-manager/src/SufiChain.SufiPlatform.FileManager.Domain/SufiChain.SufiPlatform.FileManager.Domain.csproj,../../../file-manager/src/SufiChain.SufiPlatform.FileManager.Domain.Shared/SufiChain.SufiPlatform.FileManager.Domain.Shared.csproj ../../../file-manager/src/SufiChain.SufiPlatform.FileManager.Application.Contracts/SufiChain.SufiPlatform.FileManager.Application.Contracts.csproj,../SufiChain.SufiPlatform.SufiAI.Domain.Shared/SufiChain.SufiPlatform.SufiAI.Domain.Shared.csproj |
+| Project references | ../../../../framework/SufiChain.SufiPlatform.Ddd.Application.Contracts/SufiChain.SufiPlatform.Ddd.Application.Contracts.csproj,../../../../framework/SufiChain.SufiPlatform.SufiAI/SufiChain.SufiPlatform.SufiAI.csproj,../../../file-manager/src/SufiChain.SufiPlatform.FileManager.Domain/SufiChain.SufiPlatform.FileManager.Domain.csproj,../../../file-manager/src/SufiChain.SufiPlatform.FileManager.Domain.Shared/SufiChain.SufiPlatform.FileManager.Domain.Shared.csproj,../../../file-manager/src/SufiChain.SufiPlatform.FileManager.Application.Contracts/SufiChain.SufiPlatform.FileManager.Application.Contracts.csproj,../SufiChain.SufiPlatform.SufiAI.Domain.Shared/SufiChain.SufiPlatform.SufiAI.Domain.Shared.csproj |
 
 ## Developer wiki
 

@@ -21,7 +21,7 @@ The project source is `sufi-platform/modules/ai/src/SufiChain.SufiPlatform.SufiA
 | --- | --- |
 | Project file | `sufi-platform/modules/ai/src/SufiChain.SufiPlatform.SufiAI.Blazor/SufiChain.SufiPlatform.SufiAI.Blazor.csproj` |
 | Target framework(s) | `net10.0` |
-| Project references | ../../../../framework/SufiChain.SufiPlatform.UI.Blazor/SufiChain.SufiPlatform.UI.Blazor.csproj,../../../../framework/SufiChain.SufiPlatform.Data/SufiChain.SufiPlatform.Data.csproj ../SufiChain.SufiPlatform.SufiAI.Domain.Shared/SufiChain.SufiPlatform.SufiAI.Domain.Shared.csproj,../SufiChain.SufiPlatform.SufiAI.Application.Contracts/SufiChain.SufiPlatform.SufiAI.Application.Contracts.csproj |
+| Project references | ../../../../framework/SufiChain.SufiPlatform.UI.Blazor/SufiChain.SufiPlatform.UI.Blazor.csproj,../../../../framework/SufiChain.SufiPlatform.Data/SufiChain.SufiPlatform.Data.csproj,../SufiChain.SufiPlatform.SufiAI.Domain.Shared/SufiChain.SufiPlatform.SufiAI.Domain.Shared.csproj,../SufiChain.SufiPlatform.SufiAI.Application.Contracts/SufiChain.SufiPlatform.SufiAI.Application.Contracts.csproj |
 
 ## Developer wiki
 

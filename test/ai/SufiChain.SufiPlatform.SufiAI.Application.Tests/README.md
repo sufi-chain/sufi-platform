@@ -21,7 +21,7 @@ The project source is `sufi-platform/test/ai/SufiChain.SufiPlatform.SufiAI.Appli
 | --- | --- |
 | Project file | `sufi-platform/test/ai/SufiChain.SufiPlatform.SufiAI.Application.Tests/SufiChain.SufiPlatform.SufiAI.Application.Tests.csproj` |
 | Target framework(s) | `net10.0` |
-| Project references | ../SufiChain.SufiPlatform.SufiAI.TestBase/SufiChain.SufiPlatform.SufiAI.TestBase.csproj,../../src/SufiChain.SufiPlatform.SufiAI.Application/SufiChain.SufiPlatform.SufiAI.Application.csproj ../../src/SufiChain.SufiPlatform.SufiAI.EntityFrameworkCore/SufiChain.SufiPlatform.SufiAI.EntityFrameworkCore.csproj |
+| Project references | ../SufiChain.SufiPlatform.SufiAI.TestBase/SufiChain.SufiPlatform.SufiAI.TestBase.csproj,../../src/SufiChain.SufiPlatform.SufiAI.Application/SufiChain.SufiPlatform.SufiAI.Application.csproj,../../src/SufiChain.SufiPlatform.SufiAI.EntityFrameworkCore/SufiChain.SufiPlatform.SufiAI.EntityFrameworkCore.csproj |
 
 ## Developer wiki
 

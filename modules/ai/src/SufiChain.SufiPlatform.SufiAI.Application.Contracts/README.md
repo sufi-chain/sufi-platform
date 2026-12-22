@@ -21,7 +21,7 @@ The project source is `sufi-platform/modules/ai/src/SufiChain.SufiPlatform.SufiA
 | --- | --- |
 | Project file | `sufi-platform/modules/ai/src/SufiChain.SufiPlatform.SufiAI.Application.Contracts/SufiChain.SufiPlatform.SufiAI.Application.Contracts.csproj` |
 | Target framework(s) | `netstandard2.1;net10.0` |
-| Project references | ../../../../framework/SufiChain.SufiPlatform.Ddd.Application.Contracts/SufiChain.SufiPlatform.Ddd.Application.Contracts.csproj,../../../../framework/SufiChain.SufiPlatform.Authorization/SufiChain.SufiPlatform.Authorization.csproj ../../../file-manager/src/SufiChain.SufiPlatform.FileManager.Application.Contracts/SufiChain.SufiPlatform.FileManager.Application.Contracts.csproj,../../../file-manager/src/SufiChain.SufiPlatform.FileManager.Domain.Shared/SufiChain.SufiPlatform.FileManager.Domain.Shared.csproj ../SufiChain.SufiPlatform.SufiAI.Domain.Shared/SufiChain.SufiPlatform.SufiAI.Domain.Shared.csproj |
+| Project references | ../../../../framework/SufiChain.SufiPlatform.Ddd.Application.Contracts/SufiChain.SufiPlatform.Ddd.Application.Contracts.csproj,../../../../framework/SufiChain.SufiPlatform.Authorization/SufiChain.SufiPlatform.Authorization.csproj,../../../file-manager/src/SufiChain.SufiPlatform.FileManager.Application.Contracts/SufiChain.SufiPlatform.FileManager.Application.Contracts.csproj,../../../file-manager/src/SufiChain.SufiPlatform.FileManager.Domain.Shared/SufiChain.SufiPlatform.FileManager.Domain.Shared.csproj,../SufiChain.SufiPlatform.SufiAI.Domain.Shared/SufiChain.SufiPlatform.SufiAI.Domain.Shared.csproj |
 
 ## Developer wiki
 

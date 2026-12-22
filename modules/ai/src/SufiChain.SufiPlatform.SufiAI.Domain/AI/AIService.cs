@@ -721,7 +721,8 @@ public class AIService : DomainService, IAIService, ITransientDependency
     {
         if (!await _featureChecker.IsEnabledAsync(SufiAIFeatures.Enable))
         {
-            throw new BusinessException($"Feature is disabled: {SufiAIFeatures.Enable}");
+            throw new BusinessException(AIErrorCodes.FeatureDisabled)
+                .WithData("FeatureName", SufiAIFeatures.Enable);
         }
 
         var featureName = capabilityType switch
@@ -739,7 +740,8 @@ public class AIService : DomainService, IAIService, ITransientDependency
 
         if (!await _featureChecker.IsEnabledAsync(featureName))
         {
-            throw new BusinessException($"Feature is disabled: {featureName}");
+            throw new BusinessException(AIErrorCodes.FeatureDisabled)
+                .WithData("FeatureName", featureName);
         }
     }
 

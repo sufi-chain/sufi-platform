@@ -530,12 +530,14 @@ public class RAGService : DomainService, IRAGService
     {
         if (!await _featureChecker.IsEnabledAsync(SufiAIFeatures.Enable))
         {
-            throw new BusinessException($"Feature is disabled: {SufiAIFeatures.Enable}");
+            throw new BusinessException(AIErrorCodes.FeatureDisabled)
+                .WithData("FeatureName", SufiAIFeatures.Enable);
         }
 
         if (!await _featureChecker.IsEnabledAsync(SufiAIFeatures.RAG))
         {
-            throw new BusinessException($"Feature is disabled: {SufiAIFeatures.RAG}");
+            throw new BusinessException(AIErrorCodes.FeatureDisabled)
+                .WithData("FeatureName", SufiAIFeatures.RAG);
         }
     }
 

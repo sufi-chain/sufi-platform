@@ -123,7 +123,7 @@ public class MCPServer : FullAuditedAggregateRoot<Guid>, IMultiTenant
     {
         if (TransportType != MCPTransportType.STDIO)
         {
-            throw new BusinessException("STDIO_CONFIG_INVALID")
+            throw new BusinessException(AIErrorCodes.MCPStdioConfigInvalid)
                 .WithData("TransportType", TransportType);
         }
         
@@ -136,7 +136,7 @@ public class MCPServer : FullAuditedAggregateRoot<Guid>, IMultiTenant
     {
         if (TransportType == MCPTransportType.STDIO)
         {
-            throw new BusinessException("HTTP_CONFIG_INVALID")
+            throw new BusinessException(AIErrorCodes.MCPHttpConfigInvalid)
                 .WithData("TransportType", TransportType);
         }
         

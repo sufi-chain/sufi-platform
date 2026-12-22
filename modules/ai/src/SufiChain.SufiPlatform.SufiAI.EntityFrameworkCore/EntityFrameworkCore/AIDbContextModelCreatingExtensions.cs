@@ -85,7 +85,9 @@ public static class AIDbContextModelCreatingExtensions
             b.HasIndex(x => x.Name);
             b.HasIndex(x => x.TenantId);
             b.HasIndex(x => x.SourceWorkspaceId);
-            b.HasIndex(x => new { x.TenantId, x.Name }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.Name })
+                .IsUnique()
+                .HasFilter("[IsDeleted] = 0");
             
             // Configure the collection navigation using the backing field
             b.HasMany(x => x.ModelConfigurations)
@@ -112,7 +114,9 @@ public static class AIDbContextModelCreatingExtensions
             b.Property(x => x.TargetWorkspaceId).IsRequired();
             b.Property(x => x.Version).IsRequired();
             b.Property(x => x.IsActive).IsRequired();
-            b.HasIndex(x => new { x.TenantId, x.SourceWorkspaceId }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.SourceWorkspaceId })
+                .IsUnique()
+                .HasFilter("[IsDeleted] = 0");
         });
 
         builder.Entity<WorkspaceGuardrail>(b =>
@@ -224,7 +228,9 @@ public static class AIDbContextModelCreatingExtensions
             // TenantLevel=0 default matches every pre-existing row without a data fix.
             b.Property(x => x.BindingMode).IsRequired().HasDefaultValue(MCPBindingMode.TenantLevel);
 
-            b.HasIndex(x => new { x.TenantId, x.Key }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.Key })
+                .IsUnique()
+                .HasFilter("[IsDeleted] = 0");
             b.HasIndex(x => x.IsEnabled);
         });
 

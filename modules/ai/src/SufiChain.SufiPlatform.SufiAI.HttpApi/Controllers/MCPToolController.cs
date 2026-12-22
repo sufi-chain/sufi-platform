@@ -39,18 +39,21 @@ public class MCPToolController : AIController, IMCPToolAppService
     }
 
     [HttpPost("execute")]
+    [Authorize(AIPermissions.MCPTools.Execute)]
     public virtual Task<MCPToolExecutionResultDto> ExecuteToolAsync(MCPToolExecutionRequestDto request)
     {
         return _mcpToolAppService.ExecuteToolAsync(request);
     }
 
     [HttpPost("refresh-registry")]
+    [Authorize(AIPermissions.MCPTools.Manage)]
     public virtual Task RefreshToolRegistryAsync()
     {
         return _mcpToolAppService.RefreshToolRegistryAsync();
     }
 
     [HttpPut("effect")]
+    [Authorize(AIPermissions.MCPTools.Manage)]
     public virtual Task SetEffectAsync(SetMcpToolEffectDto input)
     {
         return _mcpToolAppService.SetEffectAsync(input);

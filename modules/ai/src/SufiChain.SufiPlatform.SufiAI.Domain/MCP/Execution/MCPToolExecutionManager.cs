@@ -172,12 +172,14 @@ public class MCPToolExecutionManager : IMCPToolExecutor, ITransientDependency
     {
         if (!await _featureChecker.IsEnabledAsync(SufiAIFeatures.Enable))
         {
-            throw new BusinessException($"Feature is disabled: {SufiAIFeatures.Enable}");
+            throw new BusinessException(AIErrorCodes.FeatureDisabled)
+                .WithData("FeatureName", SufiAIFeatures.Enable);
         }
 
         if (!await _featureChecker.IsEnabledAsync(SufiAIFeatures.MCP))
         {
-            throw new BusinessException($"Feature is disabled: {SufiAIFeatures.MCP}");
+            throw new BusinessException(AIErrorCodes.FeatureDisabled)
+                .WithData("FeatureName", SufiAIFeatures.MCP);
         }
     }
 }

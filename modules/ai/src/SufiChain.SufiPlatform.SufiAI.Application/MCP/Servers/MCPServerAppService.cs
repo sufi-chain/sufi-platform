@@ -61,6 +61,7 @@ public class MCPServerAppService : SufiApplicationService, IMCPServerAppService
         return MapToDto(server);
     }
     
+    [Authorize(AIPermissions.MCPServers.Create)]
     public async Task<MCPServerDto> CreateAsync(CreateMCPServerDto input)
     {
         var existing = await _serverRepository.FindByKeyAsync(input.Key);
@@ -103,6 +104,7 @@ public class MCPServerAppService : SufiApplicationService, IMCPServerAppService
         return MapToDto(server);
     }
     
+    [Authorize(AIPermissions.MCPServers.Edit)]
     public async Task<MCPServerDto> UpdateAsync(Guid id, UpdateMCPServerDto input)
     {
         var server = await _repository.GetAsync(id);
@@ -138,12 +140,14 @@ public class MCPServerAppService : SufiApplicationService, IMCPServerAppService
         return MapToDto(server);
     }
     
+    [Authorize(AIPermissions.MCPServers.Delete)]
     public async Task DeleteAsync(Guid id)
     {
         await _repository.DeleteAsync(id);
         await _catalogCache.InvalidateAsync();
     }
     
+    [Authorize(AIPermissions.MCPServers.Edit)]
     public async Task EnableAsync(Guid id)
     {
         var server = await _repository.GetAsync(id);
@@ -152,6 +156,7 @@ public class MCPServerAppService : SufiApplicationService, IMCPServerAppService
         await _catalogCache.InvalidateAsync();
     }
     
+    [Authorize(AIPermissions.MCPServers.Edit)]
     public async Task DisableAsync(Guid id)
     {
         var server = await _repository.GetAsync(id);
@@ -160,6 +165,7 @@ public class MCPServerAppService : SufiApplicationService, IMCPServerAppService
         await _catalogCache.InvalidateAsync();
     }
     
+    [Authorize(AIPermissions.MCPServers.Edit)]
     public async Task<McpConnectionTestResult> TestConnectionAsync(Guid id)
     {
         var server = await _repository.GetAsync(id);
@@ -198,6 +204,7 @@ public class MCPServerAppService : SufiApplicationService, IMCPServerAppService
         return await RefreshServerToolsAsync(id);
     }
 
+    [Authorize(AIPermissions.MCPServers.Edit)]
     public async Task<McpConnectionTestResult> RefreshServerToolsAsync(Guid id)
     {
         var server = await _repository.GetAsync(id);

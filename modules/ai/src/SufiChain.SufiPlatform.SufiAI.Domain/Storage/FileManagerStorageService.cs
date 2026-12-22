@@ -1,9 +1,8 @@
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using SufiChain.SufiPlatform.FileManager;
-using SufiChain.SufiPlatform.FileManager.Configuration;
 using SufiChain.SufiPlatform.FileManager.FileItems;
-using SufiChain.SufiPlatform.FileManager.FileTypes;
+using Volo.Abp;
 using Volo.Abp.DependencyInjection;
 
 namespace SufiChain.SufiPlatform.SufiAI.Storage;
@@ -48,18 +47,8 @@ public class FileManagerStorageService : IAIFileStorageService, ITransientDepend
             workspaceName,
             capability);
 
-        // Generate directory path: /ai/{workspace}/{capability}/{yyyy-MM}/
         var directoryPath = GenerateDirectoryPath(workspaceName, capability);
-        
-        // Generate unique file name
-        var extension = System.IO.Path.GetExtension(fileName);
-        var uniqueFileName = $"{Guid.NewGuid()}{extension}";
-        var blobName = $"{directoryPath}/{uniqueFileName}";
 
-        // Determine file type
-        var fileType = DetermineFileType(mimeType);
-
-        // Prepare metadata
         var customMetadata = new
         {
             WorkspaceName = workspaceName,
@@ -69,38 +58,32 @@ public class FileManagerStorageService : IAIFileStorageService, ITransientDepend
             AdditionalMetadata = metadata
         };
 
-        // Create file item using FileItemManager (publishes FileUploadedEto)
-        var fileItem = await _fileItemManager.CreateAsync(
-            name: uniqueFileName,
-            originalName: fileName,
-            blobName: blobName,
-            mimeType: mimeType,
-            size: content.Length,
-            fileType: fileType,
-            structureKey: FileStructureKeys.AI,
-            sourceEntityId: sourceEntityId,
-            customMetadata: JsonSerializer.Serialize(customMetadata));
+        var uploaded = await _fileItemAppService.UploadForIntegrationAsync(new UploadFileInput
+        {
+            FileName = fileName,
+            Content = content,
+            MimeType = mimeType,
+            StructureKey = FileStructureKeys.AI,
+            FolderPath = directoryPath,
+            EntityId = sourceEntityId,
+            AutoConfirm = true,
+            Alt = JsonSerializer.Serialize(customMetadata)
+        });
 
-        // Upload content to blob storage
-        // Note: FileItemManager creates the entity, but we still need to upload the actual content
-        // This would typically be done through FileItemAppService.UploadAsync
-        // For now, we'll use a simplified approach
-        
-        // Get file URL
-        var fileUrl = await _fileItemAppService.GetDownloadUrlAsync(fileItem.Id);
+        var fileUrl = await _fileItemAppService.GetDownloadUrlAsync(uploaded.Id);
 
         _logger.LogInformation(
             "File uploaded successfully to File-Manager. FileId: {FileId}, Path: {BlobName}",
-            fileItem.Id,
-            blobName);
+            uploaded.Id,
+            uploaded.BlobName);
 
         return new FileStorageResult
         {
-            FileId = fileItem.Id,
+            FileId = uploaded.Id,
             FileUrl = fileUrl,
             SizeInBytes = content.Length,
             StorageLocation = "FileManager",
-            BlobPath = blobName
+            BlobPath = uploaded.BlobName
         };
     }
 
@@ -125,7 +108,8 @@ public class FileManagerStorageService : IAIFileStorageService, ITransientDepend
         
         if (contentResult.Content == null)
         {
-            throw new Volo.Abp.UserFriendlyException($"File not found: {fileId}");
+            throw new BusinessException(AIErrorCodes.FileNotFound)
+                .WithData("FileId", fileId);
         }
 
         return contentResult.Content.Content;
@@ -155,24 +139,5 @@ public class FileManagerStorageService : IAIFileStorageService, ITransientDepend
         }
 
         return segment.ToLowerInvariant();
-    }
-
-    private FileType DetermineFileType(string mimeType)
-    {
-        if (mimeType.StartsWith("image/"))
-            return FileType.Image;
-        
-        if (mimeType.StartsWith("audio/"))
-            return FileType.Audio;
-        
-        if (mimeType.StartsWith("video/"))
-            return FileType.Video;
-        
-        if (mimeType.StartsWith("application/pdf") || 
-            mimeType.Contains("document") || 
-            mimeType.Contains("text"))
-            return FileType.Document;
-
-        return FileType.None;
     }
 }

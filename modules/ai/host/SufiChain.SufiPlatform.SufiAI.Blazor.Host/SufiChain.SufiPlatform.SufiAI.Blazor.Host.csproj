@@ -8,9 +8,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Serilog.AspNetCore" Version="8.0.3" />
-    <PackageReference Include="Serilog.Sinks.File" Version="6.0.0" />
-    <PackageReference Include="Serilog.Sinks.Async" Version="2.1.0" />
+    <PackageReference Include="Serilog.AspNetCore" Version="$(SerilogAspNetCoreVersion)" />
+    <PackageReference Include="Serilog.Sinks.File" Version="$(SerilogSinksFileVersion)" />
+    <PackageReference Include="Serilog.Sinks.Async" Version="$(SerilogSinksAsyncVersion)" />
   </ItemGroup>
 
   <ItemGroup>
@@ -62,6 +62,12 @@
     <ProjectReference Include="..\..\src\SufiChain.SufiPlatform.SufiAI.MongoDB\SufiChain.SufiPlatform.SufiAI.MongoDB.csproj" />
     <ProjectReference Include="..\..\src\SufiChain.SufiPlatform.SufiAI.Pgvector\SufiChain.SufiPlatform.SufiAI.Pgvector.csproj" />
     <ProjectReference Include="..\..\src\SufiChain.SufiPlatform.SufiAI.Qdrant\SufiChain.SufiPlatform.SufiAI.Qdrant.csproj" />
+    <ProjectReference Include="..\..\src\SufiChain.SufiPlatform.SufiAI.Provider.AvalAI\SufiChain.SufiPlatform.SufiAI.Provider.AvalAI.csproj" />
+    <ProjectReference Include="..\..\src\SufiChain.SufiPlatform.SufiAI.Provider.HuggingFace\SufiChain.SufiPlatform.SufiAI.Provider.HuggingFace.csproj" />
+    <ProjectReference Include="..\..\src\SufiChain.SufiPlatform.SufiAI.Provider.Liara\SufiChain.SufiPlatform.SufiAI.Provider.Liara.csproj" />
+    <ProjectReference Include="..\..\src\SufiChain.SufiPlatform.SufiAI.Provider.OpenRouter\SufiChain.SufiPlatform.SufiAI.Provider.OpenRouter.csproj" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiTheme.Blazor\SufiChain.SufiTheme.Blazor.csproj" />
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiTheme.Blazor.Server\SufiChain.SufiTheme.Blazor.Server.csproj" />
   </ItemGroup>
 
   <ItemGroup>

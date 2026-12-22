@@ -14,6 +14,10 @@
     <Project Path="src/SufiChain.SufiPlatform.SufiAI.HttpApi/SufiChain.SufiPlatform.SufiAI.HttpApi.csproj" />
     <Project Path="src/SufiChain.SufiPlatform.SufiAI.MongoDB/SufiChain.SufiPlatform.SufiAI.MongoDB.csproj" />
     <Project Path="src/SufiChain.SufiPlatform.SufiAI.Pgvector/SufiChain.SufiPlatform.SufiAI.Pgvector.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiAI.Provider.AvalAI/SufiChain.SufiPlatform.SufiAI.Provider.AvalAI.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiAI.Provider.HuggingFace/SufiChain.SufiPlatform.SufiAI.Provider.HuggingFace.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiAI.Provider.Liara/SufiChain.SufiPlatform.SufiAI.Provider.Liara.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiAI.Provider.OpenRouter/SufiChain.SufiPlatform.SufiAI.Provider.OpenRouter.csproj" />
     <Project Path="src/SufiChain.SufiPlatform.SufiAI.Qdrant/SufiChain.SufiPlatform.SufiAI.Qdrant.csproj" />
   </Folder>
   <Folder Name="/test/">

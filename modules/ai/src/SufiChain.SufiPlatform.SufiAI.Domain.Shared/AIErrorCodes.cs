@@ -43,6 +43,9 @@ public static class AIErrorCodes
     public const string MCPUserScopedStdioNotSupported = "AI:MCPUserScopedStdioNotSupported";
     public const string MCPUserScopedRequiresUser = "AI:MCPUserScopedRequiresUser";
     public const string MCPUserTokenNotPermitted = "AI:MCPUserTokenNotPermitted";
+    public const string MCPStdioConfigInvalid = "AI:MCPStdioConfigInvalid";
+    public const string MCPHttpConfigInvalid = "AI:MCPHttpConfigInvalid";
+    public const string MCPToolNotExecutableFromCache = "AI:MCPToolNotExecutableFromCache";
     public const string IranMcpTokenVerifyUrlRequired = "AI:IranMcpTokenVerifyUrlRequired";
 
     public const string GuardModelReply = "AI:GuardModelReply";
@@ -85,6 +88,14 @@ public static class AIErrorCodes
     public const string WorkspaceNotInherited = "AI:WorkspaceNotInherited";
     public const string AssignmentNotFound = "AI:AssignmentNotFound";
     public const string InvalidMaxContextTokens = "AI:InvalidMaxContextTokens";
+    public const string InvalidTokenPricing = "AI:InvalidTokenPricing";
+    public const string InvalidEmbeddingDimensions = "AI:InvalidEmbeddingDimensions";
+    public const string InvalidGuardrailAmount = "AI:InvalidGuardrailAmount";
+    public const string InvalidProviderResponse = "AI:InvalidProviderResponse";
+    public const string OpenAIResponsesStreamError = "AI:OpenAIResponsesStreamError";
+    public const string WebSearchQueryRequired = "AI:WebSearchQueryRequired";
+    public const string FeatureDisabled = "AI:FeatureDisabled";
+    public const string FileNotFound = "AI:FileNotFound";
     public const string ModelRouteNotFound = "AI:ModelRouteNotFound";
     public const string ModelRouteNotSelectable = "AI:ModelRouteNotSelectable";
     public const string ModelRouteCapabilityMismatch = "AI:ModelRouteCapabilityMismatch";
