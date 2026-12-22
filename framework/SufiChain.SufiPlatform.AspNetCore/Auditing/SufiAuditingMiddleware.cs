@@ -96,24 +96,11 @@ public class SufiAuditingMiddleware : AbpAuditingMiddleware, ITransientDependenc
 
     private async Task<bool> ShouldWriteAuditLogAsync(AuditLogInfo auditLogInfo, HttpContext httpContext, bool hasError)
     {
-        var method = httpContext.Request.Method;
-
-        // Whitelist: when set, only these methods are audited
-        if (_methodFilterOptions.WhitelistedHttpMethods is { Count: > 0 } whitelist)
+        // AlwaysLogOnException must still win over the GET/HEAD filter, matching ABP.
+        if (SufiAuditHttpMethod.ShouldApplyFilter(AuditingOptions.AlwaysLogOnException, hasError) &&
+            !SufiAuditHttpMethod.ShouldAudit(httpContext.Request.Method, _methodFilterOptions))
         {
-            if (!whitelist.Any(m => string.Equals(m, method, StringComparison.OrdinalIgnoreCase)))
-            {
-                return false;
-            }
-        }
-        else
-        {
-            // Blacklist: exclude these methods
-            if (_methodFilterOptions.BlacklistedHttpMethods.Any(m =>
-                    string.Equals(m, method, StringComparison.OrdinalIgnoreCase)))
-            {
-                return false;
-            }
+            return false;
         }
 
         return await BaseShouldWriteAuditLogAsync(auditLogInfo, httpContext, hasError);

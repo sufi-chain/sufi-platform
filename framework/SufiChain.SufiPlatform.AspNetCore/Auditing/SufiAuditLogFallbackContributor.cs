@@ -36,7 +36,7 @@ public class SufiAuditLogFallbackContributor : AuditLogContributor, ITransientDe
 
         if (needsMethod && firstAction != null)
         {
-            auditInfo.HttpMethod = InferHttpMethod(firstAction.MethodName);
+            auditInfo.HttpMethod = SufiAuditHttpMethod.InferFromMethodName(firstAction.MethodName);
         }
 
         if (needsIp)
@@ -48,26 +48,5 @@ public class SufiAuditLogFallbackContributor : AuditLogContributor, ITransientDe
                 auditInfo.ClientIpAddress = ip;
             }
         }
-    }
-
-    private static string InferHttpMethod(string methodName)
-    {
-        if (string.IsNullOrEmpty(methodName))
-        {
-            return "Invoke";
-        }
-
-        var name = methodName.ToUpperInvariant();
-        if (name.StartsWith("DELETE"))
-            return "DELETE";
-        if (name.StartsWith("CREATE") || name.StartsWith("ADD") || name.StartsWith("UPDATE") ||
-            name.StartsWith("REMOVE") || name.StartsWith("PASTE") || name.StartsWith("CUT") ||
-            name.StartsWith("COPY") || name.StartsWith("MOVE") || name.StartsWith("UPLOAD"))
-            return "POST";
-        if (name.StartsWith("GET") || name.StartsWith("FIND") || name.StartsWith("LIST") ||
-            name.StartsWith("SEARCH") || name.StartsWith("DOWNLOAD"))
-            return "GET";
-
-        return "Invoke";
     }
 }

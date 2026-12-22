@@ -1,3 +1,4 @@
+using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Volo.Abp.Aspects;
@@ -31,21 +32,42 @@ public class SufiAuditingInterceptor : AuditingInterceptor, ITransientDependency
             return true;
         }
 
-        // Base returned false — often because method.DeclaringType is the interface.
-        // Also check the target implementation type (e.g. LocalizationTextAppService).
-        var targetType = invocation.TargetObject?.GetType();
-        if (targetType == null)
+        if (!options.IsEnabled)
         {
             return false;
         }
 
-        if (AuditingInterceptorRegistrar.ShouldAuditTypeByDefaultOrNull(
-                targetType,
-                ignoreIntegrationServiceAttribute: options.IsEnabledForIntegrationServices) == true)
+        if (AbpCrossCuttingConcerns.IsApplied(invocation.TargetObject, AbpCrossCuttingConcerns.Auditing))
         {
-            return true;
+            return false;
         }
 
-        return false;
+        // Base returned false — often because method.DeclaringType is the interface.
+        // Re-evaluate the implementation method so [DisableAuditing] and type defaults still apply.
+        var implementationMethod = GetImplementationMethod(invocation);
+        return auditingHelper.ShouldSaveAudit(
+            implementationMethod,
+            ignoreIntegrationServiceAttribute: options.IsEnabledForIntegrationServices);
+    }
+
+    private static MethodInfo GetImplementationMethod(IAbpMethodInvocation invocation)
+    {
+        var targetType = invocation.TargetObject?.GetType();
+        if (targetType == null)
+        {
+            return invocation.Method;
+        }
+
+        var parameterTypes = invocation.Method.GetParameters()
+            .Select(parameter => parameter.ParameterType)
+            .ToArray();
+
+        return targetType.GetMethod(
+                   invocation.Method.Name,
+                   BindingFlags.Instance | BindingFlags.Public,
+                   binder: null,
+                   types: parameterTypes,
+                   modifiers: null)
+               ?? invocation.Method;
     }
 }
