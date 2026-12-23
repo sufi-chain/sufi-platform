@@ -1,33 +1,20 @@
 # MyCompanyName.MyProjectName.Blazor.WebApp - WebApp host application.
-# Build context MUST be the repository root.
+# Build context MUST be the generated solution root.
 #
-# Build from repo root:
-#   docker build -f hosts/single/src/MyCompanyName.MyProjectName.Blazor.WebApp/Dockerfile .
-#
-# Build from hosts/single (context must be repo root):
-#   docker build -f src/MyCompanyName.MyProjectName.Blazor.WebApp/Dockerfile ../../..
+#   docker build -f src/MyCompanyName.MyProjectName.Blazor.WebApp/Dockerfile -t mycompanyname/myprojectname-webapp:latest .
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
-# Copy MSBuild props (required for AbpVersion, etc.)
 COPY Directory.Build.props ./
 COPY common.props ./
 COPY NuGet.Config ./
-
-# Copy solution and project files
-COPY hosts/single/ hosts/single/
+COPY versions.props ./
 COPY src/ src/
-COPY independent-projects/ independent-projects/
 
-# Restore
-RUN dotnet restore hosts/single/MyCompanyName.MyProjectName.sln
-
-# Publish (Release for production-like; ASPNETCORE_ENVIRONMENT=Development set at runtime for dev)
-WORKDIR /src/hosts/single
+RUN dotnet restore src/MyCompanyName.MyProjectName.Blazor.WebApp/MyCompanyName.MyProjectName.Blazor.WebApp.csproj
 RUN dotnet publish src/MyCompanyName.MyProjectName.Blazor.WebApp/MyCompanyName.MyProjectName.Blazor.WebApp.csproj -c Release -o /app/publish --no-restore
 
-# Runtime
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 EXPOSE 8080
 WORKDIR /app

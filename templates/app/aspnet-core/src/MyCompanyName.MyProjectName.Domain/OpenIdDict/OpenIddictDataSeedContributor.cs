@@ -106,7 +106,7 @@ public class OpenIddictDataSeedContributor : IDataSeedContributor, ITransientDep
                 type: OidcConstants.ClientTypes.Confidential,
                 consentType: OidcConstants.ConsentTypes.Implicit,
                 displayName: "Web Application",
-                secret: configurationSection["DemoApp_Web:ClientSecret"] ?? "1q2w3e*",
+                secret: configurationSection["DemoApp_Web:ClientSecret"],
                 grantTypes: new List<string> //Hybrid flow
                 {
                     OidcConstants.GrantTypes.AuthorizationCode,
@@ -133,8 +133,6 @@ public class OpenIddictDataSeedContributor : IDataSeedContributor, ITransientDep
                 grantTypes: new List<string>
                 {
                     OidcConstants.GrantTypes.AuthorizationCode,
-                    OidcConstants.GrantTypes.Password,
-                    OidcConstants.GrantTypes.ClientCredentials,
                     OidcConstants.GrantTypes.RefreshToken
                 },
                 scopes: commonScopes,
@@ -156,7 +154,7 @@ public class OpenIddictDataSeedContributor : IDataSeedContributor, ITransientDep
                 type: OidcConstants.ClientTypes.Confidential,
                 consentType: OidcConstants.ConsentTypes.Implicit,
                 displayName: "Blazor Application",
-                secret: configurationSection["DemoApp_Blazor:ClientSecret"] ?? "1q2w3e*",
+                secret: configurationSection["DemoApp_Blazor:ClientSecret"],
                 grantTypes: new List<string>
                 {
                     OidcConstants.GrantTypes.AuthorizationCode,
@@ -181,7 +179,7 @@ public class OpenIddictDataSeedContributor : IDataSeedContributor, ITransientDep
                 type: OidcConstants.ClientTypes.Confidential,
                 consentType: OidcConstants.ConsentTypes.Implicit,
                 displayName: "Blazor Server Application",
-                secret: configurationSection["DemoApp_BlazorServerTiered:ClientSecret"] ?? "1q2w3e*",
+                secret: configurationSection["DemoApp_BlazorServerTiered:ClientSecret"],
                 grantTypes: new List<string> //Hybrid flow
                 {
                     OidcConstants.GrantTypes.AuthorizationCode,
@@ -207,7 +205,7 @@ public class OpenIddictDataSeedContributor : IDataSeedContributor, ITransientDep
                 type: OidcConstants.ClientTypes.Confidential,
                 consentType: OidcConstants.ConsentTypes.Implicit,
                 displayName: "Blazor WebSite Application",
-                secret: configurationSection["DemoApp_BlazorWebSite:ClientSecret"] ?? "1q2w3e*",
+                secret: configurationSection["DemoApp_BlazorWebSite:ClientSecret"],
                 grantTypes: new List<string> //Hybrid flow
                 {
                     OidcConstants.GrantTypes.AuthorizationCode,

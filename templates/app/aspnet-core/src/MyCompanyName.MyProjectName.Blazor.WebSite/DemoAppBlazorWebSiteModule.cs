@@ -225,9 +225,9 @@ public class DemoAppBlazorWebSiteModule : AbpModule
                     Path.Combine(hostingEnvironment.ContentRootPath, $"..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}framework{Path.DirectorySeparatorChar}SufiChain.SufiTheme.Blazor.Server"));
                 // Load SufiFramework and FileManager localization from source so base-type fallback and fa/ar work in dev
                 options.FileSets.ReplaceEmbeddedByPhysical<UiDomainSharedModule>(
-                    Path.Combine(hostingEnvironment.ContentRootPath, "..", "..", "..", "..", "..", "src", "framework", "src", "SufiChain.SufiPlatform.UI.Domain.Shared"));
+                    Path.Combine(hostingEnvironment.ContentRootPath, "..", "..", "..", "..", "..", "framework", "SufiChain.SufiPlatform.UI.Domain.Shared"));
                 options.FileSets.ReplaceEmbeddedByPhysical<FileManagerDomainSharedModule>(
-                    Path.Combine(hostingEnvironment.ContentRootPath, "..", "..", "..", "..", "..", "src", "modules", "file-manager", "src", "SufiChain.SufiPlatform.FileManager.Domain.Shared"));
+                    Path.Combine(hostingEnvironment.ContentRootPath, "..", "..", "..", "..", "..", "modules", "file-manager", "src", "SufiChain.SufiPlatform.FileManager.Domain.Shared"));
                 // </TEMPLATE-REMOVE>
             });
         }

@@ -129,12 +129,10 @@ public class ConfigureSingleStep : ProjectBuildPipelineStep
         if (!content.Contains($"{solutionName}.Application.csproj"))
         {
             // Insert before the first </ItemGroup> that contains ProjectReference
-            content = Regex.Replace(
-                content,
+            content = new Regex(
                 @"(<ItemGroup>\s*(?:<ProjectReference[^>]+>\s*)+)(</ItemGroup>)",
-                $"$1{additionalRefs}\n  $2",
-                RegexOptions.Singleline
-            );
+                RegexOptions.Singleline)
+                .Replace(content, $"$1{additionalRefs}\n  $2", 1);
         }
 
         // Add WebApp-mode packages (OpenIddict for auth server, AspNetCore.Mvc for API)
@@ -146,12 +144,10 @@ public class ConfigureSingleStep : ProjectBuildPipelineStep
         if (!content.Contains("SufiChain.SufiPlatform.OpenIddict.AspNetCore"))
         {
             // Insert before the first </ItemGroup> that contains PackageReference
-            content = Regex.Replace(
-                content,
+            content = new Regex(
                 @"(<ItemGroup>\s*(?:<PackageReference[^>]+>\s*)+)(</ItemGroup>)",
-                $"$1{additionalPackages}\n  $2",
-                RegexOptions.Singleline
-            );
+                RegexOptions.Singleline)
+                .Replace(content, $"$1{additionalPackages}\n  $2", 1);
         }
 
         context.Files[blazorCsprojPath] = Encoding.UTF8.GetBytes(content);

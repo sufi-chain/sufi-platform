@@ -19,6 +19,14 @@ using SufiChain.SufiPlatform.Permissions.MongoDB;
 using SufiChain.SufiPlatform.Settings.MongoDB;
 using SufiChain.SufiPlatform.ShortLinks;
 using SufiChain.SufiPlatform.ShortLinks.MongoDB.MongoDB;
+using SufiChain.SufiPlatform.Calendar.MongoDB;
+using SufiChain.SufiPlatform.Calendar.Calendars;
+using SufiChain.SufiPlatform.Calendar.Events;
+using SufiChain.SufiPlatform.Tags.MongoDB;
+using SufiChain.SufiPlatform.Tags.Relations;
+using SufiChain.SufiPlatform.Tags.Tags;
+using SufiChain.SufiPlatform.Menus.MongoDB;
+using SufiChain.SufiPlatform.Menus.Menus;
 using SufiChain.SufiPlatform.Tenants.MongoDB;
 using Volo.Abp.MongoDB;
 
@@ -30,7 +38,10 @@ public class DemoAppMongoDbContext : AbpMongoDbContext,
     IFileManagerMongoDbContext,
     ILocalizationManagementMongoDbContext,
     IShortLinkGeneratorMongoDbContext,
-    IAIMongoDbContext
+    IAIMongoDbContext,
+    ICalendarMongoDbContext,
+    ITagsMongoDbContext,
+    IMenusMongoDbContext
 {
     // Database Blob Storage
     public IMongoCollection<DatabaseBlobContainer> BlobContainers => Collection<DatabaseBlobContainer>();
@@ -52,6 +63,22 @@ public class DemoAppMongoDbContext : AbpMongoDbContext,
     // AI Management
     public IMongoCollection<Workspace> Workspaces => Collection<Workspace>();
 
+    // Calendar
+    public IMongoCollection<SufiChain.SufiPlatform.Calendar.Calendars.Calendar> Calendars => Collection<SufiChain.SufiPlatform.Calendar.Calendars.Calendar>();
+    public IMongoCollection<CalendarEvent> CalendarEvents => Collection<CalendarEvent>();
+    public IMongoCollection<CalendarShare> CalendarShares => Collection<CalendarShare>();
+
+    // Tags
+    public IMongoCollection<Tag> Tags => Collection<Tag>();
+    public IMongoCollection<TagLink> TagLinks => Collection<TagLink>();
+    public IMongoCollection<TagRelationDefinition> RelationDefinitions => Collection<TagRelationDefinition>();
+    public IMongoCollection<EntityRelation> Relations => Collection<EntityRelation>();
+    public IMongoCollection<TagRelationMutationReceipt> RelationMutationReceipts => Collection<TagRelationMutationReceipt>();
+
+    // Menus
+    public IMongoCollection<Menu> Menus => Collection<Menu>();
+    public IMongoCollection<MenuItem> MenuItems => Collection<MenuItem>();
+
     protected override void CreateModel(IMongoModelBuilder modelBuilder)
     {
         base.CreateModel(modelBuilder);
@@ -71,6 +98,9 @@ public class DemoAppMongoDbContext : AbpMongoDbContext,
         modelBuilder.ConfigureSufiLocalization();
         modelBuilder.ConfigureSufiShortLinks();
         modelBuilder.ConfigureSufiAI();
+        modelBuilder.ConfigureSufiCalendar();
+        modelBuilder.ConfigureSufiTags();
+        modelBuilder.ConfigureSufiMenus();
 
         /* Configure your own collections here */
         //modelBuilder.Entity<YourEntity>(b =>

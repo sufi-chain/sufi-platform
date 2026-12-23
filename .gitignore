@@ -66,6 +66,9 @@
 **/*.opendb
 **/*.dbmdl
 **/*.jfm
+**/*.sqlite
+**/*.sqlite-shm
+**/*.sqlite-wal
 **/*.pidb
 **/*.sdf
 **/*.ipch

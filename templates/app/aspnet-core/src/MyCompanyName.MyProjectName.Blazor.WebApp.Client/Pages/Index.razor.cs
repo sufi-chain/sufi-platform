@@ -80,6 +80,24 @@ public partial class IndexBase : SufiComponentBase
             },
             new FeatureItem
             {
+                Icon = "dollar-sign",
+                Title = L["Index:ModuleFinance"].Value.Split('—')[0].Trim(),
+                Description = L["Index:ModuleFinance"].Value.Split('—')[1].Trim()
+            },
+            new FeatureItem
+            {
+                Icon = "cpu",
+                Title = L["Index:ModuleAI"].Value.Split('—')[0].Trim(),
+                Description = L["Index:ModuleAI"].Value.Split('—')[1].Trim()
+            },
+            new FeatureItem
+            {
+                Icon = "headphones",
+                Title = L["Index:ModuleHelpDesk"].Value.Split('—')[0].Trim(),
+                Description = L["Index:ModuleHelpDesk"].Value.Split('—')[1].Trim()
+            },
+            new FeatureItem
+            {
                 Icon = "link",
                 Title = L["Index:ModuleShortLink"].Value.Split('—')[0].Trim(),
                 Description = L["Index:ModuleShortLink"].Value.Split('—')[1].Trim(),
@@ -106,33 +124,9 @@ public partial class IndexBase : SufiComponentBase
         {
             new FeatureItem
             {
-                Icon = "dollar-sign",
-                Title = L["Index:ModuleFinance"].Value.Split('—')[0].Trim(),
-                Description = L["Index:ModuleFinance"].Value.Split('—')[1].Trim(),
-                Badge = L["Index:BadgeComingSoon"],
-                IsComingSoon = true
-            },
-            new FeatureItem
-            {
-                Icon = "cpu",
-                Title = L["Index:ModuleAI"].Value.Split('—')[0].Trim(),
-                Description = L["Index:ModuleAI"].Value.Split('—')[1].Trim(),
-                Badge = L["Index:BadgeComingSoon"],
-                IsComingSoon = true
-            },
-            new FeatureItem
-            {
                 Icon = "message-circle",
                 Title = L["Index:ModuleChat"].Value.Split('—')[0].Trim(),
                 Description = L["Index:ModuleChat"].Value.Split('—')[1].Trim(),
-                Badge = L["Index:BadgeComingSoon"],
-                IsComingSoon = true
-            },
-            new FeatureItem
-            {
-                Icon = "headphones",
-                Title = L["Index:ModuleHelpDesk"].Value.Split('—')[0].Trim(),
-                Description = L["Index:ModuleHelpDesk"].Value.Split('—')[1].Trim(),
                 Badge = L["Index:BadgeComingSoon"],
                 IsComingSoon = true
             }

@@ -17,5 +17,8 @@
     <Project Path="src/MyCompanyName.MyProjectName.Blazor.WebApp/MyCompanyName.MyProjectName.Blazor.WebApp.csproj" />
     <Project Path="src/MyCompanyName.MyProjectName.Blazor.WebApp.Client/MyCompanyName.MyProjectName.Blazor.WebApp.Client.csproj" />
     <Project Path="src/MyCompanyName.MyProjectName.DbMigrator/MyCompanyName.MyProjectName.DbMigrator.csproj" />
+    <Project Path="src/MyCompanyName.MyProjectName.AuthServer/MyCompanyName.MyProjectName.AuthServer.csproj" />
+    <Project Path="src/MyCompanyName.MyProjectName.Blazor.WebSite/MyCompanyName.MyProjectName.Blazor.WebSite.csproj" />
+    <Project Path="src/MyCompanyName.MyProjectName.Blazor.WebSite.Client/MyCompanyName.MyProjectName.Blazor.WebSite.Client.csproj" />
   </Folder>
 </Solution>

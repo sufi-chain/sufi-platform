@@ -3,24 +3,23 @@
 @using MyCompanyName.MyProjectName.Localization
 @inject IStringLocalizer<DemoAppResource> L
 
-<PageTitle>@L["Menu:Home"] - DemoApp Public</PageTitle>
+<PageTitle>@L["Menu:Home"] - @L["AppName"]</PageTitle>
 
 <div class="container">
     <div class="row justify-content-center">
         <div class="col-md-8 text-center">
-            <h1 class="display-4 mb-4">Welcome to DemoApp Public</h1>
+            <h1 class="display-4 mb-4">@L["Index:PublicWelcomeTitle", L["AppName"]]</h1>
             <p class="lead text-muted">
-                This is the public-facing Blazor Server site using the SufiTheme.
+                @L["Index:PublicWelcomeLead", L["AppName"]]
             </p>
             <p class="text-muted">
-                This host is designed for CMS content with dynamic layout rendering.
+                @L["Index:PublicWelcomeBody"]
             </p>
             <hr class="my-4" />
             <div class="alert alert-info">
-                <h5 class="alert-heading">WebSite Host</h5>
+                <h5 class="alert-heading">@L["Index:PublicPlaceholderTitle"]</h5>
                 <p class="mb-0">
-                    This is a placeholder for the CMS public website. In future versions, 
-                    this will render CMS pages with dynamic layouts defined by content editors.
+                    @L["Index:PublicPlaceholderBody"]
                 </p>
             </div>
         </div>

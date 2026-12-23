@@ -17,13 +17,23 @@
     <PackageReference Include="Volo.Abp.AspNetCore.Authentication.JwtBearer" Version="$(AbpVersion)" />
     <PackageReference Include="Volo.Abp.AspNetCore.Serilog" Version="$(AbpVersion)" />
     <PackageReference Include="Volo.Abp.Swashbuckle" Version="$(AbpVersion)" />
+    <!-- <TEMPLATE-REMOVE IF-NOT="db:efcore"> -->
     <PackageReference Include="SufiChain.SufiPlatform.BlobDatabase.EntityFrameworkCore" Version="$(SufiVersion)" />
+    <!-- </TEMPLATE-REMOVE> -->
+    <!-- <TEMPLATE-REMOVE IF-NOT="db:mongodb"> -->
+    <PackageReference Include="SufiChain.SufiPlatform.BlobDatabase.MongoDB" Version="$(SufiVersion)" />
+    <!-- </TEMPLATE-REMOVE> -->
   </ItemGroup>
 
   <ItemGroup>
     
     <ProjectReference Include="..\MyCompanyName.MyProjectName.Application\MyCompanyName.MyProjectName.Application.csproj" />
+    <!-- <TEMPLATE-REMOVE IF-NOT="db:efcore"> -->
     <ProjectReference Include="..\MyCompanyName.MyProjectName.EntityFrameworkCore\MyCompanyName.MyProjectName.EntityFrameworkCore.csproj" />
+    <!-- </TEMPLATE-REMOVE> -->
+    <!-- <TEMPLATE-REMOVE IF-NOT="db:mongodb"> -->
+    <ProjectReference Include="..\MyCompanyName.MyProjectName.MongoDB\MyCompanyName.MyProjectName.MongoDB.csproj" />
+    <!-- </TEMPLATE-REMOVE> -->
     <ProjectReference Include="..\MyCompanyName.MyProjectName.HttpApi\MyCompanyName.MyProjectName.HttpApi.csproj" />
   </ItemGroup>
   
@@ -77,7 +87,12 @@
     <PackageReference Include="SufiChain.SufiPlatform.AspNetCore" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.FileManager.Application" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.FileManager.HttpApi" Version="$(SufiVersion)" />
+    <!-- <TEMPLATE-REMOVE IF-NOT="db:efcore"> -->
     <PackageReference Include="SufiChain.SufiPlatform.FileManager.EntityFrameworkCore" Version="$(SufiVersion)" />
+    <!-- </TEMPLATE-REMOVE> -->
+    <!-- <TEMPLATE-REMOVE IF-NOT="db:mongodb"> -->
+    <PackageReference Include="SufiChain.SufiPlatform.FileManager.MongoDB" Version="$(SufiVersion)" />
+    <!-- </TEMPLATE-REMOVE> -->
     <PackageReference Include="SufiChain.SufiPlatform.SufiAI.Application" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.SufiAI.HttpApi" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.AuditLogging.Application" Version="$(SufiVersion)" />
@@ -90,7 +105,12 @@
     <PackageReference Include="SufiChain.SufiPlatform.Tenants.HttpApi" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.Localization.Application" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.Localization.HttpApi" Version="$(SufiVersion)" />
+    <!-- <TEMPLATE-REMOVE IF-NOT="db:efcore"> -->
     <PackageReference Include="SufiChain.SufiPlatform.Localization.EntityFrameworkCore" Version="$(SufiVersion)" />
+    <!-- </TEMPLATE-REMOVE> -->
+    <!-- <TEMPLATE-REMOVE IF-NOT="db:mongodb"> -->
+    <PackageReference Include="SufiChain.SufiPlatform.Localization.MongoDB" Version="$(SufiVersion)" />
+    <!-- </TEMPLATE-REMOVE> -->
     <PackageReference Include="SufiChain.SufiPlatform.Account.Application" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.Account.HttpApi" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.Permissions.Application" Version="$(SufiVersion)" />
@@ -104,9 +124,16 @@
 
   <ItemGroup>
     
+    <!-- <TEMPLATE-REMOVE IF-NOT="db:efcore"> -->
     <PackageReference Include="SufiChain.SufiPlatform.AuditLogging.EntityFrameworkCore" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.Features.EntityFrameworkCore" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.Settings.EntityFrameworkCore" Version="$(SufiVersion)" />
+    <!-- </TEMPLATE-REMOVE> -->
+    <!-- <TEMPLATE-REMOVE IF-NOT="db:mongodb"> -->
+    <PackageReference Include="SufiChain.SufiPlatform.AuditLogging.MongoDB" Version="$(SufiVersion)" />
+    <PackageReference Include="SufiChain.SufiPlatform.Features.MongoDB" Version="$(SufiVersion)" />
+    <PackageReference Include="SufiChain.SufiPlatform.Settings.MongoDB" Version="$(SufiVersion)" />
+    <!-- </TEMPLATE-REMOVE> -->
   </ItemGroup>
 
   <ItemGroup>

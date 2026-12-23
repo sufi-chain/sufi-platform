@@ -112,7 +112,6 @@ namespace MyCompanyName.MyProjectName;
 
 /// <summary>
 /// Integrated WebApp module. Combines DB, Auth, API, and Blazor Server UI in one host.
-/// No separate Application, Domain, HttpApi, or MongoDB projects — everything is in this project.
 /// </summary>
 [DependsOn(
     typeof(DemoAppApplicationModule),
@@ -412,7 +411,7 @@ public class DemoAppModule : AbpModule
             {
                 options.FileSets.ReplaceEmbeddedByPhysical<DemoAppApplicationContractsModule>(
                     Path.Combine(hostingEnvironment.ContentRootPath,
-                        $"..{Path.DirectorySeparatorChar}MyCompanyName.MyProjectName.Contracts"));
+                        $"..{Path.DirectorySeparatorChar}MyCompanyName.MyProjectName.Application.Contracts"));
                 options.FileSets.ReplaceEmbeddedByPhysical<DemoAppModule>(hostingEnvironment.ContentRootPath);
                 // <TEMPLATE-REMOVE>
                 options.FileSets.ReplaceEmbeddedByPhysical<SufiThemeBlazorServerModule>(
@@ -420,9 +419,9 @@ public class DemoAppModule : AbpModule
                         $"..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}framework{Path.DirectorySeparatorChar}SufiChain.SufiTheme.Blazor.Server"));
                 options.FileSets.ReplaceEmbeddedByPhysical<SufiAccountBlazorModule>(
                     Path.Combine(hostingEnvironment.ContentRootPath,
-                        $"..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}src{Path.DirectorySeparatorChar}modules{Path.DirectorySeparatorChar}account{Path.DirectorySeparatorChar}src{Path.DirectorySeparatorChar}SufiChain.SufiPlatform.Account.Blazor"));
+                        $"..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}modules{Path.DirectorySeparatorChar}account{Path.DirectorySeparatorChar}src{Path.DirectorySeparatorChar}SufiChain.SufiPlatform.Account.Blazor"));
                 options.FileSets.ReplaceEmbeddedByPhysical<SufiUiDomainSharedModule>(
-                    Path.Combine(hostingEnvironment.ContentRootPath, "..", "..", "..", "..", "..", "src", "framework", "SufiChain.SufiPlatform.UI.Domain.Shared"));
+                    Path.Combine(hostingEnvironment.ContentRootPath, "..", "..", "..", "..", "..", "framework", "SufiChain.SufiPlatform.UI.Domain.Shared"));
                 // </TEMPLATE-REMOVE>
             }
         });

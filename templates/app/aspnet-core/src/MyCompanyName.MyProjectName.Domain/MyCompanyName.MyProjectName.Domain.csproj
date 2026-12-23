@@ -9,8 +9,8 @@
 	  <!-- <TEMPLATE-REMOVE> -->
 	  <ItemGroup>
 	    <PackageReference Include="OpenIddict.Abstractions" Version="$(OpenIddictVersion)" />
-	    <ProjectReference Include="..\..\..\..\..\src\framework\SufiChain.SufiPlatform.Core\SufiChain.SufiPlatform.Core.csproj" />
-	    <ProjectReference Include="..\..\..\..\..\src\framework\SufiChain.SufiPlatform.Data\SufiChain.SufiPlatform.Data.csproj" />
+	    <ProjectReference Include="..\..\..\..\..\framework\SufiChain.SufiPlatform.Core\SufiChain.SufiPlatform.Core.csproj" />
+	    <ProjectReference Include="..\..\..\..\..\framework\SufiChain.SufiPlatform.Data\SufiChain.SufiPlatform.Data.csproj" />
 	    <ProjectReference Include="..\MyCompanyName.MyProjectName.Domain.Shared\MyCompanyName.MyProjectName.Domain.Shared.csproj" />
 	  </ItemGroup>
 	  <!-- </TEMPLATE-REMOVE> -->

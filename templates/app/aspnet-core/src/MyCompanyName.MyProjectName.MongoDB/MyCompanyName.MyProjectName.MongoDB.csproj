@@ -15,7 +15,7 @@
 
   <TEMPLATE-REMOVE>
   <ItemGroup>
-    <ProjectReference Include="..\..\..\..\..\src\framework\SufiChain.SufiPlatform.Core\SufiChain.SufiPlatform.Core.csproj" />
+    <ProjectReference Include="..\..\..\..\..\framework\SufiChain.SufiPlatform.Core\SufiChain.SufiPlatform.Core.csproj" />
     <ProjectReference Include="..\..\..\..\..\modules\permissions\src\SufiChain.SufiPlatform.Permissions.MongoDB\SufiChain.SufiPlatform.Permissions.MongoDB.csproj" />
     <ProjectReference Include="..\..\..\..\..\modules\settings\src\SufiChain.SufiPlatform.Settings.MongoDB\SufiChain.SufiPlatform.Settings.MongoDB.csproj" />
     <ProjectReference Include="..\..\..\..\..\modules\features\src\SufiChain.SufiPlatform.Features.MongoDB\SufiChain.SufiPlatform.Features.MongoDB.csproj" />
@@ -31,6 +31,9 @@
     <ProjectReference Include="..\..\..\..\..\modules\localization\src\SufiChain.SufiPlatform.Localization.MongoDB\SufiChain.SufiPlatform.Localization.MongoDB.csproj" />
     <ProjectReference Include="..\..\..\..\..\modules\short-links\src\SufiChain.SufiPlatform.ShortLinks.MongoDB\SufiChain.SufiPlatform.ShortLinks.MongoDB.csproj" />
     <ProjectReference Include="..\..\..\..\..\modules\ai\src\SufiChain.SufiPlatform.SufiAI.MongoDB\SufiChain.SufiPlatform.SufiAI.MongoDB.csproj" />
+    <ProjectReference Include="..\..\..\..\..\modules\calendar\src\SufiChain.SufiPlatform.Calendar.MongoDB\SufiChain.SufiPlatform.Calendar.MongoDB.csproj" />
+    <ProjectReference Include="..\..\..\..\..\modules\tags\src\SufiChain.SufiPlatform.Tags.MongoDB\SufiChain.SufiPlatform.Tags.MongoDB.csproj" />
+    <ProjectReference Include="..\..\..\..\..\modules\menus\src\SufiChain.SufiPlatform.Menus.MongoDB\SufiChain.SufiPlatform.Menus.MongoDB.csproj" />
   </ItemGroup>
   </TEMPLATE-REMOVE>
 
@@ -51,6 +54,9 @@
     <PackageReference Include="SufiChain.SufiPlatform.Localization.MongoDB" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.ShortLinks.MongoDB" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.SufiAI.MongoDB" Version="$(SufiVersion)" />
+    <PackageReference Include="SufiChain.SufiPlatform.Calendar.MongoDB" Version="$(SufiVersion)" />
+    <PackageReference Include="SufiChain.SufiPlatform.Tags.MongoDB" Version="$(SufiVersion)" />
+    <PackageReference Include="SufiChain.SufiPlatform.Menus.MongoDB" Version="$(SufiVersion)" />
   </ItemGroup>
   </TEMPLATE-ONLY>
 

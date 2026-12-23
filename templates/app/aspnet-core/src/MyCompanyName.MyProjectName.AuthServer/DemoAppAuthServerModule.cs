@@ -47,7 +47,14 @@ using SufiChain.SufiPlatform.Settings.MongoDB;
 using Volo.Abp.Threading;
 using Volo.Abp.UI.Navigation.Urls;
 using Volo.Abp.VirtualFileSystem;
+// <TEMPLATE-REMOVE IF-NOT="db:efcore">
+using MyCompanyName.MyProjectName.EntityFrameworkCore;
+using SufiChain.SufiPlatform.Features.EntityFrameworkCore;
+using SufiChain.SufiPlatform.Settings.EntityFrameworkCore;
+// </TEMPLATE-REMOVE>
+// <TEMPLATE-REMOVE IF-NOT="db:mongodb">
 using MyCompanyName.MyProjectName.MongoDB;
+// </TEMPLATE-REMOVE>
 using MyCompanyName.MyProjectName.MultiTenancy;
 
 namespace MyCompanyName.MyProjectName
@@ -57,7 +64,12 @@ namespace MyCompanyName.MyProjectName
         typeof(AbpAspNetCoreMultiTenancyModule),
         typeof(SufiAspNetCoreModule),
         typeof(DemoAppApplicationModule),
+        // <TEMPLATE-REMOVE IF-NOT="db:efcore">
+        typeof(DemoAppEntityFrameworkCoreModule),
+        // </TEMPLATE-REMOVE>
+        // <TEMPLATE-REMOVE IF-NOT="db:mongodb">
         typeof(DemoAppMongoDbModule),
+        // </TEMPLATE-REMOVE>
         // OpenIddict authorization endpoints (authorize, token, logout)
         typeof(SufiAuthenticationOpenIdConnectModule),
         // OAuth external logins (Google, Microsoft, Facebook) - provides MapAbpClaimTypes
@@ -81,10 +93,16 @@ namespace MyCompanyName.MyProjectName
         typeof(SufiPermissionsHttpApiModule),
         typeof(SufiFeaturesApplicationModule),
         typeof(SufiFeaturesHttpApiModule),
+        // <TEMPLATE-REMOVE IF-NOT="db:efcore">
+        typeof(SufiFeaturesEntityFrameworkCoreModule),
+        typeof(SufiSettingsEntityFrameworkCoreModule),
+        // </TEMPLATE-REMOVE>
+        // <TEMPLATE-REMOVE IF-NOT="db:mongodb">
         typeof(SufiFeaturesMongoDbModule),
+        typeof(SufiSettingsMongoDbModule),
+        // </TEMPLATE-REMOVE>
         typeof(SufiSettingsApplicationModule),
-        typeof(SufiSettingsHttpApiModule),
-        typeof(SufiSettingsMongoDbModule)
+        typeof(SufiSettingsHttpApiModule)
     )]
     public class DemoAppAuthServerModule : AbpModule
     {
@@ -196,7 +214,7 @@ namespace MyCompanyName.MyProjectName
         {
             Configure<AbpLocalizationOptions>(options =>
             {
-                // Primary languages (en, fa, ar)
+                // Primary languages (en, fa, ar, es)
                 // Note: RTL is determined automatically by the culture (ar, fa are RTL)
                 options.Languages.Add(new LanguageInfo("en", "en", "English"));
                 options.Languages.Add(new LanguageInfo("fa", "fa", "فارسی"));
@@ -232,7 +250,7 @@ namespace MyCompanyName.MyProjectName
                             $"..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}framework{Path.DirectorySeparatorChar}SufiChain.SufiTheme.Blazor.Server"));
                     options.FileSets.ReplaceEmbeddedByPhysical<SufiAccountBlazorModule>(
                         Path.Combine(hostingEnvironment.ContentRootPath,
-                            $"..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}src{Path.DirectorySeparatorChar}modules{Path.DirectorySeparatorChar}account{Path.DirectorySeparatorChar}src{Path.DirectorySeparatorChar}SufiChain.SufiPlatform.Account.Blazor"));
+                            $"..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}..{Path.DirectorySeparatorChar}modules{Path.DirectorySeparatorChar}account{Path.DirectorySeparatorChar}src{Path.DirectorySeparatorChar}SufiChain.SufiPlatform.Account.Blazor"));
                     // </TEMPLATE-REMOVE>
                 });
             }

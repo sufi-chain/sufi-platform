@@ -19,7 +19,12 @@
   <ItemGroup>
     <!-- Demo app project references (always needed for direct DB access + credential validation) -->
     <ProjectReference Include="..\MyCompanyName.MyProjectName.Application\MyCompanyName.MyProjectName.Application.csproj" />
+    <!-- <TEMPLATE-REMOVE IF-NOT="db:efcore"> -->
+    <ProjectReference Include="..\MyCompanyName.MyProjectName.EntityFrameworkCore\MyCompanyName.MyProjectName.EntityFrameworkCore.csproj" />
+    <!-- </TEMPLATE-REMOVE> -->
+    <!-- <TEMPLATE-REMOVE IF-NOT="db:mongodb"> -->
     <ProjectReference Include="..\MyCompanyName.MyProjectName.MongoDB\MyCompanyName.MyProjectName.MongoDB.csproj" />
+    <!-- </TEMPLATE-REMOVE> -->
   </ItemGroup>
   <!-- <TEMPLATE-REMOVE> -->
   <ItemGroup>
@@ -77,10 +82,17 @@
   </ItemGroup>
   </TEMPLATE-ONLY> -->
   <ItemGroup>
-    <!-- ABP infrastructure modules (audit logging, features, settings with MongoDB persistence) -->
+    <!-- ABP infrastructure modules (audit logging, features, settings persistence) -->
+    <!-- <TEMPLATE-REMOVE IF-NOT="db:efcore"> -->
+    <PackageReference Include="SufiChain.SufiPlatform.AuditLogging.EntityFrameworkCore" Version="$(SufiVersion)" />
+    <PackageReference Include="SufiChain.SufiPlatform.Features.EntityFrameworkCore" Version="$(SufiVersion)" />
+    <PackageReference Include="SufiChain.SufiPlatform.Settings.EntityFrameworkCore" Version="$(SufiVersion)" />
+    <!-- </TEMPLATE-REMOVE> -->
+    <!-- <TEMPLATE-REMOVE IF-NOT="db:mongodb"> -->
     <PackageReference Include="SufiChain.SufiPlatform.AuditLogging.MongoDB" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.Features.MongoDB" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.Settings.MongoDB" Version="$(SufiVersion)" />
+    <!-- </TEMPLATE-REMOVE> -->
   </ItemGroup>
   <ItemGroup>
     <Compile Remove="Logs\**" />

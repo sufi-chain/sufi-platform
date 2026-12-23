@@ -19,22 +19,39 @@ using SufiChain.SufiPlatform.AuditLogging;
 using SufiChain.SufiPlatform.Account;
 // <TEMPLATE-REMOVE IF-NOT="module:file-manager">
 using SufiChain.SufiPlatform.FileManager;
+// <TEMPLATE-REMOVE IF-NOT="db:efcore">
 using SufiChain.SufiPlatform.FileManager.EntityFrameworkCore;
 using SufiChain.SufiPlatform.BlobDatabase.EntityFrameworkCore;
+// </TEMPLATE-REMOVE>
+// <TEMPLATE-REMOVE IF-NOT="db:mongodb">
+using SufiChain.SufiPlatform.FileManager.MongoDB;
+using SufiChain.SufiPlatform.BlobDatabase.MongoDB;
+// </TEMPLATE-REMOVE>
 // </TEMPLATE-REMOVE>
 using SufiChain.SufiPlatform.Features;
 // <TEMPLATE-REMOVE IF-NOT="db:efcore">
 using SufiChain.SufiPlatform.Features.EntityFrameworkCore;
 // </TEMPLATE-REMOVE>
+// <TEMPLATE-REMOVE IF-NOT="db:mongodb">
+using SufiChain.SufiPlatform.Features.MongoDB;
+// </TEMPLATE-REMOVE>
 using SufiChain.SufiPlatform.Identity;
 // <TEMPLATE-REMOVE IF-NOT="module:localization">
 using SufiChain.SufiPlatform.Localization;
+// <TEMPLATE-REMOVE IF-NOT="db:efcore">
 using SufiChain.SufiPlatform.Localization.EntityFrameworkCore;
+// </TEMPLATE-REMOVE>
+// <TEMPLATE-REMOVE IF-NOT="db:mongodb">
+using SufiChain.SufiPlatform.Localization.MongoDB;
+// </TEMPLATE-REMOVE>
 // </TEMPLATE-REMOVE>
 using SufiChain.SufiPlatform.Permissions;
 using SufiChain.SufiPlatform.Settings;
 // <TEMPLATE-REMOVE IF-NOT="db:efcore">
 using SufiChain.SufiPlatform.Settings.EntityFrameworkCore;
+// </TEMPLATE-REMOVE>
+// <TEMPLATE-REMOVE IF-NOT="db:mongodb">
+using SufiChain.SufiPlatform.Settings.MongoDB;
 // </TEMPLATE-REMOVE>
 // <TEMPLATE-REMOVE IF-NOT="module:tenants">
 using SufiChain.SufiPlatform.Tenants;
@@ -75,10 +92,15 @@ namespace MyCompanyName.MyProjectName
         typeof(DemoAppMongoDbModule),
         // </TEMPLATE-REMOVE>
         // <TEMPLATE-REMOVE IF-NOT="module:file-manager">
-        // Blob storage for file manager (must load before SufiFileManagerEntityFrameworkCoreModule)
+        // Blob storage for file manager (must load before the File Manager data module)
+        // <TEMPLATE-REMOVE IF-NOT="db:efcore">
         typeof(SufiBlobDatabaseEntityFrameworkCoreModule),
-        // File Manager Module (data layer first for blob storage, then Application + API)
         typeof(SufiFileManagerEntityFrameworkCoreModule),
+        // </TEMPLATE-REMOVE>
+        // <TEMPLATE-REMOVE IF-NOT="db:mongodb">
+        typeof(SufiBlobDatabaseMongoDbModule),
+        typeof(SufiFileManagerMongoDbModule),
+        // </TEMPLATE-REMOVE>
         typeof(SufiFileManagerApplicationModule),
         typeof(SufiFileManagerHttpApiModule),
         // </TEMPLATE-REMOVE>
@@ -105,11 +127,21 @@ namespace MyCompanyName.MyProjectName
         typeof(SufiPermissionsHttpApiModule),
         // Feature Management Module (Application + HttpApi)
         typeof(SufiFeaturesApplicationModule),
+        // <TEMPLATE-REMOVE IF-NOT="db:efcore">
         typeof(SufiFeaturesEntityFrameworkCoreModule),
+        // </TEMPLATE-REMOVE>
+        // <TEMPLATE-REMOVE IF-NOT="db:mongodb">
+        typeof(SufiFeaturesMongoDbModule),
+        // </TEMPLATE-REMOVE>
         typeof(SufiFeaturesHttpApiModule),
         // Setting Management Module (Application + HttpApi)
         typeof(SufiSettingsApplicationModule),
+        // <TEMPLATE-REMOVE IF-NOT="db:efcore">
         typeof(SufiSettingsEntityFrameworkCoreModule),
+        // </TEMPLATE-REMOVE>
+        // <TEMPLATE-REMOVE IF-NOT="db:mongodb">
+        typeof(SufiSettingsMongoDbModule),
+        // </TEMPLATE-REMOVE>
         typeof(SufiSettingsHttpApiModule),
         typeof(SufiAIApplicationModule),
         typeof(SufiAIHttpApiModule),
@@ -117,7 +149,12 @@ namespace MyCompanyName.MyProjectName
         // Localization Management Module (backend services for translation editor)
         typeof(SufiLocalizationApplicationModule),
         typeof(SufiLocalizationHttpApiModule),
+        // <TEMPLATE-REMOVE IF-NOT="db:efcore">
         typeof(SufiLocalizationEntityFrameworkCoreModule)
+        // </TEMPLATE-REMOVE>
+        // <TEMPLATE-REMOVE IF-NOT="db:mongodb">
+        typeof(SufiLocalizationMongoDbModule)
+        // </TEMPLATE-REMOVE>
         // </TEMPLATE-REMOVE>
     )]
     public class DemoAppHttpApiHostModule : AbpModule
@@ -129,7 +166,7 @@ namespace MyCompanyName.MyProjectName
             context.Services.AddSufiPublicRateLimiter();
 
             ConfigureConventionalControllers();
-            ConfigureAuthentication(context, configuration);
+            ConfigureAuthentication(context, configuration, hostingEnvironment);
             ConfigureLocalization();
             ConfigureVirtualFileSystem(context);
             ConfigureCors(context, configuration);
@@ -180,7 +217,7 @@ namespace MyCompanyName.MyProjectName
             });
         }
 
-        private void ConfigureAuthentication(ServiceConfigurationContext context, IConfiguration configuration)
+        private void ConfigureAuthentication(ServiceConfigurationContext context, IConfiguration configuration, IHostEnvironment hostingEnvironment)
         {
             context.Services.AddAuthentication()
                 .AddJwtBearer(options =>
@@ -188,11 +225,14 @@ namespace MyCompanyName.MyProjectName
                     options.Authority = configuration["AuthServer:Authority"];
                     options.RequireHttpsMetadata = Convert.ToBoolean(configuration["AuthServer:RequireHttpsMetadata"]);
                     options.Audience = "DemoApp";
-                    options.BackchannelHttpHandler = new HttpClientHandler
+                    if (hostingEnvironment.IsDevelopment())
                     {
-                        ServerCertificateCustomValidationCallback =
-                            HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
-                    };
+                        options.BackchannelHttpHandler = new HttpClientHandler
+                        {
+                            ServerCertificateCustomValidationCallback =
+                                HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+                        };
+                    }
                 });
         }
 
@@ -216,7 +256,7 @@ namespace MyCompanyName.MyProjectName
         {
             Configure<AbpLocalizationOptions>(options =>
             {
-                // Primary languages (en, fa, ar)
+                // Primary languages (en, fa, ar, es)
                 // Note: RTL is determined automatically by the culture (ar, fa are RTL)
                 options.Languages.Add(new LanguageInfo("en", "en", "English"));
                 options.Languages.Add(new LanguageInfo("fa", "fa", "فارسی"));

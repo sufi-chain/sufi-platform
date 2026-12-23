@@ -30,6 +30,8 @@ public class ApplyBrandingStep : ProjectBuildPipelineStep
         
         // Update branding provider classes
         UpdateBrandingProviders(context, appName);
+
+        RandomizeGeneratedSecrets(context);
         
         return Task.CompletedTask;
     }
@@ -205,5 +207,64 @@ public class ApplyBrandingStep : ProjectBuildPipelineStep
                 context.Files[filePath] = Encoding.UTF8.GetBytes(content);
             }
         }
+    }
+
+    private static void RandomizeGeneratedSecrets(ProjectBuildContext context)
+    {
+        var passPhrase = CreateSecret(32);
+        var fileAccessSecret = CreateSecret(32);
+        var clientSecrets = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var swaggerSecret = CreateSecret(24);
+
+        foreach (var filePath in context.Files.Keys.Where(path =>
+                     path.EndsWith("appsettings.json", StringComparison.OrdinalIgnoreCase) ||
+                     path.EndsWith("appsettings.Development.json", StringComparison.OrdinalIgnoreCase) ||
+                     path.EndsWith("appsettings.template.json", StringComparison.OrdinalIgnoreCase)).ToList())
+        {
+            var content = Encoding.UTF8.GetString(context.Files[filePath]);
+            content = Regex.Replace(
+                content,
+                @"(""DefaultPassPhrase""\s*:\s*"")[^""]*("")",
+                $"$1{passPhrase}$2");
+            content = Regex.Replace(
+                content,
+                @"(""FileAccessTokenSecret""\s*:\s*"")[^""]*("")",
+                $"$1{fileAccessSecret}$2");
+            content = Regex.Replace(
+                content,
+                @"""ClientId""\s*:\s*""([^""]+)""(?<mid>[\s\S]*?)""ClientSecret""\s*:\s*""[^""]*""",
+                match =>
+                {
+                    var clientId = match.Groups[1].Value;
+                    if (!clientSecrets.TryGetValue(clientId, out var secret))
+                    {
+                        secret = clientId.EndsWith("_Swagger", StringComparison.OrdinalIgnoreCase)
+                            ? swaggerSecret
+                            : CreateSecret(24);
+                        clientSecrets[clientId] = secret;
+                    }
+
+                    return $"\"ClientId\": \"{clientId}\"{match.Groups["mid"].Value}\"ClientSecret\": \"{secret}\"";
+                });
+            content = Regex.Replace(
+                content,
+                @"(""SwaggerClientSecret""\s*:\s*"")[^""]*("")",
+                $"$1{swaggerSecret}$2");
+
+            context.Files[filePath] = Encoding.UTF8.GetBytes(content);
+        }
+    }
+
+    private static string CreateSecret(int length)
+    {
+        const string alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+        var bytes = System.Security.Cryptography.RandomNumberGenerator.GetBytes(length);
+        var chars = new char[length];
+        for (var i = 0; i < length; i++)
+        {
+            chars[i] = alphabet[bytes[i] % alphabet.Length];
+        }
+
+        return new string(chars);
     }
 }

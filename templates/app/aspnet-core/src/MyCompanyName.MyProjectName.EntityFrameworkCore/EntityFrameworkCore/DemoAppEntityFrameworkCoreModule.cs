@@ -13,6 +13,8 @@ using SufiChain.SufiPlatform.OpenIddict.EntityFrameworkCore;
 using SufiChain.SufiPlatform.Permissions.EntityFrameworkCore;
 using SufiChain.SufiPlatform.Settings.EntityFrameworkCore;
 using SufiChain.SufiPlatform.ShortLinks.EntityFrameworkCore;
+using SufiChain.SufiPlatform.Tags.EntityFrameworkCore;
+using SufiChain.SufiPlatform.Menus.EntityFrameworkCore;
 using SufiChain.SufiPlatform.Tenants.EntityFrameworkCore;
 using SufiChain.SufiPlatform.Users;
 using Volo.Abp.EntityFrameworkCore;
@@ -44,6 +46,8 @@ namespace MyCompanyName.MyProjectName.EntityFrameworkCore;
     typeof(SufiShortLinksEntityFrameworkCoreModule),
     typeof(SufiAIEntityFrameworkCoreModule),
     typeof(SufiCalendarEntityFrameworkCoreModule),
+    typeof(SufiTagsEntityFrameworkCoreModule),
+    typeof(SufiMenusEntityFrameworkCoreModule),
     
     typeof(SufiDataModule)
 )]

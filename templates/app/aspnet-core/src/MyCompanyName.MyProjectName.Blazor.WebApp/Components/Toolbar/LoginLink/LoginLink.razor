@@ -1,7 +1,10 @@
+@using Microsoft.Extensions.Localization
+@using MyCompanyName.MyProjectName.Localization
 @using SufiChain.SufiBlazor.Components
 @using SufiChain.SufiBlazor.Components.Actions
 @using SufiChain.SufiBlazor.Components.Common
 @inject NavigationManager NavigationManager
+@inject IStringLocalizer<DemoAppResource> L
 
 @* 
     Login link toolbar component for unauthenticated users.
@@ -10,7 +13,7 @@
 
 <SbButton Variant="SbButtonVariant.Outline" Color="SbColor.Primary" OnClick="Login">
     <SbIcon Name="log-in" />
-    Login
+    @L["Login"]
 </SbButton>
 
 @code {

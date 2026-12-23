@@ -35,6 +35,13 @@ public class FileEntry
     /// </summary>
     public static bool IsTextFile(string path)
     {
+        var fileName = Path.GetFileName(path);
+        if (fileName.Equals("Dockerfile", StringComparison.OrdinalIgnoreCase) ||
+            fileName.Equals(".gitignore", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
         var extension = Path.GetExtension(path).ToLowerInvariant();
         return extension switch
         {

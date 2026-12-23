@@ -20,6 +20,11 @@ using SufiChain.SufiPlatform.Permissions.EntityFrameworkCore;
 using SufiChain.SufiPlatform.Settings.EntityFrameworkCore;
 using SufiChain.SufiPlatform.ShortLinks;
 using SufiChain.SufiPlatform.ShortLinks.EntityFrameworkCore;
+using SufiChain.SufiPlatform.Tags.EntityFrameworkCore;
+using SufiChain.SufiPlatform.Tags.Relations;
+using SufiChain.SufiPlatform.Tags.Tags;
+using SufiChain.SufiPlatform.Menus.EntityFrameworkCore;
+using SufiChain.SufiPlatform.Menus.Menus;
 using SufiChain.SufiPlatform.Tenants.EntityFrameworkCore;
 using SufiChain.SufiPlatform.BlobDatabase;
 using Volo.Abp.Data;
@@ -51,6 +56,8 @@ namespace MyCompanyName.MyProjectName.EntityFrameworkCore;
 [ReplaceDbContext(typeof(ISufiShortLinksDbContext))]
 [ReplaceDbContext(typeof(IAIDbContext))]
 [ReplaceDbContext(typeof(ICalendarDbContext))]
+[ReplaceDbContext(typeof(ITagsDbContext))]
+[ReplaceDbContext(typeof(IMenusDbContext))]
 [ConnectionStringName("Default")]
 public class DemoAppDbContext :
     AbpDbContext<DemoAppDbContext>,
@@ -67,7 +74,9 @@ public class DemoAppDbContext :
     ISufiLocalizationDbContext,
     ISufiShortLinksDbContext,
     IAIDbContext,
-    ICalendarDbContext
+    ICalendarDbContext,
+    ITagsDbContext,
+    IMenusDbContext
 {
     #region Entities from ABP modules
 
@@ -146,6 +155,17 @@ public class DemoAppDbContext :
     public DbSet<EventAttendee> EventAttendees { get; set; } = null!;
     public DbSet<EventReminder> EventReminders { get; set; } = null!;
 
+    // Tags
+    public DbSet<Tag> Tags { get; set; } = null!;
+    public DbSet<TagLink> TagLinks { get; set; } = null!;
+    public DbSet<TagRelationDefinition> RelationDefinitions { get; set; } = null!;
+    public DbSet<EntityRelation> Relations { get; set; } = null!;
+    public DbSet<TagRelationMutationReceipt> RelationMutationReceipts { get; set; } = null!;
+
+    // Menus
+    public DbSet<Menu> Menus { get; set; } = null!;
+    public DbSet<MenuItem> MenuItems { get; set; } = null!;
+
     #endregion
 
     public DemoAppDbContext(DbContextOptions<DemoAppDbContext> options)
@@ -173,6 +193,8 @@ public class DemoAppDbContext :
         builder.ConfigureSufiShortLinks();
         builder.ConfigureSufiAI();
         builder.ConfigureSufiCalendar();
+        builder.ConfigureSufiTags();
+        builder.ConfigureSufiMenus();
 
         /* Configure your own tables/entities inside here */
         //builder.Entity<YourEntity>(b =>

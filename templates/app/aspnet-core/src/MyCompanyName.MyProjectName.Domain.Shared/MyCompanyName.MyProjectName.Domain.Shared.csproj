@@ -9,8 +9,8 @@
 
   <!-- <TEMPLATE-REMOVE> -->
     <ItemGroup>
-      <ProjectReference Include="..\..\..\..\..\src\framework\SufiChain.SufiPlatform.Core\SufiChain.SufiPlatform.Core.csproj" />
-      <ProjectReference Include="..\..\..\..\..\src\framework\SufiChain.SufiPlatform.UI.Domain.Shared\SufiChain.SufiPlatform.UI.Domain.Shared.csproj" />
+      <ProjectReference Include="..\..\..\..\..\framework\SufiChain.SufiPlatform.Core\SufiChain.SufiPlatform.Core.csproj" />
+      <ProjectReference Include="..\..\..\..\..\framework\SufiChain.SufiPlatform.UI.Domain.Shared\SufiChain.SufiPlatform.UI.Domain.Shared.csproj" />
     </ItemGroup>
   <!-- </TEMPLATE-REMOVE> -->
 
