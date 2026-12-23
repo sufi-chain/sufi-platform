@@ -17,8 +17,8 @@ public static class EditionsDbContextModelCreatingExtensions
             b.Property(x => x.Name).IsRequired().HasMaxLength(EditionConsts.MaxNameLength);
             b.Property(x => x.DisplayName).IsRequired().HasMaxLength(EditionConsts.MaxDisplayNameLength);
             b.Property(x => x.Code).IsRequired().HasMaxLength(EditionConsts.MaxCodeLength);
-            b.HasIndex(x => x.Name).IsUnique();
-            b.HasIndex(x => x.Code).IsUnique();
+            b.HasIndex(x => x.Name).IsUnique().HasFilter("[IsDeleted] = 0");
+            b.HasIndex(x => x.Code).IsUnique().HasFilter("[IsDeleted] = 0");
         });
     }
 }
