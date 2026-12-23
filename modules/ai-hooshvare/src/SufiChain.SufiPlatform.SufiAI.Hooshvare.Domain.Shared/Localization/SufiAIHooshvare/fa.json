@@ -709,7 +709,7 @@
     "Hooshvare:AgentApprovalFailed": "ابزار تأییدشده به پایان نرسید.",
     "Hooshvare:RagProjectsUnavailable": "فهرست پروژه‌ها در دسترس نیست",
     "Hooshvare:ContextSegment:ReplyLanguage": "زبان پاسخ",
-    "Hooshvare:RagReason:RagProjectBindingRequired": "هیچ پروژه پایگاه دانش میز پشتیبانی به این هوشواره وصل نشده است.",
+    "Hooshvare:RagReason:RagProjectBindingRequired": "هیچ پروژه پایگاه دانش پشتیبانی مشتری به این هوشواره وصل نشده است.",
     "Hooshvare:RagReason:UnboundRagProject": "پروژه پایگاه دانش درخواست‌شده به این هوشواره وصل نیست.",
     "Hooshvare:RagReason:RagProjectSelectionRequired": "چند پروژه پایگاه دانش وصل شده است. پیش از جستجو یک پروژه را انتخاب کنید.",
     "Hooshvare:CalendarKind:Default": "پیش‌فرض",
