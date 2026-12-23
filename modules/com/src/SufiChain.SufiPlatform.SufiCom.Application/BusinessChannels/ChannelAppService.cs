@@ -196,7 +196,14 @@ public class ChannelAppService : SufiApplicationService, IChannelAppService
     [Authorize(SufiComPermissions.Admin.Channels.Delete)]
     public virtual async Task DeleteAsync(Guid id)
     {
-        await _channels.DeleteAsync(id);
+        var channel = await _channels.GetAsync(id);
+        foreach (var connector in channel.Connectors.ToList())
+        {
+            channel.Unbind(connector.Id);
+        }
+
+        await _channels.UpdateAsync(channel, autoSave: true);
+        await _channels.DeleteAsync(channel);
     }
 
     [Authorize(SufiComPermissions.Admin.Channels.Edit)]

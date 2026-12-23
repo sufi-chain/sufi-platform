@@ -1,4 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Shouldly;
 using SufiChain.SufiPlatform.Settings;
 using SufiChain.SufiPlatform.SufiCom.Chat.Settings;
@@ -49,6 +52,9 @@ public class ChatTimeoutSettingsSectionTests
     {
         var services = new ServiceCollection();
         services.AddSingleton<ICurrentTenant, HostTenant>();
+        services.AddSingleton<IStringLocalizerFactory>(new ResourceManagerStringLocalizerFactory(
+            Options.Create(new LocalizationOptions()),
+            NullLoggerFactory.Instance));
         service.LazyServiceProvider = new AbpLazyServiceProvider(services.BuildServiceProvider());
         return service;
     }

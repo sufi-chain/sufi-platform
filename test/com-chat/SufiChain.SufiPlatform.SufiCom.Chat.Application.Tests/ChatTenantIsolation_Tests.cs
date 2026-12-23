@@ -174,8 +174,8 @@ public class ChatTenantIsolation_Tests : ChatApplicationTestBase<SufiComChatAppl
 
         using (CurrentTenant.Change(ChatTestData.TenantBId))
         {
-            var links = await _conversationLinkAppService.GetBySessionAsync(tenantASessionId);
-            links.ShouldBeEmpty();
+            await Should.ThrowAsync<Volo.Abp.Domain.Entities.EntityNotFoundException>(
+                () => _conversationLinkAppService.GetBySessionAsync(tenantASessionId));
         }
 
         using (CurrentTenant.Change(ChatTestData.TenantAId))

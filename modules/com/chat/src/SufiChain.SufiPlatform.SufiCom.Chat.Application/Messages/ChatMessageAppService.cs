@@ -93,7 +93,14 @@ public class ChatMessageAppService : ChatAppService, IChatMessageAppService
 
         var session = await SessionRepository.GetAsync(input.SessionId);
         await AssistantAccessChecker.EnsureCanAccessAsync(session);
+        await NormalizePublicSenderKindAsync(input);
+        StripReservedMessageExtraProperties(input.ExtraProperties);
         EnsureSenderUserIdIsAuthoritative(input);
+        if (CurrentUser.IsAuthenticated)
+        {
+            await EnsureCanAccessSessionAsync(session);
+        }
+
         if (!await CanSendMessageAsync(session, input))
         {
             await EnsureCanSendMessagesAsync();
@@ -174,6 +181,8 @@ public class ChatMessageAppService : ChatAppService, IChatMessageAppService
     public virtual async Task<PagedResultDto<ChatMessageDto>> GetListAsync(GetChatMessageListInput input)
     {
         await EnsureCanReadMessagesAsync();
+        var session = await SessionRepository.GetAsync(input.SessionId);
+        await EnsureCanAccessSessionAsync(session);
 
         var includeInternal = input.IncludeInternal && await PermissionChecker.IsGrantedAsync(ChatPermissions.Messages.ViewInternal);
         var totalCount = await MessageRepository.GetCountBySessionAsync(input.SessionId, includeInternal);
@@ -200,7 +209,10 @@ public class ChatMessageAppService : ChatAppService, IChatMessageAppService
     [Authorize(ChatPermissions.Messages.Delete)]
     public virtual async Task DeleteAsync(Guid messageId)
     {
-        await MessageRepository.DeleteAsync(messageId);
+        var message = await MessageRepository.GetAsync(messageId);
+        var session = await SessionRepository.GetAsync(message.SessionId);
+        await EnsureCanAccessSessionAsync(session);
+        await MessageRepository.DeleteAsync(message);
     }
 
     public virtual async Task ClearSessionMessagesAsync(Guid sessionId)
@@ -387,6 +399,27 @@ public class ChatMessageAppService : ChatAppService, IChatMessageAppService
                await ParticipantRepository.IsParticipantAsync(
                    session.Id,
                    anonymousVisitorId: input.AnonymousVisitorId);
+    }
+
+    protected virtual async Task NormalizePublicSenderKindAsync(SendChatMessageInput input)
+    {
+        if (input.SenderKind is ChatMessageSenderKind.Assistant or ChatMessageSenderKind.System)
+        {
+            throw new BusinessException(ChatErrorCodes.InvalidParticipant);
+        }
+
+        if (!await PermissionChecker.IsGrantedAsync(ChatPermissions.Inbox.Reply))
+        {
+            input.SenderKind = ChatMessageSenderKind.Visitor;
+        }
+    }
+
+    protected virtual void StripReservedMessageExtraProperties(Volo.Abp.Data.ExtraPropertyDictionary extraProperties)
+    {
+        foreach (var key in extraProperties.Keys.Where(ChatMessageExtraPropertyKeys.IsReserved).ToList())
+        {
+            extraProperties.Remove(key);
+        }
     }
 
     protected virtual void EnsureSenderUserIdIsAuthoritative(SendChatMessageInput input)

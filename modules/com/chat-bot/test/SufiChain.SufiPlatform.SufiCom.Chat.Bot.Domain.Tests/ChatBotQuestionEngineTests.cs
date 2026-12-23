@@ -69,6 +69,29 @@ public class ChatBotQuestionEngineTests
         });
         english.Replies.Select(reply => reply.Label).ShouldBe(new[] { "Yes", "No" });
 
+        var arabic = ChatBotQuestionEngine.Prepare(new ChatBotAdHocQuestion
+        {
+            Kind = ChatBotQuestionKind.YesNo,
+            Prompt = "هل أستخدم منشئ الموقع؟",
+            Culture = "ar"
+        });
+        arabic.Replies.Select(reply => reply.Label).ShouldBe(new[] { "نعم", "لا" });
+
+        var spanish = ChatBotQuestionEngine.Prepare(new ChatBotAdHocQuestion
+        {
+            Kind = ChatBotQuestionKind.YesNo,
+            Prompt = "¿Uso el creador del sitio?",
+            Culture = "es"
+        });
+        spanish.Replies.Select(reply => reply.Label).ShouldBe(new[] { "Sí", "No" });
+
+        var unspecified = ChatBotQuestionEngine.Prepare(new ChatBotAdHocQuestion
+        {
+            Kind = ChatBotQuestionKind.YesNo,
+            Prompt = "Continue?"
+        });
+        unspecified.Replies.Select(reply => reply.Label).ShouldBe(new[] { "Yes", "No" });
+
         var accepted = ChatBotQuestionEngine.Read(ChatBotQuestionKind.YesNo, ChatBotQuestionEngine.YesValue, null);
         accepted.Accepted.ShouldBeTrue();
         accepted.Declined.ShouldBeFalse();

@@ -1,5 +1,7 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.Extensions.Localization;
 using SufiChain.SufiPlatform.Application.Services;
+using SufiChain.SufiPlatform.SufiCom.Localization;
 
 namespace SufiChain.SufiPlatform.SufiCom.Configuration;
 
@@ -82,11 +84,15 @@ public class UpdateEmailChannelConfigurationInput : IValidatableObject
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
+        var localizer = validationContext.GetService(typeof(IStringLocalizer<SufiComResource>)) as IStringLocalizer;
+        string Text(string key, string fallback) =>
+            localizer == null || localizer[key].ResourceNotFound ? fallback : localizer[key].Value;
+
         if (!string.IsNullOrWhiteSpace(ReplyToAddress) &&
             !new EmailAddressAttribute().IsValid(ReplyToAddress))
         {
             yield return new ValidationResult(
-                "The ReplyToAddress field is not a valid e-mail address.",
+                Text("EmailConnector:InvalidReplyTo", "The Reply-To address is not a valid e-mail address."),
                 [nameof(ReplyToAddress)]);
         }
 
@@ -96,21 +102,21 @@ public class UpdateEmailChannelConfigurationInput : IValidatableObject
                 !new EmailAddressAttribute().IsValid(DefaultFromAddress))
             {
                 yield return new ValidationResult(
-                    "A valid from address is required when using channel SMTP.",
+                    Text("EmailConnector:FromAddressRequired", "A valid from address is required when using channel SMTP."),
                     [nameof(DefaultFromAddress)]);
             }
 
             if (string.IsNullOrWhiteSpace(SmtpHost))
             {
                 yield return new ValidationResult(
-                    "SMTP host is required when using channel SMTP.",
+                    Text("EmailConnector:SmtpHostRequired", "SMTP host is required when using channel SMTP."),
                     [nameof(SmtpHost)]);
             }
 
             if (SmtpPort is < 1 or > 65535)
             {
                 yield return new ValidationResult(
-                    "SMTP port must be between 1 and 65535.",
+                    Text("EmailConnector:SmtpPortInvalid", "SMTP port must be between 1 and 65535."),
                     [nameof(SmtpPort)]);
             }
         }
@@ -120,28 +126,28 @@ public class UpdateEmailChannelConfigurationInput : IValidatableObject
             if (InboundProtocol == InboundEmailProtocol.None)
             {
                 yield return new ValidationResult(
-                    "Inbound protocol is required when inbound email is enabled.",
+                    Text("EmailConnector:InboundProtocolRequired", "Inbound protocol is required when inbound email is enabled."),
                     [nameof(InboundProtocol)]);
             }
 
             if (string.IsNullOrWhiteSpace(InboundHost))
             {
                 yield return new ValidationResult(
-                    "Inbound host is required when inbound email is enabled.",
+                    Text("EmailConnector:InboundHostRequired", "Inbound host is required when inbound email is enabled."),
                     [nameof(InboundHost)]);
             }
 
             if (InboundPort is < 1 or > 65535)
             {
                 yield return new ValidationResult(
-                    "Inbound port must be between 1 and 65535.",
+                    Text("EmailConnector:InboundPortInvalid", "Inbound port must be between 1 and 65535."),
                     [nameof(InboundPort)]);
             }
 
             if (string.IsNullOrWhiteSpace(InboundUserName))
             {
                 yield return new ValidationResult(
-                    "Inbound username is required when inbound email is enabled.",
+                    Text("EmailConnector:InboundUserNameRequired", "Inbound username is required when inbound email is enabled."),
                     [nameof(InboundUserName)]);
             }
         }

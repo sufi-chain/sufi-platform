@@ -70,7 +70,7 @@ public static class SufiComDbContextModelCreatingExtensions
             b.Property(x => x.Description).HasMaxLength(500);
             b.Property(x => x.VariablesJson).HasMaxLength(4000);
 
-            b.HasIndex(x => new { x.TemplateKey, x.Culture, x.TenantId }).IsUnique();
+            b.HasIndex(x => new { x.TemplateKey, x.Culture, x.TenantId }).IsUnique().HasFilter("[IsDeleted] = 0");
             b.HasIndex(x => x.TemplateKey);
             b.HasIndex(x => x.Channel);
         });

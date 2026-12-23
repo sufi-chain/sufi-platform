@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Authorization;
 using SufiChain.SufiPlatform.SufiCom.Chat.Bot.Bindings;
 using SufiChain.SufiPlatform.SufiCom.Chat.Bot.Flows;
 using SufiChain.SufiPlatform.SufiCom.Chat.Bot.Permissions;
+using SufiChain.SufiPlatform.SufiCom.Chat.Bot.Runtime;
 using Volo.Abp.Application.Dtos;
+using Volo.Abp.Security.Encryption;
 
 namespace SufiChain.SufiPlatform.SufiCom.Chat.Bot.Definitions;
 
@@ -12,17 +14,20 @@ public class BotDefinitionAppService : ChatBotAppService, IBotDefinitionAppServi
     protected IBotIntakeFlowRepository FlowRepository { get; }
     protected IBotChannelBindingRepository BindingRepository { get; }
     protected BotDefinitionManager Manager { get; }
+    protected IStringEncryptionService StringEncryption { get; }
 
     public BotDefinitionAppService(
         IBotDefinitionRepository repository,
         IBotIntakeFlowRepository flowRepository,
         IBotChannelBindingRepository bindingRepository,
-        BotDefinitionManager manager)
+        BotDefinitionManager manager,
+        IStringEncryptionService stringEncryption)
     {
         Repository = repository;
         FlowRepository = flowRepository;
         BindingRepository = bindingRepository;
         Manager = manager;
+        StringEncryption = stringEncryption;
     }
 
     [Authorize(ChatBotPermissions.Bots.Default)]
@@ -100,12 +105,55 @@ public class BotDefinitionAppService : ChatBotAppService, IBotDefinitionAppServi
         }
 
         var bindings = await BindingRepository.GetListAsync(binding => binding.BotDefinitionId == id);
+        foreach (var binding in bindings)
+        {
+            await RemoveTelegramWebhookAsync(binding);
+        }
+
         if (bindings.Count > 0)
         {
             await BindingRepository.DeleteManyAsync(bindings);
         }
 
         await Repository.DeleteAsync(id);
+    }
+
+    protected virtual async Task RemoveTelegramWebhookAsync(BotChannelBinding binding)
+    {
+        if (binding.ChannelType != BotChannelType.Telegram)
+        {
+            return;
+        }
+
+        var setup = LazyServiceProvider.LazyGetService<ITelegramWebhookSetupService>();
+        if (setup == null)
+        {
+            return;
+        }
+
+        string? botToken = null;
+        try
+        {
+            botToken = BotChannelSecrets.Decrypt(StringEncryption, binding.EncryptedSecretsBlob).BotToken;
+        }
+        catch (Exception)
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(botToken))
+        {
+            return;
+        }
+
+        try
+        {
+            await setup.DeleteWebhookAsync(botToken);
+        }
+        catch (Exception)
+        {
+            // The binding row is about to be deleted with the bot.
+        }
     }
 
     [Authorize(ChatBotPermissions.Bots.Manage)]

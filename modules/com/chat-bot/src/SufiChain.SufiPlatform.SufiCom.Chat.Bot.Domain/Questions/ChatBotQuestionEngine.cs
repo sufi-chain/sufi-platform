@@ -17,7 +17,7 @@ public static class ChatBotQuestionEngine
     {
         ArgumentNullException.ThrowIfNull(question);
         var prompt = Check.NotNullOrWhiteSpace(question.Prompt, nameof(question.Prompt)).Trim();
-        var persian = !question.Culture.StartsWith("en", StringComparison.OrdinalIgnoreCase);
+        var labels = YesNoLabels(question.Culture);
 
         return question.Kind switch
         {
@@ -34,8 +34,8 @@ public static class ChatBotQuestionEngine
                 CorrelationKey = question.CorrelationKey,
                 Replies =
                 [
-                    new ChatBotQuestionOption(YesValue, persian ? "بله" : "Yes"),
-                    new ChatBotQuestionOption(NoValue, persian ? "خیر" : "No")
+                    new ChatBotQuestionOption(YesValue, labels.Yes),
+                    new ChatBotQuestionOption(NoValue, labels.No)
                 ]
             },
             ChatBotQuestionKind.Choice => PrepareChoice(prompt, question),
@@ -83,6 +83,27 @@ public static class ChatBotQuestionEngine
         };
     }
 
+    private static (string Yes, string No) YesNoLabels(string? culture)
+    {
+        var value = culture ?? string.Empty;
+        if (value.StartsWith("fa", StringComparison.OrdinalIgnoreCase))
+        {
+            return ("بله", "خیر");
+        }
+
+        if (value.StartsWith("ar", StringComparison.OrdinalIgnoreCase))
+        {
+            return ("نعم", "لا");
+        }
+
+        if (value.StartsWith("es", StringComparison.OrdinalIgnoreCase))
+        {
+            return ("Sí", "No");
+        }
+
+        return ("Yes", "No");
+    }
+
     private static ChatBotQuestionResume ReadYesNo(string? selected)
     {
         if (string.Equals(selected, YesValue, StringComparison.OrdinalIgnoreCase))
@@ -112,7 +133,7 @@ public sealed class ChatBotAdHocQuestion
 
     public string Prompt { get; init; } = string.Empty;
 
-    public string Culture { get; init; } = "fa";
+    public string Culture { get; init; } = string.Empty;
 
     public string? CorrelationKey { get; init; }
 

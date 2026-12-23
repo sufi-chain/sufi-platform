@@ -27,6 +27,7 @@ public class ChatMongoAssistantOperationIndex_Tests : ChatApplicationTestBase<Su
             filter.ShouldContain("$exists");
             filter.ShouldContain("$type");
             filter.ShouldContain("5");
+            filter.ShouldContain("IsDeleted");
             await uow.CompleteAsync();
         }
 

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Authorization;
 using SufiChain.SufiPlatform.SufiCom.Chat.AiUsage;
 using SufiChain.SufiPlatform.SufiCom.Chat.Bot.Questions;
@@ -42,6 +43,7 @@ public class ChatQuestionCardAppService : ChatAppService, IChatQuestionCardAppSe
         AssistantAccessChecker = assistantAccessChecker;
     }
 
+    [RemoteService(false)]
     public virtual async Task<ChatMessageDto> RaiseAsync(RaiseChatQuestionCardInput input)
     {
         var session = await SessionRepository.GetAsync(input.SessionId);
@@ -50,7 +52,9 @@ public class ChatQuestionCardAppService : ChatAppService, IChatQuestionCardAppSe
         {
             Kind = ToEngineKind(input.Kind),
             Prompt = input.Prompt,
-            Culture = string.IsNullOrWhiteSpace(input.Culture) ? "fa" : input.Culture,
+            Culture = string.IsNullOrWhiteSpace(input.Culture)
+                ? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName
+                : input.Culture,
             AllowCustomAnswer = input.AllowCustomAnswer || input.Kind == ChatQuestionCardKind.FreeText,
             Options = (input.Replies ?? new List<ChatQuestionReplyInput>())
                 .Select(reply => new ChatBotQuestionOption(reply.Value, reply.Label))
@@ -117,6 +121,7 @@ public class ChatQuestionCardAppService : ChatAppService, IChatQuestionCardAppSe
 
     private async Task EnsureSessionAccessAsync(ChatSession session)
     {
+        await EnsureCanAccessSessionAsync(session);
         if (AssistantAccessChecker.AppliesTo(session))
         {
             await AssistantAccessChecker.EnsureCanAccessAsync(session);

@@ -20,7 +20,7 @@ public class ChatComposerUploadController : ChatController, IChatComposerUploadA
     }
 
     [HttpPost]
-    [Authorize(ChatPermissions.Messages.Send)]
+    [AllowAnonymous]
     public virtual Task<FileReferenceDto> UploadAsync([FromBody] ChatComposerUploadInput input)
     {
         return _uploadAppService.UploadAsync(input);
@@ -28,7 +28,7 @@ public class ChatComposerUploadController : ChatController, IChatComposerUploadA
 
     [HttpPost]
     [Route("transcribe")]
-    [Authorize(ChatPermissions.Messages.Send)]
+    [Authorize]
     public virtual Task<ChatComposerTranscribeResultDto> TranscribeAsync([FromBody] ChatComposerTranscribeInput input)
     {
         return _uploadAppService.TranscribeAsync(input);

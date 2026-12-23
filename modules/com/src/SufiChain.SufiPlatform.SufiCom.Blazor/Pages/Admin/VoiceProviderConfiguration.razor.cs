@@ -41,7 +41,7 @@ public partial class VoiceProviderConfiguration : SufiComComponentBase, IEditabl
     protected Dictionary<string, string> ProviderSettings { get; set; } = new();
 
     protected string TestPhoneNumber { get; set; } = string.Empty;
-    protected string TestMessage { get; set; } = "This is a test voice call from SufiCom.";
+    protected string TestMessage { get; set; } = string.Empty;
     protected TestVoiceResultDto? LastTestResult { get; set; }
 
     protected bool CanSave => HasRequiredSettings(requireTestPhone: false);
@@ -70,6 +70,11 @@ public partial class VoiceProviderConfiguration : SufiComComponentBase, IEditabl
 
         if (firstRender)
         {
+            if (string.IsNullOrWhiteSpace(TestMessage))
+            {
+                TestMessage = L["DefaultTestVoiceMessage"];
+            }
+
             await LoadDataAsync();
         }
     }

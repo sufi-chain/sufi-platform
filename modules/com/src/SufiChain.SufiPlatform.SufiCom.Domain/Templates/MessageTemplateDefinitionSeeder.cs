@@ -475,7 +475,7 @@ public class MessageTemplateDefinitionSeeder : IDataSeedContributor, ITransientD
             return;
         }
 
-        template.Description = description;
+        template.SetDescription(description);
         await _templateRepository.UpdateAsync(template);
     }
 
@@ -502,7 +502,7 @@ public class MessageTemplateDefinitionSeeder : IDataSeedContributor, ITransientD
 
         if (!string.Equals(template.Description, description, StringComparison.Ordinal))
         {
-            template.Description = description;
+            template.SetDescription(description);
             changed = true;
         }
 
@@ -545,7 +545,7 @@ public class MessageTemplateDefinitionSeeder : IDataSeedContributor, ITransientD
         if (!string.IsNullOrWhiteSpace(definition.Description) &&
             !string.Equals(template.Description, definition.Description, StringComparison.Ordinal))
         {
-            template.Description = definition.Description;
+            template.SetDescription(definition.Description);
             changed = true;
         }
 

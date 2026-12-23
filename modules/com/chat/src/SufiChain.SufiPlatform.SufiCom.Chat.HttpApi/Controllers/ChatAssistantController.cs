@@ -17,7 +17,7 @@ public class ChatAssistantController : ChatController, IChatAssistantAvailabilit
     }
 
     [HttpGet("availability")]
-    [Authorize(ChatPermissions.Messages.Send)]
+    [Authorize(ChatPermissions.Inbox.User)]
     public virtual Task<ChatAssistantAvailabilityDto> GetAsync()
     {
         return _assistantAvailabilityAppService.GetAsync();

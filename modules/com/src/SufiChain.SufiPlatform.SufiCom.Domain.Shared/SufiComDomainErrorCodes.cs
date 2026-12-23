@@ -19,6 +19,7 @@ public static class SufiComDomainErrorCodes
     
     // Template
     public const string TemplateNotFound = Namespace + ":TemplateNotFound";
+    public const string MessageNotFound = Namespace + ":MessageNotFound";
     public const string TemplateKeyAlreadyExists = Namespace + ":TemplateKeyAlreadyExists";
     public const string TemplateAlreadyExists = Namespace + ":TemplateAlreadyExists";
     public const string SystemTemplateCannotBeModified = Namespace + ":SystemTemplateCannotBeModified";

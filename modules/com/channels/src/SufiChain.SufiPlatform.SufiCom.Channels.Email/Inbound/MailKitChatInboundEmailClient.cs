@@ -82,7 +82,8 @@ public class MailKitInboundEmailClient : IInboundEmailClient, ITransientDependen
         using var client = new Pop3Client();
         await ConnectAsync(client, settings, cancellationToken);
 
-        for (var index = 0; index < client.Count; index++)
+        // Delete from the end so a removed message does not shift the next unread index.
+        for (var index = client.Count - 1; index >= 0; index--)
         {
             var mimeMessage = await client.GetMessageAsync(index, cancellationToken);
             await processMessageAsync(MapMessage(mimeMessage), cancellationToken);

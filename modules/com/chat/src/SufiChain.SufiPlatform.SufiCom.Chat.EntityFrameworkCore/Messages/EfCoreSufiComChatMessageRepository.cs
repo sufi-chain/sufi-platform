@@ -18,25 +18,25 @@ public class EfCoreSufiComChatMessageRepository : EfCoreRepository<ISufiComChatD
         string externalMessageId,
         CancellationToken cancellationToken = default)
     {
-        var messages = await (await GetDbSetAsync())
-            .Where(x => x.SessionId == sessionId)
-            .OrderByDescending(x => x.CreationTime)
-            .ThenByDescending(x => x.Id)
-            .ToListAsync(GetCancellationToken(cancellationToken));
-
-        return messages.FirstOrDefault(message =>
-        {
-            var metadata = message.GetConnectorMetadata();
-            return metadata != null
-                && string.Equals(
-                    metadata.ConnectorName,
-                    connectorName,
-                    StringComparison.OrdinalIgnoreCase)
-                && string.Equals(
-                    metadata.ExternalMessageId,
-                    externalMessageId,
-                    StringComparison.Ordinal);
-        });
+        return await FindFirstMatchAsync(
+            (await GetDbSetAsync())
+                .Where(x => x.SessionId == sessionId)
+                .OrderByDescending(x => x.CreationTime)
+                .ThenByDescending(x => x.Id),
+            message =>
+            {
+                var metadata = message.GetConnectorMetadata();
+                return metadata != null
+                    && string.Equals(
+                        metadata.ConnectorName,
+                        connectorName,
+                        StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(
+                        metadata.ExternalMessageId,
+                        externalMessageId,
+                        StringComparison.Ordinal);
+            },
+            cancellationToken);
     }
 
     public virtual async Task<List<ChatMessage>> GetListBySessionAsync(
@@ -66,11 +66,30 @@ public class EfCoreSufiComChatMessageRepository : EfCoreRepository<ISufiComChatD
     {
         // AttachmentFileIds is a comma-separated string. Selecting that column keeps the
         // tenant and soft-delete filters. A collection Contains does not translate on the converter.
-        var lists = await (await GetDbSetAsync())
-            .Where(x => x.SessionId == sessionId)
-            .Select(x => x.AttachmentFileIds)
-            .ToListAsync(GetCancellationToken(cancellationToken));
-        return lists.Any(ids => ids.Contains(fileId));
+        const int pageSize = 200;
+        var skip = 0;
+        while (true)
+        {
+            var lists = await (await GetDbSetAsync())
+                .Where(x => x.SessionId == sessionId)
+                .OrderBy(x => x.CreationTime)
+                .ThenBy(x => x.Id)
+                .Skip(skip)
+                .Take(pageSize)
+                .Select(x => x.AttachmentFileIds)
+                .ToListAsync(GetCancellationToken(cancellationToken));
+            if (lists.Any(ids => ids.Contains(fileId)))
+            {
+                return true;
+            }
+
+            if (lists.Count < pageSize)
+            {
+                return false;
+            }
+
+            skip += pageSize;
+        }
     }
 
     public virtual async Task<long> GetCountBySessionAsync(
@@ -100,6 +119,48 @@ public class EfCoreSufiComChatMessageRepository : EfCoreRepository<ISufiComChatD
         finally
         {
             dbContext.Database.SetCommandTimeout(previousTimeout);
+        }
+    }
+
+    public virtual async Task<bool> HasAssistantReplyAfterAsync(
+        Guid sessionId,
+        DateTime sentAt,
+        CancellationToken cancellationToken = default)
+    {
+        return await (await GetDbSetAsync())
+            .AnyAsync(
+                x => x.SessionId == sessionId
+                     && !x.IsInternal
+                     && x.SenderKind == ChatMessageSenderKind.Assistant
+                     && x.CreationTime >= sentAt,
+                GetCancellationToken(cancellationToken));
+    }
+
+    private async Task<ChatMessage?> FindFirstMatchAsync(
+        IQueryable<ChatMessage> query,
+        Func<ChatMessage, bool> match,
+        CancellationToken cancellationToken)
+    {
+        const int pageSize = 200;
+        var skip = 0;
+        while (true)
+        {
+            var page = await query
+                .Skip(skip)
+                .Take(pageSize)
+                .ToListAsync(GetCancellationToken(cancellationToken));
+            var found = page.FirstOrDefault(match);
+            if (found != null)
+            {
+                return found;
+            }
+
+            if (page.Count < pageSize)
+            {
+                return null;
+            }
+
+            skip += pageSize;
         }
     }
 }

@@ -5,10 +5,13 @@
 @inherits SufiComComponentBase
 
 <SufiPageToolbar>
-    <SbButton Color="SbColor.Primary" OnClick="OpenCreateDialogAsync">
-        <StartIcon><SbIcon Name="plus" /></StartIcon>
-        <ChildContent>@L["TelegramConnections:AddConnection"]</ChildContent>
-    </SbButton>
+    @if (_canManage)
+    {
+        <SbButton Color="SbColor.Primary" OnClick="OpenCreateDialogAsync">
+            <StartIcon><SbIcon Name="plus" /></StartIcon>
+            <ChildContent>@L["TelegramConnections:AddConnection"]</ChildContent>
+        </SbButton>
+    }
     <SbButton Variant="SbButtonVariant.Outline" OnClick="LoadAsync">
         <StartIcon><SbIcon Name="refresh" /></StartIcon>
         <ChildContent>@L["Refresh"]</ChildContent>
@@ -38,26 +41,38 @@
                             </SbText>
                         </SbStack>
 
-                        <SbBadge Color="AuthStateColor(conn.AuthState)">@conn.AuthState</SbBadge>
+                        <SbBadge Color="AuthStateColor(conn.AuthState)">@AuthStateLabel(conn.AuthState)</SbBadge>
                         @if (conn.FloodWaitUntil.HasValue && conn.FloodWaitUntil.Value > DateTime.UtcNow)
                         {
                             <SbBadge Color="SbColor.Warning">@L["TelegramConnections:FloodWait"]</SbBadge>
                         }
 
-                        <SbSwitch Value="@conn.IsDefaultOutbound" ValueChanged="@(v => SetDefaultAsync(conn, v))" Label="@L["TelegramConnections:DefaultOutbound"]" />
-                        <SbSwitch Value="@conn.IsEnabled" ValueChanged="@(v => ToggleEnabledAsync(conn, v))" Label="@L["TelegramConnections:Enabled"]" />
+                        @if (_canManage)
+                        {
+                            <SbSwitch Value="@conn.IsDefaultOutbound" ValueChanged="@(v => SetDefaultAsync(conn, v))" Label="@L["TelegramConnections:DefaultOutbound"]" />
+                            <SbSwitch Value="@conn.IsEnabled" ValueChanged="@(v => ToggleEnabledAsync(conn, v))" Label="@L["TelegramConnections:Enabled"]" />
+                        }
 
-                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => OpenConnectWizardAsync(conn))">
-                            @L["TelegramConnections:Connect"]
-                        </SbButton>
-                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" Color="SbColor.Danger"
-                                  OnClick="@(() => DisconnectAsync(conn))">
-                            @L["TelegramConnections:Disconnect"]
-                        </SbButton>
-                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" Color="SbColor.Danger"
-                                  OnClick="@(() => DeleteAsync(conn))">
-                            @L["TelegramConnections:Delete"]
-                        </SbButton>
+                        @if (_canConnect)
+                        {
+                            <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@(() => OpenConnectWizardAsync(conn))">
+                                @L["TelegramConnections:Connect"]
+                            </SbButton>
+                        }
+                        @if (_canDisconnect)
+                        {
+                            <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" Color="SbColor.Danger"
+                                      OnClick="@(() => DisconnectAsync(conn))">
+                                @L["TelegramConnections:Disconnect"]
+                            </SbButton>
+                        }
+                        @if (_canManage)
+                        {
+                            <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" Color="SbColor.Danger"
+                                      OnClick="@(() => DeleteAsync(conn))">
+                                @L["TelegramConnections:Delete"]
+                            </SbButton>
+                        }
                     </SbStack>
                 </ChildContent>
             </SbCard>
@@ -91,7 +106,7 @@
                 <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">
                     @_wizardConnection.DisplayName · @_wizardConnection.PhoneNumber
                 </SbText>
-                <SbBadge Color="AuthStateColor(_wizardConnection.AuthState)">@_wizardConnection.AuthState</SbBadge>
+                <SbBadge Color="AuthStateColor(_wizardConnection.AuthState)">@AuthStateLabel(_wizardConnection.AuthState)</SbBadge>
 
                 @if (_wizardConnection.AuthState == TelegramAuthState.Disconnected)
                 {

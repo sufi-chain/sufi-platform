@@ -763,9 +763,9 @@ public class BotConversationOrchestrator : ChatBotAppService, IBotConversationOr
     protected virtual async Task<BotChannelBinding?> CurrentBindingAsync(Guid botDefinitionId, BotChannelType channelType)
     {
         var bindings = await LazyServiceProvider.LazyGetRequiredService<IBotChannelBindingRepository>()
-            .GetListAsync();
-        return bindings.FirstOrDefault(binding => binding.BotDefinitionId == botDefinitionId && binding.ChannelType == channelType && binding.IsEnabled)
-            ?? bindings.FirstOrDefault(binding => binding.BotDefinitionId == botDefinitionId && binding.IsEnabled);
+            .GetListAsync(binding => binding.BotDefinitionId == botDefinitionId);
+        return bindings.FirstOrDefault(binding => binding.ChannelType == channelType && binding.IsEnabled)
+            ?? bindings.FirstOrDefault(binding => binding.IsEnabled);
     }
 
     protected virtual QuestionRun Restore(BotSessionState session)

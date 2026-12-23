@@ -99,6 +99,11 @@ public class ChatSessionAppService : ChatAppService, IChatSessionAppService
         await StampChannelAsync(session, input.ChannelId);
         foreach (var extraProperty in input.ExtraProperties)
         {
+            if (ChatSessionExtraPropertyKeys.IsReserved(extraProperty.Key))
+            {
+                continue;
+            }
+
             session.ExtraProperties[extraProperty.Key] = extraProperty.Value;
         }
 
@@ -404,6 +409,19 @@ public class ChatSessionAppService : ChatAppService, IChatSessionAppService
         }
 
         var session = await SessionRepository.GetAsync(sessionId);
+        if (session.ConversationKind != ConversationKind.Group)
+        {
+            throw new BusinessException(ChatErrorCodes.InvalidParticipant);
+        }
+
+        var participants = await ParticipantRepository.GetListBySessionAsync(session.Id);
+        var isKnownMember = session.CreatorId == CurrentUser.Id ||
+            participants.Any(participant => participant.UserId == CurrentUser.Id);
+        if (!isKnownMember)
+        {
+            throw new AbpAuthorizationException();
+        }
+
         await SessionManager.EnsureCanAddParticipantAsync(session);
 
         var isParticipant = await ParticipantRepository.IsParticipantAsync(session.Id, CurrentUser.Id);
@@ -926,27 +944,6 @@ public class ChatSessionAppService : ChatAppService, IChatSessionAppService
             QueueId = channel.DefaultQueueId,
             QueueName = channel.DefaultQueueId is Guid id && names.TryGetValue(id, out var name) ? name : null
         }).ToList();
-    }
-
-    protected virtual async Task EnsureCanAccessSessionAsync(ChatSession session)
-    {
-        if (await IsGrantedAnyAsync(
-                ChatPermissions.Sessions.Default,
-                ChatPermissions.Inbox.Operator,
-                ChatPermissions.Inbox.Admin,
-                ChatPermissions.Inbox.Reply))
-        {
-            return;
-        }
-
-        if (CurrentUser.Id.HasValue &&
-            (session.CreatorId == CurrentUser.Id ||
-             await ParticipantRepository.IsParticipantAsync(session.Id, CurrentUser.Id)))
-        {
-            return;
-        }
-
-        throw new AbpAuthorizationException();
     }
 
     protected virtual async Task EnsureUsageAllowedAsync(Guid sessionId, ChatUsageCheckResult result)

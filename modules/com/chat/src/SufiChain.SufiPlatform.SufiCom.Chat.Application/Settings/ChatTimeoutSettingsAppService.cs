@@ -1,7 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using Microsoft.AspNetCore.Authorization;
-using SufiChain.SufiPlatform.Application.Services;
 using SufiChain.SufiPlatform.Settings;
 using Volo.Abp.Settings;
 using Volo.Abp.Validation;
@@ -15,7 +14,7 @@ namespace SufiChain.SufiPlatform.SufiCom.Chat.Settings;
 /// Zero is stored as configured. A zero turn cap arms no total deadline.
 /// </summary>
 [Authorize(ChatPermissions.Settings.Timeouts)]
-public class ChatTimeoutSettingsAppService : SufiApplicationService, IChatTimeoutSettingsAppService
+public class ChatTimeoutSettingsAppService : ChatAppService, IChatTimeoutSettingsAppService
 {
     private readonly ISettingProvider _settingProvider;
     private readonly ISettingManager _settingManager;
@@ -39,10 +38,10 @@ public class ChatTimeoutSettingsAppService : SufiApplicationService, IChatTimeou
 
     public virtual async Task UpdateAsync(ChatTimeoutSettingsDto input)
     {
-        RequireRange(input.ResponseWaitSeconds, 0, 86_400, nameof(ChatTimeoutSettingsDto.ResponseWaitSeconds), "Response wait seconds must be between 0 and 86400.");
-        RequireRange(input.TurnTimeoutSeconds, 0, 86_400, nameof(ChatTimeoutSettingsDto.TurnTimeoutSeconds), "Turn timeout seconds must be between 0 and 86400.");
-        RequireRange(input.TypingIndicatorTtlSeconds, 0, 86_400, nameof(ChatTimeoutSettingsDto.TypingIndicatorTtlSeconds), "Typing indicator seconds must be between 0 and 86400.");
-        RequireRange(input.PresenceTtlSeconds, 0, 86_400, nameof(ChatTimeoutSettingsDto.PresenceTtlSeconds), "Presence seconds must be between 0 and 86400.");
+        RequireRange(input.ResponseWaitSeconds, 0, 86_400, nameof(ChatTimeoutSettingsDto.ResponseWaitSeconds), L["Settings:Chat:Timeouts:OutOfRange", L["Settings:Chat:ResponseWait"], 0, 86_400]);
+        RequireRange(input.TurnTimeoutSeconds, 0, 86_400, nameof(ChatTimeoutSettingsDto.TurnTimeoutSeconds), L["Settings:Chat:Timeouts:OutOfRange", L["Settings:Chat:TurnTimeout"], 0, 86_400]);
+        RequireRange(input.TypingIndicatorTtlSeconds, 0, 86_400, nameof(ChatTimeoutSettingsDto.TypingIndicatorTtlSeconds), L["Settings:Chat:Timeouts:OutOfRange", L["Settings:Chat:TypingTtl"], 0, 86_400]);
+        RequireRange(input.PresenceTtlSeconds, 0, 86_400, nameof(ChatTimeoutSettingsDto.PresenceTtlSeconds), L["Settings:Chat:Timeouts:OutOfRange", L["Settings:Chat:PresenceTtl"], 0, 86_400]);
         await SetAsync(ChatSettingNames.Ai.ResponseWaitSeconds, input.ResponseWaitSeconds.ToString(CultureInfo.InvariantCulture));
         await SetAsync(ChatSettingNames.Ai.TurnTimeoutSeconds, input.TurnTimeoutSeconds.ToString(CultureInfo.InvariantCulture));
         await SetAsync(ChatSettingNames.Realtime.TypingIndicatorTtlSeconds, input.TypingIndicatorTtlSeconds.ToString(CultureInfo.InvariantCulture));

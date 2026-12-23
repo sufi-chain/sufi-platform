@@ -30,7 +30,13 @@ public static class ChannelMongoDbContextExtensions
                             .Ascending("TenantId")
                             .Ascending("Connectors.ConnectorType")
                             .Ascending("Connectors.ExternalAccountKey"),
-                        new CreateIndexOptions { Name = "IX_Channel_Tenant_ConnectorAccount", Background = true, Unique = true }));
+                        new CreateIndexOptions<BsonDocument>
+                        {
+                            Name = "IX_Channel_Tenant_ConnectorAccount",
+                            Background = true,
+                            Unique = true,
+                            PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                        }));
             });
         });
 
@@ -44,7 +50,13 @@ public static class ChannelMongoDbContextExtensions
                         Builders<BsonDocument>.IndexKeys
                             .Ascending("TenantId")
                             .Ascending("Name"),
-                        new CreateIndexOptions { Name = "IX_OperatorQueue_Tenant_Name", Background = true, Unique = true }));
+                        new CreateIndexOptions<BsonDocument>
+                        {
+                            Name = "IX_OperatorQueue_Tenant_Name",
+                            Background = true,
+                            Unique = true,
+                            PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                        }));
             });
         });
     }

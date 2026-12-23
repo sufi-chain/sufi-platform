@@ -99,7 +99,8 @@ public class ChatMongoDbIndexesInitializer : ITransientDependency
     {
         return Builders<ChatMessage>.Filter.And(
             Builders<ChatMessage>.Filter.Exists(x => x.AssistantOperationId),
-            Builders<ChatMessage>.Filter.Type(x => x.AssistantOperationId, BsonType.Binary));
+            Builders<ChatMessage>.Filter.Type(x => x.AssistantOperationId, BsonType.Binary),
+            Builders<ChatMessage>.Filter.Eq(x => x.IsDeleted, false));
     }
 
     protected virtual async Task DropUnsupportedAssistantOperationIndexesAsync(

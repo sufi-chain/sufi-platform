@@ -47,7 +47,7 @@ public interface IInboxNotificationRepository : IRepository<InboxNotification, G
     /// <summary>
     /// Deletes notifications older than the given date (retention cleanup).
     /// </summary>
-    Task DeleteOldAsync(
+    Task<int> DeleteOldAsync(
         DateTime olderThan,
         CancellationToken cancellationToken = default);
 }

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using SufiChain.SufiPlatform.SufiCom.Chat.Bot;
 using SufiChain.SufiPlatform.SufiCom.Chat.Bot.EntityFrameworkCore;
 using SufiChain.SufiPlatform.SufiCom.Chat.Bot.Sessions;
 using Volo.Abp.Domain.Repositories.EntityFrameworkCore;
@@ -25,6 +26,7 @@ public class EfCoreBotSessionStateRepository
         return await (await GetDbSetAsync())
             .Where(session => session.BotDefinitionId == botDefinitionId)
             .OrderByDescending(session => session.CreationTime)
+            .Take(ChatBotConsts.MaxSessionListCount)
             .ToListAsync(GetCancellationToken(cancellationToken));
     }
 }

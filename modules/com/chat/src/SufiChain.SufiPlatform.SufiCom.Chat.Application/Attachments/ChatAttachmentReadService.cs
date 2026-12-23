@@ -1,6 +1,7 @@
 using SufiChain.SufiPlatform.FileManager.FileItems;
 using SufiChain.SufiPlatform.SufiCom.Chat.Messages;
 using SufiChain.SufiPlatform.SufiCom.Chat.Participants;
+using SufiChain.SufiPlatform.SufiCom.Chat.Realtime;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.Users;
@@ -15,6 +16,7 @@ public class ChatAttachmentReadService : IChatAttachmentReadService, ITransientD
     private readonly IChatMessageRepository _messages;
     private readonly IFileItemRepository _fileItems;
     private readonly IChatAttachmentContentReader _content;
+    private readonly IChatRealtimeAccessChecker _accessChecker;
 
     public ChatAttachmentReadService(
         ICurrentUser currentUser,
@@ -22,7 +24,8 @@ public class ChatAttachmentReadService : IChatAttachmentReadService, ITransientD
         IChatParticipantRepository participants,
         IChatMessageRepository messages,
         IFileItemRepository fileItems,
-        IChatAttachmentContentReader content)
+        IChatAttachmentContentReader content,
+        IChatRealtimeAccessChecker accessChecker)
     {
         _currentUser = currentUser;
         _currentTenant = currentTenant;
@@ -30,6 +33,7 @@ public class ChatAttachmentReadService : IChatAttachmentReadService, ITransientD
         _messages = messages;
         _fileItems = fileItems;
         _content = content;
+        _accessChecker = accessChecker;
     }
 
     public virtual async Task<ChatAttachmentLinkDto?> FindLinkAsync(Guid sessionId, Guid fileId, string? visitorToken = null)
@@ -79,25 +83,27 @@ public class ChatAttachmentReadService : IChatAttachmentReadService, ITransientD
     {
         var userId = _currentUser.Id;
         string? tokenForUrl = null;
-        bool isParticipant;
+        bool canReadSession;
         if (userId.HasValue)
         {
-            isParticipant = await _participants.IsParticipantAsync(sessionId, userId);
+            // Operators and session readers can open the transcript over HTTP without
+            // being participants. Attachment reads must use the same session gate.
+            canReadSession = await _accessChecker.CanJoinSessionAsync(sessionId);
         }
         else if (!string.IsNullOrWhiteSpace(visitorToken))
         {
-            isParticipant = await _participants.IsParticipantAsync(
+            canReadSession = await _participants.IsParticipantAsync(
                 sessionId,
                 userId: null,
                 anonymousVisitorId: visitorToken);
-            tokenForUrl = isParticipant ? visitorToken : null;
+            tokenForUrl = canReadSession ? visitorToken : null;
         }
         else
         {
             return (false, null, null);
         }
 
-        if (!isParticipant)
+        if (!canReadSession)
         {
             return (false, null, null);
         }
@@ -106,7 +112,7 @@ public class ChatAttachmentReadService : IChatAttachmentReadService, ITransientD
         var file = linked ? await _fileItems.FindAsync(fileId) : null;
         var isChatAttachment = file != null &&
             string.Equals(file.StructureKey, ChatFileStructureKeys.Attachments, StringComparison.OrdinalIgnoreCase);
-        var allowed = ChatAttachmentAccess.MayRead(isParticipant, linked, isChatAttachment);
+        var allowed = ChatAttachmentAccess.MayRead(canReadSession, linked, isChatAttachment);
         return (allowed, file, allowed ? tokenForUrl : null);
     }
 

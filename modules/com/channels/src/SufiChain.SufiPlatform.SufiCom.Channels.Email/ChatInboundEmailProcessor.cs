@@ -97,8 +97,7 @@ public class InboundEmailProcessor : ITransientDependency
 
             {
 
-                throw new InvalidOperationException(
-                    "Inbound email is missing the required Message-Id or sender address.");
+                return;
 
             }
 

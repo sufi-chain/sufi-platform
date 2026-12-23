@@ -62,7 +62,13 @@ public static class SufiComMongoDbContextExtensions
                             .Ascending("TemplateKey")
                             .Ascending("Culture")
                             .Ascending("TenantId"),
-                        new CreateIndexOptions { Name = "IX_MessageTemplate_Key_Culture_Tenant", Background = true, Unique = true }));
+                        new CreateIndexOptions<BsonDocument>
+                        {
+                            Name = "IX_MessageTemplate_Key_Culture_Tenant",
+                            Background = true,
+                            Unique = true,
+                            PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                        }));
 
                 indexes.CreateOne(
                     new CreateIndexModel<BsonDocument>(

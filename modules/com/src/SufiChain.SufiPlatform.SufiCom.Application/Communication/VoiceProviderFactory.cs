@@ -9,6 +9,7 @@ using Volo.Abp;
 
 namespace SufiChain.SufiPlatform.SufiCom.Communication;
 
+[RemoteService(false)]
 public class VoiceProviderFactory : SufiApplicationService
 {
     protected ProviderRegistry Registry { get; }
@@ -65,8 +66,7 @@ public class VoiceProviderFactory : SufiApplicationService
         if (provider == null)
         {
             throw new BusinessException(SufiComDomainErrorCodes.ProviderNotInstalled)
-                .WithData("ProviderCode", providerCode)
-                .WithData("Message", "Failed to create provider instance from DI");
+                .WithData("ProviderCode", providerCode);
         }
 
         provider.Configure(settings);

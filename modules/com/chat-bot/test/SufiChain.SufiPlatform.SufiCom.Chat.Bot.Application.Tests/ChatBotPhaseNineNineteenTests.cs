@@ -269,6 +269,11 @@ public class ChatBotPhaseNineNineteenTests
             var bindings = Substitute.For<IBotChannelBindingRepository>();
             bindings.FindAsync(binding.Id, true, Arg.Any<CancellationToken>()).Returns(binding);
             bindings.GetListAsync(false, Arg.Any<CancellationToken>()).Returns(new List<BotChannelBinding> { binding });
+            bindings.GetListAsync(
+                    Arg.Any<System.Linq.Expressions.Expression<Func<BotChannelBinding, bool>>>(),
+                    Arg.Any<bool>(),
+                    Arg.Any<CancellationToken>())
+                .Returns(new List<BotChannelBinding> { binding });
 
             var definition = new BotDefinition(botId, tenantId, "Help", "help");
             definition.Enable();

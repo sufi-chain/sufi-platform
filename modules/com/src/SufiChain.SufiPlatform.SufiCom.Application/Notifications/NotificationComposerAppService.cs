@@ -13,6 +13,7 @@ using SufiChain.SufiPlatform.SufiCom.Communication.Repositories;
 using SufiChain.SufiPlatform.SufiCom.Notifications;
 using SufiChain.SufiPlatform.SufiCom.Permissions;
 using SufiChain.SufiPlatform.SufiCom.Templates;
+using Volo.Abp;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.EventBus.Distributed;
 using Volo.Abp.Validation;
@@ -267,17 +268,17 @@ public class NotificationComposerAppService : SufiApplicationService, INotificat
     {
         if (input.Channels == NotificationChannels.None)
         {
-            throw new ArgumentException("At least one channel must be selected.");
+            throw new UserFriendlyException(L["NotificationComposer:NeedChannel"]);
         }
 
         if (!input.ToAllUsers && (input.Recipients == null || input.Recipients.Count == 0))
         {
-            throw new ArgumentException("At least one recipient is required unless broadcasting to all users.");
+            throw new UserFriendlyException(L["NotificationComposer:NeedRecipient"]);
         }
 
         if (!NotificationComposerFanOut.HasSendableContent(input))
         {
-            throw new ArgumentException("Either a template or literal title/body must be provided.");
+            throw new UserFriendlyException(L["NotificationComposer:NeedTitleOrBody"]);
         }
 
         var emailErrors = NotificationEmailRules.Validate(input, key => L[key].Value).ToList();

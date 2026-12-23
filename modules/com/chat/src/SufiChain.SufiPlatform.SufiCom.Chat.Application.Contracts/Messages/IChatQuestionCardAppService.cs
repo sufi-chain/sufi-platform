@@ -22,7 +22,7 @@ public class RaiseChatQuestionCardInput
 
     public ChatQuestionCardKind Kind { get; set; }
 
-    public string Culture { get; set; } = "fa";
+    public string Culture { get; set; } = string.Empty;
 
     public bool AllowCustomAnswer { get; set; }
 

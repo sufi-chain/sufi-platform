@@ -361,5 +361,7 @@
     "Settings:Chat:TurnTimeout": "Assistant turn limit (seconds)",
     "Settings:Chat:TurnTimeout:Hint": "Maximum seconds for one assistant reply. Zero means no total limit. The turn ends when you stop it, the session closes, or the app shuts down.",
     "Settings:Chat:TypingTtl": "Typing indicator lifetime (seconds)",
-    "Settings:Chat:PresenceTtl": "Presence lifetime (seconds)"  }
+    "Settings:Chat:PresenceTtl": "Presence lifetime (seconds)",
+    "Settings:Chat:Timeouts:OutOfRange": "{0} must be between {1} and {2}."
+  }
 }

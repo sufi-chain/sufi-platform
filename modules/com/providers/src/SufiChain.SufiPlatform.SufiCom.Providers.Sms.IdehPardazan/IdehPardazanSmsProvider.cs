@@ -263,7 +263,7 @@ public class IdehPardazanSmsChannel : ISmsOtpChannel, ITransientDependency
                 return new ProviderHealthCheckResult
                 {
                     IsHealthy = false,
-                    Message = "Provider not configured",
+                    Message = "Communication:ProviderNotConfigured",
                     ResponseTimeMs = 0,
                     CheckedAt = DateTime.UtcNow
                 };
@@ -288,10 +288,10 @@ public class IdehPardazanSmsChannel : ISmsOtpChannel, ITransientDependency
             var otpError = GetOtpConfigurationError();
             return new ProviderHealthCheckResult
             {
-                IsHealthy = otpError == null,
+                IsHealthy = true,
                 Message = otpError == null
-                    ? $"SMS.ir API healthy. Remaining credit: {credit.Credit}"
-                    : $"SMS.ir API reachable, but the OTP template id is not configured. Remaining credit: {credit.Credit}",
+                    ? OtpFailureMessages.Format("Communication:SmsIrApiHealthy", credit.Credit)
+                    : OtpFailureMessages.Format("Communication:SmsIrOtpTemplateMissing", credit.Credit),
                 ResponseTimeMs = responseTime,
                 CheckedAt = DateTime.UtcNow
             };

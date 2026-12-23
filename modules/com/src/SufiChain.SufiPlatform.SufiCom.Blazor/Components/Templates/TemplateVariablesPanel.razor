@@ -35,7 +35,7 @@
                 <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" Color="SbColor.Info" OnClick="@(() => OnInsertVariable.InvokeAsync(variable.Key))">
                     @($"{{{{ {variable.Key} }}}}")
                 </SbButton>
-                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@variable.Description</SbText>
+                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L[variable.Description]</SbText>
             </div>
         }
     </div>

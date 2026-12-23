@@ -24,6 +24,9 @@ public class ChannelContractTests
             "Sufi support");
 
         channel.Name.ShouldBe("Support");
+
+        var trimmed = new Channel(Guid.NewGuid(), Guid.NewGuid(), "  Support  ", null, null, null, null, null);
+        trimmed.Name.ShouldBe("Support");
         channel.OwningTeamId.ShouldBe(teamId);
         channel.DefaultQueueId.ShouldBe(queueId);
         channel.BotId.ShouldBe(botId);

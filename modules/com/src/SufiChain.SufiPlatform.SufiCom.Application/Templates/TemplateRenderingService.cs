@@ -8,6 +8,7 @@ using SufiChain.SufiPlatform.SufiCom.Templates;
 using SufiChain.SufiPlatform;
 using SufiChain.SufiPlatform.Application.Services;
 using SufiChain.SufiPlatform.TextTemplating;
+using Volo.Abp;
 
 using Volo.Abp.MultiTenancy;
 namespace SufiChain.SufiPlatform.SufiCom.Communication;
@@ -15,6 +16,7 @@ namespace SufiChain.SufiPlatform.SufiCom.Communication;
 /// <summary>
 /// Service for rendering message templates with variable substitution and localization
 /// </summary>
+[RemoteService(false)]
 public class TemplateRenderingService : SufiApplicationService
 {
     private readonly IMessageTemplateRepository _templateRepository;

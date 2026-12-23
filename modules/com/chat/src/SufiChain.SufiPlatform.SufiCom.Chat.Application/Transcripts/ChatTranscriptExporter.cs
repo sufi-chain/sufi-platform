@@ -49,6 +49,9 @@ public class ChatTranscriptExporter : ChatAppService, IChatTranscriptExporter
     {
         options ??= new ChatTranscriptExportOptions();
 
+        var session = await SessionRepository.GetAsync(sessionId);
+        await EnsureCanAccessSessionAsync(session);
+
         await DistributedEventBus.PublishAsync(new ChatTranscriptRequestedEto
         {
             Id = GuidGenerator.Create(),
@@ -61,8 +64,6 @@ public class ChatTranscriptExporter : ChatAppService, IChatTranscriptExporter
             To = options.To,
             RequestedByUserId = CurrentUser.Id
         });
-
-        var session = await SessionRepository.GetAsync(sessionId);
         var participants = await ParticipantRepository.GetListBySessionAsync(sessionId);
         var includeInternal = options.IncludeInternalMessages && await PermissionChecker.IsGrantedAsync(ChatPermissions.Messages.ViewInternal);
         var messages = await MessageRepository.GetListBySessionAsync(sessionId, includeInternal, 0, int.MaxValue);

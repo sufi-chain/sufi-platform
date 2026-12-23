@@ -359,6 +359,7 @@
     "Settings:Chat:TurnTimeout:Hint": "بیشینه ثانیه برای یک پاسخ دستیار. صفر یعنی بدون سقف کل. نوبت وقتی تمام می‌شود که آن را متوقف کنید، نشست بسته شود، یا برنامه خاموش شود.",
     "Settings:Chat:TypingTtl": "عمر نشان تایپ (ثانیه)",
     "Settings:Chat:PresenceTtl": "عمر حضور (ثانیه)",
+    "Settings:Chat:Timeouts:OutOfRange": "{0} باید بین {1} و {2} باشد.",
   
     "Chat:AiMediaFailed": "پیوست توسط دستیار هوش مصنوعی قابل پردازش نیست.",
     "Chat:AiMediaUnauthorized": "این پیوست برای این گفت‌وگو در دسترس نیست.",

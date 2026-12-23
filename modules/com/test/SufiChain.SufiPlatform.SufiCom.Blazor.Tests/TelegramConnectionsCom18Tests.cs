@@ -30,6 +30,11 @@ public class TelegramConnectionsCom18Tests
             "src", "SufiChain.SufiPlatform.SufiCom.Blazor", "Pages", "Admin", "TelegramConnections.razor"));
         source.ShouldContain("DeleteAsync");
         source.ShouldContain("TelegramConnections:Delete");
+        source.ShouldContain("_canManage");
+        source.ShouldContain("_canConnect");
+        source.ShouldContain("_canDisconnect");
+        source.ShouldContain("AuthStateLabel");
+        source.ShouldNotContain(">@conn.AuthState</SbBadge>");
     }
 
     [Fact]

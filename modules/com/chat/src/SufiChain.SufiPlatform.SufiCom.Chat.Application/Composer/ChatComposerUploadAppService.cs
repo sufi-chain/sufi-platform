@@ -78,8 +78,8 @@ public class ChatComposerUploadAppService : ChatAppService, IChatComposerUploadA
             .EnsureAsync();
 
         // Chat already decided this caller may attach. The trusted in-process upload
-        // does not require a signed-in file-manager user. The HTTP upload controller
-        // stays authorized; this path is not exposed as anonymous HTTP.
+        // does not require a signed-in file-manager user. Anonymous LiveChat visitors
+        // still present their owning visitor token on this path.
         var file = await FileStorage.UploadAsync(new FileUploadRequest
         {
             FileName = input.FileName,
@@ -200,20 +200,24 @@ public class ChatComposerUploadAppService : ChatAppService, IChatComposerUploadA
     {
         if (await IsGrantedAnyAsync(
                 ChatPermissions.Messages.Send,
-                ChatPermissions.Inbox.User,
-                ChatPermissions.Inbox.Reply))
-        {
-            return;
-        }
-
-        if (CurrentUser.Id.HasValue &&
-            await ParticipantRepository.IsParticipantAsync(sessionId, userId: CurrentUser.Id))
+                ChatPermissions.Inbox.Reply,
+                ChatPermissions.Inbox.Operator,
+                ChatPermissions.Inbox.Admin,
+                ChatPermissions.Sessions.Default))
         {
             return;
         }
 
         // Tenant filters hide the session when the circuit dropped CurrentTenant (#386).
         var session = await SessionRepository.FindAsync(sessionId);
+        if (CurrentUser.Id.HasValue &&
+            session != null &&
+            (session.CreatorId == CurrentUser.Id ||
+             await ParticipantRepository.IsParticipantAsync(sessionId, userId: CurrentUser.Id)))
+        {
+            return;
+        }
+
         if (session is { AccessMode: AccessMode.PublicAnonymous, ConversationKind: ConversationKind.Support } &&
             !string.IsNullOrWhiteSpace(anonymousVisitorId) &&
             await ParticipantRepository.IsParticipantAsync(

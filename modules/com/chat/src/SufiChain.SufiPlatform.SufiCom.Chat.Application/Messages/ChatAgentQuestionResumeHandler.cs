@@ -95,7 +95,9 @@ public class ChatAgentQuestionResumeHandler :
                 Accepted = resume.Accepted,
                 Declined = resume.Declined,
                 AnswerText = resume.Text,
-                Culture = string.IsNullOrWhiteSpace(culture) ? "fa" : culture
+                Culture = string.IsNullOrWhiteSpace(culture)
+                    ? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName
+                    : culture
             });
 
             if (result.QuestionPosted || string.IsNullOrWhiteSpace(result.AssistantBody))

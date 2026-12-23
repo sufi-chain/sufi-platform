@@ -175,7 +175,7 @@ public class ChatMessageTimelineJsInterop : IAsyncDisposable
     // panel route such as /panel/chat requests /panel/_content/... and the module 404s.
     // The unhashed path is what MapStaticAssets still serves. Bump the query when the file changes.
     public const string ModuleUrl =
-        "/_content/SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public/js/chat-message-timeline.js?v=chat-message-timeline-v3";
+        "/_content/SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public/js/chat-message-timeline.js?v=chat-message-timeline-v4";
 
     private async Task<IJSObjectReference?> TryEnsureModuleAsync()
     {

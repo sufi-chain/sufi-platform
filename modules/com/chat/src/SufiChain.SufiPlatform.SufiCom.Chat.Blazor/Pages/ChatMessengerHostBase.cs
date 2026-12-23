@@ -337,8 +337,6 @@ public abstract class ChatMessengerHostBase : ChatComponentBase, IAsyncDisposabl
 
     {
 
-        Logger.LogInformation("[CHAT DEBUG] ChatMessengerHostBase.OnInitializedAsync starting...");
-
         _canManageShortcuts = await IsGrantedAsync(AIHooshvarePermissions.Use);
 
 
@@ -367,27 +365,13 @@ public abstract class ChatMessengerHostBase : ChatComponentBase, IAsyncDisposabl
 
         HubClientService.Reconnected += OnHubReconnectedAsync;
 
-       Logger.LogInformation("[CHAT DEBUG] SignalR event handlers registered");
-
-
-
         CanCreateDirectMessages = await FeatureChecker.IsEnabledAsync(ChatFeatures.Enable);
 
         CanCreateGroups = await FeatureChecker.IsEnabledAsync(ChatFeatures.Enable);
 
 
 
-        Logger.LogInformation("[CHAT DEBUG] Loading assistant availability...");
-
         await LoadAssistantAvailabilityAsync();
-
-        Logger.LogInformation("[CHAT DEBUG] Assistant availability loaded. IsAvailable={IsAvailable}", 
-
-            AssistantAvailability?.IsAvailable);
-
-        
-
-        Logger.LogInformation("[CHAT DEBUG] Loading sessions...");
 
         await LoadSessionsAsync();
 
@@ -398,10 +382,6 @@ public abstract class ChatMessengerHostBase : ChatComponentBase, IAsyncDisposabl
         await EnsureStartupAssistantAsync();
 
         await EnsureSessionQueryAsync();
-
-
-
-        Logger.LogInformation("[CHAT DEBUG] OnInitializedAsync complete");
 
     }
 
@@ -472,6 +452,8 @@ public abstract class ChatMessengerHostBase : ChatComponentBase, IAsyncDisposabl
                     {
 
                         ActiveHubSessionId = sessionId;
+
+                        await HubClientService.JoinOperatorSessionAsync(sessionId);
 
                     }
 
@@ -576,14 +558,6 @@ public abstract class ChatMessengerHostBase : ChatComponentBase, IAsyncDisposabl
             }
 
 
-
-            Logger.LogInformation(
-
-                "[CHAT DEBUG] Loaded transcript. SessionId={SessionId} Count={Count}",
-
-                sessionId,
-
-                incoming.Count);
 
             MessengerState.ReplaceMessages(incoming);
 
@@ -1153,12 +1127,6 @@ public abstract class ChatMessengerHostBase : ChatComponentBase, IAsyncDisposabl
 
         var isAiConversation = MessengerState.SelectedSession?.ConversationKind == ConversationKind.Assistant;
 
-        Logger.LogInformation("[CHAT DEBUG] OnSendMessageAsync called. SessionId={SessionId}, IsAiConversation={IsAi}",
-
-            MessengerState.SelectedSessionId, isAiConversation);
-
-
-
         ChatMessageDto? localVisitorTurn = null;
 
 
@@ -1174,8 +1142,6 @@ public abstract class ChatMessengerHostBase : ChatComponentBase, IAsyncDisposabl
             if (isAiConversation)
 
             {
-
-                Logger.LogInformation("[CHAT DEBUG] Setting IsWaitingForAiResponse=true before sending AI message");
 
                 _lastAiSendRequest = request;
 
@@ -1207,11 +1173,7 @@ public abstract class ChatMessengerHostBase : ChatComponentBase, IAsyncDisposabl
 
 
 
-            Logger.LogInformation("[CHAT DEBUG] Sending message to backend...");
-
             var sent = await MessageAppService.SendAsync(BuildSendInput(request));
-
-            Logger.LogInformation("[CHAT DEBUG] Message sent successfully. MessageId={MessageId}", sent.Id);
 
 
 
@@ -1427,6 +1389,8 @@ public abstract class ChatMessengerHostBase : ChatComponentBase, IAsyncDisposabl
 
             AccessMode = AccessMode.PublicAuthenticated,
 
+            IsInternal = request.IsInternal,
+
             Metadata = request.Metadata,
 
             AttachmentFileIds = request.AttachmentFileIds,
@@ -1574,12 +1538,6 @@ public abstract class ChatMessengerHostBase : ChatComponentBase, IAsyncDisposabl
 
             var session = await SessionAppService.CreateAsync(createInput);
 
-            Logger.LogInformation("[CHAT DEBUG] AI session created successfully. SessionId={SessionId}, Title={Title}",
-
-                session.Id, session.Title);
-
-
-
             var listDto = new ChatSessionListDto
 
             {
@@ -1621,8 +1579,6 @@ public abstract class ChatMessengerHostBase : ChatComponentBase, IAsyncDisposabl
             MessengerState.NotifyStateChanged();
 
 
-
-            Logger.LogInformation("[CHAT DEBUG] Calling OnSessionSelectedAsync. SessionId={SessionId}", session.Id);
 
             await OnSessionSelectedAsync(session.Id);
 
@@ -2028,8 +1984,6 @@ public abstract class ChatMessengerHostBase : ChatComponentBase, IAsyncDisposabl
 
 
 
-        Logger.LogInformation("[CHAT DEBUG] Starting assistant from page parameter. AssistantId={AssistantId}", requestedAssistantId);
-
         var existing = await FindExistingAssistantSessionAsync(requestedAssistantId);
 
         if (existing != null)
@@ -2250,12 +2204,6 @@ public abstract class ChatMessengerHostBase : ChatComponentBase, IAsyncDisposabl
 
 
 
-        Logger.LogInformation("[CHAT DEBUG] Message received. SenderKind={SenderKind}, IsWaitingBefore={IsWaiting}",
-
-            message.SenderKind, MessengerState.IsWaitingForAiResponse);
-
-
-
         var isEphemeralNotice = ChatMessengerState.IsEphemeralAssistantNotice(message);
 
         var previousUsedTokens = _hooshvareContextUsage?.UsedTokens;
@@ -2321,18 +2269,6 @@ public abstract class ChatMessengerHostBase : ChatComponentBase, IAsyncDisposabl
 
 
             await LoadHooshvareContextUsageAsync();
-
-            Logger.LogDebug(
-
-                "[CHAT DEBUG] Hooshvare context usage refresh after AI response completed. SessionId={SessionId} Attempt={Attempt} UsedTokens={UsedTokens}",
-
-                sessionId,
-
-                attempt + 1,
-
-                _hooshvareContextUsage?.UsedTokens);
-
-
 
             if (_hooshvareContextUsage?.SessionId == sessionId &&
 
@@ -2418,12 +2354,6 @@ public abstract class ChatMessengerHostBase : ChatComponentBase, IAsyncDisposabl
 
 
 
-        Logger.LogInformation("[CHAT DEBUG] Hub reconnected; re-joining session group. SessionId={SessionId}, ConnectionId={ConnectionId}",
-
-            sessionId, connectionId);
-
-
-
         try
 
         {
@@ -2431,6 +2361,8 @@ public abstract class ChatMessengerHostBase : ChatComponentBase, IAsyncDisposabl
             await HubClientService.EnsureConnectedAsync();
 
             await HubClientService.JoinSessionAsync(sessionId.Value);
+
+            await HubClientService.JoinOperatorSessionAsync(sessionId.Value);
 
             await LoadMessagesAsync(sessionId.Value);
 
@@ -2440,7 +2372,7 @@ public abstract class ChatMessengerHostBase : ChatComponentBase, IAsyncDisposabl
 
         {
 
-            Logger.LogWarning(ex, "[CHAT DEBUG] Failed to restore hub session subscription after reconnect. SessionId={SessionId}", sessionId);
+            Logger.LogWarning(ex, "Failed to restore hub session subscription after reconnect. SessionId={SessionId}", sessionId);
 
         }
 

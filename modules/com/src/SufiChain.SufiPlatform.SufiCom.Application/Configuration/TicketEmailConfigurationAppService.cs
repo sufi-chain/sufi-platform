@@ -173,7 +173,7 @@ public class TicketEmailConfigurationAppService : SufiApplicationService, ITicke
             {
                 Success = false,
                 Message = Localizer[failureLocalizationKey],
-                Details = exception.Message,
+                Details = Localizer[failureLocalizationKey],
                 TestedAt = Clock.Now
             };
         }

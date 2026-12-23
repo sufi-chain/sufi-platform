@@ -45,13 +45,14 @@ public class ChatOperatorHooshvareAppService : ChatAppService, IChatOperatorHoos
         }
 
         var session = await SessionRepository.GetAsync(input.SessionId);
+        await EnsureCanAccessSessionAsync(session);
         var usageResult = await UsageGuard.CheckCanInvokeAiAsync(
             input.SessionId,
             ChatAiOperationKind.SuggestReply);
 
         if (!usageResult.IsAllowed)
         {
-            throw new BusinessException(usageResult.ReasonCode ?? ChatErrorCodes.AiUnavailable);
+            throw new BusinessException(usageResult.LocalizationKey ?? ChatErrorCodes.AiUnavailable);
         }
 
         var reservationId = await UsageGuard.ReserveAiUsageAsync(

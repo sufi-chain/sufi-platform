@@ -101,7 +101,7 @@ public class TelegramBridgeIntegrationService : SufiApplicationService, ITelegra
         if (!Enum.TryParse<TelegramAuthState>(input.AuthState, ignoreCase: true, out var state))
         {
             throw new BusinessException(SufiComDomainErrorCodes.TelegramGatewayUnavailable)
-                .WithData("Reason", $"Unknown Telegram auth state '{input.AuthState}'.");
+                .WithData("AuthState", input.AuthState ?? string.Empty);
         }
 
         switch (state)

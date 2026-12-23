@@ -137,6 +137,41 @@
     "SufiCom:ConfiguredProviderMissing": "El proveedor SMS guardado '{0}' no está instalado en este host. Seleccione Kavenegar o IdehPardazan, o instale el módulo comercial.",
     "SufiCom:OtpRouteNotConfigured": "El código de un solo uso no se envió porque la ruta OTP del proveedor no está configurada.",
     "SufiCom:TemplateParseFailed": "No se pudo leer la plantilla en la línea {Line}, columna {Column}: {Detail}",
+    "SufiCom:ProviderNotFound": "No se encontró el proveedor '{0}'",
+    "SufiCom:ProviderNotConfigured": "El proveedor '{0}' no está configurado correctamente",
+    "SufiCom:ProviderNotInstalled": "El proveedor '{0}' no está instalado",
+    "SufiCom:ProviderSendFailed": "El proveedor '{ProviderCode}' no pudo enviar el mensaje: {Error}",
+    "SufiCom:AllProvidersFailed": "Todos los proveedores fallaron al enviar el mensaje",
+    "SufiCom:TemplateNotFound": "No se encontró la plantilla de mensaje '{TemplateKey}'",
+    "SufiCom:MessageNotFound": "No se encontró el mensaje '{MessageId}'.",
+    "SufiCom:CannotModifySystemTemplate": "No se puede modificar la plantilla del sistema '{TemplateKey}'",
+    "SufiCom:TemplateRenderingFailed": "No se pudo renderizar la plantilla de mensaje: {Error}",
+    "SufiCom:TemplateVariableMissing": "Faltan variables obligatorias en la plantilla '{TemplateKey}': {MissingVariables}",
+    "SufiCom:InvalidTemplateKey": "Clave de plantilla no válida.",
+    "SufiCom:UnauthorizedLogAccess": "No está autorizado para acceder a este registro",
+    "SufiCom:UnsupportedMessageType": "El tipo de mensaje '{MessageType}' no es compatible",
+    "SufiCom:FeatureDisabled": "La característica requerida está deshabilitada para esta edición.",
+    "SufiCom:EmailChannelDisabled": "La función del canal de correo está deshabilitada.",
+    "SufiCom:SmsChannelDisabled": "La función del canal SMS está deshabilitada.",
+    "SufiCom:VoiceChannelDisabled": "La función del canal de voz está desactivada.",
+    "SufiCom:ProviderTestFailed": "La prueba del proveedor falló.",
+    "SufiCom:InvalidAuditStateTransition": "El estado de auditoría del mensaje no puede cambiar a ese valor.",
+    "SufiCom:TelegramGatewayUnavailable": "La puerta de enlace de Telegram no está disponible.",
+    "SufiCom:TelegramSpamRestricted": "Telegram restringió esta conexión por spam.",
+    "SufiCom:InvalidTelegramAuthStateTransition": "El estado de autenticación de Telegram no puede cambiar a ese valor.",
+    "SufiCom:MissingRequiredVariable": "Falta una variable obligatoria de la plantilla.",
+    "SufiCom:InvalidEmailChannelConfiguration": "La configuración del canal de correo no es válida.",
+    "SufiCom:TelegramConnectionDisabled": "La conexión de Telegram está deshabilitada.",
+    "SufiCom:TelegramConnectionNotReady": "La conexión de Telegram no está lista.",
+    "SufiCom:TelegramRateLimited": "Telegram limitó la tasa de envío de esta conexión.",
+    "SufiCom:TemplateKeyAlreadyExists": "Ya existe una plantilla con esta clave.",
+    "SufiCom:NoProviderConfigured": "No hay ningún proveedor configurado.",
+    "SufiCom:TelegramDefaultOutboundConflict": "Otra conexión de Telegram ya es la conexión de salida predeterminada.",
+    "SufiCom:TelegramFirstContactCapReached": "Se alcanzó el límite diario de primer contacto de esta conexión de Telegram.",
+    "SufiCom:InvalidProviderConfiguration": "La configuración del proveedor no es válida.",
+    "SufiCom:TelegramBurstPaused": "Esta conexión de Telegram está en pausa tras una ráfaga de envíos.",
+    "SufiCom:SystemTemplateCannotBeModified": "Las plantillas del sistema no se pueden modificar.",
+    "SufiCom:TelegramConnectionNotFound": "No se encontró la conexión de Telegram.",
 
     "Communication:ProviderHealthCheckFailed": "La comprobación de estado del proveedor '{ProviderCode}' falló: {Error}",
 
@@ -147,6 +182,20 @@
     "Communication:TestVoiceSuccess": "¡Llamada de voz de prueba iniciada correctamente!",
 
     "Communication:TestVoiceFailed": "No se pudo iniciar la llamada de voz de prueba",
+
+    "Communication:ProviderNotConfigured": "El proveedor no está configurado.",
+
+    "Communication:KavenegarApiHealthy": "La API de Kavenegar está operativa. Crédito restante: {0}",
+
+    "Communication:KavenegarOtpTemplateMissing": "La API de Kavenegar responde, pero la plantilla OTP no está configurada. Crédito restante: {0}",
+
+    "Communication:SmsIrApiHealthy": "La API de SMS.ir está operativa. Crédito restante: {0}",
+
+    "Communication:SmsIrOtpTemplateMissing": "La API de SMS.ir responde, pero el id de plantilla OTP no está configurado. Crédito restante: {0}",
+
+    "Communication:KavenegarVoiceApiHealthy": "La API de voz de Kavenegar está operativa. Crédito restante: {0}",
+
+    "Communication:KavenegarVoiceOtpTemplateMissing": "La API de voz de Kavenegar responde, pero la plantilla OTP no está configurada. Crédito restante: {0}",
 
     "Message:SmsSent": "SMS enviado correctamente",
 
@@ -261,6 +310,17 @@
     "EmailConnector:Protocol:Imap": "IMAP",
 
     "EmailConnector:Protocol:Pop3": "POP3",
+    "EmailConnector:InvalidReplyTo": "La dirección de respuesta no es un correo válido.",
+    "EmailConnector:FromAddressRequired": "Se requiere una dirección de remitente válida al usar el SMTP del canal.",
+    "EmailConnector:SmtpHostRequired": "Se requiere el host SMTP al usar el SMTP del canal.",
+    "EmailConnector:SmtpPortInvalid": "El puerto SMTP debe estar entre 1 y 65535.",
+    "EmailConnector:InboundProtocolRequired": "Se requiere el protocolo de entrada cuando el correo entrante está habilitado.",
+    "EmailConnector:InboundHostRequired": "Se requiere el host de entrada cuando el correo entrante está habilitado.",
+    "EmailConnector:InboundPortInvalid": "El puerto de entrada debe estar entre 1 y 65535.",
+    "EmailConnector:InboundUserNameRequired": "Se requiere el usuario de entrada cuando el correo entrante está habilitado.",
+    "EmailConnector:TestSubject": "Prueba del conector de correo de SufiCom",
+    "EmailConnector:TestBody": "Este mensaje confirma que el buzón de soporte de SufiCom puede enviar correo saliente.",
+    "EmailConnector:InboundNotConfigured": "La configuración del correo entrante no está completa.",
 
     "SettingsGroup:EmailGeneral": "General",
 
@@ -303,6 +363,10 @@
     "TestMessage": "Mensaje de prueba",
 
     "TestVoiceMessage": "Mensaje de voz de prueba",
+
+    "DefaultTestSmsMessage": "Este es un mensaje de prueba de SufiCom.",
+
+    "DefaultTestVoiceMessage": "Esta es una llamada de voz de prueba de SufiCom.",
 
     "SendTestSms": "Enviar SMS de prueba",
     "SendTestOtp": "Enviar código de un solo uso de prueba",
@@ -453,6 +517,11 @@
 
     "Channel": "Canal",
 
+    "TemplateBuiltin:TenantName": "Nombre visible del inquilino actual",
+    "TemplateBuiltin:TenantId": "Identificador del inquilino actual",
+    "TemplateBuiltin:Culture": "Cultura de representación de la plantilla",
+    "TemplateBuiltin:Now": "Fecha y hora local actuales",
+    "TemplateBuiltin:UtcNow": "Fecha y hora UTC actuales",
     "Channel.SMS": "SMS",
 
     "Channel.Email": "Correo electrónico",
@@ -715,6 +784,8 @@
 
     "TemplateEditor:Subject": "Asunto",
 
+    "TemplateEditor:Rewrite": "Reescribir",
+    "TemplateEditor:SaveBeforeAi": "Guarde la plantilla antes de usar la IA.",
     "TemplateEditor:AiHooshvare": "Hooshvare de IA",
 
     "TemplateEditor:AiUnavailable": "El hooshvare de IA no está disponible. Configure el hooshvare del editor de plantillas de mensajería en Gestión de IA y conceda el permiso de hooshvare.",
@@ -906,6 +977,12 @@
     "TextTemplate:SufiSaas.TenantProvisioning.Completed.InApp:Description": "Credenciales de aprovisionamiento del inquilino solo para el propietario",
     "TelegramConnections:RolePlaceholder": "Soporte / Ventas",
     "TelegramConnections:FloodWait": "Límite de envío",
+    "TelegramAuthState:Disconnected": "Desconectado",
+    "TelegramAuthState:WaitPhone": "Esperando teléfono",
+    "TelegramAuthState:WaitCode": "Esperando código",
+    "TelegramAuthState:WaitPassword": "Esperando contraseña",
+    "TelegramAuthState:Ready": "Listo",
+    "TelegramAuthState:Error": "Error",
 
     "Feature:SufiCom.TelegramChannel": "Canal de Telegram",
     "Feature:SufiCom.TelegramChannel.Description": "Activa las conexiones de cuenta de Telegram y el conector del bot. Las llamadas van directas salvo que este despliegue configure un relé ForeignHost.",

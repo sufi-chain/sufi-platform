@@ -55,6 +55,17 @@ public interface IChatSessionRepository : IRepository<ChatSession, Guid>
         int maxResultCount = 10,
         CancellationToken cancellationToken = default);
 
+    Task<int> CountSessionsOwnedByUserAsync(
+        Guid? tenantId,
+        Guid userId,
+        ChatSessionStatus? status = null,
+        ConversationKind? conversationKind = null,
+        AccessMode? accessMode = null,
+        Guid? assistantId = null,
+        ChatSessionOrigin? origin = null,
+        bool? externalOrchestration = null,
+        CancellationToken cancellationToken = default);
+
     /// <summary>
     /// Finds a session by connector name, connection id, and external thread id.
     /// Used by multi-account channels (e.g. Telegram user phones) where two connections

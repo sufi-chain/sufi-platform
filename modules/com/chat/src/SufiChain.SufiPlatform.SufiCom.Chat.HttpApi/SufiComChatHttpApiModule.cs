@@ -38,6 +38,7 @@ public class SufiComChatHttpApiModule : AbpModule
                     opts.TypePredicate = type =>
                         type != typeof(IChatAiUsageAppService) &&
                         type != typeof(IChatAssistantAvailabilityAppService) &&
+                        type != typeof(IChatAssistantWorkspaceResolver) &&
                         type != typeof(IChatContactAppService) &&
                         type != typeof(IConversationLinkAppService) &&
                         type != typeof(IChatMessageAppService) &&
@@ -49,7 +50,8 @@ public class SufiComChatHttpApiModule : AbpModule
                         type != typeof(IChatComposerCapabilitiesAppService) &&
                         type != typeof(IChatComposerUploadAppService) &&
                         type != typeof(IChatOperatorHooshvareAppService) &&
-                        type != typeof(IChannelInboundMessageAppService);
+                        type != typeof(IChannelInboundMessageAppService) &&
+                        type != typeof(IEmptyAssistantSessionAppService);
                 });
         });
     }

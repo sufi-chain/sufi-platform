@@ -44,7 +44,7 @@ public class Channel : FullAuditedAggregateRoot<Guid>, IMultiTenant
         : base(id)
     {
         TenantId = tenantId;
-        Name = Check.NotNullOrWhiteSpace(name, nameof(name), ChannelConsts.MaxNameLength);
+        Name = Check.NotNullOrWhiteSpace(name, nameof(name), ChannelConsts.MaxNameLength).Trim();
         OwningTeamId = NormalizeId(owningTeamId);
         DefaultQueueId = NormalizeId(defaultQueueId);
         BotId = NormalizeId(botId);

@@ -27,8 +27,8 @@ public class AssistantReplyWatchdogSavedTranscriptTests
         stored.CreationTime = sentAt.AddSeconds(10);
 
         var messages = Substitute.For<IChatMessageRepository>();
-        messages.GetListBySessionAsync(sessionId, false, 0, 50, Arg.Any<CancellationToken>())
-            .Returns(new List<ChatMessage> { stored });
+        messages.HasAssistantReplyAfterAsync(sessionId, sentAt, Arg.Any<CancellationToken>())
+            .Returns(true);
         var unitOfWork = Substitute.For<IUnitOfWork>();
         var unitOfWorkManager = Substitute.For<IUnitOfWorkManager>();
         unitOfWorkManager.Begin(requiresNew: true, isTransactional: false).Returns(unitOfWork);

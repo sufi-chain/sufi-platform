@@ -1,11 +1,16 @@
 namespace SufiChain.SufiPlatform.SufiCom.Templates;
 
 /// <summary>
-/// Ensures HTML email templates use an LTR document shell.
+/// Wraps HTML email fragments in a document shell whose direction follows the template culture.
 /// </summary>
 public static class TemplateHtmlDirectionHelper
 {
     public static string EnsureLtrDocumentShell(string html, string? culture = null)
+    {
+        return EnsureDocumentShell(html, culture);
+    }
+
+    public static string EnsureDocumentShell(string html, string? culture = null)
     {
         if (string.IsNullOrWhiteSpace(html))
         {
@@ -19,7 +24,20 @@ public static class TemplateHtmlDirectionHelper
         }
 
         var lang = string.IsNullOrWhiteSpace(culture) ? "en" : culture;
-        return $"""<html dir="ltr" lang="{lang}"><body dir="ltr">{trimmed}</body></html>""";
+        var dir = IsRightToLeft(culture) ? "rtl" : "ltr";
+        return $"""<html dir="{dir}" lang="{lang}"><body dir="{dir}">{trimmed}</body></html>""";
+    }
+
+    public static bool IsRightToLeft(string? culture)
+    {
+        if (string.IsNullOrWhiteSpace(culture))
+        {
+            return false;
+        }
+
+        return culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase)
+            || culture.StartsWith("ar", StringComparison.OrdinalIgnoreCase)
+            || culture.StartsWith("he", StringComparison.OrdinalIgnoreCase);
     }
 
     public static string StripHtml(string? html)

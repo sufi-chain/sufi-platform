@@ -31,6 +31,35 @@ public class ChatMessageTimelineSourceTests
         Assert.StartsWith("/_content/", ChatComposerJsInterop.ModuleUrl, StringComparison.Ordinal);
         Assert.DoesNotContain("./_content/", ChatComposerJsInterop.ModuleUrl, StringComparison.Ordinal);
         Assert.Contains("chat-composer.js", ChatComposerJsInterop.ModuleUrl, StringComparison.Ordinal);
+        Assert.Contains("chat-composer-v3", ChatComposerJsInterop.ModuleUrl, StringComparison.Ordinal);
+        Assert.Contains("chat-message-timeline-v4", ChatMessageTimelineJsInterop.ModuleUrl, StringComparison.Ordinal);
+
+        var composerJs = File.ReadAllText(FindRepoFile(
+            "modules", "com", "chat", "src", "SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public", "wwwroot", "js", "chat-composer.js"));
+        Assert.DoesNotContain("console.debug", composerJs, StringComparison.Ordinal);
+        Assert.DoesNotContain("console.info", composerJs, StringComparison.Ordinal);
+        Assert.DoesNotContain("DEBUG:", composerJs, StringComparison.Ordinal);
+
+        var timelineJs = File.ReadAllText(FindRepoFile(
+            "modules", "com", "chat", "src", "SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public", "wwwroot", "js", "chat-message-timeline.js"));
+        Assert.DoesNotContain("console.info", timelineJs, StringComparison.Ordinal);
+    }
+
+    private static string FindRepoFile(params string[] parts)
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null)
+        {
+            var candidate = Path.Combine(new[] { dir.FullName }.Concat(parts).ToArray());
+            if (File.Exists(candidate))
+            {
+                return candidate;
+            }
+
+            dir = dir.Parent;
+        }
+
+        throw new FileNotFoundException(string.Join('/', parts));
     }
 
     [Fact]

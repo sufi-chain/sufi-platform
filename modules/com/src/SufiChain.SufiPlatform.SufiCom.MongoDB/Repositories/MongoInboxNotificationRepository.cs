@@ -79,14 +79,15 @@ public class MongoInboxNotificationRepository :
             cancellationToken: GetCancellationToken(cancellationToken));
     }
 
-    public virtual async Task DeleteOldAsync(
+    public virtual async Task<int> DeleteOldAsync(
         DateTime olderThan,
         CancellationToken cancellationToken = default)
     {
         var collection = await GetCollectionAsync(GetCancellationToken(cancellationToken));
-        await collection.DeleteManyAsync(
+        var result = await collection.DeleteManyAsync(
             x => x.CreationTime < olderThan,
             GetCancellationToken(cancellationToken));
+        return (int)result.DeletedCount;
     }
 
     protected virtual async Task<IQueryable<InboxNotification>> BuildQueryAsync(

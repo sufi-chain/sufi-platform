@@ -6,7 +6,7 @@
 }
 else
 {
-    <SbStack Direction="SbStackDirection.Column" Gap="3" Class="communication-mailbox-preview" dir="ltr">
+    <SbStack Direction="SbStackDirection.Column" Gap="3" Class="communication-mailbox-preview" dir="@PreviewDirection">
         <SbHeading Level="6">@L["TemplateEditor:InboxPreview"]</SbHeading>
         <div class="communication-mailbox-inbox-row">
             <div class="communication-mailbox-avatar">@SenderInitial</div>
@@ -24,7 +24,7 @@ else
             </div>
             @if (PreviewResult.ContentFormat == TemplateContentFormat.Html)
             {
-                <iframe class="communication-template-preview-frame communication-mailbox-frame" sandbox="" srcdoc="@PreviewResult.RenderedContent" title="@L["TemplateEditor:ReadingPane"]"></iframe>
+                <iframe class="communication-template-preview-frame communication-mailbox-frame" sandbox="" srcdoc="@HtmlPreviewDocument" title="@L["TemplateEditor:ReadingPane"]"></iframe>
             }
             else
             {

@@ -1,23 +1,15 @@
 // Chat composer interop — popover overlay positioning, file reading, geolocation, and voice recording.
-//
-// DEBUG: This module logs every interop entry/exit and error to the browser console
-// with the "[chat-composer]" prefix. Bump MODULE_VERSION whenever this file changes so
-// the version banner below confirms the browser loaded the fresh (non-cached) module.
+// Bump MODULE_VERSION whenever this file changes so the cache-busting query loads the fresh module.
 
-const MODULE_VERSION = "chat-composer-v2";
+const MODULE_VERSION = "chat-composer-v3";
 const LOG_PREFIX = "[chat-composer]";
 
 function log(...args) {
-  console.debug(LOG_PREFIX, ...args);
 }
 
 function logError(label, error) {
   console.error(LOG_PREFIX, label, error);
 }
-
-// Banner: if you do NOT see this line in the console after a rebuild, the browser is
-// serving a stale cached module (check the ?v= cache-busting query in ChatComposerJsInterop).
-console.info(`${LOG_PREFIX} module loaded (version=${MODULE_VERSION})`);
 
 let mediaRecorder = null;
 let recordedChunks = [];

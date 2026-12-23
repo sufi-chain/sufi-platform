@@ -22,7 +22,13 @@ public static class ChatBotMongoDbContextExtensions
             {
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("Slug"),
-                    new CreateIndexOptions { Name = "UX_ChatBot_Definition_Tenant_Slug", Unique = true, Background = true }));
+                    new CreateIndexOptions<BsonDocument>
+                    {
+                        Name = "UX_ChatBot_Definition_Tenant_Slug",
+                        Unique = true,
+                        Background = true,
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                    }));
             });
         });
 
@@ -33,7 +39,13 @@ public static class ChatBotMongoDbContextExtensions
             {
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("BotDefinitionId").Ascending("Version"),
-                    new CreateIndexOptions { Name = "UX_ChatBot_Flow_Tenant_Bot_Version", Unique = true, Background = true }));
+                    new CreateIndexOptions<BsonDocument>
+                    {
+                        Name = "UX_ChatBot_Flow_Tenant_Bot_Version",
+                        Unique = true,
+                        Background = true,
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                    }));
             });
         });
 
@@ -44,7 +56,13 @@ public static class ChatBotMongoDbContextExtensions
             {
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("BindingKey"),
-                    new CreateIndexOptions { Name = "UX_ChatBot_Binding_Tenant_Key", Unique = true, Background = true }));
+                    new CreateIndexOptions<BsonDocument>
+                    {
+                        Name = "UX_ChatBot_Binding_Tenant_Key",
+                        Unique = true,
+                        Background = true,
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                    }));
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("ExternalBotId"),
                     new CreateIndexOptions { Name = "IX_ChatBot_Binding_Tenant_ExternalBot", Background = true }));
@@ -58,7 +76,13 @@ public static class ChatBotMongoDbContextExtensions
             {
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("ChatSessionId"),
-                    new CreateIndexOptions { Name = "UX_ChatBot_Session_Tenant_ChatSession", Unique = true, Background = true }));
+                    new CreateIndexOptions<BsonDocument>
+                    {
+                        Name = "UX_ChatBot_Session_Tenant_ChatSession",
+                        Unique = true,
+                        Background = true,
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                    }));
             });
         });
     }

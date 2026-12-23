@@ -13,6 +13,7 @@
     <ProjectReference Include="..\..\..\modules\com\channels\src\SufiChain.SufiPlatform.SufiCom.Channels.Telegram\SufiChain.SufiPlatform.SufiCom.Channels.Telegram.csproj" />
     <ProjectReference Include="..\..\..\modules\com\src\SufiChain.SufiPlatform.SufiCom.Application\SufiChain.SufiPlatform.SufiCom.Application.csproj" />
     <ProjectReference Include="..\..\..\modules\ai-hooshvare\src\SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain\SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.csproj" />
+    <ProjectReference Include="..\..\..\modules\ai-hooshvare\src\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.csproj" />
     <ProjectReference Include="..\..\..\modules\ai-hooshvare\src\SufiChain.SufiPlatform.SufiAI.Hooshvare.EntityFrameworkCore\SufiChain.SufiPlatform.SufiAI.Hooshvare.EntityFrameworkCore.csproj" />
     <ProjectReference Include="..\..\..\modules\ai\src\SufiChain.SufiPlatform.SufiAI.EntityFrameworkCore\SufiChain.SufiPlatform.SufiAI.EntityFrameworkCore.csproj" />
     <ProjectReference Include="..\..\..\modules\com\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.EntityFrameworkCore\SufiChain.SufiPlatform.SufiCom.Chat.EntityFrameworkCore.csproj" />

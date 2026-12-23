@@ -24,6 +24,15 @@ public class BotSessionsPageTests
         Assert.Contains("CreationTime", razor, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void Session_list_by_bot_is_capped()
+    {
+        var ef = Read("modules/com/chat-bot/src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.EntityFrameworkCore/Repositories/EfCoreBotSessionStateRepository.cs");
+        var mongo = Read("modules/com/chat-bot/src/SufiChain.SufiPlatform.SufiCom.Chat.Bot.MongoDB/Repositories/MongoBotSessionStateRepository.cs");
+        Assert.Contains("Take(ChatBotConsts.MaxSessionListCount)", ef, StringComparison.Ordinal);
+        Assert.Contains("Take(ChatBotConsts.MaxSessionListCount)", mongo, StringComparison.Ordinal);
+    }
+
     private static string Read(string relative)
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);

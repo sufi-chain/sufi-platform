@@ -130,6 +130,7 @@ public class ChatAssistantTranscriptWriter : IChatAssistantTranscriptWriter, ITr
                 throw new BusinessException(usageResult.LocalizationKey ?? ChatErrorCodes.UsageLimitExceeded);
             }
 
+            StripReservedMessageExtraProperties(input.ExtraProperties);
             var saved = await _messageManager.SaveAssistantTranscriptAsync(
                 input.SessionId,
                 input.Body,
@@ -165,6 +166,14 @@ public class ChatAssistantTranscriptWriter : IChatAssistantTranscriptWriter, ITr
         }
 
         throw new AbpAuthorizationException();
+    }
+
+    protected virtual void StripReservedMessageExtraProperties(ExtraPropertyDictionary extraProperties)
+    {
+        foreach (var key in extraProperties.Keys.Where(ChatMessageExtraPropertyKeys.IsReserved).ToList())
+        {
+            extraProperties.Remove(key);
+        }
     }
 
     /// <summary>

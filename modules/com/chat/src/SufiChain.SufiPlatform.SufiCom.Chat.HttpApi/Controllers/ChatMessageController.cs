@@ -18,14 +18,14 @@ public class ChatMessageController : ChatController, IChatMessageAppService
     }
 
     [HttpPost]
-    [Authorize(ChatPermissions.Messages.Send)]
+    [AllowAnonymous]
     public virtual Task<ChatMessageDto> SendAsync([FromBody] SendChatMessageInput input)
     {
         return _messageAppService.SendAsync(input);
     }
 
     [HttpGet]
-    [Authorize(ChatPermissions.Messages.Default)]
+    [Authorize]
     public virtual Task<PagedResultDto<ChatMessageDto>> GetListAsync([FromQuery] GetChatMessageListInput input)
     {
         return _messageAppService.GetListAsync(input);
@@ -39,7 +39,7 @@ public class ChatMessageController : ChatController, IChatMessageAppService
     }
 
     [HttpDelete("session/{sessionId}")]
-    [Authorize(ChatPermissions.Messages.Default)]
+    [Authorize]
     public virtual Task ClearSessionMessagesAsync(Guid sessionId)
     {
         return _messageAppService.ClearSessionMessagesAsync(sessionId);

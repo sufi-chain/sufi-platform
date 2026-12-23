@@ -17,9 +17,8 @@
 
 import { installKeyboardInset } from "./sufi-keyboard-inset.js";
 
-const MODULE_VERSION = "chat-message-timeline-v2";
+const MODULE_VERSION = "chat-message-timeline-v4";
 installKeyboardInset();
-console.info(`[chat-message-timeline] module loaded (version=${MODULE_VERSION})`);
 
 const stickState = new WeakMap();
 

@@ -25,7 +25,7 @@
     }
     else if (!string.IsNullOrEmpty(PreviewDocument))
     {
-        <div class="communication-template-preview-html" dir="ltr">
+        <div class="communication-template-preview-html" dir="@PreviewDirection">
             <iframe class="@GetPreviewFrameClass()"
                     sandbox=""
                     srcdoc="@PreviewDocument"

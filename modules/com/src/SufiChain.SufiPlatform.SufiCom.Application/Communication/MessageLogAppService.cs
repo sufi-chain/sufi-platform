@@ -45,12 +45,9 @@ public class MessageLogAppService : SufiApplicationService, IMessageLogAppServic
     [Authorize(SufiComPermissions.Admin.Logs.View)]
     public virtual async Task<PagedResultDto<MessageLogDto>> GetListAsync(GetMessageLogsInput input)
     {
-        var canViewAllTenants = await AuthorizationService
-            .IsGrantedAsync(SufiComPermissions.Admin.Logs.View);
-
-        var shouldDisableFilter = canViewAllTenants && (_currentTenant.Id == null || input.TenantId.HasValue);
-
-        if (shouldDisableFilter)
+        // Host operators may list every tenant, or one tenant when TenantId is set.
+        // A tenant caller stays inside the current tenant even if the input names another tenant.
+        if (_currentTenant.Id == null)
         {
             using (_dataFilter.Disable<IMultiTenant>())
             {

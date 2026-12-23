@@ -7,11 +7,11 @@ public static class TemplateBuiltinVariables
 {
     public static IReadOnlyList<TemplateBuiltinVariable> All { get; } = new[]
     {
-        new TemplateBuiltinVariable("TenantName", "Current tenant display name"),
-        new TemplateBuiltinVariable("TenantId", "Current tenant identifier"),
-        new TemplateBuiltinVariable("Culture", "Template render culture"),
-        new TemplateBuiltinVariable("Now", "Current local date/time"),
-        new TemplateBuiltinVariable("UtcNow", "Current UTC date/time")
+        new TemplateBuiltinVariable("TenantName", "TemplateBuiltin:TenantName"),
+        new TemplateBuiltinVariable("TenantId", "TemplateBuiltin:TenantId"),
+        new TemplateBuiltinVariable("Culture", "TemplateBuiltin:Culture"),
+        new TemplateBuiltinVariable("Now", "TemplateBuiltin:Now"),
+        new TemplateBuiltinVariable("UtcNow", "TemplateBuiltin:UtcNow")
     };
 }
 

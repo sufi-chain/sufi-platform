@@ -49,6 +49,7 @@ public class SufiComService : SufiApplicationService, ISufiComService
         _localizer = localizer;
     }
 
+    [RemoteService(false)]
     public virtual async Task<Guid> SendSmsAsync(SmsMessage message)
     {
         await CheckFeatureEnabledAsync(SufiComFeatures.Names.Sms);
@@ -129,6 +130,7 @@ public class SufiComService : SufiApplicationService, ISufiComService
         }
     }
 
+    [RemoteService(false)]
     public virtual async Task<Guid> SendVoiceCallAsync(VoiceCallMessage message)
     {
         await CheckFeatureEnabledAsync(SufiComFeatures.Names.Voice);
@@ -221,7 +223,7 @@ public class SufiComService : SufiApplicationService, ISufiComService
         var audit = await _auditRepository.FindAsync(messageId);
         if (audit == null)
         {
-            throw new BusinessException(SufiComDomainErrorCodes.TemplateNotFound)
+            throw new BusinessException(SufiComDomainErrorCodes.MessageNotFound)
                 .WithData("MessageId", messageId);
         }
 

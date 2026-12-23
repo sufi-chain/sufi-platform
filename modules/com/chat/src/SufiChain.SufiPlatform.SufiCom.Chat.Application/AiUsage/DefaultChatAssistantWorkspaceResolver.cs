@@ -1,6 +1,7 @@
 using SufiChain.SufiPlatform.SufiAI;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
 using SufiChain.SufiPlatform.SufiCom.Chat.Hooshvare;
+using Volo.Abp;
 using Volo.Abp.DependencyInjection;
 
 namespace SufiChain.SufiPlatform.SufiCom.Chat.AiUsage;
@@ -8,6 +9,7 @@ namespace SufiChain.SufiPlatform.SufiCom.Chat.AiUsage;
 /// <summary>
 /// Falls back to the tenant default workspace from Chat settings.
 /// </summary>
+[RemoteService(false)]
 public class DefaultChatAssistantWorkspaceResolver : IChatAssistantWorkspaceResolver, ITransientDependency
 {
     protected IHooshvareCatalogAppService HooshvareCatalogAppService { get; }

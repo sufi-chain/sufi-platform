@@ -57,6 +57,43 @@ public class InboundEmailProcessorWorkerPathTests
     }
 
     [Fact]
+    public async Task Processor_skips_mail_that_is_missing_message_id_or_sender()
+    {
+        var ingestor = new RecordingIngestor();
+        var client = new FakeInboundEmailClient(
+            new InboundEmailMessage
+            {
+                MessageId = string.Empty,
+                FromAddress = "visitor@example.com",
+                Subject = "Broken",
+                Body = "Hello"
+            },
+            new InboundEmailMessage
+            {
+                MessageId = "msg-003@example.com",
+                FromAddress = "visitor@example.com",
+                Subject = "Order question",
+                Body = "Hello"
+            });
+        var processor = new InboundEmailProcessor(
+            client,
+            ingestor,
+            new FixedThreadResolver("msg-003@example.com"));
+
+        await processor.ProcessAsync(InboundSettings(), tenantId: null);
+
+        ingestor.Inputs.ShouldHaveSingleItem().ExternalMessageId.ShouldBe("msg-003@example.com");
+    }
+
+    [Fact]
+    public void Pop3_deletes_from_the_end_so_unread_indexes_do_not_shift()
+    {
+        var source = File.ReadAllText(Find("MailKitChatInboundEmailClient.cs"));
+        source.ShouldContain("for (var index = client.Count - 1; index >= 0; index--)");
+        source.ShouldNotContain("for (var index = 0; index < client.Count; index++)");
+    }
+
+    [Fact]
     public void Processor_does_not_depend_on_the_permission_protected_app_service()
     {
         var parameterTypes = typeof(InboundEmailProcessor)
@@ -148,5 +185,20 @@ public class InboundEmailProcessorWorkerPathTests
             string? inReplyTo,
             string? references,
             CancellationToken cancellationToken = default) => Task.FromResult(_threadId);
+    }
+
+    private static string Find(string fileName)
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "modules", "com", "channels")))
+        {
+            dir = dir.Parent;
+        }
+
+        dir.ShouldNotBeNull();
+        return Directory.EnumerateFiles(
+            Path.Combine(dir!.FullName, "modules", "com", "channels", "src"),
+            fileName,
+            SearchOption.AllDirectories).Single();
     }
 }

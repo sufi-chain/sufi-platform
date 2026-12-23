@@ -93,7 +93,7 @@ public class InboxNotificationAppService : SufiApplicationService, IInboxNotific
         }
     }
 
-    [Authorize(SufiComPermissions.Inbox.Default)]
+    [Authorize(SufiComPermissions.Inbox.Delete)]
     public virtual async Task DeleteAsync(Guid id)
     {
         using (UserTenantScope())

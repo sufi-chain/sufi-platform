@@ -14,4 +14,20 @@ public static class ChatSessionExtraPropertyKeys
     public const string ConnectorParticipantAddress = "connector.participantAddress";
     public const string ConnectorParticipantName = "connector.participantName";
     public const string ConnectorConnectionId = "connector.connectionId";
+
+    public static bool IsReserved(string? key)
+    {
+        return key is AssistantWorkspaceId
+            or AssistantWorkspaceName
+            or AssistantId
+            or OrchestrationMode
+            or SessionOrigin
+            or ConnectorProvider
+            or ConnectorThreadRef
+            or ConnectorLastMessageRef
+            or ConnectorReplyToMessageRef
+            or ConnectorParticipantAddress
+            or ConnectorParticipantName
+            or ConnectorConnectionId;
+    }
 }

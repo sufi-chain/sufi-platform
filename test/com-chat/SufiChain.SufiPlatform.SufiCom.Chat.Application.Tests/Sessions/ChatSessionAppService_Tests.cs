@@ -288,15 +288,24 @@ public class ChatSessionAppService_Tests : ChatApplicationTestBase<SufiComChatAp
 
         using (CurrentUser.Change(ChatTestData.UserCId))
         {
+            await Should.ThrowAsync<Volo.Abp.Authorization.AbpAuthorizationException>(
+                () => _sessionAppService.JoinGroupSessionAsync(groupSessionId));
+        }
+
+        using (CurrentUser.Change(ChatTestData.UserBId))
+        {
+            await _sessionAppService.LeaveGroupSessionAsync(groupSessionId);
+
             var joined = await _sessionAppService.JoinGroupSessionAsync(groupSessionId);
 
-            joined.Participants.ShouldContain(participant => participant.UserId == ChatTestData.UserCId);
+            joined.Participants.ShouldContain(participant =>
+                participant.UserId == ChatTestData.UserBId && participant.LeftAt == null);
 
             await _sessionAppService.LeaveGroupSessionAsync(joined.Id);
 
             var refreshed = await _sessionAppService.GetAsync(joined.Id);
             refreshed.Participants
-                .Where(participant => participant.UserId == ChatTestData.UserCId)
+                .Where(participant => participant.UserId == ChatTestData.UserBId)
                 .ShouldAllBe(participant => participant.LeftAt.HasValue);
         }
     }

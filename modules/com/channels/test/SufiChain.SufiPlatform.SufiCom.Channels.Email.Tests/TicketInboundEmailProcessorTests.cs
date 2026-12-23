@@ -50,6 +50,42 @@ public class TicketInboundEmailProcessorTests
     }
 
     [Fact]
+    public async Task Process_skips_mail_that_is_missing_message_id_or_sender()
+    {
+        var intake = new RecordingTicketIntake();
+        var client = new FakeClient(
+            new InboundEmailMessage
+            {
+                MessageId = string.Empty,
+                FromAddress = "customer@example.com",
+                Subject = "Broken",
+                Body = "Please help"
+            },
+            new InboundEmailMessage
+            {
+                MessageId = "ticket-2@example.com",
+                FromAddress = "customer@example.com",
+                Subject = "Billing issue",
+                Body = "Please help"
+            });
+        var processor = new TicketInboundEmailProcessor(client, intake);
+
+        await processor.ProcessAsync(new TicketEmailConnectorRuntimeSettings
+        {
+            Enabled = true,
+            InboundEnabled = true,
+            InboundProtocol = InboundEmailProtocol.Imap,
+            InboundHost = "mail.example.com",
+            InboundPort = 993,
+            InboundUseSsl = true,
+            InboundUserName = "tickets@example.com",
+            InboundPassword = "secret"
+        });
+
+        intake.Messages.ShouldHaveSingleItem().MessageId.ShouldBe("ticket-2@example.com");
+    }
+
+    [Fact]
     public async Task Process_skips_when_inbound_is_not_configured()
     {
         var intake = new RecordingTicketIntake();

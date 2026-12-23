@@ -79,12 +79,12 @@ public class EfCoreInboxNotificationRepository :
                 GetCancellationToken(cancellationToken));
     }
 
-    public virtual async Task DeleteOldAsync(
+    public virtual async Task<int> DeleteOldAsync(
         DateTime olderThan,
         CancellationToken cancellationToken = default)
     {
         var dbSet = await GetDbSetAsync();
-        await dbSet
+        return await dbSet
             .Where(x => x.CreationTime < olderThan)
             .ExecuteDeleteAsync(GetCancellationToken(cancellationToken));
     }

@@ -1,6 +1,8 @@
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 using SufiChain.SufiBlazor.Contracts.Editors;
+using SufiChain.SufiPlatform.SufiCom.Localization;
 
 namespace SufiChain.SufiPlatform.SufiCom.Blazor.Toolbars;
 
@@ -20,7 +22,7 @@ public class TemplateEditorToolbarContributor : IEditorToolbarContributor
             Group = "custom",
             Order = 10,
             Icon = "{{ }}",
-            Tooltip = "Variables",
+            Tooltip = context.ServiceProvider.GetRequiredService<IStringLocalizer<SufiComResource>>()["Variables"],
             IsVisible = _ => context.ServiceProvider.GetService<MarkEditorToolbarActionService>()?.CanUseVariables == true,
             OnClickAsync = async actionContext =>
             {

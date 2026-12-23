@@ -172,7 +172,7 @@ public class ChatComposerJsInterop : IAsyncDisposable
     // panel route such as /panel/chat requests /panel/_content/... and the module 404s.
     // The unhashed path is what MapStaticAssets still serves. Bump the query when the file changes.
     public const string ModuleUrl =
-        "/_content/SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public/js/chat-composer.js?v=chat-composer-v2";
+        "/_content/SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public/js/chat-composer.js?v=chat-composer-v3";
 
     private async Task<IJSObjectReference?> TryEnsureModuleAsync()
     {

@@ -90,7 +90,7 @@ public static class ChatDbContextModelCreatingExtensions
             b.Property(x => x.Question).IsRequired().HasMaxLength(ChatConsts.MaxQuestionCardQuestionLength);
             b.Property(x => x.AnswerText).HasMaxLength(ChatConsts.MaxQuestionCardAnswerLength);
             b.Property(x => x.SelectedReplyValue).HasMaxLength(ChatConsts.MaxQuestionCardReplyValueLength);
-            b.HasIndex(x => new { x.TenantId, x.MessageId }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.MessageId }).IsUnique().HasFilter("[IsDeleted] = 0");
             b.HasIndex(x => new { x.TenantId, x.SessionId, x.CreationTime });
             b.HasMany(x => x.Replies).WithOne().HasForeignKey(x => x.QuestionCardId).IsRequired().OnDelete(DeleteBehavior.Cascade);
             b.Navigation(x => x.Replies).AutoInclude();
@@ -191,8 +191,8 @@ public static class ChatDbContextModelCreatingExtensions
     private static string AssistantOperationIndexFilter(string? databaseProvider)
     {
         return databaseProvider?.Contains("Sqlite", StringComparison.OrdinalIgnoreCase) == true
-            ? "\"AssistantOperationId\" IS NOT NULL"
-            : "[AssistantOperationId] IS NOT NULL";
+            ? "\"AssistantOperationId\" IS NOT NULL AND \"IsDeleted\" = 0"
+            : "[AssistantOperationId] IS NOT NULL AND [IsDeleted] = 0";
     }
 
     /// <summary>

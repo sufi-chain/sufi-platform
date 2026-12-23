@@ -19,14 +19,14 @@ public class ChatSessionController : ChatController, IChatSessionAppService
     }
 
     [HttpPost]
-    [Authorize(ChatPermissions.Sessions.Create)]
+    [AllowAnonymous]
     public virtual Task<ChatSessionDto> CreateAsync([FromBody] CreateChatSessionInput input)
     {
         return _sessionAppService.CreateAsync(input);
     }
 
     [HttpGet("{id}")]
-    [Authorize(ChatPermissions.Sessions.Default)]
+    [Authorize]
     public virtual Task<ChatSessionDto> GetAsync(Guid id)
     {
         return _sessionAppService.GetAsync(id);
@@ -98,7 +98,7 @@ public class ChatSessionController : ChatController, IChatSessionAppService
     }
 
     [HttpPost("{sessionId}/participants")]
-    [Authorize(ChatPermissions.Sessions.Default)]
+    [Authorize]
     public virtual Task AddParticipantAsync(Guid sessionId, [FromBody] AddChatParticipantInput input)
     {
         return _sessionAppService.AddParticipantAsync(sessionId, input);
@@ -112,35 +112,35 @@ public class ChatSessionController : ChatController, IChatSessionAppService
     }
 
     [HttpGet("my")]
-    [Authorize(ChatPermissions.Sessions.Default)]
+    [Authorize(ChatPermissions.Inbox.User)]
     public virtual Task<PagedResultDto<ChatSessionListDto>> GetMySessionsAsync([FromQuery] GetMyChatSessionsInput input)
     {
         return _sessionAppService.GetMySessionsAsync(input);
     }
 
     [HttpPost("direct")]
-    [Authorize(ChatPermissions.Sessions.Create)]
+    [Authorize(ChatPermissions.Inbox.User)]
     public virtual Task<ChatSessionDto> GetOrCreateDirectSessionAsync([FromBody] GetOrCreateDirectSessionInput input)
     {
         return _sessionAppService.GetOrCreateDirectSessionAsync(input);
     }
 
     [HttpPost("groups")]
-    [Authorize(ChatPermissions.Sessions.Create)]
+    [Authorize(ChatPermissions.Inbox.User)]
     public virtual Task<ChatSessionDto> CreateGroupSessionAsync([FromBody] CreateGroupChatSessionInput input)
     {
         return _sessionAppService.CreateGroupSessionAsync(input);
     }
 
     [HttpPost("{sessionId}/join")]
-    [Authorize(ChatPermissions.Sessions.Default)]
+    [Authorize(ChatPermissions.Inbox.User)]
     public virtual Task<ChatSessionDto> JoinGroupSessionAsync(Guid sessionId)
     {
         return _sessionAppService.JoinGroupSessionAsync(sessionId);
     }
 
     [HttpPost("{sessionId}/leave")]
-    [Authorize(ChatPermissions.Sessions.Default)]
+    [Authorize(ChatPermissions.Inbox.User)]
     public virtual Task LeaveGroupSessionAsync(Guid sessionId)
     {
         return _sessionAppService.LeaveGroupSessionAsync(sessionId);

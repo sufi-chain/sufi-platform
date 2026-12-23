@@ -263,7 +263,7 @@ public class MessageTemplateAppService : SufiApplicationService, IMessageTemplat
             var contentFormat = TemplateContentAnalyzer.DetectFormat(contentSource, channel);
             if (contentFormat == TemplateContentFormat.Html)
             {
-                renderedContent = TemplateHtmlDirectionHelper.EnsureLtrDocumentShell(renderedContent, culture);
+                renderedContent = TemplateHtmlDirectionHelper.EnsureDocumentShell(renderedContent, culture);
             }
 
             var documentedMissing = template == null
@@ -375,6 +375,11 @@ public class MessageTemplateAppService : SufiApplicationService, IMessageTemplat
             throw new BusinessException(SufiComDomainErrorCodes.TemplateNotFound)
                 .WithData("TemplateKey", templateKey)
                 .WithData("Culture", culture);
+        }
+
+        if (tenantTemplate.IsSystem)
+        {
+            return;
         }
         
         // Delete tenant's custom template to fall back to system default

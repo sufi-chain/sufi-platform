@@ -1,4 +1,5 @@
 using MongoDB.Driver.Linq;
+using SufiChain.SufiPlatform.SufiCom.Chat.Bot;
 using SufiChain.SufiPlatform.SufiCom.Chat.Bot.MongoDB;
 using SufiChain.SufiPlatform.SufiCom.Chat.Bot.Sessions;
 using Volo.Abp.Domain.Repositories.MongoDB;
@@ -25,6 +26,7 @@ public class MongoBotSessionStateRepository
         return await (await GetQueryableAsync())
             .Where(session => session.BotDefinitionId == botDefinitionId)
             .OrderByDescending(session => session.CreationTime)
+            .Take(ChatBotConsts.MaxSessionListCount)
             .ToListAsync(GetCancellationToken(cancellationToken));
     }
 }

@@ -1,3 +1,5 @@
+using System;
+
 namespace SufiChain.SufiPlatform.SufiCom.Chat.Messages;
 
 public static class ChatMessageExtraPropertyKeys
@@ -21,4 +23,24 @@ public static class ChatMessageExtraPropertyKeys
     /// Operator composer retry token. The same id is one send, even when the hub echo never arrived.
     /// </summary>
     public const string ClientMessageId = "message.clientId";
+
+    public static bool IsReserved(string? key)
+    {
+        if (string.IsNullOrWhiteSpace(key))
+        {
+            return false;
+        }
+
+        return key is ContentKind
+            or Location
+            or Voice
+            or QuestionCard
+            or ConnectorProvider
+            or ConnectorMessageRef
+            or ConnectorReplyToMessageRef
+            or ConnectorConnectionId
+            or EphemeralNotice
+            or ClientMessageId
+            || key.StartsWith("chat.assistantEffect.", StringComparison.Ordinal);
+    }
 }

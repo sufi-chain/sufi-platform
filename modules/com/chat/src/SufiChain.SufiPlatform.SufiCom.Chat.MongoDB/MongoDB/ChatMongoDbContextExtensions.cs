@@ -33,7 +33,13 @@ public static class ChatMongoDbContextExtensions
             {
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("MessageId"),
-                    new CreateIndexOptions { Name = "UX_ComChat_QuestionCard_Tenant_Message", Unique = true, Background = true }));
+                    new CreateIndexOptions<BsonDocument>
+                    {
+                        Name = "UX_ComChat_QuestionCard_Tenant_Message",
+                        Unique = true,
+                        Background = true,
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                    }));
             });
         });
 

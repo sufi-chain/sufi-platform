@@ -91,14 +91,15 @@ public class ChannelMessageAuditCleanupWorker : AsyncPeriodicBackgroundWorkerBas
 
         var cutoff = clock.Now.AddDays(-retentionDays);
         var deletedAudits = await auditRepository.DeleteOlderThanAsync(cutoff);
-        await inboxRepository.DeleteOldAsync(cutoff);
+        var deletedInbox = await inboxRepository.DeleteOldAsync(cutoff);
 
         Logger.LogDebug(
-            "Tenant {TenantId}: deleted {DeletedAudits} audit rows older than {Cutoff}.",
+            "Tenant {TenantId}: deleted {DeletedAudits} audit rows and {DeletedInbox} inbox rows older than {Cutoff}.",
             serviceProvider.GetRequiredService<ICurrentTenant>().Id,
             deletedAudits,
+            deletedInbox,
             cutoff);
 
-        return (deletedAudits, 0);
+        return (deletedAudits, deletedInbox);
     }
 }

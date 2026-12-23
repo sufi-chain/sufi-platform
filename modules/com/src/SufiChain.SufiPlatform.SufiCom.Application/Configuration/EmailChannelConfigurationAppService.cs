@@ -179,7 +179,7 @@ public class EmailChannelConfigurationAppService : SufiApplicationService, IEmai
             {
                 Success = false,
                 Message = Localizer[failureLocalizationKey],
-                Details = exception.Message,
+                Details = Localizer[failureLocalizationKey],
                 TestedAt = Clock.Now
             };
         }

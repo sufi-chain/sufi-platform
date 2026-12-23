@@ -67,7 +67,7 @@ public class MessageTemplateManager : DomainService
         
         if (!string.IsNullOrWhiteSpace(description))
         {
-            template.Description = description;
+            template.SetDescription(description);
         }
         
         _logger.LogInformation(
@@ -92,7 +92,7 @@ public class MessageTemplateManager : DomainService
         
         if (description != null)
         {
-            template.Description = description;
+            template.SetDescription(description);
         }
         
         template.MarkAsCustom();
@@ -111,6 +111,12 @@ public class MessageTemplateManager : DomainService
     public virtual async Task DeleteTemplateAsync(MessageTemplate template)
     {
         Check.NotNull(template, nameof(template));
+
+        if (template.IsSystem)
+        {
+            throw new BusinessException(SufiComDomainErrorCodes.SystemTemplateCannotBeModified)
+                .WithData("TemplateKey", template.TemplateKey);
+        }
         
         _logger.LogInformation(
             "Deleting template: Id={TemplateId}, Key={TemplateKey}, IsSystem={IsSystem}",
@@ -159,16 +165,14 @@ public class MessageTemplateManager : DomainService
     {
         if (string.IsNullOrWhiteSpace(templateKey))
         {
-            throw new BusinessException(SufiComDomainErrorCodes.InvalidTemplateKey)
-                .WithData("Reason", "Template key cannot be empty");
+            throw new BusinessException(SufiComDomainErrorCodes.InvalidTemplateKey);
         }
         
         // Basic validation: no invalid characters
         if (templateKey.Contains(" ") || templateKey.Contains("\t") || templateKey.Contains("\n"))
         {
             throw new BusinessException(SufiComDomainErrorCodes.InvalidTemplateKey)
-                .WithData("TemplateKey", templateKey)
-                .WithData("Reason", "Template key cannot contain whitespace");
+                .WithData("TemplateKey", templateKey);
         }
         
         return Task.CompletedTask;

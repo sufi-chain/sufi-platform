@@ -67,7 +67,8 @@ public partial class MessageLogs : SufiComComponentBase
 
     private async Task SetPermissionsAsync()
     {
-        _canViewAllTenants = await AuthorizationService.IsGrantedAsync(SufiComPermissions.Admin.Logs.View);
+        _canViewAllTenants = CurrentTenant.Id == null
+            && await AuthorizationService.IsGrantedAsync(SufiComPermissions.Admin.Logs.View);
         _canViewDetails = await AuthorizationService.IsGrantedAsync(SufiComPermissions.Admin.Logs.ViewDetails)
             || await AuthorizationService.IsGrantedAsync(SufiComPermissions.Logs.ViewDetails);
     }

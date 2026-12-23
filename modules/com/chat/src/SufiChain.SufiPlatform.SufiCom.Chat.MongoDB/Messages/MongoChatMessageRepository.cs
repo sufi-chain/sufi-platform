@@ -18,25 +18,25 @@ public class MongoChatMessageRepository : MongoDbRepository<ChatMongoDbContext, 
         string externalMessageId,
         CancellationToken cancellationToken = default)
     {
-        var messages = await (await GetQueryableAsync())
-            .Where(x => x.SessionId == sessionId)
-            .OrderByDescending(x => x.CreationTime)
-            .ThenByDescending(x => x.Id)
-            .ToListAsync(GetCancellationToken(cancellationToken));
-
-        return messages.FirstOrDefault(message =>
-        {
-            var metadata = message.GetConnectorMetadata();
-            return metadata != null
-                && string.Equals(
-                    metadata.ConnectorName,
-                    connectorName,
-                    StringComparison.OrdinalIgnoreCase)
-                && string.Equals(
-                    metadata.ExternalMessageId,
-                    externalMessageId,
-                    StringComparison.Ordinal);
-        });
+        return await FindFirstMatchAsync(
+            (await GetQueryableAsync())
+                .Where(x => x.SessionId == sessionId)
+                .OrderByDescending(x => x.CreationTime)
+                .ThenByDescending(x => x.Id),
+            message =>
+            {
+                var metadata = message.GetConnectorMetadata();
+                return metadata != null
+                    && string.Equals(
+                        metadata.ConnectorName,
+                        connectorName,
+                        StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(
+                        metadata.ExternalMessageId,
+                        externalMessageId,
+                        StringComparison.Ordinal);
+            },
+            cancellationToken);
     }
 
     public virtual async Task<List<ChatMessage>> GetListBySessionAsync(
@@ -90,5 +90,47 @@ public class MongoChatMessageRepository : MongoDbRepository<ChatMongoDbContext, 
             .OrderBy(x => x.AssistantPartIndex)
             .ThenBy(x => x.Id)
             .ToListAsync(GetCancellationToken(cancellationToken));
+    }
+
+    public virtual async Task<bool> HasAssistantReplyAfterAsync(
+        Guid sessionId,
+        DateTime sentAt,
+        CancellationToken cancellationToken = default)
+    {
+        return await (await GetQueryableAsync())
+            .AnyAsync(
+                x => x.SessionId == sessionId
+                     && !x.IsInternal
+                     && x.SenderKind == ChatMessageSenderKind.Assistant
+                     && x.CreationTime >= sentAt,
+                GetCancellationToken(cancellationToken));
+    }
+
+    private async Task<ChatMessage?> FindFirstMatchAsync(
+        IQueryable<ChatMessage> query,
+        Func<ChatMessage, bool> match,
+        CancellationToken cancellationToken)
+    {
+        const int pageSize = 200;
+        var skip = 0;
+        while (true)
+        {
+            var page = await query
+                .Skip(skip)
+                .Take(pageSize)
+                .ToListAsync(GetCancellationToken(cancellationToken));
+            var found = page.FirstOrDefault(match);
+            if (found != null)
+            {
+                return found;
+            }
+
+            if (page.Count < pageSize)
+            {
+                return null;
+            }
+
+            skip += pageSize;
+        }
     }
 }

@@ -79,7 +79,7 @@ public partial class Inbox : SufiComComponentBase
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
-        _canDelete = await AuthorizationService.IsGrantedAsync(SufiComPermissions.Inbox.Default);
+        _canDelete = await AuthorizationService.IsGrantedAsync(SufiComPermissions.Inbox.Delete);
         await RefreshAsync();
     }
 

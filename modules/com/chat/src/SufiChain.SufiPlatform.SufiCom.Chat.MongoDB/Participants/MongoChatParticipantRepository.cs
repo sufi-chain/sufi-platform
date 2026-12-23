@@ -28,6 +28,11 @@ public class MongoChatParticipantRepository : MongoDbRepository<ChatMongoDbConte
         string? anonymousVisitorId = null,
         CancellationToken cancellationToken = default)
     {
+        if (!userId.HasValue && anonymousVisitorId.IsNullOrWhiteSpace())
+        {
+            return false;
+        }
+
         return await (await GetQueryableAsync())
             .Where(x => x.SessionId == sessionId && x.LeftAt == null)
             .WhereIf(userId.HasValue, x => x.UserId == userId)

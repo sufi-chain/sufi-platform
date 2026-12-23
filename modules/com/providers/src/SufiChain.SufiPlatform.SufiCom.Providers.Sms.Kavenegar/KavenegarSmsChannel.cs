@@ -281,7 +281,7 @@ public class KavenegarSmsChannel : ISmsOtpChannel, ITransientDependency
             {
                 return CreateUnhealthyResult(
                     startTime,
-                    "Kavenegar provider is not configured");
+                    "Communication:ProviderNotConfigured");
             }
 
             // Simple health check: get account info
@@ -292,10 +292,10 @@ public class KavenegarSmsChannel : ISmsOtpChannel, ITransientDependency
             
             return new ProviderHealthCheckResult
             {
-                IsHealthy = otpError == null,
+                IsHealthy = true,
                 Message = otpError == null
-                    ? $"Kavenegar API healthy. Remaining credit: {accountInfo.RemainCredit}"
-                    : $"Kavenegar API reachable, but the OTP template is not configured. Remaining credit: {accountInfo.RemainCredit}",
+                    ? OtpFailureMessages.Format("Communication:KavenegarApiHealthy", accountInfo.RemainCredit)
+                    : OtpFailureMessages.Format("Communication:KavenegarOtpTemplateMissing", accountInfo.RemainCredit),
                 ResponseTimeMs = responseTime,
                 CheckedAt = DateTime.UtcNow,
                 AdditionalData = $"Expiry: {accountInfo.Expiredate}"

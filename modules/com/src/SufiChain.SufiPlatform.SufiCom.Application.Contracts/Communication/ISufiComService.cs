@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using SufiChain.SufiPlatform.Application.Services;
+using Volo.Abp;
 
 namespace SufiChain.SufiPlatform.SufiCom.Communication;
 
@@ -16,6 +17,7 @@ public interface ISufiComService :  IApplicationService
     /// </summary>
     /// <param name="message">Generic SMS message object</param>
     /// <returns>Message ID for tracking</returns>
+    [RemoteService(false)]
     Task<Guid> SendSmsAsync(SmsMessage message);
     
     /// <summary>
@@ -23,6 +25,7 @@ public interface ISufiComService :  IApplicationService
     /// </summary>
     /// <param name="message">Generic voice call message object</param>
     /// <returns>Message ID for tracking</returns>
+    [RemoteService(false)]
     Task<Guid> SendVoiceCallAsync(VoiceCallMessage message);
     
     /// <summary>

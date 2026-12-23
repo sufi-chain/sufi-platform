@@ -28,6 +28,11 @@ public class EfCoreChatParticipantRepository : EfCoreRepository<ISufiComChatDbCo
         string? anonymousVisitorId = null,
         CancellationToken cancellationToken = default)
     {
+        if (!userId.HasValue && anonymousVisitorId.IsNullOrWhiteSpace())
+        {
+            return false;
+        }
+
         return await (await GetDbSetAsync())
             .Where(x => x.SessionId == sessionId && x.LeftAt == null)
             .WhereIf(userId.HasValue, x => x.UserId == userId)

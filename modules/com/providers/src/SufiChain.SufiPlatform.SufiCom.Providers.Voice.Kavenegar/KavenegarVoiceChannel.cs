@@ -260,7 +260,7 @@ public class KavenegarVoiceChannel : IVoiceOtpChannel, ITransientDependency
             return new ProviderHealthCheckResult
             {
                 IsHealthy = false,
-                Message = "Provider not configured",
+                Message = "Communication:ProviderNotConfigured",
                 CheckedAt = DateTime.UtcNow
             };
         }
@@ -275,10 +275,10 @@ public class KavenegarVoiceChannel : IVoiceOtpChannel, ITransientDependency
 
             return new ProviderHealthCheckResult
             {
-                IsHealthy = otpError == null,
+                IsHealthy = true,
                 Message = otpError == null
-                    ? $"Kavenegar Voice API healthy. Remaining credit: {accountInfo.RemainCredit}"
-                    : $"Kavenegar Voice API reachable, but the OTP template is not configured. Remaining credit: {accountInfo.RemainCredit}",
+                    ? OtpFailureMessages.Format("Communication:KavenegarVoiceApiHealthy", accountInfo.RemainCredit)
+                    : OtpFailureMessages.Format("Communication:KavenegarVoiceOtpTemplateMissing", accountInfo.RemainCredit),
                 ResponseTimeMs = responseTime,
                 CheckedAt = DateTime.UtcNow,
                 AdditionalData = $"Expiry: {accountInfo.Expiredate}"
@@ -293,7 +293,7 @@ public class KavenegarVoiceChannel : IVoiceOtpChannel, ITransientDependency
             return new ProviderHealthCheckResult
             {
                 IsHealthy = false,
-                Message = "Kavenegar health check failed.",
+                Message = OtpFailureMessages.RequestFailed,
                 ResponseTimeMs = responseTime,
                 CheckedAt = DateTime.UtcNow
             };

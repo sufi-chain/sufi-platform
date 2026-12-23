@@ -115,17 +115,10 @@ public class ChatAssistantReplyWatchdog : ITransientDependency
         Guid? tenantId,
         CancellationToken cancellationToken)
     {
-        var messages = await _messageRepository.GetListBySessionAsync(
+        var answered = await _messageRepository.HasAssistantReplyAfterAsync(
             sessionId,
-            includeInternal: false,
-            skipCount: 0,
-            maxResultCount: 50,
-            cancellationToken: cancellationToken);
-
-        var answered = messages.Any(item =>
-            item.Id != userMessageId &&
-            item.SenderKind == ChatMessageSenderKind.Assistant &&
-            item.CreationTime >= sentAt);
+            sentAt,
+            cancellationToken);
 
         if (!answered)
         {

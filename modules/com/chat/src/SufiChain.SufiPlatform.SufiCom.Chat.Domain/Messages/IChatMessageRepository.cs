@@ -46,4 +46,12 @@ public interface IChatMessageRepository : IRepository<ChatMessage, Guid>
     Task<List<ChatMessage>> GetListByAssistantOperationAsync(
         Guid operationId,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// True when the session already has an assistant reply at or after <paramref name="sentAt"/>.
+    /// </summary>
+    Task<bool> HasAssistantReplyAfterAsync(
+        Guid sessionId,
+        DateTime sentAt,
+        CancellationToken cancellationToken = default);
 }

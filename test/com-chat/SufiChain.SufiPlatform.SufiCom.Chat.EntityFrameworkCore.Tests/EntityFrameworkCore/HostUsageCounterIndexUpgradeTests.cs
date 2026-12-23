@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using Microsoft.Data.Sqlite;
 using SufiChain.SufiPlatform.SufiCom.Chat.Usage;
 using Shouldly;
@@ -7,8 +8,8 @@ using Xunit;
 namespace SufiChain.SufiPlatform.SufiCom.Chat.EntityFrameworkCore;
 
 /// <summary>
-/// sufi-chain#551: an existing database can already contain duplicate host usage rows.
-/// The migration has to collapse them before the unique index is created.
+/// sufi-chain#551: host usage rows stay unique on (CounterKey, Period, PeriodStart).
+/// v0.1.0 ships one Initial ComChat migration; the helper SQL still collapses duplicates.
 /// </summary>
 public class HostUsageCounterIndexUpgradeTests
 {
@@ -64,21 +65,39 @@ public class HostUsageCounterIndexUpgradeTests
     }
 
     [Fact]
-    public void The_migration_reconciles_before_it_creates_the_index()
+    public void Initial_com_chat_creates_the_host_usage_unique_index()
     {
-        var migration = ReadMigration();
-        var sqlAt = migration.IndexOf("migrationBuilder.Sql(", StringComparison.Ordinal);
-        var indexAt = migration.IndexOf("migrationBuilder.CreateIndex(", StringComparison.Ordinal);
-        sqlAt.ShouldBeGreaterThan(-1);
-        indexAt.ShouldBeGreaterThan(sqlAt);
-        migration.ShouldContain("HostUsageCounterIndexMigration.ReconcileSql");
+        var comChatDir = FindComChatMigrations();
+        var migrationFiles = Directory.GetFiles(comChatDir, "*.cs")
+            .Select(Path.GetFileName)
+            .Where(name => name != null && !name.EndsWith(".Designer.cs", StringComparison.Ordinal))
+            .OrderBy(name => name, StringComparer.Ordinal)
+            .ToArray();
+        migrationFiles.ShouldBe(new[]
+        {
+            "20261221222310_InitialComChat.cs",
+            "SufiComChatDbContextModelSnapshot.cs"
+        });
+
+        var initial = File.ReadAllText(Path.Combine(comChatDir, "20261221222310_InitialComChat.cs"));
+        initial.ShouldContain("class InitialComChat");
+        initial.ShouldContain("IX_SufiCom.Chat.UsageDailyAggregates_HostCounter");
+        initial.ShouldContain("[TenantId] IS NULL");
+        initial.ShouldNotContain("HostUsageCounterIndexMigration.ReconcileSql");
+        initial.ShouldNotContain("AddHostChatUsageCounterUniqueIndex");
+
+        var designer = File.ReadAllText(Path.Combine(comChatDir, "20261221222310_InitialComChat.Designer.cs"));
+        designer.ShouldContain("[Migration(\"20261221222310_InitialComChat\")]");
+        designer.ShouldContain("[TenantId] IS NULL");
+
+        File.Exists(Path.Combine(comChatDir, "20261107160000_AddHostChatUsageCounterUniqueIndex.cs")).ShouldBeFalse();
         HostUsageCounterIndexMigration.ReconcileSql("Microsoft.EntityFrameworkCore.SqlServer")
             .ShouldContain("DELETE");
         HostUsageCounterIndexMigration.Filter("Microsoft.EntityFrameworkCore.SqlServer")
             .ShouldBe("[TenantId] IS NULL");
     }
 
-    private static string ReadMigration()
+    private static string FindComChatMigrations()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir != null)
@@ -90,17 +109,16 @@ public class HostUsageCounterIndexUpgradeTests
                 "src",
                 "SufiChane.SufiPlatform.EntityFrameworkCore",
                 "Migrations",
-                "ComChat",
-                "20261107160000_AddHostChatUsageCounterUniqueIndex.cs");
-            if (File.Exists(path))
+                "ComChat");
+            if (Directory.Exists(path))
             {
-                return File.ReadAllText(path);
+                return path;
             }
 
             dir = dir.Parent;
         }
 
-        throw new FileNotFoundException("Host usage index migration was not found above " + AppContext.BaseDirectory);
+        throw new DirectoryNotFoundException("ComChat Initial migrations were not found above " + AppContext.BaseDirectory);
     }
 
     private static async Task ExecuteAsync(SqliteConnection connection, string sql)

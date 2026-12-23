@@ -507,9 +507,9 @@ public partial class NotificationComposer : SufiComComponentBase
         };
     }
 
-    private static string ChannelLabel(NotificationChannels channel)
+    private string ChannelLabel(NotificationChannels channel)
     {
-        return channel == NotificationChannels.Sms ? "SMS" : channel.ToString();
+        return channel == NotificationChannels.Sms ? L["Channel.Sms"].Value : L[$"Channel.{channel}"].Value;
     }
 
     private NotificationAudienceGapCount AudienceGaps()

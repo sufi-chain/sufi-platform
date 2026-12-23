@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Authorization;
 using SufiChain.SufiPlatform.Application.Dtos;
 using SufiChain.SufiPlatform.Application.Services;
 using SufiChain.SufiPlatform.SufiCom.Chat.ETOs;
@@ -6,6 +7,7 @@ using SufiChain.SufiPlatform.SufiCom.Chat.Integration;
 using SufiChain.SufiPlatform.SufiCom.Chat.Mapping;
 using SufiChain.SufiPlatform.SufiCom.Chat.Messages;
 using SufiChain.SufiPlatform.SufiCom.Chat.Participants;
+using SufiChain.SufiPlatform.SufiCom.Chat.Permissions;
 using SufiChain.SufiPlatform.SufiCom.Chat.Realtime;
 using SufiChain.SufiPlatform.SufiCom.Chat.Sessions;
 using Volo.Abp;
@@ -190,7 +192,7 @@ public class ChatIntegrationService : SufiApplicationService, IChatIntegrationSe
             input.ExternalOrchestration,
             input.SkipCount,
             input.MaxResultCount);
-        var totalCount = await SessionRepository.GetSessionsOwnedByUserAsync(
+        var totalCount = await SessionRepository.CountSessionsOwnedByUserAsync(
             CurrentTenant.Id,
             CurrentUser.Id.Value,
             input.Status,
@@ -198,9 +200,7 @@ public class ChatIntegrationService : SufiApplicationService, IChatIntegrationSe
             input.AccessMode,
             input.AssistantId,
             input.Origin,
-            input.ExternalOrchestration,
-            skipCount: 0,
-            maxResultCount: int.MaxValue);
+            input.ExternalOrchestration);
 
         var items = new List<ChatSessionListDto>();
         foreach (var session in sessions)
@@ -209,13 +209,14 @@ public class ChatIntegrationService : SufiApplicationService, IChatIntegrationSe
             items.Add(await SessionDtoEnricher.EnrichListItemAsync(session, participants));
         }
 
-        return new PagedResultDto<ChatSessionListDto>(totalCount.Count, items);
+        return new PagedResultDto<ChatSessionListDto>(totalCount, items);
     }
 
     public virtual async Task<ChatSessionDto> UpdateSessionTitleAsync(
         Guid sessionId,
         UpdateChatSessionTitleInput input)
     {
+        await SessionAppService.GetAsync(sessionId);
         var session = await SessionRepository.GetAsync(sessionId);
         return await UpdateTitleCoreAsync(session, input.Title);
     }
@@ -315,10 +316,12 @@ public class ChatIntegrationService : SufiApplicationService, IChatIntegrationSe
     public virtual async Task<PagedResultDto<ChatMessageDto>> GetOwnedMessagesAsync(GetChatMessageListInput input)
     {
         await GetCurrentUserOwnedSessionAsync(input.SessionId);
-        var totalCount = await MessageRepository.GetCountBySessionAsync(input.SessionId, input.IncludeInternal);
+        var includeInternal = input.IncludeInternal &&
+            await AuthorizationService.IsGrantedAsync(ChatPermissions.Messages.ViewInternal);
+        var totalCount = await MessageRepository.GetCountBySessionAsync(input.SessionId, includeInternal);
         var messages = await MessageRepository.GetListBySessionAsync(
             input.SessionId,
-            input.IncludeInternal,
+            includeInternal,
             input.SkipCount,
             input.MaxResultCount);
 
@@ -369,6 +372,7 @@ public class ChatIntegrationService : SufiApplicationService, IChatIntegrationSe
         ChatMessageSenderKind senderKind,
         Guid? senderUserId)
     {
+        StripReservedMessageExtraProperties(input.ExtraProperties);
         var message = await MessageManager.SendAsync(
             session,
             input.Body,
@@ -397,6 +401,14 @@ public class ChatIntegrationService : SufiApplicationService, IChatIntegrationSe
         await RealtimeNotifier.NotifyMessageSentAsync(messageDto);
         await RealtimeNotifier.NotifySessionUpdatedAsync(await MapSessionAsync(session));
         return message.Id;
+    }
+
+    protected virtual void StripReservedMessageExtraProperties(ExtraPropertyDictionary extraProperties)
+    {
+        foreach (var key in extraProperties.Keys.Where(ChatMessageExtraPropertyKeys.IsReserved).ToList())
+        {
+            extraProperties.Remove(key);
+        }
     }
 
     protected virtual async Task<ChatSessionDto> MapSessionAsync(ChatSession session)

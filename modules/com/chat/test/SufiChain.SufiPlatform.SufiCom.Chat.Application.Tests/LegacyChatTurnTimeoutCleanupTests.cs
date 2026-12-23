@@ -48,18 +48,32 @@ public class LegacyChatTurnTimeoutCleanupTests
     }
 
     [Fact]
-    public void Migration_runs_the_cleanup_once_and_does_not_restore_the_90()
+    public void Initial_core_is_the_only_core_migration_and_does_not_restore_the_90()
     {
-        var migration = ReadMigration();
-        migration.ShouldContain("LegacyChatTurnTimeoutCleanup.Sql");
-        migration.ShouldContain("[Migration(\"20261119183000_ClearLegacyChatTurnTimeout90\")]");
-        migration.ShouldContain("SufiPlatformDbContext");
+        var coreDir = FindCoreMigrationsDirectory();
+        var migrationFiles = Directory.GetFiles(coreDir, "*.cs")
+            .Select(Path.GetFileName)
+            .Where(name => name != null && !name.EndsWith(".Designer.cs", StringComparison.Ordinal))
+            .OrderBy(name => name, StringComparer.Ordinal)
+            .ToArray();
 
-        var downAt = migration.IndexOf("void Down(", StringComparison.Ordinal);
-        downAt.ShouldBeGreaterThan(-1);
-        var down = migration[downAt..];
-        down.ShouldNotContain("migrationBuilder.Sql");
-        down.ShouldNotContain("INSERT");
+        migrationFiles.ShouldBe(new[]
+        {
+            "20261222140634_InitialCore.cs",
+            "SufiPlatformDbContextModelSnapshot.cs"
+        });
+
+        var initial = File.ReadAllText(Path.Combine(coreDir, "20261222140634_InitialCore.cs"));
+        initial.ShouldContain("class InitialCore");
+        initial.ShouldNotContain("ClearLegacyChatTurnTimeout90");
+        initial.ShouldNotContain("Chat.Ai.TurnTimeoutSeconds");
+        initial.ShouldNotContain("INSERT");
+
+        var designer = File.ReadAllText(Path.Combine(coreDir, "20261222140634_InitialCore.Designer.cs"));
+        designer.ShouldContain("[Migration(\"20261222140634_InitialCore\")]");
+        designer.ShouldContain("SufiPlatformDbContext");
+
+        File.Exists(Path.Combine(coreDir, "20261119183000_ClearLegacyChatTurnTimeout90.cs")).ShouldBeFalse();
 
         var sql = LegacyChatTurnTimeoutCleanup.Sql("Microsoft.EntityFrameworkCore.SqlServer");
         sql.ShouldContain("[SufiSettings.Settings]");
@@ -69,7 +83,7 @@ public class LegacyChatTurnTimeoutCleanupTests
         sql.ShouldContain("OBJECT_ID");
     }
 
-    private static string ReadMigration()
+    private static string FindCoreMigrationsDirectory()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir != null)
@@ -81,17 +95,16 @@ public class LegacyChatTurnTimeoutCleanupTests
                 "src",
                 "SufiChane.SufiPlatform.EntityFrameworkCore",
                 "Migrations",
-                "Core",
-                "20261119183000_ClearLegacyChatTurnTimeout90.cs");
-            if (File.Exists(path))
+                "Core");
+            if (Directory.Exists(path))
             {
-                return File.ReadAllText(path);
+                return path;
             }
 
             dir = dir.Parent;
         }
 
-        throw new FileNotFoundException("Legacy turn-timeout migration was not found above " + AppContext.BaseDirectory);
+        throw new DirectoryNotFoundException("Host Core migrations were not found above " + AppContext.BaseDirectory);
     }
 
     private static async Task ExecuteAsync(SqliteConnection connection, string sql)

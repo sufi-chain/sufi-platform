@@ -12,6 +12,7 @@ public partial class TemplatePreviewDialog : SufiComComponentBase
     [Parameter] public EventCallback<Dictionary<string, string>> TestDataChanged { get; set; }
     [Parameter] public bool Loading { get; set; }
     [Parameter] public EventCallback OnRefresh { get; set; }
+    [Parameter] public string? Culture { get; set; }
 
     private Task CloseAsync() => OpenChanged.InvokeAsync(false);
 }

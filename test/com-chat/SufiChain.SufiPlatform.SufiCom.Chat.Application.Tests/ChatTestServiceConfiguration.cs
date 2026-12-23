@@ -116,6 +116,15 @@ public static class ChatTestServiceConfiguration
         context.Services.AddSingleton<TestHooshvareRuntimeAppService>();
         context.Services.Replace(ServiceDescriptor.Singleton<IHooshvareRuntimeAppService>(sp =>
             sp.GetRequiredService<TestHooshvareRuntimeAppService>()));
+        // Chat.Application references Hooshvare.Application, but the chat test host does not
+        // load that module, so conventional registration never adds these services.
+        context.Services.TryAddSingleton<IHooshvareTurnProgressAccessor, HooshvareTurnProgressAccessor>();
+        context.Services.TryAddTransient<HooshvareChatSessionTitleService>();
+        context.Services.TryAddTransient<HooshvareAvailabilityChecker>();
+        context.Services.TryAddTransient<ChatAgentDecisionPreflight>();
+        context.Services.TryAddTransient<ChatAgentOrchestratorAppService>();
+        context.Services.TryAddSingleton(_ => Substitute.For<IHooshvareWorkspaceResolver>());
+        context.Services.TryAddSingleton(_ => Substitute.For<IAgentMemoryAppService>());
 
         context.Services.AddSingleton<TestSufiAIWorkspaceCatalog>();
         context.Services.Replace(ServiceDescriptor.Singleton<ISufiAIWorkspaceCatalog>(sp =>

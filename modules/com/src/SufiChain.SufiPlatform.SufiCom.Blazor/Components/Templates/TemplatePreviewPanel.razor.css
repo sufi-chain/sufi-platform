@@ -1,6 +1,6 @@
 .communication-template-preview-html {
-    direction: ltr;
-    text-align: left;
+    direction: inherit;
+    text-align: start;
 }
 
 .communication-template-preview-frame {

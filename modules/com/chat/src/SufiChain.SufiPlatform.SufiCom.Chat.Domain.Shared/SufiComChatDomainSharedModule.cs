@@ -1,6 +1,5 @@
 using SufiChain.SufiPlatform.UI;
-
-﻿using SufiChain.SufiPlatform.SufiCom.Chat.Localization;
+using SufiChain.SufiPlatform.SufiCom.Chat.Localization;
 using SufiChain.SufiPlatform.UI.Localization;
 using Volo.Abp.Localization;
 using Volo.Abp.Localization.ExceptionHandling;

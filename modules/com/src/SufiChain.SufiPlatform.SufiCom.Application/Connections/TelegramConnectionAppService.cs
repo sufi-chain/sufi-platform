@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using SufiChain.SufiPlatform.Application.Services;
+using SufiChain.SufiPlatform.SufiCom.BusinessChannels;
 using SufiChain.SufiPlatform.SufiCom.Connections;
 using SufiChain.SufiPlatform.SufiCom.Features;
 using SufiChain.SufiPlatform.SufiCom.Localization;
@@ -22,15 +23,18 @@ public class TelegramConnectionAppService : SufiApplicationService, ITelegramCon
     protected ITelegramConnectionRepository Repository { get; }
     protected TelegramConnectionManager Manager { get; }
     protected ITelegramForeignGateway Gateway { get; }
+    protected IRepository<ChannelConnector, Guid> Connectors { get; }
 
     public TelegramConnectionAppService(
         ITelegramConnectionRepository repository,
         TelegramConnectionManager manager,
-        ITelegramForeignGateway gateway)
+        ITelegramForeignGateway gateway,
+        IRepository<ChannelConnector, Guid> connectors)
     {
         Repository = repository;
         Manager = manager;
         Gateway = gateway;
+        Connectors = connectors;
         LocalizationResource = typeof(SufiComResource);
     }
 
@@ -88,6 +92,14 @@ public class TelegramConnectionAppService : SufiApplicationService, ITelegramCon
             {
                 // Best-effort: ensure the row is removed even if the foreign edge is unreachable.
             }
+        }
+
+        var key = id.ToString("D");
+        var bindings = await Connectors.GetListAsync(connector =>
+            connector.ConnectorType == ChannelConnectorType.TelegramUser && connector.ExternalAccountKey == key);
+        foreach (var binding in bindings)
+        {
+            await Connectors.DeleteAsync(binding);
         }
 
         await Repository.DeleteAsync(id);
@@ -274,7 +286,7 @@ public class TelegramConnectionAppService : SufiApplicationService, ITelegramCon
         if (!result.Succeeded)
         {
             throw new BusinessException(SufiComDomainErrorCodes.TelegramGatewayUnavailable)
-                .WithData("Reason", result.FailureReason ?? "Telegram foreign gateway call failed.");
+                .WithData("Reason", result.FailureReason ?? L["SufiCom:TelegramGatewayUnavailable"].Value);
         }
     }
 

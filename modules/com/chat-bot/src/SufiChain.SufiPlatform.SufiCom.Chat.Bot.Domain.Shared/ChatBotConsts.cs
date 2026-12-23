@@ -21,4 +21,5 @@ public static class ChatBotConsts
     public const int MaxWorkspaceNameLength = 128;
     public const int MaxKindLength = 64;
     public const int MaxPromptVariablesJsonLength = 8000;
+    public const int MaxSessionListCount = 200;
 }

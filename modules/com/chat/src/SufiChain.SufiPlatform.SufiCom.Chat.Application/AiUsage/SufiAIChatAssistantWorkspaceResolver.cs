@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using SufiChain.SufiPlatform.SufiAI;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
 using SufiChain.SufiPlatform.SufiCom.Chat.Hooshvare;
+using Volo.Abp;
 using Volo.Abp.DependencyInjection;
 
 namespace SufiChain.SufiPlatform.SufiCom.Chat.AiUsage;
@@ -10,6 +11,7 @@ namespace SufiChain.SufiPlatform.SufiCom.Chat.AiUsage;
 /// Resolves assistant workspace names using session metadata, explicit overrides, and tenant defaults.
 /// Validates resolved names against active framework AI workspaces when possible.
 /// </summary>
+[RemoteService(false)]
 public class SufiAIChatAssistantWorkspaceResolver : IChatAssistantWorkspaceResolver, ITransientDependency
 {
     protected ISufiAIWorkspaceCatalog WorkspaceCatalog { get; }

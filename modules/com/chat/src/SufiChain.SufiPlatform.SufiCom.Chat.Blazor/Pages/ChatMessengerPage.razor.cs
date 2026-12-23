@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Logging;
 using SufiChain.SufiPlatform.SufiCom.Chat.Sessions;
 
 namespace SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Pages;
@@ -16,8 +15,6 @@ public partial class ChatMessengerPage : ChatMessengerHostBase
 
     protected override async Task LoadSessionsAsync()
     {
-        Logger.LogInformation("[CHAT DEBUG] LoadSessionsAsync called");
-        
         await ExecuteWithLoadingAsync(async () =>
         {
             MessengerState.IsLoadingSessions = true;
@@ -25,7 +22,6 @@ public partial class ChatMessengerPage : ChatMessengerHostBase
 
             try
             {
-                Logger.LogInformation("[CHAT DEBUG] Calling GetMySessionsAsync...");
                 var result = await SessionAppService.GetMySessionsAsync(new GetMyChatSessionsInput
                 {
                     MaxResultCount = 100,
@@ -34,15 +30,7 @@ public partial class ChatMessengerPage : ChatMessengerHostBase
                     AccessMode = AccessMode.PublicAuthenticated
                 });
 
-                Logger.LogInformation("[CHAT DEBUG] Received {Count} sessions from backend", result.Items.Count);
-                foreach (var session in result.Items)
-                {
-                    Logger.LogInformation("[CHAT DEBUG] Session: Id={Id}, Title={Title}, Kind={Kind}, Status={Status}", 
-                        session.Id, session.Title, session.ConversationKind, session.Status);
-                }
-                
                 MessengerState.Sessions = result.Items.ToList();
-                Logger.LogInformation("[CHAT DEBUG] Sessions updated in state. Total={Total}", MessengerState.Sessions.Count);
             }
             finally
             {

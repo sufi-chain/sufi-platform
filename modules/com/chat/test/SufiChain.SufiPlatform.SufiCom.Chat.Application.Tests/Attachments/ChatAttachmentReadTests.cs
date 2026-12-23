@@ -5,6 +5,7 @@ using SufiChain.SufiPlatform.FileManager.FileTypes;
 using SufiChain.SufiPlatform.SufiCom.Chat.Attachments;
 using SufiChain.SufiPlatform.SufiCom.Chat.Messages;
 using SufiChain.SufiPlatform.SufiCom.Chat.Participants;
+using SufiChain.SufiPlatform.SufiCom.Chat.Realtime;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.Users;
 using Xunit;
@@ -32,7 +33,7 @@ public class ChatAttachmentReadTests
                 FileName = "photo.jpg"
             }
         });
-        var service = CreateService(userId: _userId, isParticipant: true, linked: true, chatStructure: true, content);
+        var service = CreateService(userId: _userId, canJoinSession: true, isParticipant: true, linked: true, chatStructure: true, content);
 
         var link = await service.FindLinkAsync(_sessionId, _fileId);
         var bytes = await service.ReadAsync(_sessionId, _fileId);
@@ -53,7 +54,7 @@ public class ChatAttachmentReadTests
     public async Task SignedIn_NonParticipant_Cannot_Resolve_Chat_Attachment()
     {
         var content = Substitute.For<IChatAttachmentContentReader>();
-        var service = CreateService(userId: _userId, isParticipant: false, linked: true, chatStructure: true, content);
+        var service = CreateService(userId: _userId, canJoinSession: false, isParticipant: false, linked: true, chatStructure: true, content);
 
         Assert.Null(await service.FindLinkAsync(_sessionId, _fileId));
         var bytes = await service.ReadAsync(_sessionId, _fileId);
@@ -74,7 +75,7 @@ public class ChatAttachmentReadTests
                 FileName = "shot.png"
             }
         });
-        var service = CreateService(userId: null, isParticipant: true, linked: true, chatStructure: true, content);
+        var service = CreateService(userId: null, canJoinSession: false, isParticipant: true, linked: true, chatStructure: true, content);
 
         var link = await service.FindLinkAsync(_sessionId, _fileId, "visitor-token");
         var bytes = await service.ReadAsync(_sessionId, _fileId, "visitor-token");
@@ -90,7 +91,7 @@ public class ChatAttachmentReadTests
     public async Task Read_Checks_File_Membership_Without_Loading_The_Session()
     {
         var content = Substitute.For<IChatAttachmentContentReader>();
-        var service = CreateService(userId: _userId, isParticipant: true, linked: true, chatStructure: true, content);
+        var service = CreateService(userId: _userId, canJoinSession: true, isParticipant: true, linked: true, chatStructure: true, content);
 
         await service.FindLinkAsync(_sessionId, _fileId);
 
@@ -107,11 +108,31 @@ public class ChatAttachmentReadTests
     public async Task Anonymous_Cannot_Resolve_Chat_Attachment()
     {
         var content = Substitute.For<IChatAttachmentContentReader>();
-        var service = CreateService(userId: null, isParticipant: true, linked: true, chatStructure: true, content);
+        var service = CreateService(userId: null, canJoinSession: false, isParticipant: true, linked: true, chatStructure: true, content);
 
         Assert.Null(await service.FindLinkAsync(_sessionId, _fileId));
         Assert.False((await service.ReadAsync(_sessionId, _fileId)).IsAllowed);
         await content.DidNotReceive().ReadAsync(Arg.Any<Guid>());
+    }
+
+    [Fact]
+    public async Task Operator_Who_Can_Join_The_Session_Can_Read_Attachments()
+    {
+        var content = Substitute.For<IChatAttachmentContentReader>();
+        content.ReadAsync(_fileId).Returns(new FileContentResultDto
+        {
+            Content = new FileContentDto
+            {
+                Content = [4, 5],
+                MimeType = "image/jpeg",
+                FileName = "inbox.jpg"
+            }
+        });
+        var service = CreateService(userId: _userId, canJoinSession: true, isParticipant: false, linked: true, chatStructure: true, content);
+
+        var bytes = await service.ReadAsync(_sessionId, _fileId);
+        Assert.True(bytes.IsAllowed);
+        Assert.Equal(new byte[] { 4, 5 }, bytes.Content);
     }
 
     [Fact]
@@ -134,6 +155,7 @@ public class ChatAttachmentReadTests
 
     private ChatAttachmentReadService CreateService(
         Guid? userId,
+        bool canJoinSession,
         bool isParticipant,
         bool linked,
         bool chatStructure,
@@ -168,7 +190,10 @@ public class ChatAttachmentReadTests
         fileItems.FindAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns(file);
         fileItems.FindAsync(Arg.Any<Guid>(), Arg.Any<bool>(), Arg.Any<CancellationToken>()).Returns(file);
 
-        return new ChatAttachmentReadService(currentUser, tenant, participants, _messages, fileItems, content);
+        var accessChecker = Substitute.For<IChatRealtimeAccessChecker>();
+        accessChecker.CanJoinSessionAsync(Arg.Any<Guid>(), Arg.Any<string?>()).Returns(canJoinSession);
+
+        return new ChatAttachmentReadService(currentUser, tenant, participants, _messages, fileItems, content, accessChecker);
     }
 
     private static string ReadRepoFile(string relative)

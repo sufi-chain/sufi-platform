@@ -9,6 +9,7 @@ using Volo.Abp;
 
 namespace SufiChain.SufiPlatform.SufiCom.Communication;
 
+[RemoteService(false)]
 public class SmsProviderFactory : SufiApplicationService
 {
     protected ProviderRegistry Registry { get; }

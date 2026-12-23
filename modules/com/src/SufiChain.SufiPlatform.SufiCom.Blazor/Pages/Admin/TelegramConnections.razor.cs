@@ -231,4 +231,6 @@ public partial class TelegramConnections : SufiComComponentBase
         TelegramAuthState.Disconnected => SbColor.Muted,
         _ => SbColor.Warning
     };
+
+    protected string AuthStateLabel(TelegramAuthState state) => L[$"TelegramAuthState:{state}"];
 }

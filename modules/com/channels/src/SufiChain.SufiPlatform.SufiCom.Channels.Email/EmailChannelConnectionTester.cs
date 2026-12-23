@@ -1,5 +1,7 @@
+using Microsoft.Extensions.Localization;
 using SufiChain.SufiPlatform.SufiCom.Channels.Email.Settings;
 using SufiChain.SufiPlatform.SufiCom.Configuration;
+using SufiChain.SufiPlatform.SufiCom.Localization;
 using Volo.Abp.DependencyInjection;
 
 namespace SufiChain.SufiPlatform.SufiCom.Channels.Email;
@@ -9,15 +11,18 @@ public class EmailChannelConnectionTester : IEmailChannelConnectionTester, ITran
     protected IEmailChannelConnectorSettingsReader SettingsReader { get; }
     protected EmailSmtpSender SmtpSender { get; }
     protected IInboundEmailClient InboundEmailClient { get; }
+    protected IStringLocalizer<SufiComResource> Localizer { get; }
 
     public EmailChannelConnectionTester(
         IEmailChannelConnectorSettingsReader settingsReader,
         EmailSmtpSender smtpSender,
-        IInboundEmailClient inboundEmailClient)
+        IInboundEmailClient inboundEmailClient,
+        IStringLocalizer<SufiComResource> localizer)
     {
         SettingsReader = settingsReader;
         SmtpSender = smtpSender;
         InboundEmailClient = inboundEmailClient;
+        Localizer = localizer;
     }
 
     public virtual async Task TestOutboundAsync(
@@ -30,8 +35,8 @@ public class EmailChannelConnectionTester : IEmailChannelConnectionTester, ITran
         await SmtpSender.SendAsync(
             settings,
             recipientAddress,
-            "SufiCom email connector test",
-            "This message confirms that the SufiCom support mailbox can send outbound email.",
+            Localizer["EmailConnector:TestSubject"],
+            Localizer["EmailConnector:TestBody"],
             cancellationToken: cancellationToken);
     }
 
@@ -43,7 +48,7 @@ public class EmailChannelConnectionTester : IEmailChannelConnectionTester, ITran
 
         if (!settings.IsInboundConfigured)
         {
-            throw new InvalidOperationException("Inbound email settings are not configured.");
+            throw new InvalidOperationException(Localizer["EmailConnector:InboundNotConfigured"]);
         }
 
         await InboundEmailClient.TestConnectionAsync(settings, cancellationToken);

@@ -48,7 +48,7 @@ public class MessageTemplate : FullAuditedAggregateRoot<Guid>, IMultiTenant
     /// <summary>
     /// Human-readable description of the template
     /// </summary>
-    public virtual string? Description { get; set; }
+    public virtual string? Description { get; protected set; }
     
     /// <summary>
     /// JSON-serialized list of MessageTemplateVariable
@@ -87,6 +87,11 @@ public class MessageTemplate : FullAuditedAggregateRoot<Guid>, IMultiTenant
     public virtual void SetContent(string content)
     {
         Content = Check.NotNullOrWhiteSpace(content, nameof(content));
+    }
+
+    public virtual void SetDescription(string? description)
+    {
+        Description = description;
     }
     
     /// <summary>

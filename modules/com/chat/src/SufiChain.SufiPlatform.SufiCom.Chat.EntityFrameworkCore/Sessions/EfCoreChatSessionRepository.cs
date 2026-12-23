@@ -63,6 +63,11 @@ public class EfCoreChatSessionRepository : EfCoreRepository<ISufiComChatDbContex
         int maxResultCount = 10,
         CancellationToken cancellationToken = default)
     {
+        if (!userId.HasValue && anonymousVisitorId.IsNullOrWhiteSpace())
+        {
+            return new List<ChatSession>();
+        }
+
         var dbContext = await GetDbContextAsync();
         var sessionIdsQuery = dbContext.Participants
             .Where(x => x.TenantId == tenantId && x.LeftAt == null)
@@ -121,24 +126,65 @@ public class EfCoreChatSessionRepository : EfCoreRepository<ISufiComChatDbContex
             .ToList();
     }
 
+    public virtual async Task<int> CountSessionsOwnedByUserAsync(
+        Guid? tenantId,
+        Guid userId,
+        ChatSessionStatus? status = null,
+        ConversationKind? conversationKind = null,
+        AccessMode? accessMode = null,
+        Guid? assistantId = null,
+        ChatSessionOrigin? origin = null,
+        bool? externalOrchestration = null,
+        CancellationToken cancellationToken = default)
+    {
+        const int pageSize = 200;
+        var skip = 0;
+        var count = 0;
+        while (true)
+        {
+            var page = await (await GetDbSetAsync())
+                .Where(session => session.TenantId == tenantId && session.CreatorId == userId)
+                .WhereIf(status.HasValue, session => session.Status == status)
+                .WhereIf(conversationKind.HasValue, session => session.ConversationKind == conversationKind)
+                .WhereIf(accessMode.HasValue, session => session.AccessMode == accessMode)
+                .OrderByDescending(session => session.LastMessageTime ?? session.CreationTime)
+                .ThenByDescending(session => session.Id)
+                .Skip(skip)
+                .Take(pageSize)
+                .ToListAsync(GetCancellationToken(cancellationToken));
+
+            count += page.Count(session =>
+                (!assistantId.HasValue || session.GetAssistantId() == assistantId) &&
+                (!origin.HasValue || session.GetOrigin() == origin) &&
+                (!externalOrchestration.HasValue || session.IsExternallyOrchestrated() == externalOrchestration));
+
+            if (page.Count < pageSize)
+            {
+                return count;
+            }
+
+            skip += pageSize;
+        }
+    }
+
     public virtual async Task<ChatSession?> FindByConnectorExternalThreadAsync(
         Guid? tenantId,
         string connectorName,
         string externalThreadId,
         CancellationToken cancellationToken = default)
     {
-        var candidates = await (await GetDbSetAsync())
-            .Where(x => x.TenantId == tenantId)
-            .OrderByDescending(x => x.LastMessageTime ?? x.CreationTime)
-            .ToListAsync(GetCancellationToken(cancellationToken));
-
-        return candidates.FirstOrDefault(session =>
-        {
-            var metadata = session.GetConnectorMetadata();
-            return metadata != null
-                   && string.Equals(metadata.ConnectorName, connectorName, StringComparison.OrdinalIgnoreCase)
-                   && string.Equals(metadata.ExternalThreadId, externalThreadId, StringComparison.Ordinal);
-        });
+        return await FindFirstMatchAsync(
+            (await GetDbSetAsync())
+                .Where(x => x.TenantId == tenantId)
+                .OrderByDescending(x => x.LastMessageTime ?? x.CreationTime),
+            session =>
+            {
+                var metadata = session.GetConnectorMetadata();
+                return metadata != null
+                       && string.Equals(metadata.ConnectorName, connectorName, StringComparison.OrdinalIgnoreCase)
+                       && string.Equals(metadata.ExternalThreadId, externalThreadId, StringComparison.Ordinal);
+            },
+            cancellationToken);
     }
 
     public virtual async Task<ChatSession?> FindEmailSessionByReferenceAsync(
@@ -148,10 +194,11 @@ public class EfCoreChatSessionRepository : EfCoreRepository<ISufiComChatDbContex
     {
         using (DataFilter.Disable<IMultiTenant>())
         {
-            var candidates = await (await GetDbSetAsync())
-                .OrderByDescending(x => x.LastMessageTime ?? x.CreationTime)
-                .ToListAsync(GetCancellationToken(cancellationToken));
-            return candidates.FirstOrDefault(session => session.MatchesEmailReference(connectorName, lookupIds));
+            return await FindFirstMatchAsync(
+                (await GetDbSetAsync())
+                    .OrderByDescending(x => x.LastMessageTime ?? x.CreationTime),
+                session => session.MatchesEmailReference(connectorName, lookupIds),
+                cancellationToken);
         }
     }
 
@@ -161,12 +208,12 @@ public class EfCoreChatSessionRepository : EfCoreRepository<ISufiComChatDbContex
         string? telegramUserId,
         CancellationToken cancellationToken = default)
     {
-        var candidates = await (await GetDbSetAsync())
-            .Where(x => x.TenantId == tenantId)
-            .OrderByDescending(x => x.LastMessageTime ?? x.CreationTime)
-            .ToListAsync(GetCancellationToken(cancellationToken));
-
-        return candidates.FirstOrDefault(session => TelegramSessionMatch.IsMatch(session, contactId, telegramUserId));
+        return await FindFirstMatchAsync(
+            (await GetDbSetAsync())
+                .Where(x => x.TenantId == tenantId)
+                .OrderByDescending(x => x.LastMessageTime ?? x.CreationTime),
+            session => TelegramSessionMatch.IsMatch(session, contactId, telegramUserId),
+            cancellationToken);
     }
 
     public virtual async Task<ChatSession?> FindByConnectorConnectionAndThreadAsync(
@@ -176,19 +223,47 @@ public class EfCoreChatSessionRepository : EfCoreRepository<ISufiComChatDbContex
         string externalThreadId,
         CancellationToken cancellationToken = default)
     {
-        var candidates = await (await GetDbSetAsync())
-            .Where(x => x.TenantId == tenantId)
-            .OrderByDescending(x => x.LastMessageTime ?? x.CreationTime)
-            .ToListAsync(GetCancellationToken(cancellationToken));
+        return await FindFirstMatchAsync(
+            (await GetDbSetAsync())
+                .Where(x => x.TenantId == tenantId)
+                .OrderByDescending(x => x.LastMessageTime ?? x.CreationTime),
+            session =>
+            {
+                var metadata = session.GetConnectorMetadata();
+                return metadata != null
+                       && string.Equals(metadata.ConnectorName, connectorName, StringComparison.OrdinalIgnoreCase)
+                       && metadata.ConnectionId == connectionId
+                       && string.Equals(metadata.ExternalThreadId, externalThreadId, StringComparison.Ordinal);
+            },
+            cancellationToken);
+    }
 
-        return candidates.FirstOrDefault(session =>
+    private async Task<ChatSession?> FindFirstMatchAsync(
+        IQueryable<ChatSession> query,
+        Func<ChatSession, bool> match,
+        CancellationToken cancellationToken)
+    {
+        const int pageSize = 200;
+        var skip = 0;
+        while (true)
         {
-            var metadata = session.GetConnectorMetadata();
-            return metadata != null
-                   && string.Equals(metadata.ConnectorName, connectorName, StringComparison.OrdinalIgnoreCase)
-                   && metadata.ConnectionId == connectionId
-                   && string.Equals(metadata.ExternalThreadId, externalThreadId, StringComparison.Ordinal);
-        });
+            var page = await query
+                .Skip(skip)
+                .Take(pageSize)
+                .ToListAsync(GetCancellationToken(cancellationToken));
+            var found = page.FirstOrDefault(match);
+            if (found != null)
+            {
+                return found;
+            }
+
+            if (page.Count < pageSize)
+            {
+                return null;
+            }
+
+            skip += pageSize;
+        }
     }
 
     /// <summary>

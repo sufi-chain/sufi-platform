@@ -194,6 +194,7 @@ public partial class ChatSessionDetailPage : ChatComponentBase, IAsyncDisposable
             if (await HubClientService.JoinSessionAsync(Id))
             {
                 JoinedHubSessionId = Id;
+                await HubClientService.JoinOperatorSessionAsync(Id);
             }
         }
         catch (Exception exception)
@@ -249,6 +250,7 @@ public partial class ChatSessionDetailPage : ChatComponentBase, IAsyncDisposable
         {
             await HubClientService.EnsureConnectedAsync();
             await HubClientService.JoinSessionAsync(Id);
+            await HubClientService.JoinOperatorSessionAsync(Id);
             await LoadMessagesAsync();
         }
         catch (Exception exception)
@@ -326,6 +328,7 @@ public partial class ChatSessionDetailPage : ChatComponentBase, IAsyncDisposable
                 Body = request.Body.Trim(),
                 SenderKind = ChatMessageSenderKind.Operator,
                 AccessMode = AccessMode.Internal,
+                IsInternal = request.IsInternal,
                 Metadata = request.Metadata,
                 AttachmentFileIds = request.AttachmentFileIds,
                 ClientMessageId = PendingClientMessageId
