@@ -41,7 +41,6 @@
     "Settings:Tags:MaxPerEntity": "الحد الأقصى للوسوم لكل كيان",
     "Settings:Tags:MaxNameLength": "الحد الأقصى لطول الاسم",
     "Settings:Tags:MaxNameLength:Hint": "من 1 إلى 64، وهو طول عمود الاسم.",
-  
     "Actions": "الإجراءات",
     "AllScopes": "جميع النطاقات",
     "Assign": "تعيين",
@@ -80,6 +79,18 @@
     "Tags:MaxTagNameLengthExceeded": "يتجاوز اسم العلامة الحد الأقصى المسموح به للطول.",
     "Tags:MaxTagsPerEntityExceeded": "تم الوصول إلى الحد الأقصى لعدد العلامات لكل كيان.",
     "Tags:TagAlreadyExists": "هناك علامة بهذا الاسم موجودة بالفعل.",
-    "Cancel": "إلغاء"
+    "Cancel": "إلغاء",
+    "Permission:SufiTags.Tags.Create": "إنشاء الوسوم",
+    "Permission:SufiTags.Tags.Update": "تعديل الوسوم",
+    "Permission:SufiTags.Tags.Delete": "حذف الوسوم",
+    "Permission:SufiTags.TagLinks.Assign": "تعيين الوسوم",
+    "Permission:SufiTags.TagLinks.Unassign": "إلغاء ربط الوسوم",
+    "Tags:TagNotFound": "لم يتم العثور على الوسم.",
+    "Tags:MaxColorLengthExceeded": "يتجاوز لون الوسم الحد الأقصى المسموح به للطول.",
+    "Tags:MaxTagsPerEntityOutOfRange": "يجب أن يكون الحد الأقصى للوسوم لكل كيان بين {Min} و {Max}.",
+    "Tags:MaxTagNameLengthOutOfRange": "يجب أن يكون الحد الأقصى لطول اسم الوسم بين {Min} و {Max}.",
+    "Loading": "جارٍ التحميل",
+    "Save": "حفظ",
+    "SettingsSavedSuccessfully": "تم حفظ الإعدادات بنجاح."
   }
 }

@@ -6,7 +6,7 @@ using SufiChain.SufiPlatform.Tags.Tags;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.Settings;
-using Volo.Abp.Validation;
+using Volo.Abp;
 using Xunit;
 
 namespace SufiChain.SufiPlatform.Tags;
@@ -35,11 +35,12 @@ public class TagsSettingsSectionTests
         var store = new SectionMemorySettings();
         var service = Host(new TagsSettingsAppService(store, store));
 
-        await Should.ThrowAsync<AbpValidationException>(() => service.UpdateAsync(new TagsSettingsDto
+        var error = await Should.ThrowAsync<BusinessException>(() => service.UpdateAsync(new TagsSettingsDto
         {
             MaxTagsPerEntity = 10,
             MaxTagNameLength = TagConsts.MaxNameLength + 1
         }));
+        error.Code.ShouldBe(TagsErrorCodes.MaxTagNameLengthOutOfRange);
     }
 
     private static T Host<T>(T service) where T : Volo.Abp.Application.Services.ApplicationService

@@ -41,7 +41,6 @@
     "Settings:Tags:MaxPerEntity": "Máximo de etiquetas por entidad",
     "Settings:Tags:MaxNameLength": "Longitud máxima del nombre",
     "Settings:Tags:MaxNameLength:Hint": "De 1 a 64, el tamaño de la columna del nombre.",
-  
     "Actions": "Acciones",
     "AllScopes": "Todos los ámbitos",
     "Assign": "Asignar",
@@ -80,6 +79,18 @@
     "Tags:MaxTagNameLengthExceeded": "El nombre de la etiqueta supera la longitud máxima permitida.",
     "Tags:MaxTagsPerEntityExceeded": "Se ha alcanzado el número máximo de etiquetas por entidad.",
     "Tags:TagAlreadyExists": "Ya existe una etiqueta con este nombre.",
-    "Cancel": "Cancelar"
+    "Cancel": "Cancelar",
+    "Permission:SufiTags.Tags.Create": "Crear etiquetas",
+    "Permission:SufiTags.Tags.Update": "Editar etiquetas",
+    "Permission:SufiTags.Tags.Delete": "Eliminar etiquetas",
+    "Permission:SufiTags.TagLinks.Assign": "Asignar etiquetas",
+    "Permission:SufiTags.TagLinks.Unassign": "Desasignar etiquetas",
+    "Tags:TagNotFound": "No se encontró la etiqueta.",
+    "Tags:MaxColorLengthExceeded": "El color de la etiqueta supera la longitud máxima permitida.",
+    "Tags:MaxTagsPerEntityOutOfRange": "El máximo de etiquetas por entidad debe estar entre {Min} y {Max}.",
+    "Tags:MaxTagNameLengthOutOfRange": "La longitud máxima del nombre de la etiqueta debe estar entre {Min} y {Max}.",
+    "Loading": "Cargando",
+    "Save": "Guardar",
+    "SettingsSavedSuccessfully": "Ajustes guardados correctamente."
   }
 }

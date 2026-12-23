@@ -27,6 +27,10 @@ public class TagsMigrationTests
         tags.Columns.Single(x => x.Name == "Kind").DefaultValue.ShouldBe(0);
         tags.Columns.Single(x => x.Name == "StableKey").IsNullable.ShouldBeTrue();
         migration.UpOperations.ShouldNotContain(x => x is DropTableOperation || x is DropColumnOperation);
+        var tagLinkUnique = migration.UpOperations.OfType<CreateIndexOperation>()
+            .Single(x => x.Name == "IX_SufiTags.TagLinks_TenantId_EntityType_EntityId_TagId");
+        tagLinkUnique.IsUnique.ShouldBeTrue();
+        tagLinkUnique.Filter.ShouldBeNull();
     }
 
     [Fact]

@@ -71,14 +71,26 @@
     "InvalidEntityId": "شناسهٔ مورد معتبر نیست.",
     "Actions": "عملیات",
     "Created": "تاریخ ایجاد",
-    "DeleteTag": "حذف برچسب"
-  ,"Hooshvare:SufiTags:Taxonomy:DisplayName":"رده‌بندی برچسب",
+    "DeleteTag": "حذف برچسب",
+    "Hooshvare:SufiTags:Taxonomy:DisplayName": "رده‌بندی برچسب",
     "Permission:SufiTags.Settings": "تنظیمات برچسب‌ها",
     "Settings:Tags": "برچسب‌ها",
     "Settings:Tags:Hint": "سقف تعداد و طول نام برچسب.",
     "Settings:Tags:MaxPerEntity": "بیشینه برچسب برای هر موجودیت",
     "Settings:Tags:MaxNameLength": "بیشینه طول نام",
     "Settings:Tags:MaxNameLength:Hint": "از ۱ تا ۶۴، هم‌اندازه ستون نام.",
-    "Cancel": "انصراف"
-}
+    "Cancel": "انصراف",
+    "Permission:SufiTags.Tags.Create": "ایجاد برچسب",
+    "Permission:SufiTags.Tags.Update": "ویرایش برچسب",
+    "Permission:SufiTags.Tags.Delete": "حذف برچسب",
+    "Permission:SufiTags.TagLinks.Assign": "اختصاص برچسب",
+    "Permission:SufiTags.TagLinks.Unassign": "حذف پیوند برچسب",
+    "Tags:TagNotFound": "برچسب پیدا نشد.",
+    "Tags:MaxColorLengthExceeded": "رنگ برچسب از حداکثر طول مجاز بلندتر است.",
+    "Tags:MaxTagsPerEntityOutOfRange": "حداکثر برچسب برای هر مورد باید بین {Min} و {Max} باشد.",
+    "Tags:MaxTagNameLengthOutOfRange": "حداکثر طول نام برچسب باید بین {Min} و {Max} باشد.",
+    "Loading": "در حال بارگذاری",
+    "Save": "ذخیره",
+    "SettingsSavedSuccessfully": "تنظیمات ذخیره شد."
+  }
 }

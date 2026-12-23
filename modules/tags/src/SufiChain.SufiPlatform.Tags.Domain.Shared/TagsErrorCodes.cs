@@ -15,5 +15,8 @@ public static class TagsErrorCodes
     public const string RelationReceiptConflict = Namespace + ":RelationReceiptConflict";
     public const string MaxTagsPerEntityExceeded = Namespace + ":MaxTagsPerEntityExceeded";
     public const string MaxTagNameLengthExceeded = Namespace + ":MaxTagNameLengthExceeded";
+    public const string MaxColorLengthExceeded = Namespace + ":MaxColorLengthExceeded";
+    public const string MaxTagsPerEntityOutOfRange = Namespace + ":MaxTagsPerEntityOutOfRange";
+    public const string MaxTagNameLengthOutOfRange = Namespace + ":MaxTagNameLengthOutOfRange";
 }
 

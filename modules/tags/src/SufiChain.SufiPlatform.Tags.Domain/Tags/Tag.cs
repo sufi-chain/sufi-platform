@@ -55,7 +55,7 @@ public class Tag : FullAuditedAggregateRoot<Guid>, IMultiTenant
     {
         if (!string.IsNullOrWhiteSpace(color) && color.Length > TagConsts.MaxColorLength)
         {
-            throw new BusinessException(TagsErrorCodes.TagAlreadyExists)
+            throw new BusinessException(TagsErrorCodes.MaxColorLengthExceeded)
                 .WithData("MaxColorLength", TagConsts.MaxColorLength);
         }
 

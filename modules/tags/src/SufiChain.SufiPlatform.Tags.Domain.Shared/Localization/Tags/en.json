@@ -71,14 +71,26 @@
     "TagLinksFor": "Links for {0}",
     "NoTagLinksFound": "This tag is not linked to any entity.",
     "UnassignTagLinkConfirmation": "Remove this tag from '{0}' ({1})?",
-    "DeleteTag": "Delete tag"
-  ,"Hooshvare:SufiTags:Taxonomy:DisplayName":"Tag Taxonomy",
+    "DeleteTag": "Delete tag",
+    "Hooshvare:SufiTags:Taxonomy:DisplayName": "Tag Taxonomy",
     "Permission:SufiTags.Settings": "Tag settings",
     "Settings:Tags": "Tags",
     "Settings:Tags:Hint": "How many tags an entity can have, and how long a name can be.",
     "Settings:Tags:MaxPerEntity": "Maximum tags per entity",
     "Settings:Tags:MaxNameLength": "Maximum name length",
     "Settings:Tags:MaxNameLength:Hint": "From 1 to 64, the size of the name column.",
-    "Cancel": "Cancel"
-}
+    "Cancel": "Cancel",
+    "Permission:SufiTags.Tags.Create": "Create tags",
+    "Permission:SufiTags.Tags.Update": "Edit tags",
+    "Permission:SufiTags.Tags.Delete": "Delete tags",
+    "Permission:SufiTags.TagLinks.Assign": "Assign tags",
+    "Permission:SufiTags.TagLinks.Unassign": "Unassign tags",
+    "Tags:TagNotFound": "The tag was not found.",
+    "Tags:MaxColorLengthExceeded": "Tag color exceeds the maximum allowed length.",
+    "Tags:MaxTagsPerEntityOutOfRange": "Maximum tags per entity must be between {Min} and {Max}.",
+    "Tags:MaxTagNameLengthOutOfRange": "Maximum tag name length must be between {Min} and {Max}.",
+    "Loading": "Loading",
+    "Save": "Save",
+    "SettingsSavedSuccessfully": "Settings saved successfully."
+  }
 }

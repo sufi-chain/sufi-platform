@@ -21,4 +21,18 @@ public class TagUniqueIndexTests
                 .SequenceEqual(new[] { "TenantId", "Scope", "NormalizedName" }));
         index.GetFilter().ShouldBe("[IsDeleted] = 0");
     }
+
+    [Fact]
+    public void Tag_link_unique_index_includes_host_rows()
+    {
+        var builder = new ModelBuilder();
+        builder.ConfigureSufiTags();
+        var entity = builder.Model.FindEntityType(typeof(TagLink));
+        entity.ShouldNotBeNull();
+        var index = entity!.GetIndexes().Single(candidate =>
+            candidate.IsUnique &&
+            candidate.Properties.Select(property => property.Name)
+                .SequenceEqual(new[] { "TenantId", "EntityType", "EntityId", "TagId" }));
+        index.GetFilter().ShouldBeNull();
+    }
 }

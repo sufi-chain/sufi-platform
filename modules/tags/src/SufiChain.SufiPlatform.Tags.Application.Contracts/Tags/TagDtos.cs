@@ -20,6 +20,7 @@ public class CreateTagDto
     [StringLength(TagScopeConsts.MaxScopeLength, MinimumLength = 1)]
     public string Scope { get; set; } = string.Empty;
 
+    [StringLength(TagConsts.MaxColorLength)]
     public string? Color { get; set; }
 }
 
@@ -33,6 +34,7 @@ public class UpdateTagDto
     [StringLength(TagScopeConsts.MaxScopeLength, MinimumLength = 1)]
     public string Scope { get; set; } = string.Empty;
 
+    [StringLength(TagConsts.MaxColorLength)]
     public string? Color { get; set; }
 }
 

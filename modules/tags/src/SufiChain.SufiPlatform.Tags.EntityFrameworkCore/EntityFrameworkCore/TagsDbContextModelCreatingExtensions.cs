@@ -84,7 +84,9 @@ public static class TagsDbContextModelCreatingExtensions
             b.ToTable(SufiTagsDbProperties.DbTablePrefix + "TagLinks", SufiTagsDbProperties.DbSchema);
             b.ConfigureByConvention();
             b.Property(x => x.EntityType).IsRequired().HasMaxLength(TagScopeConsts.MaxEntityTypeLength);
-            b.HasIndex(x => new { x.TenantId, x.EntityType, x.EntityId, x.TagId }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.EntityType, x.EntityId, x.TagId })
+                .IsUnique()
+                .HasFilter(null);
             b.HasIndex(x => new { x.TenantId, x.EntityType, x.EntityId });
             b.HasIndex(x => new { x.TenantId, x.TagId });
         });

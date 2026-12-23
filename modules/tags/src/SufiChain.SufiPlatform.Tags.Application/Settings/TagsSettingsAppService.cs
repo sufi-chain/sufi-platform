@@ -1,10 +1,9 @@
-using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using Microsoft.AspNetCore.Authorization;
 using SufiChain.SufiPlatform.Application.Services;
 using SufiChain.SufiPlatform.Settings;
+using Volo.Abp;
 using Volo.Abp.Settings;
-using Volo.Abp.Validation;
 
 using SufiChain.SufiPlatform.Tags.Permissions;
 using SufiChain.SufiPlatform.Tags.Tags;
@@ -35,8 +34,8 @@ public class TagsSettingsAppService : SufiApplicationService, ITagsSettingsAppSe
 
     public virtual async Task UpdateAsync(TagsSettingsDto input)
     {
-        RequireRange(input.MaxTagsPerEntity, 1, 1000, nameof(TagsSettingsDto.MaxTagsPerEntity), "Maximum tags per entity must be between 1 and 1000.");
-        RequireRange(input.MaxTagNameLength, 1, TagConsts.MaxNameLength, nameof(TagsSettingsDto.MaxTagNameLength), "Maximum tag name length must be between 1 and 64.");
+        RequireRange(input.MaxTagsPerEntity, 1, 1000, TagsErrorCodes.MaxTagsPerEntityOutOfRange);
+        RequireRange(input.MaxTagNameLength, 1, TagConsts.MaxNameLength, TagsErrorCodes.MaxTagNameLengthOutOfRange);
         await SetAsync(TagsSettings.MaxTagsPerEntity, input.MaxTagsPerEntity.ToString(CultureInfo.InvariantCulture));
         await SetAsync(TagsSettings.MaxTagNameLength, input.MaxTagNameLength.ToString(CultureInfo.InvariantCulture));
     }
@@ -63,19 +62,13 @@ public class TagsSettingsAppService : SufiApplicationService, ITagsSettingsAppSe
         await _settingManager.SetForTenantOrGlobalAsync(CurrentTenant.Id, name, value);
     }
 
-    private static void RequireRange(int value, int min, int max, string member, string message)
+    private static void RequireRange(int value, int min, int max, string errorCode)
     {
         if (value < min || value > max)
         {
-            throw Invalid(member, message);
+            throw new BusinessException(errorCode)
+                .WithData("Min", min)
+                .WithData("Max", max);
         }
-    }
-
-    private static AbpValidationException Invalid(string member, string message)
-    {
-        return new AbpValidationException(message, new List<ValidationResult>
-        {
-            new(message, new[] { member })
-        });
     }
 }
