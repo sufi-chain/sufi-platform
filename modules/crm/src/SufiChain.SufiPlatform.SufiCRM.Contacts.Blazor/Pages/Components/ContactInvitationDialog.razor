@@ -19,13 +19,13 @@
                     {
                         <SbBadge Color="SbColor.Success">@L["Onboarded"]</SbBadge>
                     }
-                    else if (_contact.InvitationToken != null)
+                    else if (_contact.IsInvitationActive)
                     {
                         <SbBadge Color="SbColor.Warning">@L["Invited"]</SbBadge>
                     }
                 </SbStack>
 
-                @if (!string.IsNullOrWhiteSpace(_contact.InvitationShortUrl))
+                @if (_contact.IsInvitationActive && !string.IsNullOrWhiteSpace(_contact.InvitationShortUrl))
                 {
                     <SbTextField @bind-Value="_contact.InvitationShortUrl"
                                  Label="@L["InvitationLink"]"
@@ -40,6 +40,13 @@
                         </SbText>
                     }
 
+                    <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">
+                        @L["InvitationChannel"]: @ResolveChannel(_contact)
+                    </SbText>
+                }
+                else if (_contact.IsInvitationActive)
+                {
+                    <SbText Color="SbColor.Muted">@L["Invited"]</SbText>
                     <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">
                         @L["InvitationChannel"]: @ResolveChannel(_contact)
                     </SbText>
@@ -60,7 +67,7 @@
     <Footer>
         <SbButton Variant="SbButtonVariant.Ghost" OnClick="CloseAsync">@L["Close"]</SbButton>
         <AuthorizeView Policy="@ContactsPermissions.Contacts.SendInvitation">
-            @if (_contact != null && !string.IsNullOrWhiteSpace(_contact.InvitationShortUrl))
+            @if (_contact != null && _contact.IsInvitationActive)
             {
                 <SbButton Variant="SbButtonVariant.Outline" OnClick="ResendAsync" Disabled="@IsOperationLoading(LoadingKeys.Invite)">
                     @L["ResendInvitation"]

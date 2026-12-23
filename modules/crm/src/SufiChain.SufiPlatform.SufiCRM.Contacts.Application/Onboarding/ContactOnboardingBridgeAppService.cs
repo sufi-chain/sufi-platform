@@ -135,14 +135,17 @@ public class ContactOnboardingBridgeAppService : SufiApplicationService,
         var category = contact.UserIdentityId.HasValue && contact.UserIdentityId != Guid.Empty
             ? "ExistingUser"
             : "VisitorLead";
-        return await MapContactAsync(contact, category: category);
+        return await MapContactAsync(contact, category: category, includeInvitationToken: false);
     }
 
     [AllowAnonymous]
     public virtual async Task<LiveChatCrmInvitationContextDto> GetContactAsync(Guid contactId)
     {
         var contact = await ContactRepository.GetAsync(contactId);
-        return await MapContactAsync(contact, category: contact.InvitationToken != null ? "Onboarding" : "VisitorLead");
+        return await MapContactAsync(
+            contact,
+            category: contact.InvitationToken != null ? "Onboarding" : "VisitorLead",
+            includeInvitationToken: false);
     }
 
     [Authorize]
@@ -299,7 +302,10 @@ public class ContactOnboardingBridgeAppService : SufiApplicationService,
         };
     }
 
-    protected virtual async Task<LiveChatCrmInvitationContextDto> MapContactAsync(Contact contact, string category)
+    protected virtual async Task<LiveChatCrmInvitationContextDto> MapContactAsync(
+        Contact contact,
+        string category,
+        bool includeInvitationToken)
     {
         return new LiveChatCrmInvitationContextDto
         {
@@ -311,7 +317,7 @@ public class ContactOnboardingBridgeAppService : SufiApplicationService,
             Category = category,
             PhoneNumber = contact.PhoneNumber,
             TenantName = await ResolveTenantNameAsync(contact.TenantId),
-            InvitationToken = contact.InvitationToken ?? string.Empty,
+            InvitationToken = includeInvitationToken ? contact.InvitationToken ?? string.Empty : string.Empty,
             UserIdentityId = contact.UserIdentityId,
             IsOnboarded = contact.OnboardedAt.HasValue
         };

@@ -21,9 +21,9 @@
                            class="sb-file-upload__input"
                            accept=".csv" />
                     <span class="sb-file-upload__text">
-                        <span>Drag and drop files here, or <strong>browse</strong></span>
+                        <span>@L["ImportDropHint"]</span>
                     </span>
-                    <span class="sb-file-upload__text" style="font-size: var(--sb-font-size-xs);">Allowed: .csv</span>
+                    <span class="sb-file-upload__text" style="font-size: var(--sb-font-size-xs);">@L["ImportAllowedCsv"]</span>
                 </label>
                 @if (!string.IsNullOrEmpty(_fileName))
                 {

@@ -102,7 +102,10 @@
     "SufiChain.SufiPlatform.SufiCRM:PipelineHasDeals": "This pipeline still has deals.",
     "SufiChain.SufiPlatform.SufiCRM:StageHasDeals": "A stage that still has deals cannot be removed.",
     "SufiChain.SufiPlatform.SufiCRM:ActivityTargetRequired": "An activity must be linked to a deal, contact, or company.",
+    "SufiChain.SufiPlatform.SufiCRM:DealFeatureDisabled": "CRM deals are not enabled.",
     "ConfirmDeleteDeal": "Delete this deal? This cannot be undone.",
+    "ConfirmDeleteCompany": "Delete this company? This cannot be undone.",
+    "ConfirmDeletePipeline": "Delete this pipeline? This cannot be undone.",
     "DealDropFailed": "That deal could not be moved. Try again.",
     "Delete": "Delete"
   }

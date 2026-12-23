@@ -25,9 +25,16 @@ public static class CrmContactRecipientQuery
 
         if (input.HasInvitation.HasValue)
         {
+            var now = DateTime.UtcNow;
             query = input.HasInvitation.Value
-                ? query.Where(x => x.InvitationToken != null)
-                : query.Where(x => x.InvitationToken == null);
+                ? query.Where(x =>
+                    x.InvitationToken != null &&
+                    x.InvitationRevokedAt == null &&
+                    (x.InvitationExpiresAt == null || x.InvitationExpiresAt > now))
+                : query.Where(x =>
+                    x.InvitationToken == null ||
+                    x.InvitationRevokedAt != null ||
+                    (x.InvitationExpiresAt != null && x.InvitationExpiresAt <= now));
         }
 
         if (input.IsOnboarded.HasValue)

@@ -33,16 +33,22 @@ public class CrmContactRecipientQueryTests
     {
         var invited = new Contact(Guid.NewGuid(), null, "Invited", email: "invited@example.com");
         invited.SetInvitation("token", Guid.NewGuid(), "https://example.test/i", DateTime.UtcNow.AddDays(1));
+        var revoked = new Contact(Guid.NewGuid(), null, "Revoked", email: "revoked@example.com");
+        revoked.SetInvitation("revoked-token", Guid.NewGuid(), "https://example.test/r", DateTime.UtcNow.AddDays(1));
+        revoked.RevokeInvitation(DateTime.UtcNow);
         var onboarded = new Contact(Guid.NewGuid(), null, "Done", phoneNumber: "09121111111");
         onboarded.MarkOnboarded(DateTime.UtcNow);
         var plain = new Contact(Guid.NewGuid(), null, "Plain");
-        var contacts = new[] { invited, onboarded, plain }.AsQueryable();
+        var contacts = new[] { invited, revoked, onboarded, plain }.AsQueryable();
 
         var byName = CrmContactRecipientQuery.Apply(contacts, new NotificationRecipientSearchInput { Keyword = "invited@" }).ToList();
         byName.ShouldBe(new[] { invited });
 
+        var invitedOnly = CrmContactRecipientQuery.Apply(contacts, new NotificationRecipientSearchInput { HasInvitation = true }).ToList();
+        invitedOnly.ShouldBe(new[] { invited });
+
         var notInvited = CrmContactRecipientQuery.Apply(contacts, new NotificationRecipientSearchInput { HasInvitation = false }).ToList();
-        notInvited.ShouldBe(new[] { onboarded, plain });
+        notInvited.ShouldBe(new[] { revoked, onboarded, plain });
 
         var finished = CrmContactRecipientQuery.Apply(contacts, new NotificationRecipientSearchInput { IsOnboarded = true }).ToList();
         finished.ShouldBe(new[] { onboarded });

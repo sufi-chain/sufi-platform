@@ -102,7 +102,10 @@
     "SufiChain.SufiPlatform.SufiCRM:PipelineHasDeals": "این کاریز هنوز معامله دارد.",
     "SufiChain.SufiPlatform.SufiCRM:StageHasDeals": "مرحله‌ای که معامله دارد را نمی‌توان حذف کرد.",
     "SufiChain.SufiPlatform.SufiCRM:ActivityTargetRequired": "فعالیت باید به یک معامله، مخاطب یا شرکت پیوند شود.",
+    "SufiChain.SufiPlatform.SufiCRM:DealFeatureDisabled": "معاملات مدیریت مشتریان فعال نیست.",
     "ConfirmDeleteDeal": "این معامله حذف شود؟ این کار برگشت‌پذیر نیست.",
+    "ConfirmDeleteCompany": "این شرکت حذف شود؟ این کار برگشت‌پذیر نیست.",
+    "ConfirmDeletePipeline": "این کاریز حذف شود؟ این کار برگشت‌پذیر نیست.",
     "DealDropFailed": "جابه‌جایی معامله انجام نشد. دوباره تلاش کنید.",
     "Delete": "حذف"
   }

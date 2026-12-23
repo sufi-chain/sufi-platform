@@ -17,5 +17,7 @@ public class ContactDto : AuditedEntityDto<Guid>
     public string? InvitationShortUrl { get; set; }
     public DateTime? InvitationSentAt { get; set; }
     public DateTime? InvitationExpiresAt { get; set; }
+    public DateTime? InvitationRevokedAt { get; set; }
+    public bool IsInvitationActive { get; set; }
     public DateTime? OnboardedAt { get; set; }
 }

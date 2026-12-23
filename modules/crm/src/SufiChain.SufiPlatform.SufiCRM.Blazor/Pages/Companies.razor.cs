@@ -108,6 +108,11 @@ public partial class Companies : CrmDealComponentBase
 
     protected virtual async Task DeleteAsync(CompanyDto company)
     {
+        if (!await Message.ConfirmAsync(L["ConfirmDeleteCompany"]))
+        {
+            return;
+        }
+
         await ExecuteWithLoadingAsync(async () =>
         {
             await CompanyAppService.DeleteAsync(company.Id);

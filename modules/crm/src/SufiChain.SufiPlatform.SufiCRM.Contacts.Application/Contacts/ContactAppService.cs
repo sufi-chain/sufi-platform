@@ -74,9 +74,16 @@ public class ContactAppService : SufiApplicationService, IContactAppService
 
         if (input.HasInvitation.HasValue)
         {
+            var now = Clock.Now;
             query = input.HasInvitation.Value
-                ? query.Where(x => x.InvitationToken != null)
-                : query.Where(x => x.InvitationToken == null);
+                ? query.Where(x =>
+                    x.InvitationToken != null &&
+                    x.InvitationRevokedAt == null &&
+                    (x.InvitationExpiresAt == null || x.InvitationExpiresAt > now))
+                : query.Where(x =>
+                    x.InvitationToken == null ||
+                    x.InvitationRevokedAt != null ||
+                    (x.InvitationExpiresAt != null && x.InvitationExpiresAt <= now));
         }
 
         if (input.IsOnboarded.HasValue)
@@ -361,6 +368,8 @@ public class ContactAppService : SufiApplicationService, IContactAppService
            InvitationShortUrl = contact.InvitationShortUrl,
            InvitationSentAt = contact.InvitationSentAt,
            InvitationExpiresAt = contact.InvitationExpiresAt,
+           InvitationRevokedAt = contact.InvitationRevokedAt,
+           IsInvitationActive = contact.IsInvitationActive(Clock.Now),
            OnboardedAt = contact.OnboardedAt,
            CreationTime = contact.CreationTime,
            CreatorId = contact.CreatorId,

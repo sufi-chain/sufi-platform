@@ -39,7 +39,9 @@ public class ContactsMongoDbContext : AbpMongoDbContext, IContactsMongoDbContext
                         Name = "IX_Contact_TenantId_TelegramUserId",
                         Unique = true,
                         Background = true,
-                        PartialFilterExpression = Builders<BsonDocument>.Filter.Type("TelegramUserId", BsonType.String)
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.And(
+                            Builders<BsonDocument>.Filter.Type("TelegramUserId", BsonType.String),
+                            Builders<BsonDocument>.Filter.Eq("IsDeleted", false))
                     }));
             });
         });

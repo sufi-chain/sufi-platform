@@ -13,7 +13,7 @@ public class GetContactsInput : PagedAndSortedResultRequestDto
     public string? Keyword { get; set; }
 
     /// <summary>
-    /// When set, filters contacts by the presence of an invitation token.
+    /// When set, filters contacts by whether the invitation is currently active.
     /// </summary>
     public bool? HasInvitation { get; set; }
 

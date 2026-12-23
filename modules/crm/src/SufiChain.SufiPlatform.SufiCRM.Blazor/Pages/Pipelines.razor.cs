@@ -116,6 +116,11 @@ public partial class Pipelines : CrmDealComponentBase
 
     protected virtual async Task DeleteAsync(PipelineDto pipeline)
     {
+        if (!await Message.ConfirmAsync(L["ConfirmDeletePipeline"]))
+        {
+            return;
+        }
+
         await ExecuteWithLoadingAsync(async () =>
         {
             await PipelineAppService.DeleteAsync(pipeline.Id);

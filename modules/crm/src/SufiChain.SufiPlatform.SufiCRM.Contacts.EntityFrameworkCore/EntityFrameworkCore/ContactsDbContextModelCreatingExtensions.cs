@@ -30,7 +30,7 @@ public static class ContactsDbContextModelCreatingExtensions
             b.HasIndex(x => new { x.TenantId, x.Email });
             b.HasIndex(x => new { x.TenantId, x.TelegramUserId })
                 .IsUnique()
-                .HasFilter("[TelegramUserId] IS NOT NULL");
+                .HasFilter("[TelegramUserId] IS NOT NULL AND [IsDeleted] = 0");
             b.HasIndex(x => x.InvitationToken);
         });
     }

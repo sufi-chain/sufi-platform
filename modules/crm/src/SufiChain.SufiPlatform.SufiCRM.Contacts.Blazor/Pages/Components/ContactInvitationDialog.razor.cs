@@ -98,6 +98,11 @@ public partial class ContactInvitationDialog : ContactsComponentBase
             return;
         }
 
+        if (!await Message.ConfirmAsync(L["ConfirmRevokeInvitation"]))
+        {
+            return;
+        }
+
         await ExecuteWithLoadingAsync(async () =>
         {
             await ContactAppService.RevokeInvitationAsync(_contact.Id);

@@ -113,7 +113,7 @@
                                     </SbButton>
                                 </AuthorizeView>
                                 <AuthorizeView Policy="@ContactsPermissions.Contacts.SendInvitation">
-                                    @if (cellContext.Item.InvitationToken != null)
+                                    @if (cellContext.Item.IsInvitationActive)
                                     {
                                         <SbTooltip Text="@L["ViewInvitation"]">
                                             <SbIconButton Size="SbSize.Sm" Color="SbColor.Primary" AriaLabel="@L["ViewInvitation"]" OnClick="@(() => OpenInvitationAsync(cellContext.Item))">
@@ -168,7 +168,7 @@
                             {
                                 <SbBadge Color="SbColor.Success">@L["Onboarded"]</SbBadge>
                             }
-                            else if (cellContext.Item.InvitationToken != null)
+                            else if (cellContext.Item.IsInvitationActive)
                             {
                                 <SbBadge Color="SbColor.Warning">@L["Invited"]</SbBadge>
                             }

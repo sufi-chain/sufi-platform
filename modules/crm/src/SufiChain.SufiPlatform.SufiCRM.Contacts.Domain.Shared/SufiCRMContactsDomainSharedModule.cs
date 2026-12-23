@@ -34,6 +34,7 @@ public class SufiCRMContactsDomainSharedModule : AbpModule
         Configure<AbpExceptionLocalizationOptions>(options =>
         {
             options.MapCodeNamespace(ContactsErrorCodes.Namespace, typeof(ContactsResource));
+            options.MapCodeNamespace("SufiCRM", typeof(ContactsResource));
         });
     }
 }
