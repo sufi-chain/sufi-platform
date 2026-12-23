@@ -7,9 +7,11 @@ using SufiChain.SufiPlatform.Application.Services;
 using SufiChain.SufiPlatform.SufiFinance.Payments.Permissions;
 using SufiChain.SufiPlatform.Tenants;
 using Volo.Abp;
+using Volo.Abp.Data;
 using Volo.Abp.Domain.Entities;
 using Volo.Abp.EventBus.Local;
 using Volo.Abp.Guids;
+using Volo.Abp.MultiTenancy;
 
 namespace SufiChain.SufiPlatform.SufiFinance.Payments;
 
@@ -55,6 +57,7 @@ public class PaymentAppService : SufiApplicationService, IPaymentAppService
             var existing = await _paymentRepository.FindByIdempotencyKeyAsync(input.IdempotencyKey!);
             if (existing != null)
             {
+                EnsureOwned(existing);
                 return Map(existing, _providerRegistry);
             }
         }
@@ -140,6 +143,7 @@ public class PaymentAppService : SufiApplicationService, IPaymentAppService
     public virtual async Task<PaymentDto> GetAsync(Guid id)
     {
         var payment = await _paymentRepository.GetAsync(id, includeDetails: true);
+        EnsureOwned(payment);
         var dto = Map(payment, _providerRegistry);
         if (payment.Status == PaymentStatus.PendingManual
             && string.Equals(payment.ProviderKey, ManualPaymentProviderConsts.ProviderKey, StringComparison.OrdinalIgnoreCase))
@@ -158,6 +162,7 @@ public class PaymentAppService : SufiApplicationService, IPaymentAppService
     {
         var payment = await _paymentRepository.FindByTrackingNumberAsync(trackingNumber)
             ?? throw new EntityNotFoundException(typeof(PaymentRequest), trackingNumber);
+        EnsureOwned(payment);
         return Map(payment, _providerRegistry);
     }
 
@@ -420,6 +425,14 @@ public class PaymentAppService : SufiApplicationService, IPaymentAppService
     {
         return PaymentCallbackUrls.Build(publicOrigin, providerKey, callbackToken);
     }
+
+    private void EnsureOwned(PaymentRequest payment)
+    {
+        if (!CurrentUser.Id.HasValue || payment.PayerUserId != CurrentUser.Id)
+        {
+            throw new EntityNotFoundException(typeof(PaymentRequest), payment.Id);
+        }
+    }
 }
 
 [AllowAnonymous]
@@ -593,7 +606,12 @@ public class PaymentCallbackAppService : SufiApplicationService, IPaymentCallbac
                 .WithData("ProviderKey", providerKey);
         }
 
-        var gateways = await _gatewayRepository.GetActiveByProviderAsync(providerKey);
+        List<GatewayConfig> gateways;
+        using (DataFilter.Disable<IMultiTenant>())
+        {
+            gateways = await _gatewayRepository.GetActiveByProviderAsync(providerKey);
+        }
+
         PaymentWebhookResult? verified = null;
         GatewayConfig? matchedGateway = null;
         foreach (var gateway in gateways)
@@ -634,10 +652,13 @@ public class PaymentCallbackAppService : SufiApplicationService, IPaymentCallbac
         }
 
         var webhookResult = verified;
-        await _verificationLock.ExecuteAsync(
-            payment.Id,
-            () => ApplyWebhookAsync(payment.Id, webhookResult),
-            () => Task.CompletedTask);
+        using (CurrentTenant.Change(payment.TenantId))
+        {
+            await _verificationLock.ExecuteAsync(
+                payment.Id,
+                () => ApplyWebhookAsync(payment.Id, webhookResult),
+                () => Task.CompletedTask);
+        }
     }
 
     private async Task ApplyWebhookAsync(Guid paymentId, PaymentWebhookResult verified)

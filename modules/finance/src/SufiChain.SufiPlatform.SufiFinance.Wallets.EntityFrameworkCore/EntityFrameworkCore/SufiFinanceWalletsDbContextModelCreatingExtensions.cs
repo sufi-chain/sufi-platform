@@ -30,7 +30,8 @@ public static class SufiFinanceWalletsDbContextModelCreatingExtensions
                 wallet.OwnerType,
                 wallet.OwnerId,
                 wallet.CurrencyCode
-            }).IsUnique();
+            }).IsUnique()
+                .HasFilter("[IsDeleted] = 0");
             entity.HasIndex(wallet => new { wallet.TenantId, wallet.Status });
 
             entity.HasMany(wallet => wallet.Entries)
@@ -102,7 +103,9 @@ public static class SufiFinanceWalletsDbContextModelCreatingExtensions
             entity.Property(ledger => ledger.PurchasedBalance).HasPrecision(AiCreditAmountPrecision, AiCreditAmountScale);
             entity.Property(ledger => ledger.ConcurrencyStamp).IsConcurrencyToken();
 
-            entity.HasIndex(ledger => ledger.SubjectTenantId).IsUnique();
+            entity.HasIndex(ledger => ledger.SubjectTenantId)
+                .IsUnique()
+                .HasFilter("[IsDeleted] = 0");
             entity.HasIndex(ledger => ledger.PlanId);
 
             entity.HasMany(ledger => ledger.IncludedLots)

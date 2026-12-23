@@ -49,15 +49,18 @@ public class EfCorePaymentRequestRepository
         return FindAsync(payment => payment.IdempotencyKey == idempotencyKey, true, cancellationToken);
     }
 
-    public virtual Task<PaymentRequest?> FindByGatewayReferenceAsync(
+    public virtual async Task<PaymentRequest?> FindByGatewayReferenceAsync(
         string providerKey,
         string gatewayReference,
         CancellationToken cancellationToken = default)
     {
-        return FindAsync(
-            payment => payment.ProviderKey == providerKey && payment.GatewayReference == gatewayReference,
-            true,
-            cancellationToken);
+        using (DataFilter.Disable<IMultiTenant>())
+        {
+            return await FindAsync(
+                payment => payment.ProviderKey == providerKey && payment.GatewayReference == gatewayReference,
+                true,
+                cancellationToken);
+        }
     }
 
     public virtual async Task<PaymentRequest?> FindOtherByGatewayReferenceAsync(

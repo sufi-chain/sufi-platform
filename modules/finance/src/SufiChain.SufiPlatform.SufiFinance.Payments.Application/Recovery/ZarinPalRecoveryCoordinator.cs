@@ -5,6 +5,7 @@ using Volo.Abp.DependencyInjection;
 using Volo.Abp.DistributedLocking;
 using Volo.Abp.Guids;
 using Volo.Abp.Linq;
+using Volo.Abp.MultiTenancy;
 using Volo.Abp.Timing;
 using Volo.Abp.Uow;
 
@@ -25,6 +26,7 @@ public class ZarinPalRecoveryCoordinator : ITransientDependency
     private readonly IGuidGenerator _guids;
     private readonly IClock _clock;
     private readonly IAsyncQueryableExecuter _asyncExecuter;
+    private readonly ICurrentTenant _currentTenant;
 
     public ILogger<ZarinPalRecoveryCoordinator> Logger { get; set; } =
         NullLogger<ZarinPalRecoveryCoordinator>.Instance;
@@ -39,7 +41,8 @@ public class ZarinPalRecoveryCoordinator : ITransientDependency
         IAbpDistributedLock distributedLock,
         IGuidGenerator guids,
         IClock clock,
-        IAsyncQueryableExecuter asyncExecuter)
+        IAsyncQueryableExecuter asyncExecuter,
+        ICurrentTenant currentTenant)
     {
         _settings = settings;
         _payments = payments;
@@ -51,6 +54,7 @@ public class ZarinPalRecoveryCoordinator : ITransientDependency
         _guids = guids;
         _clock = clock;
         _asyncExecuter = asyncExecuter;
+        _currentTenant = currentTenant;
     }
 
     public virtual async Task RetryVerifyingAsync(CancellationToken cancellationToken = default)
@@ -68,11 +72,14 @@ public class ZarinPalRecoveryCoordinator : ITransientDependency
         {
             try
             {
-                await _verificationLock.ExecuteAsync(
-                    candidate.Id,
-                    () => RetryOneAsync(candidate.Id, options, cancellationToken),
-                    () => Task.CompletedTask,
-                    cancellationToken);
+                using (_currentTenant.Change(candidate.TenantId))
+                {
+                    await _verificationLock.ExecuteAsync(
+                        candidate.Id,
+                        () => RetryOneAsync(candidate.Id, options, cancellationToken),
+                        () => Task.CompletedTask,
+                        cancellationToken);
+                }
             }
             catch (Exception exception)
             {
@@ -128,11 +135,14 @@ public class ZarinPalRecoveryCoordinator : ITransientDependency
 
                 try
                 {
-                    await _verificationLock.ExecuteAsync(
-                        payment.Id,
-                        () => RecoverOneAsync(payment.Id, cancellationToken),
-                        () => Task.CompletedTask,
-                        cancellationToken);
+                    using (_currentTenant.Change(payment.TenantId))
+                    {
+                        await _verificationLock.ExecuteAsync(
+                            payment.Id,
+                            () => RecoverOneAsync(payment.Id, cancellationToken),
+                            () => Task.CompletedTask,
+                            cancellationToken);
+                    }
                 }
                 catch (Exception exception)
                 {
@@ -155,18 +165,21 @@ public class ZarinPalRecoveryCoordinator : ITransientDependency
         {
             try
             {
-                if (options.Enabled)
+                using (_currentTenant.Change(payment.TenantId))
                 {
-                    await _verificationLock.ExecuteAsync(
-                        payment.Id,
-                        () => ExpireOneAsync(payment.Id, options, cancellationToken),
-                        () => Task.CompletedTask,
-                        cancellationToken);
-                }
-                else
-                {
-                    payment.MarkExpired(_guids.Create(), _clock.Now);
-                    await _payments.UpdateAsync(payment, cancellationToken: cancellationToken);
+                    if (options.Enabled)
+                    {
+                        await _verificationLock.ExecuteAsync(
+                            payment.Id,
+                            () => ExpireOneAsync(payment.Id, options, cancellationToken),
+                            () => Task.CompletedTask,
+                            cancellationToken);
+                    }
+                    else
+                    {
+                        payment.MarkExpired(_guids.Create(), _clock.Now);
+                        await _payments.UpdateAsync(payment, cancellationToken: cancellationToken);
+                    }
                 }
             }
             catch (Exception exception)

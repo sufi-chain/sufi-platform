@@ -1,7 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Volo.Abp.BackgroundWorkers;
+using Volo.Abp.Data;
 using Volo.Abp.Guids;
+using Volo.Abp.MultiTenancy;
 using Volo.Abp.Threading;
 using Volo.Abp.Timing;
 using Volo.Abp.Uow;
@@ -19,13 +21,21 @@ public class InvoiceExpiryWorker : AsyncPeriodicBackgroundWorkerBase
         try
         {
             using var uow = services.GetRequiredService<IUnitOfWorkManager>().Begin();
+            var dataFilter = services.GetRequiredService<IDataFilter>();
+            var currentTenant = services.GetRequiredService<ICurrentTenant>();
             var repository = services.GetRequiredService<IInvoiceRepository>();
             var clock = services.GetRequiredService<IClock>();
             var guids = services.GetRequiredService<IGuidGenerator>();
-            foreach (var invoice in await repository.GetExpiredInvoicesAsync(clock.Now, 200))
+            using (dataFilter.Disable<IMultiTenant>())
             {
-                invoice.Expire(clock.Now, guids.Create());
-                await repository.UpdateAsync(invoice);
+                foreach (var invoice in await repository.GetExpiredInvoicesAsync(clock.Now, 200))
+                {
+                    using (currentTenant.Change(invoice.TenantId))
+                    {
+                        invoice.Expire(clock.Now, guids.Create());
+                        await repository.UpdateAsync(invoice);
+                    }
+                }
             }
             await uow.CompleteAsync();
         }

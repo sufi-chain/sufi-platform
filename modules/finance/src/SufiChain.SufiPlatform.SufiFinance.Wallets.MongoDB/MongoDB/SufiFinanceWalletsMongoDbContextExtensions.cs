@@ -16,7 +16,7 @@ public static class SufiFinanceWalletsMongoDbContextExtensions
             entity.CollectionName = SufiFinanceWalletsDbProperties.DbTablePrefix + "Wallets";
             entity.ConfigureIndexes(indexes =>
             {
-                indexes.CreateOne(CreateUniqueIndex(
+                indexes.CreateOne(CreateUniqueSoftDeleteIndex(
                     "IX_Wallet_TenantId_Owner_Currency",
                     Builders<BsonDocument>.IndexKeys
                         .Ascending("TenantId")
@@ -62,7 +62,7 @@ public static class SufiFinanceWalletsMongoDbContextExtensions
             entity.CollectionName = SufiFinanceWalletsDbProperties.DbTablePrefix + "AiCreditLedgers";
             entity.ConfigureIndexes(indexes =>
             {
-                indexes.CreateOne(CreateUniqueIndex(
+                indexes.CreateOne(CreateUniqueSoftDeleteIndex(
                     "IX_AiCreditLedger_SubjectTenantId",
                     Builders<BsonDocument>.IndexKeys.Ascending("SubjectTenantId")));
                 indexes.CreateOne(CreateIndex(
@@ -106,5 +106,20 @@ public static class SufiFinanceWalletsMongoDbContextExtensions
         return new CreateIndexModel<BsonDocument>(
             keys,
             new CreateIndexOptions { Name = name, Background = true, Unique = true });
+    }
+
+    private static CreateIndexModel<BsonDocument> CreateUniqueSoftDeleteIndex(
+        string name,
+        IndexKeysDefinition<BsonDocument> keys)
+    {
+        return new CreateIndexModel<BsonDocument>(
+            keys,
+            new CreateIndexOptions<BsonDocument>
+            {
+                Name = name,
+                Background = true,
+                Unique = true,
+                PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+            });
     }
 }

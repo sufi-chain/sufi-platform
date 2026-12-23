@@ -16,13 +16,13 @@ public static class SufiFinancePaymentsMongoDbContextExtensions
             entity.CollectionName = SufiFinancePaymentsDbProperties.DbTablePrefix + "PaymentRequests";
             entity.ConfigureIndexes(indexes =>
             {
-                indexes.CreateOne(CreateUniqueIndex(
+                indexes.CreateOne(CreateUniqueSoftDeleteIndex(
                     "IX_PaymentRequest_TenantId_TrackingNumber",
                     Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("TrackingNumber")));
-                indexes.CreateOne(CreateUniqueIndex(
+                indexes.CreateOne(CreateUniqueSoftDeleteIndex(
                     "IX_PaymentRequest_TenantId_CallbackToken",
                     Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("CallbackToken")));
-                indexes.CreateOne(CreateUniqueIndex(
+                indexes.CreateOne(CreateUniqueSoftDeleteIndex(
                     "IX_PaymentRequest_CallbackToken",
                     Builders<BsonDocument>.IndexKeys.Ascending("CallbackToken")));
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
@@ -32,7 +32,9 @@ public static class SufiFinancePaymentsMongoDbContextExtensions
                         Name = "IX_PaymentRequest_TenantId_IdempotencyKey",
                         Background = true,
                         Unique = true,
-                        PartialFilterExpression = new BsonDocument("IdempotencyKey", new BsonDocument("$type", "string"))
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.And(
+                            Builders<BsonDocument>.Filter.Eq("IsDeleted", false),
+                            new BsonDocument("IdempotencyKey", new BsonDocument("$type", "string")))
                     }));
                 indexes.CreateOne(CreateIndex(
                     "IX_PaymentRequest_TenantId_GatewayConfigId",
@@ -46,11 +48,11 @@ public static class SufiFinancePaymentsMongoDbContextExtensions
                         .Ascending("TenantId")
                         .Ascending("ProviderKey")
                         .Ascending("GatewayReference")));
-                indexes.CreateOne(CreateUniquePartialIndex(
+                indexes.CreateOne(CreateUniquePartialSoftDeleteIndex(
                     "IX_PaymentRequest_ProviderKey_GatewayReference",
                     Builders<BsonDocument>.IndexKeys.Ascending("ProviderKey").Ascending("GatewayReference"),
                     "GatewayReference"));
-                indexes.CreateOne(CreateUniquePartialIndex(
+                indexes.CreateOne(CreateUniquePartialSoftDeleteIndex(
                     "IX_PaymentRequest_ProviderKey_ProviderReference",
                     Builders<BsonDocument>.IndexKeys.Ascending("ProviderKey").Ascending("ProviderReference"),
                     "ProviderReference"));
@@ -110,7 +112,7 @@ public static class SufiFinancePaymentsMongoDbContextExtensions
             entity.CollectionName = SufiFinancePaymentsDbProperties.DbTablePrefix + "ReconciliationRuns";
             entity.ConfigureIndexes(indexes =>
             {
-                indexes.CreateOne(CreateUniqueIndex(
+                indexes.CreateOne(CreateUniqueSoftDeleteIndex(
                     "IX_PaymentReconciliationRun_TenantId_GatewayConfigId_ReportDay",
                     Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("GatewayConfigId").Ascending("ReportDay")));
             });
@@ -133,7 +135,22 @@ public static class SufiFinancePaymentsMongoDbContextExtensions
             new CreateIndexOptions { Name = name, Background = true, Unique = true });
     }
 
-    private static CreateIndexModel<BsonDocument> CreateUniquePartialIndex(
+    private static CreateIndexModel<BsonDocument> CreateUniqueSoftDeleteIndex(
+        string name,
+        IndexKeysDefinition<BsonDocument> keys)
+    {
+        return new CreateIndexModel<BsonDocument>(
+            keys,
+            new CreateIndexOptions<BsonDocument>
+            {
+                Name = name,
+                Background = true,
+                Unique = true,
+                PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+            });
+    }
+
+    private static CreateIndexModel<BsonDocument> CreateUniquePartialSoftDeleteIndex(
         string name,
         IndexKeysDefinition<BsonDocument> keys,
         string requiredField)
@@ -145,7 +162,9 @@ public static class SufiFinancePaymentsMongoDbContextExtensions
                 Name = name,
                 Background = true,
                 Unique = true,
-                PartialFilterExpression = new BsonDocument(requiredField, new BsonDocument("$type", "string"))
+                PartialFilterExpression = Builders<BsonDocument>.Filter.And(
+                    Builders<BsonDocument>.Filter.Eq("IsDeleted", false),
+                    new BsonDocument(requiredField, new BsonDocument("$type", "string")))
             });
     }
 }

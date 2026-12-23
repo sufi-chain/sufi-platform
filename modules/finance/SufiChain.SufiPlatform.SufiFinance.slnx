@@ -62,15 +62,6 @@
     <Project Path="src/SufiChain.SufiPlatform.SufiFinance.Wallets.HttpApi/SufiChain.SufiPlatform.SufiFinance.Wallets.HttpApi.csproj" />
     <Project Path="src/SufiChain.SufiPlatform.SufiFinance.Wallets.MongoDB/SufiChain.SufiPlatform.SufiFinance.Wallets.MongoDB.csproj" />
   </Folder>
-  <Folder Name="/Solution Items/">
-    <File Path="Directory.Build.props" />
-    <File Path="Directory.Packages.props" />
-    <File Path="common.props" />
-    <File Path="README.md" />
-  </Folder>
-  <Folder Name="/Host/">
-    <Project Path="host/SufiChain.SufiPlatform.SufiFinance.DemoHost/SufiChain.SufiPlatform.SufiFinance.DemoHost.csproj" />
-  </Folder>
   <Folder Name="/Test/">
     <Project Path="../../test/finance/SufiChain.SufiPlatform.SufiFinance.Architecture.Tests/SufiChain.SufiPlatform.SufiFinance.Architecture.Tests.csproj" />
     <Project Path="../../test/finance/SufiChain.SufiPlatform.SufiFinance.Domain.Tests/SufiChain.SufiPlatform.SufiFinance.Domain.Tests.csproj" />

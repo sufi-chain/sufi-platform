@@ -12,7 +12,7 @@ namespace SufiChain.SufiPlatform.SufiFinance.Payments.Tests;
 /// </summary>
 public class ExchangeRateLocalizationTests
 {
-    private static readonly string[] Locales = ["en", "fa", "ar"];
+    private static readonly string[] Locales = ["en", "fa", "ar", "es"];
 
     [Theory]
     [InlineData("ExchangeRates:LastUpdated")]

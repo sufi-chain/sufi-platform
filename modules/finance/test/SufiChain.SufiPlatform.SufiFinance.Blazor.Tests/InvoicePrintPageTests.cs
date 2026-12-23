@@ -127,7 +127,7 @@ public class InvoicePrintPageTests : BunitContext
     }
 
     [Fact]
-    public void Print_page_hides_the_invoice_when_the_flag_is_off()
+    public async Task Print_page_hides_the_invoice_when_the_flag_is_off()
     {
         UseHost();
         UseSettings(printEnabled: false);
@@ -140,8 +140,8 @@ public class InvoicePrintPageTests : BunitContext
         portal.Markup.ShouldNotContain("INV-PRINT-1");
         admin.Markup.ShouldNotContain("INV-PRINT-1");
         portal.Markup.ShouldNotContain("invoice-print-actions");
-        _portal.DidNotReceive().GetAsync(Arg.Any<Guid>());
-        _admin.DidNotReceive().GetAsync(Arg.Any<Guid>());
+        await _portal.DidNotReceive().GetAsync(Arg.Any<Guid>());
+        await _admin.DidNotReceive().GetAsync(Arg.Any<Guid>());
     }
 
     [Fact]

@@ -8,9 +8,10 @@ public interface IExchangeRateRepository : IRepository<ExchangeRate, Guid>
         CancellationToken cancellationToken = default);
     Task<List<ExchangeRate>> GetActiveListAsync(CancellationToken cancellationToken = default);
     Task<List<ExchangeRate>> GetListAsync(string? filter, string? fromCurrency, string? toCurrency,
-        bool? isManual, int skipCount, int maxResultCount, CancellationToken cancellationToken = default);
+        bool? isManual, int skipCount, int maxResultCount, bool? isFresh = null, DateTime? asOf = null,
+        CancellationToken cancellationToken = default);
     Task<long> GetCountAsync(string? filter, string? fromCurrency, string? toCurrency,
-        bool? isManual, CancellationToken cancellationToken = default);
+        bool? isManual, bool? isFresh = null, DateTime? asOf = null, CancellationToken cancellationToken = default);
 }
 
 public interface IExchangeProviderConfigRepository : IRepository<ExchangeProviderConfig, Guid>

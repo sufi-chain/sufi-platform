@@ -470,7 +470,9 @@ public class ManualBankTransferTests
         var executer = Substitute.For<IAsyncQueryableExecuter>();
         executer.ToListAsync(Arg.Any<IQueryable<PaymentRequest>>(), Arg.Any<CancellationToken>())
             .Returns(call => call.Arg<IQueryable<PaymentRequest>>().ToList());
-        return new ManualTransferExpiry(repo, settings, clock, SimpleGuidGenerator.Instance, executer);
+        var currentTenant = Substitute.For<ICurrentTenant>();
+        currentTenant.Change(Arg.Any<Guid?>()).Returns(Substitute.For<IDisposable>());
+        return new ManualTransferExpiry(repo, settings, clock, SimpleGuidGenerator.Instance, executer, currentTenant);
     }
 
     private static HarnessState Harness()

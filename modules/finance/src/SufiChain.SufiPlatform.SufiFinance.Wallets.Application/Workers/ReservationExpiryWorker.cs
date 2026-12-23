@@ -1,7 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Volo.Abp.BackgroundWorkers;
+using Volo.Abp.Data;
 using Volo.Abp.Guids;
+using Volo.Abp.MultiTenancy;
 using Volo.Abp.Threading;
 using Volo.Abp.Timing;
 using Volo.Abp.Uow;
@@ -19,17 +21,25 @@ public class ReservationExpiryWorker : AsyncPeriodicBackgroundWorkerBase
         try
         {
             using var uow = services.GetRequiredService<IUnitOfWorkManager>().Begin();
+            var dataFilter = services.GetRequiredService<IDataFilter>();
+            var currentTenant = services.GetRequiredService<ICurrentTenant>();
             var repository = services.GetRequiredService<IWalletRepository>();
             var clock = services.GetRequiredService<IClock>();
             var guids = services.GetRequiredService<IGuidGenerator>();
-            foreach (var wallet in await repository.GetExpiredReservationWalletsAsync(clock.Now, 200))
+            using (dataFilter.Disable<IMultiTenant>())
             {
-                foreach (var reservation in wallet.Reservations
-                    .Where(item => item.Status == FundReservationStatus.Active && item.ExpiresAt <= clock.Now).ToList())
+                foreach (var wallet in await repository.GetExpiredReservationWalletsAsync(clock.Now, 200))
                 {
-                    wallet.ReleaseReservation(reservation.Id, clock.Now, guids.Create(), "ReservationExpired", expired: true);
+                    using (currentTenant.Change(wallet.TenantId))
+                    {
+                        foreach (var reservation in wallet.Reservations
+                            .Where(item => item.Status == FundReservationStatus.Active && item.ExpiresAt <= clock.Now).ToList())
+                        {
+                            wallet.ReleaseReservation(reservation.Id, clock.Now, guids.Create(), "ReservationExpired", expired: true);
+                        }
+                        await repository.UpdateAsync(wallet);
+                    }
                 }
-                await repository.UpdateAsync(wallet);
             }
             await uow.CompleteAsync();
         }

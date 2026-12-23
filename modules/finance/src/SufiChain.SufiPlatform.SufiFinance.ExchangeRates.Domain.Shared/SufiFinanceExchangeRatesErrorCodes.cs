@@ -11,6 +11,7 @@ public static class SufiFinanceExchangeRatesErrorCodes
     public const string QuoteExpired = Namespace + ":QuoteExpired";
     public const string InvalidAmount = Namespace + ":InvalidAmount";
     public const string ProviderNotFound = Namespace + ":ProviderNotFound";
+    public const string ProviderKeyAlreadyExists = Namespace + ":ProviderKeyAlreadyExists";
     public const string ProviderInactive = Namespace + ":ProviderInactive";
     public const string InvalidPrecision = Namespace + ":InvalidPrecision";
     public const string InvalidProviderUrl = Namespace + ":InvalidProviderUrl";

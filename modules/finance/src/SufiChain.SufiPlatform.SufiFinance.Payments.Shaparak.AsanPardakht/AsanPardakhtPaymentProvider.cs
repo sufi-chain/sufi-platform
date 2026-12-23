@@ -24,7 +24,7 @@ public class AsanPardakhtPaymentProvider : ISufiPaymentProvider, ITransientDepen
     {
         var amount = ToRials(context.Amount, context.CurrencyCode);
         var raw = string.Join(",", "1", Required(context.Parameters, UsernameParameter), Required(context.Parameters, PasswordParameter),
-            context.TrackingNumber, amount, DateTimeOffset.UtcNow.ToString("yyyyMMdd hhmmss", CultureInfo.InvariantCulture), "", context.CallbackUrl, "0");
+            context.TrackingNumber, amount, DateTimeOffset.UtcNow.ToString("yyyyMMdd HHmmss", CultureInfo.InvariantCulture), "", context.CallbackUrl, "0");
         var encrypted = await TransformAsync(context.Environment, true, raw, context.Parameters, cancellationToken);
         var response = await PostSoapAsync(context.Environment, Options.ApiUrl,
             Envelope("RequestOperation",

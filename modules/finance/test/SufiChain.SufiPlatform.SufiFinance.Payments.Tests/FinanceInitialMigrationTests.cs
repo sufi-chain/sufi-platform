@@ -21,7 +21,9 @@ public class FinanceInitialMigrationTests
         source.ShouldContain("OriginalUnitPrice");
         source.ShouldContain("FxRate");
         source.ShouldContain("IX_SufiFinance_PaymentRequests_CallbackToken");
-        source.ShouldContain("[CallbackToken] IS NOT NULL");
+        source.ShouldContain("[CallbackToken] IS NOT NULL AND [IsDeleted] = 0");
+        source.ShouldContain("[IsDeleted] = 0");
+        source.ShouldNotContain("filter: \"[TenantId] IS NOT NULL\");");
         source.ShouldContain("SufiFinance.Payments.ReconciliationRuns");
         source.ShouldContain("SufiFinance.Payments.ReconciliationItems");
         source.ShouldContain("ProviderOnlyCount");

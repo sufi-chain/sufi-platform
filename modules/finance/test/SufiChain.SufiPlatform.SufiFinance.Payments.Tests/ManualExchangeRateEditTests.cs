@@ -86,6 +86,26 @@ public class ManualExchangeRateEditTests : AbpIntegratedTest<ExchangeRatesSqlite
     }
 
     [Fact]
+    public async Task Freshness_filter_pages_after_expired_rates_are_excluded()
+    {
+        var admin = GetRequiredService<IAdminExchangeRateAppService>();
+        var portal = GetRequiredService<IExchangeRateAppService>();
+        await admin.CreateManualAsync(Manual("EUR", "TRY", 30m));
+        await InsertExpiredRateAsync();
+
+        var fresh = await portal.GetListAsync(new GetExchangeRatesInput { IsFresh = true, MaxResultCount = 1 });
+        fresh.TotalCount.ShouldBe(1);
+        fresh.Items.Count.ShouldBe(1);
+        fresh.Items.Single().FromCurrency.ShouldBe("EUR");
+        fresh.Items.Single().IsFresh.ShouldBeTrue();
+
+        var stale = await admin.GetListAsync(new GetExchangeRatesInput { IsFresh = false, MaxResultCount = 10 });
+        stale.TotalCount.ShouldBe(1);
+        stale.Items.Single().FromCurrency.ShouldBe("USD");
+        stale.Items.Single().IsFresh.ShouldBeFalse();
+    }
+
+    [Fact]
     public async Task UpdateManual_ChangesRate()
     {
         var admin = GetRequiredService<IAdminExchangeRateAppService>();
@@ -111,6 +131,15 @@ public class ManualExchangeRateEditTests : AbpIntegratedTest<ExchangeRatesSqlite
         var rate = new ExchangeRate(guids.Create(), null, "EUR", "TRY", 30m, "ecb", false, 0, now, now.AddDays(2), guids.Create());
         await GetRequiredService<IExchangeRateRepository>().InsertAsync(rate, autoSave: true);
         return rate.Id;
+    }
+
+    private async Task InsertExpiredRateAsync()
+    {
+        var guids = GetRequiredService<IGuidGenerator>();
+        var now = GetRequiredService<IClock>().Now;
+        var rate = new ExchangeRate(
+            guids.Create(), null, "USD", "IRR", 42m, "manual", true, 0, now.AddDays(-3), now.AddDays(-1), guids.Create());
+        await GetRequiredService<IExchangeRateRepository>().InsertAsync(rate, autoSave: true);
     }
 
     private static CreateManualExchangeRateDto Manual(string from, string to, decimal rate) => new()

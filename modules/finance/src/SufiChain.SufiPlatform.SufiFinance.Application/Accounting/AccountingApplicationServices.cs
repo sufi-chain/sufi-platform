@@ -245,12 +245,11 @@ public class PostingRuleAppService : SufiApplicationService, IPostingRuleAppServ
     public async Task<PagedResultDto<PostingRuleDto>> GetListAsync(GetAccountingListInput input)
     {
         var query = ApplyFilter(await _repository.WithDetailsAsync(), input.Filter);
-        var total = query.LongCount();
-        var items = query
+        var total = await AsyncExecuter.LongCountAsync(query);
+        var items = await AsyncExecuter.ToListAsync(query
             .OrderBy(item => item.RuleKey)
             .Skip(input.SkipCount)
-            .Take(input.MaxResultCount)
-            .ToList();
+            .Take(input.MaxResultCount));
         return new PagedResultDto<PostingRuleDto>(total, items.Select(Map).ToList());
     }
 

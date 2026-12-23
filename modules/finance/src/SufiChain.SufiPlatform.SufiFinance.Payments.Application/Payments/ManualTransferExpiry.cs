@@ -2,6 +2,7 @@ using System.Globalization;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Guids;
 using Volo.Abp.Linq;
+using Volo.Abp.MultiTenancy;
 using Volo.Abp.Settings;
 using Volo.Abp.Timing;
 
@@ -20,19 +21,22 @@ public class ManualTransferExpiry : ITransientDependency
     private readonly IClock _clock;
     private readonly IGuidGenerator _guids;
     private readonly IAsyncQueryableExecuter _asyncExecuter;
+    private readonly ICurrentTenant _currentTenant;
 
     public ManualTransferExpiry(
         IPaymentRequestRepository payments,
         ISettingProvider settings,
         IClock clock,
         IGuidGenerator guids,
-        IAsyncQueryableExecuter asyncExecuter)
+        IAsyncQueryableExecuter asyncExecuter,
+        ICurrentTenant currentTenant)
     {
         _payments = payments;
         _settings = settings;
         _clock = clock;
         _guids = guids;
         _asyncExecuter = asyncExecuter;
+        _currentTenant = currentTenant;
     }
 
     public static bool IsStale(PaymentRequest payment, DateTime now, int hours) =>
@@ -46,25 +50,26 @@ public class ManualTransferExpiry : ITransientDependency
 
     public virtual async Task ExpireStaleAsync(CancellationToken cancellationToken = default)
     {
-        var hours = await ReadHoursAsync();
-        var cutoff = _clock.Now.AddHours(-hours);
         var query = await _payments.GetQueryableAsync();
         var candidates = await _asyncExecuter.ToListAsync(query
             .Where(payment => payment.Status == PaymentStatus.PendingManual
-                && (payment.ManualTransferReference == null || payment.ManualTransferReference == "")
-                && payment.CreationTime <= cutoff)
+                && (payment.ManualTransferReference == null || payment.ManualTransferReference == ""))
             .OrderBy(payment => payment.CreationTime)
             .Take(BatchSize), cancellationToken);
 
         foreach (var payment in candidates)
         {
-            if (!IsStale(payment, _clock.Now, hours))
+            using (_currentTenant.Change(payment.TenantId))
             {
-                continue;
-            }
+                var hours = await ReadHoursAsync();
+                if (!IsStale(payment, _clock.Now, hours))
+                {
+                    continue;
+                }
 
-            payment.Fail(ManualTransferSettings.Expired, _guids.Create(), _clock.Now);
-            await _payments.UpdateAsync(payment, cancellationToken: cancellationToken);
+                payment.Fail(ManualTransferSettings.Expired, _guids.Create(), _clock.Now);
+                await _payments.UpdateAsync(payment, cancellationToken: cancellationToken);
+            }
         }
     }
 

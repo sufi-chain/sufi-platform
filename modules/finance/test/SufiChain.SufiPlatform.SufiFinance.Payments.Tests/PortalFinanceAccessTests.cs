@@ -67,6 +67,50 @@ public class PortalFinanceAccessTests : AbpIntegratedTest<ZarinPalSandboxTestMod
     }
 
     [Fact]
+    public async Task PortalPayments_OtherUsersPayment_NotFound()
+    {
+        var payment = await InsertPaymentAsync(OwnerId);
+        using (As(OtherId))
+        {
+            var payments = GetRequiredService<IPaymentAppService>();
+            await Should.ThrowAsync<EntityNotFoundException>(() => payments.GetAsync(payment.Id));
+            await Should.ThrowAsync<EntityNotFoundException>(() =>
+                payments.GetByTrackingNumberAsync(payment.TrackingNumber));
+        }
+    }
+
+    [Fact]
+    public async Task PortalPayments_Owner_CanReadOwnPayment()
+    {
+        var payment = await InsertPaymentAsync(OwnerId);
+        using (As(OwnerId))
+        {
+            var payments = GetRequiredService<IPaymentAppService>();
+            (await payments.GetAsync(payment.Id)).Id.ShouldBe(payment.Id);
+            (await payments.GetByTrackingNumberAsync(payment.TrackingNumber)).Id.ShouldBe(payment.Id);
+        }
+    }
+
+    [Fact]
+    public async Task WalletQuery_OtherOwner_ReturnsNull()
+    {
+        var wallet = new Wallet(Guid.NewGuid(), null, "User", OwnerId.ToString(), "IRR", Guid.NewGuid(), DateTime.UtcNow);
+        await GetRequiredService<IWalletRepository>().InsertAsync(wallet, autoSave: true);
+
+        using (As(OtherId))
+        {
+            (await GetRequiredService<IWalletQueryIntegrationService>()
+                .FindAsync("User", OwnerId.ToString(), "IRR")).ShouldBeNull();
+        }
+
+        using (As(OwnerId))
+        {
+            (await GetRequiredService<IWalletQueryIntegrationService>()
+                .FindAsync("User", OwnerId.ToString(), "IRR"))!.Id.ShouldBe(wallet.Id);
+        }
+    }
+
+    [Fact]
     public async Task WalletPortal_OtherOwner_NotFound()
     {
         var walletId = Guid.NewGuid();
@@ -103,6 +147,25 @@ public class PortalFinanceAccessTests : AbpIntegratedTest<ZarinPalSandboxTestMod
             });
             return await admin.IssueAsync(created.Id);
         }
+    }
+
+    private async Task<PaymentRequest> InsertPaymentAsync(Guid payerUserId)
+    {
+        var payment = new PaymentRequest(
+            Guid.NewGuid(),
+            null,
+            payerUserId,
+            Random.Shared.NextInt64(1, long.MaxValue),
+            1000m,
+            "IRR",
+            Guid.NewGuid(),
+            "Shaparak.ZarinPal",
+            Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N")[..16],
+            "https://console.example",
+            DateTime.UtcNow.AddMinutes(20),
+            "portal-" + payerUserId.ToString("N"));
+        await GetRequiredService<IPaymentRequestRepository>().InsertAsync(payment, autoSave: true);
+        return payment;
     }
 
     private IDisposable As(Guid userId)

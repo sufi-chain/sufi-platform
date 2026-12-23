@@ -50,6 +50,7 @@ public class WalletFundsIntegrationController : SufiControllerBase, IWalletFunds
         _service.EnsureUserWalletAsync(userId, currencyCode);
 }
 
+[Authorize]
 [Route("api/finance/wallet-query")]
 public class WalletQueryIntegrationController : SufiControllerBase, IWalletQueryIntegrationService
 {

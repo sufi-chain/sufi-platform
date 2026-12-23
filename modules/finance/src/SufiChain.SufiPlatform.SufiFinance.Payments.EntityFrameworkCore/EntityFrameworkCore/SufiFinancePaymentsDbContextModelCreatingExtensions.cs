@@ -53,28 +53,29 @@ public static class SufiFinancePaymentsDbContextModelCreatingExtensions
             entity.Property(payment => payment.ConcurrencyStamp)
                 .IsConcurrencyToken();
 
-            entity.HasIndex(payment => new { payment.TenantId, payment.TrackingNumber }).IsUnique();
+            entity.HasIndex(payment => new { payment.TenantId, payment.TrackingNumber })
+                .IsUnique()
+                .HasFilter("[IsDeleted] = 0");
             entity.HasIndex(payment => new { payment.TenantId, payment.CallbackToken })
                 .IsUnique()
-                .HasFilter("[TenantId] IS NOT NULL AND [CallbackToken] IS NOT NULL");
+                .HasFilter("[TenantId] IS NOT NULL AND [CallbackToken] IS NOT NULL AND [IsDeleted] = 0");
             entity.HasIndex(payment => payment.CallbackToken)
                 .IsUnique()
-                .HasFilter("[CallbackToken] IS NOT NULL")
+                .HasFilter("[CallbackToken] IS NOT NULL AND [IsDeleted] = 0")
                 .HasDatabaseName("IX_SufiFinance_PaymentRequests_CallbackToken");
             entity.HasIndex(payment => new { payment.TenantId, payment.IdempotencyKey })
-
                 .IsUnique()
-                .HasFilter("[IdempotencyKey] IS NOT NULL");
+                .HasFilter("[IdempotencyKey] IS NOT NULL AND [IsDeleted] = 0");
             entity.HasIndex(payment => new { payment.TenantId, payment.GatewayConfigId });
             entity.HasIndex(payment => new { payment.TenantId, payment.ProviderKey });
             entity.HasIndex(payment => new { payment.TenantId, payment.ProviderKey, payment.GatewayReference });
             entity.HasIndex(payment => new { payment.ProviderKey, payment.GatewayReference })
                 .IsUnique()
-                .HasFilter("[GatewayReference] IS NOT NULL")
+                .HasFilter("[GatewayReference] IS NOT NULL AND [IsDeleted] = 0")
                 .HasDatabaseName("IX_SufiFinance_PaymentRequests_ProviderKey_GatewayReference");
             entity.HasIndex(payment => new { payment.ProviderKey, payment.ProviderReference })
                 .IsUnique()
-                .HasFilter("[ProviderReference] IS NOT NULL")
+                .HasFilter("[ProviderReference] IS NOT NULL AND [IsDeleted] = 0")
                 .HasDatabaseName("IX_SufiFinance_PaymentRequests_ProviderKey_ProviderReference");
             entity.HasIndex(payment => new { payment.TenantId, payment.Status, payment.ExpiresAt });
             entity.HasIndex(payment => new { payment.TenantId, payment.LinkedEntityType, payment.LinkedEntityId });
@@ -164,7 +165,9 @@ public static class SufiFinancePaymentsDbContextModelCreatingExtensions
                 .HasMaxLength(PaymentReconciliationRun.ReportDayLength);
             entity.Property(run => run.FailureReason)
                 .HasMaxLength(SufiFinancePaymentsConsts.FailureReasonLength);
-            entity.HasIndex(run => new { run.TenantId, run.GatewayConfigId, run.ReportDay }).IsUnique();
+            entity.HasIndex(run => new { run.TenantId, run.GatewayConfigId, run.ReportDay })
+                .IsUnique()
+                .HasFilter("[IsDeleted] = 0");
             entity.HasMany(run => run.Items)
                 .WithOne()
                 .HasForeignKey(item => item.RunId)

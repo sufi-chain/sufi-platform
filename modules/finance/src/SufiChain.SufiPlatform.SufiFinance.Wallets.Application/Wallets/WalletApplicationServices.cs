@@ -188,6 +188,13 @@ public class WalletIntegrationAppService : SufiApplicationService,
 
     public virtual async Task<WalletDto?> FindAsync(string ownerType, string ownerId, string currencyCode)
     {
+        if (!await AuthorizationService.IsGrantedAsync(SufiFinanceWalletsPermissions.Admin)
+            && (!string.Equals(ownerType, "User", StringComparison.Ordinal)
+                || ownerId != CurrentUser.Id?.ToString()))
+        {
+            return null;
+        }
+
         var wallet = await _repository.FindByOwnerAsync(CurrentTenant.Id, ownerType, ownerId, Normalize(currencyCode));
         return wallet == null ? null : WalletMapping.Map(wallet);
     }

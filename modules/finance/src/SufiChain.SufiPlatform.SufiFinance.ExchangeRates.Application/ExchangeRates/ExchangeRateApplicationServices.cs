@@ -5,6 +5,7 @@ using SufiChain.SufiPlatform.SufiFinance.ExchangeRates.Permissions;
 using Microsoft.Extensions.Logging;
 using Volo.Abp;
 using Volo.Abp.Application.Services;
+using Volo.Abp.Data;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Guids;
 using Volo.Abp.Linq;
@@ -19,18 +20,20 @@ public class ExchangeRateRefreshService : ITransientDependency
     private readonly IExchangeRateRepository _rates;
     private readonly IExchangeRateProviderRegistry _providers;
     private readonly ICurrentTenant _currentTenant;
+    private readonly IDataFilter _dataFilter;
     private readonly IGuidGenerator _guids;
     private readonly IClock _clock;
     private readonly ILogger<ExchangeRateRefreshService> _logger;
 
     public ExchangeRateRefreshService(IExchangeProviderConfigRepository configs, IExchangeRateRepository rates,
-        IExchangeRateProviderRegistry providers, ICurrentTenant currentTenant, IGuidGenerator guids, IClock clock,
-        ILogger<ExchangeRateRefreshService> logger)
+        IExchangeRateProviderRegistry providers, ICurrentTenant currentTenant, IDataFilter dataFilter,
+        IGuidGenerator guids, IClock clock, ILogger<ExchangeRateRefreshService> logger)
     {
         _configs = configs;
         _rates = rates;
         _providers = providers;
         _currentTenant = currentTenant;
+        _dataFilter = dataFilter;
         _guids = guids;
         _clock = clock;
         _logger = logger;
@@ -38,9 +41,20 @@ public class ExchangeRateRefreshService : ITransientDependency
 
     public async Task<int> RefreshAllAsync(CancellationToken cancellationToken = default)
     {
+        List<ExchangeProviderConfig> configs;
+        using (_dataFilter.Disable<IMultiTenant>())
+        {
+            configs = await _configs.GetActiveAsync(cancellationToken);
+        }
+
         var count = 0;
-        foreach (var config in await _configs.GetActiveAsync(cancellationToken))
-            count += (await RefreshAsync(config, cancellationToken)).ImportedRateCount;
+        foreach (var config in configs)
+        {
+            using (_currentTenant.Change(config.TenantId))
+            {
+                count += (await RefreshAsync(config, cancellationToken)).ImportedRateCount;
+            }
+        }
         return count;
     }
 
@@ -229,11 +243,12 @@ public class ExchangeRateAppService : ApplicationService, IExchangeRateAppServic
 
     public async Task<PagedResultDto<ExchangeRateDto>> GetListAsync(GetExchangeRatesInput input)
     {
+        var now = _clock.Now;
         var items = await _repository.GetListAsync(input.ProviderKey, input.FromCurrency, input.ToCurrency,
-            input.IsManual, input.SkipCount, input.MaxResultCount);
-        if (input.IsFresh.HasValue) items = items.Where(rate => rate.IsUsable(_clock.Now) == input.IsFresh).ToList();
-        var count = await _repository.GetCountAsync(input.ProviderKey, input.FromCurrency, input.ToCurrency, input.IsManual);
-        return new(count, items.Select(rate => Map(rate, _clock.Now)).ToList());
+            input.IsManual, input.SkipCount, input.MaxResultCount, input.IsFresh, now);
+        var count = await _repository.GetCountAsync(input.ProviderKey, input.FromCurrency, input.ToCurrency,
+            input.IsManual, input.IsFresh, now);
+        return new(count, items.Select(rate => Map(rate, now)).ToList());
     }
 
     public Task<ConversionQuoteDto> CreateQuoteAsync(CreateConversionQuoteDto input) => _conversion.CreateQuoteAsync(input);
@@ -263,11 +278,12 @@ public class AdminExchangeRateAppService : ApplicationService, IAdminExchangeRat
 
     public async Task<PagedResultDto<ExchangeRateDto>> GetListAsync(GetExchangeRatesInput input)
     {
+        var now = _clock.Now;
         var items = await _repository.GetListAsync(input.ProviderKey, input.FromCurrency, input.ToCurrency,
-            input.IsManual, input.SkipCount, input.MaxResultCount);
-        if (input.IsFresh.HasValue) items = items.Where(rate => rate.IsUsable(_clock.Now) == input.IsFresh).ToList();
-        var count = await _repository.GetCountAsync(input.ProviderKey, input.FromCurrency, input.ToCurrency, input.IsManual);
-        return new(count, items.Select(rate => ExchangeRateAppService.Map(rate, _clock.Now)).ToList());
+            input.IsManual, input.SkipCount, input.MaxResultCount, input.IsFresh, now);
+        var count = await _repository.GetCountAsync(input.ProviderKey, input.FromCurrency, input.ToCurrency,
+            input.IsManual, input.IsFresh, now);
+        return new(count, items.Select(rate => ExchangeRateAppService.Map(rate, now)).ToList());
     }
 
     [Authorize(SufiFinanceExchangeRatesPermissions.ManageRates)]
@@ -345,7 +361,8 @@ public class ProviderConfigurationAppService : ApplicationService, IProviderConf
     public async Task<ProviderConfigurationDto> CreateAsync(CreateProviderConfigurationDto input)
     {
         if (await _repository.FindByKeyAsync(input.ProviderKey) is not null)
-            throw new BusinessException(SufiFinanceExchangeRatesErrorCodes.ProviderNotFound);
+            throw new BusinessException(SufiFinanceExchangeRatesErrorCodes.ProviderKeyAlreadyExists)
+                .WithData("ProviderKey", input.ProviderKey);
         var config = new ExchangeProviderConfig(_guids.Create(), _currentTenant.Id, input.ProviderKey,
             input.ProviderKind, input.DisplayName, input.ApiBaseUrl);
         Configure(config, input.DisplayName, input.ApiBaseUrl, input.Settings, input.SupportedPairs,

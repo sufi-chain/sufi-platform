@@ -221,12 +221,12 @@ public class ZarinPalHardeningTests
         var authority = entity!.GetIndexes().Single(index =>
             index.GetDatabaseName() == "IX_SufiFinance_PaymentRequests_ProviderKey_GatewayReference");
         authority.IsUnique.ShouldBeTrue();
-        authority.GetFilter().ShouldBe("[GatewayReference] IS NOT NULL");
+        authority.GetFilter().ShouldBe("[GatewayReference] IS NOT NULL AND [IsDeleted] = 0");
 
         var reference = entity.GetIndexes().Single(index =>
             index.GetDatabaseName() == "IX_SufiFinance_PaymentRequests_ProviderKey_ProviderReference");
         reference.IsUnique.ShouldBeTrue();
-        reference.GetFilter().ShouldBe("[ProviderReference] IS NOT NULL");
+        reference.GetFilter().ShouldBe("[ProviderReference] IS NOT NULL AND [IsDeleted] = 0");
     }
 
     [Fact]
@@ -240,7 +240,7 @@ public class ZarinPalHardeningTests
         var callbackToken = entity!.GetIndexes().Single(index =>
             index.GetDatabaseName() == "IX_SufiFinance_PaymentRequests_CallbackToken");
         callbackToken.IsUnique.ShouldBeTrue();
-        callbackToken.GetFilter().ShouldBe("[CallbackToken] IS NOT NULL");
+        callbackToken.GetFilter().ShouldBe("[CallbackToken] IS NOT NULL AND [IsDeleted] = 0");
     }
 
     [Fact]

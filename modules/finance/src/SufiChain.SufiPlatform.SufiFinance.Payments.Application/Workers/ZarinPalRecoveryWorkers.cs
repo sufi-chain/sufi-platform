@@ -2,6 +2,8 @@ using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Volo.Abp.BackgroundWorkers;
+using Volo.Abp.Data;
+using Volo.Abp.MultiTenancy;
 using Volo.Abp.Threading;
 using Volo.Abp.Timing;
 using Volo.Abp.Uow;
@@ -26,7 +28,10 @@ public class PaymentVerifyRetryWorker : AsyncPeriodicBackgroundWorkerBase
             var options = await services.GetRequiredService<ZarinPalRecoverySettingsReader>().GetAsync();
             Timer.Period = options.VerifyRetryPeriodMilliseconds;
             using var unitOfWork = services.GetRequiredService<IUnitOfWorkManager>().Begin();
-            await services.GetRequiredService<ZarinPalRecoveryCoordinator>().RetryVerifyingAsync(workerContext.CancellationToken);
+            using (services.GetRequiredService<IDataFilter>().Disable<IMultiTenant>())
+            {
+                await services.GetRequiredService<ZarinPalRecoveryCoordinator>().RetryVerifyingAsync(workerContext.CancellationToken);
+            }
             await unitOfWork.CompleteAsync();
         }
         catch (Exception exception)
@@ -54,8 +59,11 @@ public class PaymentExpiryWorker : AsyncPeriodicBackgroundWorkerBase
             var options = await services.GetRequiredService<ZarinPalRecoverySettingsReader>().GetAsync();
             Timer.Period = options.ExpiryScanPeriodMilliseconds;
             using var unitOfWork = services.GetRequiredService<IUnitOfWorkManager>().Begin();
-            await services.GetRequiredService<ZarinPalRecoveryCoordinator>().ExpireDueAsync(workerContext.CancellationToken);
-            await services.GetRequiredService<ManualTransferExpiry>().ExpireStaleAsync(workerContext.CancellationToken);
+            using (services.GetRequiredService<IDataFilter>().Disable<IMultiTenant>())
+            {
+                await services.GetRequiredService<ZarinPalRecoveryCoordinator>().ExpireDueAsync(workerContext.CancellationToken);
+                await services.GetRequiredService<ManualTransferExpiry>().ExpireStaleAsync(workerContext.CancellationToken);
+            }
             await unitOfWork.CompleteAsync();
         }
         catch (Exception exception)
@@ -97,7 +105,10 @@ public class ZarinPalUnverifiedInquiryWorker : AsyncPeriodicBackgroundWorkerBase
             }
 
             using var unitOfWork = services.GetRequiredService<IUnitOfWorkManager>().Begin();
-            await services.GetRequiredService<ZarinPalRecoveryCoordinator>().InquireAsync(workerContext.CancellationToken);
+            using (services.GetRequiredService<IDataFilter>().Disable<IMultiTenant>())
+            {
+                await services.GetRequiredService<ZarinPalRecoveryCoordinator>().InquireAsync(workerContext.CancellationToken);
+            }
             await unitOfWork.CompleteAsync();
             await cache.SetStringAsync(
                 ZarinPalRecoverySchedule.InquiryCacheKey,
@@ -148,8 +159,12 @@ public class PaymentReconciliationWorker : AsyncPeriodicBackgroundWorkerBase
             }
 
             using var unitOfWork = services.GetRequiredService<IUnitOfWorkManager>().Begin();
-            var runs = await services.GetRequiredService<PaymentReconciliationCoordinator>()
-                .ReconcileDueGatewaysAsync(workerContext.CancellationToken);
+            IReadOnlyList<PaymentReconciliationRun> runs;
+            using (services.GetRequiredService<IDataFilter>().Disable<IMultiTenant>())
+            {
+                runs = await services.GetRequiredService<PaymentReconciliationCoordinator>()
+                    .ReconcileDueGatewaysAsync(workerContext.CancellationToken);
+            }
             await unitOfWork.CompleteAsync();
             if (runs.Count > 0 && runs.All(run => run.Status == PaymentReconciliationStatus.Completed))
             {

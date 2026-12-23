@@ -16,10 +16,15 @@ public static class SufiFinanceExchangeRatesMongoDbContextExtensions
             entity.CollectionName = SufiFinanceExchangeRatesDbProperties.DbTablePrefix + "ProviderConfigs";
             entity.ConfigureIndexes(indexes =>
             {
-                indexes.CreateOne(CreateIndex(
-                    "IX_ExchangeProvider_Tenant_Key",
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("ProviderKey"),
-                    unique: true));
+                    new CreateIndexOptions<BsonDocument>
+                    {
+                        Name = "IX_ExchangeProvider_Tenant_Key",
+                        Background = true,
+                        Unique = true,
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                    }));
                 indexes.CreateOne(CreateIndex(
                     "IX_ExchangeProvider_Tenant_Active_Priority",
                     Builders<BsonDocument>.IndexKeys

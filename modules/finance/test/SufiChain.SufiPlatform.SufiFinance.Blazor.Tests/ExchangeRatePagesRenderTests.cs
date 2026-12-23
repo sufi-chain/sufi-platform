@@ -76,7 +76,7 @@ public class ExchangeRatePagesRenderTests : BunitContext
     }
 
     [Fact]
-    public void View_only_user_without_currency_permission_renders_the_admin_page()
+    public async Task View_only_user_without_currency_permission_renders_the_admin_page()
     {
         GrantOnly(SufiFinanceExchangeRatesPermissions.Default);
         DenyCurrencyLookup();
@@ -85,7 +85,7 @@ public class ExchangeRatePagesRenderTests : BunitContext
 
         cut.WaitForAssertion(() => cut.Markup.ShouldContain("ExchangeRates:Rates"));
         cut.WaitForAssertion(() => _adminRates.Received().GetListAsync(Arg.Any<GetExchangeRatesInput>()));
-        _lookup.DidNotReceive().GetActiveListAsync();
+        await _lookup.DidNotReceive().GetActiveListAsync();
         cut.Markup.ShouldNotContain("currency-lookup");
         RenderToolbar().Markup.ShouldNotContain("ExchangeRates:AddManualRate");
         RenderToolbar().Markup.ShouldNotContain("ExchangeRates:AddProvider");
@@ -283,9 +283,9 @@ public class ExchangeRatePagesRenderTests : BunitContext
         var cut = Render<OpenableAdminPage>();
         cut.WaitForAssertion(() => cut.Markup.ShouldContain("ExchangeRates:Rates"));
         RenderToolbar().Markup.ShouldContain("ExchangeRates:AddManualRate");
-        _lookup.DidNotReceive().GetActiveListAsync();
+        await _lookup.DidNotReceive().GetActiveListAsync();
 
-        await cut.InvokeAsync(() => cut.Instance.OpenManual());
+        await cut.InvokeAsync(cut.Instance.OpenManual);
 
         cut.WaitForAssertion(() => CurrencyOptions(cut).ShouldContain("USD"));
         CurrencyOptions(cut).ShouldContain("EUR");
@@ -303,7 +303,7 @@ public class ExchangeRatePagesRenderTests : BunitContext
         var cut = Render<OpenableAdminPage>();
         cut.WaitForAssertion(() => cut.Markup.ShouldContain("ExchangeRates:Rates"));
 
-        await cut.InvokeAsync(() => cut.Instance.OpenManual());
+        await cut.InvokeAsync(cut.Instance.OpenManual);
 
         cut.WaitForAssertion(() => cut.Markup.ShouldContain("Currencies:LookupNotAllowed"));
         cut.Markup.ShouldContain("ExchangeRates:Rates");

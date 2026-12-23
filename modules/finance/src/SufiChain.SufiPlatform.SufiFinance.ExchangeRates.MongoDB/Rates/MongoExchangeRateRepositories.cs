@@ -49,11 +49,13 @@ public class MongoExchangeRateRepository
         bool? isManual,
         int skipCount,
         int maxResultCount,
+        bool? isFresh = null,
+        DateTime? asOf = null,
         CancellationToken cancellationToken = default)
     {
         return await ApplyFilters(
                 await GetQueryableAsync(GetCancellationToken(cancellationToken)),
-                filter, fromCurrency, toCurrency, isManual)
+                filter, fromCurrency, toCurrency, isManual, isFresh, asOf)
             .OrderByDescending(rate => rate.ObservedAt)
             .Skip(skipCount)
             .Take(maxResultCount)
@@ -65,11 +67,13 @@ public class MongoExchangeRateRepository
         string? fromCurrency,
         string? toCurrency,
         bool? isManual,
+        bool? isFresh = null,
+        DateTime? asOf = null,
         CancellationToken cancellationToken = default)
     {
         return await ApplyFilters(
                 await GetQueryableAsync(GetCancellationToken(cancellationToken)),
-                filter, fromCurrency, toCurrency, isManual)
+                filter, fromCurrency, toCurrency, isManual, isFresh, asOf)
             .LongCountAsync(GetCancellationToken(cancellationToken));
     }
 
@@ -78,10 +82,13 @@ public class MongoExchangeRateRepository
         string? filter,
         string? fromCurrency,
         string? toCurrency,
-        bool? isManual)
+        bool? isManual,
+        bool? isFresh = null,
+        DateTime? asOf = null)
     {
         var normalizedFrom = string.IsNullOrWhiteSpace(fromCurrency) ? null : ExchangeRate.Normalize(fromCurrency);
         var normalizedTo = string.IsNullOrWhiteSpace(toCurrency) ? null : ExchangeRate.Normalize(toCurrency);
+        var freshnessAt = asOf ?? DateTime.MinValue;
         return queryable
             .WhereIf(!string.IsNullOrWhiteSpace(filter), rate =>
                 rate.FromCurrency.Contains(filter!) ||
@@ -90,7 +97,9 @@ public class MongoExchangeRateRepository
                 (rate.Notes != null && rate.Notes.Contains(filter!)))
             .WhereIf(normalizedFrom != null, rate => rate.FromCurrency == normalizedFrom)
             .WhereIf(normalizedTo != null, rate => rate.ToCurrency == normalizedTo)
-            .WhereIf(isManual.HasValue, rate => rate.IsManual == isManual);
+            .WhereIf(isManual.HasValue, rate => rate.IsManual == isManual)
+            .WhereIf(isFresh == true, rate => rate.IsActive && rate.Rate > 0 && rate.ExpiresAt > freshnessAt)
+            .WhereIf(isFresh == false, rate => !(rate.IsActive && rate.Rate > 0 && rate.ExpiresAt > freshnessAt));
     }
 }
 

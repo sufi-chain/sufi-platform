@@ -122,9 +122,21 @@ public class PaymentReconciliationCoordinator : ITransientDependency
         IReadOnlyList<PaymentReportTransaction>? uploadedRows,
         CancellationToken cancellationToken = default)
     {
-        var options = await _settings.GetAsync();
         reportDay = PaymentReconciliationRun.CheckReportDay(reportDay);
         var gateway = await _gateways.GetAsync(gatewayId, cancellationToken: cancellationToken);
+        using (_currentTenant.Change(gateway.TenantId))
+        {
+            return await ReconcileInTenantAsync(gateway, reportDay, uploadedRows, cancellationToken);
+        }
+    }
+
+    private async Task<PaymentReconciliationRun> ReconcileInTenantAsync(
+        GatewayConfig gateway,
+        string reportDay,
+        IReadOnlyList<PaymentReportTransaction>? uploadedRows,
+        CancellationToken cancellationToken)
+    {
+        var options = await _settings.GetAsync();
         var provider = _providers.GetProvider(gateway.ProviderKey);
         var existing = await FindRunAsync(gateway.Id, reportDay, cancellationToken);
         IReadOnlyList<PaymentReportTransaction> rows;

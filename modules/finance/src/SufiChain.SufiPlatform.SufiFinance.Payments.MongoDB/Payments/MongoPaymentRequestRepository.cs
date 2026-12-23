@@ -54,10 +54,13 @@ public class MongoPaymentRequestRepository
         string gatewayReference,
         CancellationToken cancellationToken = default)
     {
-        return await (await GetQueryableAsync(GetCancellationToken(cancellationToken)))
-            .FirstOrDefaultAsync(
-                payment => payment.ProviderKey == providerKey && payment.GatewayReference == gatewayReference,
-                GetCancellationToken(cancellationToken));
+        using (DataFilter.Disable<IMultiTenant>())
+        {
+            return await (await GetQueryableAsync(GetCancellationToken(cancellationToken)))
+                .FirstOrDefaultAsync(
+                    payment => payment.ProviderKey == providerKey && payment.GatewayReference == gatewayReference,
+                    GetCancellationToken(cancellationToken));
+        }
     }
 
     public virtual async Task<PaymentRequest?> FindOtherByGatewayReferenceAsync(

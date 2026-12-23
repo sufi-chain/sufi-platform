@@ -16,7 +16,7 @@ public static class SufiFinanceInvoicingMongoDbContextExtensions
             entity.CollectionName = SufiFinanceInvoicingDbProperties.DbTablePrefix + "Invoices";
             entity.ConfigureIndexes(indexes =>
             {
-                indexes.CreateOne(CreateUniqueIndex(
+                indexes.CreateOne(CreateUniqueSoftDeleteIndex(
                     "IX_Invoice_TenantId_InvoiceNumber",
                     Builders<BsonDocument>.IndexKeys
                         .Ascending("TenantId")
@@ -45,9 +45,9 @@ public static class SufiFinanceInvoicingMongoDbContextExtensions
                         Name = "IX_Invoice_TenantId_ExternalReference",
                         Background = true,
                         Unique = true,
-                        PartialFilterExpression = new BsonDocument(
-                            "ExternalReference",
-                            new BsonDocument("$type", "string"))
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.And(
+                            Builders<BsonDocument>.Filter.Eq("IsDeleted", false),
+                            new BsonDocument("ExternalReference", new BsonDocument("$type", "string")))
                     }));
                 indexes.CreateOne(CreateUniqueIndex(
                     "IX_Invoice_PaymentAttempts_IdempotencyKey",
@@ -77,5 +77,20 @@ public static class SufiFinanceInvoicingMongoDbContextExtensions
         return new CreateIndexModel<BsonDocument>(
             keys,
             new CreateIndexOptions { Name = name, Background = true, Unique = true });
+    }
+
+    private static CreateIndexModel<BsonDocument> CreateUniqueSoftDeleteIndex(
+        string name,
+        IndexKeysDefinition<BsonDocument> keys)
+    {
+        return new CreateIndexModel<BsonDocument>(
+            keys,
+            new CreateIndexOptions<BsonDocument>
+            {
+                Name = name,
+                Background = true,
+                Unique = true,
+                PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+            });
     }
 }
