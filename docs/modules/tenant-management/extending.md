@@ -1,8 +1,6 @@
 # Extending Tenant Management
 
-Likely extension areas include:
-
-- custom tenant fields and workflows
-- deeper feature and setting composition in tenant screens
-- tenant onboarding and lifecycle automation
-- richer tenant selector behavior
+- Depend on the tenants module class for the layer you are extending.
+- Add tenant fields in your own module. Do not add product columns to the tenants module.
+- Use `ITenantAppService` for host administration and `ITenantLookupAppService` for lookup.
+- Add permissions in your own permission definition provider. Do not copy the `SufiTenants` group into another module.

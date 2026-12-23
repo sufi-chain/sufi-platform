@@ -27,8 +27,8 @@ Exact versions are defined in `sufi-platform/versions.props`. Treat that file as
 |------------|---------|
 | Microsoft.SemanticKernel | Framework SufiAI orchestration |
 | Microsoft.Extensions.AI | Chat / embedding abstractions |
-| OpenAI-compatible providers | Current AI module provider implementation |
-| MongoDB vector store | Current AI module vector implementation |
+| OpenAI, OpenAI-compatible, OpenRouter, HuggingFace, AvalAI, Liara | Current AI module provider implementations |
+| Qdrant or Pgvector | Current AI module vector store. Configure exactly one |
 
 ## Auth and security
 
@@ -51,8 +51,9 @@ Exact versions are defined in `sufi-platform/versions.props`. Treat that file as
 
 | Layer | Count | Location |
 |-------|------:|----------|
-| Framework value-add packages | 31 | `framework/` — see [Package Map](package-map.md) |
-| First-party modules | 19 | `modules/` — see [Module Catalog](../modules/index.md) |
+| Framework packages | 36 | `framework/SufiChain.SufiPlatform.*` — see [Package Map](package-map.md) |
+| SufiTheme packages | 5 | `framework/SufiChain.SufiTheme*` |
+| First-party modules | 28 | `modules/` — see [Module Catalog](../modules/index.md) |
 
 ## Related
 

@@ -8,18 +8,21 @@ Tenant resolution via a **middleware** and a **resolver chain**. First resolver 
 
 ## Built-in Resolvers (by priority)
 
+ABP configures these resolvers by default. `CurrentUser` is first for security. The default parameter, header, route, and cookie name is `__tenant`.
+
 | Resolver | Source | Typical use |
 |----------|--------|-------------|
-| **Domain** | Subdomain / custom domain | `tenant.example.com` |
-| **Header** | e.g. `X-Tenant-Id` | APIs, SPA |
-| **QueryString** | e.g. `?tenant=...` | Links, redirects |
-| **Route** | e.g. `/tenants/{tenant}/...` | Multi-tenant routes |
-| **Cookie** | Stored tenant | Web apps |
-| **CurrentUser** | User’s default tenant | Fallback |
+| **CurrentUser** | Claims of the signed-in user | Always first |
+| **QueryString** | `?__tenant=...` | Links, redirects |
+| **Route** | `__tenant` route value | Multi-tenant routes |
+| **Header** | `__tenant` HTTP header | APIs, SPA |
+| **Cookie** | `__tenant` cookie | Web apps |
+
+Domain and subdomain resolution is optional. Add it with `AddDomainTenantResolver` when the host should resolve `tenant.example.com`.
 
 ## Features
 
-- **Custom resolvers**: Implement `ITenantResolver` (Name, Priority, `ResolveTenantAsync`), register in DI.  
+- **Custom resolvers**: Inherit `TenantResolveContributorBase` or implement `ITenantResolveContributor` (`Name`, `ResolveAsync`). Set `context.TenantIdOrName` when the contributor can resolve a tenant. Add the contributor to `AbpTenantResolveOptions.TenantResolvers`.  
 - **CurrentTenant**: Access via `ICurrentTenant` / SufiComponentBase `CurrentTenant` (Id, Name, IsAvailable).  
 - **Data filtering**: Use ABP’s multi-tenant filtering; disable when needed for host-only operations.
 

@@ -9,27 +9,22 @@ Runtime settings for AI Management are stored primarily on **workspace** and **m
 | Setting | Description |
 |---------|-------------|
 | Name | Unique per tenant; API `WorkspaceName` |
-| Provider | OpenAI (only implemented provider) |
+| Provider | `OpenAI`, `OpenAICompatible`, `OpenRouter`, `HuggingFace`, `AvalAI`, or `Liara` |
 | Model | Default chat model |
+| Model display name | Optional display name for the default chat model |
+| Decisions model | Optional decisions model when the provider supports it |
 | API key | Stored encrypted/hidden; `HasApiKey` on DTO |
 | API base URL | Optional |
+| Use web search | Allow web search for the workspace |
+| Guardrails | Optional spend caps |
 | Is active | Soft enable/disable |
-
-### Generation
-
-| Setting | Description |
-|---------|-------------|
-| System prompt | Default system message |
-| Temperature | Randomness |
-| Max tokens | Response limit |
-| OpenAI API mode | Chat Completions vs Responses |
 
 ### Cost tracking
 
 | Setting | Description |
 |---------|-------------|
-| Input cost per 1K tokens | Optional USD estimate |
-| Output cost per 1K tokens | Optional USD estimate |
+| Input cost per 1M tokens | Optional USD estimate (`InputCostPer1MTokens`) |
+| Output cost per 1M tokens | Optional USD estimate (`OutputCostPer1MTokens`) |
 
 Used by usage analytics when operations are logged.
 
@@ -44,12 +39,18 @@ Used by usage analytics when operations are logged.
 
 | Setting | Description |
 |---------|-------------|
-| Capability type | Chat, Audio, Vision, Embeddings, TTS, Image Generation |
+| Capability type | Chat, Audio, Vision, Embeddings, TTS, Image Generation, Web Search, Web Fetch |
 | Model ID | Provider model name |
-| API endpoint / key | Optional overrides |
+| Display name / description | Optional route labels |
+| Connection | Workspace connection or custom endpoint/key |
+| OpenAI API mode | Chat Completions vs Responses |
+| User-selectable | Chat route appears in the composer picker |
+| Image / file / reasoning | Chat route capability flags |
+| Route prices | Optional prices that win over workspace fallback cost |
+| Max context tokens | Chat context window |
+| Embedding dimensions | Embeddings route dimensions |
 | Is enabled | Toggle without delete |
 | Priority | Fallback order (0 = first) |
-| Configuration JSON | Optional provider-specific parameters on the model row |
 
 ## MCP server settings
 
@@ -92,7 +93,7 @@ Chat completions retry only inside `LlmChatGateway`. The OpenAI client stays at 
 | Behavior | Description |
 |----------|-------------|
 | Usage logging | Automatic on `IAIAppService` operations |
-| Workspace sync cache | `WorkspaceSyncService` caches chat client, kernel, embedder per workspace name |
+| Workspace sync cache | `WorkspaceSyncService` creates kernels per request and keeps process-local embedders |
 | Document sources | Registered in code via `IRAGService.RegisterDocumentSource` |
 
 ## Updating settings

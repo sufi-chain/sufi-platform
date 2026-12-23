@@ -16,7 +16,6 @@ The File Manager module is a strong reference implementation for a full ABP-styl
 - `Blazor.WebAssembly`
 - `EntityFrameworkCore`
 - `MongoDB`
-- `RichTextEditor`
 - `Demo`
 - `test/*`
 
@@ -40,7 +39,7 @@ The Blazor admin package contains menu integration and pages for asset managemen
 
 The public package provides reusable file presentation components.
 
-The rich-text-editor package integrates media selection into editor workflows.
+`SufiFileManagerEditorContributor` in Blazor.Public integrates media selection into editor workflows.
 
 ## Persistence
 

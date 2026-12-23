@@ -1,6 +1,6 @@
 # Getting Started
 
-This guide is the main onboarding path for teams that want to install `sufi`, generate a new solution from the open-source platform templates, start the required infrastructure, and begin building a vertical product. Product owners can start with [Product Overview](product-overview.md) and [Product Creation Guide](product-creation-guide.md) before using this technical setup guide. If your goal is to contribute to `sufi-platform/framework/` or `sufi-platform/modules/`, use the workspace authority at `.obsidian/Docs/Platform Configuration/Contributing and Documentation.md`.
+This guide is the main onboarding path for teams that want to install `sufi`, generate a new solution from the open-source platform templates, start the required infrastructure, and begin building a vertical product. Product owners can start with [Product Overview](product-overview.md) and [Product Creation Guide](product-creation-guide.md) before using this technical setup guide. If your goal is to contribute to `framework/` or `modules/`, read [Contributing](../CONTRIBUTING.md).
 
 ## Prerequisites
 
@@ -91,7 +91,7 @@ Common options:
 
 - `--database` chooses `ef` or `mongo`
 - `--ef-provider` chooses the EF provider when using `ef`
-- `--solution-kind` chooses `single` or `layered`
+- `--solution-kind` chooses `webapp` or `layered`
 - `--tiered` enables separate auth and API hosts for layered solutions
 - `--multi-tenancy` is ignored. Generated hosts stay single-organization
 - `--modules` adds optional modules
@@ -196,5 +196,5 @@ Once the generated solution is running, continue with:
 - [Product Overview](product-overview.md)
 - [Architecture](architecture.md)
 - [Module Catalog](modules/index.md)
-- [SufiBlazor](../../independent-projects/sufi-blazor/docs/README.md)
+- [SufiBlazor](https://github.com/sufi-chain/sufi-blazor)
 - [SufiTheme](framework/theme/README.md)

@@ -54,7 +54,7 @@ From bottom to top:
 | `modules/` | First-party reusable modules |
 | `templates/` | Template assets used by the CLI |
 | `docs` | Canonical long-form documentation |
-| `independent-projects/sufi-blazor` | Source dependency for the default component system |
+| SufiBlazor | Independent MIT component library at https://github.com/sufi-chain/sufi-blazor |
 | `framework/SufiChain.SufiTheme*` | SufiTheme shell packages, versioned with the platform |
 
 For most platform work, start in `framework/` or `modules/`. SufiTheme docs live in `docs/framework/theme/`. Reach for SufiBlazor when you need to understand how the platform consumes that independent product.
@@ -89,9 +89,9 @@ You can see this shape clearly in modules such as `modules/file-manager` and `mo
 
 ## First-party modules
 
-There are **19** first-party modules under `modules/`. Source folders use short names (`tenants`, `jobs`, `short-links`, …); docs folders may keep longer display names. See the [Module Catalog](modules/index.md) and [Package Map](reference/package-map.md).
+There are **28** first-party modules under `modules/`. Source folders use short names (`tenants`, `jobs`, `short-links`, …); docs folders may keep longer display names. See the [Module Catalog](modules/index.md) and [Package Map](reference/package-map.md).
 
-Typical CLI baseline includes account, identity, tenants, permissions, features, settings, OpenIddict, audit logging, background jobs, localization, file manager, calendar, menus, tags, short links, blob database, users, and AI. **Editions** ships in source but is not in the default CLI registry yet.
+`sufi new` always includes the foundation modules, including account, identity, tenants, permissions, features, settings, OpenIddict, audit logging, background jobs, localization, file manager, calendar, menus, tags, short links, blob database, users, AI, SufiTheme, and the open-source SMS/voice providers. Default optional modules include Editions, Branding, Dashboard, CMS, CRM, Forms, HelpDesk, SufiCom, Finance, and AI Hooshvare.
 
 ## Deeper architecture docs
 
@@ -113,9 +113,9 @@ Create a horizontal module when the capability is reusable across many products,
 
 Examples include:
 
-- Open-source baseline capabilities (identity, files, calendar, AI, …) — Phase 1
-- Licensed Pro packages such as CMS, HelpDesk, Chat, CRM, Forms — Phase 2 ([Roadmap](roadmap.md))
-- Finance / billing — Phase 3; Commerce, ERP (workflows), HR — later Pro phases
+- Foundation capabilities such as identity, files, calendar, tags, menus, and short links
+- Production modules already in this repository: CMS, HelpDesk, SufiCom, CRM, Forms, Finance, Branding, and Dashboard
+- Commerce, ERP, and HR remain later roadmap phases. See [Roadmap](roadmap.md)
 
 ### Vertical product
 
@@ -138,4 +138,4 @@ When building a new product, follow this order:
 3. keep truly domain-specific behavior in vertical modules or host code
 4. assemble the host application on top of the shared layers
 
-That order preserves reuse and keeps the platform catalog from filling up with one-off business logic. For delivery order across Foundation, Pro, Finance, Commerce, ERP, HR, and Scale, see [Roadmap](roadmap.md).
+That order preserves reuse and keeps the platform catalog from filling up with one-off business logic. For delivery order across Foundation, production modules, Finance, Commerce, ERP, HR, and Scale, see [Roadmap](roadmap.md).

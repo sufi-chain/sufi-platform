@@ -8,9 +8,13 @@ The HTTP API layer includes controllers for:
 
 - `IdentityUserController`
 - `IdentityRoleController`
-- `IdentityUserLookupController`
+- `IdentityRoleLookupController`
 - `OrganizationUnitController`
+- `OrganizationUnitLookupController`
 - `SecurityLogController`
+- `IdentitySettingsIntegrationController`
+- `IdentityUserIntegrationController`
+- `OrganizationUnitIntegrationController`
 
 ## Application-service areas
 

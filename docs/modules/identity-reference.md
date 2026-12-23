@@ -4,15 +4,16 @@
 
 ## Scope
 
-- **Users**: List (with search, paging), create, edit, delete. Permission-based access.  
-- **Roles**: List, create, edit, delete.  
-- **Menus**: Identity group under administration; Users and Roles sub-items.  
-- **Backend**: ABP Identity application contracts and services.
+- **Users**: List (with search, paging), create, edit, delete. Permission-based access.
+- **Roles**: List, create, edit, delete.
+- **Organization units** and **security logs**.
+- **Menus**: Identity group under administration.
+- **Backend**: Identity application contracts and services.
 
 ## Layout
 
-- **Pages**: UserManagement, RoleManagement.  
-- **Components**: UserCreateModal, UserEditModal, RoleCreateModal, RoleEditModal.  
+- **Pages**: UserManagement, UserCreate, UserEdit, RoleManagement, OrganizationUnitManagement, SecurityLogManagement.
+- **Components**: RoleCreateModal, RoleEditModal, OUCreateModal, OUEditModal, PermissionsModal.
 - **Menus**: IdentityMenuContributor.
 
 ## Patterns Used
@@ -20,12 +21,13 @@
 - **SufiComponentBase** — `L`, `Message`, `Notify`, `ExecuteWithLoadingAsync`, `CurrentUser` / `CurrentTenant`.  
 - **Lazy services** — `IIdentityUserAppService`, `IIdentityRoleAppService` via `LazyGetRequiredService`.  
 - **Loading keys** — Separate keys for load-users, load-roles, delete-user; `IsOperationLoading` on **SbDataGrid**.  
-- **Permissions** — `[Authorize(Policy = IdentityPermissions.Users.Default)]` on pages; **AuthorizeView** for create/edit/delete actions.  
-- **Modals** — **SbDialog** + **SbForm**; create/edit flow with role selection (users).  
-- **CRUD** — List with **SbDataGrid**, **SbTextField** filter, paging; create/edit via modals; delete with **Message.ConfirmAsync**.
+- **Permissions** — `[Authorize(Policy = IdentityPermissions.Users.Default)]` on pages; **AuthorizeView** for create/edit/delete actions.
+- **User create/edit** — dedicated `UserCreate` and `UserEdit` pages.
+- **Role and organization-unit create/edit** — **SbDialog** modals.
+- **CRUD** — List with **SbDataGrid**, **SbTextField** filter, paging; delete with **Message.ConfirmAsync**.
 
 ## Dependencies
 
-- **SufiChain.SufiPlatform.UI.Blazor**, **SufiChain.SufiBlazor**, **Volo.Abp.Identity.Application.Contracts**.
+- **SufiChain.SufiPlatform.UI.Blazor**, **SufiChain.SufiPlatform.Identity.Application.Contracts**, **SufiChain.SufiPlatform.Permissions.Application.Contracts**.
 
 Use Identity as a template for structure, menu contribution, permission checks, and CRUD + modal patterns.

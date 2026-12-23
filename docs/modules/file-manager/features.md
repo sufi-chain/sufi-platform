@@ -19,9 +19,13 @@ Use this page to map file and media requirements to the parts of File Manager yo
 
 The admin Blazor package includes pages for:
 
-- `AssetManager`
-- `FileStats`
-- `FileStructures`
+- `AssetManager` (`/panel/file-manager/assets`)
+- `ImageEditor` (`/panel/file-manager/assets/{AssetId:guid}/edit`)
+- `FileStats` (`/panel/file-manager/stats`)
+- `ArchivedFiles` (`/panel/file-manager/archived`)
+- `FileStructures` (`/panel/admin/file-manager/structures`)
+- `FileStructureWizard` (`/panel/admin/file-manager/structures/new`, `/panel/admin/file-manager/structures/{StructureId:guid}/edit`)
+- `FolderAccess` (`/panel/admin/file-manager/access`)
 
 ### Public UI
 

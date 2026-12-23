@@ -7,8 +7,12 @@ The Account module provides a focused HTTP API surface for account-oriented user
 The HTTP API layer includes:
 
 - `AccountController`
-- `ProfileController`
+- `AccountOtpController`
+- `AccountTwoFactorController`
+- `CaptchaController`
 - `DynamicClaimsController`
+- `IdentityLinkUserController`
+- `ProfileController`
 
 ## Notes
 

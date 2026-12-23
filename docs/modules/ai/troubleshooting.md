@@ -11,7 +11,7 @@ Use this page for common AI Management setup issues. For module structure and ex
 ## RAG returns no results
 
 - Confirm documents were ingested and chunks exist for the workspace.
-- Verify embedder and vector-store settings match the configured provider.
+- Verify the workspace has an enabled Embeddings model configuration and that exactly one host `VectorStore:*` provider is configured.
 - Check that the query uses the same workspace scope as the indexed content.
 
 ## MCP tools are unavailable

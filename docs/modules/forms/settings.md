@@ -4,6 +4,7 @@ Setting names resolved from `*Setting*.cs` in `modules/forms`, excluding test pr
 
 | Setting |
 | --- |
+| `SufiForms.AgentFillEnabled` |
 | `SufiForms.AgentFillSessionIdleTimeout` |
 | `SufiForms.MaxExportRows` |
 | `SufiForms.MaxImportFileSizeBytes` |

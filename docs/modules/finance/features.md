@@ -54,4 +54,9 @@ SufiFinance covers payments, wallets, invoicing, and exchange rates, plus the pa
 
 ## Feature names
 
-- This module does not declare a dotted feature name in a `*Feature*.cs` file.
+- `SufiFinance.AiCredits`
+- `SufiFinance.Common`
+- `SufiFinance.ExchangeRates`
+- `SufiFinance.Invoicing`
+- `SufiFinance.Payments`
+- `SufiFinance.Wallets`

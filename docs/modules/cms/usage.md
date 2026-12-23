@@ -38,10 +38,12 @@ SufiCMS manages content pages, site settings, media, SEO, and public content del
 - `/{Culture}`
 - `/{Culture}/blog`
 - `/{Culture}/blog/{Slug}`
+- `/{Culture}/contact`
 - `/{Culture}/p/{Slug}`
 - `/{Culture}/search`
 - `/blog`
 - `/blog/{Slug}`
+- `/contact`
 - `/cms/preview/{PageId:guid}`
 - `/cms/share/{Token}`
 - `/p/{Slug}`

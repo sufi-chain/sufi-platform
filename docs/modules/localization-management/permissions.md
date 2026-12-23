@@ -14,3 +14,4 @@ The module defines these permission areas:
 | `SufiLocalization.Resources.Create` | Create resources |
 | `SufiLocalization.Resources.Update` | Update resources |
 | `SufiLocalization.Resources.Delete` | Delete resources |
+| `SufiLocalization.Settings` | Manage localization settings |

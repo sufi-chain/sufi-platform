@@ -1,5 +1,9 @@
 # Feature Management Permissions
 
-No module-specific first-party permission constants were identified in the current source tree.
+The permission group is `SufiFeatures`.
 
-This likely means the module relies on ABP feature management permission definitions. Document those concrete permission names here when you standardize host authorization guidance.
+| Permission | Purpose |
+| --- | --- |
+| `SufiFeatures.Features` | Open feature management |
+| `SufiFeatures.Features.ManageHostFeatures` | Manage host feature values |
+| `SufiFeatures.Features.ManageTenantFeatures` | Manage tenant feature values |

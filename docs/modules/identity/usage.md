@@ -14,6 +14,8 @@
 The Blazor package contains pages for:
 
 - `UserManagement`
+- `UserCreate`
+- `UserEdit`
 - `RoleManagement`
 - `OrganizationUnitManagement`
 - `SecurityLogManagement`

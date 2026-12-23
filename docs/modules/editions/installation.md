@@ -16,7 +16,7 @@ SufiChain.SufiPlatform.Editions.EntityFrameworkCore   # or .MongoDB
 
 Register the corresponding `Sufi*Editions*Module` types in the host module `DependsOn` list, then add EF/Mongo DbContext configuration the same way as other dual-persistence modules.
 
-Editions is not yet scaffolded by `sufi new` by default.
+`sufi new` includes `editions` as a default optional module. Exclude it with `--exclude-modules editions` when a solution should not install it.
 
 ## Related
 

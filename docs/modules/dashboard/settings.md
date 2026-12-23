@@ -6,3 +6,4 @@ Setting names resolved from `*Setting*.cs` in `modules/dashboard`, excluding tes
 | --- |
 | `SufiDashboard.CacheMinutes` |
 | `SufiDashboard.Shortcuts` |
+| `SufiDashboard.ShowStats` |

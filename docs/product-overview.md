@@ -49,7 +49,7 @@ The point of starting from the platform is speed with consistency.
 A product team should not have to rebuild:
 
 - account and identity foundations
-- tenant administration
+- tenant storage primitives for hosts that enable multi-tenancy
 - permissions, settings, and feature management
 - localization administration
 - audit logging and background-job operations
@@ -82,7 +82,7 @@ A horizontal module is a reusable capability that should be shared across multip
 
 Typical examples in this repository:
 
-- File Manager, Calendar, AI workspaces, short links, tags, and menus
+- File Manager, Calendar, experimental AI workspaces, short links, tags, and menus
 - CMS, HelpDesk, SufiCom, CRM, Forms, Finance, Branding, and Dashboard
 
 Commerce, ERP, and HR are later roadmap phases. See [Roadmap](roadmap.md).

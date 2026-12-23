@@ -2,7 +2,7 @@
 
 ## Package distribution
 
-`framework/` contains 37 `SufiChain.SufiPlatform.*` directories and 5 `SufiChain.SufiTheme.*` directories. Hosts and modules consume those packages plus `Volo.Abp.*` infrastructure packages. Exact versions are pinned in `versions.props` (`SufiVersion` `0.1.0-beta.15.0.0`).
+`framework/` contains 36 `SufiChain.SufiPlatform.*` packages and 5 `SufiChain.SufiTheme.*` packages. The empty `SufiChain.SufiPlatform.SufiAI.MCP.Abstractions` folder has no project file. Hosts and modules consume those packages plus `Volo.Abp.*` infrastructure packages. Exact versions are pinned in `versions.props` (`SufiVersion` `0.1.0-beta.15.1.0`).
 
 ## Host deployment shape
 

@@ -1,6 +1,6 @@
 # Module Catalog
 
-This catalog describes the module folders under `modules/` in Sufi Platform `0.1.0-beta.15.0.0`. ABP packages are `10.6.1`.
+This catalog describes the module folders under `modules/` in Sufi Platform `0.1.0-beta.15.1.0`. ABP packages are `10.6.1`.
 
 v0.1.0 production modules are Calendar, CMS, Com, CRM, File Manager, Finance, Forms, HelpDesk, Short Links, Tags, and Menus. AI and AI Hooshvare are experimental. They are not part of SufiOSS.
 
@@ -55,6 +55,6 @@ Branding and Dashboard ship application and Blazor projects. The other full modu
 
 ## CLI module ids
 
-`sufi new` can include or exclude these catalog ids: `ai-hooshvare`, `branding`, `cms`, `com`, `crm`, `dashboard`, `finance`, `forms`, `helpdesk`.
+`sufi new --list-modules` prints the full registry. Foundation keys stay included: `identity`, `account`, `permissions`, `features`, `settings`, `tenants`, `file-manager`, `audit-logging`, `jobs`, `localization`, `ai`, `com-providers`, `short-links`, `blob-database`, `users`, `openiddict`, `sufi-theme`, `calendar`, `menus`, `tags`. Default optional keys are `ai-hooshvare`, `branding`, `cms`, `com`, `crm`, `dashboard`, `editions`, `finance`, `forms`, and `helpdesk`. `file-manager-demo` is optional and is not installed unless requested.
 
 The Calendar assistant is part of the Calendar module. Its feature name is `SufiCalendar.Assistant`.

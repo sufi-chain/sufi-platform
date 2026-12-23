@@ -1,9 +1,24 @@
 # SufiCom Settings
 
-Setting names resolved from `*Setting*.cs` in `modules/com`, excluding test projects.
+Setting names resolved from `*Setting*.cs` in `modules/com`, excluding test projects. Framework sender keys from `SufiComSettingDefinitionProvider` are listed first.
 
 | Setting |
 | --- |
+| `SufiCom.Email.DefaultFromAddress` |
+| `SufiCom.Email.DefaultFromDisplayName` |
+| `SufiCom.Email.Smtp.Host` |
+| `SufiCom.Email.Smtp.Port` |
+| `SufiCom.Email.Smtp.UserName` |
+| `SufiCom.Email.Smtp.Password` |
+| `SufiCom.Email.Smtp.Domain` |
+| `SufiCom.Email.Smtp.EnableSsl` |
+| `SufiCom.Email.Smtp.UseDefaultCredentials` |
+| `SufiCom.Sms.DefaultFromNumber` |
+| `SufiCom.Sms.ProviderName` |
+| `SufiCom.VoiceCall.DefaultFromNumber` |
+| `SufiCom.VoiceCall.DefaultLanguage` |
+| `SufiCom.VoiceCall.DefaultVoiceGender` |
+| `SufiCom.VoiceCall.ProviderName` |
 | `Chat.Ai.DoNotTrain` |
 | `Chat.Ai.Enabled` |
 | `Chat.Ai.FallbackMessageKey` |

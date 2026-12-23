@@ -17,10 +17,13 @@ SufiCRM manages contacts and the customer records other modules link to.
 ## Routes
 
 - `/panel/admin/crm/pipelines`
+- `/panel/crm/pipelines`
 - `/panel/crm/activities`
 - `/panel/crm/companies`
 - `/panel/crm/contacts`
+- `/panel/admin/crm/contacts`
 - `/panel/crm/deals`
+- `/panel/admin/crm/deals`
 - `/panel/crm/deals/{DealId:guid}`
 
 ## Feature names

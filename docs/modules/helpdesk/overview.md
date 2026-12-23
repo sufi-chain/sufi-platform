@@ -4,7 +4,7 @@ HelpDesk covers the help desk core, knowledge base, ticketing, and live chat.
 
 Source folder: `modules/helpdesk`.
 
-These pages describe that folder in Sufi Platform `0.1.0-beta.15.0.0`.
+These pages describe that folder in Sufi Platform `0.1.0-beta.15.1.0`.
 
 ## Where it fits
 

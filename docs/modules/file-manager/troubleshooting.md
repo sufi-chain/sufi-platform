@@ -1,10 +1,10 @@
 # File Manager Troubleshooting
 
-Common issues for File-Manager with AI Management integration.
+Common issues for File Manager archiving, restore, and file events.
 
 ## Archiving does not run
 
-- Confirm `FileManager.Archiving.Enabled` is `true`.
+- Confirm `SufiFileManager.Archiving.Enabled` is `true`.
 - Verify background worker registration in the host module.
 - Check logs for `FileArchivingWorker` and `FileArchivingBackgroundJob`.
 - Validate retention settings (`RetentionDays`, `BatchSize`).
@@ -18,8 +18,8 @@ Common issues for File-Manager with AI Management integration.
 
 ## AI files not archived with separate retention
 
-- Confirm `FileManager.Archiving.ArchiveAIFiles = true`.
-- Set `FileManager.Archiving.AIFilesRetentionDays` to a numeric value.
+- Confirm `SufiFileManager.Archiving.ArchiveAIFiles = true`.
+- Set `SufiFileManager.Archiving.AIFilesRetentionDays` to a numeric value.
 - Ensure AI files use expected structure/source tagging.
 
 ## File events not observed by consumers
@@ -32,9 +32,9 @@ Common issues for File-Manager with AI Management integration.
 ## Archive/restore API fails
 
 - Verify user has required permissions:
-  - archive: `FileManager.FileItems.Delete`
-  - restore: `FileManager.FileItems.Update`
-  - archived list: `FileManager.FileItems.Default`
+  - archive: `SufiFileManager.FileItems.Delete`
+  - restore: `SufiFileManager.FileItems.Update`
+  - archived list: `SufiFileManager.FileItems`
 - Confirm the file exists and state is valid (not already archived for archive action, archived for restore action).
 
 ## Performance considerations

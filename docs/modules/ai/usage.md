@@ -1,56 +1,57 @@
 # AI Management Usage
 
-Operator workflows for the AI Management admin UI. Routes live under `/admin/ai/`.
+Operator workflows for the AI Management admin UI. Routes live under `/panel/admin/ai/`.
 
 ## Navigation
 
 Open **Administration → AI Management**. The menu contains:
 
 1. **Workspaces**
-2. **Configuration → Model Configurations**
-3. **Testing → Test Chat**, **Multi-Modal Test**
-4. **Analytics → Usage Analytics**
+2. **Workspace chat**
+3. **Usage Analytics**
+4. **MCP tool call audit**
 5. **RAG → RAG Search**, **Indexing Status**
-6. **MCP → MCP Tools**, **MCP Servers**
+6. **MCP → MCP Tools**, **MCP Servers** (host administration only)
 
 Grant permissions per [Permissions](permissions.md) before expecting menu items to appear.
 
 ## Creating and editing workspaces
 
-**Path:** `/admin/ai/workspaces`
+**Path:** `/panel/admin/ai/workspaces`
 
-1. Click **New Workspace** (requires create permission).
-2. In the create modal (**Connection** tab):
+1. Click **New Workspace** (requires create permission). The editor opens at `/panel/admin/ai/workspaces/new`.
+2. On the **Connection** tab:
+   - **Provider**
    - **Name** — unique identifier used as `WorkspaceName` in API calls (e.g. `helpdesk-default`)
-   - **Model** — select from list or type custom ID; use **Load models** after entering API key and base URL
-   - **API Key** and **API Base URL** — OpenAI credentials
-   - **OpenAI API mode** — Chat Completions (default) or Responses; Responses shows a compatibility warning
-3. **Generation and cost** tab (create/edit):
-   - **Temperature**, **Max tokens**
-   - **Input / output cost per 1K tokens** — optional, for usage analytics estimates
+   - **API Base URL** and **API Key** — credentials for the selected provider
+   - **Default chat model** — select from the loaded list; use **Load models** after entering the key and base URL
+   - **Display name**
+   - **Decisions** model when the provider supports it
+   - **Input / output cost per 1M tokens** — optional fallback prices for usage analytics
+   - **Allow web search**
+3. On the **Guardrails** tab, set optional spend caps.
 4. Click **Test connection** to verify credentials before **Save**.
-5. On the grid, use **Edit** / **Delete** as permitted.
+5. On the grid, use **Edit** (`/panel/admin/ai/workspaces/{WorkspaceId}/edit`) or **Delete** as permitted.
 
-**Edit modal:** API key field can be left empty to keep the existing key (`HasApiKey` on the DTO indicates a key is stored).
+**Edit page:** API key field can be left empty to keep the existing key (`HasApiKey` on the DTO indicates a key is stored). Inherited workspaces are read-only.
 
 **RAG readiness:** Configure an **Embeddings** model under Workspace → Model configurations, and configure exactly one host vector store (`VectorStore:Qdrant` or `VectorStore:Pgvector`). RAG search and indexing require both plus a successful index run (see [Indexing](#managing-document-indexing)).
 
-> **Provider note:** The UI currently supports **OpenAI only**. Additional providers are not selectable yet.
+> **Provider note:** Workspaces can use OpenAI, OpenAI-compatible, OpenRouter, HuggingFace, AvalAI, or Liara.
 
 ## Configuring models
 
-**Path:** `/admin/ai/model-configurations`
+**Path:** `/panel/admin/ai/workspaces/{WorkspaceId}/model-configurations`
 
-1. Select a workspace (workspace selector or filter).
-2. Click **New Model Configuration**.
-3. Set **Capability**, **Model ID**, optional endpoint/key override, **Priority** (0 = highest), optional **Configuration JSON**.
-4. Use the enable toggle to disable a model without deleting it.
+1. Open model configurations for a workspace.
+2. Click **New Model Configuration** (`/panel/admin/ai/workspaces/{WorkspaceId}/model-configurations/new`).
+3. Set **Capability**, connection (workspace or custom endpoint/key), **Model ID**, display name, and description.
+4. For a chat route, set user-selectability, image/file input, and reasoning options.
+5. Set optional route prices. A route price wins over the workspace fallback cost.
+6. Set max context tokens or embedding dimensions when those fields apply.
+7. Edit an existing route at `/panel/admin/ai/workspaces/{WorkspaceId}/model-configurations/{ConfigurationId}`.
 
-Example priorities for one workspace:
-
-- Chat: `gpt-4` (0), `gpt-3.5-turbo` (1)
-- Audio: `whisper-1` (0)
-- Embeddings: `text-embedding-3-small` (0)
+The list shows **Priority** and **Status**. Lower priority numbers run first. Disable a route without deleting it.
 
 ## Workspace chat
 
@@ -64,8 +65,8 @@ Example priorities for one workspace:
 
 ## Usage analytics
 
-**Path:** `/admin/ai/usage-analytics`  
-**Permission:** `AI.AI.ViewUsage`
+**Path:** `/panel/admin/ai/usage-analytics`  
+**Permission:** `SufiAI.AI`
 
 1. Select a workspace.
 2. Set **Date range** (optional).
@@ -76,8 +77,8 @@ Example priorities for one workspace:
 
 ## Searching documents with RAG
 
-**Path:** `/admin/ai/rag`  
-**Permission:** `AI.RAG.Default`
+**Path:** `/panel/admin/ai/rag`  
+**Permission:** `SufiAI.RAG`
 
 1. Select a workspace that has embedder + vector store configured and indexed sources.
 2. Enter a natural-language **query**.
@@ -88,8 +89,8 @@ If no results appear, confirm indexing completed on [Indexing Status](#managing-
 
 ## Managing document indexing
 
-**Path:** `/admin/ai/indexing-status`  
-**Permission:** `AI.RAG.Default` (start indexing may require `AI.RAG.Index` when enforced on the action)
+**Path:** `/panel/admin/ai/indexing-status`  
+**Permission:** `SufiAI.RAG` (start indexing may require `SufiAI.RAG.Index` when enforced on the action)
 
 1. Select a workspace.
 2. View registered **document sources** (e.g. `HelpDesk.KnowledgeBase` from HelpDesk KB, `Hooshvare.KnowledgeBase` from hooshvare file libraries).
@@ -101,8 +102,8 @@ Document sources are registered by consuming modules at startup via `IRAGService
 
 ## Managing MCP servers
 
-**Path:** `/admin/ai/mcp-servers`  
-**Permissions:** view `AI.MCPServers.Default`; create/edit/delete as named
+**Path:** `/panel/admin/ai/mcp-servers`  
+**Permissions:** view `SufiAI.MCPServers`; create/edit/delete as named
 
 1. Select or filter by workspace.
 2. **New MCP server** — name, transport (STDIO, SSE, HTTP; editable later), command/arguments or endpoint. STDIO can store an environment JSON object. Values are encrypted, are not shown again, and are not placed in the arguments. A per-user binding sends a short-lived bearer token on HTTP and SSE and is refused for STDIO.
@@ -111,20 +112,20 @@ Document sources are registered by consuming modules at startup via `IRAGService
 
 ## Browsing MCP tools
 
-**Path:** `/admin/ai/mcp-tools`
+**Path:** `/panel/admin/ai/mcp-tools`
 
 1. Select a workspace.
 2. Browse internal and external tools (name, description, type, source, effect).
 3. **View schema** opens parameter JSON schema.
-4. For an external tool, an admin with `AI.MCPTools.Manage` can set the effect to Read or Write. The catalog `readOnlyHint` is shown and is not applied on its own. Until an admin sets Read, the effect stays Write.
+4. For an external tool, an admin with `SufiAI.MCPTools.Manage` can set the effect to Read or Write. The catalog `readOnlyHint` is shown and is not applied on its own. Until an admin sets Read, the effect stays Write.
 5. Tool **execution** is available through `IMCPToolAppService.ExecuteToolAsync` (API), not the admin UI yet.
 
 ## Typical validation flow
 
 1. Create workspace → **Test connection**
 2. Add model configurations per capability
-3. **Test Chat** (with streaming)
-4. Configure RAG on workspace → **Indexing Status** → index source → **RAG Search**
+3. Open **Workspace chat** at `/panel/admin/ai/chat` and send a streamed message
+4. Add an Embeddings model configuration and configure exactly one host vector store → **Indexing Status** → index source → **RAG Search**
 5. Optional: MCP server **Test connection**
 
 ## Why it matters

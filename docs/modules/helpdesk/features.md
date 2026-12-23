@@ -76,6 +76,9 @@ HelpDesk covers the help desk core, knowledge base, ticketing, and live chat.
 - `/kb/{ProjectKey}/{LanguageCode}/articles/{Slug}/v/{VersionNumber:int}`
 - `/kb/{ProjectKey}/{LanguageCode}/categories/{CategorySlug}`
 - `/kb/{ProjectKey}/{LanguageCode}/search`
+- `/{Culture}/kb`
+- `/{Culture}/kb/{ProjectKey}`
+- `/{Culture}/kb/{ProjectKey}/{LanguageCode}`
 - `/panel/admin/helpdesk/inboxes`
 - `/panel/admin/helpdesk/inboxes/{*Unused}`
 - `/panel/admin/helpdesk/kb/import-review`

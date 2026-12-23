@@ -4,18 +4,21 @@ Use this page to map the Account module's visible behavior to the pages, contrac
 
 ## User-facing workflows
 
-- login flow
-- registration flow
-- profile access
-- password change
+- login, including two-factor and OTP
+- registration, including OTP
+- forgot password and reset password
+- email and phone confirmation
+- profile, password, two-factor, and linked-account settings
 
 ## API-backed account capabilities
 
 The source includes HTTP API controllers for:
 
-- account-related operations
+- account, OTP, and two-factor operations
 - profile-related operations
-- dynamic claims behavior
+- captcha
+- dynamic claims
+- linked users
 
 ## Platform role
 

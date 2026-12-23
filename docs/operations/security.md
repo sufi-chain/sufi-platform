@@ -4,9 +4,9 @@
 
 | Mode | Package / module | Notes |
 |------|------------------|-------|
-| OpenID Connect | `AspNetCore.Authentication.OpenIdConnect` + OpenIddict module | Authorization Code with PKCE for tiered / AuthServer hosts |
-| Server-side session | `AspNetCore.Authentication.Server` | Cookie auth; `SufiAccountController` for login/logout |
-| WASM OIDC | `AspNetCore.Authentication.WebAssembly` | SPA-style OIDC with silent refresh |
+| OpenID Connect | `SufiChain.SufiPlatform.AspNetCore.Authentication.OpenIdConnect` + OpenIddict module | Authorization Code with PKCE for tiered / AuthServer hosts |
+| Server-side session | `SufiChain.SufiPlatform.AspNetCore.Authentication.Server` | Cookie auth; `SufiAccountController` for login/logout |
+| WASM OIDC | `SufiChain.SufiPlatform.AspNetCore.Authentication.WebAssembly` | SPA-style OIDC with silent refresh |
 
 See [Authentication](../framework/authentication.md) and [OpenIddict](../modules/openiddict/index.md).
 

@@ -1,319 +1,88 @@
-# Sufi Platform Communication System
+# SufiCom sender overview
 
-## Overview
+Sufi Platform sends email, SMS, and voice through `SufiChain.SufiPlatform.SufiCom` and `SufiChain.SufiPlatform.SufiCom.Abstractions`. Application code injects `IEmailSender`, `ISmsSender`, or `IVoiceCallSender`. Provider packages replace the default senders.
 
-The Sufi Platform Communication system provides a unified, provider-based architecture for sending messages across multiple channels: **Email**, **SMS**, and **Voice Calls**. It replaces the legacy `SufiChain.SufiPlatform.Emailing` package with a more comprehensive solution.
+The SufiCom module under `modules/com` adds inbox, chat, channels, templates, and provider configuration UI. This page covers the framework senders.
 
-## Key Features
+## Packages
 
-- **Multi-Channel Support**: Email, SMS, and Voice Call abstractions
-- **Provider-Based Architecture**: Core abstractions with pluggable provider implementations
-- **SMTP Built-In**: SMTP email sender included by default (no additional packages needed)
-- **Background Job Support**: All message types support queued/background sending
-- **Settings-Based Configuration**: Dynamic configuration via Sufi Platform Settings system
-- **Graceful Degradation**: Works without configuration (uses Null implementations)
-- **Template Integration**: Full integration with Sufi Platform TextTemplating system
+| Package | Role |
+| --- | --- |
+| `SufiChain.SufiPlatform.SufiCom.Abstractions` | Sender contracts, setting names, OTP and channel contracts |
+| `SufiChain.SufiPlatform.SufiCom` | SMTP email, null SMS/voice senders, background jobs, setting definitions |
 
-## Architecture
+`SufiComModule` depends on ABP background jobs, event bus, settings, localization, virtual file system, and `SufiTextTemplatingModule`.
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│  SufiChain.sufichain.communication (Core Package)                 │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐      │
-│  │ IEmailSender │  │ ISmsSender   │  │IVoiceCallSender│    │
-│  └──────────────┘  └──────────────┘  └──────────────┘      │
-│         ↓                 ↓                   ↓              │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐      │
-│  │SmtpEmailSender│ │NullSmsSender │  │NullVoiceCall │      │
-│  │  (DEFAULT)   │  │              │  │   Sender     │      │
-│  └──────────────┘  └──────────────┘  └──────────────┘      │
-└─────────────────────────────────────────────────────────────┘
-                            ↓
-┌─────────────────────────────────────────────────────────────┐
-│  Provider Modules (Separate Packages - Injected)            │
-│  ┌──────────────────────────────────────────────────────┐   │
-│  │ SufiChain.sufichain.communication.Twilio                   │   │
-│  │  - TwilioSmsSender (replaces NullSmsSender)         │   │
-│  │  - TwilioVoiceCallSender (replaces NullVoiceCall)   │   │
-│  │  - TwilioSettingDefinitionProvider (dynamic settings)│   │
-│  └──────────────────────────────────────────────────────┘   │
-│  ┌──────────────────────────────────────────────────────┐   │
-│  │ SufiChain.sufichain.communication.SendGrid                 │   │
-│  │  - SendGridEmailSender (replaces SmtpEmailSender)    │   │
-│  │  - SendGridSettingDefinitionProvider                 │   │
-│  └──────────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────┘
-```
+## Email
 
-## Package Structure
+`SufiComModule` registers `DynamicEmailSender` as `IEmailSender`.
 
-### Core Package: `SufiChain.sufichain.communication`
+- When `SufiCom.Email.Smtp.Host` is empty, sends go to `NullEmailSender`, which logs and does not deliver.
+- When the SMTP host is set, sends go to `SmtpEmailSender`.
 
-**Included by default in all Sufi Platform applications.**
-
-**Dependencies:**
-- `SufiChain.SufiPlatform.BackgroundJobs.Abstractions`
-- `SufiChain.SufiPlatform.Localization`
-- `SufiChain.SufiPlatform.Settings`
-- `SufiChain.SufiPlatform.TextTemplating.Scriban`
-- `SufiChain.SufiPlatform.VirtualFileSystem`
-
-**What's Included:**
-
-1. **Email Support (SMTP by default)**
-   - `IEmailSender` - Interface for sending emails
-   - `SmtpEmailSender` - SMTP implementation (registered by default)
-   - `EmailSenderBase` - Base class for custom email providers
-   - `BackgroundEmailSendingJob` - Background job support
-
-2. **SMS Support (Interface only)**
-   - `ISmsSender` - Interface for sending SMS
-   - `NullSmsSender` - Default no-op implementation
-   - `SmsSenderBase` - Base class for SMS providers
-   - `BackgroundSmsSendingJob` - Background job support
-
-3. **Voice Call Support (Interface only)**
-   - `IVoiceCallSender` - Interface for voice calls
-   - `NullVoiceCallSender` - Default no-op implementation
-   - `VoiceCallSenderBase` - Base class for voice providers
-   - `BackgroundVoiceCallSendingJob` - Background job support
-
-4. **Settings & Configuration**
-   - `MessagingSettingNames` - Setting key constants
-   - `MessagingSettingDefinitionProvider` - Core settings (SMTP, default addresses)
-
-5. **Templates**
-   - `StandardMessageTemplates` - Built-in message templates
-   - `StandardMessageTemplateDefinitionProvider` - Template definitions
-
-## Quick Start
-
-### 1. Basic Email Sending (SMTP)
-
-SMTP is included by default. Just configure settings:
-
-**appsettings.json:**
-```json
-{
-  "Settings": {
-    "Sufi.Communication.Email.DefaultFromAddress": "noreply@example.com",
-    "Sufi.Communication.Email.DefaultFromDisplayName": "My Application",
-    "Sufi.Communication.Email.Smtp.Host": "smtp.gmail.com",
-    "Sufi.Communication.Email.Smtp.Port": "587",
-    "Sufi.Communication.Email.Smtp.EnableSsl": "true",
-    "Sufi.Communication.Email.Smtp.UserName": "your-email@gmail.com",
-    "Sufi.Communication.Email.Smtp.Password": "your-app-password"
-  }
-}
-```
-
-**Usage in Application Service:**
-```csharp
-public class UserRegistrationService : SufiApplicationService
-{
-    private readonly IEmailSender _emailSender;
-
-    public UserRegistrationService(IEmailSender emailSender)
-    {
-        _emailSender = emailSender;
-    }
-
-    public async Task RegisterUserAsync(RegisterUserInput input)
-    {
-        // ... create user ...
-
-        // Send welcome email
-        await _emailSender.SendAsync(
-            to: input.Email,
-            subject: "Welcome to Our Platform!",
-            body: "Thank you for registering...",
-            isBodyHtml: true
-        );
-    }
-}
-```
-
-### 2. Background Email Sending
+Inject `IEmailSender` and call `SendAsync` or `QueueAsync`. `QueueAsync` enqueues `BackgroundEmailSendingJob`. OTP and other immediate sends should use `SendAsync`.
 
 ```csharp
-// Queue email for background processing
+using SufiChain.SufiPlatform.SufiCom.Email;
+
 await _emailSender.SendAsync(
-    to: "user@example.com",
-    subject: "Your Report is Ready",
-    body: reportHtml,
-    isBodyHtml: true,
-    additionalArgs: new AdditionalMessageSendingArgs
-    {
-        QueueMessage = true,  // Send via background job
-        Priority = MessagePriority.High
-    }
-);
+    to: input.Email,
+    subject: "Welcome",
+    body: "<p>Thank you for registering.</p>",
+    isBodyHtml: true);
 ```
 
-### 3. SMS Sending (Requires Provider Module)
+Render a body with `ITemplateRenderer` first when the content comes from a template. See [Text templating](text-templating-overview.md).
 
-**Without Provider (No-op):**
-```csharp
-// This will log a warning but not fail
-await _smsSender.SendAsync("+1234567890", "Your verification code is 123456");
-```
+## SMS and voice
 
-**With Provider Module (e.g., Twilio):**
+`NullSmsSender` and `NullVoiceCallSender` are the fallbacks. They log and complete without contacting a gateway.
 
-1. Install provider package:
-   ```bash
-   dotnet add package SufiChain.sufichain.communication.Twilio
-   ```
+Shipped provider packages live under `modules/com/providers`:
 
-2. Add module dependency:
-   ```csharp
-   [DependsOn(
-       typeof(SufiComModule),
-       typeof(SufiComTwilioModule)  // Replaces NullSmsSender
-   )]
-   public class MyApplicationModule : SufiModule
-   {
-   }
-   ```
+- `SufiChain.SufiPlatform.SufiCom.Providers.Sms.Kavenegar`
+- `SufiChain.SufiPlatform.SufiCom.Providers.Sms.IdehPardazan`
+- `SufiChain.SufiPlatform.SufiCom.Providers.Voice.Kavenegar`
 
-3. Configure settings:
-   ```json
-   {
-     "Settings": {
-       "Sufi.Communication.Sms.DefaultFromNumber": "+1234567890",
-       "Sufi.Communication.Sms.Twilio.AccountSid": "your-account-sid",
-       "Sufi.Communication.Sms.Twilio.AuthToken": "your-auth-token"
-     }
-   }
-   ```
-
-4. Use in code:
-   ```csharp
-   await _smsSender.SendAsync(
-       phoneNumber: "+1234567890",
-       message: "Your verification code is 123456"
-   );
-   ```
-
-## Settings Reference
-
-### Email Settings (SMTP)
-
-| Setting Key | Description | Default |
-|------------|-------------|---------|
-| `Sufi.Communication.Email.DefaultFromAddress` | Default sender email | - |
-| `Sufi.Communication.Email.DefaultFromDisplayName` | Default sender name | - |
-| `Sufi.Communication.Email.Smtp.Host` | SMTP server hostname | - |
-| `Sufi.Communication.Email.Smtp.Port` | SMTP server port | 25 |
-| `Sufi.Communication.Email.Smtp.EnableSsl` | Enable SSL/TLS | false |
-| `Sufi.Communication.Email.Smtp.UserName` | SMTP username | - |
-| `Sufi.Communication.Email.Smtp.Password` | SMTP password | - |
-| `Sufi.Communication.Email.Smtp.Domain` | SMTP domain (optional) | - |
-| `Sufi.Communication.Email.Smtp.UseDefaultCredentials` | Use Windows credentials | true |
-
-### SMS Settings (Core)
-
-| Setting Key | Description | Default |
-|------------|-------------|---------|
-| `Sufi.Communication.Sms.DefaultFromNumber` | Default sender phone number | - |
-| `Sufi.Communication.Sms.ProviderName` | Active SMS provider name | - |
-
-### Voice Call Settings (Core)
-
-| Setting Key | Description | Default |
-|------------|-------------|---------|
-| `Sufi.Communication.VoiceCall.DefaultFromNumber` | Default caller phone number | - |
-| `Sufi.Communication.VoiceCall.DefaultLanguage` | Default voice language | en-US |
-| `Sufi.Communication.VoiceCall.DefaultVoiceGender` | Default voice gender | Female |
-| `Sufi.Communication.VoiceCall.ProviderName` | Active voice provider name | - |
-
-## Template Integration
-
-The Communication system integrates with Sufi Platform TextTemplating for dynamic message content:
+The CLI key `com-providers` installs those packages. Configure provider credentials in the SufiCom provider UI. OTP sends use `SendOtpAsync` and are not queued, so the code is not stored in background-job arguments.
 
 ```csharp
-public class WelcomeEmailSender : SufiApplicationService
-{
-    private readonly IEmailSender _emailSender;
-    private readonly ITemplateRenderer _templateRenderer;
+using SufiChain.SufiPlatform.SufiCom.Sms;
 
-    public WelcomeEmailSender(
-        IEmailSender emailSender,
-        ITemplateRenderer templateRenderer)
-    {
-        _emailSender = emailSender;
-        _templateRenderer = templateRenderer;
-    }
-
-    public async Task SendWelcomeEmailAsync(string email, string userName)
-    {
-        var body = await _templateRenderer.RenderAsync(
-            "WelcomeEmail",
-            new { UserName = userName }
-        );
-
-        await _emailSender.SendAsync(
-            to: email,
-            subject: "Welcome!",
-            body: body,
-            isBodyHtml: true
-        );
-    }
-}
+await _smsSender.SendAsync("+989121234567", "Your verification code is 123456");
 ```
 
-## Migration from Legacy Emailing
+A completed `NullSmsSender.SendAsync` call is not delivery.
 
-If you're migrating from `SufiChain.SufiPlatform.Emailing`:
+## Sender settings
 
-1. **Remove old package reference:**
-   ```xml
-   <!-- Remove this -->
-   <PackageReference Include="SufiChain.SufiPlatform.Emailing" Version="*" />
-   ```
+These keys are defined by `SufiComSettingDefinitionProvider` in the framework package:
 
-2. **Add new package reference:**
-   ```xml
-   <!-- Add this (or it's already included via SufiModule) -->
-   <PackageReference Include="SufiChain.sufichain.communication" Version="*" />
-   ```
+| Setting | Default |
+| --- | --- |
+| `SufiCom.Email.DefaultFromAddress` | `noreply@example.com` |
+| `SufiCom.Email.DefaultFromDisplayName` | `Sufi Platform` |
+| `SufiCom.Email.Smtp.Host` | empty |
+| `SufiCom.Email.Smtp.Port` | `25` |
+| `SufiCom.Email.Smtp.UserName` | empty |
+| `SufiCom.Email.Smtp.Password` | empty, encrypted |
+| `SufiCom.Email.Smtp.Domain` | empty |
+| `SufiCom.Email.Smtp.EnableSsl` | `false` |
+| `SufiCom.Email.Smtp.UseDefaultCredentials` | `true` |
+| `SufiCom.Sms.DefaultFromNumber` | empty |
+| `SufiCom.Sms.ProviderName` | empty |
+| `SufiCom.VoiceCall.DefaultFromNumber` | empty |
+| `SufiCom.VoiceCall.DefaultLanguage` | `en-US` |
+| `SufiCom.VoiceCall.DefaultVoiceGender` | `Female` |
+| `SufiCom.VoiceCall.ProviderName` | empty |
 
-3. **Update module dependencies:**
-   ```csharp
-   // Old
-   [DependsOn(typeof(SufiComModule))]
-   
-   // New
-   [DependsOn(typeof(SufiComModule))]
-   ```
+Keep SMTP passwords and provider API keys out of source control. Prefer Setting Management or a secret store.
 
-4. **Update code:**
-   ```csharp
-   // Old
-   using SufiChain.SufiPlatform.Emailing;
-   
-   // New
-   using SufiChain.sufichain.communication;
-   ```
+Channel and chat settings for the SufiCom module are listed in [SufiCom settings](../modules/com/settings.md).
 
-5. **Update settings keys:**
-   ```json
-   // Old
-   "Sufi.Emailing.DefaultFromAddress": "..."
-   
-   // New
-   "Sufi.Communication.Email.DefaultFromAddress": "..."
-   ```
+## Next steps
 
-## Next Steps
-
-- [Creating Custom Providers](./messagingvider-guide.md)
-- [Dynamic Settings Configuration](./communication-settings-guide.md)
-- [TextTemplating Integration](./text-templating-overview.md)
-- [Background Jobs Configuration](./communication-background-jobs.md)
-
-## See Also
-
-- [Sufi Platform Settings System](./settings.md)
-- [Sufi Platform Background Jobs](./background-jobs.md)
-- [Sufi Platform TextTemplating](./text-templating-overview.md)
+- [Creating custom providers](communication-provider-guide.md)
+- [Provider settings](communication-settings-guide.md)
+- [Text templating](text-templating-overview.md)
+- [SufiCom module](../modules/com/index.md)

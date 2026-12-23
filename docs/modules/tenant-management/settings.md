@@ -1,5 +1,5 @@
 # Tenant Management Settings
 
-No dedicated first-party settings definition files were identified in the current source tree.
+This module does not declare a dotted setting name.
 
-Most tenant-specific configuration appears to be handled through related modules such as feature management and setting management.
+Tenant feature values and tenant settings are managed through Feature Management and Setting Management after a host enables ABP multi-tenancy.

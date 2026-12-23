@@ -36,6 +36,9 @@ The module exposes controllers for:
 - `FileManagerController`
 - `FileStructureController`
 - `FolderController`
+- `FileShareController`
+- `FileMigrationController`
+- `FileStorageIntegrationController`
 
 ## Related technical docs
 

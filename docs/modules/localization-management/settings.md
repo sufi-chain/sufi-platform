@@ -1,5 +1,7 @@
 # Localization Management Settings
 
-No dedicated first-party settings definition files were identified in the current source tree.
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `Localization.DefaultCulture` | `fa` | Default culture for localization administration |
 
-Configuration appears to be driven more by module wiring, persistence selection, caching, and resource integration than by explicit platform settings classes.
+`ILocalizationSettingsAppService` reads and writes this value. The Blazor settings group is `LocalizationSettingsGroup`.

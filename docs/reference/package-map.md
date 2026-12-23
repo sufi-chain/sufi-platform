@@ -11,7 +11,7 @@ Canonical map of public Sufi Platform packages. Exact versions live in `sufi-pla
 | **`Sufi*` type prefix** | Code prefix for framework and module types (`SufiModule`, `SufiComponentBase`, …) |
 | **ABP Framework** | Upstream foundation consumed as `Volo.Abp.*` |
 
-## Framework packages (31)
+## Framework packages (36)
 
 Source: `framework/`. After Framework Reduction, infrastructure such as EF providers, MongoDB, EventBus, and Caching is consumed directly from `Volo.Abp.*`.
 
@@ -34,12 +34,15 @@ Source: `framework/`. After Framework Reduction, infrastructure such as EF provi
 | `SufiChain.SufiPlatform.UI.Blazor.Server` | Blazor Server integrations |
 | `SufiChain.SufiPlatform.UI.Blazor.WebAssembly` | Blazor WASM integrations |
 
-### SufiAI (2)
+### SufiAI (3)
 
 | Package | Role |
 |---------|------|
-| `SufiChain.SufiPlatform.SufiAI.Abstractions` | Chat client / kernel contracts |
-| `SufiChain.SufiPlatform.SufiAI` | Workspace options, keyed `SufiAI.ChatClient_` / `SufiAI.Kernel_` services |
+| `SufiChain.SufiPlatform.SufiAI.Abstractions` | Provider-neutral chat, audio, image, RAG, tool, and workspace contracts |
+| `SufiChain.SufiPlatform.SufiAI` | Workspace options. The framework module does not register keyed chat clients or kernels |
+| `SufiChain.SufiPlatform.SufiAI.Hooshvare.Abstractions` | Hooshvare contracts shared with modules |
+
+The empty `SufiChain.SufiPlatform.SufiAI.MCP.Abstractions` folder has no project file and is not a package.
 
 ### SufiCom (2)
 
@@ -68,7 +71,7 @@ Source: `framework/`. After Framework Reduction, infrastructure such as EF provi
 | `SufiChain.SufiPlatform.Captcha.Recaptcha` | Google reCAPTCHA v2 |
 | `SufiChain.SufiPlatform.Captcha.Turnstile` | Cloudflare Turnstile |
 
-### Blob / Data / Features / Validation / Templating (6)
+### Blob / Data / Features / Validation / Templating / other abstractions (10)
 
 | Package | Role |
 |---------|------|
@@ -78,6 +81,10 @@ Source: `framework/`. After Framework Reduction, infrastructure such as EF provi
 | `SufiChain.SufiPlatform.Validation` | Branded validation localization |
 | `SufiChain.SufiPlatform.TextTemplating` | Text templating |
 | `SufiChain.SufiPlatform.TextTemplating.Scriban` | Scriban engine |
+| `SufiChain.SufiPlatform.Content.Rendering` | Content rendering helpers |
+| `SufiChain.SufiPlatform.EventBus.Abstractions` | Event bus contracts |
+| `SufiChain.SufiPlatform.FileManager.Abstractions` | File Manager contracts |
+| `SufiChain.SufiPlatform.Tags.Abstractions` | Tags contracts |
 
 ### CLI (2)
 
@@ -86,7 +93,7 @@ Source: `framework/`. After Framework Reduction, infrastructure such as EF provi
 | `SufiChain.SufiPlatform.CLI.Core` | Template pipeline, module registry |
 | `SufiChain.SufiPlatform.CLI` | `sufi` global tool |
 
-## First-party modules (19)
+## First-party modules (28)
 
 Source folders under `modules/` use short names. Package segments follow the table.
 
@@ -111,12 +118,21 @@ Source folders under `modules/` use short names. Package segments follow the tab
 | `tags-management` | `tags` | `Tags` |
 | `tenant-management` | `tenants` | `Tenants` |
 | `users` | `users` | `Users` |
+| `ai-hooshvare` | `ai-hooshvare` | `SufiAI.Hooshvare` |
+| `branding` | `branding` | `Branding` |
+| `cms` | `cms` | `SufiCMS` |
+| `com` | `com` | `SufiCom` |
+| `crm` | `crm` | `SufiCRM` |
+| `dashboard` | `dashboard` | `Dashboard` |
+| `finance` | `finance` | `SufiFinance` |
+| `forms` | `forms` | `SufiForms` |
+| `helpdesk` | `helpdesk` | `HelpDesk` |
 
 ## Independent products
 
 SufiBlazor is versioned separately. SufiTheme is versioned with the platform. Capability-level links may appear here; component docs stay in the SufiBlazor repository, and SufiTheme docs are in `docs/framework/theme/`.
 
-- `independent-projects/sufi-blazor/docs/`
+- https://github.com/sufi-chain/sufi-blazor
 - `docs/framework/theme/`
 
 | Package ID | Project |

@@ -4,16 +4,21 @@ The Identity module wraps and extends ABP identity capabilities.
 
 ## Projects
 
+- `Domain.Shared`
+- `Domain`
 - `Application.Contracts`
 - `Application`
 - `HttpApi`
 - `HttpApi.Client`
 - `Blazor`
-- `Domain.Shared`
-- `Public.Blazor`
+- `Blazor.Public`
+- `AspNetCore`
+- `EntityFrameworkCore`
+- `MongoDB`
+- `Permissions.Domain.Identity`
 
 ## Important implementation notes
 
-- the permission group name is `AbpIdentity`, so the module integrates directly into ABP's identity permission model
-- Application references `Volo.Abp.Identity.Domain`
+- the permission group name is `SufiIdentity`
+- Application references Identity domain services
 - Blazor references permission-management contracts for integrated permission workflows

@@ -1,5 +1,12 @@
 # Tenant Management Permissions
 
-No first-party custom permission definition files were identified in the current source tree.
+The permission group is `SufiTenants`. Open-source hosts keep tenant administration off.
 
-This module likely relies on ABP tenant-management permissions. Document the concrete permission names used by the host here when standardizing authorization guidance.
+| Permission | Purpose |
+| --- | --- |
+| `SufiTenants.Tenants` | Open tenant management |
+| `SufiTenants.Tenants.Create` | Create tenants |
+| `SufiTenants.Tenants.Update` | Update tenants |
+| `SufiTenants.Tenants.Delete` | Delete tenants |
+| `SufiTenants.Tenants.ManageFeatures` | Manage tenant features |
+| `SufiTenants.Tenants.ManageConnectionStrings` | Manage tenant connection strings |

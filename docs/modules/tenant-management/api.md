@@ -1,5 +1,12 @@
 # Tenant Management API
 
-The module provides `HttpApi` and `HttpApi.Client` layers over tenant-management functionality.
+## Application service contracts
 
-When expanding this page, document tenant CRUD operations, tenant store access, and any remote-service conventions needed by tiered Blazor hosts.
+- `ITenantAppService` — tenant CRUD
+- `ITenantLookupAppService` — tenant lookup for selector flows
+
+## HTTP
+
+HttpApi and HttpApi.Client expose these services through the standard ABP dynamic API.
+
+Open-source hosts keep tenant administration off. See [Overview](overview.md).

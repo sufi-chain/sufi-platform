@@ -31,7 +31,7 @@ Framework areas:
 | Application base | Core, Ddd.Application, Ddd.Application.Contracts |
 | UI | UI.Abstractions, UI.Domain.Shared, UI.Services, UI.Blazor, UI.Blazor.Server, UI.Blazor.WebAssembly |
 | HTTP and auth | AspNetCore, AspNetCore.Mvc, Authentication.Abstractions, Authentication.OpenIdConnect, Authentication.Server, Authentication.WebAssembly, Authorization |
-| AI | SufiAI, SufiAI.Abstractions, SufiAI.Hooshvare.Abstractions, SufiAI.MCP.Abstractions |
+| AI | SufiAI, SufiAI.Abstractions, SufiAI.Hooshvare.Abstractions |
 | Communications | SufiCom, SufiCom.Abstractions |
 | Other | Captcha, Captcha.Recaptcha, Captcha.Turnstile, BlobStoring.S3Provider, Data, Features, Validation, TextTemplating, TextTemplating.Scriban, Content.Rendering, EventBus.Abstractions, FileManager.Abstractions, Tags.Abstractions, CLI, CLI.Core |
 | Shell | SufiTheme, SufiTheme.Blazor, SufiTheme.Blazor.Server, SufiTheme.Blazor.WebAssembly, SufiTheme.Blazor.WebAssembly.Bundling |
@@ -58,8 +58,8 @@ Full modules include EF Core and MongoDB projects. Branding and Dashboard ship a
 | Users | `users` | User lookup and selectors |
 | File Manager | `file-manager` | Files, folders, and storage providers |
 | Blob Database | `blob-database` | Database blob provider |
-| AI | `ai` | Workspaces, RAG, MCP, usage |
-| AI Hooshvare | `ai-hooshvare` | Hooshvare definitions and management |
+| AI | `ai` | Experimental. Workspaces, RAG, MCP, usage. Not part of SufiOSS |
+| AI Hooshvare | `ai-hooshvare` | Experimental. Hooshvare definitions and management. Not part of SufiOSS |
 | Calendar | `calendar` | Calendars, events, availability, and the Calendar assistant (`SufiCalendar.Assistant`) |
 | Menus | `menus` | Menus and the public menu API |
 | Tags | `tags` | Tags and tag links |
@@ -75,7 +75,7 @@ Full modules include EF Core and MongoDB projects. Branding and Dashboard ship a
 
 Catalog: [docs/modules/index.md](docs/modules/index.md).
 
-CLI keys for the modules you add or remove on `sufi new`: `ai`, `ai-hooshvare`, `audit-logging`, `blob-database`, `branding`, `calendar`, `cms`, `com`, `com-providers`, `crm`, `dashboard`, `editions`, `file-manager`, `finance`, `forms`, `helpdesk`, `jobs`, `localization`, `menus`, `openiddict`, `short-links`, `tags`, `users`. Identity, account, permissions, features, and settings are always included.
+`sufi new --list-modules` prints every registry key. Foundation modules stay included and cannot be excluded: `identity`, `account`, `permissions`, `features`, `settings`, `tenants`, `file-manager`, `audit-logging`, `jobs`, `localization`, `ai`, `com-providers`, `short-links`, `blob-database`, `users`, `openiddict`, `sufi-theme`, `calendar`, `menus`, `tags`. Default optional modules are `ai-hooshvare`, `branding`, `cms`, `com`, `crm`, `dashboard`, `editions`, `finance`, `forms`, and `helpdesk`. `file-manager-demo` is optional and is not installed unless you request it.
 
 ## Create an application
 
@@ -95,7 +95,7 @@ cd ../MyCompany.MyProduct.Blazor.WebApp
 dotnet run
 ```
 
-Open `https://localhost:44338`. Sign in with `admin` / `1q2w3E*`.
+Open `https://localhost:44338`. Sign in as `admin`. The seeded password is the Identity default. Change it before the host is reachable outside your machine.
 
 A tiered solution uses separate HttpApi and AuthServer hosts:
 
@@ -110,6 +110,16 @@ Run the same product without generating a solution: [sufi-platform-oss](https://
 Framework, modules, and SufiTheme in this repository are [AGPL-3.0-only](LICENSE).
 
 Files created by `sufi new` from `templates/app` are MIT. SufiBlazor is MIT.
+
+## Build and test
+
+```bash
+dotnet restore SufiChain.SufiPlatform.slnx
+dotnet build SufiChain.SufiPlatform.slnx -c Release
+dotnet test SufiChain.SufiPlatform.slnx -c Release
+```
+
+Contributor notes, including version pins and public CI, are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Documentation
 

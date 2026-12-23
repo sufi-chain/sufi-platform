@@ -93,7 +93,7 @@ cd src/MyCompany.MyProduct.DbMigrator
 dotnet run
 
 # Start the application
-cd ../MyCompany.MyProduct
+cd ../MyCompany.MyProduct.Blazor.WebApp
 dotnet run
 ```
 
@@ -118,5 +118,5 @@ sufi --version
 - [Getting Started](getting-started.md)
 - [CLI Tool](framework/cli.md)
 - [Module Catalog](modules/index.md)
-- [SufiBlazor](../../independent-projects/sufi-blazor/docs/README.md)
+- [SufiBlazor](https://github.com/sufi-chain/sufi-blazor)
 - [SufiTheme](framework/theme/README.md)

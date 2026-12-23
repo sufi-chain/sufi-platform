@@ -1,7 +1,6 @@
 # Extending Permission Management
 
-Likely extension areas include:
-
-- custom permission grouping and presentation
-- provider-specific permission management workflows
-- deeper integration with role and user administration screens
+- Depend on the permissions module class for the layer you are extending.
+- Define new permissions in your own `PermissionDefinitionProvider`.
+- Call `IPermissionAppService` from admin UI that needs grant editing.
+- Replace a registered service with `context.Services.Replace` when you must change grant lookup or resource permission behavior.

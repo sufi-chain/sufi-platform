@@ -22,7 +22,7 @@ In your host application module:
     typeof(SufiAIBlazorModule),
     typeof(SufiAIEntityFrameworkCoreModule) // or SufiAIMongoDbModule
 )]
-public class YourHostModule : AbpModule
+public class YourHostModule : SufiModule
 {
 }
 ```
@@ -33,12 +33,7 @@ Reference projects from `modules/ai/` during platform development, or NuGet pack
 
 ## Database
 
-Add AI Management to your host `DbContext` (EF) or MongoDB context configuration per module integration docs, then create and apply migrations from your host (user-run):
-
-```bash
-dotnet ef migrations add AddAI --project <YourEntityFrameworkCoreProject>
-dotnet ef database update --project <YourEntityFrameworkCoreProject>
-```
+Add AI Management to your host `DbContext` (EF) or MongoDB context configuration per module integration docs, then apply the host migrations that create the AI tables. A composition host that already ships one Initial migration per context does not add a separate AI migration.
 
 MongoDB: collections are created on use; no EF migrations.
 
@@ -59,18 +54,18 @@ See [Configuration](configuration.md).
 
 In **Permission Management**, grant roles as needed—for example:
 
-- Admin: all `AI.*`
-- Operator: workspaces, model config, test chat, RAG, usage view
+- Admin: all `SufiAI.*`
+- Operator: workspaces, model config, workspace chat, RAG, usage view
 
 See [Permissions](permissions.md).
 
 ## Verify installation
 
 1. Run the host application.
-2. Open `/admin/ai/workspaces`.
+2. Open `/panel/admin/ai/workspaces`.
 3. Create a workspace: name, API key, model → **Test connection** → **Save**.
 4. Open `/panel/admin/ai/chat`, select the workspace, and send a message.
-5. Optional: add model configurations, configure RAG on workspace, index a document source, test `/admin/ai/rag`.
+5. Optional: add model configurations, including an Embeddings route, configure exactly one host vector store, index a document source, and test `/panel/admin/ai/rag`.
 
 ## File-Manager
 

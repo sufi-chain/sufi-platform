@@ -13,7 +13,6 @@ The Short Link Generator module is a compact but complete business module.
 - `Blazor`
 - `Blazor.Server`
 - `Blazor.WebAssembly`
-- `Blazor.WebAssembly.Bundling`
 - `EntityFrameworkCore`
 - `MongoDB`
 - `test/*`

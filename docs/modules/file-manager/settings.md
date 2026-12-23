@@ -19,7 +19,17 @@ The File Manager module defines a rich settings surface for upload limits, stora
 | `SufiFileManager.MaxImageHeight` | `4096` | Inherited setting, client-visible |
 | `SufiFileManager.AutoDeleteTempMediaAfterDays` | `7` | Inherited setting, not client-visible |
 | `SufiFileManager.EnableDuplicateDetection` | `true` | Inherited setting, client-visible |
+| `SufiFileManager.Archiving.Enabled` | `true` | Archiving worker |
+| `SufiFileManager.Archiving.RetentionDays` | `90` | Default retention |
+| `SufiFileManager.Archiving.BatchSize` | `100` | Archive batch size |
+| `SufiFileManager.Archiving.Schedule` | `0 2 * * *` | Worker schedule |
+| `SufiFileManager.Archiving.ArchiveAIFiles` | `true` | Separate AI-file retention |
+| `SufiFileManager.Archiving.AIFilesRetentionDays` | unset | AI-file retention. Unset uses `RetentionDays` |
+| `SufiFileManager.Storage.DefaultProvider` | `Database` | Database, file system, MinIO, or S3 |
+
+Storage provider keys live under `SufiFileManager.Storage.Database`, `.FileSystem`, `.MinIO`, and `.S3`. Secret values stay in the settings store.
 
 ## UI integration
 
-The Blazor package includes a storage settings group contributor, which indicates these settings can be surfaced through the platform settings experience.
+The Blazor package contributes general, storage, and archiving settings groups to Setting Management.
+

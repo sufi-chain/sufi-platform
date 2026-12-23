@@ -19,6 +19,6 @@ Use Account together with Identity. Account handles the self-service experience 
 
 Open these packages first:
 
-- `SufiChain.SufiPlatform.Account.Blazor` for the user-facing pages such as `Login`, `Register`, `Profile`, and `ChangePassword`
+- `SufiChain.SufiPlatform.Account.Blazor` for pages such as `Login`, `Register`, `ForgotPassword`, `ResetPassword`, `ProfileSettings`, and `ChangePasswordSettings`
 - `SufiChain.SufiPlatform.Account.Application.Contracts` for the DTOs and service contracts used by the UI
 - `SufiChain.SufiPlatform.Account.HttpApi` and `SufiChain.SufiPlatform.Account.HttpApi.Client` for the remote surface used by hosts and front ends

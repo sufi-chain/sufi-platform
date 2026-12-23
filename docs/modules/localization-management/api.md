@@ -1,23 +1,17 @@
 # Localization Management API
 
-The module provides a substantial API surface for localization resources and texts.
+## Application service contracts
 
-## Controllers in source
+- `ILocalizationResourceAppService`
+- `ILocalizationTextAppService`
+- `ILocalizationSettingsAppService`
+- `IBusinessLocalizationEditorAppService`
 
-The HTTP API layer includes:
+## HTTP controllers
 
+- `LocalizationController`
 - `LocalizationResourceController`
 - `LocalizationTextController`
+- `BusinessLocalizationEditorController`
 
-## Contract surface
-
-The contracts layer includes DTOs for:
-
-- create/update resource operations
-- create/update text operations
-- querying localization texts
-- import/export workflows
-
-## Notes
-
-This module is richer than a simple admin wrapper because it also includes caching and external-store integration in the application layer.
+HttpApi exposes these services through the standard ABP dynamic API and the controllers in this list.

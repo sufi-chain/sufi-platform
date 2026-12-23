@@ -51,7 +51,7 @@ AI Module (SufiChain.SufiPlatform.SufiAI.*)
 ├── Application — Workspace, RAG, MCP, usage app services
 ├── HttpApi — OpenAI-compatible `/v1` endpoints + dynamic API
 ├── Blazor — admin UI
-└── EntityFrameworkCore / MongoDB — persistence; vectors via MongoDB today
+└── EntityFrameworkCore / MongoDB — persistence; vectors via Qdrant or Pgvector
 ```
 
 Prefer [AI Architecture](../modules/ai/architecture.md) and [Calendar](../modules/calendar/index.md) for current entity and package names.

@@ -2,7 +2,7 @@
 
 ## Monitoring
 
-- Expose ASP.NET Core health checks (`/health`, `/health/ready`) for database and critical dependencies
+- Expose ASP.NET Core health checks (`/health/live`, `/health/ready`) for database and critical dependencies
 - Prefer structured Serilog logging; optionally export OpenTelemetry metrics for request duration and error rate
 - Watch Blazor circuit count and memory when hosting Blazor Server
 

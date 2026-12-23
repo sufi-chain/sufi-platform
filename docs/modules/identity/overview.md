@@ -18,6 +18,6 @@ Identity is one of the core baseline modules. It works alongside Account for end
 Open these packages first:
 
 - `SufiChain.SufiPlatform.Identity.Blazor` for pages such as `UserManagement`, `RoleManagement`, and `OrganizationUnitManagement`
-- `SufiChain.SufiPlatform.Identity.Public.Blazor` when the scenario touches public-facing identity UI
+- `SufiChain.SufiPlatform.Identity.Blazor.Public` when the scenario touches public-facing identity UI
 - `SufiChain.SufiPlatform.Identity.Application.Contracts` for DTOs, permissions, and remote service contracts
 - `SufiChain.SufiPlatform.Identity.HttpApi` for the remote management surface

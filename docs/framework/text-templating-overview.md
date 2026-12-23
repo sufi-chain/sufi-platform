@@ -33,8 +33,8 @@ The Sufi Platform TextTemplating system provides a powerful, extensible framewor
 │  └──────────────────────────────────────────────────────┘   │
 │         ↓                                                    │
 │  ┌──────────────────────────────────────────────────────┐   │
-│  │ ITemplateContentProvider                             │   │
-│  │  - GetContentOrNullAsync(templateDefinition)         │   │
+│  │ ITemplateContentContributor                          │   │
+│  │  - GetOrNullAsync(context)                           │   │
 │  └──────────────────────────────────────────────────────┘   │
 └─────────────────────────────────────────────────────────────┘
                             ↓
@@ -54,8 +54,9 @@ The Sufi Platform TextTemplating system provides a powerful, extensible framewor
 ### Core Package: `SufiChain.SufiPlatform.TextTemplating`
 
 **Dependencies:**
-- `SufiChain.SufiPlatform.Localization`
-- `SufiChain.SufiPlatform.VirtualFileSystem`
+- `Volo.Abp.Localization`
+- `Volo.Abp.VirtualFileSystem`
+- `SufiChain.SufiPlatform.Core`
 
 **Key Interfaces:**
 
@@ -63,7 +64,7 @@ The Sufi Platform TextTemplating system provides a powerful, extensible framewor
 2. **ITemplateRenderingEngine** - Abstraction for rendering engines (Scriban, Razor, etc.)
 3. **ITemplateDefinitionManager** - Manages template definitions
 4. **ITemplateDefinitionProvider** - Defines templates in code
-5. **ITemplateContentProvider** - Provides template content from various sources
+5. **ITemplateContentContributor** - Supplies template content from the virtual file system or another source
 6. **ILocalizedTemplateContentReader** - Reads localized template content
 
 ### Scriban Package: `SufiChain.SufiPlatform.TextTemplating.Scriban`
@@ -94,8 +95,7 @@ public class MyTemplateDefinitionProvider : TemplateDefinitionProvider
             new TemplateDefinition(
                 name: "WelcomeEmail",
                 localizationResource: typeof(MyAppResource),
-                layout: "EmailLayout",
-                isInlineLocalized: false
+                layout: "EmailLayout"
             )
             .WithVirtualFilePath(
                 "/Templates/WelcomeEmail.tpl",
@@ -369,19 +369,12 @@ Load templates from database or external sources:
 using SufiChain.SufiPlatform.TextTemplating;
 using SufiChain.SufiPlatform.DependencyInjection;
 
-public class DatabaseTemplateContentProvider : ITemplateContentProvider, ITransientDependency
+public class DatabaseTemplateContentContributor : ITemplateContentContributor, ITransientDependency
 {
-    private readonly ITemplateRepository _templateRepository;
-
-    public DatabaseTemplateContentProvider(ITemplateRepository templateRepository)
+    public async Task<string?> GetOrNullAsync(TemplateContentContributorContext context)
     {
-        _templateRepository = templateRepository;
-    }
-
-    public async Task<string> GetContentOrNullAsync(TemplateDefinition templateDefinition, string cultureName = null)
-    {
-        var template = await _templateRepository.FindByNameAsync(templateDefinition.Name, cultureName);
-        return template?.Content;
+        // Load content from your store and return null when it is missing.
+        return null;
     }
 }
 ```
@@ -392,7 +385,7 @@ public override void ConfigureServices(ServiceConfigurationContext context)
 {
     Configure<SufiTextTemplatingOptions>(options =>
     {
-        options.ContentProviders.Add<DatabaseTemplateContentProvider>();
+        options.ContentContributors.Add<DatabaseTemplateContentContributor>();
     });
 }
 ```
@@ -501,12 +494,6 @@ public class NotificationService : SufiApplicationService
 
 ## Next Steps
 
-- [Communication System Overview](./communication-overview.md)
-- [Creating Custom Rendering Engines](./text-templating-custom-engines.md)
-- [Template Testing Guide](./text-templating-testing.md)
-
-## See Also
-
-- [Scriban Documentation](https://github.com/scriban/scriban)
-- [Sufi Platform Localization](./localization.md)
-- [Sufi Platform Virtual File System](./virtual-file-system.md)
+- [SufiCom sender overview](./communication-overview.md)
+- [Scriban documentation](https://github.com/scriban/scriban)
+- [Localization Management](../modules/localization-management/index.md)

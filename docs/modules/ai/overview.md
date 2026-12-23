@@ -6,8 +6,8 @@ The AI Management module provides reusable multi-modal AI capabilities for Sufi 
 
 ## What it covers
 
-- **OpenAI-backed workspaces** (additional providers are planned; only OpenAI is implemented today)
-- Six AI capabilities: chat completion, audio transcription, text-to-speech, vision analysis, embeddings, and image generation (via model configuration)
+- **Workspaces** backed by OpenAI, OpenAI-compatible, OpenRouter, HuggingFace, AvalAI, or Liara
+- AI capabilities on model configurations: chat completion, audio transcription, text-to-speech, vision analysis, embeddings, image generation, web search, and web fetch
 - Workspace isolation for multi-tenancy and environment separation
 - Model configuration with priority-based fallback per capability
 - Usage tracking with token counting and cost estimation
@@ -17,7 +17,7 @@ The AI Management module provides reusable multi-modal AI capabilities for Sufi 
 
 ## How it fits the platform
 
-Treat AI Management like File-Manager: a shared platform capability. Modules such as HelpDesk Knowledge Base, LiveChat, and Ticketing register document sources, index content into a workspace, and call `IAIAppService` for chat—without embedding OpenAI SDKs in each module.
+Treat AI Management like File-Manager: a shared platform capability. Modules such as HelpDesk Knowledge Base, LiveChat, and Ticketing register document sources, index content into a workspace, and call `ISufiAIChatAppService` for chat. `IAIAppService` covers the other capability operations. Modules do not embed OpenAI SDKs.
 
 ## Admin UI structure
 
@@ -25,12 +25,13 @@ Under **Administration → AI Management**, pages are grouped as follows:
 
 | Group | Pages | Route prefix |
 |-------|--------|--------------|
-| (standalone) | Workspaces | `/admin/ai/workspaces` |
-| Configuration | Model Configurations | `/admin/ai/model-configurations` |
+| (standalone) | Workspaces, create, edit | `/panel/admin/ai/workspaces`, `/panel/admin/ai/workspaces/new`, `/panel/admin/ai/workspaces/{WorkspaceId}/edit` |
+| Configuration | Model Configurations, create, edit | `/panel/admin/ai/workspaces/{WorkspaceId}/model-configurations`, `.../new`, `.../{ConfigurationId}` |
 | (standalone) | Workspace chat | `/panel/admin/ai/chat` |
-| Analytics | Usage Analytics | `/admin/ai/usage-analytics` |
-| RAG | RAG Search, Indexing Status | `/admin/ai/rag`, `.../indexing-status` |
-| MCP | MCP Tools, MCP Servers | `/admin/ai/mcp-tools`, `.../mcp-servers` |
+| Analytics | Usage Analytics, MCP tool call audit | `/panel/admin/ai/usage-analytics`, `/panel/admin/ai/mcp-tool-calls` |
+| RAG | RAG Search, Indexing Status | `/panel/admin/ai/rag`, `/panel/admin/ai/indexing-status` |
+| MCP | MCP Tools, MCP Servers | `/panel/admin/ai/mcp-tools`, `/panel/admin/ai/mcp-servers` |
+| Settings | Web research redirect | `/panel/admin/ai/web-research` |
 
 Operator workflows: [Usage](usage.md). Integrators: [API](api.md), [Extending](extending.md). Architecture: [Architecture](architecture.md).
 

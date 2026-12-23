@@ -3,6 +3,12 @@
 ## Unreleased
 
 - SufiTheme packages (`SufiChain.SufiTheme*`) moved into this repository with history kept; same package IDs and namespaces; now AGPL-3.0-only (releases before the merge stay LGPL-3.0-only); versioned with `SufiVersion`.
+- Public CI restores, builds, tests, and packs this repository on GitHub-hosted runners. nuget.org publish for platform and SufiTheme packages runs from this repository when a matching `nuget-v*` tag is pushed.
+
+## 0.1.0-beta.15.1.0
+
+- Current `versions.props` pin for platform packages is `0.1.0-beta.15.1.0`. SufiBlazor remains `0.1.0-beta.15.0.0`.
+- ABP packages stay `10.6.1`.
 
 ## 0.1.0-beta.14.0.0
 

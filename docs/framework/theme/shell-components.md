@@ -73,10 +73,10 @@ Account: `AccountLayout` from Sufi Platform UI (registered as `SufiLayouts.Accou
 
 `Routes`, `App`, `RedirectToLogin` (and WASM auth pages in the WebAssembly package).
 
-## Platform-owned (not in this repo)
+## Platform UI-owned
 
-- `SufiBreadcrumbs` — rendered when `ShowBreadcrumbs` is true
-- `AccountLayout` — account/auth pages
+- `SufiBreadcrumbs` — rendered when `ShowBreadcrumbs` is true (`SufiChain.SufiPlatform.UI.Blazor`)
+- `AccountLayout` — account/auth pages (`SufiChain.SufiPlatform.UI.Blazor`)
 
 ## Related
 

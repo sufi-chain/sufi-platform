@@ -26,7 +26,7 @@ OAuth 2.0 / OpenID Connect server integration. Domain and AspNetCore layers only
 
 ## Deferred vs ABP
 
-Managers, definition caches, Mapperly mappers, and token cleanup workers from upstream ABP are intentionally deferred after the store adapters.
+The module ships store adapters, `OpenIddictDomainMappers`, and `OpenIddictCleanupWorker`. Upstream ABP managers and definition caches are not copied into this module.
 
 ## Related
 

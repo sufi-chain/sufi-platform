@@ -23,9 +23,10 @@ Task<FileItemDto> UploadAsync(UploadFileInput input)
 - `StructureKey` (string?) – File structure key for validation
 - `EntityType` (string?) – Associated entity type
 - `EntityId` (Guid?) – Associated entity ID
+- `FolderId` (Guid?) – Target folder when `FolderPath` is not set
+- `FolderPath` (string?) – Target folder path. Takes precedence over `FolderId`. Empty uploads to root
 - `AutoConfirm` (bool) – Auto-confirm or upload as temp
-- `Alt` (string?) – Alt text for images. Public access is determined by the structure's **IsPublicAccess**, not per-file.
-- `Alt` (string?) – Alt text for images
+- `Alt` (string?) – Alt text for images. Public access is determined by the structure's **IsPublicAccess**, not per-file
 
 **Returns:** `FileItemDto`
 
@@ -111,6 +112,19 @@ Task<string> GetDownloadUrlAsync(Guid id)
 Task<string> GetThumbnailUrlAsync(Guid id)
 ```
 
+#### Other file-item operations
+
+```csharp
+Task<string> GetTemporaryAccessUrlAsync(Guid id, int durationMinutes)
+Task RevokeTemporaryAccessUrlsAsync(Guid id)
+Task<FileItemDto> ReplaceContentAsync(Guid id, ReplaceFileContentInput input)
+Task<FileItemDto> SaveAsAsync(Guid sourceId, SaveAsFileInput input)
+Task ArchiveAsync(Guid id, string? reason = null)
+Task<int> ArchiveOldFilesAsync(ArchiveOldFilesInput input)
+Task RestoreFromArchiveAsync(Guid id)
+Task<PagedResultDto<FileItemDto>> GetArchivedFilesAsync(GetArchivedFilesInput input)
+```
+
 ---
 
 #### GetStatisticsAsync
@@ -171,12 +185,18 @@ Service for managing file structures.
 **Namespace:** `SufiChain.SufiPlatform.FileManager.FileStructures`
 
 ```csharp
+Task<PagedResultDto<FileStructureDto>> GetListAsync(PagedAndSortedResultRequestDto input)
 Task<FileStructureDto> GetAsync(Guid id)
 Task<FileStructureDto> GetByKeyAsync(string key)
-Task<ListResultDto<FileStructureDto>> GetListAsync()
-Task<FileStructureDto> CreateAsync(CreateUpdateFileStructureInput input)
-Task<FileStructureDto> UpdateAsync(Guid id, CreateUpdateFileStructureInput input)
+Task<List<FileStructureUploadOptionDto>> GetUploadOptionsAsync()
+Task<bool> ExistsAsync(string key)
+Task<FileStructureDto> CreateAsync(CreateUpdateFileStructureDto input)
+Task<FileStructureDto> UpdateAsync(Guid id, CreateUpdateFileStructureDto input)
 Task DeleteAsync(Guid id)
+Task<FileStructureDefaultDto?> GetDefaultConfigAsync(string key)
+Task<List<FileStructureDefaultDto>> GetAllDefaultConfigsAsync()
+Task<FileStructureDto> ResetToDefaultAsync(Guid id)
+Task<bool> IsModifiedFromDefaultAsync(Guid id)
 ```
 
 ---
@@ -188,12 +208,24 @@ Service for managing folders.
 **Namespace:** `SufiChain.SufiPlatform.FileManager.FileFolders`
 
 ```csharp
-Task<FolderDto> CreateAsync(CreateFolderInput input)
-Task<FolderDto> UpdateAsync(Guid id, UpdateFolderInput input)
-Task DeleteAsync(Guid id)
-Task<FolderDto> GetAsync(Guid id)
-Task<ListResultDto<FolderTreeNodeDto>> GetTreeAsync(Guid? parentId = null)
-Task<FolderContentsDto> GetContentsAsync(Guid? folderId, GetFolderContentsInput input)
+Task<List<FolderTreeNodeDto>> GetTreeAsync(Guid? tenantId = null)
+Task<List<FolderTreeNodeDto>> GetChildrenAsync(Guid? parentId, string? parentPath = null)
+Task<FolderContentsDto> GetContentsAsync(GetFolderContentsInput input)
+Task<FileFolderDto> GetAsync(Guid id)
+Task<FileFolderDto?> GetByPathAsync(string path)
+Task<FileFolderDto?> GetOrCreateFolderByPathAsync(string path)
+Task<FileFolderDto> CreateAsync(CreateFolderInput input)
+Task<FileFolderDto> RenameAsync(Guid id, RenameFolderInput input)
+Task DeleteAsync(Guid id, bool recursive = false)
+Task<FileFolderDto> MoveAsync(Guid id, MoveFolderInput input)
+Task<FileFolderDto> CopyAsync(Guid id, Guid? targetParentId)
+Task SetPermissionsAsync(Guid folderId, SetFolderPermissionsInput input)
+Task<List<FolderPermissionDto>> GetPermissionsAsync(Guid folderId)
+Task<bool> HasPermissionAsync(Guid folderId, FolderPermissionLevelDto level)
+Task ShareAsync(Guid folderId, ShareFolderInput input)
+Task UnshareAsync(Guid folderId, Guid tenantId)
+Task<List<FolderTreeNodeDto>> GetSharedFoldersAsync()
+Task<FolderStatisticsDto> GetStatisticsAsync(Guid? folderId, string? path = null)
 ```
 
 ---
@@ -203,13 +235,15 @@ Task<FolderContentsDto> GetContentsAsync(Guid? folderId, GetFolderContentsInput 
 ### FileItemDto
 
 ```csharp
-public class FileItemDto : EntityDto<Guid>
+public class FileItemDto : FullAuditedEntityDto<Guid>
 {
+    public Guid? TenantId { get; set; }
     public string Name { get; set; }
     public string OriginalName { get; set; }
     public string BlobName { get; set; }
     public string MimeType { get; set; }
     public long Size { get; set; }
+    public FileStructureStorageProvider? StorageProvider { get; set; }
     public FileType FileType { get; set; }
     public int? Width { get; set; }
     public int? Height { get; set; }
@@ -218,27 +252,34 @@ public class FileItemDto : EntityDto<Guid>
     public string? EntityType { get; set; }
     public Guid? EntityId { get; set; }
     public string? Alt { get; set; }
-    public List<string>? Tags { get; set; }
+    public List<string> Tags { get; set; }
     public bool StructureIsPublicAccess { get; set; }
     public string? StructureBaseUrl { get; set; }
+    public string? StructureStorageProvider { get; set; }
+    public bool IsProcessed { get; set; }
     public bool IsTemp { get; set; }
     public string? StructureKey { get; set; }
-    public DateTime CreationTime { get; set; }
-    public DateTime? LastModificationTime { get; set; }
+    public Guid? FolderId { get; set; }
+    public bool IsArchived { get; set; }
+    public DateTime? ArchivedAt { get; set; }
+    public Guid? SourceEntityId { get; set; }
+    public string? SourceEntityType { get; set; }
+    public Dictionary<string, string>? CustomMetadata { get; set; }
 }
 ```
 
 ### FileStructureDto
 
 ```csharp
-public class FileStructureDto : EntityDto<Guid>
+public class FileStructureDto : AuditedEntityDto<Guid>
 {
     public string Key { get; set; }
     public string DisplayName { get; set; }
     public string? Description { get; set; }
+    public string LocalizationResourceName { get; set; }
     public FileType AllowedFileTypes { get; set; }
-    public string? AllowedExtensions { get; set; }
-    public string? AllowedMimeTypes { get; set; }
+    public string AllowedExtensions { get; set; }
+    public string AllowedMimeTypes { get; set; }
     public long MaxFileSize { get; set; }
     public int? MinImageWidth { get; set; }
     public int? MinImageHeight { get; set; }
@@ -252,8 +293,14 @@ public class FileStructureDto : EntityDto<Guid>
     public int ThumbnailHeight { get; set; }
     public bool EnableWebPConversion { get; set; }
     public int WebPQuality { get; set; }
+    public bool ResizeLargeImages { get; set; }
+    public string? StorageProvider { get; set; }
     public bool IsPublicAccess { get; set; }
     public string? BaseUrl { get; set; }
+    public bool IsStatic { get; set; }
+    public bool HasDefaultConfig { get; set; }
+    public bool IsModifiedFromDefault { get; set; }
+    public FileStructureStorageConfigDto? StorageConfig { get; set; }
 }
 ```
 
@@ -279,50 +326,86 @@ public enum FileType
 
 ## HTTP API Endpoints
 
-**Base path:** `api/sufi/file-manager`
+Controllers use these prefixes:
+
+- `api/file-manager/file-items`
+- `api/file-manager/file-structures`
+- `api/file-manager/folders`
+- `api/file-manager/operations`
+- `api/file-manager/migrations`
+- `integration-api/file-manager/files`
+- `s/{token}` for Quick Share
 
 ### File Items
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| POST | `/file-items/upload` | Upload single file (multipart) |
-| POST | `/file-items/upload-stream` | Upload single file (streaming) |
-| POST | `/file-items/upload-multiple` | Upload multiple files |
-| GET | `/file-items/{id}` | Get file item |
-| GET | `/file-items` | List file items (query params for filter/page) |
-| GET | `/file-items/{id}/download` | Download file |
-| GET | `/file-items/{id}/stream` | Stream file (range requests) |
-| GET | `/file-items/{id}/thumbnail` | Get thumbnail |
-| PUT | `/file-items/{id}/metadata` | Update metadata |
-| POST | `/file-items/{id}/confirm` | Confirm temp file |
-| DELETE | `/file-items/{id}` | Delete file |
-| POST | `/file-items/delete-many` | Delete multiple files |
-| GET | `/file-items/storage-quota` | Get storage quota |
-| GET | `/file-items/statistics` | Get statistics |
-| GET | `/file-items/{id}/download-url` | Get download URL |
-| GET | `/file-items/{id}/thumbnail-url` | Get thumbnail URL |
+| POST | `/api/file-manager/file-items/upload` | Upload single file (multipart) |
+| POST | `/api/file-manager/file-items/upload-json` | Upload single file (JSON) |
+| POST | `/api/file-manager/file-items/upload-stream` | Upload single file (streaming) |
+| POST | `/api/file-manager/file-items/upload-multiple` | Upload multiple files |
+| POST | `/api/file-manager/file-items/upload-multiple-json` | Upload multiple files (JSON) |
+| GET | `/api/file-manager/file-items/{id}` | Get file item |
+| GET | `/api/file-manager/file-items` | List file items (query params for filter/page) |
+| GET | `/api/file-manager/file-items/{id}/download` | Download file |
+| GET | `/api/file-manager/file-items/{id}/stream` | Stream file (range requests) |
+| GET | `/api/file-manager/file-items/{id}/thumbnail` | Get thumbnail |
+| PUT | `/api/file-manager/file-items/{id}/content` | Replace file content |
+| POST | `/api/file-manager/file-items/save-as/{sourceId}` | Save edited content as a new file |
+| PUT | `/api/file-manager/file-items/{id}/metadata` | Update metadata |
+| POST | `/api/file-manager/file-items/{id}/confirm` | Confirm temp file |
+| DELETE | `/api/file-manager/file-items/{id}` | Delete file |
+| POST | `/api/file-manager/file-items/delete-many` | Delete multiple files |
+| GET | `/api/file-manager/file-items/storage-quota` | Get storage quota |
+| GET | `/api/file-manager/file-items/statistics` | Get statistics |
+| GET | `/api/file-manager/file-items/{id}/download-url` | Get download URL |
+| GET | `/api/file-manager/file-items/{id}/thumbnail-url` | Get thumbnail URL |
+| GET | `/api/file-manager/file-items/{id}/temporary-access-url` | Create a Quick Share URL |
+| POST | `/api/file-manager/file-items/{id}/temporary-access-url/revoke` | Revoke Quick Share URLs |
+| POST | `/api/file-manager/file-items/{id}/archive` | Archive a file |
+| POST | `/api/file-manager/file-items/archive-old` | Archive files older than the given criteria |
+| POST | `/api/file-manager/file-items/{id}/restore` | Restore an archived file |
+| GET | `/api/file-manager/file-items/archived` | List archived files |
 
 ### File Structures
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/file-structures/{id}` | Get structure |
-| GET | `/file-structures/by-key/{key}` | Get by key |
-| GET | `/file-structures` | List structures |
-| POST | `/file-structures` | Create structure |
-| PUT | `/file-structures/{id}` | Update structure |
-| DELETE | `/file-structures/{id}` | Delete structure |
+| GET | `/api/file-manager/file-structures/{id}` | Get structure |
+| GET | `/api/file-manager/file-structures/by-key/{key}` | Get by key |
+| GET | `/api/file-manager/file-structures` | List structures |
+| GET | `/api/file-manager/file-structures/upload-options` | Structure choices for uploaders |
+| GET | `/api/file-manager/file-structures/exists/{key}` | Check whether a structure key exists |
+| GET | `/api/file-manager/file-structures/defaults/{key}` | Get the developer default for a key |
+| GET | `/api/file-manager/file-structures/defaults` | List developer defaults |
+| POST | `/api/file-manager/file-structures` | Create structure |
+| PUT | `/api/file-manager/file-structures/{id}` | Update structure |
+| DELETE | `/api/file-manager/file-structures/{id}` | Delete structure |
+| POST | `/api/file-manager/file-structures/{id}/reset-to-default` | Reset a structure to its developer default |
+| GET | `/api/file-manager/file-structures/{id}/is-modified` | Check whether a structure differs from its default |
 
 ### Folders
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/folders/{id}` | Get folder |
-| GET | `/folders/tree` | Get folder tree |
-| GET | `/folders/{id}/contents` | Get folder contents |
-| POST | `/folders` | Create folder |
-| PUT | `/folders/{id}` | Update folder |
-| DELETE | `/folders/{id}` | Delete folder |
+| GET | `/api/file-manager/folders/{id}` | Get folder |
+| GET | `/api/file-manager/folders/tree` | Get folder tree |
+| GET | `/api/file-manager/folders/children` | Get child folders |
+| GET | `/api/file-manager/folders/contents` | Get folder contents |
+| GET | `/api/file-manager/folders/by-path` | Get folder by path |
+| POST | `/api/file-manager/folders/get-or-create-by-path` | Ensure a folder path exists |
+| POST | `/api/file-manager/folders` | Create folder |
+| PUT | `/api/file-manager/folders/{id}/rename` | Rename folder |
+| DELETE | `/api/file-manager/folders/{id}` | Delete folder |
+| POST | `/api/file-manager/folders/{id}/move` | Move folder |
+| POST | `/api/file-manager/folders/{id}/copy` | Copy folder |
+| GET | `/api/file-manager/folders/{folderId}/permissions` | Get folder permissions |
+| PUT | `/api/file-manager/folders/{folderId}/permissions` | Set folder permissions |
+| GET | `/api/file-manager/folders/{folderId}/has-permission` | Check a folder permission |
+| POST | `/api/file-manager/folders/{folderId}/share` | Share folder with tenants |
+| DELETE | `/api/file-manager/folders/{folderId}/share/{tenantId}` | Unshare folder |
+| GET | `/api/file-manager/folders/shared` | List folders shared with the current tenant |
+| GET | `/api/file-manager/folders/statistics` | Get folder statistics |
 
 ---
 
@@ -338,6 +421,9 @@ public enum FileType
 | `SufiFileManager.FileStructures.Create` | Create |
 | `SufiFileManager.FileStructures.Update` | Update |
 | `SufiFileManager.FileStructures.Delete` | Delete |
+| `SufiFileManager.Settings` | Open File Manager settings |
+| `SufiFileManager.StorageSettings` | Manage storage settings |
+| `SufiFileManager.ArchivingSettings` | Manage archiving settings |
 
 ---
 
@@ -349,13 +435,13 @@ For tiered apps (Blazor and API on different origins), use **IFileItemUrlProvide
 public interface IFileItemUrlProvider
 {
     string ApiBaseUrl { get; }
-    string GetThumbnailUrl(Guid fileItemId);
-    string GetDownloadUrl(Guid fileItemId);
-    string GetStreamUrl(Guid fileItemId);
+    string GetThumbnailUrl(Guid fileItemId, long? cacheBust = null, string? structureBaseUrl = null, bool structureIsPublicAccess = false, string? thumbnailBlobName = null, Guid? tenantId = null, string? structureStorageProvider = null);
+    string GetDownloadUrl(Guid fileItemId, string? structureBaseUrl = null, bool structureIsPublicAccess = false, string? blobName = null, Guid? tenantId = null, string? structureStorageProvider = null);
+    string GetStreamUrl(Guid fileItemId, long? cacheBust = null, string? structureBaseUrl = null, bool structureIsPublicAccess = false, string? blobName = null, Guid? tenantId = null, string? structureStorageProvider = null);
 }
 ```
 
-Reads `RemoteServices:SufiFileManager:BaseUrl` or `RemoteServices:Default:BaseUrl` from configuration.
+`FileItemUrlProvider` reads `RemoteServices:SufiFileManager:BaseUrl`, then `RemoteServices:FileManager:BaseUrl`, then `RemoteServices:Default:BaseUrl`. When a structure uses `S3Provider` with public access and a `BaseUrl`, the provider returns a direct object-storage URL. Otherwise it builds `api/file-manager/file-items/{id}/thumbnail|download|stream` and appends a signed token unless the structure is public.
 
 ---
 

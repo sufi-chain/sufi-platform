@@ -1,9 +1,7 @@
 # Account Configuration
 
-This module primarily depends on the host application's authentication and account configuration.
+Account uses the host authentication scheme. Cookie authentication is the default for a single-host solution. A tiered solution uses the AuthServer and OpenIddict packages.
 
-When expanding this page, document:
+Public account routes cover login, registration, password reset, and OTP when those features are enabled. Authenticated routes cover profile, password change, and two-factor setup.
 
-- login and registration behavior in the host
-- public versus authenticated routes
-- any host-specific remote service configuration
+Remote service configuration follows the generated host `appsettings.json`. See [Installation](installation.md).

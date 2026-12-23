@@ -14,6 +14,7 @@ Permission names resolved from `*Permission*.cs` in `modules/finance`, excluding
 | `SufiFinance.Currencies` |
 | `SufiFinance.Currencies.ChangeStatus` |
 | `SufiFinance.Currencies.Create` |
+| `SufiFinance.Currencies.Delete` |
 | `SufiFinance.Currencies.Edit` |
 | `SufiFinance.ExchangeRates` |
 | `SufiFinance.ExchangeRates.Admin` |

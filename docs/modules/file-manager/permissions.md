@@ -12,6 +12,9 @@ The module defines these permission areas:
 | `SufiFileManager.FileStructures.Create` | Create file structures |
 | `SufiFileManager.FileStructures.Update` | Update file structures |
 | `SufiFileManager.FileStructures.Delete` | Delete file structures |
+| `SufiFileManager.Settings` | Open File Manager settings |
+| `SufiFileManager.StorageSettings` | Manage storage settings |
+| `SufiFileManager.ArchivingSettings` | Manage archiving settings |
 
 ## Notes
 

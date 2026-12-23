@@ -25,7 +25,7 @@ Persistence projects in this module: EF Core and MongoDB.
 | `SufiChain.SufiPlatform.SufiCom.Chat.Blazor` | Project in this module |
 | `SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public` | Project in this module |
 | `SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Server` | Project in this module |
-| `SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Webassembly` | Project in this module |
+| `SufiChain.SufiPlatform.SufiCom.Chat.Blazor.WebAssembly` | Project in this module |
 | `SufiChain.SufiPlatform.SufiCom.Chat.Bot.Application` | Project in this module |
 | `SufiChain.SufiPlatform.SufiCom.Chat.Bot.Application.Contracts` | Project in this module |
 | `SufiChain.SufiPlatform.SufiCom.Chat.Bot.Blazor` | Project in this module |

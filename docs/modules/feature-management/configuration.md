@@ -1,7 +1,5 @@
 # Feature Management Configuration
 
-When expanding this page, document:
+Feature definitions come from each module's `FeatureDefinitionProvider`. This module stores and serves feature values.
 
-- host feature definitions
-- default values and scopes
-- how feature values are surfaced in tenant-aware administration experiences
+The Blazor project ships `FeaturesModal`. Hosts open that modal from tenant or host administration. Permissions are listed in [Permissions](permissions.md).

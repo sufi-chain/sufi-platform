@@ -15,6 +15,12 @@ SufiForms builds forms, publishes them, and stores submissions.
 
 ## Blazor routes
 
+- `/f/{FormKey}`
+- `/forms/{FormKey}`
+- `/forms/public/{FormKey}`
+- `/forms/submit/{FormKey}`
+- `/public/forms/{FormKey}`
+- `/{Culture}/forms/{FormKey}`
 - `/panel/admin/forms/definitions`
 - `/panel/admin/forms/definitions/create`
 - `/panel/admin/forms/designer/{DefinitionId:guid}`

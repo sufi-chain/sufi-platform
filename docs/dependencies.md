@@ -12,7 +12,7 @@ Libraries and packages used by the public Sufi Platform source under `sufi-platf
 | --- | --- |
 | Core / DDD | `SufiModule`, `SufiApplicationService`, CRUD contracts |
 | UI.* | Abstractions, services, `SufiComponentBase`, Server/WASM |
-| SufiAI.* | Cross-module chat/kernel workspace options |
+| SufiAI.* | Cross-module AI contracts and workspace options |
 | SufiCom.* | Email, SMS, voice, channels |
 | AspNetCore / Authentication / Authorization | MVC base, OIDC, server/WASM auth |
 | Captcha.* | Math, reCAPTCHA, Turnstile |

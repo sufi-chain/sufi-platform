@@ -1,8 +1,16 @@
 # Localization Management Configuration
 
-When expanding this page, document:
+CLI module id: `localization`. This is a foundation module.
 
-- persistence provider selection
-- localization resource registration
-- external store integration
-- caching behavior and invalidation patterns
+## Persistence
+
+Add `SufiLocalizationEntityFrameworkCoreModule` or `SufiLocalizationMongoDbModule`. Do not add both for the same database.
+
+## Settings
+
+The module setting is listed in [Settings](settings.md).
+
+## Related
+
+- [Installation](installation.md)
+- [API](api.md)

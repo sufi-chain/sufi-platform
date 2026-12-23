@@ -6,10 +6,10 @@ Modular auth for different hosting and identity scenarios in the Sufi Platform f
 
 | Package | Use case |
 |---------|----------|
-| **Authentication.Abstractions** | Shared options; dependency of others |
-| **Authentication.Server** | Tiered API host (login, logout, tokens) |
-| **Authentication.WebAssembly** | WASM client (token provider, auth handler) |
-| **Authentication.OpenIdConnect** | OIDC / external IdP |
+| **SufiChain.SufiPlatform.AspNetCore.Authentication.Abstractions** | Shared options; dependency of others |
+| **SufiChain.SufiPlatform.AspNetCore.Authentication.Server** | Cookie login and logout through `SufiAccountController` |
+| **SufiChain.SufiPlatform.AspNetCore.Authentication.WebAssembly** | WASM client (`SufiAccessTokenProvider`, auth handler) |
+| **SufiChain.SufiPlatform.AspNetCore.Authentication.OpenIdConnect** | OIDC / external IdP |
 
 ## Features
 

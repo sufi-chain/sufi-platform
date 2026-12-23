@@ -1,5 +1,17 @@
 # Feature Management Architecture
 
-This module primarily wraps ABP feature management packages and provides a Sufi documentation and packaging surface around them.
+This module wraps ABP feature management and adds the Sufi permission group `SufiFeatures`.
 
-Its Blazor project exists even though there are no obvious standalone `Pages` files in the current source snapshot, which suggests the UI may be embedded through components or reused inside other management experiences.
+## Projects
+
+- `Application.Contracts`
+- `Application`
+- `Domain`
+- `Domain.Shared`
+- `HttpApi`
+- `HttpApi.Client`
+- `Blazor`
+- `EntityFrameworkCore`
+- `MongoDB`
+
+The Blazor project does not declare a `@page` route. It ships `FeaturesModal` for host and tenant feature editing.

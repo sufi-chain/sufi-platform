@@ -4,10 +4,10 @@ This page defines the documentation and implementation conventions that should s
 
 ## Naming conventions
 
-- Use `Sufi Platform` for product, business, planning, and marketing language.
-- Use `Sufi Platform` (`Sufi ASP.NET Core Boilerplate `) for the technical framework, package family, and namespace root `SufiChain.SufiPlatform.*`.
-- Use `Sufi Platform` for type, module, and resource prefixes in code examples and technical docs.
-- Avoid `Sufi Platform` in new docs because it is ambiguous.
+- Use `Sufi Platform` for the product, business, planning, and marketing language.
+- Use `SufiChain.SufiPlatform.*` for the technical package family and namespace root.
+- Use `Sufi*` for type, module, and resource prefixes in code examples and technical docs.
+- Avoid older product labels such as `SufiAbp` in new docs.
 
 ## Documentation conventions
 

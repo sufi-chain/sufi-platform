@@ -40,16 +40,16 @@ Each workspace stores provider and RAG settings. Create/update via admin UI or `
 | Field | Description |
 |-------|-------------|
 | `Name` | Unique workspace name (used in `WorkspaceName` on API inputs) |
-| `Provider` | `AIProviderType.OpenAI` (only value today) |
+| `Provider` | `OpenAI`, `OpenAICompatible`, `OpenRouter`, `HuggingFace`, `AvalAI`, or `Liara` |
 | `Model` | Default chat model ID |
+| `ModelDisplayName` | Optional display name for the default chat model |
+| `DecisionsModelId` | Optional decisions model when the provider supports it |
 | `ApiKey` | Provider key (write-only on create/update; `HasApiKey` on read DTO) |
 | `ApiBaseUrl` | Optional custom base URL |
-| `SystemPrompt` | Default system message for chat |
-| `Temperature` | 0.0–2.0 |
-| `MaxTokens` | Max response tokens |
-| `OpenAIApiMode` | `ChatCompletions` or `Responses` |
-| `InputCostPer1KTokens` / `OutputCostPer1KTokens` | Optional cost estimation for analytics |
-| `IsActive` | Enable/disable workspace |
+| `InputCostPer1MTokens` / `OutputCostPer1MTokens` | Optional fallback cost estimation for analytics |
+| `UseWebSearch` | Allow web search for the workspace |
+| `Guardrails` | Optional spend caps |
+| `IsActive` | Enable/disable workspace. Present on update |
 
 ### RAG (embeddings + vector store)
 
@@ -104,7 +104,7 @@ Per-model optional JSON on `AIModelConfiguration` (examples):
     typeof(SufiAIBlazorModule),
     typeof(SufiAIEntityFrameworkCoreModule) // or MongoDB module
 )]
-public class YourHostModule : AbpModule { }
+public class YourHostModule : SufiModule { }
 ```
 
 Blazor: add `SufiAIBlazorModule` and ensure `RouterOptions.AdditionalAssemblies` includes the Blazor assembly (module does this in `ConfigureServices`).
@@ -117,4 +117,4 @@ For File Manager storage details, document the final integration in the File Man
 
 ## Consuming modules (HelpDesk)
 
-HelpDesk-style knowledge bases can register `IDocumentSource` with a source name such as `HelpDesk.KnowledgeBase`, index through `IRAGAppService.StartIndexingAsync(workspaceName, "HelpDesk.KnowledgeBase")`, and answer by combining `SearchDocumentsAsync` with `IAIAppService`.
+HelpDesk-style knowledge bases can register `IDocumentSource` with a source name such as `HelpDesk.KnowledgeBase`, index through `IRAGAppService.StartIndexingAsync(workspaceName, "HelpDesk.KnowledgeBase")`, and answer by combining `SearchDocumentsAsync` with `ISufiAIChatAppService`.

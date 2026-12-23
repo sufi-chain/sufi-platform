@@ -32,7 +32,7 @@ var chunks = await _ragAppService.SearchDocumentsAsync(new SearchDocumentsInput
     Query = userMessage,
     MaxResults = 5
 });
-// Pass chunk content into SendChatMessageAsync / StreamChatMessageAsync system prompt
+// Pass chunk content into ISufiAIChatAppService.SendMessageAsync / StreamMessageAsync
 ```
 
 **Conventions:**
@@ -61,7 +61,7 @@ Return published content only. Populate `Metadata` (title, slug, url) for citati
 
 ## Custom AI providers
 
-Implement `IAIProvider` in the Domain layer and register with DI. Today only `OpenAIProvider` is registered; additional providers require enum extension and UI work.
+Implement `IAIProvider` in the Domain layer and register with DI. Shipped providers cover `OpenAI`, `OpenAICompatible`, `OpenRouter`, `HuggingFace`, `AvalAI`, and `Liara`.
 
 Use `context.Services.Replace(ServiceDescriptor.Transient<IAIProvider, YourProvider>())` only when replacing a specific registration pattern—follow Sufi Platform module override rules.
 
@@ -81,7 +81,7 @@ Refresh registry via `IMCPToolAppService.RefreshToolRegistryAsync()` when tools 
 
 ## Custom vector stores
 
-Implement `IVectorStoreProvider` with a distinct `VectorStoreType` and register in DI. MongoDB is the built-in implementation used by `RAGService`.
+Implement `IVectorStoreProvider` with a distinct `VectorStoreType` and register in DI. Shipped stores are Qdrant and Pgvector. Configure exactly one host store.
 
 ## Extending Blazor UI
 

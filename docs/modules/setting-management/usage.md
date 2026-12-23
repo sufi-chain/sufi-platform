@@ -15,6 +15,8 @@ The public source includes:
 - `SettingsManagement`
 - `EmailSettingsGroup`
 - `TimeZoneSettingsGroup`
+- `IdentitySettingsGroup`
+- `ExternalAuthSettingsGroup`
 
 ## Why it matters
 

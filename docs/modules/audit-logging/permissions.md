@@ -1,8 +1,9 @@
 # Audit Logging Permissions
 
-The module defines these permission areas:
+The permission group is `SufiAuditLogging`.
 
 | Permission | Purpose |
 | --- | --- |
-| `AuditLogging.AuditLogs` | View audit logs page and core audit records |
-| `AuditLogging.EntityChanges` | Access entity change data |
+| `SufiAuditLogging.AuditLogs` | View the audit logs page and core audit records |
+| `SufiAuditLogging.AuditLogs.ViewAll` | View audit logs for all users |
+| `SufiAuditLogging.EntityChanges` | Access entity change data |

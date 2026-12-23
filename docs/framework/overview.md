@@ -2,7 +2,7 @@
 
 The public framework source lives under `framework/`. Open it when you need shared UI composition, host integration, authentication, storage helpers, SufiAI/SufiCom, captcha, or the `sufi` CLI.
 
-After Framework Reduction, EF Core providers, MongoDB, EventBus, Caching, and similar infrastructure are consumed as **`Volo.Abp.*`**. The **31** packages below are value-add only. Full inventory: [Package Map](../reference/package-map.md).
+After Framework Reduction, EF Core providers, MongoDB, EventBus, Caching, and similar infrastructure are consumed as **`Volo.Abp.*`**. `framework/` currently contains 36 `SufiChain.SufiPlatform.*` packages plus 5 SufiTheme packages. The empty `SufiChain.SufiPlatform.SufiAI.MCP.Abstractions` folder has no project file. Full inventory: [Package Map](../reference/package-map.md).
 
 ## Package families
 
@@ -10,7 +10,7 @@ After Framework Reduction, EF Core providers, MongoDB, EventBus, Caching, and si
 | --- | --- | --- |
 | Core / DDD | Core, Ddd.Application.Contracts, Ddd.Application | `SufiModule`, `SufiApplicationService`, CRUD contracts |
 | UI | UI.Abstractions, UI.Domain.Shared, UI.Services, UI.Blazor, UI.Blazor.Server, UI.Blazor.WebAssembly | Contracts, `SufiComponentBase`, default UI services |
-| SufiAI | SufiAI.Abstractions, SufiAI | Cross-module chat/kernel workspace options |
+| SufiAI | SufiAI.Abstractions, SufiAI, SufiAI.Hooshvare.Abstractions | Cross-module AI contracts, workspace options, and Hooshvare registry contracts |
 | SufiCom | SufiCom.Abstractions, SufiCom | Email, SMS, voice, channel senders |
 | AspNetCore / Auth | AspNetCore, Mvc, Authentication.*, Authorization | `SufiControllerBase`, OIDC, server/WASM auth |
 | Captcha | Captcha, Captcha.Recaptcha, Captcha.Turnstile | Bot protection |
@@ -22,7 +22,7 @@ After Framework Reduction, EF Core providers, MongoDB, EventBus, Caching, and si
 - `UI.Blazor` — shared component behavior and `SufiComponentBase`
 - `UI.Abstractions` — contracts and extension points
 - `UI.Services` — default implementations behind those contracts
-- `SufiAI` — keyed chat/kernel registration for modules
+- `SufiAI` — workspace options; the framework module does not register keyed chat clients or kernels
 - `CLI.Core` — scaffolding, module registry, template markers
 
 ## Core concepts

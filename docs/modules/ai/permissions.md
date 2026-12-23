@@ -1,139 +1,88 @@
 # AI Management Permissions
 
-Granular permissions control admin UI and API access.
+The permission group is `SufiAI`.
 
 ## Permission groups
 
 ### Workspaces
 
-- `AI.Workspaces.Default` — View workspaces
-- `AI.Chat` — Chat operations and OpenAI-compatible `/v1/chat/completions` plus `/v1/models`
-- `AI.Workspaces.Create`
-- `AI.Workspaces.Edit`
-- `AI.Workspaces.Delete`
+- `SufiAI.Workspaces` — View workspaces
+- `SufiAI.Workspaces.Create`
+- `SufiAI.Workspaces.Edit`
+- `SufiAI.Workspaces.Delete`
 
 ### AI operations
 
-- `AI.AI.Default` — Base AI access
-- `AI.AI.Chat` — Chat and Multi-Modal Test chat tab
-- `AI.AI.Audio` — Audio transcription and TTS
-- `AI.AI.Vision` — Vision analysis
-- `AI.AI.Embeddings` — Embeddings generation
-- `AI.AI.FunctionCalling` — MCP function calling
-- `AI.AI.ManageConfigurations` — Model configuration UI
-- `AI.AI.ViewUsage` — Usage analytics
+- `SufiAI.AI` — Base AI access
+- `SufiAI.AI.Chat` — Chat and OpenAI-compatible `/v1/chat/completions` plus `/v1/models`
+- `SufiAI.AI.Audio` — Audio transcription and TTS
+- `SufiAI.AI.Vision` — Vision analysis
+- `SufiAI.AI.Embeddings` — Embeddings generation
+- `SufiAI.AI.WebSearch`
+- `SufiAI.AI.WebFetch`
+- `SufiAI.AI.FunctionCalling` — MCP function calling
+- `SufiAI.AI.ManageConfigurations` — Model configuration UI
+- `SufiAI.AI.ViewUsage` — Usage analytics
 
 ### RAG
 
-- `AI.RAG.Default` — RAG search and indexing status pages
-- `AI.RAG.Manage` — Manage RAG configuration (reserved for future UI)
-- `AI.RAG.Index` — Start indexing operations
+- `SufiAI.RAG` — RAG search and indexing status pages
+- `SufiAI.RAG.Manage`
+- `SufiAI.RAG.Index` — Start indexing operations
 
 ### Workspace chat
 
-- `SufiAI.WorkspaceChat` — Workspace chat page and menu. Send uses the existing `SufiAI.AI.Chat` permission.
+- `SufiAI.WorkspaceChat` — Workspace chat page and menu. Send uses `SufiAI.AI.Chat`.
 
 ### MCP tools
 
-- `AI.MCPTools.Default` — View MCP tools
-- `AI.MCPTools.Execute` — Execute tools via API
-- `AI.MCPTools.Manage` — Manage tool configuration
+- `SufiAI.MCPTools`
+- `SufiAI.MCPTools.Execute`
+- `SufiAI.MCPTools.Manage`
 
 ### MCP servers
 
-- `AI.MCPServers.Default` — View servers
-- `AI.MCPServers.Create`
-- `AI.MCPServers.Edit`
-- `AI.MCPServers.Delete`
+- `SufiAI.MCPServers`
+- `SufiAI.MCPServers.Create`
+- `SufiAI.MCPServers.Edit`
+- `SufiAI.MCPServers.Delete`
+
+### Other
+
+- `SufiAI.McpAudit`
+- `SufiAI.AiCredits`
+- `SufiAI.AiCredits.ViewAll`
+- `SufiAI.WebSearchSettings`
+- `SufiAI.WebSearchSettings.Update`
+- `SufiAI.WebSearchSettings.Test`
 
 ## Page and route matrix
 
 | Route | Page | Permission |
 |-------|------|------------|
-| `/admin/ai/workspaces` | Workspaces | `Workspaces.Default` (create/edit/delete on actions) |
-| `/admin/ai/model-configurations` | Model Configurations | `AI.ManageConfigurations` |
-| `/panel/admin/ai/chat` | Workspace chat | `WorkspaceChat.Default` |
-| `/admin/ai/usage-analytics` | Usage Analytics | `AI.ViewUsage` |
-| `/admin/ai/rag` | RAG Search | `RAG.Default` |
-| `/admin/ai/indexing-status` | Indexing Status | `RAG.Default` |
-| `/admin/ai/mcp-tools` | MCP Tools | `MCPTools.Default` |
-| `/admin/ai/mcp-servers` | MCP Servers | `MCPServers.Default` (+ create/edit/delete) |
-
-Top-level **AI Management** menu requires `Workspaces.Default`.
-
-## Hierarchy
-
-```
-AI
-├── Workspaces (Default, Create, Edit, Delete)
-├── AI (Default, Chat, Audio, Vision, Embeddings, FunctionCalling, ManageConfigurations, ViewUsage)
-├── RAG (Default, Manage, Index)
-├── WorkspaceChat (Default)
-├── MCPTools (Default, Execute, Manage)
-└── MCPServers (Default, Create, Edit, Delete)
-```
-
-## Typical roles
-
-### Administrator
-
-Grant all `AI.*` permissions.
-
-### AI operator
-
-- `Workspaces.Default`, `Create`, `Edit`
-- `AI.ManageConfigurations`, `AI.ViewUsage`
-- `WorkspaceChat.Default`, `RAG.Default`, `MCPServers.*`
-
-### Developer / integrator
-
-- `Workspaces.Default`
-- `AI.Chat`, `AI.Audio`, `AI.Vision`, `AI.Embeddings`
-- `WorkspaceChat.Default`, `AI.Chat`, `RAG.Default`, `MCPTools.Default`, `MCPTools.Execute`
-
-### End user (via product module)
-
-Grant only what the product needs (e.g. `AI.Chat` for chatbot features backed by app services).
+| `/panel/admin/ai/workspaces` | Workspaces | `SufiAI.Workspaces` |
+| `/panel/admin/ai/workspaces/new` | Create workspace | `SufiAI.Workspaces` |
+| `/panel/admin/ai/workspaces/{WorkspaceId}/edit` | Edit workspace | `SufiAI.Workspaces` |
+| `/panel/admin/ai/workspaces/{WorkspaceId}/model-configurations` | Model Configurations | `SufiAI.AI.ManageConfigurations` |
+| `/panel/admin/ai/workspaces/{WorkspaceId}/model-configurations/new` | Create model configuration | `SufiAI.AI.ManageConfigurations` |
+| `/panel/admin/ai/workspaces/{WorkspaceId}/model-configurations/{ConfigurationId}` | Edit model configuration | `SufiAI.AI.ManageConfigurations` |
+| `/panel/admin/ai/web-research` | Web research settings redirect | `SufiAI.WebSearchSettings` |
+| `/panel/admin/ai/chat` | Workspace chat | `SufiAI.WorkspaceChat` |
+| `/panel/admin/ai/usage-analytics` | Usage Analytics | `SufiAI.AI` |
+| `/panel/admin/ai/rag` | RAG Search | `SufiAI.RAG` |
+| `/panel/admin/ai/indexing-status` | Indexing Status | `SufiAI.RAG` |
+| `/panel/admin/ai/mcp-tools` | MCP Tools | `SufiAI.MCPTools` |
+| `/panel/admin/ai/mcp-servers` | MCP Servers | `SufiAI.MCPServers` |
+| `/panel/admin/ai/mcp-tool-calls` | MCP tool call audit | `SufiAI.McpAudit` |
 
 ## Permission checking
-
-### Application services
 
 ```csharp
 [Authorize(AIPermissions.Workspaces.Create)]
 public virtual async Task<WorkspaceDto> CreateAsync(CreateWorkspaceDto input)
 ```
 
-### Blazor pages
-
 ```razor
 @attribute [Authorize(Policy = AIPermissions.Workspaces.Default)]
 @inherits AIComponentBase
 ```
-
-### UI actions
-
-```razor
-<AuthorizeView Policy="@AIPermissions.Workspaces.Create">
-    <SbButton OnClick="@OpenCreateModal">...</SbButton>
-</AuthorizeView>
-```
-
-### Programmatic
-
-```csharp
-if (await AuthorizationService.IsGrantedAsync(AIPermissions.AI.Chat))
-{
-    // allowed
-}
-```
-
-## Multi-tenancy
-
-Permissions are evaluated in the current tenant context. Workspaces, logs, and indexes are tenant-isolated.
-
-## Best practices
-
-- Grant least privilege per role
-- Separate configuration permissions from usage permissions
-- Use `MCPTools.Execute` only for trusted automation accounts

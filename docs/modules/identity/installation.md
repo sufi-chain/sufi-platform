@@ -7,7 +7,12 @@
 - `SufiChain.SufiPlatform.Identity.HttpApi`
 - `SufiChain.SufiPlatform.Identity.HttpApi.Client`
 - `SufiChain.SufiPlatform.Identity.Blazor`
+- `SufiChain.SufiPlatform.Identity.Blazor.Public`
+- `SufiChain.SufiPlatform.Identity.AspNetCore`
+- `SufiChain.SufiPlatform.Identity.Domain`
 - `SufiChain.SufiPlatform.Identity.Domain.Shared`
+- `SufiChain.SufiPlatform.Identity.EntityFrameworkCore`
+- `SufiChain.SufiPlatform.Identity.MongoDB`
 
 ## Notable dependency
 

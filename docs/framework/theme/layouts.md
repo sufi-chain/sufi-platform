@@ -63,7 +63,7 @@ Shell pieces: `SufiIconRail`, `SufiExpandPanel`, `SufiDualSidebar` — see [Shel
 SufiLayouts.Account = typeof(AccountLayout); // SufiChain.SufiPlatform.UI.Blazor.Layouts
 ```
 
-Hosts may override account routes. The development host uses `SufiPlatformAccountLayout` for tenant-branded account pages.
+Hosts may override account routes and supply their own account layout.
 
 ## Public layout (same shell as Application)
 

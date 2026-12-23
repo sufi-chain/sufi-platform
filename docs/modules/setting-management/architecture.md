@@ -6,10 +6,13 @@ This module wraps ABP setting management and adds a composable Blazor UI.
 
 - `Application.Contracts`
 - `Application`
+- `Domain`
+- `Domain.Shared`
 - `HttpApi`
 - `HttpApi.Client`
 - `Blazor`
-- `Domain.Shared`
+- `EntityFrameworkCore`
+- `MongoDB`
 
 ## UI extension model
 

@@ -28,7 +28,7 @@ AI Management follows Sufi Platform layered module structure with domain-driven 
 ### Domain services
 
 - `AIService` / `IAIService` — orchestrates capabilities via `IAIProvider` and model configuration
-- `OpenAIProvider` — only provider implementation today
+- Provider implementations for OpenAI, OpenAI-compatible, OpenRouter, HuggingFace, AvalAI, and Liara
 - `RAGService` / `IRAGService` — document source registry, indexing, semantic search
 - `WorkspaceSyncService` — per-request chat kernels; process-local embedding generators; distributed stamp for embedder caches. Admin model lists are cached in the application layer by connection base URL.
 - `WorkspaceManager` — workspace business rules
@@ -51,20 +51,22 @@ AI Management follows Sufi Platform layered module structure with domain-driven 
 | `AIChatAppService` | Thin chat wrapper |
 | `RAGAppService` | RAG search, indexing, source listing |
 | `MCPServerAppService` / `MCPToolAppService` | MCP management and execution |
+| `McpToolCallAuditAppService` | Read-only MCP tool-call audit |
+| `WebResearchSettingsAppService` | Host-only web research settings |
+| `AiCreditSummaryAppService` | Tenant and host AI credit summaries |
 
-Object mapping uses Mapperly (or project-standard mapper) for entity ↔ DTO.
+Object mapping uses Mapperly for entity ↔ DTO. `SufiAIApplicationModule` depends on `AbpMapperlyModule` and registers `AddMapperlyObjectMapper`.
 
 ## Infrastructure
 
 ### AI providers
 
-- **Implemented:** `OpenAIProvider` (chat stream, audio, vision, embeddings, TTS paths as configured)
-- **Not implemented:** Azure OpenAI, Ollama (enum may expand later)
+- **Implemented:** OpenAI, OpenAI-compatible, OpenRouter, HuggingFace, AvalAI, and Liara providers
 
 ### Vector stores
 
-- **Implemented:** MongoDB via `IVectorStoreProvider` (`VectorStoreType.MongoDB`)
-- **Not implemented:** Pgvector, Qdrant
+- **Implemented:** Qdrant (`SufiChain.SufiPlatform.SufiAI.Qdrant`) and Pgvector (`SufiChain.SufiPlatform.SufiAI.Pgvector`)
+- Configure exactly one of `VectorStore:Qdrant` or `VectorStore:Pgvector`
 
 ### File storage
 
@@ -76,8 +78,8 @@ Object mapping uses Mapperly (or project-standard mapper) for entity ↔ DTO.
 
 1. **ABP dynamic API** — conventional controllers generated from `I*AppService` in `Application.Contracts` (standard ABP remote service pattern).
 2. **`OpenAICompatibleController`** — explicit routes under `/v1`:
-   - `POST /v1/chat/completions` (streaming supported; `AIPermissions.AI.Chat`)
-   - `POST /v1/embeddings` (`AIPermissions.AI.Embeddings`)
+   - `POST /v1/chat/completions` (streaming supported; `SufiAI.AI.Chat`)
+   - `POST /v1/embeddings` (`SufiAI.AI.Embeddings`)
    - `GET /v1/models` (ready chat routes for `workspaceName`)
    - Requires `WorkspaceName`; executes through `IAIService`. No kernel accessor.
 
@@ -85,14 +87,14 @@ Object mapping uses Mapperly (or project-standard mapper) for entity ↔ DTO.
 
 ### Pages
 
-All under `Pages/AI/`: Workspaces, WorkspaceChat, ModelConfigurations, UsageAnalytics, RAG, IndexingStatus, MCPTools, MCPServers.
+All under `Pages/AI/`: Workspaces, WorkspaceEditor, WorkspaceChat, ModelConfigurations, ModelConfigurationEditor, UsageAnalytics, RAG, IndexingStatus, MCPTools, MCPServers, McpToolCallAudit, WebResearchSettingsRedirect.
 
 ### Components
 
 - `WorkspaceSelector` — horizontal workspace cards
 - `WorkspaceModelSelector` — selectable chat routes for workspace chat
-- `WorkspaceCreateModal` / `WorkspaceEditModal` — tabbed connection + cost
-- `ModelConfigurationModal`, `MCPServerModal`
+- `WorkspaceConnectionFields` / `WorkspaceGuardrailForm` — workspace editor tabs
+- `MCPServerModal`
 
 ### Base type
 
@@ -116,7 +118,7 @@ Operations are scoped by workspace name and tenant. Usage logs and configuration
 
 ### RAG document sources
 
-Modules implement `IDocumentSource` (`SourceName`, `SearchAsync`, `GetByIdAsync`, `GetTotalCountAsync`). At host startup, register with `IRAGService.RegisterDocumentSource`. Indexing chunks content and stores vectors in the configured MongoDB collection.
+Modules implement `IDocumentSource` (`SourceName`, `SearchAsync`, `GetByIdAsync`, `GetTotalCountAsync`). At host startup, register with `IRAGService.RegisterDocumentSource`. Indexing chunks content and stores vectors in the configured Qdrant or Pgvector store.
 
 **HelpDesk:** the product knowledge base registers `HelpDesk.KnowledgeBase` and indexes it through the same document-source extension points described in [Extending](extending.md).
 
@@ -132,6 +134,6 @@ Modules implement `IDocumentSource` (`SourceName`, `SearchAsync`, `GetByIdAsync`
 - Sufi Platform framework (DDD, UI, authorization)
 - `Microsoft.SemanticKernel`
 - OpenAI / HTTP clients inside `OpenAIProvider`
-- MongoDB driver (when MongoDB vector store or MongoDB module is used)
+- Qdrant or Pgvector packages when RAG is enabled
 - EF Core (when EF module is used)
 - File-Manager (optional)

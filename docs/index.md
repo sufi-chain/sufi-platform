@@ -29,7 +29,7 @@ If you are building a product, begin with:
 
 If you are contributing to the platform itself, read:
 
-- Workspace contributor authority at `.obsidian/Docs/Platform Configuration/Contributing and Documentation.md` - work in `sufi-platform/framework/` or `sufi-platform/modules/` and validate through the current development host
+- [Contributing](../CONTRIBUTING.md) - work in `framework/` or `modules/`
 - [Framework Overview](framework/overview.md) - navigate the shared framework packages
 - [Developer Conventions](framework/developer-conventions.md) - follow the platform rules
 - [Architecture decisions](architecture/decisions.md) - accepted framework and module ADRs

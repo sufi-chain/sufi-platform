@@ -8,6 +8,9 @@ The HTTP API layer includes:
 
 - `EmailSettingsController`
 - `TimeZoneSettingsController`
+- `IdentitySettingsController`
+- `ExternalAuthSettingsController`
+- `CurrentUserLanguagePreferenceController`
 
 ## Notes
 

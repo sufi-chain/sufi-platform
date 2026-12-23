@@ -1,8 +1,5 @@
 # Tenant Management Configuration
 
-When expanding this page, document:
+Open-source hosts and `sufi new` keep `AbpMultiTenancyOptions.IsEnabled` false.
 
-- host versus tenant administration behavior
-- tenant resolution strategy in the host
-- feature and settings integration per tenant
-- any edition or plan-like conventions if adopted later
+When a hosted or Enterprise solution enables multi-tenancy, tenant resolution follows the ABP resolver chain described in [Multi-tenancy](../../framework/multi-tenancy.md). Tenant feature and setting screens compose Feature Management and Setting Management.

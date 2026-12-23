@@ -47,16 +47,16 @@ Registration in `SufiThemeBlazorModule`:
 services.AddSingleton<IPublicMenuProvider, NullPublicMenuProvider>();
 ```
 
-## Development host example
+## Host replacement example
 
-`hosts/SufiChane.SufiPlatform` registers `SufiPlatformPublicMenuProvider` in `SufiPlatformModule`:
+A host can replace the default provider:
 
 ```csharp
 context.Services.Replace(
-    ServiceDescriptor.Scoped<IPublicMenuProvider, SufiPlatformPublicMenuProvider>());
+    ServiceDescriptor.Scoped<IPublicMenuProvider, MyPublicMenuProvider>());
 ```
 
-That provider loads public/KB menu items while admin navigation continues to use module `IMenuContributor` entries.
+That provider loads public or knowledge-base menu items while admin navigation continues to use module `IMenuContributor` entries.
 
 ## When to use Public vs Application
 

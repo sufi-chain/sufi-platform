@@ -1,538 +1,78 @@
-# Creating Custom Communication Providers
+# Creating SufiCom providers
 
-This guide explains how to create custom provider modules for the Sufi Platform Communication system (Email, SMS, and Voice Call providers).
+Use this page when you need a custom email, SMS, or voice provider. Shipped SMS and voice providers are Kavenegar and IdehPardazan under `modules/com/providers`. This repository does not ship Twilio or SendGrid packages.
 
-## Provider Architecture
+## What a provider implements
 
-Providers are separate NuGet packages that:
-1. Implement the core communication interfaces (`IEmailSender`, `ISmsSender`, `IVoiceCallSender`)
-2. Register themselves to replace the default/null implementations
-3. Define provider-specific settings dynamically
-4. Optionally provide UI for settings management
+A custom provider:
 
-## Example 1: Creating a Twilio SMS Provider
+1. Implements `IEmailSender`, `ISmsSender`, or `IVoiceCallSender`, or the channel contracts `ISmsChannel` / `IVoiceChannel` used by SufiCom.
+2. Registers itself so it replaces `NullSmsSender`, `NullVoiceCallSender`, or the SMTP email sender.
+3. Reads credentials from ABP settings or from the SufiCom provider configuration store.
+4. Optionally contributes settings UI.
 
-### Step 1: Create the Provider Package
+Keep callers on `IEmailSender`, `ISmsSender`, and `IVoiceCallSender`. Do not leak provider SDK types into application services.
 
-```bash
-cd sufi-platform/framework
-mkdir SufiChain.sufichain.communication.Twilio
-cd SufiChain.sufichain.communication.Twilio
-```
+## Custom SMS sender
 
-### Step 2: Create the Project File
+Inherit `SmsSenderBase` so `QueueAsync` and `SendOtpAsync` stay available. Implement `SendSmsAsync`.
 
-**SufiChain.sufichain.communication.Twilio.csproj:**
-```xml
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <RootNamespace>SufiChain.sufichain.communication.Twilio</RootNamespace>
-    <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
-  </PropertyGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Twilio" Version="7.0.0" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\SufiChain.sufichain.communication\SufiChain.sufichain.communication.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <EmbeddedResource Include="Localization\**\*.json" />
-  </ItemGroup>
-</Project>
-```
-
-### Step 3: Define Provider-Specific Settings
-
-**TwilioMessagingSettingNames.cs:**
 ```csharp
-namespace SufiChain.sufichain.communication.Twilio;
-
-public static class TwilioMessagingSettingNames
-{
-    private const string Prefix = "Sufi.Communication.Twilio";
-
-    public const string AccountSid = Prefix + ".AccountSid";
-    public const string AuthToken = Prefix + ".AuthToken";
-    public const string DefaultFromNumber = Prefix + ".DefaultFromNumber";
-    
-    // Voice-specific settings
-    public const string VoiceUrl = Prefix + ".VoiceUrl";
-    public const string StatusCallbackUrl = Prefix + ".StatusCallbackUrl";
-}
-```
-
-### Step 4: Create Settings Definition Provider
-
-**TwilioMessagingSettingDefinitionProvider.cs:**
-```csharp
-using SufiChain.SufiPlatform.Localization;
-using SufiChain.sufichain.communication.Twilio.Localization;
-using SufiChain.SufiPlatform.Settings;
-
-namespace SufiChain.sufichain.communication.Twilio;
-
-public class TwilioMessagingSettingDefinitionProvider : SettingDefinitionProvider
-{
-    public override void Define(ISettingDefinitionContext context)
-    {
-        context.Add(
-            new SettingDefinition(
-                TwilioMessagingSettingNames.AccountSid,
-                defaultValue: string.Empty,
-                displayName: L("Settings:Twilio:AccountSid"),
-                description: L("Settings:Twilio:AccountSidDescription"),
-                isVisibleToClients: false,
-                isEncrypted: true
-            ),
-            new SettingDefinition(
-                TwilioMessagingSettingNames.AuthToken,
-                defaultValue: string.Empty,
-                displayName: L("Settings:Twilio:AuthToken"),
-                description: L("Settings:Twilio:AuthTokenDescription"),
-                isVisibleToClients: false,
-                isEncrypted: true
-            ),
-            new SettingDefinition(
-                TwilioMessagingSettingNames.DefaultFromNumber,
-                defaultValue: string.Empty,
-                displayName: L("Settings:Twilio:DefaultFromNumber"),
-                description: L("Settings:Twilio:DefaultFromNumberDescription"),
-                isVisibleToClients: false
-            ),
-            new SettingDefinition(
-                TwilioMessagingSettingNames.VoiceUrl,
-                defaultValue: string.Empty,
-                displayName: L("Settings:Twilio:VoiceUrl"),
-                description: L("Settings:Twilio:VoiceUrlDescription"),
-                isVisibleToClients: false
-            ),
-            new SettingDefinition(
-                TwilioMessagingSettingNames.StatusCallbackUrl,
-                defaultValue: string.Empty,
-                displayName: L("Settings:Twilio:StatusCallbackUrl"),
-                description: L("Settings:Twilio:StatusCallbackUrlDescription"),
-                isVisibleToClients: false
-            )
-        );
-    }
-
-    private static LocalizableString L(string name)
-    {
-        return LocalizableString.Create<TwilioMessagingResource>(name);
-    }
-}
-```
-
-### Step 5: Implement SMS Sender
-
-**TwilioSmsSender.cs:**
-```csharp
-using System;
-using System.Threading.Tasks;
-using Microsoft.Extensions.Logging;
-using SufiChain.SufiPlatform.BackgroundJobs;
-using SufiChain.SufiPlatform.DependencyInjection;
-using SufiChain.SufiPlatform.Settings;
-using Twilio;
-using Twilio.Rest.Api.V2010.Account;
-using Twilio.Types;
-
-namespace SufiChain.sufichain.communication.Twilio;
+using SufiChain.SufiPlatform.SufiCom.Sms;
+using Volo.Abp.BackgroundJobs;
+using Volo.Abp.DependencyInjection;
+using Volo.Abp.Settings;
 
 [Dependency(ReplaceServices = true)]
 [ExposeServices(typeof(ISmsSender))]
-public class TwilioSmsSender : SmsSenderBase, ITransientDependency
+public class ContosoSmsSender : SmsSenderBase, ITransientDependency
 {
-    protected ISettingProvider SettingProvider { get; }
+    private readonly ISettingProvider _settingProvider;
 
-    public TwilioSmsSender(
+    public ContosoSmsSender(
         IBackgroundJobManager backgroundJobManager,
         ISettingProvider settingProvider)
         : base(backgroundJobManager)
     {
-        SettingProvider = settingProvider;
+        _settingProvider = settingProvider;
     }
 
-    protected override async Task SendSmsAsync(string phoneNumber, string message, string from = null)
+    protected override async Task SendSmsAsync(string phoneNumber, string message, string? from)
     {
-        var accountSid = await SettingProvider.GetOrNullAsync(TwilioMessagingSettingNames.AccountSid);
-        var authToken = await SettingProvider.GetOrNullAsync(TwilioMessagingSettingNames.AuthToken);
-
-        if (string.IsNullOrEmpty(accountSid) || string.IsNullOrEmpty(authToken))
+        var apiKey = await _settingProvider.GetOrNullAsync("Contoso.Sms.ApiKey");
+        if (string.IsNullOrWhiteSpace(apiKey))
         {
-            Logger.LogWarning("Twilio credentials not configured. SMS will not be sent.");
+            Logger.LogWarning("Contoso SMS is not configured.");
             return;
         }
 
-        var fromNumber = from ?? await SettingProvider.GetOrNullAsync(TwilioMessagingSettingNames.DefaultFromNumber);
-        if (string.IsNullOrEmpty(fromNumber))
-        {
-            throw new InvalidOperationException("Twilio 'from' number is not configured.");
-        }
-
-        TwilioClient.Init(accountSid, authToken);
-
-        var messageResource = await MessageResource.CreateAsync(
-            to: new PhoneNumber(phoneNumber),
-            from: new PhoneNumber(fromNumber),
-            body: message
-        );
-
-        Logger.LogInformation($"SMS sent via Twilio. SID: {messageResource.Sid}, Status: {messageResource.Status}");
+        // Call the provider API here.
     }
 }
 ```
 
-### Step 6: Implement Voice Call Sender
+`SendOtpAsync` on `SmsSenderBase` currently forwards to `SendSmsAsync`. A channel that must use a provider OTP template should implement `ISmsOtpChannel` and send immediately. OTP messages are never queued.
 
-**TwilioVoiceCallSender.cs:**
-```csharp
-using System;
-using System.Threading.Tasks;
-using Microsoft.Extensions.Logging;
-using SufiChain.SufiPlatform.BackgroundJobs;
-using SufiChain.SufiPlatform.DependencyInjection;
-using SufiChain.SufiPlatform.Settings;
-using Twilio;
-using Twilio.Rest.Api.V2010.Account;
-using Twilio.Types;
+## Custom voice sender
 
-namespace SufiChain.sufichain.communication.Twilio;
+Inherit `VoiceCallSenderBase` and implement the provider call. Reject a non-numeric provider call id before treating a status lookup as a transport failure.
 
-[Dependency(ReplaceServices = true)]
-[ExposeServices(typeof(IVoiceCallSender))]
-public class TwilioVoiceCallSender : VoiceCallSenderBase, ITransientDependency
-{
-    protected ISettingProvider SettingProvider { get; }
+## Custom email sender
 
-    public TwilioVoiceCallSender(
-        IBackgroundJobManager backgroundJobManager,
-        ISettingProvider settingProvider)
-        : base(backgroundJobManager)
-    {
-        SettingProvider = settingProvider;
-    }
+Replace `IEmailSender` only when SMTP is not enough. Keep `SendAsync` and `QueueAsync`. Queueing uses `BackgroundEmailSendingJob`.
 
-    protected override async Task SendVoiceCallAsync(
-        string phoneNumber,
-        string message,
-        string from = null,
-        VoiceCallOptions voiceOptions = null)
-    {
-        var accountSid = await SettingProvider.GetOrNullAsync(TwilioMessagingSettingNames.AccountSid);
-        var authToken = await SettingProvider.GetOrNullAsync(TwilioMessagingSettingNames.AuthToken);
+## Shipped Kavenegar SMS channel
 
-        if (string.IsNullOrEmpty(accountSid) || string.IsNullOrEmpty(authToken))
-        {
-            Logger.LogWarning("Twilio credentials not configured. Voice call will not be made.");
-            return;
-        }
+`KavenegarSmsChannel` implements `ISmsOtpChannel`. `Configure` requires `ApiKey` and `SenderNumber`. OTP uses Verify Lookup with an approved template from `OtpProviderSettingKeys`.
 
-        var fromNumber = from ?? await SettingProvider.GetOrNullAsync(TwilioMessagingSettingNames.DefaultFromNumber);
-        var voiceUrl = await SettingProvider.GetOrNullAsync(TwilioMessagingSettingNames.VoiceUrl);
-        var statusCallbackUrl = await SettingProvider.GetOrNullAsync(TwilioMessagingSettingNames.StatusCallbackUrl);
+Depend on `SufiComProvidersSmsKavenegarModule` from the host that should send through Kavenegar.
 
-        if (string.IsNullOrEmpty(fromNumber))
-        {
-            throw new InvalidOperationException("Twilio 'from' number is not configured.");
-        }
+## Settings
 
-        if (string.IsNullOrEmpty(voiceUrl))
-        {
-            throw new InvalidOperationException("Twilio voice URL is not configured.");
-        }
+Define setting names as constants. Encrypt secrets with `isEncrypted: true`. Read values with `ISettingProvider`. See [Provider settings](communication-settings-guide.md) and [manage settings](https://abp.io).
 
-        TwilioClient.Init(accountSid, authToken);
+## Next steps
 
-        var call = await CallResource.CreateAsync(
-            to: new PhoneNumber(phoneNumber),
-            from: new PhoneNumber(fromNumber),
-            url: new Uri(voiceUrl),
-            statusCallback: string.IsNullOrEmpty(statusCallbackUrl) ? null : new Uri(statusCallbackUrl)
-        );
-
-        Logger.LogInformation($"Voice call initiated via Twilio. SID: {call.Sid}, Status: {call.Status}");
-    }
-}
-```
-
-### Step 7: Create the Module Class
-
-**SufiComTwilioModule.cs:**
-```csharp
-using Microsoft.Extensions.DependencyInjection;
-using SufiChain.SufiPlatform.Localization;
-using SufiChain.sufichain.communication.Twilio.Localization;
-using SufiChain.SufiPlatform.Modularity;
-using SufiChain.SufiPlatform.Settings;
-using SufiChain.SufiPlatform.VirtualFileSystem;
-
-namespace SufiChain.sufichain.communication.Twilio;
-
-[DependsOn(
-    typeof(SufiComModule)
-)]
-public class SufiComTwilioModule : SufiModule
-{
-    public override void ConfigureServices(ServiceConfigurationContext context)
-    {
-        Configure<AbpVirtualFileSystemOptions>(options =>
-        {
-            options.FileSets.AddEmbedded<SufiComTwilioModule>();
-        });
-
-        Configure<AbpLocalizationOptions>(options =>
-        {
-            options.Resources
-                .Add<TwilioMessagingResource>("en")
-                .AddVirtualJson("/Localization/TwilioMessaging");
-        });
-    }
-}
-```
-
-### Step 8: Add Localization Resources
-
-**Localization/TwilioMessaging/en.json:**
-```json
-{
-  "Culture": "en",
-  "Texts": {
-    "Settings:Twilio:AccountSid": "Twilio Account SID",
-    "Settings:Twilio:AccountSidDescription": "Your Twilio Account SID from the Twilio Console",
-    "Settings:Twilio:AuthToken": "Twilio Auth Token",
-    "Settings:Twilio:AuthTokenDescription": "Your Twilio Auth Token from the Twilio Console",
-    "Settings:Twilio:DefaultFromNumber": "Default From Number",
-    "Settings:Twilio:DefaultFromNumberDescription": "Default phone number for outgoing messages (E.164 format)",
-    "Settings:Twilio:VoiceUrl": "Voice URL",
-    "Settings:Twilio:VoiceUrlDescription": "TwiML URL for voice call instructions",
-    "Settings:Twilio:StatusCallbackUrl": "Status Callback URL",
-    "Settings:Twilio:StatusCallbackUrlDescription": "URL to receive call status updates"
-  }
-}
-```
-
-**Localization/TwilioMessagingResource.cs:**
-```csharp
-using SufiChain.SufiPlatform.Localization;
-
-namespace SufiChain.sufichain.communication.Twilio.Localization;
-
-[LocalizationResourceName("TwilioMessaging")]
-public class TwilioMessagingResource
-{
-}
-```
-
-## Example 2: Creating a SendGrid Email Provider
-
-### SendGridEmailSender.cs
-
-```csharp
-using System.Threading.Tasks;
-using Microsoft.Extensions.Logging;
-using SendGrid;
-using SendGrid.Helpers.Mail;
-using SufiChain.SufiPlatform.BackgroundJobs;
-using SufiChain.SufiPlatform.DependencyInjection;
-using SufiChain.SufiPlatform.Settings;
-
-namespace SufiChain.sufichain.communication.SendGrid;
-
-[Dependency(ReplaceServices = true)]
-[ExposeServices(typeof(IEmailSender))]
-public class SendGridEmailSender : EmailSenderBase, ITransientDependency
-{
-    protected ISettingProvider SettingProvider { get; }
-
-    public SendGridEmailSender(
-        IEmailSenderConfiguration configuration,
-        IBackgroundJobManager backgroundJobManager,
-        ISettingProvider settingProvider)
-        : base(configuration, backgroundJobManager)
-    {
-        SettingProvider = settingProvider;
-    }
-
-    protected override async Task SendEmailAsync(System.Net.Mail.MailMessage mail)
-    {
-        var apiKey = await SettingProvider.GetOrNullAsync(SendGridMessagingSettingNames.ApiKey);
-        if (string.IsNullOrEmpty(apiKey))
-        {
-            Logger.LogWarning("SendGrid API key not configured. Email will not be sent.");
-            return;
-        }
-
-        var client = new SendGridClient(apiKey);
-        var from = new EmailAddress(mail.From.Address, mail.From.DisplayName);
-        var subject = mail.Subject;
-        var to = new EmailAddress(mail.To[0].Address, mail.To[0].DisplayName);
-        var plainTextContent = mail.Body;
-        var htmlContent = mail.IsBodyHtml ? mail.Body : null;
-
-        var msg = MailHelper.CreateSingleEmail(from, to, subject, plainTextContent, htmlContent);
-
-        // Add attachments
-        foreach (var attachment in mail.Attachments)
-        {
-            using var stream = attachment.ContentStream;
-            var bytes = new byte[stream.Length];
-            await stream.ReadAsync(bytes, 0, (int)stream.Length);
-            var base64 = Convert.ToBase64String(bytes);
-            msg.AddAttachment(attachment.Name, base64);
-        }
-
-        var response = await client.SendEmailAsync(msg);
-
-        if (response.IsSuccessStatusCode)
-        {
-            Logger.LogInformation($"Email sent successfully via SendGrid to {mail.To}");
-        }
-        else
-        {
-            var body = await response.Body.ReadAsStringAsync();
-            Logger.LogError($"SendGrid email failed: {response.StatusCode} - {body}");
-            throw new Exception($"SendGrid email failed: {response.StatusCode}");
-        }
-    }
-}
-```
-
-## Using Providers in Host Applications
-
-### Step 1: Install Provider Package
-
-```bash
-dotnet add package SufiChain.sufichain.communication.Twilio
-```
-
-### Step 2: Add Module Dependency
-
-```csharp
-[DependsOn(
-    typeof(SufiComModule),
-    typeof(SufiComTwilioModule)  // Replaces NullSmsSender and NullVoiceCallSender
-)]
-public class MyApplicationModule : SufiModule
-{
-}
-```
-
-### Step 3: Configure Settings
-
-**appsettings.json:**
-```json
-{
-  "Settings": {
-    "Sufi.Communication.Twilio.AccountSid": "your-account-sid",
-    "Sufi.Communication.Twilio.AuthToken": "your-auth-token",
-    "Sufi.Communication.Twilio.DefaultFromNumber": "+1234567890",
-    "Sufi.Communication.Twilio.VoiceUrl": "https://yourapp.com/api/twilio/voice",
-    "Sufi.Communication.Twilio.StatusCallbackUrl": "https://yourapp.com/api/twilio/status"
-  }
-}
-```
-
-### Step 4: Use in Application Code
-
-```csharp
-public class NotificationService : SufiApplicationService
-{
-    private readonly ISmsSender _smsSender;
-    private readonly IVoiceCallSender _voiceCallSender;
-
-    public NotificationService(
-        ISmsSender smsSender,
-        IVoiceCallSender voiceCallSender)
-    {
-        _smsSender = smsSender;
-        _voiceCallSender = voiceCallSender;
-    }
-
-    public async Task SendVerificationCodeAsync(string phoneNumber, string code)
-    {
-        // Now uses TwilioSmsSender instead of NullSmsSender
-        await _smsSender.SendAsync(
-            phoneNumber: phoneNumber,
-            message: $"Your verification code is: {code}"
-        );
-    }
-
-    public async Task SendEmergencyCallAsync(string phoneNumber, string message)
-    {
-        // Now uses TwilioVoiceCallSender instead of NullVoiceCallSender
-        await _voiceCallSender.SendAsync(
-            phoneNumber: phoneNumber,
-            message: message,
-            voiceOptions: new VoiceCallOptions
-            {
-                Language = "en-US",
-                VoiceGender = VoiceGender.Female
-            }
-        );
-    }
-}
-```
-
-## Key Provider Patterns
-
-### 1. Service Replacement
-
-Use `[Dependency(ReplaceServices = true)]` to replace default implementations:
-
-```csharp
-[Dependency(ReplaceServices = true)]
-[ExposeServices(typeof(ISmsSender))]
-public class TwilioSmsSender : SmsSenderBase, ITransientDependency
-{
-}
-```
-
-### 2. Settings-Based Configuration
-
-Always use `ISettingProvider` for configuration (never hardcode):
-
-```csharp
-var apiKey = await SettingProvider.GetOrNullAsync(ProviderSettingNames.ApiKey);
-if (string.IsNullOrEmpty(apiKey))
-{
-    Logger.LogWarning("Provider not configured. Message will not be sent.");
-    return;
-}
-```
-
-### 3. Graceful Degradation
-
-Log warnings instead of throwing exceptions when not configured:
-
-```csharp
-if (string.IsNullOrEmpty(apiKey))
-{
-    Logger.LogWarning("Provider not configured.");
-    return; // Don't throw, just skip
-}
-```
-
-### 4. Background Job Support
-
-Inherit from base classes to get automatic background job support:
-
-```csharp
-public class TwilioSmsSender : SmsSenderBase // Inherits background job logic
-{
-    protected override async Task SendSmsAsync(string phoneNumber, string message, string from = null)
-    {
-        // Your implementation
-    }
-}
-```
-
-## Next Steps
-
-- [Dynamic Settings UI Configuration](./communication-settings-ui-guide.md)
-- [Testing Providers](./messagingvider-testing.md)
-- [Provider Best Practices](./messagingvider-best-practices.md)
+- [SufiCom sender overview](communication-overview.md)
+- [SufiCom module](../modules/com/index.md)
+- [SufiCom extending](../modules/com/extending.md)

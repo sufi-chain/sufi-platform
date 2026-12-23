@@ -15,3 +15,8 @@ The File Manager module is the platform's shared answer for uploads, folders, me
 - [Troubleshooting](troubleshooting.md)
 - [Extending](extending.md)
 - [API](api.md)
+- [API Reference](api-reference.md)
+- [Integration Guide](integration-guide.md)
+- [Blazor Components Guide](blazor-components-guide.md)
+- [Image Editor](image-editor-guide.md)
+- [Image processing](plugin-development-guide.md)

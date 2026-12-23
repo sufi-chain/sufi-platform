@@ -4,9 +4,12 @@
 
 - `SufiChain.SufiPlatform.Permissions.Application.Contracts`
 - `SufiChain.SufiPlatform.Permissions.Application`
+- `SufiChain.SufiPlatform.Permissions.Domain`
+- `SufiChain.SufiPlatform.Permissions.Domain.Shared`
 - `SufiChain.SufiPlatform.Permissions.HttpApi`
 - `SufiChain.SufiPlatform.Permissions.HttpApi.Client`
-- `SufiChain.SufiPlatform.Permissions.Domain.Shared`
+- `SufiChain.SufiPlatform.Permissions.EntityFrameworkCore`
+- `SufiChain.SufiPlatform.Permissions.MongoDB`
 
 ## Notable dependency pattern
 

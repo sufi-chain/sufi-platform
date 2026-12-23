@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-Accepted decisions for the Sufi Platform framework and first-party modules. Historical detail and residual debt live in the workspace knowledge base (`.obsidian/Framework Reduction Plan`, `.obsidian/SufiPlatform Naming Refactor Plan`, `.obsidian/Debt and Attention Log`).
+Accepted decisions for the Sufi Platform framework and first-party modules. Contributor rules live in [Contributing](../../CONTRIBUTING.md).
 
 ## Framework
 
@@ -12,7 +12,7 @@ Accepted decisions for the Sufi Platform framework and first-party modules. Hist
 
 **Decision:** Consume `Volo.Abp.*` directly for infrastructure (EF Core providers, MongoDB, EventBus, Caching, and similar). Keep `SufiChain.SufiPlatform.*` only for value-add surfaces: module base, UI abstractions, branding, SufiAI, SufiCom, captcha, AspNetCore/MVC bases, and CLI.
 
-**Consequences:** Documented framework package count is **31** value-add packages. Developers must use the approved ABP surfaces described in [ABP Integration](../framework/abp-integration.md).
+**Consequences:** `framework/` currently contains 36 `SufiChain.SufiPlatform.*` packages and 5 `SufiChain.SufiTheme.*` packages. The empty `SufiChain.SufiPlatform.SufiAI.MCP.Abstractions` folder has no project file and is not a package. Developers must use the approved ABP surfaces described in [ABP Integration](../framework/abp-integration.md).
 
 ### ADR-002: Naming — `SufiChain.SufiPlatform.*`
 
@@ -32,7 +32,7 @@ Accepted decisions for the Sufi Platform framework and first-party modules. Hist
 
 **Decision:** Keep framework SufiAI packages (`SufiAI`, `SufiAI.Abstractions`, and related abstractions) under `framework/` for cross-module access. The **AI module** under `modules/ai/` owns database-driven workspaces, RAG, MCP, and admin UI.
 
-**Consequences:** Framework carries Semantic Kernel / Microsoft.Extensions.AI dependencies; modules consume keyed chat and kernel services.
+**Consequences:** Framework carries Semantic Kernel / Microsoft.Extensions.AI dependencies. `SufiChain.SufiPlatform.SufiAI` registers no keyed chat clients or kernels. Provider implementations live in the AI module.
 
 ### ADR-004: Blazor as primary UI
 
@@ -76,7 +76,7 @@ Accepted decisions for the Sufi Platform framework and first-party modules. Hist
 
 **Status:** Accepted (current implementation)
 
-**Decision:** The AI module persists workspaces and related configuration through the module’s EF Core / MongoDB packages. Vector search is implemented via MongoDB (`VectorStoreType.MongoDB`). Pgvector and Qdrant remain future options, not current defaults.
+**Decision:** The AI module persists workspaces and related configuration through the module’s EF Core / MongoDB packages. Vector search uses exactly one host store: Qdrant or Pgvector (`VectorStoreType.Qdrant` or `VectorStoreType.Pgvector`). Configure `VectorStore:Qdrant` or `VectorStore:Pgvector`, not both.
 
 **Consequences:** Prefer [AI Architecture](../modules/ai/architecture.md) over older notes that assume pgvector-first or `HooshvareDefinition` aggregates.
 
@@ -90,6 +90,6 @@ Accepted decisions for the Sufi Platform framework and first-party modules. Hist
 
 **Status:** Accepted
 
-**Decision:** The Editions module defines named editions that bind tenants to feature policy values used by Feature Management and SaaS plans. Admin UI lives at `/panel/admin/editions`. Editions is not yet in the default CLI module registry.
+**Decision:** The Editions module defines named editions that bind tenants to feature policy values used by Feature Management and SaaS plans. Admin UI lives at `/panel/admin/editions`. The CLI registry includes `editions` as a default optional module.
 
 **Consequences:** See [Editions](../modules/editions/index.md).

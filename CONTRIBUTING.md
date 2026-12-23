@@ -14,6 +14,18 @@ Thank you for contributing to Sufi Platform.
 2. Clone this repository.
 3. Restore and build from the repository root with the .NET CLI.
 
+```bash
+dotnet restore SufiChain.SufiPlatform.slnx
+dotnet build SufiChain.SufiPlatform.slnx -c Release
+dotnet test SufiChain.SufiPlatform.slnx -c Release
+```
+
+Public restore uses SufiBlazor from nuget.org at `SufiBlazorVersion`. A workspace checkout may still use local project references.
+
+Package versions live in `versions.props`. `SufiVersion` is the platform and SufiTheme pin. A nuget.org publish uses the tag `nuget-v<SufiVersion>` from this repository.
+
+GitHub Actions on `dev`, `main`, and pull requests restore, build, test, and pack on GitHub-hosted runners.
+
 Docker is useful when you want PostgreSQL, SQL Server, MySQL, MariaDB, or MongoDB in a container. SQLite needs no extra server.
 
 ## Making a change

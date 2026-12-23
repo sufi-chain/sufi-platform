@@ -11,6 +11,7 @@ Use this module when the application needs user-facing account pages and support
 - `SufiChain.SufiPlatform.Account.HttpApi`
 - `SufiChain.SufiPlatform.Account.HttpApi.Client`
 - `SufiChain.SufiPlatform.Account.Blazor`
+- `SufiChain.SufiPlatform.Account.Domain.Shared`
 
 ## Notes
 

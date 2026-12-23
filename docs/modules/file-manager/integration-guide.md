@@ -31,43 +31,48 @@ dotnet add package SufiChain.SufiPlatform.FileManager.HttpApi.Client
 
 ```csharp
 [DependsOn(
-    typeof(FileManagerApplicationModule),
+    typeof(SufiFileManagerApplicationModule),
     typeof(SufiFileManagerEntityFrameworkCoreModule), // or SufiFileManagerMongoDbModule
     typeof(SufiFileManagerHttpApiModule)
 )]
-public class YourHttpApiHostModule : AbpModule { }
+public class YourHttpApiHostModule : SufiModule { }
 ```
 
 **Blazor app module:**
 
 ```csharp
 [DependsOn(
-    typeof(FileManagerBlazorModule),
+    typeof(SufiFileManagerBlazorModule),
     typeof(SufiFileManagerHttpApiClientModule)
 )]
-public class YourBlazorModule : AbpModule { }
+public class YourBlazorModule : SufiModule { }
 ```
 
 ### 3. Configure Database Context (EF Core)
 
-Add file manager (and blob storing) to your DbContext:
+File Manager and blob database use separate EF Core contexts. Map File Manager on `FileManagerDbContext`:
 
 ```csharp
 protected override void OnModelCreating(ModelBuilder builder)
 {
     base.OnModelCreating(builder);
-    builder.ConfigureSpFileManager();
-    // Required when using default database blob storage:
-    builder.ConfigureBlobStoring();
+    builder.ConfigureSufiFileManager();
+}
+```
+
+When the host uses the default database blob provider, map blob tables on `SufiBlobDatabaseDbContext`:
+
+```csharp
+protected override void OnModelCreating(ModelBuilder builder)
+{
+    base.OnModelCreating(builder);
+    builder.ConfigureSufiBlobDatabase();
 }
 ```
 
 ### 4. Run Migrations
 
-```bash
-dotnet ef migrations add AddFileManagerAndBlobStoring
-dotnet ef database update
-```
+Apply the host Initial migrations that create the File Manager and blob-database tables, then run the host migrator. Do not add a separate File Manager migration on a composition host that already ships one Initial migration per context.
 
 ---
 
@@ -98,7 +103,7 @@ Configure<FileManagerOptions>(options =>
 });
 ```
 
-Blob storage is configured by the EF Core module (database by default). To override (e.g. file system or Azure), see [Configuration – Blob storage](configuration.md#2-blob-storage).
+Blob storage is configured by the File Manager EF Core module (`FileManagerContainer` uses the database provider by default). To override the provider, see [Configuration – Blob storage](configuration.md#2-blob-storage).
 
 ---
 
@@ -237,13 +242,12 @@ public class YourAppService : ApplicationService
 ```csharp
 var downloadUrl = await _fileItemAppService.GetDownloadUrlAsync(fileId);
 var thumbnailUrl = await _fileItemAppService.GetThumbnailUrlAsync(fileId);
-var streamUrl = await _fileItemAppService.GetStreamUrlAsync(fileId);
 ```
 
-**HTTP API base path:** `api/sufi/file-manager/file-items`  
+**HTTP API base path:** `api/file-manager/file-items`  
 - Download: `GET .../{id}/download` — Thumbnail: `GET .../{id}/thumbnail` — Stream: `GET .../{id}/stream`
 
-In tiered Blazor apps, use **IFileItemUrlProvider** (Blazor.Public) so URLs point to the API. See [Configuration – Tiered applications](configuration.md#3-tiered-applications-blazor-and-api-on-different-urls).
+In tiered Blazor apps, use **IFileItemUrlProvider** (Blazor.Public) so URLs point to the API. `IFilePublicUrlResolver.GetStreamUrlAsync` builds the stream URL. See [Configuration – Tiered applications](configuration.md#3-tiered-applications-blazor-and-api-on-different-urls).
 
 ### Query files
 
@@ -289,7 +293,7 @@ See [Configuration – Permissions](configuration.md#4-permissions).
 2. Enable **thumbnails** and **WebP** where appropriate.
 3. Set **MaxUploadFileSizeMB** and **DefaultStorageQuotaMB**; see [Configuration](configuration.md).
 4. Use **AutoConfirm = false** and **ConfirmAsync** for forms with validation.
-5. In **tiered** setups, set **RemoteServices:SufiFileManager:BaseUrl** and **SufiFileManager:BaseUrl**; see [Configuration](configuration.md).
+5. In **tiered** setups, set **RemoteServices:SufiFileManager:BaseUrl** in the Blazor app; see [Configuration](configuration.md).
 
 ---
 
@@ -297,9 +301,9 @@ See [Configuration – Permissions](configuration.md#4-permissions).
 
 | Issue | Check |
 |-------|--------|
-| **Images/thumbnails 404** | Tiered: set `RemoteServices:SufiFileManager:BaseUrl` in Blazor and `SufiFileManager:BaseUrl` on API. See [Configuration](configuration.md#3-tiered-applications-blazor-and-api-on-different-urls). |
+| **Images/thumbnails 404** | Tiered: set `RemoteServices:SufiFileManager:BaseUrl` in the Blazor app. See [Configuration](configuration.md#3-tiered-applications-blazor-and-api-on-different-urls). |
 | **Upload fails** | File size vs `MaxUploadFileSizeMB`, structure allowed types/sizes, storage quota. |
-| **Blob not found** | Blob storage configured for `FileManagerContainer`; DbContext has `ConfigureBlobStoring()` and migrations applied. |
+| **Blob not found** | Blob storage configured for `FileManagerContainer`; `SufiBlobDatabaseDbContext` has `ConfigureSufiBlobDatabase()` and blob-database migrations applied. |
 
 ---
 
@@ -308,4 +312,4 @@ See [Configuration – Permissions](configuration.md#4-permissions).
 - [Configuration](configuration.md) – Full options, blob storage, tiered apps
 - [Blazor components guide](blazor-components-guide.md) – All UI components
 - [API reference](api-reference.md) – IFileItemAppService and HTTP API
-- [DevOps Guide](../../devops/file-upload-configuration.md) – Production deployment, SignalR limits, web server config
+- [Deployment](../../operations/deployment.md) – Host deployment notes

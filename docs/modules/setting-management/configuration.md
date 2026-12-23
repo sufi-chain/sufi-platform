@@ -1,12 +1,7 @@
 # Setting Management Configuration
 
-The module currently includes settings groups for:
+The settings page is `/panel/admin/settings` and requires `SufiSettings.Settings`.
 
-- email
-- time zone
+Email editing also requires `SufiSettings.Emailing`. Sending a test email requires `SufiSettings.Emailing.Test`. Time zone editing requires `SufiSettings.TimeZone`.
 
-When expanding this page, document:
-
-- host email configuration prerequisites
-- time-zone provider behavior
-- how new settings groups are registered through contributors
+Register a new group by implementing `ISettingComponentContributor` and adding it to `SettingManagementComponentOptions`.

@@ -1,9 +1,9 @@
 # Background Jobs Permissions
 
-The module defines these permissions:
+The permission group is `SufiBackgroundJobs`.
 
 | Permission | Purpose |
 | --- | --- |
-| `BackgroundJobs.BackgroundJobs` | Access background job management |
-| `BackgroundJobs.BackgroundJobs.Delete` | Delete jobs |
-| `BackgroundJobs.BackgroundJobs.Retry` | Retry jobs |
+| `SufiBackgroundJobs.BackgroundJobs` | Access background job management |
+| `SufiBackgroundJobs.BackgroundJobs.Delete` | Delete jobs |
+| `SufiBackgroundJobs.BackgroundJobs.Retry` | Retry jobs |

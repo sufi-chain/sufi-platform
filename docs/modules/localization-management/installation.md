@@ -11,3 +11,4 @@
 - `SufiChain.SufiPlatform.Localization.HttpApi`
 - `SufiChain.SufiPlatform.Localization.HttpApi.Client`
 - `SufiChain.SufiPlatform.Localization.Blazor`
+- `SufiChain.SufiPlatform.Localization.Blazor.Public`

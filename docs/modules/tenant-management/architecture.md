@@ -11,6 +11,8 @@ This module wraps ABP tenant management and extends it through a platform-aligne
 - `HttpApi`
 - `HttpApi.Client`
 - `Blazor`
+- `EntityFrameworkCore`
+- `MongoDB`
 
 ## Important notes
 

@@ -1,6 +1,6 @@
 # Product Creation Guide
 
-This guide gives product owners, solution teams, and developers a practical process for describing and creating new capabilities on top of the open-source Sufi Platform base. Use it when the request is something like a vertical industry product, or when you need to decide whether to reuse open-source modules, consume licensed **Pro** NuGet packages (CMS, HelpDesk, Finance, and similar), or build product-specific code.
+This guide gives product owners, solution teams, and developers a practical process for describing and creating new capabilities on top of the open-source Sufi Platform base. Use it when the request is something like a vertical industry product, or when you need to decide whether to reuse modules already in this repository, or build product-specific code.
 
 Read this guide together with:
 
@@ -65,10 +65,10 @@ Examples:
 
 ### Interpretation examples
 
-- "Create a CMS module" -> use the licensed Pro CMS NuGet (Phase 2), not a new open-source fork
-- "Add HelpDesk to the platform" -> consume Pro HelpDesk packages under a Sufi Platform license
-- "Add ERP workflows / HR payroll" -> Phase 5–6 roadmap Pro capabilities; check [Roadmap](roadmap.md) before building a one-off
-- "Generate an ecommerce product" -> vertical product or host (open-source base + Phase 4 Commerce Pro when available)
+- "Create a CMS module" -> use the CMS module already in `modules/cms`, not a new fork
+- "Add HelpDesk to the platform" -> use the HelpDesk module already in `modules/helpdesk`
+- "Add ERP workflows / HR payroll" -> Phase 5–6 roadmap capabilities; check [Roadmap](roadmap.md) before building a one-off
+- "Generate an ecommerce product" -> vertical product or host on the open-source base; Commerce is still planned
 - "Build a complete hospital system" -> vertical product
 
 ## Step 2: Start from the platform baseline

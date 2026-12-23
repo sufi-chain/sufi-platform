@@ -5,4 +5,7 @@ Setting names resolved from `*Setting*.cs` in `modules/cms`, excluding test proj
 | Setting |
 | --- |
 | `SufiCMS.Engagement.Enabled` |
+| `SufiCMS.Hooshvare.SiteBuilder` |
+| `SufiCMS.Hooshvare.SiteOps` |
+| `SufiCMS.Hooshvare.Writer` |
 | `SufiCMS.PublicHost.TenantSites` |

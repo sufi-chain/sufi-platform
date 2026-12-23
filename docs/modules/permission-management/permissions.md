@@ -1,5 +1,5 @@
 # Permission Management Permissions
 
-No first-party custom permission constants were identified in the current source tree.
+This module does not declare a first-party permission group.
 
-The module likely relies on ABP permission management permissions and provider concepts. Document those concrete permission names here once standardized in the host documentation.
+Grant administration uses ABP permission providers (`R`, `U`, and other registered providers) through `IPermissionAppService`. Identity screens call that service. Resource permission lookups check the provider policy registered for that resource.

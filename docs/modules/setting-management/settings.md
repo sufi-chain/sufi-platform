@@ -1,10 +1,13 @@
 # Setting Management Settings
 
-This module manages settings rather than primarily defining its own separate setting namespace.
+This module administers settings. It does not declare its own dotted setting names.
 
-## Current managed setting groups
+## Groups in the settings UI
 
-- email settings
-- time zone settings
+- Email settings (`SufiSettings.Emailing`)
+- Time zone (`Abp.Timing.TimeZone`)
+- Identity settings (`SufiSettings.Identity`)
+- External authentication settings (`SufiSettings.ExternalAuth`)
+- Default language (`Abp.Localization.DefaultLanguage`)
 
-When expanding this page, document the actual ABP setting names surfaced through each settings group.
+Other modules contribute additional groups through `ISettingComponentContributor`.

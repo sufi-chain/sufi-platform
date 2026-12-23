@@ -39,7 +39,7 @@ dotnet tool uninstall --global SufiChain.SufiPlatform.CLI
 | --- | --- |
 | `sufi new` | Start interactive solution generation. Does not ask for a login or a licence |
 | `sufi new <Name>` | Generate a solution non-interactively |
-| `sufi new --list-modules` | List every module in `ModuleCatalog` |
+| `sufi new --list-modules` | List every module in the CLI registry |
 | `sufi list` | List available templates |
 | `sufi help` | Show command help in English, Persian, Arabic, or Spanish |
 | `sufi version` or `sufi --version` | Show CLI version |
@@ -56,7 +56,7 @@ dotnet tool uninstall --global SufiChain.SufiPlatform.CLI
 | `--multi-tenancy` | Accepted and ignored | Generated hosts stay one organization |
 | `--ef-provider` | `sqlserver`, `postgresql`, `mysql`, `mariadb`, or `sqlite` | Used when `--database ef` |
 | `--connection-string` | Initial database connection string | Optional |
-| `--modules` | Extra module keys | Identity, account, permissions, features, and settings stay included |
+| `--modules` | Extra module keys | Foundation keys stay included and cannot be excluded |
 | `--exclude-modules` | Module keys to leave out | Comma-separated |
 | `--no-default-modules` | Foundation modules only | |
 | `-o`, `--output` | Output directory | Default is the current directory |
@@ -148,8 +148,8 @@ The CLI includes templates for different solution architectures and database pro
 
 | Template | Solution Kind | Database | Description |
 |----------|---------------|----------|-------------|
-| Single + MongoDB | Single | MongoDB | All-in-one Blazor host with MongoDB |
-| Single + EF Core | Single | EF Core | All-in-one Blazor host with SQL database |
+| WebApp + MongoDB | WebApp | MongoDB | All-in-one Blazor host with MongoDB |
+| WebApp + EF Core | WebApp | EF Core | All-in-one Blazor host with SQL database |
 | Layered + MongoDB | Layered | MongoDB | Separated layers with MongoDB |
 | Layered + EF Core | Layered | EF Core | Separated layers with SQL database |
 
@@ -165,7 +165,7 @@ When you choose EF Core, you can select from these providers:
 
 `sufi new` does not ask you to sign in, does not call a SaaS licence API, and does not write a licensing section into `appsettings.json`.
 
-`ModuleCatalog` publishes `ai-hooshvare`, `branding`, `cms`, `com`, `crm`, `dashboard`, `finance`, `forms`, and `helpdesk`. `InstallPublishedModulesStep` adds the selected packages from nuget.org.
+The CLI registry includes foundation modules that cannot be excluded, default optional modules, and `file-manager-demo`. Published catalog modules are `ai-hooshvare`, `branding`, `cms`, `com`, `crm`, `dashboard`, `finance`, `forms`, and `helpdesk`. `editions` is also a default optional module. `InstallPublishedModulesStep` adds the selected packages from nuget.org. Run `sufi new --list-modules` for the full key list.
 
 Generated solutions restore packages from nuget.org. The optional `cms-public` image is `sufichain/cms-public` on Docker Hub.
 

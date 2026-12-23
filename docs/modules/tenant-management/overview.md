@@ -1,6 +1,6 @@
 # Tenant Management Overview
 
-The Tenant Management module provides the main administrative workflow for managing tenants in a Sufi Platform host. It is the module to inspect when a product needs host-side tenant operations, tenant-aware settings, or tenant-scoped feature control exposed in a standard way.
+The Tenant Management module stores tenants for a Sufi Platform host that enables ABP multi-tenancy. Open-source hosts keep that switch off. Inspect this module when a hosted Sufi Cloud or custom Enterprise solution needs host-side tenant operations, tenant-aware settings, or tenant-scoped feature control.
 
 ## What it enables
 

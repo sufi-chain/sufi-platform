@@ -1,5 +1,7 @@
 # Tenant Management Usage
 
+Open-source hosts leave multi-tenancy off and do not show tenant administration. The workflows below apply when a hosted Sufi Cloud or custom Enterprise solution enables ABP multi-tenancy.
+
 ## Typical host-administrator workflows
 
 - browse tenants
@@ -12,10 +14,11 @@
 
 The public source includes:
 
-- `TenantManagement` page for administrative operations
+- `Tenants` page at `/panel/admin/tenant-management/tenants`
+- `TenantSettings` page at `/panel/admin/tenant-management/tenants/{TenantId:guid}/settings`
 - tenant-related menu integration
-- anonymous tenant lookup contracts and services for selector-style experiences
+- `ITenantLookupAppService` for selector-style experiences
 
 ## Why it matters
 
-Tenant management is central to SaaS-style and multi-organization applications built on Sufi.
+Tenant storage stays in this module so a host that enables multi-tenancy can administer tenants without replacing the platform identity and settings stack.

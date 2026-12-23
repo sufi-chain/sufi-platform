@@ -21,4 +21,4 @@ The AI Management module is the platform's unified layer for multi-modal AI oper
 
 ## Related plans
 
-Licensed Pro HelpDesk packages can integrate with AI Management through RAG and shared workspaces. Keep product-specific implementation notes with the Pro package documentation, and keep this module page focused on the public AI Management contract.
+HelpDesk in this repository can integrate with AI Management through RAG and shared workspaces. Keep this module page focused on the public AI Management contract.

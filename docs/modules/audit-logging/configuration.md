@@ -1,7 +1,5 @@
 # Audit Logging Configuration
 
-When expanding this page, document:
+Audit Logging stores ABP audit logs. Enable auditing in the host `AbpAuditingOptions` configuration.
 
-- host-side ABP audit logging configuration
-- whether entity change tracking is enabled
-- database-specific expectations, especially EF Core versus MongoDB behavior
+Entity change tracking follows the host auditing options. EF Core and MongoDB hosts each use the matching persistence module. See [Installation](installation.md).

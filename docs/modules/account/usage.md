@@ -11,10 +11,12 @@
 
 The Blazor package contains pages for:
 
-- `Login`
-- `Register`
-- `Profile`
-- `ChangePassword`
+- `Login`, `LoginWith2fa`, `LoginWithOtp`
+- `Register`, `RegisterWithOtp`
+- `ForgotPassword`, `ResetPassword`
+- `ConfirmEmail`, `ConfirmPhone`, `EmailConfirmationSent`
+- `ProfileSettings`, `ChangePasswordSettings`, `TwoFactorSettings`, `LinkedAccountsSettings`
+- `CreateLinkUser`
 
 ## Why it matters
 

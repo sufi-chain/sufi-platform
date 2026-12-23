@@ -1,5 +1,15 @@
 # Background Jobs Architecture
 
-The module follows the standard admin-module layout with contracts, application, API, client, Blazor UI, and shared domain metadata.
+The module follows the standard admin-module layout:
 
-The module appears focused on administration rather than business-domain modeling.
+- `Application.Contracts`
+- `Application`
+- `Domain`
+- `Domain.Shared`
+- `HttpApi`
+- `HttpApi.Client`
+- `Blazor`
+- `EntityFrameworkCore`
+- `MongoDB`
+
+The module is focused on administration rather than business-domain modeling.

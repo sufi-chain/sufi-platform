@@ -14,9 +14,10 @@ The contracts layer includes `IShortUrlAppService` and DTOs for:
 
 The module includes controllers for:
 
-- short-link management
-- short-link API behavior
-- public redirect handling through `ShortUrlRedirectController`
+- `ShortLinksController`
+- `ShortUrlController`
+- `ShortLinksSettingsController`
+- `ShortUrlRedirectController`
 
 ## Important behavior
 

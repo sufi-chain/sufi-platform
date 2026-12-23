@@ -2,7 +2,7 @@
 
 CLI module id: `helpdesk`.
 
-CLI feature dependencies: file-manager, ai-hooshvare, com.
+CLI feature dependencies: file-manager, ai-hooshvare, com. v0.1.0 HelpDesk does not require Hooshvare. AI assistance is experimental and is not part of SufiOSS.
 
 ## Module classes
 

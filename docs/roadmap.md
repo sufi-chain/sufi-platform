@@ -1,8 +1,8 @@
 # Roadmap
 
-Product roadmap for Sufi Platform. Canonical short form also lives in the repository [README](../README.md#roadmap).
+Product roadmap for Sufi Platform. The module catalog is in [README](../README.md) and [Module Catalog](modules/index.md).
 
-**Current position:** `0.1.0-beta.15.0.0`. v0.1.0 production modules are Calendar, CMS, Com, CRM, File Manager, Finance, Forms, HelpDesk, Short Links, Tags, and Menus. AI and Hooshvare stay in this repository as experimental modules and are not part of SufiOSS.
+**Current position:** `0.1.0-beta.15.1.0`. v0.1.0 production modules are Calendar, CMS, Com, CRM, File Manager, Finance, Forms, HelpDesk, Short Links, Tags, and Menus. AI and Hooshvare stay in this repository as experimental modules and are not part of SufiOSS.
 
 | Phase | Focus | Status |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ Product roadmap for Sufi Platform. Canonical short form also lives in the reposi
 
 | Phase | Where it lives | Detail |
 | --- | --- | --- |
-| 1 | `sufi-platform/` | Identity, tenancy storage, editions, permissions, features, settings, localization, OpenIddict, audit, jobs, SufiBlazor, SufiTheme, File Manager, Calendar (including the assistant), AI workspaces, tags, menus, short links, blob database |
+| 1 | `sufi-platform/` | Identity, tenancy storage, editions, permissions, features, settings, localization, OpenIddict, audit, jobs, SufiBlazor, SufiTheme, File Manager, Calendar (including the assistant), experimental AI workspaces, tags, menus, short links, blob database |
 | 2 | `sufi-platform/modules/` | SufiCom, HelpDesk, CRM, CMS, Forms, Branding, Dashboard. Hooshvare stays experimental |
 | 3 | `sufi-platform/modules/finance/` | Payments, wallets, invoicing, exchange rates, and payment provider projects |
 | 4 | Planned | Subscriptions, services, booking, events |

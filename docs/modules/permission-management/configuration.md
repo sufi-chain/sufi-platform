@@ -1,7 +1,5 @@
 # Permission Management Configuration
 
-When expanding this page, document:
+Permission definitions come from each module's `PermissionDefinitionProvider`. This module stores and serves grants.
 
-- permission providers used by the host
-- how permission grants are assigned across roles, users, or other providers
-- any host-specific administrative conventions
+Register additional permission value providers in the host when a product needs a custom grant source. Keep provider policy names aligned with the permission that protects that provider.

@@ -9,6 +9,8 @@
 - `SufiChain.SufiPlatform.Tenants.HttpApi`
 - `SufiChain.SufiPlatform.Tenants.HttpApi.Client`
 - `SufiChain.SufiPlatform.Tenants.Blazor`
+- `SufiChain.SufiPlatform.Tenants.EntityFrameworkCore`
+- `SufiChain.SufiPlatform.Tenants.MongoDB`
 
 ## Important dependency pattern
 

@@ -72,13 +72,14 @@ Multi-file uploader with drag-drop, progress tracking, and structure validation.
 | StructureKey | string | — | File structure key for validation |
 | EntityType | string | — | Associate files with entity type |
 | EntityId | Guid? | — | Associate files with entity ID |
-| FolderId | Guid? | — | Upload to folder |
+| FolderPath | string? | — | Target folder path such as `/web/tourist`. Missing folders are created. Empty uploads to root |
 | AutoConfirm | bool | false | Auto-confirm (or upload as temp) |
 | AllowMultiple | bool | true | Allow multiple files |
 | ShowStorageQuota | bool | true | Show quota meter |
 | ShowStructureSelector | bool | false | Show structure dropdown |
-| DropZoneTitle | string | "Drag & Drop Files Here" | |
-| DropZoneDescription | string | "or click Browse Files to select" | |
+| ShowFolderPathField | bool | false | When true and `FolderPath` is not passed, shows an input for the target folder path |
+| DropZoneTitle | string? | localized default | Drop-zone title |
+| DropZoneDescription | string? | localized default | Drop-zone description |
 | OnUploadCompleted | EventCallback&lt;List&lt;FileItemDto&gt;&gt; | — | Fired when all uploads complete |
 | OnUploadError | EventCallback&lt;string&gt; | — | Fired on error |
 
@@ -419,7 +420,7 @@ When Blazor and API run on different origins, thumbnail/download URLs must point
 }
 ```
 
-Components and helpers use **IFileItemUrlProvider** to build correct URLs. See [Configuration – Tiered applications](configuration.md#3-tiered-applications-blazor-and-api-on-different-urls).
+Components and helpers use **IFileItemUrlProvider** to build correct URLs. The provider also accepts `RemoteServices:FileManager:BaseUrl` and `RemoteServices:Default:BaseUrl`. See [Configuration – Tiered applications](configuration.md#3-tiered-applications-blazor-and-api-on-different-urls).
 
 ---
 

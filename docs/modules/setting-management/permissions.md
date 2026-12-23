@@ -1,8 +1,12 @@
 # Setting Management Permissions
 
-The current source references ABP setting-management permissions for contributor visibility, specifically for:
+The permission group is `SufiSettings`.
 
-- email settings access
-- time-zone settings access
-
-Document the concrete permission names used by the host and ABP package versions here when standardizing authorization guidance.
+| Permission | Purpose |
+| --- | --- |
+| `SufiSettings.Settings` | Open setting management |
+| `SufiSettings.Emailing` | Manage emailing settings |
+| `SufiSettings.Emailing.Test` | Send a test email |
+| `SufiSettings.TimeZone` | Manage the time zone setting |
+| `SufiSettings.Identity` | Manage identity settings |
+| `SufiSettings.ExternalAuth` | Manage external authentication settings |

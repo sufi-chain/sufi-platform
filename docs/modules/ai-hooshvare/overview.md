@@ -6,7 +6,7 @@ AI Hooshvare stores assistant definitions, runtime configuration, and the manage
 
 Source folder: `modules/ai-hooshvare`.
 
-These pages describe that folder in Sufi Platform `0.1.0-beta.15.0.0`.
+These pages describe that folder in Sufi Platform `0.1.0-beta.15.1.0`.
 
 ## Where it fits
 
