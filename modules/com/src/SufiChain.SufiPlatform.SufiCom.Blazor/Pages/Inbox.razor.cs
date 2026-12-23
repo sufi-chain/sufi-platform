@@ -93,7 +93,7 @@ public partial class Inbox : SufiComComponentBase
         try
         {
             _pageSize = InboxFeedPresentation.CapPageSize(_pageSize);
-            var listTask = InboxAppService.GetListAsync(new GetInboxInput
+            var result = await InboxAppService.GetListAsync(new GetInboxInput
             {
                 SkipCount = Math.Max(0, _pageIndex * _pageSize),
                 MaxResultCount = _pageSize,
@@ -103,18 +103,13 @@ public partial class Inbox : SufiComComponentBase
                 Severity = _severityFilter,
                 Filter = string.IsNullOrWhiteSpace(_appliedTextFilter) ? null : _appliedTextFilter
             });
-            var unreadTask = InboxAppService.GetUnreadCountAsync();
-            var categoriesTask = _categories.Count == 0
-                ? InboxAppService.GetCategoriesAsync()
-                : Task.FromResult(_categories);
-
-            await Task.WhenAll(listTask, unreadTask, categoriesTask);
-
-            var result = await listTask;
             _items = InboxUnreadFilter.Apply(result.Items, _onlyUnread, item => item.IsRead).ToList();
             _totalCount = result.TotalCount;
-            _unreadCount = (await unreadTask).UnreadCount;
-            _categories = await categoriesTask;
+            _unreadCount = (await InboxAppService.GetUnreadCountAsync()).UnreadCount;
+            if (_categories.Count == 0)
+            {
+                _categories = await InboxAppService.GetCategoriesAsync();
+            }
             _loadFailed = false;
         }
         catch (Exception ex)

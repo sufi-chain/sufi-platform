@@ -62,7 +62,7 @@ public partial class SettingsModal : SettingsComponentBase
             }
         }, LoadingKeys.LoadGroups);
 
-        StateHasChanged();
+        await InvokeAsync(StateHasChanged);
     }
 
     private void SelectGroup(string groupId)

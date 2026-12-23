@@ -322,7 +322,11 @@ public partial class OperatorConsole : LiveChatComponentBase, IAsyncDisposable
 
 
 
-       await Task.WhenAll(LoadPresenceAsync(), RefreshQueuesAsync(), LoadInboxOptionsAsync());
+       await LoadPresenceAsync();
+
+       await RefreshQueuesAsync();
+
+       await LoadInboxOptionsAsync();
 
 
 
@@ -380,25 +384,37 @@ public partial class OperatorConsole : LiveChatComponentBase, IAsyncDisposable
 
    {
 
-       _operatorsGroupJoined = false;
-
-       if (error is not null)
+       return InvokeAsync(() =>
 
        {
 
-           Logger.LogWarning(error, "LiveChat operator console chat hub connection closed.");
+           _operatorsGroupJoined = false;
 
-       }
+           if (error is not null)
 
+           {
 
+               Logger.LogWarning(error, "LiveChat operator console chat hub connection closed.");
 
-       return Task.CompletedTask;
+           }
+
+       });
 
    }
 
 
 
-   private async Task OnHubReconnectedAsync(string? connectionId)
+   private Task OnHubReconnectedAsync(string? connectionId)
+
+   {
+
+       return InvokeAsync(() => RejoinHubGroupsAsync());
+
+   }
+
+
+
+   private async Task RejoinHubGroupsAsync()
 
    {
 
@@ -481,7 +497,7 @@ public partial class OperatorConsole : LiveChatComponentBase, IAsyncDisposable
 
                 {
 
-                    await PresenceAppService.HeartbeatAsync();
+                    await InvokeAsync(() => PresenceAppService.HeartbeatAsync());
 
                 }
 
@@ -687,15 +703,13 @@ public partial class OperatorConsole : LiveChatComponentBase, IAsyncDisposable
 
         var inboxId = GetFilterInboxId();
 
-        await Task.WhenAll(
+        await LoadWaitingAsync(inboxId);
 
-            LoadWaitingAsync(inboxId),
+        await LoadMyActiveAsync(inboxId);
 
-            LoadMyActiveAsync(inboxId),
+        await LoadAiActiveAsync(inboxId);
 
-            LoadAiActiveAsync(inboxId),
-
-            LoadClosedAsync(inboxId));
+        await LoadClosedAsync(inboxId);
 
        await RefreshInboxCacheAsync();
 
@@ -725,7 +739,7 @@ public partial class OperatorConsole : LiveChatComponentBase, IAsyncDisposable
 
            var inboxId = GetFilterInboxId();
 
-           var waitingTask = SessionAppService.GetWaitingQueueAsync(new GetWaitingQueueInput
+           var waiting = (await SessionAppService.GetWaitingQueueAsync(new GetWaitingQueueInput
 
            {
 
@@ -733,23 +747,11 @@ public partial class OperatorConsole : LiveChatComponentBase, IAsyncDisposable
 
                MaxResultCount = 50
 
-           });
+           })).Items;
 
-           var myActiveTask = SessionAppService.GetMyActiveAsync(inboxId, maxResultCount: 50);
+           var myActive = (await SessionAppService.GetMyActiveAsync(inboxId, maxResultCount: 50)).Items;
 
-           var aiActiveTask = SessionAppService.GetAiActiveAsync(inboxId, maxResultCount: 50);
-
-
-
-           await Task.WhenAll(waitingTask, myActiveTask, aiActiveTask);
-
-
-
-           var waiting = waitingTask.Result.Items;
-
-           var myActive = myActiveTask.Result.Items;
-
-           var aiActive = aiActiveTask.Result.Items;
+           var aiActive = (await SessionAppService.GetAiActiveAsync(inboxId, maxResultCount: 50)).Items;
 
 
 
@@ -777,7 +779,7 @@ public partial class OperatorConsole : LiveChatComponentBase, IAsyncDisposable
 
            {
 
-               StateHasChanged();
+               await InvokeAsync(StateHasChanged);
 
            }
 
@@ -1230,7 +1232,15 @@ public partial class OperatorConsole : LiveChatComponentBase, IAsyncDisposable
 
         _aiDenyReason = string.Empty;
 
-        await Task.WhenAll(LoadTranscriptAsync(), ResolveInboxFlagsAsync(), LoadComposerCapabilitiesAsync(), LoadHooshvareContextUsageAsync(), JoinHubSessionAsync());
+        await LoadTranscriptAsync();
+
+        await ResolveInboxFlagsAsync();
+
+        await LoadComposerCapabilitiesAsync();
+
+        await LoadHooshvareContextUsageAsync();
+
+        await JoinHubSessionAsync();
 
         if (refreshQueues)
 
@@ -1836,7 +1846,13 @@ public partial class OperatorConsole : LiveChatComponentBase, IAsyncDisposable
 
         {
 
-            await Task.WhenAll(LoadTranscriptAsync(), ResolveInboxFlagsAsync(), LoadComposerCapabilitiesAsync(), LoadHooshvareContextUsageAsync());
+            await LoadTranscriptAsync();
+
+            await ResolveInboxFlagsAsync();
+
+            await LoadComposerCapabilitiesAsync();
+
+            await LoadHooshvareContextUsageAsync();
 
         }
 
@@ -2056,7 +2072,9 @@ public partial class OperatorConsole : LiveChatComponentBase, IAsyncDisposable
 
 
 
-            await Task.WhenAll(LoadTranscriptAsync(), LoadHooshvareContextUsageAsync());
+            await LoadTranscriptAsync();
+
+            await LoadHooshvareContextUsageAsync();
 
         }, LoadingKeys.Action);
 
@@ -2214,7 +2232,7 @@ public partial class OperatorConsole : LiveChatComponentBase, IAsyncDisposable
                 {
                     _visitorTyping = false;
                     _visitorTypingBySessionUtc.Remove(notice.SessionId);
-                    StateHasChanged();
+                    await InvokeAsync(StateHasChanged);
                 }
 
                 return;
@@ -2283,33 +2301,33 @@ public partial class OperatorConsole : LiveChatComponentBase, IAsyncDisposable
 
     {
 
-        if (_selected is null || message.SessionId != _selected.ChatSessionId)
-
-        {
-
-            return Task.CompletedTask;
-
-        }
-
-
-
-        if (_transcript.Messages.All(x => x.Id != message.Id))
-
-        {
-
-            _transcript.Messages.Add(message);
-
-        }
-
-
-
         return InvokeAsync(async () =>
 
         {
 
+            if (_selected is null || message.SessionId != _selected.ChatSessionId)
+
+            {
+
+                return;
+
+            }
+
+
+
+            if (_transcript.Messages.All(x => x.Id != message.Id))
+
+            {
+
+                _transcript.Messages.Add(message);
+
+            }
+
+
+
             await RefreshHooshvareContextUsageAfterAiAsync(message.SessionId, _hooshvareContextUsage?.UsedTokens);
 
-            StateHasChanged();
+            await InvokeAsync(StateHasChanged);
 
         });
 
@@ -2321,21 +2339,27 @@ public partial class OperatorConsole : LiveChatComponentBase, IAsyncDisposable
 
     {
 
-        if (_selected is null || session.Id != _selected.ChatSessionId)
+        return InvokeAsync(() =>
 
         {
 
-            return Task.CompletedTask;
+            if (_selected is null || session.Id != _selected.ChatSessionId)
 
-        }
+            {
+
+                return;
+
+            }
 
 
 
-       _transcript.Session = session;
+            _transcript.Session = session;
 
-       return InvokeAsync(StateHasChanged);
+            StateHasChanged();
 
-   }
+        });
+
+    }
 
 
 

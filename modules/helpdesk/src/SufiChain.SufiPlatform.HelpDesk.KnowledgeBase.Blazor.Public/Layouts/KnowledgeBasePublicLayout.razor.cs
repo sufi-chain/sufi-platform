@@ -11,7 +11,7 @@ using Volo.Abp.Domain.Entities;
 
 namespace SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Layouts;
 
-public partial class KnowledgeBasePublicLayout : LayoutComponentBase, IDisposable
+public partial class KnowledgeBasePublicLayout : LayoutComponentBase, IHandleEvent, IDisposable
 {
     [Inject] protected NavigationManager NavigationManager { get; set; } = default!;
     [Inject] protected IServiceProvider ServiceProvider { get; set; } = default!;
@@ -75,7 +75,7 @@ public partial class KnowledgeBasePublicLayout : LayoutComponentBase, IDisposabl
         _ = InvokeAsync(async () =>
         {
             await LoadAsync();
-            StateHasChanged();
+            await InvokeAsync(StateHasChanged);
         });
     }
 
@@ -152,6 +152,24 @@ public partial class KnowledgeBasePublicLayout : LayoutComponentBase, IDisposabl
         }
 
         return null;
+    }
+
+    async Task IHandleEvent.HandleEventAsync(EventCallbackWorkItem callback, object? arg)
+    {
+        await InvokeAsync(async () =>
+        {
+            var task = callback.InvokeAsync(arg);
+            var shouldAwaitTask = !task.IsCompletedSuccessfully && !task.IsCanceled;
+            StateHasChanged();
+
+            if (!shouldAwaitTask)
+            {
+                return;
+            }
+
+            await task;
+            await InvokeAsync(StateHasChanged);
+        });
     }
 
     public void Dispose()

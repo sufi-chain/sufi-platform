@@ -142,8 +142,8 @@ public partial class OrganizationUnitManagement : IdentityComponentBase
             _selectedUnitDetails = await OrganizationUnitAppService.GetAsync(_selectedUnit.Id);
         }, LoadingKeys.LoadDetails);
 
-        // Load members and roles in parallel
-        await Task.WhenAll(RefreshMembersGridAsync(), RefreshRolesGridAsync());
+        await RefreshMembersGridAsync();
+        await RefreshRolesGridAsync();
     }
 
     #endregion

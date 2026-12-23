@@ -158,12 +158,12 @@ public partial class SufiCalendarScheduler : CalendarPublicComponentBase
         if (SelectedCalendarId != Guid.Empty)
         {
             SyncSelectedCalendarFromOptions();
-            StateHasChanged();
+            await InvokeAsync(StateHasChanged);
         }
         else if (selected != null)
         {
             await SetSelectedCalendarAsync(selected, notifyParent: true);
-            StateHasChanged();
+            await InvokeAsync(StateHasChanged);
             await FocusNearestEventAsync(selected.Id);
         }
     }
@@ -173,7 +173,7 @@ public partial class SufiCalendarScheduler : CalendarPublicComponentBase
         SelectedCalendarId = calendarId;
         SyncSelectedCalendarFromOptions();
         await SelectedCalendarIdChanged.InvokeAsync(calendarId);
-        StateHasChanged();
+        await InvokeAsync(StateHasChanged);
     }
 
     protected virtual async Task OnSelectedCalendarChangedAsync(CalendarLookupDto calendar)
@@ -290,7 +290,7 @@ public partial class SufiCalendarScheduler : CalendarPublicComponentBase
         if (SelectedCalendarId != initial.Id)
         {
             await SetSelectedCalendarAsync(initial, notifyParent: true);
-            StateHasChanged();
+            await InvokeAsync(StateHasChanged);
         }
 
         _hasAppliedInitialCalendarId = true;

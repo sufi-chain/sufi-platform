@@ -74,7 +74,7 @@ public partial class IndexingStatus : AIComponentBase
             {
                 _workspaces = await WorkspacePagedListLoader.LoadAllActiveAsync(WorkspaceAppService);
                 _workspacesFailed = false;
-                StateHasChanged();
+                await InvokeAsync(StateHasChanged);
             }
             catch (Exception exception)
             {

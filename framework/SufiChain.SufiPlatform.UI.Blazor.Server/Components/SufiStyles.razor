@@ -83,7 +83,7 @@
             _hasRemovedServerStyles = true;
             await Task.Delay(3000);
             StyleFiles = WebAssemblyStyleFiles;
-            StateHasChanged();
+            await InvokeAsync(StateHasChanged);
         }
     }
 

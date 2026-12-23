@@ -101,14 +101,11 @@ public partial class SeoPage : CMSComponentBase
         {
             // Keep the previous Overview visible until the new payload arrives so a refresh
             // or overlapping load cannot flash IssueCount 152 → 0 / empty grid.
-            var overviewTask = SeoAppService.GetPageSeoOverviewAsync();
-            var redirectsTask = SeoAppService.GetRedirectsAsync();
-            Task<RobotsTxtDto>? robotsTask = HasManageRobotsPermission
-                ? SeoAppService.GetRobotsAsync()
+            var overview = await SeoAppService.GetPageSeoOverviewAsync();
+            var redirects = await SeoAppService.GetRedirectsAsync();
+            RobotsTxtDto? robots = HasManageRobotsPermission
+                ? await SeoAppService.GetRobotsAsync()
                 : null;
-
-            var overview = await overviewTask;
-            var redirects = await redirectsTask;
             if (generation != _loadGeneration)
             {
                 return;
@@ -116,14 +113,8 @@ public partial class SeoPage : CMSComponentBase
 
             Overview = overview;
             Redirects = redirects;
-            if (robotsTask != null)
+            if (robots != null)
             {
-                var robots = await robotsTask;
-                if (generation != _loadGeneration)
-                {
-                    return;
-                }
-
                 Robots = robots;
                 RobotsBody = robots.Body;
             }
@@ -266,7 +257,7 @@ public partial class SeoPage : CMSComponentBase
     protected async Task OnAssistantActionResolvedAsync(CmsPendingActionDto action)
     {
         await LoadAsync();
-        StateHasChanged();
+        await InvokeAsync(StateHasChanged);
     }
 
     protected void OpenCreateRedirectDialog()

@@ -1433,50 +1433,64 @@ public partial class ArticleEditor : KnowledgeBaseComponentBase, IDisposable, IA
 
     private Task OnHooshvareMessageReceivedAsync(ChatMessageDto message)
     {
-        if (_aiSession == null || message.SessionId != _aiSession.SessionId)
+        return InvokeAsync(() =>
         {
-            return Task.CompletedTask;
-        }
-
-        if (message.SenderKind == ChatMessageSenderKind.Assistant)
-        {
-            if (_hooshvareState.IsWaitingForAiResponse)
+            if (_aiSession == null || message.SessionId != _aiSession.SessionId)
             {
-                _hooshvareState.ClearAiProgress();
-                _hooshvareState.IsWaitingForAiResponse = false;
+                return;
             }
-        }
 
-        if (_hooshvareState.Messages.All(item => item.Id != message.Id) &&
-            !_hooshvareState.Messages.Any(item =>
-                item.SenderKind == message.SenderKind &&
-                string.Equals(item.Body, message.Body, StringComparison.Ordinal)))
-        {
-            _hooshvareState.Messages.Add(message);
-        }
+            if (message.SenderKind == ChatMessageSenderKind.Assistant)
+            {
+                if (_hooshvareState.IsWaitingForAiResponse)
+                {
+                    _hooshvareState.ClearAiProgress();
+                    _hooshvareState.IsWaitingForAiResponse = false;
+                }
+            }
 
-        _hooshvareState.NotifyStateChanged();
-        return InvokeAsync(StateHasChanged);
+            if (_hooshvareState.Messages.All(item => item.Id != message.Id) &&
+                !_hooshvareState.Messages.Any(item =>
+                    item.SenderKind == message.SenderKind &&
+                    string.Equals(item.Body, message.Body, StringComparison.Ordinal)))
+            {
+                _hooshvareState.Messages.Add(message);
+            }
+
+            _hooshvareState.NotifyStateChanged();
+            StateHasChanged();
+        });
     }
 
     private Task OnHooshvareAssistantProgressAsync(ChatAssistantProgressDto progress)
     {
-        if (_aiSession == null || progress.SessionId != _aiSession.SessionId)
+        return InvokeAsync(() =>
         {
-            return Task.CompletedTask;
-        }
+            if (_aiSession == null || progress.SessionId != _aiSession.SessionId)
+            {
+                return;
+            }
 
-        _hooshvareState.ApplyAssistantProgress(progress);
-        return InvokeAsync(StateHasChanged);
+            _hooshvareState.ApplyAssistantProgress(progress);
+            StateHasChanged();
+        });
     }
 
     private Task OnHooshvareUsageLimitExceededAsync(ChatUsageCheckResultDto result)
     {
-        _hooshvareState.ApplyUsageLimit(result);
-        return InvokeAsync(StateHasChanged);
+        return InvokeAsync(() =>
+        {
+            _hooshvareState.ApplyUsageLimit(result);
+            StateHasChanged();
+        });
     }
 
-    private async Task OnHooshvareHubReconnectedAsync(string? _)
+    private Task OnHooshvareHubReconnectedAsync(string? _)
+    {
+        return InvokeAsync(RestoreHooshvareHubAfterReconnectAsync);
+    }
+
+    private async Task RestoreHooshvareHubAfterReconnectAsync()
     {
         if (_aiSession == null)
         {

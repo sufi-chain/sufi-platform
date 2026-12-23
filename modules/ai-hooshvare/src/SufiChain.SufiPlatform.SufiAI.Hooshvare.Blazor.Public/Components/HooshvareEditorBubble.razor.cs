@@ -419,7 +419,7 @@ public partial class HooshvareEditorBubble : AIHooshvarePublicComponentBase
 
             RebuildComposerToolbar();
 
-            StateHasChanged();
+            await InvokeAsync(StateHasChanged);
 
         });
 

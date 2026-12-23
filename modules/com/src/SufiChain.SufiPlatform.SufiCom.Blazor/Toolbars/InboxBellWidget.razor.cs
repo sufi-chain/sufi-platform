@@ -60,7 +60,7 @@ public partial class InboxBellWidget : IAsyncDisposable
         IsVisible = await FeatureChecker.IsEnabledAsync(SufiComFeatures.Names.Inbox);
         if (IsVisible)
         {
-            StateHasChanged();
+            await InvokeAsync(StateHasChanged);
         }
     }
 
@@ -93,31 +93,37 @@ public partial class InboxBellWidget : IAsyncDisposable
             _hubSubscribed = true;
         }
 
-        StateHasChanged();
+        await InvokeAsync(StateHasChanged);
     }
 
-    private async Task HandleNotificationReceivedAsync(InboxNotificationDto notification, long unreadCount)
+    private Task HandleNotificationReceivedAsync(InboxNotificationDto notification, long unreadCount)
     {
-        _unreadCount = unreadCount;
-        _unreadCountLoaded = true;
-
-        if (_isOpen)
+        return InvokeAsync(() =>
         {
-            _recent.Insert(0, notification);
-            if (_recent.Count > RecentCount)
-            {
-                _recent = _recent.Take(RecentCount).ToList();
-            }
-        }
+            _unreadCount = unreadCount;
+            _unreadCountLoaded = true;
 
-        await InvokeAsync(StateHasChanged);
+            if (_isOpen)
+            {
+                _recent.Insert(0, notification);
+                if (_recent.Count > RecentCount)
+                {
+                    _recent = _recent.Take(RecentCount).ToList();
+                }
+            }
+
+            StateHasChanged();
+        });
     }
 
-    private async Task HandleUnreadCountChangedAsync(long unreadCount)
+    private Task HandleUnreadCountChangedAsync(long unreadCount)
     {
-        _unreadCount = unreadCount;
-        _unreadCountLoaded = true;
-        await InvokeAsync(StateHasChanged);
+        return InvokeAsync(() =>
+        {
+            _unreadCount = unreadCount;
+            _unreadCountLoaded = true;
+            StateHasChanged();
+        });
     }
 
     protected virtual async Task ToggleAsync()

@@ -83,7 +83,7 @@ public partial class CategoryNavigationTab
                 () => _ = InvokeAsync(async () =>
                 {
                     await OpenCreateRootAsync();
-                    StateHasChanged();
+                    await InvokeAsync(StateHasChanged);
                 }));
         }
 

@@ -204,6 +204,6 @@ public partial class FileImage : ComponentBase
     {
         _hasError = true;
         await OnError.InvokeAsync();
-        StateHasChanged();
+        await InvokeAsync(StateHasChanged);
     }
 }

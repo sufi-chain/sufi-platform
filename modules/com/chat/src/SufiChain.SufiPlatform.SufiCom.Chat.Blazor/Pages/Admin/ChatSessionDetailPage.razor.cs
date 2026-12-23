@@ -206,28 +206,34 @@ public partial class ChatSessionDetailPage : ChatComponentBase, IAsyncDisposable
 
     protected virtual Task OnMessageReceivedAsync(ChatMessageDto message)
     {
-        if (message.SessionId != Id)
+        return InvokeAsync(() =>
         {
-            return Task.CompletedTask;
-        }
+            if (message.SessionId != Id)
+            {
+                return;
+            }
 
-        if (Messages.All(item => item.Id != message.Id))
-        {
-            Messages.Add(message);
-        }
+            if (Messages.All(item => item.Id != message.Id))
+            {
+                Messages.Add(message);
+            }
 
-        return InvokeAsync(StateHasChanged);
+            StateHasChanged();
+        });
     }
 
     protected virtual Task OnSessionUpdatedAsync(ChatSessionDto session)
     {
-        if (session.Id != Id)
+        return InvokeAsync(() =>
         {
-            return Task.CompletedTask;
-        }
+            if (session.Id != Id)
+            {
+                return;
+            }
 
-        Session = session;
-        return InvokeAsync(StateHasChanged);
+            Session = session;
+            StateHasChanged();
+        });
     }
 
     /// <summary>
@@ -236,7 +242,12 @@ public partial class ChatSessionDetailPage : ChatComponentBase, IAsyncDisposable
     /// session group or it will silently stop receiving live message/session updates. Messages
     /// are reloaded to recover any push missed during the disconnect window.
     /// </summary>
-    protected virtual async Task OnHubReconnectedAsync(string? connectionId)
+    protected virtual Task OnHubReconnectedAsync(string? connectionId)
+    {
+        return InvokeAsync(() => RestoreHubSessionAfterReconnectAsync(connectionId));
+    }
+
+    private async Task RestoreHubSessionAfterReconnectAsync(string? connectionId)
     {
         if (JoinedHubSessionId != Id)
         {

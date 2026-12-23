@@ -154,7 +154,7 @@
             {
                 _posX = box.Left;
                 _posY = box.Top;
-                StateHasChanged();
+                await InvokeAsync(StateHasChanged);
             }
         }
         catch (JSException)

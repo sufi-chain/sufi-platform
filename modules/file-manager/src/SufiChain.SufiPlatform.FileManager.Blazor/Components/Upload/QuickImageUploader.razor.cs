@@ -110,7 +110,7 @@ public partial class QuickImageUploader : FileManagerComponentBase, IDisposable
                     await NotifyOperationFailedAsync(ex, "FailedToLoadStructures");
                 }
             }
-            StateHasChanged();
+            await InvokeAsync(StateHasChanged);
         }
     }
 

@@ -360,7 +360,7 @@
         finally
         {
             _state.IsLoading = false;
-            StateHasChanged();
+            await InvokeAsync(StateHasChanged);
         }
     }
 
@@ -699,7 +699,7 @@
     {
         _state.ViewMode = mode;
         await PersistAsync(StorageKey("ViewMode"), mode.ToString());
-        StateHasChanged();
+        await InvokeAsync(StateHasChanged);
     }
 
     private async Task<FileViewMode> ReadStoredViewModeAsync()

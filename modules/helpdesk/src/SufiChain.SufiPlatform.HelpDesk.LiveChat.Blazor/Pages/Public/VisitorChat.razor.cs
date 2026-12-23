@@ -1245,39 +1245,42 @@ public partial class VisitorChat : LiveChatComponentBase, IAsyncDisposable
 
     private Task OnHubMessageReceivedAsync(ChatMessageDto message)
     {
-        if (_session?.ChatSessionId != message.SessionId)
+        return InvokeAsync(() =>
         {
-            return Task.CompletedTask;
-        }
+            if (_session?.ChatSessionId != message.SessionId)
+            {
+                return;
+            }
 
-        // sufi-chain#548: an internal note is operator-only and must never be rendered to the visitor.
-        // The server no longer pushes one to the public session group; this guard means a future server
-        // regression still cannot leak a note onto the visitor's screen.
-        if (message.IsInternal)
-        {
-            Logger.LogDebug(
-                "LiveChat visitor UI dropped an internal note. MessageId={MessageId}, ChatSessionId={ChatSessionId}",
-                message.Id,
-                message.SessionId);
-            return Task.CompletedTask;
-        }
+            // sufi-chain#548: an internal note is operator-only and must never be rendered to the visitor.
+            // The server no longer pushes one to the public session group; this guard means a future server
+            // regression still cannot leak a note onto the visitor's screen.
+            if (message.IsInternal)
+            {
+                Logger.LogDebug(
+                    "LiveChat visitor UI dropped an internal note. MessageId={MessageId}, ChatSessionId={ChatSessionId}",
+                    message.Id,
+                    message.SessionId);
+                return;
+            }
 
-        if (_messengerState.Messages.All(item => item.Id != message.Id))
-        {
-            _messengerState.Messages.Add(message);
-            Logger.LogDebug(
-                "LiveChat visitor UI appended hub message. MessageId={MessageId}, ChatSessionId={ChatSessionId}, SenderKind={SenderKind}, MessageCount={MessageCount}, IsWaitingForAi={IsWaitingForAi}",
-                message.Id,
-                message.SessionId,
-                message.SenderKind,
-                _messengerState.Messages.Count,
-                _messengerState.IsWaitingForAiResponse);
-            CompleteAiResponseWaitIfReplyArrived("hub");
-            _messengerState.NotifyStateChanged();
-            _ = RefreshVisitorContextUsageAsync();
-        }
+            if (_messengerState.Messages.All(item => item.Id != message.Id))
+            {
+                _messengerState.Messages.Add(message);
+                Logger.LogDebug(
+                    "LiveChat visitor UI appended hub message. MessageId={MessageId}, ChatSessionId={ChatSessionId}, SenderKind={SenderKind}, MessageCount={MessageCount}, IsWaitingForAi={IsWaitingForAi}",
+                    message.Id,
+                    message.SessionId,
+                    message.SenderKind,
+                    _messengerState.Messages.Count,
+                    _messengerState.IsWaitingForAiResponse);
+                CompleteAiResponseWaitIfReplyArrived("hub");
+                _messengerState.NotifyStateChanged();
+                _ = RefreshVisitorContextUsageAsync();
+            }
 
-        return InvokeAsync(StateHasChanged);
+            StateHasChanged();
+        });
     }
 
     private Task OnHubSessionUpdatedAsync(ChatSessionDto session)
@@ -1307,7 +1310,7 @@ public partial class VisitorChat : LiveChatComponentBase, IAsyncDisposable
 
             await PollAsync();
             _messengerState.NotifyStateChanged();
-            StateHasChanged();
+            await InvokeAsync(StateHasChanged);
         });
     }
 
@@ -1387,7 +1390,7 @@ public partial class VisitorChat : LiveChatComponentBase, IAsyncDisposable
         _statusText = statusText;
         ApplyInboxAgent();
         ApplyResolvedInboxState();
-        StateHasChanged();
+        await InvokeAsync(StateHasChanged);
     }
 
     private async Task JoinHubSessionAsync()
@@ -2187,7 +2190,7 @@ public partial class VisitorChat : LiveChatComponentBase, IAsyncDisposable
                     await InvokeAsync(async () =>
                     {
                         await PollAsync();
-                        StateHasChanged();
+                        await InvokeAsync(StateHasChanged);
                     });
                     continue;
                 }
@@ -2197,10 +2200,13 @@ public partial class VisitorChat : LiveChatComponentBase, IAsyncDisposable
                     continue;
                 }
 
-                var inbox = await VisitorAppService.ResolveInboxAsync(_embedToken);
-                _inbox = inbox;
-                ApplyInboxAgent(inbox.Agent);
-                await InvokeAsync(StateHasChanged);
+                await InvokeAsync(async () =>
+                {
+                    var inbox = await VisitorAppService.ResolveInboxAsync(_embedToken);
+                    _inbox = inbox;
+                    ApplyInboxAgent(inbox.Agent);
+                    await InvokeAsync(StateHasChanged);
+                });
             }
             catch (TaskCanceledException)
             {
@@ -2245,7 +2251,7 @@ public partial class VisitorChat : LiveChatComponentBase, IAsyncDisposable
             if (version == _operatorTypingVersion)
             {
                 _operatorTyping = false;
-                StateHasChanged();
+                await InvokeAsync(StateHasChanged);
             }
         });
     }

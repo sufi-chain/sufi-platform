@@ -102,13 +102,10 @@ public partial class CmsContentList : CMSComponentBase
     protected override async Task OnInitializedAsync()
     {
         IsLoading = true;
-        var createGrant = IsGrantedAsync(CMSPermissions.Pages.Create);
-        var deleteGrant = IsGrantedAsync(CMSPermissions.Pages.Delete);
         try
         {
-            await Task.WhenAll(createGrant, deleteGrant);
-            CanCreate = await createGrant;
-            CanDelete = await deleteGrant;
+            CanCreate = await IsGrantedAsync(CMSPermissions.Pages.Create);
+            CanDelete = await IsGrantedAsync(CMSPermissions.Pages.Delete);
         }
         catch (Exception exception)
         {

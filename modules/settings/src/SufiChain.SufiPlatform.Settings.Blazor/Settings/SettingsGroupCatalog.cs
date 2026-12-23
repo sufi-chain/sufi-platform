@@ -11,6 +11,8 @@ namespace SufiChain.SufiPlatform.Settings.Blazor.Settings;
 /// A contributor that denies access adds no section.
 /// A contributor that throws, or that exceeds <see cref="DefaultContributorTimeout"/>,
 /// stays in the list as an unavailable section. Other contributors are not dropped.
+/// Contributors run one after another so a Blazor Server circuit keeps one EF Core
+/// <c>DbContext</c> operation in flight.
 /// </summary>
 public static class SettingsGroupCatalog
 {
@@ -28,10 +30,14 @@ public static class SettingsGroupCatalog
         logger ??= serviceProvider.GetService(typeof(ILoggerFactory)) is ILoggerFactory factory
             ? factory.CreateLogger(nameof(SettingsGroupCatalog))
             : null;
-        var pending = contributors
-            .Select((contributor, index) => LoadContributorAsync(contributor, serviceProvider, budget, logger, index))
-            .ToArray();
-        var loaded = await Task.WhenAll(pending);
+        var loaded = new List<IReadOnlyList<SettingComponentGroup>>();
+        var index = 0;
+        foreach (var contributor in contributors)
+        {
+            loaded.Add(await LoadContributorAsync(contributor, serviceProvider, budget, logger, index));
+            index++;
+        }
+
         var context = new SettingComponentCreationContext(serviceProvider);
         foreach (var groups in loaded)
         {

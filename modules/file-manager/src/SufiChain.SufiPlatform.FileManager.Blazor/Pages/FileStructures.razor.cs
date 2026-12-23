@@ -85,7 +85,7 @@ public partial class FileStructures : FileManagerComponentBase, IDisposable
         finally
         {
             _loading = false;
-            StateHasChanged(); // Update UI with results
+            await InvokeAsync(StateHasChanged); // Update UI with results
         }
     }
 

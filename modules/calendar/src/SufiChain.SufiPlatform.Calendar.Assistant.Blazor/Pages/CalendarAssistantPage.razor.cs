@@ -1079,47 +1079,53 @@ public partial class CalendarAssistantPageBase : CalendarAssistantComponentBase,
 
     {
 
-        if (MessengerState.SelectedSessionId != message.SessionId)
+        return InvokeAsync(() =>
 
         {
 
-            return Task.CompletedTask;
+            if (MessengerState.SelectedSessionId != message.SessionId)
 
-        }
+            {
 
+                return;
 
-
-        if (!CalendarAssistantThinking.ShowsLateReplyAfterHint())
-
-        {
-
-            return Task.CompletedTask;
-
-        }
+            }
 
 
 
-        if (!MessengerState.ApplyIncomingMessage(message, MessengerState.SelectedSessionId))
+            if (!CalendarAssistantThinking.ShowsLateReplyAfterHint())
 
-        {
+            {
 
-            return Task.CompletedTask;
+                return;
 
-        }
-
-
-
-        if (message.SenderKind == ChatMessageSenderKind.Assistant)
-
-        {
-
-            MessengerState.CompleteAiResponseWait();
-
-        }
+            }
 
 
 
-        return InvokeAsync(StateHasChanged);
+            if (!MessengerState.ApplyIncomingMessage(message, MessengerState.SelectedSessionId))
+
+            {
+
+                return;
+
+            }
+
+
+
+            if (message.SenderKind == ChatMessageSenderKind.Assistant)
+
+            {
+
+                MessengerState.CompleteAiResponseWait();
+
+            }
+
+
+
+            StateHasChanged();
+
+        });
 
     }
 
@@ -1129,31 +1135,37 @@ public partial class CalendarAssistantPageBase : CalendarAssistantComponentBase,
 
     {
 
-        if (MessengerState.SelectedSessionId != progress.SessionId)
+        return InvokeAsync(() =>
 
         {
 
-            return Task.CompletedTask;
+            if (MessengerState.SelectedSessionId != progress.SessionId)
 
-        }
+            {
 
+                return;
 
-
-        MessengerState.ApplyAssistantProgress(progress);
-
-        if (CalendarAssistantThinking.ClearsWhenStreamEnds(progress.Stage, progress.Status)
-
-            || CalendarAssistantThinking.ClearsWhenConfirmationShows(progress.Stage, progress.Status))
-
-        {
-
-            MessengerState.CompleteAiResponseWait();
-
-        }
+            }
 
 
 
-        return InvokeAsync(StateHasChanged);
+            MessengerState.ApplyAssistantProgress(progress);
+
+            if (CalendarAssistantThinking.ClearsWhenStreamEnds(progress.Stage, progress.Status)
+
+                || CalendarAssistantThinking.ClearsWhenConfirmationShows(progress.Stage, progress.Status))
+
+            {
+
+                MessengerState.CompleteAiResponseWait();
+
+            }
+
+
+
+            StateHasChanged();
+
+        });
 
     }
 
@@ -1163,9 +1175,15 @@ public partial class CalendarAssistantPageBase : CalendarAssistantComponentBase,
 
     {
 
-        MessengerState.ApplyUsageLimit(result);
+        return InvokeAsync(() =>
 
-        return InvokeAsync(StateHasChanged);
+        {
+
+            MessengerState.ApplyUsageLimit(result);
+
+            StateHasChanged();
+
+        });
 
     }
 
@@ -1195,7 +1213,7 @@ public partial class CalendarAssistantPageBase : CalendarAssistantComponentBase,
 
 
 
-        StateHasChanged();
+        await InvokeAsync(StateHasChanged);
 
     }
 

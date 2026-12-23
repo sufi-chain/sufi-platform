@@ -85,7 +85,7 @@
         {
             var children = await FolderAppService.GetChildrenAsync(node.Id, node.Path);
             node.Children = children;
-            StateHasChanged();
+            await InvokeAsync(StateHasChanged);
         }
         catch (Exception exception)
         {
@@ -108,6 +108,6 @@
             await LoadChildrenAsync(node);
         }
 
-        StateHasChanged();
+        await InvokeAsync(StateHasChanged);
     }
 }

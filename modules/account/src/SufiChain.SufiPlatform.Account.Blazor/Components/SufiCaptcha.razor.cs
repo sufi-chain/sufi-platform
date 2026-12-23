@@ -7,7 +7,7 @@ using SufiChain.SufiPlatform.Captcha;
 
 namespace SufiChain.SufiPlatform.Account.Blazor.Components;
 
-public partial class SufiCaptcha : ComponentBase, IAsyncDisposable
+public partial class SufiCaptcha : ComponentBase, IHandleEvent, IAsyncDisposable
 {
     private const string TurnstileScriptUrl = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
     private const string RecaptchaScriptUrl = "https://www.google.com/recaptcha/api.js?render=explicit";
@@ -166,15 +166,15 @@ public partial class SufiCaptcha : ComponentBase, IAsyncDisposable
         CaptchaAnswer = null;
         CaptchaAnswerValue = string.Empty;
 
-        await CaptchaChallengeIdChanged.InvokeAsync(CaptchaChallengeId);
-        await CaptchaAnswerChanged.InvokeAsync(CaptchaAnswer);
+        await InvokeRendererCallbackAsync(() => CaptchaChallengeIdChanged.InvokeAsync(CaptchaChallengeId));
+        await InvokeRendererCallbackAsync(() => CaptchaAnswerChanged.InvokeAsync(CaptchaAnswer));
     }
 
     protected virtual async Task PublishCaptchaAnswerAsync()
     {
         var normalized = SufiChain.SufiPlatform.Captcha.CaptchaDigits.Normalize(CaptchaAnswerValue);
         CaptchaAnswer = string.IsNullOrEmpty(normalized) ? null : normalized;
-        await CaptchaAnswerChanged.InvokeAsync(CaptchaAnswer);
+        await InvokeRendererCallbackAsync(() => CaptchaAnswerChanged.InvokeAsync(CaptchaAnswer));
     }
 
     protected virtual async Task OnRefreshClickAsync()
@@ -188,8 +188,8 @@ public partial class SufiCaptcha : ComponentBase, IAsyncDisposable
         CaptchaAnswerValue = string.Empty;
         CaptchaToken = null;
 
-        await CaptchaAnswerChanged.InvokeAsync(null);
-        await CaptchaTokenChanged.InvokeAsync(null);
+        await InvokeRendererCallbackAsync(() => CaptchaAnswerChanged.InvokeAsync(null));
+        await InvokeRendererCallbackAsync(() => CaptchaTokenChanged.InvokeAsync(null));
 
         if (IsSimpleProvider && Options?.IsEnabled == true)
         {
@@ -228,7 +228,36 @@ public partial class SufiCaptcha : ComponentBase, IAsyncDisposable
     public async Task OnExternalCaptchaTokenAsync(string? token)
     {
         CaptchaToken = token;
-        await CaptchaTokenChanged.InvokeAsync(CaptchaToken);
+        await InvokeRendererCallbackAsync(() => CaptchaTokenChanged.InvokeAsync(CaptchaToken));
+    }
+
+    /// <summary>
+    /// Account.Blazor weaves ConfigureAwait(false), so continuations after app-service
+    /// or JS awaits can resume off the renderer dispatcher. EventCallback.InvokeAsync
+    /// then runs the parent HandleEventAsync, which calls StateHasChanged and requires
+    /// that dispatcher.
+    /// </summary>
+    private Task InvokeRendererCallbackAsync(Func<Task> callback)
+    {
+        return InvokeAsync(callback);
+    }
+
+    async Task IHandleEvent.HandleEventAsync(EventCallbackWorkItem callback, object? arg)
+    {
+        await InvokeAsync(async () =>
+        {
+            var task = callback.InvokeAsync(arg);
+            var shouldAwaitTask = !task.IsCompletedSuccessfully && !task.IsCanceled;
+            StateHasChanged();
+
+            if (!shouldAwaitTask)
+            {
+                return;
+            }
+
+            await task;
+            await InvokeAsync(StateHasChanged);
+        });
     }
 
     protected virtual async Task RenderTurnstileAsync()

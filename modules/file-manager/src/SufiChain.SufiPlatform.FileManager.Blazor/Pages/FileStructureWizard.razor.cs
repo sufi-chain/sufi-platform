@@ -224,7 +224,7 @@ public partial class FileStructureWizard : FileManagerComponentBase
             _hasDefaultStorageConfigured = false;
         }
 
-        StateHasChanged();
+        await InvokeAsync(StateHasChanged);
     }
 
     private static bool ComputeHasDefaultStorageConfigured(FileStructureStorageConfigDto? config)
@@ -523,7 +523,7 @@ public partial class FileStructureWizard : FileManagerComponentBase
         finally
         {
             _testingConnection = false;
-            StateHasChanged();
+            await InvokeAsync(StateHasChanged);
         }
     }
 

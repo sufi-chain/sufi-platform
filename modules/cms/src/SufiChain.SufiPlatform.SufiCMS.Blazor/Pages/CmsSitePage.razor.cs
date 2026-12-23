@@ -144,17 +144,11 @@ public partial class CmsSitePage : CMSComponentBase
 
     protected override async Task OnInitializedAsync()
     {
-        var editDesign = IsGrantedAsync(CMSPermissions.SiteSettings.EditDesignSystem);
-        var publish = IsGrantedAsync(CMSPermissions.Pages.Publish);
-        var editScripts = IsGrantedAsync(CMSPermissions.Pages.EditScripts);
-        var manageWebhooks = IsGrantedAsync(CMSPermissions.Webhooks.Default);
-        var transfer = IsGrantedAsync(CMSPermissions.SiteTransfer.Default);
-        await Task.WhenAll(editDesign, publish, editScripts, manageWebhooks, transfer);
-        CanEditDesign = await editDesign;
-        CanPublish = await publish;
-        CanEditScripts = await editScripts;
-        CanManageWebhooks = await manageWebhooks;
-        CanTransfer = await transfer;
+        CanEditDesign = await IsGrantedAsync(CMSPermissions.SiteSettings.EditDesignSystem);
+        CanPublish = await IsGrantedAsync(CMSPermissions.Pages.Publish);
+        CanEditScripts = await IsGrantedAsync(CMSPermissions.Pages.EditScripts);
+        CanManageWebhooks = await IsGrantedAsync(CMSPermissions.Webhooks.Default);
+        CanTransfer = await IsGrantedAsync(CMSPermissions.SiteTransfer.Default);
         await LoadAsync();
     }
 
@@ -184,50 +178,28 @@ public partial class CmsSitePage : CMSComponentBase
         IsLoading = true;
         try
         {
-            // AI usage is optional chrome. Start it with the rest of the work, but never let
-            // it gate the first paint of cultures/pages/menus/settings/webhooks.
-            var usageTask = LoadAiUsageIsolatedAsync();
-
-            var culturesTask = LoadOrDefaultAsync(
+            AvailableCultures = await LoadOrDefaultAsync(
                 () => SiteSettingsAppService.GetAvailableCulturesAsync(),
                 []);
-            var partialsTask = LoadOrDefaultAsync(() => ListPagesAsync(PageKind.Partial), []);
-            var statusPagesTask = LoadOrDefaultAsync(() => ListPagesAsync(PageKind.Page), []);
-            var menusTask = LoadOrDefaultAsync(ListMenusAsync, []);
-            var settingsTask = LoadOrDefaultAsync<SiteSettingsDto?>(
+            Partials = await LoadOrDefaultAsync(() => ListPagesAsync(PageKind.Partial), []);
+            StatusPages = await LoadOrDefaultAsync(() => ListPagesAsync(PageKind.Page), []);
+            Menus = await LoadOrDefaultAsync(ListMenusAsync, []);
+            var site = await LoadOrDefaultAsync<SiteSettingsDto?>(
                 async () => await SiteSettingsAppService.GetAsync(),
                 null);
-            var webhooksTask = CanManageWebhooks
-                ? LoadOrDefaultAsync(() => WebhookAppService.GetListAsync(), [])
-                : Task.FromResult(new List<CmsWebhookSubscriptionDto>());
-            var blogIndexTask = LoadOrDefaultAsync(
-                () => BlogIndexAppService.GetAsync(),
-                new List<BlogIndexCultureDto>());
-
-            await Task.WhenAll(
-                culturesTask,
-                partialsTask,
-                statusPagesTask,
-                menusTask,
-                settingsTask,
-                webhooksTask,
-                blogIndexTask);
-
-            AvailableCultures = await culturesTask;
-            Partials = await partialsTask;
-            StatusPages = await statusPagesTask;
-            Menus = await menusTask;
-            Webhooks = await webhooksTask;
-
-            var site = await settingsTask;
             if (site != null)
             {
                 Bind(site);
             }
 
-            BindBlogIndex(await blogIndexTask);
+            Webhooks = CanManageWebhooks
+                ? await LoadOrDefaultAsync(() => WebhookAppService.GetListAsync(), [])
+                : [];
+            BindBlogIndex(await LoadOrDefaultAsync(
+                () => BlogIndexAppService.GetAsync(),
+                new List<BlogIndexCultureDto>()));
 
-            Usage = await usageTask;
+            Usage = await LoadAiUsageIsolatedAsync();
         }
         catch (Exception exception)
         {
@@ -707,10 +679,10 @@ public partial class CmsSitePage : CMSComponentBase
         await stream.CopyToAsync(buffer);
         var fileName = string.IsNullOrWhiteSpace(package.FileName) ? "site.zip" : package.FileName;
         await JS.InvokeVoidAsync(
-            "eval",
-            "(()=>{const a=document.createElement('a');a.href='data:application/zip;base64," +
-            Convert.ToBase64String(buffer.ToArray()) +
-            "';a.download=" + System.Text.Json.JsonSerializer.Serialize(fileName) + ";a.click();})()");
+            "SufiBlazor.dataGrid.downloadFile",
+            fileName,
+            Convert.ToBase64String(buffer.ToArray()),
+            "application/zip");
     });
 
     protected Task ImportAsync(InputFileChangeEventArgs args) => RunAsync(async () =>
@@ -756,7 +728,7 @@ public partial class CmsSitePage : CMSComponentBase
     protected async Task OnAssistantActionResolvedAsync(CmsPendingActionDto action)
     {
         await LoadAsync();
-        StateHasChanged();
+        await InvokeAsync(StateHasChanged);
     }
 
     protected void OpenCreateWebhook()

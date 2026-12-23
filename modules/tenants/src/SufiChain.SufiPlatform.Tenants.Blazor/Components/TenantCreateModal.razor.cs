@@ -116,19 +116,9 @@ public partial class TenantCreateModal : TenantsComponentBase
     private Task OnValidSubmitAsync() => ExecuteWithLoadingAsync(async () =>
     {
         _error = null;
-        var createTask = TenantAppService.CreateAsync(_model);
-        var finished = await Task.WhenAny(createTask, PollUntilTenantExistsAsync());
-        if (finished != createTask)
-        {
-            await Notify.SuccessAsync(L["TenantCreatedSuccessfully"]);
-            await OnTenantCreated.InvokeAsync();
-            await Hide();
-            return;
-        }
-
         try
         {
-            await createTask;
+            await TenantAppService.CreateAsync(_model);
         }
         catch (Volo.Abp.BusinessException exception) when (!string.IsNullOrEmpty(exception.Code))
         {
@@ -147,20 +137,6 @@ public partial class TenantCreateModal : TenantsComponentBase
         await OnTenantCreated.InvokeAsync();
         await Hide();
     }, LoadingKeys.Create);
-
-    private async Task PollUntilTenantExistsAsync()
-    {
-        for (var attempt = 0; attempt < 45; attempt++)
-        {
-            await Task.Delay(2000);
-            if (await TenantAlreadyCreatedAsync())
-            {
-                return;
-            }
-        }
-
-        await Task.Delay(Timeout.InfiniteTimeSpan);
-    }
 
     private async Task<bool> TenantAlreadyCreatedAsync()
     {

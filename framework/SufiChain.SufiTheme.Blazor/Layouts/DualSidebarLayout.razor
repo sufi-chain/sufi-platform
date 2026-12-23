@@ -563,7 +563,7 @@
                         _keepFlyoutOpen = false;
                     }
 
-                    StateHasChanged();
+                    await InvokeAsync(StateHasChanged);
                 }
                 _pinRestored = true;
             }
@@ -583,7 +583,7 @@
                 await JSRuntime.InvokeVoidAsync("SufiThemeIconRailFitInit", _dotNetRef, _viewportListenerId);
                 _viewportInitialized = true;
                 _isMobile = isMobile;
-                StateHasChanged();
+                await InvokeAsync(StateHasChanged);
             }
             catch (JSDisconnectedException)
             {

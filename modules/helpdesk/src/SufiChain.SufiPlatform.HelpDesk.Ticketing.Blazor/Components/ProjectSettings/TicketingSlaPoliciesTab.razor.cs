@@ -52,23 +52,21 @@ public partial class TicketingSlaPoliciesTab
         var failed = false;
         try
         {
-            var policiesTask = SlaPolicyAppService.GetListAsync(new GetSlaPoliciesInput
+            var policies = await SlaPolicyAppService.GetListAsync(new GetSlaPoliciesInput
             {
                 ProjectId = ProjectId,
                 MaxResultCount = 1000,
                 SkipCount = 0,
                 Sorting = "Name"
             });
-            var defaultCalendarsTask = CalendarAvailabilityAppService.GetLookupAsync(CalendarKind.Default);
-            var publicCalendarsTask = CalendarAvailabilityAppService.GetLookupAsync(CalendarKind.Public);
-            var tenantDefaultTask = CalendarAvailabilityAppService.GetDefaultAsync(CalendarKind.Default);
+            var defaultCalendars = await CalendarAvailabilityAppService.GetLookupAsync(CalendarKind.Default);
+            var publicCalendars = await CalendarAvailabilityAppService.GetLookupAsync(CalendarKind.Public);
+            var tenantDefault = await CalendarAvailabilityAppService.GetDefaultAsync(CalendarKind.Default);
 
-            await Task.WhenAll(policiesTask, defaultCalendarsTask, publicCalendarsTask, tenantDefaultTask);
-
-            _items = (await policiesTask).Items;
-            _workCalendars = MergeWorkCalendars((await defaultCalendarsTask).Items, (await publicCalendarsTask).Items);
+            _items = policies.Items;
+            _workCalendars = MergeWorkCalendars(defaultCalendars.Items, publicCalendars.Items);
             _calendarNames = _workCalendars.ToDictionary(calendar => calendar.Id, calendar => calendar.Name);
-            _defaultWorkCalendarId = ResolveDefaultWorkCalendar(await tenantDefaultTask, _workCalendars);
+            _defaultWorkCalendarId = ResolveDefaultWorkCalendar(tenantDefault, _workCalendars);
         }
         catch (Exception exception)
         {

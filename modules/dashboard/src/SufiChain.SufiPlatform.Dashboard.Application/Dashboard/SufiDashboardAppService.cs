@@ -169,10 +169,9 @@ public class SufiDashboardAppService : SufiApplicationService, IDashboardAppServ
             GeneratedAtUtc = Clock.Now.ToUniversalTime()
         };
 
-        var loads = providers.Select(provider => LoadProviderAsync(provider, fromUtc, toUtc, cancellationToken)).ToArray();
-        var modules = await Task.WhenAll(loads);
-        foreach (var module in modules)
+        foreach (var provider in providers)
         {
+            var module = await LoadProviderAsync(provider, fromUtc, toUtc, cancellationToken);
             if (module != null)
             {
                 dto.Modules.Add(module);

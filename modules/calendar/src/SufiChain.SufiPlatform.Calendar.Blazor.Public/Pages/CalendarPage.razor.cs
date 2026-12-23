@@ -34,7 +34,7 @@ public partial class CalendarPageBase : CalendarPublicComponentBase
             await CalendarScheduler.RefreshAsync();
         }
 
-        StateHasChanged();
+        await InvokeAsync(StateHasChanged);
     }
 
     protected virtual Task OnSelectedCalendarIdChangedAsync(Guid calendarId)

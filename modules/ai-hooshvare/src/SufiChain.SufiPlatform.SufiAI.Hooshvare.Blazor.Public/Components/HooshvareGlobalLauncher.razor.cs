@@ -23,19 +23,19 @@ public partial class HooshvareGlobalLauncher
         await RefreshAsync();
     }
 
-    private async void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
     {
-        try
+        _ = InvokeAsync(async () =>
         {
-            await InvokeAsync(async () =>
+            try
             {
                 await RefreshAsync();
-                StateHasChanged();
-            });
-        }
-        catch (ObjectDisposedException)
-        {
-        }
+                await InvokeAsync(StateHasChanged);
+            }
+            catch (ObjectDisposedException)
+            {
+            }
+        });
     }
 
     private async Task RefreshAsync()

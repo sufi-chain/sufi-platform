@@ -136,8 +136,8 @@ public class DashboardPageBase : DashboardComponentBase
         }
 
         // Shortcuts must not wait on Dashboard.View (or a hung permission check).
-        // Start them immediately; stats still need the grant.
-        var shortcutsTask = LoadShortcutsAsync();
+        // Load them before stats so both reads do not share the circuit DbContext.
+        await LoadShortcutsAsync();
         CanViewDashboard = await ShowStatsAsync()
             && await IsGrantedAsync(DashboardPermissions.Dashboard.View);
 
@@ -150,11 +150,7 @@ public class DashboardPageBase : DashboardComponentBase
         await InvokeStateHasChangedSafeAsync();
         if (CanViewDashboard)
         {
-            await Task.WhenAll(LoadStatsAsync(), shortcutsTask);
-        }
-        else
-        {
-            await shortcutsTask;
+            await LoadStatsAsync();
         }
 
         if (ComponentCancellationToken.IsCancellationRequested || IsDisposed)
@@ -166,13 +162,11 @@ public class DashboardPageBase : DashboardComponentBase
 
     protected async Task LoadAllAsync()
     {
+        await LoadShortcutsAsync();
         if (CanViewDashboard)
         {
-            await Task.WhenAll(LoadStatsAsync(), LoadShortcutsAsync());
-            return;
+            await LoadStatsAsync();
         }
-
-        await LoadShortcutsAsync();
     }
 
     protected async Task LoadStatsAsync()
@@ -297,17 +291,16 @@ public class DashboardPageBase : DashboardComponentBase
             ShortcutsLoaded = false;
             _statsUserId = null;
 
-            var shortcutsTask = LoadShortcutsAsync();
+            await LoadShortcutsAsync();
             CanViewDashboard = await ShowStatsAsync()
                 && await IsGrantedAsync(DashboardPermissions.Dashboard.View);
             if (!CanViewDashboard)
             {
                 Stats = null;
-                await shortcutsTask;
             }
             else
             {
-                await Task.WhenAll(LoadStatsAsync(), shortcutsTask);
+                await LoadStatsAsync();
             }
 
             await InvokeStateHasChangedSafeAsync();

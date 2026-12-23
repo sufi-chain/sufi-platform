@@ -25,7 +25,7 @@ namespace SufiChain.SufiTheme.Blazor.Layouts;
 /// - Page layout property change handling
 /// - RTL detection
 /// </summary>
-public abstract class SufiLayoutBase : LayoutComponentBase, IDisposable
+public abstract class SufiLayoutBase : LayoutComponentBase, IHandleEvent, IDisposable
 {
     [Inject]
     protected IBrandingProvider BrandingProvider { get; set; } = default!;
@@ -223,7 +223,7 @@ public abstract class SufiLayoutBase : LayoutComponentBase, IDisposable
                 await UpdateBreadcrumbsAsync();
             }
 
-            StateHasChanged();
+            await InvokeAsync(StateHasChanged);
         }
         else if (firstRender && !PageLayout.BreadcrumbItems.Any())
         {
@@ -252,7 +252,7 @@ public abstract class SufiLayoutBase : LayoutComponentBase, IDisposable
                     // so reload menu items on navigation. Contributor-based menus are static and unaffected.
                     // Keep the visible rail when the reload is an anonymous principal miss.
                     await ReloadShellChromeAsync();
-                    StateHasChanged();
+                    await InvokeAsync(StateHasChanged);
                 }
                 catch (ObjectDisposedException)
                 {
@@ -338,7 +338,7 @@ public abstract class SufiLayoutBase : LayoutComponentBase, IDisposable
             {
                 await task;
                 await ReloadShellChromeAsync();
-                StateHasChanged();
+                await InvokeAsync(StateHasChanged);
             }
             catch (ObjectDisposedException)
             {
@@ -467,7 +467,7 @@ public abstract class SufiLayoutBase : LayoutComponentBase, IDisposable
             _ = InvokeAsync(async () =>
             {
                 await UpdateBreadcrumbsAsync();
-                StateHasChanged();
+                await InvokeAsync(StateHasChanged);
             });
             return;
         }
@@ -585,6 +585,24 @@ public abstract class SufiLayoutBase : LayoutComponentBase, IDisposable
         }
 
         return path.StartsWith(itemUrl + "/", StringComparison.OrdinalIgnoreCase);
+    }
+
+    async Task IHandleEvent.HandleEventAsync(EventCallbackWorkItem callback, object? arg)
+    {
+        await InvokeAsync(async () =>
+        {
+            var task = callback.InvokeAsync(arg);
+            var shouldAwaitTask = !task.IsCompletedSuccessfully && !task.IsCanceled;
+            StateHasChanged();
+
+            if (!shouldAwaitTask)
+            {
+                return;
+            }
+
+            await task;
+            await InvokeAsync(StateHasChanged);
+        });
     }
 
     public virtual void Dispose()

@@ -63,13 +63,11 @@ public partial class FileStats : FileManagerComponentBase
    private async Task LoadData()
    {
         _canDelete = await AuthorizationService.IsGrantedAsync(FileManagerPermissions.FileItems.Delete);
-       await Task.WhenAll(
-           LoadRecentFiles(),
-           LoadStructures(),
-           RefreshStats()
-       );
+       await LoadRecentFiles();
+       await LoadStructures();
+       await RefreshStats();
 
-        StateHasChanged(); // Update UI with results
+        await InvokeAsync(StateHasChanged); // Update UI with results
     }
 
     private async Task LoadRecentFiles()

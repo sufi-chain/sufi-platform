@@ -130,7 +130,7 @@ public partial class FileBrowser : FileManagerComponentBase, IDisposable
         finally
         {
             _isLoading = false;
-            StateHasChanged();
+            await InvokeAsync(StateHasChanged);
         }
     }
 

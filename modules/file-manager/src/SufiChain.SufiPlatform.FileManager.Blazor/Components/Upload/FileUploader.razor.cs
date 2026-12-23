@@ -149,7 +149,7 @@ public partial class FileUploader : FileManagerComponentBase, IDisposable
                 }
             }
 
-            StateHasChanged();
+            await InvokeAsync(StateHasChanged);
         }
     }
 
@@ -181,7 +181,7 @@ public partial class FileUploader : FileManagerComponentBase, IDisposable
     {
         _structureKeyState.Select(newStructureKey);
         await LoadStructureAsync(_selectedStructureKey);
-        StateHasChanged();
+        await InvokeAsync(StateHasChanged);
     }
 
     private void HandleDragEnter()

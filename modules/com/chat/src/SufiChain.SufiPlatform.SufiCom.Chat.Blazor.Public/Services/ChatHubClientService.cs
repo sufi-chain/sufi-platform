@@ -261,7 +261,7 @@ public class ChatHubClientService : IChatHubClientService, IScopedDependency
 
                 {
 
-                    await SessionUpdated.Invoke(session);
+                    await DispatchAsync(SessionUpdated, session);
 
                 }
 
@@ -277,7 +277,7 @@ public class ChatHubClientService : IChatHubClientService, IScopedDependency
 
                {
 
-                   await UsageLimitExceeded.Invoke(result);
+                   await DispatchAsync(UsageLimitExceeded, result);
 
                }
 
@@ -339,7 +339,7 @@ public class ChatHubClientService : IChatHubClientService, IScopedDependency
 
                 {
 
-                    await QueueChanged.Invoke();
+                    await DispatchAsync(QueueChanged);
 
                 }
 
@@ -400,6 +400,15 @@ public class ChatHubClientService : IChatHubClientService, IScopedDependency
         foreach (Func<T, Task> handler in handlers.GetInvocationList())
         {
             try { await handler(value); }
+            catch (Exception exception) { Logger.LogWarning(exception, "Chat hub subscriber failed."); }
+        }
+    }
+
+    private async Task DispatchAsync(Func<Task> handlers)
+    {
+        foreach (Func<Task> handler in handlers.GetInvocationList())
+        {
+            try { await handler(); }
             catch (Exception exception) { Logger.LogWarning(exception, "Chat hub subscriber failed."); }
         }
     }

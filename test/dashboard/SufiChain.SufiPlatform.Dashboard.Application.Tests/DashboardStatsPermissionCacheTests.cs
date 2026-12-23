@@ -131,8 +131,9 @@ public class DashboardStatsPermissionCacheTests
 
         razor.ShouldContain("!StatsLoadFinished");
         razor.ShouldNotContain("Stats == null && IsLoadingStats");
-        code.ShouldContain("var shortcutsTask = LoadShortcutsAsync()");
-        code.ShouldContain("await Task.WhenAll(LoadStatsAsync(), shortcutsTask)");
+        code.ShouldContain("await LoadShortcutsAsync()");
+        code.ShouldContain("await LoadStatsAsync()");
+        code.ShouldNotContain("Task.WhenAll");
         code.ShouldContain("StatsLoadFinished = true");
     }
 

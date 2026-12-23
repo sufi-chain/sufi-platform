@@ -300,19 +300,22 @@ public partial class HooshvareGlobalAgentChat : IDisposable
 
     private Task OnHubMessageReceivedAsync(ChatMessageDto message)
     {
-        if (_sessionId is not Guid sessionId || message.SessionId != sessionId)
+        return InvokeAsync(() =>
         {
-            return Task.CompletedTask;
-        }
+            if (_sessionId is not Guid sessionId || message.SessionId != sessionId)
+            {
+                return;
+            }
 
-        _transcript.MergeServerMessages(new[] { message });
-        if (message.SenderKind == ChatMessageSenderKind.Assistant)
-        {
-            _transcript.IsWaitingForAiResponse = false;
-            _transcript.CompleteAiResponseWait();
-        }
+            _transcript.MergeServerMessages(new[] { message });
+            if (message.SenderKind == ChatMessageSenderKind.Assistant)
+            {
+                _transcript.IsWaitingForAiResponse = false;
+                _transcript.CompleteAiResponseWait();
+            }
 
-        return InvokeAsync(StateHasChanged);
+            StateHasChanged();
+        });
     }
 
     private async Task StartNewChatAsync()

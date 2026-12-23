@@ -90,7 +90,7 @@ public partial class FileSelector : FileManagerComponentBase
         finally
         {
             _isLoading = false;
-            StateHasChanged();
+            await InvokeAsync(StateHasChanged);
         }
     }
 

@@ -614,7 +614,7 @@ public partial class CmsPageEditorPage : CMSComponentBase, IAsyncDisposable
             Lock = await PageAppService.AcquireLockAsync(Id);
             if (!Lock.Acquired)
             {
-                StateHasChanged();
+                await InvokeAsync(StateHasChanged);
             }
         }
         catch
@@ -899,7 +899,7 @@ public partial class CmsPageEditorPage : CMSComponentBase, IAsyncDisposable
                 break;
         }
 
-        StateHasChanged();
+        await InvokeAsync(StateHasChanged);
     }
 
     private async Task RunSectionActionAsync(string sectionId, string? actionName)
@@ -1176,7 +1176,7 @@ public partial class CmsPageEditorPage : CMSComponentBase, IAsyncDisposable
         }
         finally
         {
-            StateHasChanged();
+            await InvokeAsync(StateHasChanged);
         }
     }
 

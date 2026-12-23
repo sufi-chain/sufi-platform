@@ -66,19 +66,17 @@ public partial class SlaPolicies : TicketingComponentBase
     {
         await ExecuteWithLoadingAsync(async () =>
         {
-            var policiesTask = SlaPolicyAppService.GetListAsync(new GetSlaPoliciesInput
+            var policies = await SlaPolicyAppService.GetListAsync(new GetSlaPoliciesInput
             {
                 TenantGlobalOnly = true,
                 MaxResultCount = 1000,
                 SkipCount = 0,
                 Sorting = "Name"
             });
-            var calendarsTask = CalendarAvailabilityAppService.GetMyVisibleCalendarsAsync();
+            var calendars = await CalendarAvailabilityAppService.GetMyVisibleCalendarsAsync();
 
-            await Task.WhenAll(policiesTask, calendarsTask);
-
-            _items = (await policiesTask).Items;
-            _calendarNames = (await calendarsTask).Items.ToDictionary(calendar => calendar.Id, calendar => calendar.Name);
+            _items = policies.Items;
+            _calendarNames = calendars.Items.ToDictionary(calendar => calendar.Id, calendar => calendar.Name);
         }, LoadingKeys.Load);
     }
 

@@ -849,35 +849,40 @@ public abstract class SufiComponentBase : OwningComponentBase, IHandleEvent
     {
         try
         {
-            var task = callback.InvokeAsync(arg);
-            var shouldAwaitTask = !task.IsCompletedSuccessfully && !task.IsCanceled;
-
-            if (!_isDisposed)
-            {
-                StateHasChanged();
-            }
-
-            if (!shouldAwaitTask)
-            {
-                return;
-            }
-
-            try
-            {
-                await task;
-            }
-            catch (Exception exception) when (IsIgnorableLifetimeException(exception))
-            {
-                return;
-            }
-
-            if (!_isDisposed)
-            {
-                await InvokeStateHasChangedSafeAsync();
-            }
+            await InvokeAsync(() => HandleEventCoreAsync(callback, arg));
         }
         catch (Exception exception) when (IsIgnorableLifetimeException(exception))
         {
+        }
+    }
+
+    private async Task HandleEventCoreAsync(EventCallbackWorkItem callback, object? arg)
+    {
+        var task = callback.InvokeAsync(arg);
+        var shouldAwaitTask = !task.IsCompletedSuccessfully && !task.IsCanceled;
+
+        if (!_isDisposed)
+        {
+            StateHasChanged();
+        }
+
+        if (!shouldAwaitTask)
+        {
+            return;
+        }
+
+        try
+        {
+            await task;
+        }
+        catch (Exception exception) when (IsIgnorableLifetimeException(exception))
+        {
+            return;
+        }
+
+        if (!_isDisposed)
+        {
+            await InvokeStateHasChangedSafeAsync();
         }
     }
 

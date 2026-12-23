@@ -2190,7 +2190,17 @@ public abstract class ChatMessengerHostBase : ChatComponentBase, IAsyncDisposabl
 
 
 
-    protected virtual async Task OnMessageReceivedAsync(ChatMessageDto message)
+    protected virtual Task OnMessageReceivedAsync(ChatMessageDto message)
+
+    {
+
+        return InvokeAsync(() => ApplyHubMessageAsync(message));
+
+    }
+
+
+
+    private async Task ApplyHubMessageAsync(ChatMessageDto message)
 
     {
 
@@ -2306,19 +2316,25 @@ public abstract class ChatMessengerHostBase : ChatComponentBase, IAsyncDisposabl
 
     {
 
-        if (MessengerState.SelectedSessionId != progress.SessionId)
+        return InvokeAsync(() =>
 
         {
 
-            return Task.CompletedTask;
+            if (MessengerState.SelectedSessionId != progress.SessionId)
 
-        }
+            {
+
+                return;
+
+            }
 
 
 
-        MessengerState.ApplyAssistantProgress(progress);
+            MessengerState.ApplyAssistantProgress(progress);
 
-        return InvokeAsync(StateHasChanged);
+            StateHasChanged();
+
+        });
 
     }
 
@@ -2338,7 +2354,17 @@ public abstract class ChatMessengerHostBase : ChatComponentBase, IAsyncDisposabl
 
     /// </summary>
 
-    protected virtual async Task OnHubReconnectedAsync(string? connectionId)
+    protected virtual Task OnHubReconnectedAsync(string? connectionId)
+
+    {
+
+        return InvokeAsync(() => RestoreHubSessionAfterReconnectAsync(connectionId));
+
+    }
+
+
+
+    private async Task RestoreHubSessionAfterReconnectAsync(string? connectionId)
 
     {
 
@@ -2386,7 +2412,17 @@ public abstract class ChatMessengerHostBase : ChatComponentBase, IAsyncDisposabl
 
 
 
-   protected virtual async Task OnSessionUpdatedAsync(ChatSessionDto session)
+   protected virtual Task OnSessionUpdatedAsync(ChatSessionDto session)
+
+    {
+
+        return InvokeAsync(() => ApplyHubSessionUpdateAsync(session));
+
+    }
+
+
+
+   private Task ApplyHubSessionUpdateAsync(ChatSessionDto session)
 
     {
 
@@ -2448,7 +2484,9 @@ public abstract class ChatMessengerHostBase : ChatComponentBase, IAsyncDisposabl
 
         MessengerState.NotifyStateChanged();
 
-        await InvokeAsync(StateHasChanged);
+        StateHasChanged();
+
+        return Task.CompletedTask;
 
     }
 
@@ -2458,9 +2496,15 @@ public abstract class ChatMessengerHostBase : ChatComponentBase, IAsyncDisposabl
 
     {
 
-        MessengerState.ApplyUsageLimit(result);
+        return InvokeAsync(() =>
 
-        return InvokeAsync(StateHasChanged);
+        {
+
+            MessengerState.ApplyUsageLimit(result);
+
+            StateHasChanged();
+
+        });
 
     }
 

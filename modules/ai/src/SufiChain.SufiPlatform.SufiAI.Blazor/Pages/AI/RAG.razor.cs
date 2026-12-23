@@ -51,7 +51,7 @@ public partial class RAG : AIComponentBase
                 MaxResultCount = 100
             });
             _workspaces = result.Items.Where(w => w.IsActive).ToList();
-            StateHasChanged();
+            await InvokeAsync(StateHasChanged);
         }, LoadingKeys.LoadWorkspaces);
     }
 
@@ -85,7 +85,7 @@ public partial class RAG : AIComponentBase
 
             _searchResults = await RAGAppService.SearchDocumentsAsync(input);
             _hasSearched = true;
-            StateHasChanged();
+            await InvokeAsync(StateHasChanged);
         }, LoadingKeys.Search);
     }
 

@@ -85,7 +85,7 @@ public partial class FileGallery : ComponentBase
             }
         }
 
-        StateHasChanged();
+        await InvokeAsync(StateHasChanged);
     }
 
     private async Task OpenLightbox(int index)

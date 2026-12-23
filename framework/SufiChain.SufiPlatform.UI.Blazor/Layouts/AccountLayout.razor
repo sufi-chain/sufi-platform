@@ -12,6 +12,7 @@
 @using Microsoft.Extensions.Localization
 @using Microsoft.AspNetCore.Components.Web
 @inherits LayoutComponentBase
+@implements IHandleEvent
 @implements IDisposable
 @inject IBrandingProvider BrandingProvider
 @inject IStringLocalizer<SufiChain.SufiPlatform.UI.Localization.SufiFrameworkResource> L
@@ -172,6 +173,24 @@
             // after prerender (e.g. when returning from /Account/SwitchTenant redirect).
             RefreshTenantFromService();
         }
+    }
+
+    async Task IHandleEvent.HandleEventAsync(EventCallbackWorkItem callback, object? arg)
+    {
+        await InvokeAsync(async () =>
+        {
+            var task = callback.InvokeAsync(arg);
+            var shouldAwaitTask = !task.IsCompletedSuccessfully && !task.IsCanceled;
+            StateHasChanged();
+
+            if (!shouldAwaitTask)
+            {
+                return;
+            }
+
+            await task;
+            await InvokeAsync(StateHasChanged);
+        });
     }
 
     private void RefreshTenantFromService()
