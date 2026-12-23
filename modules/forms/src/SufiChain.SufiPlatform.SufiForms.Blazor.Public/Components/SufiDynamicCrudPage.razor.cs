@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Components;
 using SufiChain.SufiBlazor.Components.Overlays;
 using SufiChain.SufiPlatform.SufiForms.Enums;
-using SufiChain.SufiPlatform.SufiForms.Forms;
 using SufiChain.SufiPlatform.SufiForms.Forms.Dtos;
+using SufiChain.SufiPlatform.SufiForms.Integration;
 using SufiChain.SufiPlatform.SufiForms.Records;
 using SufiChain.SufiPlatform.SufiForms.Records.Dtos;
 
@@ -20,7 +20,7 @@ public partial class SufiDynamicCrudPage : SufiFormsPublicComponentBase
     [Parameter] public bool AllowEdit { get; set; } = true;
     [Parameter] public bool AllowDelete { get; set; } = false;
 
-    [Inject] protected IFormDefinitionAppService FormDefinitionAppService { get; set; } = default!;
+    [Inject] protected IFormDefinitionIntegrationService FormDefinitionIntegrationService { get; set; } = default!;
     [Inject] protected IFormRecordAppService FormRecordAppService { get; set; } = default!;
 
     private FormDefinitionDto? _definition;
@@ -54,7 +54,12 @@ public partial class SufiDynamicCrudPage : SufiFormsPublicComponentBase
     {
         try
         {
-            _definition = await FormDefinitionAppService.GetByKeyAsync(FormKey);
+            _definition = await FormDefinitionIntegrationService.FindByKeyAsync(FormKey);
+            if (_definition == null)
+            {
+                return;
+            }
+
             await LoadAsync();
         }
         catch (Exception exception)

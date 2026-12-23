@@ -55,10 +55,22 @@ public partial class FormBlock : CmsBlockComponentBase
         var integration = ScopedServices.GetService<IFormDefinitionIntegrationService>();
         if (integration != null)
         {
-            return await integration.FindByKeyAsync(formKey);
+            return PublishedOrNull(await integration.FindByKeyAsync(formKey));
         }
 
         var forms = ScopedServices.GetService<IFormDefinitionAppService>();
-        return forms == null ? null : await forms.GetByKeyAsync(formKey);
+        return forms == null ? null : PublishedOrNull(await forms.GetByKeyAsync(formKey));
+    }
+
+    private static FormDefinitionDto? PublishedOrNull(FormDefinitionDto? definition)
+    {
+        if (definition == null ||
+            !definition.IsActive ||
+            definition.PublishState != FormPublishState.Published)
+        {
+            return null;
+        }
+
+        return definition;
     }
 }

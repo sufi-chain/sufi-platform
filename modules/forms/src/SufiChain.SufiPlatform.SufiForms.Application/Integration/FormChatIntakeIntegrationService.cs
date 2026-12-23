@@ -111,13 +111,21 @@ public class FormChatIntakeIntegrationService : SufiApplicationService, IFormCha
             throw new BusinessException(SufiFormsErrorCodes.FormDefinitionNotFound);
         }
 
-        // A chat intake is a normal SufiForms submission, so a draft or archived definition cannot accept it.
-        if (definition.PublishState != FormPublishState.Published || !definition.IsActive)
+        if (definition.PublishState == FormPublishState.Archived)
         {
-            throw new BusinessException(
-                    definition.PublishState == FormPublishState.Archived
-                        ? SufiFormsErrorCodes.FormDefinitionArchived
-                        : SufiFormsErrorCodes.FormDefinitionNotPublished)
+            throw new BusinessException(SufiFormsErrorCodes.FormDefinitionArchived)
+                .WithData("formKey", definition.Key);
+        }
+
+        if (definition.PublishState != FormPublishState.Published)
+        {
+            throw new BusinessException(SufiFormsErrorCodes.FormDefinitionNotPublished)
+                .WithData("formKey", definition.Key);
+        }
+
+        if (!definition.IsActive)
+        {
+            throw new BusinessException(SufiFormsErrorCodes.FormDefinitionInactive)
                 .WithData("formKey", definition.Key);
         }
 

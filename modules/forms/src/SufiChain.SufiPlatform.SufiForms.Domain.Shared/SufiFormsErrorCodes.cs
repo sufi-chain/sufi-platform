@@ -38,6 +38,7 @@ public static class SufiFormsErrorCodes
     public const string ImportFileNotFound = Namespace + ":ImportFileNotFound";
     public const string ImportFileSizeExceeded = Namespace + ":ImportFileSizeExceeded";
     public const string ExportRowLimitExceeded = Namespace + ":ExportRowLimitExceeded";
+    public const string MaxFormsReached = Namespace + ":MaxFormsReached";
 
     public const string AgentFillDisabled = Namespace + ":AgentFillDisabled";
     public const string AgentFillSessionNotFound = Namespace + ":AgentFillSessionNotFound";

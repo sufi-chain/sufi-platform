@@ -127,6 +127,12 @@ public class FormDataJobAppService : SufiApplicationService, IFormDataJobAppServ
                 .WithData("formKey", formKey);
         }
 
+        if (!definition.IsActive)
+        {
+            throw new BusinessException(SufiFormsErrorCodes.FormDefinitionInactive)
+                .WithData("formKey", formKey);
+        }
+
         if (await JobRepository.HasRunningJobAsync(definition.Id, Enums.FormDataJobType.Import))
         {
             throw new BusinessException(SufiFormsErrorCodes.FormDataJobAlreadyRunning)
@@ -157,6 +163,7 @@ public class FormDataJobAppService : SufiApplicationService, IFormDataJobAppServ
     public virtual async Task<FormDataJobDto> CancelAsync(Guid id)
     {
         var job = await JobRepository.GetAsync(id);
+        await CheckJobPermissionAsync(job);
         job.Cancel();
         await JobRepository.UpdateAsync(job, autoSave: true);
         return MapToDto(job);
@@ -165,6 +172,7 @@ public class FormDataJobAppService : SufiApplicationService, IFormDataJobAppServ
     public virtual async Task<FileContentResultDto> GetResultAsync(Guid id)
     {
         var job = await JobRepository.GetAsync(id);
+        await CheckJobPermissionAsync(job);
         if (!job.ResultFileItemId.HasValue)
         {
             throw new BusinessException(SufiFormsErrorCodes.FormDataJobResultNotFound)
@@ -172,6 +180,14 @@ public class FormDataJobAppService : SufiApplicationService, IFormDataJobAppServ
         }
 
         return await FileItemAppService.GetDownloadContentAsync(job.ResultFileItemId.Value, token: null);
+    }
+
+    protected virtual Task CheckJobPermissionAsync(FormDataJob job)
+    {
+        return AuthorizationService.CheckAsync(
+            job.JobType == FormDataJobType.Import
+                ? SufiFormsPermissions.Records.Import
+                : SufiFormsPermissions.Records.Export);
     }
 
     protected virtual FormDataJobDto MapToDto(FormDataJob job) =>

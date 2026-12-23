@@ -101,7 +101,7 @@ public class FormDefinitionAppService : SufiApplicationService, IFormDefinitionA
         var current = await Repository.GetPagedCountAsync();
         if (current >= limit)
         {
-            throw new BusinessException("SufiForms:MaxFormsReached")
+            throw new BusinessException(SufiFormsErrorCodes.MaxFormsReached)
                 .WithData("Limit", limit);
         }
     }

@@ -7,11 +7,13 @@ using SufiChain.SufiBlazor.Components;
 using SufiChain.SufiBlazor.Components.Overlays;
 using SufiChain.SufiPlatform.Application.Dtos;
 using SufiChain.SufiPlatform.FileManager.FileItems;
+using SufiChain.SufiPlatform.SufiForms;
 using SufiChain.SufiPlatform.SufiForms.Blazor.Components;
 using SufiChain.SufiPlatform.SufiForms.Enums;
 using SufiChain.SufiPlatform.SufiForms.FileStructure;
 using SufiChain.SufiPlatform.SufiForms.Forms;
 using SufiChain.SufiPlatform.SufiForms.Forms.Dtos;
+using SufiChain.SufiPlatform.SufiForms.Integration;
 using SufiChain.SufiPlatform.SufiForms.Jobs;
 using SufiChain.SufiPlatform.SufiForms.Jobs.Dtos;
 using SufiChain.SufiPlatform.SufiForms.Permissions;
@@ -25,7 +27,7 @@ public partial class DynamicFormRecordsPage : SufiFormsComponentBase
 {
     [Parameter] public string? FormKey { get; set; }
 
-    [Inject] protected IFormDefinitionAppService FormDefinitionAppService { get; set; } = default!;
+    [Inject] protected IFormDefinitionIntegrationService FormDefinitionIntegrationService { get; set; } = default!;
     [Inject] protected IPageLayout PageLayout { get; set; } = default!;
     [Inject] protected IFormRecordAppService FormRecordAppService { get; set; } = default!;
     [Inject] protected IFormDataJobAppService FormDataJobAppService { get; set; } = default!;
@@ -112,7 +114,8 @@ public partial class DynamicFormRecordsPage : SufiFormsComponentBase
     }
 
     protected virtual bool CanAcceptNewRecords =>
-        ActiveDefinition?.PublishState == FormPublishState.Published;
+        ActiveDefinition?.PublishState == FormPublishState.Published &&
+        ActiveDefinition.IsActive;
 
     protected virtual string? UnpublishedRecordReason =>
         CanAcceptNewRecords ? null : L["SufiForms:FormDefinitionNotPublished"].Value;
@@ -155,11 +158,7 @@ public partial class DynamicFormRecordsPage : SufiFormsComponentBase
         IsFormsLoading = true;
         try
         {
-            var result = await FormDefinitionAppService.GetListAsync(new GetFormDefinitionsInput
-            {
-                MaxResultCount = 1000
-            });
-            AvailableForms = result.Items.ToList();
+            AvailableForms = await FormDefinitionIntegrationService.GetPublishedListAsync();
         }
         catch (Exception exception)
         {
@@ -204,7 +203,9 @@ public partial class DynamicFormRecordsPage : SufiFormsComponentBase
 
         try
         {
-            ActiveDefinition = await FormDefinitionAppService.GetByKeyAsync(ActiveFormKey);
+            ActiveDefinition = await FormDefinitionIntegrationService.FindByKeyAsync(ActiveFormKey)
+                ?? throw new Volo.Abp.BusinessException(SufiFormsErrorCodes.FormDefinitionNotFound)
+                    .WithData("formKey", ActiveFormKey);
             (PageLayout as IPageTrail).SetEntity(ActiveFormDisplayName);
             DisplayFields = ActiveDefinition.Fields
                 .Where(f => !IsLayoutType(f.FieldType))

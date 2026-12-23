@@ -77,6 +77,12 @@ public class FormRecordManager : DomainService
             throw new BusinessException(SufiFormsErrorCodes.FormDefinitionArchived)
                 .WithData("formKey", definition.Key);
         }
+
+        if (!definition.IsActive)
+        {
+            throw new BusinessException(SufiFormsErrorCodes.FormDefinitionInactive)
+                .WithData("formKey", definition.Key);
+        }
     }
 
     /// <summary>

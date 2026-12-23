@@ -1,4 +1,5 @@
 using SufiChain.SufiPlatform.Application.Services;
+using SufiChain.SufiPlatform.SufiForms.Enums;
 using SufiChain.SufiPlatform.SufiForms.Forms;
 using SufiChain.SufiPlatform.SufiForms.Forms.Dtos;
 using SufiChain.SufiPlatform.SufiForms.Integration;
@@ -18,7 +19,7 @@ public class FormDefinitionIntegrationService : SufiApplicationService, IFormDef
     public virtual async Task<FormDefinitionDto?> FindByKeyAsync(string formKey)
     {
         var entity = await Repository.FindByKeyAsync(formKey, includeDetails: true);
-        if (entity == null)
+        if (entity == null || !entity.IsActive || entity.PublishState != FormPublishState.Published)
         {
             return null;
         }

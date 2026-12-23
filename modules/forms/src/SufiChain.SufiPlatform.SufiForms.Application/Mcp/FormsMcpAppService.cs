@@ -2,11 +2,13 @@ using Microsoft.AspNetCore.Authorization;
 using SufiChain.SufiPlatform.Application.Dtos;
 using SufiChain.SufiPlatform.Application.Services;
 using SufiChain.SufiPlatform.SufiAI;
+using SufiChain.SufiPlatform.SufiForms.Enums;
 using SufiChain.SufiPlatform.SufiForms.Forms;
 using SufiChain.SufiPlatform.SufiForms.Forms.Dtos;
 using SufiChain.SufiPlatform.SufiForms.Permissions;
 using SufiChain.SufiPlatform.SufiForms.Records;
 using SufiChain.SufiPlatform.SufiForms.Records.Dtos;
+using Volo.Abp;
 
 namespace SufiChain.SufiPlatform.SufiForms.Mcp;
 
@@ -19,18 +21,15 @@ namespace SufiChain.SufiPlatform.SufiForms.Mcp;
 public class FormsMcpAppService : SufiApplicationService
 {
     protected IFormDefinitionRepository DefinitionRepository { get; }
-    protected IFormDefinitionAppService DefinitionAppService { get; }
     protected IFormRecordAppService RecordAppService { get; }
     protected FormRecordLookupDisplayResolver LookupDisplayResolver { get; }
 
     public FormsMcpAppService(
         IFormDefinitionRepository definitionRepository,
-        IFormDefinitionAppService definitionAppService,
         IFormRecordAppService recordAppService,
         FormRecordLookupDisplayResolver lookupDisplayResolver)
     {
         DefinitionRepository = definitionRepository;
-        DefinitionAppService = definitionAppService;
         RecordAppService = recordAppService;
         LookupDisplayResolver = lookupDisplayResolver;
         LocalizationResource = typeof(Localization.SufiFormsResource);
@@ -53,7 +52,16 @@ public class FormsMcpAppService : SufiApplicationService
     [Authorize(SufiFormsPermissions.Records.Default)]
     public virtual async Task<FormDefinitionDto> DescribeFormAsync(string formKey)
     {
-        return await DefinitionAppService.GetByKeyAsync(formKey);
+        var definition = await DefinitionRepository.GetByKeyAsync(formKey, includeDetails: true);
+        if (!definition.IsActive || definition.PublishState != FormPublishState.Published)
+        {
+            throw new BusinessException(definition.PublishState == FormPublishState.Archived
+                    ? SufiFormsErrorCodes.FormDefinitionArchived
+                    : SufiFormsErrorCodes.FormDefinitionNotPublished)
+                .WithData("formKey", formKey);
+        }
+
+        return ObjectMapper.Map<FormDefinition, FormDefinitionDto>(definition);
     }
 
     [SufiAiMcpTool(SufiFormsHooshvareKeys.Tools.QueryRecords,
