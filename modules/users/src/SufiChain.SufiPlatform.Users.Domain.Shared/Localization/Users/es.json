@@ -1,0 +1,25 @@
+{
+  "culture": "es",
+  "texts": {
+    "Permission:Users": "Usuarios",
+    "Permission:UserLookup": "Búsqueda de usuarios",
+    "Select": "Seleccionar",
+    "SelectUser": "Seleccionar usuario",
+    "PreviousPage": "Anterior",
+    "NextPage": "Siguiente",
+    "SelectUsers": "Seleccionar usuarios",
+    "ChangeUser": "Cambiar usuario",
+    "ClearUser": "Borrar",
+    "SearchUsers": "Buscar usuarios",
+    "SelectedUser": "Usuario seleccionado",
+    "SelectedUsersCount": "{0} usuario(s) seleccionado(s)",
+    "NoUsersFound": "No se encontraron usuarios",
+    "UserName": "Nombre de usuario",
+    "Email": "Correo electrónico",
+    "PhoneNumber": "Número de teléfono",
+    "Name": "Nombre",
+    "Surname": "Apellido",
+    "DisplayName": "Nombre para mostrar",
+    "IsActive": "Activo"
+  }
+}

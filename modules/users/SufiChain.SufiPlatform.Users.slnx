@@ -1,10 +1,17 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/SufiChain.SufiAbp.Users.Abstractions/SufiChain.SufiAbp.Users.Abstractions.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.Users.Domain.Shared/SufiChain.SufiAbp.Users.Domain.Shared.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.Users.Domain/SufiChain.SufiAbp.Users.Domain.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.Users.EntityFrameworkCore/SufiChain.SufiAbp.Users.EntityFrameworkCore.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.Users.MongoDB/SufiChain.SufiAbp.Users.MongoDB.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.Users/SufiChain.SufiAbp.Users.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Users.Abstractions/SufiChain.SufiPlatform.Users.Abstractions.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Users.Application.Contracts/SufiChain.SufiPlatform.Users.Application.Contracts.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Users.Application/SufiChain.SufiPlatform.Users.Application.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Users.Blazor.Public/SufiChain.SufiPlatform.Users.Blazor.Public.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Users.Domain.Shared/SufiChain.SufiPlatform.Users.Domain.Shared.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Users.Domain/SufiChain.SufiPlatform.Users.Domain.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Users.EntityFrameworkCore/SufiChain.SufiPlatform.Users.EntityFrameworkCore.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Users.MongoDB/SufiChain.SufiPlatform.Users.MongoDB.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Users/SufiChain.SufiPlatform.Users.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="../../test/users/SufiChain.SufiPlatform.Users.Domain.Tests/SufiChain.SufiPlatform.Users.Domain.Tests.csproj" />
+    <Project Path="../../test/users/SufiChain.SufiPlatform.Users.Application.Tests/SufiChain.SufiPlatform.Users.Application.Tests.csproj" />
   </Folder>
 </Solution>

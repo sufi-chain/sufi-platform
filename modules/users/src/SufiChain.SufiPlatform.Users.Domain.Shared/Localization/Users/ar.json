@@ -1,0 +1,25 @@
+{
+  "culture": "ar",
+  "texts": {
+    "Permission:Users": "المستخدمون",
+    "Permission:UserLookup": "البحث عن المستخدمين",
+    "Select": "اختيار",
+    "SelectUser": "اختيار مستخدم",
+    "PreviousPage": "السابق",
+    "NextPage": "التالي",
+    "SelectUsers": "اختيار المستخدمين",
+    "ChangeUser": "تغيير المستخدم",
+    "ClearUser": "مسح",
+    "SearchUsers": "البحث عن المستخدمين",
+    "SelectedUser": "المستخدم المحدد",
+    "SelectedUsersCount": "تم تحديد {0} مستخدم",
+    "NoUsersFound": "لم يتم العثور على مستخدمين",
+    "UserName": "اسم المستخدم",
+    "Email": "البريد الإلكتروني",
+    "PhoneNumber": "رقم الهاتف",
+    "Name": "الاسم",
+    "Surname": "اسم العائلة",
+    "DisplayName": "الاسم المعروض",
+    "IsActive": "نشط"
+  }
+}

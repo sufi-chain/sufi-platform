@@ -169,7 +169,7 @@ public abstract class UserLookupService<TUser, TUserRepository> : IUserLookupSer
             );
 
         return localUsers
-            .Cast<IUserData>()
+            .Select(user => (IUserData)user.ToAbpUserData())
             .ToList();
     }
 

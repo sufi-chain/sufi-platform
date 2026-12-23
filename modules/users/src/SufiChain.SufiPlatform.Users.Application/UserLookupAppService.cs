@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Authorization;
 using SufiChain.SufiPlatform.Application.Dtos;
 using SufiChain.SufiPlatform.Application.Services;
 using SufiChain.SufiPlatform.Users.Permissions;
-using Volo.Abp.Authorization;
 using Volo.Abp.Domain.Entities;
 
 namespace SufiChain.SufiPlatform.Users;
