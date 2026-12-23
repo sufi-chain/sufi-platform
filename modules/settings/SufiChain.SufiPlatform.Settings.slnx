@@ -1,13 +1,13 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/SufiChain.SufiAbp.SettingManagement.Application.Contracts/SufiChain.SufiAbp.SettingManagement.Application.Contracts.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.SettingManagement.Application/SufiChain.SufiAbp.SettingManagement.Application.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.SettingManagement.Blazor/SufiChain.SufiAbp.SettingManagement.Blazor.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.SettingManagement.Domain.Shared/SufiChain.SufiAbp.SettingManagement.Domain.Shared.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.SettingManagement.Domain/SufiChain.SufiAbp.SettingManagement.Domain.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.SettingManagement.EntityFrameworkCore/SufiChain.SufiAbp.SettingManagement.EntityFrameworkCore.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.SettingManagement.HttpApi.Client/SufiChain.SufiAbp.SettingManagement.HttpApi.Client.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.SettingManagement.HttpApi/SufiChain.SufiAbp.SettingManagement.HttpApi.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.SettingManagement.MongoDB/SufiChain.SufiAbp.SettingManagement.MongoDB.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Settings.Application.Contracts/SufiChain.SufiPlatform.Settings.Application.Contracts.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Settings.Application/SufiChain.SufiPlatform.Settings.Application.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Settings.Blazor/SufiChain.SufiPlatform.Settings.Blazor.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Settings.Domain.Shared/SufiChain.SufiPlatform.Settings.Domain.Shared.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Settings.Domain/SufiChain.SufiPlatform.Settings.Domain.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Settings.EntityFrameworkCore/SufiChain.SufiPlatform.Settings.EntityFrameworkCore.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Settings.HttpApi.Client/SufiChain.SufiPlatform.Settings.HttpApi.Client.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Settings.HttpApi/SufiChain.SufiPlatform.Settings.HttpApi.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Settings.MongoDB/SufiChain.SufiPlatform.Settings.MongoDB.csproj" />
   </Folder>
 </Solution>

@@ -1,7 +1,6 @@
 {
   "culture": "fa",
   "texts": {
-    "Menu:Settings": "مدیریت تنظیمات",
     "Menu:Settings": "تنظیمات",
     "Settings": "تنظیمات",
     "Setting": "تنظیم",
@@ -89,6 +88,9 @@
     "Feature:SettingsEnable": "تنظیمات",
     "Feature:SettingsEnableDescription": "این نسخه می‌تواند تنظیمات را مدیریت کند.",
     "Feature:AllowChangingEmailSettings": "تنظیمات ایمیل",
-    "Feature:AllowChangingEmailSettingsDescription": "تغییر تنظیمات ایمیل مجاز است."
+    "Feature:AllowChangingEmailSettingsDescription": "تغییر تنظیمات ایمیل مجاز است.",
+    "Settings:FeatureDisabled": "مدیریت تنظیمات برای این نسخه غیرفعال است.",
+    "Language:NotConfigured": "زبان '{0}' برای این برنامه پیکربندی نشده است.",
+    "SettingValue:OutOfRange": "{0} باید بین {1} و {2} باشد."
   }
 }

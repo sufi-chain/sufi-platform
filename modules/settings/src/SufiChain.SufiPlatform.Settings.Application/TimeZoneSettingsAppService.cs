@@ -1,3 +1,5 @@
+using Volo.Abp;
+
 namespace SufiChain.SufiPlatform.Settings;
 
 [Microsoft.AspNetCore.Authorization.Authorize(SettingsPermissions.TimeZone)]
@@ -14,6 +16,8 @@ public class TimeZoneSettingsAppService : SettingsAppServiceBase, ITimeZoneSetti
 
     public virtual async Task<TimeZoneSettingsDto> GetAsync()
     {
+        await CheckFeatureAsync();
+
         var timezone = CurrentTenant.IsAvailable
             ? await SettingManager.GetOrNullForCurrentTenantAsync(TimingSettingNames.TimeZone)
             : await SettingManager.GetOrNullGlobalAsync(TimingSettingNames.TimeZone);
@@ -24,8 +28,10 @@ public class TimeZoneSettingsAppService : SettingsAppServiceBase, ITimeZoneSetti
         };
     }
 
-    public virtual Task<List<NameValue>> GetTimezonesAsync()
+    public virtual async Task<List<NameValue>> GetTimezonesAsync()
     {
+        await CheckFeatureAsync();
+
         var timezones = TimeZoneInfo.GetSystemTimeZones()
             .OrderBy(x => x.DisplayName)
             .Select(x => new NameValue($"{x.Id} ({GetTimezoneOffset(x.BaseUtcOffset)})", x.Id))
@@ -33,11 +39,13 @@ public class TimeZoneSettingsAppService : SettingsAppServiceBase, ITimeZoneSetti
 
         timezones.Insert(0, new NameValue(L["DefaultTimeZone"], UnspecifiedTimeZone));
 
-        return Task.FromResult(timezones);
+        return timezones;
     }
 
     public virtual async Task UpdateAsync(UpdateTimeZoneSettingsDto input)
     {
+        await CheckFeatureAsync();
+
         var timezone = input.TimeZone;
         if (timezone != null && timezone.Equals(UnspecifiedTimeZone, StringComparison.OrdinalIgnoreCase))
         {
@@ -59,5 +67,14 @@ public class TimeZoneSettingsAppService : SettingsAppServiceBase, ITimeZoneSetti
         return offset < TimeSpan.Zero
             ? "-" + offset.ToString(@"hh\:mm")
             : "+" + offset.ToString(@"hh\:mm");
+    }
+
+    protected virtual async Task CheckFeatureAsync()
+    {
+        if (!await FeatureChecker.IsEnabledAsync(SettingsFeatures.Enable))
+        {
+            throw new BusinessException("Settings:FeatureDisabled")
+                .WithData("FeatureName", SettingsFeatures.Enable);
+        }
     }
 }

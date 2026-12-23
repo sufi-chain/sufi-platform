@@ -1,7 +1,6 @@
 {
   "culture": "en",
   "texts": {
-    "Menu:Settings": "Setting Management",
     "Menu:Settings": "Settings",
     "Settings": "Settings",
     "Setting": "Setting",
@@ -89,7 +88,9 @@
     "Feature:SettingsEnableDescription": "Allow this edition to manage settings.",
     "Feature:AllowChangingEmailSettings": "Email settings",
     "Feature:AllowChangingEmailSettingsDescription": "Allow changing email settings.",
-  
+    "Settings:FeatureDisabled": "Settings management is disabled for this edition.",
+    "Language:NotConfigured": "Language '{0}' is not configured for this application.",
+    "SettingValue:OutOfRange": "{0} must be between {1} and {2}.",
     "Actions": "Actions"
   }
 }

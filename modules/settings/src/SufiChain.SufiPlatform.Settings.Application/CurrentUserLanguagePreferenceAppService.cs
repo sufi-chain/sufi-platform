@@ -28,7 +28,7 @@ public class CurrentUserLanguagePreferenceAppService
         if (!LocalizationOptions.Languages.Any(language =>
                 string.Equals(language.CultureName, cultureName, StringComparison.OrdinalIgnoreCase)))
         {
-            throw new UserFriendlyException($"Language '{cultureName}' is not configured for this application.");
+            throw new UserFriendlyException(L["Language:NotConfigured", cultureName]);
         }
 
         await SettingManager.SetForUserAsync(

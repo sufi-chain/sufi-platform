@@ -38,6 +38,7 @@ public class SufiSettingsDomainSharedModule : AbpModule
         Configure<AbpExceptionLocalizationOptions>(options =>
         {
             options.MapCodeNamespace("SufiChain.SufiPlatform.Settings", typeof(SufiSettingsResource));
+            options.MapCodeNamespace("Settings", typeof(SufiSettingsResource));
         });
     }
 }

@@ -96,7 +96,7 @@ public class EmailSettingsAppService : SettingsAppServiceBase, IEmailSettingsApp
         var smtpHost = await SettingProvider.GetOrNullAsync(SufiComSenderSettingNames.Email.SmtpHost);
         if (string.IsNullOrWhiteSpace(smtpHost))
         {
-            throw new ApplicationException(L["SmtpNotConfigured"]);
+            throw new UserFriendlyException(L["SmtpNotConfigured"]);
         }
 
         try

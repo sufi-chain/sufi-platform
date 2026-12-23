@@ -24,7 +24,7 @@ public class EmailSettingsTenantLockTests
         EmailSettingsHostLock.SessionIsLocked(tenantIsAvailable: true, featureAllowsChanges: true).ShouldBeFalse();
         EmailSettingsHostLock.GroupDisplayKey(tenantIsAvailable: false).ShouldBe("PlatformOutboundEmail");
         EmailSettingsHostLock.GroupDisplayKey(tenantIsAvailable: true).ShouldBe("EmailSettings");
-        EmailSettingsHostLock.SettingsPath.ShouldBe("/panel/admin/settings?group=email");
+        EmailSettingsHostLock.SettingsPath.ShouldBe("/panel/admin/settings?section=email");
     }
 
     [Fact]

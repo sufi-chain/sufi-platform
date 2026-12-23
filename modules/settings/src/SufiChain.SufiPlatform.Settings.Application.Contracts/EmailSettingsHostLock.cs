@@ -8,7 +8,7 @@ public static class EmailSettingsHostLock
 {
     public const string HostGroupKey = "PlatformOutboundEmail";
     public const string TenantGroupKey = "EmailSettings";
-    public const string SettingsPath = "/panel/admin/settings?group=email";
+    public const string SettingsPath = "/panel/admin/settings?section=email";
 
     public static bool SessionIsLocked(bool tenantIsAvailable, bool featureAllowsChanges) =>
         tenantIsAvailable && !featureAllowsChanges;

@@ -10,22 +10,22 @@ namespace SufiChain.SufiPlatform.Settings;
 /// </summary>
 public static class IdentitySettingsRules
 {
-    public static void Validate(IdentitySettingsDto input)
+    public static void Validate(IdentitySettingsDto input, Func<string, int, int, string>? rangeMessage = null)
     {
         var results = new List<ValidationResult>();
-        RequireRange(results, input.PasswordRequiredLength, 6, 128, nameof(input.PasswordRequiredLength));
-        RequireRange(results, input.PasswordRequiredUniqueChars, 1, 128, nameof(input.PasswordRequiredUniqueChars));
-        RequireRange(results, input.PasswordMinimumAgeMinutes, 0, 525600, nameof(input.PasswordMinimumAgeMinutes));
-        RequireRange(results, input.LockoutMaxFailedAccessAttempts, 1, 100, nameof(input.LockoutMaxFailedAccessAttempts));
-        RequireRange(results, input.LockoutDefaultLockoutTimeSpanMinutes, 1, 1440, nameof(input.LockoutDefaultLockoutTimeSpanMinutes));
-        RequireRange(results, input.EmailConfirmationTokenLifespanHours, 1, 168, nameof(input.EmailConfirmationTokenLifespanHours));
-        RequireRange(results, input.PasswordResetTokenLifespanHours, 1, 168, nameof(input.PasswordResetTokenLifespanHours));
-        RequireRange(results, input.OtpTokenLifespanMinutes, 1, 60, nameof(input.OtpTokenLifespanMinutes));
-        RequireRange(results, input.OtpLength, 4, 10, nameof(input.OtpLength));
-        RequireRange(results, input.OtpMaxAttemptsPerCode, 1, 20, nameof(input.OtpMaxAttemptsPerCode));
-        RequireRange(results, input.OtpRateLimitPerIdentifierPerHour, 1, 100, nameof(input.OtpRateLimitPerIdentifierPerHour));
-        RequireRange(results, input.OtpResendCooldownSeconds, 0, 86400, nameof(input.OtpResendCooldownSeconds));
-        RequireRange(results, input.CaptchaChallengeExpirationMinutes, 1, 60, nameof(input.CaptchaChallengeExpirationMinutes));
+        RequireRange(results, input.PasswordRequiredLength, 6, 128, nameof(input.PasswordRequiredLength), rangeMessage);
+        RequireRange(results, input.PasswordRequiredUniqueChars, 1, 128, nameof(input.PasswordRequiredUniqueChars), rangeMessage);
+        RequireRange(results, input.PasswordMinimumAgeMinutes, 0, 525600, nameof(input.PasswordMinimumAgeMinutes), rangeMessage);
+        RequireRange(results, input.LockoutMaxFailedAccessAttempts, 1, 100, nameof(input.LockoutMaxFailedAccessAttempts), rangeMessage);
+        RequireRange(results, input.LockoutDefaultLockoutTimeSpanMinutes, 1, 1440, nameof(input.LockoutDefaultLockoutTimeSpanMinutes), rangeMessage);
+        RequireRange(results, input.EmailConfirmationTokenLifespanHours, 1, 168, nameof(input.EmailConfirmationTokenLifespanHours), rangeMessage);
+        RequireRange(results, input.PasswordResetTokenLifespanHours, 1, 168, nameof(input.PasswordResetTokenLifespanHours), rangeMessage);
+        RequireRange(results, input.OtpTokenLifespanMinutes, 1, 60, nameof(input.OtpTokenLifespanMinutes), rangeMessage);
+        RequireRange(results, input.OtpLength, 4, 10, nameof(input.OtpLength), rangeMessage);
+        RequireRange(results, input.OtpMaxAttemptsPerCode, 1, 20, nameof(input.OtpMaxAttemptsPerCode), rangeMessage);
+        RequireRange(results, input.OtpRateLimitPerIdentifierPerHour, 1, 100, nameof(input.OtpRateLimitPerIdentifierPerHour), rangeMessage);
+        RequireRange(results, input.OtpResendCooldownSeconds, 0, 86400, nameof(input.OtpResendCooldownSeconds), rangeMessage);
+        RequireRange(results, input.CaptchaChallengeExpirationMinutes, 1, 60, nameof(input.CaptchaChallengeExpirationMinutes), rangeMessage);
         if (results.Count > 0)
         {
             throw new AbpValidationException(results);
@@ -66,11 +66,18 @@ public static class IdentitySettingsRules
         }
     }
 
-    private static void RequireRange(List<ValidationResult> results, int value, int min, int max, string member)
+    private static void RequireRange(
+        List<ValidationResult> results,
+        int value,
+        int min,
+        int max,
+        string member,
+        Func<string, int, int, string>? rangeMessage)
     {
         if (value < min || value > max)
         {
-            results.Add(new ValidationResult($"{member} must be between {min} and {max}.", new[] { member }));
+            var message = rangeMessage?.Invoke(member, min, max) ?? $"{member} must be between {min} and {max}.";
+            results.Add(new ValidationResult(message, new[] { member }));
         }
     }
 

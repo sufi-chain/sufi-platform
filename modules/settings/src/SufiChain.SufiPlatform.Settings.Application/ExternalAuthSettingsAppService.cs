@@ -112,7 +112,8 @@ public class ExternalAuthSettingsAppService : SettingsAppServiceBase, IExternalA
     {
         if (!await FeatureChecker.IsEnabledAsync(SettingsFeatures.Enable))
         {
-            throw new BusinessException($"Feature is disabled: {SettingsFeatures.Enable}");
+            throw new BusinessException("Settings:FeatureDisabled")
+                .WithData("FeatureName", SettingsFeatures.Enable);
         }
     }
 }

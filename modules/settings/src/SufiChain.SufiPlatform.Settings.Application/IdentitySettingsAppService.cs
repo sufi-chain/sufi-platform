@@ -123,7 +123,9 @@ public class IdentitySettingsAppService : SettingsAppServiceBase, IIdentitySetti
     public virtual async Task UpdateAsync(UpdateIdentitySettingsDto input)
     {
         await CheckFeatureAsync();
-        IdentitySettingsRules.Validate(input);
+        IdentitySettingsRules.Validate(
+            input,
+            (member, min, max) => L["SettingValue:OutOfRange", member, min, max]);
         IdentitySettingsRules.RequireExternalCaptchaKeys(
             input,
             await GetStringAsync(IdentitySettingNames.Captcha.Turnstile.SecretKey),
@@ -311,7 +313,8 @@ public class IdentitySettingsAppService : SettingsAppServiceBase, IIdentitySetti
     {
         if (!await FeatureChecker.IsEnabledAsync(SettingsFeatures.Enable))
         {
-            throw new BusinessException($"Feature is disabled: {SettingsFeatures.Enable}");
+            throw new BusinessException("Settings:FeatureDisabled")
+                .WithData("FeatureName", SettingsFeatures.Enable);
         }
     }
 }

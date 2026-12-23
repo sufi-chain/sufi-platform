@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
+using SufiChain.SufiPlatform.Settings.Localization;
 
 namespace SufiChain.SufiPlatform.Settings.Blazor.Settings;
 
@@ -62,7 +64,7 @@ public static class SettingsGroupCatalog
             var remaining = budget - elapsed;
             if (remaining <= TimeSpan.Zero)
             {
-                return Unavailable(contributor, index, logger, started, budget, null);
+                return Unavailable(contributor, index, logger, started, budget, null, serviceProvider);
             }
 
             await contributor.ConfigureAsync(context).WaitAsync(remaining);
@@ -71,7 +73,7 @@ public static class SettingsGroupCatalog
         }
         catch (Exception exception)
         {
-            return Unavailable(contributor, index, logger, started, budget, exception);
+            return Unavailable(contributor, index, logger, started, budget, exception, serviceProvider);
         }
     }
 
@@ -93,7 +95,8 @@ public static class SettingsGroupCatalog
         ILogger? logger,
         long started,
         TimeSpan budget,
-        Exception? exception)
+        Exception? exception,
+        IServiceProvider serviceProvider)
     {
         var elapsed = Stopwatch.GetElapsedTime(started);
         logger?.LogWarning(
@@ -102,12 +105,20 @@ public static class SettingsGroupCatalog
             contributor.GetType().Name,
             elapsed.TotalMilliseconds,
             budget.TotalMilliseconds);
+        var localizer = serviceProvider.GetService(typeof(IStringLocalizer<SufiSettingsResource>))
+            as IStringLocalizer<SufiSettingsResource>;
+        var displayName = localizer?["SectionUnavailable"].Value;
+        if (string.IsNullOrWhiteSpace(displayName) || displayName == "SectionUnavailable")
+        {
+            displayName = contributor.GetType().Name;
+        }
+
         return
         [
             new SettingComponentGroup
             {
                 Id = "unavailable-" + index + "-" + contributor.GetType().Name,
-                DisplayName = contributor.GetType().Name,
+                DisplayName = displayName,
                 Icon = "alert-circle",
                 Unavailable = true,
                 ReadOnly = true,

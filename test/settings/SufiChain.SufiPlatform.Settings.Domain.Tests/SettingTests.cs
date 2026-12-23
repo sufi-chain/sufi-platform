@@ -11,6 +11,7 @@ public class SettingTests
         var setting = new Setting(Guid.NewGuid(), "Sufi.Theme", "dark", "T", null);
         setting.Name.ShouldBe("Sufi.Theme");
         setting.Value.ShouldBe("dark");
+        setting.ToString().ShouldNotContain("dark");
     }
 
     [Fact]

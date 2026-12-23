@@ -5,7 +5,7 @@ namespace SufiChain.SufiPlatform.Settings.Blazor;
 
 /// <summary>
 /// Base class for Blazor components in the Setting Management module.
-/// Provides module localization via SettingsResource.
+/// Provides module localization via SufiSettingsResource.
 /// </summary>
 public abstract class SettingsComponentBase : SufiComponentBase
 {

@@ -1,7 +1,6 @@
 {
   "culture": "ar",
   "texts": {
-    "Menu:Settings": "إدارة الإعدادات",
     "Menu:Settings": "الإعدادات",
     "Settings": "الإعدادات",
     "Setting": "إعداد",
@@ -89,6 +88,9 @@
     "Feature:SettingsEnable": "الإعدادات",
     "Feature:SettingsEnableDescription": "تسمح هذه النسخة بإدارة الإعدادات.",
     "Feature:AllowChangingEmailSettings": "إعدادات البريد",
-    "Feature:AllowChangingEmailSettingsDescription": "السماح بتغيير إعدادات البريد."
+    "Feature:AllowChangingEmailSettingsDescription": "السماح بتغيير إعدادات البريد.",
+    "Settings:FeatureDisabled": "إدارة الإعدادات معطّلة لهذه النسخة.",
+    "Language:NotConfigured": "اللغة '{0}' غير مهيأة لهذا التطبيق.",
+    "SettingValue:OutOfRange": "يجب أن تكون {0} بين {1} و {2}."
   }
 }

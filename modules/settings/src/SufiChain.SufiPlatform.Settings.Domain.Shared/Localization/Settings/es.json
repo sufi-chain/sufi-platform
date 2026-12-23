@@ -1,7 +1,6 @@
 {
   "culture": "es",
   "texts": {
-    "Menu:Settings": "Gestión de configuración",
     "Menu:Settings": "Configuración",
     "Settings": "Configuración",
     "Setting": "Configuración",
@@ -89,7 +88,9 @@
     "Feature:SettingsEnableDescription": "Esta edición puede administrar los ajustes.",
     "Feature:AllowChangingEmailSettings": "Ajustes de correo",
     "Feature:AllowChangingEmailSettingsDescription": "Permite cambiar los ajustes de correo.",
-  
+    "Settings:FeatureDisabled": "La gestión de ajustes está deshabilitada en esta edición.",
+    "Language:NotConfigured": "El idioma '{0}' no está configurado para esta aplicación.",
+    "SettingValue:OutOfRange": "{0} debe estar entre {1} y {2}.",
     "Actions": "Acciones"
   }
 }

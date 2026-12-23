@@ -43,6 +43,6 @@ public class Setting : Entity<Guid>, IAggregateRoot<Guid>
 
     public override string ToString()
     {
-        return $"{base.ToString()}, Name = {Name}, Value = {Value}, ProviderName = {ProviderName}, ProviderKey = {ProviderKey}";
+        return $"{base.ToString()}, Name = {Name}, ProviderName = {ProviderName}, ProviderKey = {ProviderKey}";
     }
 }
