@@ -105,7 +105,7 @@ public class FileShareLinkService : ITransientDependency
             : _encryptionOptions.DefaultPassPhrase;
         if (string.IsNullOrWhiteSpace(secret))
         {
-            throw new UserFriendlyException("Quick Share is not configured.");
+            throw new BusinessException(FileManagerErrorCodes.QuickShareNotConfigured);
         }
 
         return secret.Trim();

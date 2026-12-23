@@ -62,13 +62,12 @@ public class FileStorageIntegrationService : SufiApplicationService, IFileStorag
         var result = await BlobAccessService.GetContentForIntegrationAsync(id);
         if (result.IsForbidden)
         {
-            throw new Volo.Abp.Authorization.AbpAuthorizationException(
-                $"Access to file '{id}' is forbidden.");
+            throw new Volo.Abp.Authorization.AbpAuthorizationException();
         }
 
         if (result.Content == null)
         {
-            throw new Volo.Abp.BusinessException("SufiFileManager:FileContentNotFound")
+            throw new Volo.Abp.BusinessException(FileManagerErrorCodes.FileContentNotFound)
                 .WithData("FileId", id);
         }
 

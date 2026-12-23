@@ -640,7 +640,6 @@
     "Images": "Imágenes",
     "Videos": "Vídeos",
     "Permission:FileManagerArchivingSettings": "Ajustes de archivado de archivos",
-  
     "AIProcessedAudio": "Este archivo de audio fue procesado por AI Infrastructure",
     "AIProcessedImage": "Esta imagen fue procesada por AI Infrastructure",
     "Demo:FileManagerMarkdownEditorToolbarHint": "Utilice los botones de la barra de herramientas de carpeta y clip para insertar imágenes o adjuntar archivos desde la galería de archivos. FileGalleryHost debe estar en la página y SufiFileManagerMarkdownEditorModule debe estar registrado.",
@@ -650,6 +649,29 @@
     "RevokeShareLinks": "Revocar enlaces",
     "ShareLinksRevoked": "Todos los enlaces para compartir de este archivo fueron revocados.",
     "StorageConnectionFailed": "La prueba de conexión de almacenamiento falló.",
-    "ViewSource": "Ver código fuente"
+    "ViewSource": "Ver código fuente",
+    "SufiChain.SufiPlatform.FileManager:010011": "No se encontró la carpeta de destino.",
+    "SufiChain.SufiPlatform.FileManager:020008": "El nombre de archivo no está permitido.",
+    "SufiChain.SufiPlatform.FileManager:020009": "La extensión de archivo '{Extension}' no está permitida.",
+    "SufiChain.SufiPlatform.FileManager:020012": "No se encontró el contenido del archivo.",
+    "SufiChain.SufiPlatform.FileManager:020013": "No se encontró el blob del archivo.",
+    "SufiChain.SufiPlatform.FileManager:020014": "Quick Share no está configurado.",
+    "SufiChain.SufiPlatform.FileManager:020015": "El contenido del archivo es obligatorio.",
+    "SufiChain.SufiPlatform.FileManager:020016": "El id de origen del cuerpo debe coincidir con la ruta.",
+    "SufiChain.SufiPlatform.FileManager:020017": "La característica está deshabilitada: {FeatureName}",
+    "SufiChain.SufiPlatform.FileManager:040005": "La clave de estructura es obligatoria.",
+    "SufiChain.SufiPlatform.FileManager:040006": "La clave de estructura de destino es obligatoria.",
+    "SufiChain.SufiPlatform.FileManager:060002": "No se seleccionaron archivos para descargar.",
+    "ShareLinkExpired": "Este enlace ha caducado o fue revocado.",
+    "ShareLinkInvalid": "Este enlace no es válido.",
+    "UploadRequiresPost": "La carga de archivos requiere POST multipart/form-data.",
+    "ClipboardEmpty": "El portapapeles está vacío.",
+    "StorageConnectionSuccessful": "Conexión correcta.",
+    "StoragePathAccessible": "La ruta es accesible y se puede escribir.",
+    "StorageConnectionStringRequired": "La cadena de conexión es obligatoria.",
+    "StorageBasePathRequired": "La ruta base es obligatoria.",
+    "StorageMinioCredentialsRequired": "Se requieren Endpoint, AccessKey y SecretKey.",
+    "StorageS3CredentialsRequired": "Se requieren AccessKeyId y SecretAccessKey.",
+    "StorageUnknownProvider": "Proveedor de almacenamiento desconocido."
   }
 }

@@ -69,8 +69,7 @@ public class FolderAppService : SufiApplicationService, IFolderAppService
         {
             if (CurrentTenant.Id.HasValue)
             {
-                throw new AbpAuthorizationException(
-                    "Not allowed to view another tenant's folder tree.");
+                throw new AbpAuthorizationException();
             }
             effectiveTenantId = tenantId;
         }
@@ -618,7 +617,7 @@ public class FolderAppService : SufiApplicationService, IFolderAppService
 
         if (folder.Type != FolderType.Custom)
         {
-            throw new UserFriendlyException("Cannot rename system folders.");
+            throw new BusinessException(FileManagerErrorCodes.CannotRenameSystemFolders);
         }
 
         var oldPath = folder.Path;
@@ -631,7 +630,8 @@ public class FolderAppService : SufiApplicationService, IFolderAppService
         // Check if new path already exists
         if (oldPath != newPath && await _folderRepository.PathExistsAsync(newPath, CurrentTenant.Id))
         {
-            throw new UserFriendlyException($"A folder with the name '{newName}' already exists in this location.");
+            throw new BusinessException(FileManagerErrorCodes.FolderNameAlreadyExists)
+                .WithData("Name", newName);
         }
 
         folder.Rename(newName, newPath);
@@ -665,7 +665,7 @@ public class FolderAppService : SufiApplicationService, IFolderAppService
 
         if ((hasChildren || hasFiles) && !recursive)
         {
-            throw new UserFriendlyException("Folder is not empty. Use recursive delete to remove folder and all contents.");
+            throw new BusinessException(FileManagerErrorCodes.FolderNotEmpty);
         }
 
         if (recursive)
@@ -692,7 +692,7 @@ public class FolderAppService : SufiApplicationService, IFolderAppService
 
         if (folder.Type != FolderType.Custom)
         {
-            throw new UserFriendlyException("Cannot move system folders.");
+            throw new BusinessException(FileManagerErrorCodes.CannotMoveSystemFolders);
         }
 
         Guid? newParentId = input.NewParentId;
@@ -703,13 +703,13 @@ public class FolderAppService : SufiApplicationService, IFolderAppService
             // Check for circular reference
             if (newParentId.Value == id)
             {
-                throw new UserFriendlyException("Cannot move a folder into itself.");
+                throw new BusinessException(FileManagerErrorCodes.CannotMoveFolderIntoItself);
             }
 
             var descendants = await _folderRepository.GetDescendantsAsync(id);
             if (descendants.Any(d => d.Id == newParentId.Value))
             {
-                throw new UserFriendlyException("Cannot move a folder into one of its descendants.");
+                throw new BusinessException(FileManagerErrorCodes.CannotMoveFolderIntoDescendant);
             }
 
             var newParent = await _folderRepository.GetAsync(newParentId.Value);
@@ -736,7 +736,8 @@ public class FolderAppService : SufiApplicationService, IFolderAppService
         // Check if target path already exists
         if (folder.Path != newPath && await _folderRepository.PathExistsAsync(newPath, CurrentTenant.Id))
         {
-            throw new UserFriendlyException($"A folder with this name already exists in the target location.");
+            throw new BusinessException(FileManagerErrorCodes.FolderNameAlreadyExists)
+                .WithData("Name", folder.Name);
         }
 
         var oldPath = folder.Path;
@@ -808,7 +809,7 @@ public class FolderAppService : SufiApplicationService, IFolderAppService
    public async Task SetPermissionsAsync(Guid folderId, SetFolderPermissionsInput input)
    {
        var folder = await _folderRepository.GetWithPermissionsAsync(folderId)
-           ?? throw new UserFriendlyException("Folder not found.");
+           ?? throw new BusinessException(FileManagerErrorCodes.FolderNotFound);
 
         var requested = input.Permissions ?? new List<FolderPermissionDto>();
         await EnsureGrantPrincipalsExistAsync(requested);
@@ -835,7 +836,7 @@ public class FolderAppService : SufiApplicationService, IFolderAppService
         var folders = await _folderRepository.GetFolderTreeAsync(CurrentTenant.Id, includeShared: true);
         var folder = folders.FirstOrDefault(candidate => candidate.Id == folderId)
             ?? await _folderRepository.GetWithPermissionsAsync(folderId)
-            ?? throw new UserFriendlyException("Folder not found.");
+            ?? throw new BusinessException(FileManagerErrorCodes.FolderNotFound);
         if (folder.Permissions == null || folder.Permissions.Count == 0)
         {
             var withPermissions = await _folderRepository.GetWithPermissionsAsync(folderId);
@@ -931,7 +932,7 @@ public class FolderAppService : SufiApplicationService, IFolderAppService
 
         if (folder.Type != FolderType.Custom)
         {
-            throw new UserFriendlyException("Cannot share system folders.");
+            throw new BusinessException(FileManagerErrorCodes.CannotShareSystemFolders);
         }
 
         folder.ShareWith(input.TenantIds);

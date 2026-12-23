@@ -26,13 +26,14 @@ public class FileManagerJsInterop : IAsyncDisposable
 
     /// <summary>
     /// Gets the origin (scheme + host + port) for the file-items HTTP API, or empty string for same-origin.
-    /// Uses RemoteServices:FileManager:BaseUrl or RemoteServices:Default:BaseUrl from configuration.
+    /// Uses RemoteServices:SufiFileManager:BaseUrl, then RemoteServices:FileManager:BaseUrl, then RemoteServices:Default:BaseUrl from configuration.
     /// The file-items path is never appended here; JS builds the full upload URL once from this origin
     /// plus a single path constant, so the path cannot be duplicated.
     /// </summary>
     public string GetFileItemsApiBaseUrl()
     {
-        var baseUrl = (_configuration["RemoteServices:FileManager:BaseUrl"]
+        var baseUrl = (_configuration["RemoteServices:SufiFileManager:BaseUrl"]
+                      ?? _configuration["RemoteServices:FileManager:BaseUrl"]
                       ?? _configuration["RemoteServices:Default:BaseUrl"]
                       ?? "").Trim().TrimEnd('/');
         if (string.IsNullOrEmpty(baseUrl))

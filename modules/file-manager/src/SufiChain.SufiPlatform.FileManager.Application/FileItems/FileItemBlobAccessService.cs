@@ -101,7 +101,7 @@ public class FileItemBlobAccessService
     {
         if (string.IsNullOrEmpty(fileItem.ThumbnailBlobName))
         {
-            throw new UserFriendlyException("Thumbnail not available for this file item");
+            throw new BusinessException(FileManagerErrorCodes.ThumbnailNotAvailable);
         }
 
         if (!fileItem.StorageProvider.HasValue

@@ -157,7 +157,7 @@ public partial class QuickImageUploader : FileManagerComponentBase, IDisposable
         if (_disposed || fileInfos == null) return;
 
         _errorMessage = null;
-        if (fileInfos.Length == 0) throw new InvalidOperationException("No files selected");
+        if (fileInfos.Length == 0) throw new InvalidOperationException(L["SufiChain.SufiPlatform.FileManager:020001"].Value);
         if (fileInfos.Length > 1)
         {
             _errorMessage = L["OnlySingleImageAllowed"].Value;

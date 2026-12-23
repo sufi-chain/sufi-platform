@@ -88,7 +88,7 @@ public class FileManagerAppService : SufiApplicationService, IFileManagerAppServ
             Success = true,
             FileCount = input.FileIds.Count,
             FolderCount = input.FolderIds.Count,
-            Message = $"Cut {input.FileIds.Count} files and {input.FolderIds.Count} folders"
+            Message = L["ItemsCutToClipboard"]
         };
     }
 
@@ -117,7 +117,7 @@ public class FileManagerAppService : SufiApplicationService, IFileManagerAppServ
             Success = true,
             FileCount = input.FileIds.Count,
             FolderCount = input.FolderIds.Count,
-            Message = $"Copied {input.FileIds.Count} files and {input.FolderIds.Count} folders"
+            Message = L["ItemsCopiedToClipboard"]
         };
     }
 
@@ -131,7 +131,7 @@ public class FileManagerAppService : SufiApplicationService, IFileManagerAppServ
             return new PasteResultDto
             {
                 Success = false,
-                Errors = new List<string> { "Clipboard is empty" }
+                Errors = new List<string> { L["ClipboardEmpty"] }
             };
         }
 
@@ -700,7 +700,7 @@ public class FileManagerAppService : SufiApplicationService, IFileManagerAppServ
         await using (var stream = await sourceBlobContainer.GetOrNullAsync(sourceFile.BlobName))
         {
             if (stream == null)
-                throw new Volo.Abp.UserFriendlyException("Source file blob not found");
+                throw new BusinessException(FileManagerErrorCodes.FileBlobNotFound);
             using var ms = new MemoryStream();
             await stream.CopyToAsync(ms);
             blobData = ms.ToArray();
@@ -749,7 +749,7 @@ public class FileManagerAppService : SufiApplicationService, IFileManagerAppServ
 
         if (folder.Type != FolderType.Custom)
         {
-            throw new UserFriendlyException("Cannot move system folders.");
+            throw new BusinessException(FileManagerErrorCodes.CannotMoveSystemFolders);
         }
 
         // Check for circular reference
@@ -757,13 +757,13 @@ public class FileManagerAppService : SufiApplicationService, IFileManagerAppServ
         {
             if (targetParentId.Value == folderId)
             {
-                throw new UserFriendlyException("Cannot move a folder into itself.");
+                throw new BusinessException(FileManagerErrorCodes.CannotMoveFolderIntoItself);
             }
 
             var descendants = await _folderRepository.GetDescendantsAsync(folderId);
             if (descendants.Any(d => d.Id == targetParentId.Value))
             {
-                throw new UserFriendlyException("Cannot move a folder into one of its descendants.");
+                throw new BusinessException(FileManagerErrorCodes.CannotMoveFolderIntoDescendant);
             }
         }
 

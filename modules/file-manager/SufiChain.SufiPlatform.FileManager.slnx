@@ -3,25 +3,26 @@
     <Project Path="../../../independent-projects/sufi-blazor/src/SufiChain.SufiBlazor/SufiChain.SufiBlazor.csproj" />
   </Folder>
   <Folder Name="/src/">
-    <Project Path="src/SufiChain.SufiAbp.FileManager.Application.Contracts/SufiChain.SufiAbp.FileManager.Application.Contracts.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.FileManager.Application/SufiChain.SufiAbp.FileManager.Application.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.FileManager.Blazor.Public/SufiChain.SufiAbp.FileManager.Blazor.Public.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.FileManager.Blazor.Server/SufiChain.SufiAbp.FileManager.Blazor.Server.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.FileManager.Blazor.WebAssembly/SufiChain.SufiAbp.FileManager.Blazor.WebAssembly.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.FileManager.Blazor/SufiChain.SufiAbp.FileManager.Blazor.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.FileManager.Demo/SufiChain.SufiAbp.FileManager.Demo.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.FileManager.Domain.Shared/SufiChain.SufiAbp.FileManager.Domain.Shared.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.FileManager.Domain/SufiChain.SufiAbp.FileManager.Domain.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.FileManager.EntityFrameworkCore/SufiChain.SufiAbp.FileManager.EntityFrameworkCore.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.FileManager.HttpApi.Client/SufiChain.SufiAbp.FileManager.HttpApi.Client.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.FileManager.HttpApi/SufiChain.SufiAbp.FileManager.HttpApi.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.FileManager.MongoDB/SufiChain.SufiAbp.FileManager.MongoDB.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.FileManager.Application.Contracts/SufiChain.SufiPlatform.FileManager.Application.Contracts.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.FileManager.Application/SufiChain.SufiPlatform.FileManager.Application.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.FileManager.Blazor.Public/SufiChain.SufiPlatform.FileManager.Blazor.Public.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.FileManager.Blazor.Server/SufiChain.SufiPlatform.FileManager.Blazor.Server.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.FileManager.Blazor.WebAssembly/SufiChain.SufiPlatform.FileManager.Blazor.WebAssembly.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.FileManager.Blazor/SufiChain.SufiPlatform.FileManager.Blazor.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.FileManager.Demo/SufiChain.SufiPlatform.FileManager.Demo.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.FileManager.Domain.Shared/SufiChain.SufiPlatform.FileManager.Domain.Shared.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.FileManager.Domain/SufiChain.SufiPlatform.FileManager.Domain.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.FileManager.EntityFrameworkCore/SufiChain.SufiPlatform.FileManager.EntityFrameworkCore.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.FileManager.HttpApi.Client/SufiChain.SufiPlatform.FileManager.HttpApi.Client.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.FileManager.HttpApi/SufiChain.SufiPlatform.FileManager.HttpApi.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.FileManager.MongoDB/SufiChain.SufiPlatform.FileManager.MongoDB.csproj" />
   </Folder>
   <Folder Name="/test/">
-    <Project Path="test/SufiChain.SufiAbp.FileManager.Application.Tests/SufiChain.SufiAbp.FileManager.Application.Tests.csproj" />
-    <Project Path="test/SufiChain.SufiAbp.FileManager.Domain.Tests/SufiChain.SufiAbp.FileManager.Domain.Tests.csproj" />
-    <Project Path="test/SufiChain.SufiAbp.FileManager.EntityFrameworkCore.Tests/SufiChain.SufiAbp.FileManager.EntityFrameworkCore.Tests.csproj" />
-    <Project Path="test/SufiChain.SufiAbp.FileManager.TestBase/SufiChain.SufiAbp.FileManager.TestBase.csproj" />
+    <Project Path="../../test/file-manager/SufiChain.SufiPlatform.FileManager.Application.Tests/SufiChain.SufiPlatform.FileManager.Application.Tests.csproj" />
+    <Project Path="../../test/file-manager/SufiChain.SufiPlatform.FileManager.Blazor.Tests/SufiChain.SufiPlatform.FileManager.Blazor.Tests.csproj" />
+    <Project Path="../../test/file-manager/SufiChain.SufiPlatform.FileManager.Domain.Tests/SufiChain.SufiPlatform.FileManager.Domain.Tests.csproj" />
+    <Project Path="../../test/file-manager/SufiChain.SufiPlatform.FileManager.EntityFrameworkCore.Tests/SufiChain.SufiPlatform.FileManager.EntityFrameworkCore.Tests.csproj" />
+    <Project Path="../../test/file-manager/SufiChain.SufiPlatform.FileManager.TestBase/SufiChain.SufiPlatform.FileManager.TestBase.csproj" />
   </Folder>
-  <Project Path="../../framework/SufiChain.SufiAbp.BlobStoring.S3Provider/SufiChain.SufiAbp.BlobStoring.S3Provider.csproj" />
+  <Project Path="../../framework/SufiChain.SufiPlatform.BlobStoring.S3Provider/SufiChain.SufiPlatform.BlobStoring.S3Provider.csproj" />
 </Solution>

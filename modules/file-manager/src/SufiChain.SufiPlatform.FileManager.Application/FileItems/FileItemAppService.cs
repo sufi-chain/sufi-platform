@@ -122,6 +122,10 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
         {
             return new UploadValidationResult { IsValid = false, ErrorMessage = ex.Message };
         }
+        catch (BusinessException ex)
+        {
+            return new UploadValidationResult { IsValid = false, ErrorMessage = ex.Code ?? ex.Message };
+        }
 
         var allowedMimeTypes = (structure.AllowedMimeTypes ?? "")
             .Split(',', StringSplitOptions.RemoveEmptyEntries)
@@ -225,7 +229,7 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
 
         if (current == null)
         {
-            throw new AbpAuthorizationException("Target folder was not found.");
+            throw new BusinessException(FileManagerErrorCodes.TargetFolderNotFound);
         }
 
         return current;
@@ -305,7 +309,7 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
             var folder = await _folderRepository.GetWithPermissionsAsync(folderId.Value);
             if (folder == null)
             {
-                throw new AbpAuthorizationException("Target folder was not found.");
+                throw new BusinessException(FileManagerErrorCodes.TargetFolderNotFound);
             }
 
             if (IsStructureOwnedFolder(folder, structureKey))
@@ -457,7 +461,7 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
         // Validate data before saving
         if (dataToStore == null || dataToStore.Length == 0)
         {
-            throw new UserFriendlyException("Failed to process file - no data to store");
+            throw new BusinessException(FileManagerErrorCodes.FailedToProcessFile);
         }
 
         return await _storageQuotaGuard.ExecuteAsync(fileItem.Size, async () =>
@@ -520,6 +524,7 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
 
     private async Task<FileItemDto> UploadStreamCoreAsync(UploadFileStreamInput input)
     {
+        EnsureSafeUploadFileName(input.FileName);
         var folderId = await ResolveFolderIdAsync(input.FolderId, input.FolderPath, input.StructureKey);
         await EnsureCanUploadAsync(folderId, input.StructureKey);
         folderId = await ResolveFolderIdAfterAuthorizationAsync(folderId, input.StructureKey);
@@ -528,7 +533,8 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
         var maxFileSizeBytes = (long)_options.MaxUploadFileSizeMB * 1024 * 1024;
         if (input.ContentLength > maxFileSizeBytes)
         {
-            throw new UserFriendlyException($"File size exceeds maximum allowed size of {_options.MaxUploadFileSizeMB}MB");
+            throw new BusinessException(FileManagerErrorCodes.FileSizeExceedsLimit)
+                .WithData("MaxFileSizeMB", _options.MaxUploadFileSizeMB);
         }
 
         // Validate against structure if provided
@@ -540,7 +546,8 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
             // Validate file size against structure
             if (input.ContentLength > structure.MaxFileSize)
             {
-                throw new UserFriendlyException($"File size exceeds maximum allowed size of {structure.MaxFileSize / (1024 * 1024)}MB");
+                throw new BusinessException(FileManagerErrorCodes.FileSizeExceedsLimit)
+                    .WithData("MaxFileSizeMB", structure.MaxFileSize / (1024 * 1024));
             }
             
             // Validate mime type and extension (without needing content)
@@ -995,7 +1002,7 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
             await using (var stream = await blobContainer.GetOrNullAsync(originalBlobName))
             {
                 if (stream == null)
-                    throw new UserFriendlyException("File blob not found");
+                    throw new BusinessException(FileManagerErrorCodes.FileBlobNotFound);
                 using var ms = new MemoryStream();
                 await stream.CopyToAsync(ms);
                 blobData = ms.ToArray();
@@ -1234,7 +1241,8 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
         var structure = await _fileStructureRepository.FindByKeyAsync(key);
         if (structure == null)
         {
-            throw new UserFriendlyException($"File structure '{key}' not found");
+            throw new BusinessException(FileManagerErrorCodes.FileStructureNotFound)
+                .WithData("Key", key);
         }
 
         return structure;
@@ -1287,7 +1295,11 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
         var check = CheckUploadFileName(fileName);
         if (!check.IsValid)
         {
-            throw new UserFriendlyException(check.ErrorMessage);
+            throw new BusinessException(
+                check.ErrorKey == "FileExtensionBlocked"
+                    ? FileManagerErrorCodes.BlockedFileExtension
+                    : FileManagerErrorCodes.UnsafeFileName)
+                .WithData("Extension", Path.GetExtension(fileName));
         }
     }
 
@@ -1303,7 +1315,8 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
 
         if (allowedMimeTypes.Any() && !allowedMimeTypes.Contains(mimeType.ToLowerInvariant()))
         {
-            throw new UserFriendlyException($"File type '{mimeType}' is not allowed");
+            throw new BusinessException(FileManagerErrorCodes.FileTypeNotAllowed)
+                .WithData("MimeType", mimeType);
         }
 
         // Validate extension - normalize both to lowercase without dots
@@ -1316,7 +1329,9 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
 
         if (allowedExtensions.Any() && !allowedExtensions.Contains(extension))
         {
-            throw new UserFriendlyException($"File extension '.{extension}' is not allowed. Allowed types: {structure.AllowedExtensions}");
+            throw new BusinessException(FileManagerErrorCodes.FileExtensionNotAllowed)
+                .WithData("Extension", extension)
+                .WithData("AllowedExtensions", structure.AllowedExtensions ?? string.Empty);
         }
     }
 
@@ -1326,7 +1341,8 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
         // Validate file size
         if (content.Length > structure.MaxFileSize)
         {
-            throw new UserFriendlyException($"File size exceeds maximum allowed size of {structure.MaxFileSize / (1024 * 1024)}MB");
+            throw new BusinessException(FileManagerErrorCodes.FileSizeExceedsLimit)
+                .WithData("MaxFileSizeMB", structure.MaxFileSize / (1024 * 1024));
         }
 
         // Validate mime type - normalize to lowercase
@@ -1338,7 +1354,8 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
 
         if (allowedMimeTypes.Any() && !allowedMimeTypes.Contains(mimeType.ToLowerInvariant()))
         {
-            throw new UserFriendlyException($"File type '{mimeType}' is not allowed");
+            throw new BusinessException(FileManagerErrorCodes.FileTypeNotAllowed)
+                .WithData("MimeType", mimeType);
         }
 
         // Validate extension - normalize both to lowercase without dots
@@ -1351,7 +1368,9 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
 
         if (allowedExtensions.Any() && !allowedExtensions.Contains(extension))
         {
-            throw new UserFriendlyException($"File extension '.{extension}' is not allowed. Allowed types: {structure.AllowedExtensions}");
+            throw new BusinessException(FileManagerErrorCodes.FileExtensionNotAllowed)
+                .WithData("Extension", extension)
+                .WithData("AllowedExtensions", structure.AllowedExtensions ?? string.Empty);
         }
 
         // Validate image dimensions if applicable (raster formats ImageSharp can decode)
@@ -1362,22 +1381,26 @@ public partial class FileItemAppService : SufiApplicationService, IFileItemAppSe
 
             if (structure.MinImageWidth.HasValue && width < structure.MinImageWidth.Value)
             {
-                throw new UserFriendlyException($"Image width must be at least {structure.MinImageWidth}px");
+                throw new BusinessException(FileManagerErrorCodes.ImageWidthTooSmall)
+                    .WithData("MinWidth", structure.MinImageWidth.Value);
             }
 
             if (structure.MinImageHeight.HasValue && height < structure.MinImageHeight.Value)
             {
-                throw new UserFriendlyException($"Image height must be at least {structure.MinImageHeight}px");
+                throw new BusinessException(FileManagerErrorCodes.ImageHeightTooSmall)
+                    .WithData("MinHeight", structure.MinImageHeight.Value);
             }
 
             if (structure.MaxImageWidth.HasValue && width > structure.MaxImageWidth.Value)
             {
-                throw new UserFriendlyException($"Image width must not exceed {structure.MaxImageWidth}px");
+                throw new BusinessException(FileManagerErrorCodes.ImageWidthTooLarge)
+                    .WithData("MaxWidth", structure.MaxImageWidth.Value);
             }
 
             if (structure.MaxImageHeight.HasValue && height > structure.MaxImageHeight.Value)
             {
-                throw new UserFriendlyException($"Image height must not exceed {structure.MaxImageHeight}px");
+                throw new BusinessException(FileManagerErrorCodes.ImageHeightTooLarge)
+                    .WithData("MaxHeight", structure.MaxImageHeight.Value);
             }
         }
     }

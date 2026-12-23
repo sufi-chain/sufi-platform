@@ -629,7 +629,6 @@
     "Images": "تصاویر",
     "Videos": "ویدیوها",
     "Permission:FileManagerArchivingSettings": "تنظیمات بایگانی پرونده",
-  
     "AIProcessedAudio": "این فایل صوتی توسط AI Infrastructure پردازش شده است",
     "AIProcessedImage": "این تصویر توسط AI Infrastructure پردازش شده است",
     "Demo:FileBrowserBasic": "SpFileBrowser",
@@ -650,6 +649,29 @@
     "MigrateStructureFiles": "انتقال فایل ها به ارائه دهنده فعلی",
     "MigrateStructureFilesResult": "{0} منتقل شد، {1} رد شد، {2} ناموفق بود.",
     "Temporary": "موقت",
-    "ViewSource": "مشاهده منبع"
+    "ViewSource": "مشاهده منبع",
+    "SufiChain.SufiPlatform.FileManager:010011": "پوشه مقصد پیدا نشد.",
+    "SufiChain.SufiPlatform.FileManager:020008": "نام فایل مجاز نیست.",
+    "SufiChain.SufiPlatform.FileManager:020009": "پسوند فایل '{Extension}' مجاز نیست.",
+    "SufiChain.SufiPlatform.FileManager:020012": "محتوای فایل پیدا نشد.",
+    "SufiChain.SufiPlatform.FileManager:020013": "داده فایل پیدا نشد.",
+    "SufiChain.SufiPlatform.FileManager:020014": "اشتراک سریع پیکربندی نشده است.",
+    "SufiChain.SufiPlatform.FileManager:020015": "محتوای فایل لازم است.",
+    "SufiChain.SufiPlatform.FileManager:020016": "شناسه مبدأ در بدنه باید با مسیر یکی باشد.",
+    "SufiChain.SufiPlatform.FileManager:020017": "ویژگی غیرفعال است: {FeatureName}",
+    "SufiChain.SufiPlatform.FileManager:040005": "کلید ساختار لازم است.",
+    "SufiChain.SufiPlatform.FileManager:040006": "کلید ساختار مقصد لازم است.",
+    "SufiChain.SufiPlatform.FileManager:060002": "هیچ فایلی برای دانلود انتخاب نشده است.",
+    "ShareLinkExpired": "این پیوند منقضی یا لغو شده است.",
+    "ShareLinkInvalid": "این پیوند معتبر نیست.",
+    "UploadRequiresPost": "بارگذاری فایل باید با POST و multipart/form-data انجام شود.",
+    "ClipboardEmpty": "کلیپ‌بورد خالی است.",
+    "StorageConnectionSuccessful": "اتصال برقرار شد.",
+    "StoragePathAccessible": "مسیر در دسترس و قابل نوشتن است.",
+    "StorageConnectionStringRequired": "رشته اتصال لازم است.",
+    "StorageBasePathRequired": "مسیر پایه لازم است.",
+    "StorageMinioCredentialsRequired": "Endpoint، AccessKey و SecretKey لازم است.",
+    "StorageS3CredentialsRequired": "AccessKeyId و SecretAccessKey لازم است.",
+    "StorageUnknownProvider": "ارائه‌دهنده ذخیره‌سازی ناشناخته است."
   }
 }

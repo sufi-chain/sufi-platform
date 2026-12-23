@@ -20,8 +20,8 @@ using SufiChain.SufiPlatform.AspNetCore.Mvc.Controllers;
 
 namespace SufiChain.SufiPlatform.FileManager.Controllers;
 
-[Area("sufi-file-manager")]
-[RemoteService(Name = "FileManager")]
+[Area(FileManagerRemoteServiceConsts.ModuleName)]
+[RemoteService(Name = FileManagerRemoteServiceConsts.RemoteServiceName)]
 [Route("api/file-manager/file-items")]
 public class FileItemController : SufiControllerBase, IFileItemAppService
 {
@@ -73,7 +73,7 @@ public class FileItemController : SufiControllerBase, IFileItemAppService
         {
             error = new
             {
-                message = "File upload endpoint requires POST multipart/form-data. The Blazor uploader sends this automatically after selecting a file."
+                message = L["UploadRequiresPost"].Value
             }
         });
     }
@@ -88,11 +88,11 @@ public class FileItemController : SufiControllerBase, IFileItemAppService
     {
         var file = request.File;
         if (file == null || file.Length == 0)
-            return BadRequest(new { error = new { message = "No file provided" } });
+            return BadRequest(new { error = new { message = L[FileManagerErrorCodes.NoFileProvided].Value } });
 
         var maxFileSizeBytes = (long)_options.MaxUploadFileSizeMB * 1024 * 1024;
         if (file.Length > maxFileSizeBytes)
-            return BadRequest(new { error = new { message = $"File size exceeds maximum allowed size of {_options.MaxUploadFileSizeMB}MB" } });
+            return BadRequest(new { error = new { message = L["FileSizeExceedsMaximum", _options.MaxUploadFileSizeMB].Value } });
 
         try
         {
@@ -178,11 +178,11 @@ public class FileItemController : SufiControllerBase, IFileItemAppService
     {
         var file = request.File;
         if (file == null || file.Length == 0)
-            return BadRequest(new { error = new { message = "No file provided" } });
+            return BadRequest(new { error = new { message = L[FileManagerErrorCodes.NoFileProvided].Value } });
 
         var maxFileSizeBytes = (long)_options.MaxUploadFileSizeMB * 1024 * 1024;
         if (file.Length > maxFileSizeBytes)
-            return BadRequest(new { error = new { message = $"File size exceeds maximum allowed size of {_options.MaxUploadFileSizeMB}MB" } });
+            return BadRequest(new { error = new { message = L["FileSizeExceedsMaximum", _options.MaxUploadFileSizeMB].Value } });
 
         try
         {
@@ -329,7 +329,7 @@ public class FileItemController : SufiControllerBase, IFileItemAppService
         var files = request.Files;
         if (files == null || files.Count == 0)
         {
-            throw new UserFriendlyException("No files provided");
+            throw new BusinessException(FileManagerErrorCodes.NoFileProvided);
         }
 
         var results = new List<FileItemDto>();
@@ -458,7 +458,7 @@ public class FileItemController : SufiControllerBase, IFileItemAppService
         if (result.IsForbidden)
             return Denied();
         if (result.Content?.Content == null)
-            return NotFound("Thumbnail not available");
+            return NotFound(L[FileManagerErrorCodes.ThumbnailNotAvailable].Value);
         return File(result.Content.Content, FileDownloadHeaders.NormalizeContentType(result.Content.MimeType));
     }
 
@@ -480,7 +480,7 @@ public class FileItemController : SufiControllerBase, IFileItemAppService
     {
         if (input?.Content == null || input.Content.Length == 0)
         {
-            throw new UserFriendlyException("Content is required");
+            throw new BusinessException(FileManagerErrorCodes.ContentRequired);
         }
         return await _fileItemAppService.ReplaceContentAsync(id, input);
     }
@@ -493,11 +493,11 @@ public class FileItemController : SufiControllerBase, IFileItemAppService
     {
         if (input?.Content == null || input.Content.Length == 0)
         {
-            throw new UserFriendlyException("Content is required");
+            throw new BusinessException(FileManagerErrorCodes.ContentRequired);
         }
         if (input.SourceId != sourceId)
         {
-            throw new UserFriendlyException("SourceId in body must match the route.");
+            throw new BusinessException(FileManagerErrorCodes.SourceIdMismatch);
         }
         return await _fileItemAppService.SaveAsAsync(sourceId, input);
     }

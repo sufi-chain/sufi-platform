@@ -32,7 +32,7 @@ public class FileMigrationAppService : SufiApplicationService, IFileMigrationApp
     {
         if (string.IsNullOrWhiteSpace(input.StructureKey))
         {
-            throw new UserFriendlyException("Structure key is required.");
+            throw new BusinessException(FileManagerErrorCodes.StructureKeyRequired);
         }
 
         var maxFiles = Math.Clamp(input.MaxFiles, 1, 1000);
@@ -69,7 +69,7 @@ public class FileMigrationAppService : SufiApplicationService, IFileMigrationApp
     {
         if (string.IsNullOrWhiteSpace(input.TargetStructureKey))
         {
-            throw new UserFriendlyException("Target structure key is required.");
+            throw new BusinessException(FileManagerErrorCodes.TargetStructureKeyRequired);
         }
 
         var file = await _fileItemRepository.GetAsync(input.FileId);

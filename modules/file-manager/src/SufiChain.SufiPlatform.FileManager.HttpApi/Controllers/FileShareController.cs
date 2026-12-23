@@ -1,9 +1,11 @@
+using System.Globalization;
 using System.Net;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SufiChain.SufiPlatform.AspNetCore.Mvc.Controllers;
 using SufiChain.SufiPlatform.FileManager.FileItems;
+using SufiChain.SufiPlatform.FileManager.Localization;
 
 namespace SufiChain.SufiPlatform.FileManager.Controllers;
 
@@ -17,6 +19,7 @@ public class FileShareController : SufiControllerBase
     public FileShareController(IFileItemAppService fileItemAppService)
     {
         _fileItemAppService = fileItemAppService;
+        LocalizationResource = typeof(SufiFileManagerResource);
     }
 
     [HttpGet("{token}")]
@@ -42,13 +45,15 @@ public class FileShareController : SufiControllerBase
 
     protected virtual string SharePage(bool expired)
     {
-        var fa = expired ? "این پیوند منقضی یا لغو شده است." : "این پیوند معتبر نیست.";
-        var en = expired ? "This link has expired or was revoked." : "This link is not valid.";
-        return "<!doctype html><html lang=\"fa\" dir=\"rtl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+        var culture = CultureInfo.CurrentUICulture;
+        var message = expired ? L["ShareLinkExpired"].Value : L["ShareLinkInvalid"].Value;
+        var dir = culture.TextInfo.IsRightToLeft ? "rtl" : "ltr";
+        return "<!doctype html><html lang=\"" + WebUtility.HtmlEncode(culture.TwoLetterISOLanguageName)
+               + "\" dir=\"" + dir + "\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
                + "<meta name=\"robots\" content=\"noindex\"><title>Sufi</title>"
                + "<style>body{font-family:system-ui,Tahoma,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;background:#f6f7f9;color:#1f2937}"
                + "main{background:#fff;padding:2rem 2.5rem;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.08);text-align:center;max-width:28rem}"
-               + "p{margin:.5rem 0}p[lang=en]{color:#6b7280}</style></head><body><main>"
-               + $"<p>{WebUtility.HtmlEncode(fa)}</p><p lang=\"en\" dir=\"ltr\">{WebUtility.HtmlEncode(en)}</p></main></body></html>";
+               + "p{margin:.5rem 0}</style></head><body><main>"
+               + $"<p>{WebUtility.HtmlEncode(message)}</p></main></body></html>";
     }
 }

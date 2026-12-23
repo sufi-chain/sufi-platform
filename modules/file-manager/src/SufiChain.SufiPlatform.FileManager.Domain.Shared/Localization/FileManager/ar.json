@@ -640,7 +640,6 @@
     "Images": "الصور",
     "Videos": "مقاطع الفيديو",
     "Permission:FileManagerArchivingSettings": "إعدادات أرشفة الملفات",
-  
     "AIProcessedAudio": "تمت معالجة هذا الملف الصوتي بواسطة AI Infrastructure",
     "AIProcessedImage": "تمت معالجة هذه الصورة بواسطة AI Infrastructure",
     "MigrateStructureFiles": "ترحيل الملفات إلى المزود الحالي",
@@ -650,6 +649,29 @@
     "ShareLinksRevoked": "تم إبطال كافة روابط المشاركة لهذا الملف",
     "StorageConnectionFailed": "فشل اختبار اتصال التخزين.",
     "Temporary": "مؤقت",
-    "ViewSource": "عرض المصدر"
+    "ViewSource": "عرض المصدر",
+    "SufiChain.SufiPlatform.FileManager:010011": "لم يتم العثور على المجلد الهدف.",
+    "SufiChain.SufiPlatform.FileManager:020008": "اسم الملف غير مسموح.",
+    "SufiChain.SufiPlatform.FileManager:020009": "امتداد الملف '{Extension}' غير مسموح.",
+    "SufiChain.SufiPlatform.FileManager:020012": "لم يتم العثور على محتوى الملف.",
+    "SufiChain.SufiPlatform.FileManager:020013": "لم يتم العثور على بيانات الملف.",
+    "SufiChain.SufiPlatform.FileManager:020014": "المشاركة السريعة غير مهيأة.",
+    "SufiChain.SufiPlatform.FileManager:020015": "محتوى الملف مطلوب.",
+    "SufiChain.SufiPlatform.FileManager:020016": "يجب أن يطابق معرف المصدر في النص المسار.",
+    "SufiChain.SufiPlatform.FileManager:020017": "الميزة معطلة: {FeatureName}",
+    "SufiChain.SufiPlatform.FileManager:040005": "مفتاح البنية مطلوب.",
+    "SufiChain.SufiPlatform.FileManager:040006": "مفتاح البنية الهدف مطلوب.",
+    "SufiChain.SufiPlatform.FileManager:060002": "لم يتم تحديد أي ملفات للتنزيل.",
+    "ShareLinkExpired": "انتهت صلاحية هذا الرابط أو تم إبطاله.",
+    "ShareLinkInvalid": "هذا الرابط غير صالح.",
+    "UploadRequiresPost": "يجب أن يتم رفع الملف عبر POST و multipart/form-data.",
+    "ClipboardEmpty": "الحافظة فارغة.",
+    "StorageConnectionSuccessful": "تم الاتصال بنجاح.",
+    "StoragePathAccessible": "المسار متاح وقابل للكتابة.",
+    "StorageConnectionStringRequired": "سلسلة الاتصال مطلوبة.",
+    "StorageBasePathRequired": "المسار الأساسي مطلوب.",
+    "StorageMinioCredentialsRequired": "Endpoint و AccessKey و SecretKey مطلوبة.",
+    "StorageS3CredentialsRequired": "AccessKeyId و SecretAccessKey مطلوبان.",
+    "StorageUnknownProvider": "موفر التخزين غير معروف."
   }
 }

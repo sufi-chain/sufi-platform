@@ -4,7 +4,7 @@ using SufiChain.SufiPlatform.FileManager.FileItems;
 namespace SufiChain.SufiPlatform.FileManager.Blazor.Public.Services;
 
 /// <summary>
-/// Resolves file manager API URLs using RemoteServices:FileManager:BaseUrl or RemoteServices:Default:BaseUrl.
+/// Resolves file manager API URLs using RemoteServices:SufiFileManager:BaseUrl, then RemoteServices:FileManager:BaseUrl, then RemoteServices:Default:BaseUrl.
 /// When structure uses S3 with IsPublicAccess and BaseUrl, returns direct object-storage URLs (no API proxy).
 /// Otherwise appends signed tokens to thumbnail/stream URLs so media can load without auth headers.
 /// </summary>
@@ -17,7 +17,8 @@ public class FileItemUrlProvider : IFileItemUrlProvider
 
     public FileItemUrlProvider(IConfiguration configuration, IFileAccessTokenService fileAccessTokenService)
     {
-        var baseUrl = configuration["RemoteServices:FileManager:BaseUrl"]
+        var baseUrl = configuration["RemoteServices:SufiFileManager:BaseUrl"]
+                      ?? configuration["RemoteServices:FileManager:BaseUrl"]
                       ?? configuration["RemoteServices:Default:BaseUrl"]
                       ?? "";
         _apiBaseUrl = (baseUrl ?? "").TrimEnd('/');

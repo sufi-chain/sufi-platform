@@ -17,5 +17,6 @@ public class FileManagerMongoDbContext : AbpMongoDbContext, IFileManagerMongoDbC
     protected override void CreateModel(IMongoModelBuilder modelBuilder)
     {
         base.CreateModel(modelBuilder);
+        modelBuilder.ConfigureSufiFileManager();
     }
 }

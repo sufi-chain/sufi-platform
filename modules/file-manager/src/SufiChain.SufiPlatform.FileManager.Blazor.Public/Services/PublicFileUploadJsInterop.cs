@@ -27,7 +27,8 @@ public class PublicFileUploadJsInterop : IAsyncDisposable
     /// </summary>
     public string GetFileItemsApiBaseUrl()
     {
-        var baseUrl = (_configuration["RemoteServices:FileManager:BaseUrl"]
+        var baseUrl = (_configuration["RemoteServices:SufiFileManager:BaseUrl"]
+                      ?? _configuration["RemoteServices:FileManager:BaseUrl"]
                       ?? _configuration["RemoteServices:Default:BaseUrl"]
                       ?? "").Trim().TrimEnd('/');
         if (string.IsNullOrEmpty(baseUrl))

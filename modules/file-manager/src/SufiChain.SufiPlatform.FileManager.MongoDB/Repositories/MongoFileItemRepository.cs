@@ -79,7 +79,8 @@ public class MongoFileItemRepository :
             // archived files are billable because they still consume storage.
             new BsonDocument("$match", new BsonDocument
             {
-                { "TenantId", tenantValue }
+                { "TenantId", tenantValue },
+                { "IsDeleted", false }
             }),
             // Group stage: sum all Size values
             new BsonDocument("$group", new BsonDocument

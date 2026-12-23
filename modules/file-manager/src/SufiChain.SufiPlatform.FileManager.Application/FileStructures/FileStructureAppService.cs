@@ -71,7 +71,8 @@ public class FileStructureAppService :
 
         if (structure == null)
         {
-            throw new UserFriendlyException($"File structure with key '{key}' not found");
+            throw new BusinessException(FileManagerErrorCodes.FileStructureNotFound)
+                .WithData("Key", key);
         }
 
         var dto = ObjectMapper.Map<FileStructure, FileStructureDto>(structure);
@@ -233,7 +234,8 @@ public class FileStructureAppService :
 
         if (defaultConfig == null)
         {
-            throw new UserFriendlyException($"No default configuration found for structure '{structure.Key}'. This structure was created manually and cannot be reset to default.");
+            throw new BusinessException(FileManagerErrorCodes.CannotResetManualStructure)
+                .WithData("Key", structure.Key);
         }
 
         structure.Apply(

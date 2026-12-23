@@ -244,7 +244,8 @@ public class FileItemManager : DomainService
     {
         if (!await _featureChecker.IsEnabledAsync(SufiFileManagerFeatures.Enable))
         {
-            throw new BusinessException($"Feature is disabled: {SufiFileManagerFeatures.Enable}");
+            throw new BusinessException(FileManagerErrorCodes.FeatureDisabled)
+                .WithData("FeatureName", SufiFileManagerFeatures.Enable);
         }
     }
 
@@ -254,7 +255,8 @@ public class FileItemManager : DomainService
 
         if (!await _featureChecker.IsEnabledAsync(SufiFileManagerFeatures.FileItems))
         {
-            throw new BusinessException($"Feature is disabled: {SufiFileManagerFeatures.FileItems}");
+            throw new BusinessException(FileManagerErrorCodes.FeatureDisabled)
+                .WithData("FeatureName", SufiFileManagerFeatures.FileItems);
         }
     }
 
@@ -264,7 +266,8 @@ public class FileItemManager : DomainService
 
         if (!await _featureChecker.IsEnabledAsync(SufiFileManagerFeatures.Archiving))
         {
-            throw new BusinessException($"Feature is disabled: {SufiFileManagerFeatures.Archiving}");
+            throw new BusinessException(FileManagerErrorCodes.FeatureDisabled)
+                .WithData("FeatureName", SufiFileManagerFeatures.Archiving);
         }
     }
 
