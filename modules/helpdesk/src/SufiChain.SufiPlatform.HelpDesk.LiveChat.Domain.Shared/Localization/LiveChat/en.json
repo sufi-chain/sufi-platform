@@ -333,6 +333,8 @@
     "LiveChat:IntakeAnswers": "Intake answers",
     "LiveChat:FormRecord": "Form record",
     "LiveChat:VisitorLanguage": "Visitor language",
-    "LiveChat:RestoringSession": "Restoring the conversation…"
+    "LiveChat:RestoringSession": "Restoring the conversation…",
+    "CopiedToClipboard": "Copied to clipboard.",
+    "UnableToCopyToClipboard": "Unable to copy to the clipboard."
   }
 }

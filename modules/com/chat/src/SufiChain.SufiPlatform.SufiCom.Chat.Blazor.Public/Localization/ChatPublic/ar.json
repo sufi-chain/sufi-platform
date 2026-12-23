@@ -170,6 +170,7 @@
     "Composer:VoiceDisabled": "الرسائل الصوتية متوقفة.",
     "Composer:NoTranscriptionModel": "لا يوجد نموذج تفريغ صوتي لمساحة العمل هذه.",
     "Composer:SelectSessionForVoice": "افتح محادثة لتسجيل رسالة صوتية.",
-    "Composer:MicrophoneUnavailable": "التسجيل الصوتي غير متاح على هذا الجهاز."
+    "Composer:MicrophoneUnavailable": "التسجيل الصوتي غير متاح على هذا الجهاز.",
+    "Chat:AIAssistant": "المساعد الذكي"
   }
 }

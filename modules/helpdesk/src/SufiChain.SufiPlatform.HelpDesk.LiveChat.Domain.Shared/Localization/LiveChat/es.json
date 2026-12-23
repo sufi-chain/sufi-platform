@@ -334,6 +334,8 @@
     "Permission:SufiHelpDesk.LiveChat.Sessions.View": "Ver sesiones",
     "Permission:SufiHelpDesk.LiveChat.UseAi": "Usa IA",
     "Permission:SufiHelpDesk.LiveChat.ViewTranscripts": "Ver transcripciones",
-    "LiveChat:RestoringSession": "Restaurando la conversación…"
+    "LiveChat:RestoringSession": "Restaurando la conversación…",
+    "CopiedToClipboard": "Copiado al portapapeles.",
+    "UnableToCopyToClipboard": "No se pudo copiar al portapapeles."
   }
 }

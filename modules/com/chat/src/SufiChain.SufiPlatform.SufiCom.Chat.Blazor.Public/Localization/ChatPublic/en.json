@@ -171,7 +171,7 @@
     "Messenger:AiProgressSearchingWeb": "Researching the web…",
     "Messenger:AiProgressWebDone": "Web research completed",
     "Messenger:AiProgressWebFailed": "Web research is unavailable",
-    "Messenger:WebSources": "Web sources"
-  },
-  "Chat:AIAssistant": "AI Assistant"
+    "Messenger:WebSources": "Web sources",
+    "Chat:AIAssistant": "AI Assistant"
+  }
 }

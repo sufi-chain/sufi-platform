@@ -334,6 +334,8 @@
     "LiveChat:OnboardingCaptchaAccepted": "تم الانتهاء من فحص الأمان. يمكنك أن تطلب رمز التحقق.",
     "LiveChat:OnboardingCaptchaFailed": "فشل فحص الأمان. حاول ثانية.",
     "LiveChat:OnboardingCaptchaHint": "أكمل الفحص الأمني ​​قبل إرسال رمز التحقق.",
-    "LiveChat:RestoringSession": "جارٍ استعادة المحادثة…"
+    "LiveChat:RestoringSession": "جارٍ استعادة المحادثة…",
+    "CopiedToClipboard": "تم النسخ إلى الحافظة.",
+    "UnableToCopyToClipboard": "تعذر النسخ إلى الحافظة."
   }
 }

@@ -170,6 +170,7 @@
     "QuestionCard:Continue": "ادامه",
     "QuestionCard:Answered": "پاسخ داده شد",
     "QuestionCard:FileId": "شناسه پرونده",
-    "QuestionCard:Locked": "این پرسش قفل است"
+    "QuestionCard:Locked": "این پرسش قفل است",
+    "Chat:AIAssistant": "دستیار هوش مصنوعی"
   }
 }

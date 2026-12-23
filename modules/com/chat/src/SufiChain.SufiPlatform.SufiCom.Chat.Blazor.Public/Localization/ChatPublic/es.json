@@ -170,6 +170,7 @@
     "Messenger:AccessMode:PublicAuthenticated": "Público autenticado",
     "Messenger:Sender:Assistant": "Asistente",
     "Messenger:Sender:Participant": "Partícipe",
-    "Messenger:Sender:You": "Tú"
+    "Messenger:Sender:You": "Tú",
+    "Chat:AIAssistant": "Asistente de IA"
   }
 }
