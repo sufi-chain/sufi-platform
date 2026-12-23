@@ -5,6 +5,7 @@ namespace SufiChain.SufiPlatform.SufiFinance.Wallets;
 
 public class FundReservation : Entity<Guid>
 {
+    public Guid? TenantId { get; private set; }
     public Guid WalletId { get; private set; }
     public decimal Amount { get; private set; }
     public decimal SettledAmount { get; private set; }
@@ -24,6 +25,7 @@ public class FundReservation : Entity<Guid>
 
     internal FundReservation(
         Guid id,
+        Guid? tenantId,
         Guid walletId,
         decimal amount,
         string sourceType,
@@ -32,6 +34,7 @@ public class FundReservation : Entity<Guid>
         DateTime createdAt,
         DateTime? expiresAt) : base(id)
     {
+        TenantId = tenantId;
         WalletId = walletId;
         Amount = amount;
         SourceType = Check.NotNullOrWhiteSpace(sourceType, nameof(sourceType), SufiFinanceWalletsConsts.SourceTypeLength);

@@ -5,6 +5,7 @@ namespace SufiChain.SufiPlatform.SufiFinance.Wallets;
 
 public class WalletEntry : Entity<Guid>
 {
+    public Guid? TenantId { get; private set; }
     public Guid WalletId { get; private set; }
     public WalletEntryType EntryType { get; private set; }
     public decimal Amount { get; private set; }
@@ -25,6 +26,7 @@ public class WalletEntry : Entity<Guid>
 
     internal WalletEntry(
         Guid id,
+        Guid? tenantId,
         Guid walletId,
         WalletEntryType entryType,
         decimal amount,
@@ -38,6 +40,7 @@ public class WalletEntry : Entity<Guid>
         Guid? reversalOfEntryId = null,
         string? description = null) : base(id)
     {
+        TenantId = tenantId;
         WalletId = walletId;
         EntryType = entryType;
         Amount = amount;

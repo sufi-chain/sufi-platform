@@ -61,7 +61,10 @@ public static class SufiFinanceWalletsDbContextModelCreatingExtensions
             entity.Property(entry => entry.Description).HasMaxLength(SufiFinanceWalletsConsts.DescriptionLength);
 
             entity.HasIndex(entry => new { entry.WalletId, entry.OccurredAt });
-            entity.HasIndex(entry => new { entry.WalletId, entry.IdempotencyKey }).IsUnique();
+            entity.HasIndex(entry => new { entry.WalletId, entry.IdempotencyKey });
+            entity.HasIndex(entry => new { entry.TenantId, entry.IdempotencyKey })
+                .IsUnique()
+                .HasFilter("[TenantId] IS NOT NULL");
             entity.HasIndex(entry => new { entry.WalletId, entry.SourceType, entry.SourceId });
             entity.HasIndex(entry => entry.ReservationId);
             entity.HasIndex(entry => entry.ReversalOfEntryId);
@@ -82,7 +85,10 @@ public static class SufiFinanceWalletsDbContextModelCreatingExtensions
             entity.Property(reservation => reservation.Reason).HasMaxLength(SufiFinanceWalletsConsts.ReasonLength);
 
             entity.HasIndex(reservation => new { reservation.WalletId, reservation.CreatedAt });
-            entity.HasIndex(reservation => new { reservation.WalletId, reservation.IdempotencyKey }).IsUnique();
+            entity.HasIndex(reservation => new { reservation.WalletId, reservation.IdempotencyKey });
+            entity.HasIndex(reservation => new { reservation.TenantId, reservation.IdempotencyKey })
+                .IsUnique()
+                .HasFilter("[TenantId] IS NOT NULL");
             entity.HasIndex(reservation => new
             {
                 reservation.WalletId,

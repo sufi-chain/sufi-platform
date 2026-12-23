@@ -23,7 +23,12 @@ public class FinanceInitialMigrationTests
         source.ShouldContain("IX_SufiFinance_PaymentRequests_CallbackToken");
         source.ShouldContain("[CallbackToken] IS NOT NULL AND [IsDeleted] = 0");
         source.ShouldContain("[IsDeleted] = 0");
-        source.ShouldNotContain("filter: \"[TenantId] IS NOT NULL\");");
+        source.ShouldContain("IX_SufiFinance.EventInboxReceipts_TenantId_Consumer_EventId");
+        source.ShouldContain("IX_SufiFinance.Payments.TrackingNumberSequences_TenantId");
+        source.ShouldContain("IX_SufiFinance.Wallets.WalletEntries_TenantId_IdempotencyKey");
+        source.ShouldContain("IX_SufiFinance.Wallets.FundReservations_TenantId_IdempotencyKey");
+        source.ShouldContain("filter: \"[TenantId] IS NOT NULL\");");
+        source.ShouldNotContain("filter: \"[CallbackToken] IS NOT NULL\");");
         source.ShouldContain("SufiFinance.Payments.ReconciliationRuns");
         source.ShouldContain("SufiFinance.Payments.ReconciliationItems");
         source.ShouldContain("ProviderOnlyCount");

@@ -74,7 +74,7 @@ public class Wallet : FullAuditedAggregateRoot<Guid>, IMultiTenant
         EnsureReservationKeyNotUsed(idempotencyKey);
 
         Balance += amount;
-        var entry = new WalletEntry(entryId, Id, reversalOfEntryId.HasValue ? WalletEntryType.ReversalCredit : WalletEntryType.Credit,
+        var entry = new WalletEntry(entryId, TenantId, Id, reversalOfEntryId.HasValue ? WalletEntryType.ReversalCredit : WalletEntryType.Credit,
             amount, Balance, sourceType, sourceId, idempotencyKey, occurredAt, actorId, reversalOfEntryId: reversalOfEntryId, description: description);
         _entries.Add(entry);
         AddDistributedEvent(new WalletCreditedEto
@@ -182,7 +182,7 @@ public class Wallet : FullAuditedAggregateRoot<Guid>, IMultiTenant
         var entryType = reversalOfEntryId.HasValue
             ? WalletEntryType.ReversalDebit
             : reservationId.HasValue ? WalletEntryType.ReservationSettlement : WalletEntryType.Debit;
-        var entry = new WalletEntry(entryId, Id, entryType, amount, Balance, sourceType, sourceId, idempotencyKey,
+        var entry = new WalletEntry(entryId, TenantId, Id, entryType, amount, Balance, sourceType, sourceId, idempotencyKey,
             occurredAt, actorId, reservationId, reversalOfEntryId, description);
         _entries.Add(entry);
         AddDistributedEvent(new WalletDebitedEto
@@ -221,7 +221,7 @@ public class Wallet : FullAuditedAggregateRoot<Guid>, IMultiTenant
             throw new BusinessException(SufiFinanceWalletsErrorCodes.InsufficientAvailableBalance);
         }
 
-        var reservation = new FundReservation(reservationId, Id, amount, sourceType, sourceId, idempotencyKey, occurredAt, expiresAt);
+        var reservation = new FundReservation(reservationId, TenantId, Id, amount, sourceType, sourceId, idempotencyKey, occurredAt, expiresAt);
         _reservations.Add(reservation);
         ReservedAmount += amount;
         AddDistributedEvent(new FundsReservedEto
