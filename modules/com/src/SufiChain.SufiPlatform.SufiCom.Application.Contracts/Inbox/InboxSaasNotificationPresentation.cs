@@ -6,7 +6,7 @@ using Volo.Abp.Localization;
 namespace SufiChain.SufiPlatform.SufiCom.Inbox;
 
 /// <summary>
-/// Relocalizes SufiSaas inbox rows (AI credit notices) for the current UI culture.
+/// Relocalizes "SufiSaas" inbox rows (AI credit notices) for the current UI culture.
 /// Stored English titles stay as a fallback for older rows that have no key.
 /// </summary>
 public static class InboxSaasNotificationPresentation

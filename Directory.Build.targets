@@ -1,0 +1,6 @@
+<Project>
+  <!-- bUnit still requests AngleSharp 1.4.0. Lift test graphs to the patched pin. -->
+  <ItemGroup Condition="$(MSBuildProjectName.EndsWith('Tests')) Or $(MSBuildProjectName.EndsWith('TestBase'))">
+    <PackageReference Include="AngleSharp" Version="$(AngleSharpVersion)" />
+  </ItemGroup>
+</Project>

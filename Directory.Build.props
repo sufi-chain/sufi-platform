@@ -20,6 +20,8 @@
     <UseLocalDevelopmentReferences Condition="'$(UseLocalDevelopmentReferences)' == '' And Exists('$(MSBuildThisFileDirectory)..\independent-projects\sufi-blazor\src\SufiChain.SufiBlazor\SufiChain.SufiBlazor.csproj')">true</UseLocalDevelopmentReferences>
     <UseLocalDevelopmentReferences Condition="'$(UseLocalDevelopmentReferences)' == '' And $([System.String]::Copy('$(MSBuildStartupDirectory)').Contains('.dev'))">true</UseLocalDevelopmentReferences>
     <UseLocalDevelopmentReferences Condition="'$(UseLocalDevelopmentReferences)' == '' And $([System.String]::Copy('$(SolutionDir)').Contains('.dev'))">true</UseLocalDevelopmentReferences>
+    <UseLocalDevelopmentReferences Condition="'$(UseLocalDevelopmentReferences)' == '' And $([System.String]::Copy('$(MSBuildStartupDirectory)').Contains('SufiChain.SufiPlatform'))">true</UseLocalDevelopmentReferences>
+    <UseLocalDevelopmentReferences Condition="'$(UseLocalDevelopmentReferences)' == '' And $([System.String]::Copy('$(SolutionDir)').Contains('SufiChain.SufiPlatform'))">true</UseLocalDevelopmentReferences>
     <UseLocalDevelopmentReferences Condition="'$(UseLocalDevelopmentReferences)' == '' And $([System.String]::Copy('$(MSBuildStartupDirectory)').Contains('SufiChane.SufiPlatform'))">true</UseLocalDevelopmentReferences>
     <UseLocalDevelopmentReferences Condition="'$(UseLocalDevelopmentReferences)' == '' And $([System.String]::Copy('$(SolutionDir)').Contains('SufiChane.SufiPlatform'))">true</UseLocalDevelopmentReferences>
     <UseLocalDevelopmentReferences Condition="'$(UseLocalDevelopmentReferences)' == ''">false</UseLocalDevelopmentReferences>
@@ -29,7 +31,8 @@
     <NoWarn>$(NoWarn);1591;CS8601;CS8602;CS8603;CS8604;CS8613;CS8618;CS8619;CS8620;CS8625;CS8629;CS8632;CS8669;CS8609;CS8767</NoWarn>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <NuGetAudit>false</NuGetAudit>
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
   </PropertyGroup>
   
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
@@ -42,5 +45,17 @@
 
   <ItemGroup Condition="Exists('$(MSBuildThisFileDirectory)icon.png')">
     <None Include="$(MSBuildThisFileDirectory)icon.png" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+
+  <!-- Lift vulnerable transitive packages that ABP and other dependencies still request. -->
+  <ItemGroup>
+    <PackageReference Include="System.Text.Json" Version="$(SystemTextJsonVersion)" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="$(SystemSecurityCryptographyPkcsVersion)" />
+    <PackageReference Include="System.Security.Cryptography.Xml" Version="$(SystemSecurityCryptographyXmlVersion)" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="$(MicrosoftBclCryptographyVersion)" />
+    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="$(SqlitePclRawLibESqlite3Version)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="Microsoft.AspNetCore.WebUtilities" Version="$(AspNetCoreVersion)" />
   </ItemGroup>
 </Project>

@@ -57,7 +57,7 @@ public sealed class SufiAIMediaResolver : ISufiAIMediaResolver, ITransientDepend
         SufiAIMediaResolutionContext? context = null,
         CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(fileIds);
+        Check.NotNull(fileIds, nameof(fileIds));
         context ??= new SufiAIMediaResolutionContext();
         var result = new List<SufiAIMedia>();
         foreach (var id in fileIds.Where(x => x != Guid.Empty).Distinct())

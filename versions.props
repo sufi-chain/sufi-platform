@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <LangVersion>latest</LangVersion>
-    <AngleSharpVersion>1.3.0</AngleSharpVersion>
+    <AngleSharpVersion>1.6.0</AngleSharpVersion>
   </PropertyGroup>
 
   <!-- ABP Framework Package Versions -->
@@ -10,12 +10,12 @@
     <AbpVersion>10.6.1</AbpVersion>
   </PropertyGroup>
 
-  <!-- Nedded in Sufi-Abp -->
+  <!-- Needed by Sufi Platform -->
   <PropertyGroup>
       <SufiBlazorVersion>0.1.0-beta.15.0.0</SufiBlazorVersion>
   </PropertyGroup>
 
-  <!-- Nedded in Hosts -->
+  <!-- Needed by hosts -->
   <PropertyGroup>
     <SufiVersion>0.1.0-beta.15.1.0</SufiVersion>
   </PropertyGroup>
@@ -33,22 +33,27 @@
 
     <!-- ASP.NET Core Package Versions -->
     <PropertyGroup>
-        <AspNetCoreVersion>10.0.9</AspNetCoreVersion>
+        <AspNetCoreVersion>10.0.16</AspNetCoreVersion>
     </PropertyGroup>
 
     <!-- Microsoft Package Versions -->
     <PropertyGroup>
         <MicrosoftExtensionsOptionsVersion>10.0.16</MicrosoftExtensionsOptionsVersion>
-        <MicrosoftExtensionsLocalizationVersion>10.0.9</MicrosoftExtensionsLocalizationVersion>
-        <MicrosoftExtensionsFileProvidersEmbeddedVersion>10.0.9</MicrosoftExtensionsFileProvidersEmbeddedVersion>
-        <MicrosoftExtensionsConfigurationBinderVersion>10.0.9</MicrosoftExtensionsConfigurationBinderVersion>
-        <MicrosoftExtensionsHostingVersion>10.0.9</MicrosoftExtensionsHostingVersion>
+        <MicrosoftExtensionsLocalizationVersion>10.0.16</MicrosoftExtensionsLocalizationVersion>
+        <MicrosoftExtensionsFileProvidersEmbeddedVersion>10.0.16</MicrosoftExtensionsFileProvidersEmbeddedVersion>
+        <MicrosoftExtensionsConfigurationBinderVersion>10.0.16</MicrosoftExtensionsConfigurationBinderVersion>
+        <MicrosoftExtensionsHostingVersion>10.0.16</MicrosoftExtensionsHostingVersion>
         <MicrosoftNetTestSdkVersion>17.14.1</MicrosoftNetTestSdkVersion>
-        <MicrosoftAspNetCoreComponentsAuthorizationVersion>10.0.9</MicrosoftAspNetCoreComponentsAuthorizationVersion>
-        <MicrosoftAspNetCoreComponentsWebVersion>10.0.9</MicrosoftAspNetCoreComponentsWebVersion>
-        <MicrosoftAspNetCoreComponentsWebAssemblyVersion>10.0.9</MicrosoftAspNetCoreComponentsWebAssemblyVersion>
-        <MicrosoftExtensionsConfigurationJsonVersion>10.0.9</MicrosoftExtensionsConfigurationJsonVersion>
-        <SystemSecurityCryptographyProtectedDataVersion>10.0.0</SystemSecurityCryptographyProtectedDataVersion>
+        <MicrosoftAspNetCoreComponentsAuthorizationVersion>10.0.16</MicrosoftAspNetCoreComponentsAuthorizationVersion>
+        <MicrosoftAspNetCoreComponentsWebVersion>10.0.16</MicrosoftAspNetCoreComponentsWebVersion>
+        <MicrosoftAspNetCoreComponentsWebAssemblyVersion>10.0.16</MicrosoftAspNetCoreComponentsWebAssemblyVersion>
+        <MicrosoftExtensionsConfigurationJsonVersion>10.0.16</MicrosoftExtensionsConfigurationJsonVersion>
+        <SystemSecurityCryptographyProtectedDataVersion>10.0.16</SystemSecurityCryptographyProtectedDataVersion>
+        <SystemTextJsonVersion>10.0.16</SystemTextJsonVersion>
+        <SystemSecurityCryptographyPkcsVersion>10.0.16</SystemSecurityCryptographyPkcsVersion>
+        <SystemSecurityCryptographyXmlVersion>10.0.16</SystemSecurityCryptographyXmlVersion>
+        <MicrosoftBclCryptographyVersion>10.0.16</MicrosoftBclCryptographyVersion>
+        <SqlitePclRawLibESqlite3Version>2.1.14</SqlitePclRawLibESqlite3Version>
     </PropertyGroup>
 
     <!-- AI and Semantic Kernel Package Versions -->
@@ -67,7 +72,7 @@
 
     <!-- Entity Framework Core Package Versions -->
     <PropertyGroup>
-        <MicrosoftEntityFrameworkCoreVersion>10.0.9</MicrosoftEntityFrameworkCoreVersion>
+        <MicrosoftEntityFrameworkCoreVersion>10.0.16</MicrosoftEntityFrameworkCoreVersion>
     </PropertyGroup>
 
     <!-- Testing Package Versions -->
@@ -104,7 +109,7 @@
         <DocumentFormatOpenXmlVersion>3.5.1</DocumentFormatOpenXmlVersion>
         <ExcelDataReaderVersion>3.9.0</ExcelDataReaderVersion>
         <SpectreConsoleVersion>0.49.1</SpectreConsoleVersion>
-        <ScribanVersion>7.2.1</ScribanVersion>
+        <ScribanVersion>7.2.2</ScribanVersion>
         <BunitVersion>2.4.2</BunitVersion>
         <CoverletCollectorVersion>6.0.2</CoverletCollectorVersion>
         <ShortidVersion>5.0.0</ShortidVersion>
