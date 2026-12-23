@@ -317,6 +317,7 @@ public class PageAppService : SufiApplicationService, IPageAppService
         var page = await GetPageAsync(id);
         if (input.PublishAt <= Clock.Now)
         {
+            Page.EnsureExpiryAfter(Clock.Now, input.ExpiresAt);
             await Publisher.PublishAsync(page, null);
             page.SetExpiry(input.ExpiresAt);
         }

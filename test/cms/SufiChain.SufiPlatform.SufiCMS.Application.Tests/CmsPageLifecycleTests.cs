@@ -59,7 +59,8 @@ public class CmsPageLifecycleTests
     {
         var now = new DateTime(2026, 9, 23, 12, 0, 0, DateTimeKind.Utc);
         var page = new Page(Guid.NewGuid(), PageKind.Post, "news", "en");
-        Should.Throw<ArgumentException>(() => page.Schedule(now.AddHours(2), now.AddHours(1)));
+        var error = Should.Throw<BusinessException>(() => page.Schedule(now.AddHours(2), now.AddHours(1)));
+        error.Code.ShouldBe(CMSErrorCodes.InvalidScheduleWindow);
         page.Schedule(now.AddHours(1), now.AddDays(1));
         page.Status.ShouldBe(PageStatus.Scheduled);
         page.ClearSchedule();

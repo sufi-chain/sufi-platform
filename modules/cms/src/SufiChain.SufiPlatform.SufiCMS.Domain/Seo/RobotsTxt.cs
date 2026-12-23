@@ -26,7 +26,7 @@ public class RobotsTxt : FullAuditedAggregateRoot<Guid>, IMultiTenant
     {
         if (body.Length > CMSConsts.MaxRobotsBodyLength)
         {
-            throw new BusinessException(CMSErrorCodes.Namespace).WithData("MaxLength", CMSConsts.MaxRobotsBodyLength);
+            throw new BusinessException(CMSErrorCodes.RobotsTxtTooLarge).WithData("max", CMSConsts.MaxRobotsBodyLength);
         }
         Body = body;
     }

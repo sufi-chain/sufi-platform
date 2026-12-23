@@ -47,4 +47,11 @@ public static class CMSErrorCodes
     public const string CustomDomainTxtMissing = Namespace + ":CustomDomainTxtMissing";
     public const string CustomDomainNotFound = Namespace + ":CustomDomainNotFound";
     public const string CustomDomainTenantRequired = Namespace + ":CustomDomainTenantRequired";
+    public const string RobotsTxtTooLarge = Namespace + ":RobotsTxtTooLarge";
+    public const string InvalidRating = Namespace + ":InvalidRating";
+    public const string InvalidScheduleWindow = Namespace + ":InvalidScheduleWindow";
+    public const string PageCannotUseItselfAsTemplate = Namespace + ":PageCannotUseItselfAsTemplate";
+    public const string AnalyticsEventRequired = Namespace + ":AnalyticsEventRequired";
+    public const string AnalyticsEventInvalid = Namespace + ":AnalyticsEventInvalid";
+    public const string InvalidAnalyticsEventType = Namespace + ":InvalidAnalyticsEventType";
 }

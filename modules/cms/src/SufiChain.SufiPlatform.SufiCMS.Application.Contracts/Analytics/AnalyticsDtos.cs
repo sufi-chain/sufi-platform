@@ -1,4 +1,7 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 using SufiChain.SufiPlatform.Application.Dtos;
+using SufiChain.SufiPlatform.SufiCMS.Localization;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -34,7 +37,14 @@ namespace SufiChain.SufiPlatform.SufiCMS.Analytics
         {
             if (!Enum.IsDefined(typeof(AnalyticsEventType), Type))
             {
-                yield return new ValidationResult("The event type is invalid.", new[] { nameof(Type) });
+                var localizer = validationContext.GetService(typeof(IStringLocalizer<SufiCMSResource>)) as IStringLocalizer;
+                var message = localizer?[CMSErrorCodes.InvalidAnalyticsEventType].Value;
+                if (string.IsNullOrWhiteSpace(message) || message == CMSErrorCodes.InvalidAnalyticsEventType)
+                {
+                    message = "The event type is invalid.";
+                }
+
+                yield return new ValidationResult(message, new[] { nameof(Type) });
             }
         }
     }

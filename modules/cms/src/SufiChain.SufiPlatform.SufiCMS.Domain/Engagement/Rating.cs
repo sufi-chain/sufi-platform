@@ -1,3 +1,4 @@
+using Volo.Abp;
 using Volo.Abp.Domain.Entities.Auditing;
 using Volo.Abp.MultiTenancy;
 
@@ -26,7 +27,7 @@ public class Rating : FullAuditedAggregateRoot<Guid>, IMultiTenant
     {
         if (value is < 1 or > 5)
         {
-            throw new ArgumentOutOfRangeException(nameof(value), value, "Rating value must be between 1 and 5.");
+            throw new BusinessException(CMSErrorCodes.InvalidRating).WithData("Value", value);
         }
 
         Value = value;

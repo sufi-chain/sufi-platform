@@ -93,7 +93,7 @@ public static class CMSDbContextModelCreatingExtensions
             b.Property(x => x.EnabledCultures).IsRequired().HasMaxLength(CMSConsts.MaxListLength);
             b.Property(x => x.DeliveryCorsOrigins).HasMaxLength(CMSConsts.MaxListLength);
             b.Property(x => x.PublicHosts).HasMaxLength(CMSConsts.MaxListLength);
-            b.HasIndex(x => x.TenantId).IsUnique();
+            b.HasIndex(x => x.TenantId).IsUnique().HasFilter("[IsDeleted] = 0");
         });
 
         builder.Entity<CmsPendingAction>(b =>
@@ -145,7 +145,7 @@ public static class CMSDbContextModelCreatingExtensions
             b.ConfigureByConvention();
             b.Property(x => x.FromPath).IsRequired().HasMaxLength(CMSConsts.MaxRouteLength);
             b.Property(x => x.ToPath).IsRequired().HasMaxLength(CMSConsts.MaxRouteLength);
-            b.HasIndex(x => new { x.TenantId, x.FromPath }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.FromPath }).IsUnique().HasFilter("[IsDeleted] = 0");
         });
 
         builder.Entity<RobotsTxt>(b =>
@@ -173,7 +173,7 @@ public static class CMSDbContextModelCreatingExtensions
             b.ToTable(SufiCMSDbProperties.DbTablePrefix + "CommentThreads", SufiCMSDbProperties.DbSchema);
             b.ConfigureByConvention();
             b.Property(x => x.TargetType).IsRequired().HasMaxLength(CMSConsts.MaxNameLength);
-            b.HasIndex(x => new { x.TenantId, x.TargetType, x.TargetId }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.TargetType, x.TargetId }).IsUnique().HasFilter("[IsDeleted] = 0");
         });
 
         builder.Entity<Comment>(b =>
@@ -191,7 +191,7 @@ public static class CMSDbContextModelCreatingExtensions
             b.ToTable(SufiCMSDbProperties.DbTablePrefix + "Reactions", SufiCMSDbProperties.DbSchema);
             b.ConfigureByConvention();
             b.Property(x => x.Kind).IsRequired().HasMaxLength(CMSConsts.MaxKeyLength);
-            b.HasIndex(x => new { x.TenantId, x.PageId, x.Kind }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.PageId, x.Kind }).IsUnique().HasFilter("[IsDeleted] = 0");
         });
 
         builder.Entity<Rating>(b =>
@@ -199,7 +199,7 @@ public static class CMSDbContextModelCreatingExtensions
             b.ToTable(SufiCMSDbProperties.DbTablePrefix + "Ratings", SufiCMSDbProperties.DbSchema);
             b.ConfigureByConvention();
             b.Property(x => x.SessionKey).HasMaxLength(CMSConsts.MaxAnalyticsSessionKeyLength);
-            b.HasIndex(x => new { x.TenantId, x.PageId, x.UserId, x.SessionKey }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.PageId, x.UserId, x.SessionKey }).IsUnique().HasFilter("[IsDeleted] = 0");
         });
 
         builder.Entity<CmsCustomDomain>(b =>

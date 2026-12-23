@@ -62,7 +62,13 @@ public static class CMSMongoDbContextExtensions
             {
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("TenantId"),
-                    new CreateIndexOptions { Name = "IX_SiteSettings_TenantId", Unique = true, Background = true }));
+                    new CreateIndexOptions<BsonDocument>
+                    {
+                        Name = "IX_SiteSettings_TenantId",
+                        Unique = true,
+                        Background = true,
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                    }));
             });
         });
         builder.Entity<CmsPendingAction>(b => b.CollectionName = SufiCMSDbProperties.DbTablePrefix + "PendingActions");
@@ -90,7 +96,13 @@ public static class CMSMongoDbContextExtensions
             {
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("FromPath"),
-                    new CreateIndexOptions { Name = "IX_RedirectRule_TenantId_FromPath", Unique = true, Background = true }));
+                    new CreateIndexOptions<BsonDocument>
+                    {
+                        Name = "IX_RedirectRule_TenantId_FromPath",
+                        Unique = true,
+                        Background = true,
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                    }));
             });
         });
         builder.Entity<RobotsTxt>(b => b.CollectionName = SufiCMSDbProperties.DbTablePrefix + "RobotsTxt");
@@ -102,7 +114,13 @@ public static class CMSMongoDbContextExtensions
             {
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("TargetType").Ascending("TargetId"),
-                    new CreateIndexOptions { Name = "IX_CommentThread_TenantId_TargetType_TargetId", Unique = true, Background = true }));
+                    new CreateIndexOptions<BsonDocument>
+                    {
+                        Name = "IX_CommentThread_TenantId_TargetType_TargetId",
+                        Unique = true,
+                        Background = true,
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                    }));
             });
         });
         builder.Entity<Comment>(b => b.CollectionName = SufiCMSDbProperties.DbTablePrefix + "Comments");
@@ -113,7 +131,13 @@ public static class CMSMongoDbContextExtensions
             {
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("PageId").Ascending("Kind"),
-                    new CreateIndexOptions { Name = "IX_Reaction_TenantId_PageId_Kind", Unique = true, Background = true }));
+                    new CreateIndexOptions<BsonDocument>
+                    {
+                        Name = "IX_Reaction_TenantId_PageId_Kind",
+                        Unique = true,
+                        Background = true,
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                    }));
             });
         });
         builder.Entity<Rating>(b =>
@@ -127,7 +151,13 @@ public static class CMSMongoDbContextExtensions
                         .Ascending("PageId")
                         .Ascending("UserId")
                         .Ascending("SessionKey"),
-                    new CreateIndexOptions { Name = "IX_Rating_TenantId_PageId_UserId_SessionKey", Unique = true, Background = true }));
+                    new CreateIndexOptions<BsonDocument>
+                    {
+                        Name = "IX_Rating_TenantId_PageId_UserId_SessionKey",
+                        Unique = true,
+                        Background = true,
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                    }));
             });
         });
         builder.Entity<CmsCustomDomain>(b =>

@@ -42,6 +42,26 @@ public class AnalyticsCaptureRulesTests
     }
 
     [Fact]
+    public void Prepare_uses_the_localized_invalid_message()
+    {
+        var input = new CaptureAnalyticsEventDto { Route = "   ", Type = AnalyticsEventType.View };
+
+        var error = Should.Throw<AbpValidationException>(() =>
+            AnalyticsCaptureRules.Prepare(input, "required", "رویداد آمار نامعتبر است."));
+
+        error.Message.ShouldBe("رویداد آمار نامعتبر است.");
+    }
+
+    [Fact]
+    public void Prepare_uses_the_localized_required_message()
+    {
+        var error = Should.Throw<AbpValidationException>(() =>
+            AnalyticsCaptureRules.Prepare(null!, "رویداد آمار لازم است.", "invalid"));
+
+        error.Message.ShouldBe("رویداد آمار لازم است.");
+    }
+
+    [Fact]
     public void Prepare_accepts_null_optional_strings()
     {
         var input = new CaptureAnalyticsEventDto

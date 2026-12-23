@@ -11,6 +11,6 @@ public class MongoRobotsTxtRepository : MongoDbRepository<ICMSMongoDbContext, Ro
 
     public virtual async Task<RobotsTxt?> GetAsync(Guid? tenantId = null, CancellationToken cancellationToken = default)
     {
-        return await (await GetCollectionAsync(cancellationToken)).Find(x => x.TenantId == tenantId).FirstOrDefaultAsync(cancellationToken);
+        return await (await GetCollectionAsync(cancellationToken)).Find(x => x.TenantId == tenantId && !x.IsDeleted).FirstOrDefaultAsync(cancellationToken);
     }
 }

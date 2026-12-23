@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
+using SufiChain.SufiPlatform.SufiCMS;
 using SufiChain.SufiPlatform.SufiCMS.Localization;
 using SufiChain.SufiPlatform.SufiCMS.Permissions;
 using SufiChain.SufiPlatform.Application.Services;
@@ -27,7 +28,10 @@ public class PublicAnalyticsAppService : SufiApplicationService, IPublicAnalytic
             return;
         }
 
-        AnalyticsCaptureRules.Prepare(input);
+        AnalyticsCaptureRules.Prepare(
+            input,
+            L[CMSErrorCodes.AnalyticsEventRequired],
+            L[CMSErrorCodes.AnalyticsEventInvalid]);
 
         var analyticsEvent = new AnalyticsEvent(
             GuidGenerator.Create(),
@@ -48,11 +52,14 @@ public class PublicAnalyticsAppService : SufiApplicationService, IPublicAnalytic
 
 public static class AnalyticsCaptureRules
 {
-    public static void Prepare(CaptureAnalyticsEventDto input)
+    public static void Prepare(
+        CaptureAnalyticsEventDto input,
+        string? requiredMessage = null,
+        string? invalidMessage = null)
     {
         if (input == null)
         {
-            throw new AbpValidationException("The analytics event is required.");
+            throw new AbpValidationException(requiredMessage ?? "The analytics event is required.");
         }
 
         input.Route = input.Route?.Trim() ?? string.Empty;
@@ -69,7 +76,7 @@ public static class AnalyticsCaptureRules
         Validator.TryValidateObject(input, new ValidationContext(input), results, validateAllProperties: true);
         if (results.Count > 0)
         {
-            throw new AbpValidationException("The analytics event is invalid.", results);
+            throw new AbpValidationException(invalidMessage ?? "The analytics event is invalid.", results);
         }
     }
 

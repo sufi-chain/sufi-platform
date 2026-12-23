@@ -66,7 +66,7 @@ public class Page : FullAuditedAggregateRoot<Guid>, IMultiTenant
     {
         if (templateId == Id)
         {
-            throw new ArgumentException("A page cannot use itself as a template.", nameof(templateId));
+            throw new BusinessException(CMSErrorCodes.PageCannotUseItselfAsTemplate);
         }
 
         TemplateId = templateId;
@@ -152,10 +152,7 @@ public class Page : FullAuditedAggregateRoot<Guid>, IMultiTenant
 
     public virtual void Schedule(DateTime publishAt, DateTime? expiresAt)
     {
-        if (expiresAt.HasValue && expiresAt.Value <= publishAt)
-        {
-            throw new ArgumentException("Expiry must be after the scheduled publish time.", nameof(expiresAt));
-        }
+        EnsureExpiryAfter(publishAt, expiresAt);
 
         ScheduledAt = publishAt;
         ExpiresAt = expiresAt;
@@ -165,7 +162,24 @@ public class Page : FullAuditedAggregateRoot<Guid>, IMultiTenant
         }
     }
 
-    public virtual void SetExpiry(DateTime? expiresAt) => ExpiresAt = expiresAt;
+    public virtual void SetExpiry(DateTime? expiresAt)
+    {
+        var anchor = PublishedAt ?? ScheduledAt;
+        if (anchor.HasValue)
+        {
+            EnsureExpiryAfter(anchor.Value, expiresAt);
+        }
+
+        ExpiresAt = expiresAt;
+    }
+
+    public static void EnsureExpiryAfter(DateTime publishAt, DateTime? expiresAt)
+    {
+        if (expiresAt.HasValue && expiresAt.Value <= publishAt)
+        {
+            throw new BusinessException(CMSErrorCodes.InvalidScheduleWindow);
+        }
+    }
 
     public virtual void ClearSchedule()
     {

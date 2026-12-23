@@ -11,7 +11,7 @@ public class MongoCommentThreadRepository : MongoDbRepository<ICMSMongoDbContext
 
     public virtual async Task<CommentThread?> FindByTargetAsync(string targetType, Guid targetId, Guid? tenantId = null, CancellationToken cancellationToken = default)
     {
-        return await (await GetCollectionAsync(cancellationToken)).Find(x => x.TargetType == targetType && x.TargetId == targetId && x.TenantId == tenantId).FirstOrDefaultAsync(cancellationToken);
+        return await (await GetCollectionAsync(cancellationToken)).Find(x => x.TargetType == targetType && x.TargetId == targetId && x.TenantId == tenantId && !x.IsDeleted).FirstOrDefaultAsync(cancellationToken);
     }
 }
 
@@ -76,13 +76,13 @@ public class MongoReactionRepository : MongoDbRepository<ICMSMongoDbContext, Rea
 
     public virtual async Task<Reaction?> FindByKindAsync(Guid pageId, string kind, Guid? tenantId = null, CancellationToken cancellationToken = default)
     {
-        return await (await GetCollectionAsync(cancellationToken)).Find(x => x.PageId == pageId && x.Kind == kind && x.TenantId == tenantId).FirstOrDefaultAsync(cancellationToken);
+        return await (await GetCollectionAsync(cancellationToken)).Find(x => x.PageId == pageId && x.Kind == kind && x.TenantId == tenantId && !x.IsDeleted).FirstOrDefaultAsync(cancellationToken);
     }
 
     public virtual async Task<List<Reaction>> GetListByPageAsync(Guid pageId, Guid? tenantId = null, CancellationToken cancellationToken = default)
     {
         return await (await GetCollectionAsync(cancellationToken))
-            .Find(x => x.PageId == pageId && x.TenantId == tenantId)
+            .Find(x => x.PageId == pageId && x.TenantId == tenantId && !x.IsDeleted)
             .SortByDescending(x => x.Count)
             .ToListAsync(cancellationToken);
     }
@@ -95,14 +95,14 @@ public class MongoRatingRepository : MongoDbRepository<ICMSMongoDbContext, Ratin
     public virtual async Task<Rating?> FindByUserAsync(Guid pageId, Guid? userId, string? sessionKey, Guid? tenantId = null, CancellationToken cancellationToken = default)
     {
         return await (await GetCollectionAsync(cancellationToken))
-            .Find(x => x.PageId == pageId && x.UserId == userId && x.SessionKey == sessionKey && x.TenantId == tenantId)
+            .Find(x => x.PageId == pageId && x.UserId == userId && x.SessionKey == sessionKey && x.TenantId == tenantId && !x.IsDeleted)
             .FirstOrDefaultAsync(cancellationToken);
     }
 
     public virtual async Task<List<Rating>> GetListByPageAsync(Guid pageId, Guid? tenantId = null, CancellationToken cancellationToken = default)
     {
         return await (await GetCollectionAsync(cancellationToken))
-            .Find(x => x.PageId == pageId && x.TenantId == tenantId)
+            .Find(x => x.PageId == pageId && x.TenantId == tenantId && !x.IsDeleted)
             .ToListAsync(cancellationToken);
     }
 }
