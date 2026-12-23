@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Install Mongo2Go and File Manager test dependencies
+        run: |
+          set -euo pipefail
+          wget -q http://security.ubuntu.com/ubuntu/pool/main/o/openssl/libssl1.1_1.1.1f-1ubuntu2.24_amd64.deb
+          sudo dpkg -i libssl1.1_1.1.1f-1ubuntu2.24_amd64.deb
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Read versions.props
+        id: versions
+        run: bash .github/scripts/read-versions.sh
+
+      - name: Guard private module references
+        run: bash checks/no-pro-references.sh
+
+      - name: Restore
+        run: >
+          dotnet restore SufiChain.SufiPlatform.slnx
+          -p:UseLocalDevelopmentReferences=false
+          -p:NuGetAudit=true
+
+      - name: Build
+        run: >
+          dotnet build SufiChain.SufiPlatform.slnx
+          -c Release
+          --no-restore
+          -p:UseLocalDevelopmentReferences=false
+          -m:2
+
+      - name: Test
+        run: >
+          dotnet test SufiChain.SufiPlatform.slnx
+          -c Release
+          --no-build
+          --verbosity normal
+          -p:UseLocalDevelopmentReferences=false
+
+      - name: Pack
+        env:
+          PACKAGE_OUTPUT: artifacts/nuget
+          ROOT_SLNX: SufiChain.SufiPlatform.slnx
+          VERSION: ${{ steps.versions.outputs.sufi_version }}
+          SUFI_VERSION: ${{ steps.versions.outputs.sufi_version }}
+          SUFI_BLAZOR_VERSION: ${{ steps.versions.outputs.blazor_version }}
+        run: bash .github/scripts/nuget-pack.sh

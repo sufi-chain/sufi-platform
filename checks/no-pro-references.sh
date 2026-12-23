@@ -15,7 +15,7 @@ echo "no-pro-references: scanning ${root}"
 
 while IFS= read -r -d '' file; do
   case "${file}" in
-    */bin/*|*/obj/*|*/.git/*|*/checks/no-pro-references.sh) continue ;;
+    */bin/*|*/obj/*|*/.git/*|*/.vs/*|*/.cursor/*|*/.o/*|*/Logs/*|*/logs/*|*/checks/no-pro-references.sh) continue ;;
   esac
 
   if grep -Eiq "${vendor_pat}" "${file}"; then
@@ -46,6 +46,8 @@ while IFS= read -r -d '' file; do
   fi
 done < <(find "${root}" -type f \
   ! -path '*/.git/*' ! -path '*/bin/*' ! -path '*/obj/*' \
+  ! -path '*/.vs/*' ! -path '*/.cursor/*' ! -path '*/.o/*' \
+  ! -path '*/Logs/*' ! -path '*/logs/*' \
   ! -path '*/node_modules/*' \
   -print0 2>/dev/null)
 

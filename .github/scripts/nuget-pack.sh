@@ -18,6 +18,7 @@ cat > /tmp/ci-nuget.config <<'NUGETEOF'
   </packageSources>
   <auditSources>
     <clear />
+    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" protocolVersion="3" />
   </auditSources>
 </configuration>
 NUGETEOF
@@ -39,7 +40,7 @@ dotnet restore "$ROOT_SLNX" \
   --configfile /tmp/ci-nuget.config \
   --verbosity minimal \
   -p:UseLocalDevelopmentReferences=false \
-  -p:NuGetAudit=false \
+  -p:NuGetAudit=true \
   "${extra_msbuild_props[@]}"
 
 dotnet build "$ROOT_SLNX" \
@@ -102,7 +103,7 @@ for csproj in "${production_projects[@]}"; do
       --configfile /tmp/ci-nuget.config \
       --verbosity minimal \
       -p:UseLocalDevelopmentReferences=false \
-      -p:NuGetAudit=false \
+      -p:NuGetAudit=true \
       "${extra_msbuild_props[@]}"
 
     dotnet pack "$csproj" \

@@ -1,30 +1,101 @@
 name: Publish NuGet Packages to nuget.org
 
-# Locked inert stub. This file does not pack or push packages.
-# workflow_dispatch is the only trigger. Fork pull requests cannot select a
-# private runner because this workflow never listens for pull_request and
-# never sets a private runs-on label.
+# Public Sufi Platform and SufiTheme packages publish from this repository.
+# A live push requires a nuget-v<SufiVersion> tag that matches versions.props.
+# Application release tags (v*) never publish packages.
+# Do not dispatch a live publish unless the operator asked for that push.
 
 on:
   workflow_dispatch:
+  push:
+    tags:
+      - "nuget-v*"
 
 permissions:
   contents: read
 
 jobs:
-  guard-runners:
+  pack:
+    if: github.repository == 'sufi-chain/sufi-platform'
     runs-on: ubuntu-latest
+    timeout-minutes: 120
+    outputs:
+      sufi_version: ${{ steps.versions.outputs.sufi_version }}
     steps:
-      - name: Refuse fork pull requests before any private runner
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
-        run: |
-          echo "Fork pull requests must not run on a private runner."
-          exit 1
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Read versions.props
+        id: versions
+        run: bash .github/scripts/read-versions.sh
+
+      - name: Require a matching nuget-v tag for a live push
+        if: github.event_name == 'push' || startsWith(github.ref, 'refs/tags/nuget-v')
+        env:
+          SUFI_VERSION: ${{ steps.versions.outputs.sufi_version }}
+        run: bash .github/scripts/assert-nuget-tag.sh
+
+      - name: Pack
+        env:
+          PACKAGE_OUTPUT: artifacts/nuget
+          ROOT_SLNX: SufiChain.SufiPlatform.slnx
+          VERSION: ${{ steps.versions.outputs.sufi_version }}
+          SUFI_VERSION: ${{ steps.versions.outputs.sufi_version }}
+          SUFI_BLAZOR_VERSION: ${{ steps.versions.outputs.blazor_version }}
+        run: bash .github/scripts/nuget-pack.sh
+
+      - name: Upload packed packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: platform-nuget
+          path: artifacts/nuget/*.nupkg
 
   publish:
-    needs: guard-runners
-    if: github.event_name == 'workflow_dispatch' && github.repository == 'sufi-chain/sufi-platform'
+    needs: pack
+    if: startsWith(github.ref, 'refs/tags/nuget-v') && github.repository == 'sufi-chain/sufi-platform'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: nuget-org
+    permissions:
+      id-token: write
+      contents: read
     steps:
-      - name: Publishing is disabled
-        run: echo "This workflow is a locked stub. It does not pack or push packages."
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Read versions.props
+        id: versions
+        run: bash .github/scripts/read-versions.sh
+
+      - name: Assert the tag matches versions.props
+        env:
+          SUFI_VERSION: ${{ needs.pack.outputs.sufi_version }}
+        run: bash .github/scripts/assert-nuget-tag.sh
+
+      - name: Download packed packages
+        uses: actions/download-artifact@v4
+        with:
+          name: platform-nuget
+          path: artifacts/nuget
+
+      - name: Log in to nuget.org with Trusted Publishing
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER }}
+
+      - name: Push packages to nuget.org
+        env:
+          NUGET_ORG_SOURCE_URL: https://api.nuget.org/v3/index.json
+          NUGET_ORG_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+          PACKAGE_OUTPUT: artifacts/nuget
+          VERSION: ${{ needs.pack.outputs.sufi_version }}
+        run: bash .github/scripts/nuget-push-nuget-org.sh
