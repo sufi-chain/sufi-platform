@@ -4,6 +4,7 @@ using SufiChain.SufiPlatform.ShortLinks;
 using SufiChain.SufiPlatform.ShortLinks.Hooshvare;
 using SufiChain.SufiPlatform.ShortLinks.Permissions;
 using SufiChain.SufiPlatform.SufiAI;
+using Volo.Abp;
 
 namespace SufiChain.SufiPlatform.ShortLinks.Mcp;
 
@@ -51,7 +52,7 @@ public class ShortLinksAnalyticsMcpAppService : SufiApplicationService
             return MapLink(await ShortUrls.GetByShortCodeAsync(shortCode));
         }
 
-        return new { Error = "id or shortCode is required" };
+        throw new BusinessException(ShortLinksErrorCodes.IdOrShortCodeRequired);
     }
 
     [SufiAiMcpTool(ShortLinksAnalyticsHooshvareKeys.Tools.GetAnalytics,

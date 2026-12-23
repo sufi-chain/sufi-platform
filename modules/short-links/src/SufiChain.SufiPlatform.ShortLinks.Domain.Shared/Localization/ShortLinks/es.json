@@ -1,9 +1,7 @@
 {
   "culture": "es",
   "texts": {
-    "Menu:SufiShortLinks": "Generador de enlaces cortos",
     "Menu:SufiShortLinks": "Enlaces cortos",
-    "Permission:SufiShortLinks": "Generador de enlaces cortos",
     "Permission:SufiShortLinks": "Enlaces cortos",
     "Permission:Create": "Crear",
     "Permission:Edit": "Editar",
@@ -95,8 +93,11 @@
     "Yes": "Sí",
     "No": "No",
     "SamplePageMessage": "Una página de ejemplo para el módulo Generador de enlaces cortos.",
-    "Redirecting": "Redirecting...",
-  
-    "Hooshvare:SufiShortLinks:Analytics:DisplayName": "Analíticas del enlace corto"
+    "Redirecting": "Redirigiendo...",
+    "Hooshvare:SufiShortLinks:Analytics:DisplayName": "Analíticas del enlace corto",
+    "Search": "Buscar",
+    "Loading": "Cargando...",
+    "ShortLinks:FeatureDisabled": "Los enlaces cortos están deshabilitados en esta edición.",
+    "ShortLinks:IdOrShortCodeRequired": "Indique un id o un código corto."
   }
 }

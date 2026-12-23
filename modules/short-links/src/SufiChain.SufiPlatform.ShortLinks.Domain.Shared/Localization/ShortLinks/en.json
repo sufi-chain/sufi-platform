@@ -1,9 +1,7 @@
 {
   "culture": "en",
   "texts": {
-    "Menu:SufiShortLinks": "Short Link Generator",
     "Menu:SufiShortLinks": "Short Links",
-    "Permission:SufiShortLinks": "Short Link Generator",
     "Permission:SufiShortLinks": "Short Links",
     "Permission:Create": "Create",
     "Permission:Edit": "Edit",
@@ -95,6 +93,11 @@
     "Yes": "Yes",
     "No": "No",
     "SamplePageMessage": "A sample page for the Short Link Generator module.",
-    "Redirecting": "Redirecting..."
-  ,"Hooshvare:SufiShortLinks:Analytics:DisplayName":"Short Link Analytics"}
+    "Redirecting": "Redirecting...",
+    "Hooshvare:SufiShortLinks:Analytics:DisplayName": "Short Link Analytics",
+    "Search": "Search",
+    "Loading": "Loading...",
+    "ShortLinks:FeatureDisabled": "Short links are disabled for this edition.",
+    "ShortLinks:IdOrShortCodeRequired": "Provide an id or a short code."
+  }
 }

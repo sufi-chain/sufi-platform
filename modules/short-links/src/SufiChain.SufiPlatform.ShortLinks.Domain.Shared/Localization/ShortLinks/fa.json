@@ -1,9 +1,7 @@
 {
   "culture": "fa",
   "texts": {
-    "Menu:SufiShortLinks": "تولیدکننده لینک کوتاه",
     "Menu:SufiShortLinks": "لینک‌های کوتاه",
-    "Permission:SufiShortLinks": "تولیدکننده لینک کوتاه",
     "Permission:SufiShortLinks": "لینک‌های کوتاه",
     "Permission:Create": "ایجاد",
     "Permission:Edit": "ویرایش",
@@ -95,6 +93,11 @@
     "Yes": "بله",
     "No": "خیر",
     "SamplePageMessage": "یک صفحه نمونه برای ماژول تولیدکننده لینک کوتاه.",
-    "Redirecting": "Redirecting..."
-  ,"Hooshvare:SufiShortLinks:Analytics:DisplayName":"تحلیل پیوند کوتاه"}
+    "Redirecting": "در حال هدایت...",
+    "Hooshvare:SufiShortLinks:Analytics:DisplayName": "تحلیل پیوند کوتاه",
+    "Search": "جستجو",
+    "Loading": "در حال بارگذاری...",
+    "ShortLinks:FeatureDisabled": "لینک‌های کوتاه برای این ویرایش غیرفعال است.",
+    "ShortLinks:IdOrShortCodeRequired": "یک شناسه یا کد کوتاه وارد کنید."
+  }
 }

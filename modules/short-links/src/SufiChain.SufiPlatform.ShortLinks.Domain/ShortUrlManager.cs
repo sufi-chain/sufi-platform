@@ -132,12 +132,14 @@ public class ShortUrlManager : DomainService
     {
         if (!await _featureChecker.IsEnabledAsync(SufiShortLinksFeatures.Enable))
         {
-            throw new BusinessException($"Feature is disabled: {SufiShortLinksFeatures.Enable}");
+            throw new BusinessException(ShortLinksErrorCodes.FeatureDisabled)
+                .WithData("FeatureName", SufiShortLinksFeatures.Enable);
         }
 
         if (!await _featureChecker.IsEnabledAsync(SufiShortLinksFeatures.ShortLinks))
         {
-            throw new BusinessException($"Feature is disabled: {SufiShortLinksFeatures.ShortLinks}");
+            throw new BusinessException(ShortLinksErrorCodes.FeatureDisabled)
+                .WithData("FeatureName", SufiShortLinksFeatures.ShortLinks);
         }
     }
 }

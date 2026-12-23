@@ -102,7 +102,26 @@ public class ShortUrlManagerTests
 
         var error = await Should.ThrowAsync<BusinessException>(() =>
             manager.CreateAsync("https://example.com", "CMS"));
-        error.Code.ShouldBe($"Feature is disabled: {SufiShortLinksFeatures.Enable}");
+        error.Code.ShouldBe(ShortLinksErrorCodes.FeatureDisabled);
+        error.Data["FeatureName"].ShouldBe(SufiShortLinksFeatures.Enable);
+    }
+
+    [Fact]
+    public async Task Create_Should_Reject_When_The_ShortLinks_Feature_Is_Disabled()
+    {
+        var features = Substitute.For<IFeatureChecker>();
+        features.IsEnabledAsync(SufiShortLinksFeatures.Enable).Returns(true);
+        features.IsEnabledAsync(SufiShortLinksFeatures.ShortLinks).Returns(false);
+        var manager = new ShortUrlManager(
+            Substitute.For<IShortUrlRepository>(),
+            Options.Create(new ShortLinksOptions()),
+            Substitute.For<ISettingProvider>(),
+            features);
+
+        var error = await Should.ThrowAsync<BusinessException>(() =>
+            manager.CreateAsync("https://example.com", "CMS"));
+        error.Code.ShouldBe(ShortLinksErrorCodes.FeatureDisabled);
+        error.Data["FeatureName"].ShouldBe(SufiShortLinksFeatures.ShortLinks);
     }
 
     private static ShortUrlManager Manager(bool featuresEnabled)

@@ -1,5 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
+using SufiChain.SufiPlatform.ShortLinks;
 using SufiChain.SufiPlatform.ShortLinks.MongoDB.MongoDB;
+using SufiChain.SufiPlatform.ShortLinks.MongoDB.Repos;
 using Volo.Abp.Modularity;
 using Volo.Abp.MongoDB;
 
@@ -16,6 +18,7 @@ public class SufiShortLinksMongoDbModule : AbpModule
         context.Services.AddMongoDbContext<ShortLinksMongoDbContext>(options =>
         {
             options.AddDefaultRepositories(includeAllEntities: true);
+            options.AddRepository<ShortUrl, MongoShortUrlRepository>();
         });
     }
 }

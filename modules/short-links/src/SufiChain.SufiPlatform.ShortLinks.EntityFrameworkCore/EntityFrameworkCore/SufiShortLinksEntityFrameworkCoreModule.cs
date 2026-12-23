@@ -1,4 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
+using SufiChain.SufiPlatform.ShortLinks;
+using SufiChain.SufiPlatform.ShortLinks.EntityFrameworkCore.Repos;
 using Volo.Abp.Data;
 using Volo.Abp.EntityFrameworkCore;
 using Volo.Abp.Modularity;
@@ -16,6 +18,7 @@ public class SufiShortLinksEntityFrameworkCoreModule : AbpModule
         context.Services.AddAbpDbContext<ShortLinksDbContext>(options =>
         {
             options.AddDefaultRepositories(includeAllEntities: true);
+            options.AddRepository<ShortUrl, EfCoreShortUrlRepository>();
         });
 
         Configure<AbpDbConnectionOptions>(options =>

@@ -67,6 +67,7 @@ public class ShortUrlAppService : SufiApplicationService, IShortUrlAppService
         return await MapToDtoAsync(shortUrl);
     }
     
+    [Authorize(ShortLinksPermissions.ShortLinks.Create)]
     public virtual async Task<string> GenerateShortUrlAsync(CreateShortUrlDto input)
     {
         var shortUrl = await CreateAsync(input);

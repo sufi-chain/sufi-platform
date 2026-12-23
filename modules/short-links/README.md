@@ -12,7 +12,7 @@ Start here:
 Build:
 
 ```bash
-dotnet build src/modules/short-links/SufiChain.SufiPlatform.ShortLinks.sln
+dotnet build modules/short-links/SufiChain.SufiPlatform.ShortLinks.slnx
 ```
 
 Note: the repository path is currently `short-links` and is documented as-is for accuracy.

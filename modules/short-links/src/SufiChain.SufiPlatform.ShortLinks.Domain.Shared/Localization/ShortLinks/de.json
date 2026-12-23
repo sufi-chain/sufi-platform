@@ -1,9 +1,7 @@
 {
   "culture": "de",
   "texts": {
-    "Menu:SufiShortLinks": "Short Link Generator",
     "Menu:SufiShortLinks": "Short Links",
-    "Permission:SufiShortLinks": "Short Link Generator",
     "Permission:SufiShortLinks": "Short Links",
     "Permission:Create": "Create",
     "Permission:Edit": "Edit",
@@ -89,6 +87,10 @@
     "Feature:SufiShortLinks.Analytics.Description": "Enable click tracking and analytics.",
     "Feature:SufiShortLinks.PublicRedirect": "Public redirect",
     "Feature:SufiShortLinks.PublicRedirect.Description": "Enable public short URL redirect resolution.",
-    "Redirecting": "Redirecting..."
+    "Redirecting": "Redirecting...",
+    "Search": "Search",
+    "Loading": "Loading...",
+    "ShortLinks:FeatureDisabled": "Short links are disabled for this edition.",
+    "ShortLinks:IdOrShortCodeRequired": "Provide an id or a short code."
   }
 }

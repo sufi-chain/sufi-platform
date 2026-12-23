@@ -13,6 +13,6 @@ public class ShortLinksMongoDbContext : AbpMongoDbContext, IShortLinksMongoDbCon
     protected override void CreateModel(IMongoModelBuilder modelBuilder)
     {
         base.CreateModel(modelBuilder);
-
+        modelBuilder.ConfigureSufiShortLinks();
     }
 }

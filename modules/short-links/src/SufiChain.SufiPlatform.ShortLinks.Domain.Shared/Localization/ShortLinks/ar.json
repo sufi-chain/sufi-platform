@@ -1,9 +1,7 @@
 {
   "culture": "ar",
   "texts": {
-    "Menu:SufiShortLinks": "مولد الروابط القصيرة",
     "Menu:SufiShortLinks": "الروابط القصيرة",
-    "Permission:SufiShortLinks": "مولد الروابط القصيرة",
     "Permission:SufiShortLinks": "الروابط القصيرة",
     "Permission:Create": "إنشاء",
     "Permission:Edit": "تعديل",
@@ -67,7 +65,7 @@
     "ExportAnalytics": "تصدير التحليلات",
     "AreYouSureToDelete": "هل أنت متأكد أنك تريد حذف هذا الرابط القصير؟",
     "ThisActionCannotBeUndone": "لا يمكن التراجع عن هذا الإجراء.",
-    "ShortLinks:ShortUrlNotFound": "Short URL with code '{ShortCode}' was not found",
+    "ShortLinks:ShortUrlNotFound": "لم يتم العثور على الرابط القصير بالرمز '{ShortCode}'",
     "ShortLinks:ShortCodeAlreadyExists": "الرمز القصير \"{ShortCode}\" موجود بالفعل",
     "ShortLinks:ShortUrlGenerationFailed": "فشل إنشاء رمز قصير فريد بعد محاولات {Attempts}",
     "ShortLinks:InvalidDestinationUrl": "يجب أن يكون عنوان الوجهة عنواناً مطلقاً ببروتوكول http أو https.",
@@ -95,8 +93,11 @@
     "Yes": "نعم",
     "No": "لا",
     "SamplePageMessage": "صفحة نموذجية لوحدة مولد الروابط القصيرة.",
-    "Redirecting": "Redirecting...",
-  
-    "Hooshvare:SufiShortLinks:Analytics:DisplayName": "تحليلات الارتباط القصير"
+    "Redirecting": "جارٍ إعادة التوجيه...",
+    "Hooshvare:SufiShortLinks:Analytics:DisplayName": "تحليلات الارتباط القصير",
+    "Search": "بحث",
+    "Loading": "جارٍ التحميل...",
+    "ShortLinks:FeatureDisabled": "الروابط القصيرة معطّلة لهذه النسخة.",
+    "ShortLinks:IdOrShortCodeRequired": "أدخل معرّفاً أو رمزاً قصيراً."
   }
 }
