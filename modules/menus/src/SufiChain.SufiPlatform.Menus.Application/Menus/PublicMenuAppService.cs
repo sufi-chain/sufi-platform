@@ -113,7 +113,7 @@ public class PublicMenuAppService : SufiApplicationService, IPublicMenuAppServic
             }
 
             var item = await _menuItemRepository.FindBySlugAsync(menu.Id, slug, CurrentTenant.Id, includeDetails: false);
-            if (!IncludeInSharedPublicCache(item))
+            if (item == null || !IncludeInSharedPublicCache(item))
             {
                 return new MenuTreeCacheItem();
             }
@@ -130,8 +130,8 @@ public class PublicMenuAppService : SufiApplicationService, IPublicMenuAppServic
         return string.IsNullOrWhiteSpace(localized.DisplayName) ? null : localized;
     }
 
-    internal static bool IncludeInSharedPublicCache(MenuItem item) =>
-        item.IsActive && item.IsVisible;
+    internal static bool IncludeInSharedPublicCache(MenuItem? item) =>
+        item != null && item.IsActive && item.IsVisible;
 
     protected virtual bool IsCallerAuthenticated() =>
         _permissionChecker != null && LazyServiceProvider != null && CurrentUser.IsAuthenticated;

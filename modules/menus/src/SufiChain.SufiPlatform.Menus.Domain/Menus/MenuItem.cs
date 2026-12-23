@@ -67,7 +67,7 @@ public class MenuItem : FullAuditedAggregateRoot<Guid>, IMultiTenant
     {
         if (displayOrder < 0)
         {
-            throw new BusinessException(MenusErrorCodes.MenuItemInvalidTarget)
+            throw new BusinessException(MenusErrorCodes.DisplayOrderInvalid)
                 .WithData("DisplayOrder", displayOrder);
         }
 

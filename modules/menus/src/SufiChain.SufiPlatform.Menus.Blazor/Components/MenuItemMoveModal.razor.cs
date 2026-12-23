@@ -43,7 +43,7 @@ public partial class MenuItemMoveModal : MenusComponentBase
 
     private Task OnValidSubmitAsync() => ExecuteWithLoadingAsync(async () =>
     {
-        if (!int.TryParse(_displayOrderText, out var displayOrder))
+        if (!MenuItemUrlRules.TryParseDisplayOrder(_displayOrderText, out var displayOrder))
         {
             await Message.ErrorAsync(L["DisplayOrderMustBeNumber"]);
             return;

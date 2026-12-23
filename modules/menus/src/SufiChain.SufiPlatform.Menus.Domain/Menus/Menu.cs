@@ -32,7 +32,7 @@ public class Menu : FullAuditedAggregateRoot<Guid>, IMultiTenant
     {
         if (!string.IsNullOrWhiteSpace(description) && description.Length > MenusConsts.MaxDescriptionLength)
         {
-            throw new BusinessException(MenusErrorCodes.MenuItemInvalidTarget).WithData("MaxLength", MenusConsts.MaxDescriptionLength);
+            throw new BusinessException(MenusErrorCodes.DescriptionTooLong).WithData("MaxLength", MenusConsts.MaxDescriptionLength);
         }
         Description = description;
     }

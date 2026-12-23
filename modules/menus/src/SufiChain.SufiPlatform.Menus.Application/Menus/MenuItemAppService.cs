@@ -111,7 +111,13 @@ public class MenuItemAppService : SufiApplicationService, IMenuItemAppService
             return new MenuTreeCacheItem { Item = item?.ToDto() };
         });
 
-        return cached.Item;
+        if (cached.Item == null)
+        {
+            return null;
+        }
+
+        var menu = await _menuRepository.FindAsync(menuId);
+        return (await LocalizeItemsAsync([cached.Item], menu?.ContextType ?? string.Empty)).FirstOrDefault();
     }
 
     [Authorize(MenusPermissions.Menus.ManageItems)]

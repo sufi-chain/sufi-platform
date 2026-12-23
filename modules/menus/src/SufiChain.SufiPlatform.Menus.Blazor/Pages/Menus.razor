@@ -19,6 +19,7 @@
                 <SbTextField @bind-Value="_keyword"
                              @bind-Value:after="OnKeywordChangedAsync"
                              Placeholder="@L["SearchMenus"]"
+                             AriaLabel="@L["SearchMenus"]"
                              Clearable="true" />
 
                 <SbDataGrid TItem="MenuListDto"

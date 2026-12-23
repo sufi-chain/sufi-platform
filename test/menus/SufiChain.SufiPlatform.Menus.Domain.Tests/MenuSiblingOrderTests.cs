@@ -60,7 +60,7 @@ public class MenuSiblingOrderTests
         var a = Item("A", -1);
         var c = Item("C", -1);
         var b = Item("B", 0);
-        Should.Throw<BusinessException>(() => a.Reorder(-1));
+        Should.Throw<BusinessException>(() => a.Reorder(-1)).Code.ShouldBe(MenusErrorCodes.DisplayOrderInvalid);
         a = Item("A", 0);
         c = Item("C", 0);
         SetOrder(a, -1);

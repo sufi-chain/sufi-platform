@@ -16,4 +16,6 @@ public static class MenusErrorCodes
     public const string DisplayNameRequired = Namespace + ":DisplayNameRequired";
     public const string DisplayNameLooksLikeKey = Namespace + ":DisplayNameLooksLikeKey";
     public const string DisplayNameTooLong = Namespace + ":DisplayNameTooLong";
+    public const string DescriptionTooLong = Namespace + ":DescriptionTooLong";
+    public const string DisplayOrderInvalid = Namespace + ":DisplayOrderInvalid";
 }
