@@ -873,7 +873,7 @@ public abstract class SufiComponentBase : OwningComponentBase, IHandleEvent
 
             if (!_isDisposed)
             {
-                StateHasChanged();
+                await InvokeStateHasChangedSafeAsync();
             }
         }
         catch (Exception exception) when (IsIgnorableLifetimeException(exception))
