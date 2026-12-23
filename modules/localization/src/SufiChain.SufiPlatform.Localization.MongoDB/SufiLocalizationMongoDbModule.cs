@@ -1,5 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
+using SufiChain.SufiPlatform.Localization.Entities;
 using SufiChain.SufiPlatform.Localization.MongoDB;
+using SufiChain.SufiPlatform.Localization.Repositories;
 using Volo.Abp.Modularity;
 using Volo.Abp.MongoDB;
 
@@ -16,6 +18,8 @@ public class SufiLocalizationMongoDbModule : AbpModule
         context.Services.AddMongoDbContext<LocalizationMongoDbContext>(options =>
         {
             options.AddDefaultRepositories(includeAllEntities: true);
+            options.AddRepository<LocalizationResource, MongoLocalizationResourceRepository>();
+            options.AddRepository<LocalizationText, MongoLocalizationTextRepository>();
         });
     }
 }

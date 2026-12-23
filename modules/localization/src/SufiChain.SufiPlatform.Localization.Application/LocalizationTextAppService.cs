@@ -243,7 +243,7 @@ public class LocalizationTextAppService : SufiApplicationService, ILocalizationT
         var dbCultures = await _textRepository.GetCultureNamesAsync(resourceName);
 
         // Common cultures to always include
-        var commonCultures = new[] { "en", "fa", "ar" };
+        var commonCultures = new[] { "en", "fa", "ar", "es" };
 
         return commonCultures.Union(dbCultures).Distinct().OrderBy(c => c).ToList();
     }

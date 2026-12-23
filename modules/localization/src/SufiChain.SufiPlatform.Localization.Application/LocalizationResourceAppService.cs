@@ -195,6 +195,7 @@ public class LocalizationResourceAppService : SufiApplicationService, ILocalizat
         await _resourceRepository.DeleteAsync(id);
     }
 
+    [Authorize(LocalizationPermissions.Resources.Update)]
     public async Task SetEnabledAsync(Guid id, bool isEnabled)
     {
         var resource = await _resourceRepository.GetAsync(id);

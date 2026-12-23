@@ -1,13 +1,14 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/SufiChain.SufiAbp.LocalizationManagement.Application.Contracts/SufiChain.SufiAbp.LocalizationManagement.Application.Contracts.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.LocalizationManagement.Application/SufiChain.SufiAbp.LocalizationManagement.Application.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.LocalizationManagement.Blazor/SufiChain.SufiAbp.LocalizationManagement.Blazor.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.LocalizationManagement.Domain.Shared/SufiChain.SufiAbp.LocalizationManagement.Domain.Shared.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.LocalizationManagement.Domain/SufiChain.SufiAbp.LocalizationManagement.Domain.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.LocalizationManagement.EntityFrameworkCore/SufiChain.SufiAbp.LocalizationManagement.EntityFrameworkCore.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.LocalizationManagement.HttpApi.Client/SufiChain.SufiAbp.LocalizationManagement.HttpApi.Client.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.LocalizationManagement.HttpApi/SufiChain.SufiAbp.LocalizationManagement.HttpApi.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.LocalizationManagement.MongoDB/SufiChain.SufiAbp.LocalizationManagement.MongoDB.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Localization.Application.Contracts/SufiChain.SufiPlatform.Localization.Application.Contracts.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Localization.Application/SufiChain.SufiPlatform.Localization.Application.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Localization.Blazor/SufiChain.SufiPlatform.Localization.Blazor.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Localization.Blazor.Public/SufiChain.SufiPlatform.Localization.Blazor.Public.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Localization.Domain.Shared/SufiChain.SufiPlatform.Localization.Domain.Shared.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Localization.Domain/SufiChain.SufiPlatform.Localization.Domain.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Localization.EntityFrameworkCore/SufiChain.SufiPlatform.Localization.EntityFrameworkCore.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Localization.HttpApi.Client/SufiChain.SufiPlatform.Localization.HttpApi.Client.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Localization.HttpApi/SufiChain.SufiPlatform.Localization.HttpApi.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Localization.MongoDB/SufiChain.SufiPlatform.Localization.MongoDB.csproj" />
   </Folder>
 </Solution>

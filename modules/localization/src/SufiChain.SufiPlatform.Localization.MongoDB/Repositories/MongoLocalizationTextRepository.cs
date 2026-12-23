@@ -131,10 +131,7 @@ public class MongoLocalizationTextRepository
         string resourceName,
         CancellationToken cancellationToken = default)
     {
-        var collection = await GetCollectionAsync(cancellationToken);
-        await collection.DeleteManyAsync(
-            t => t.ResourceName == resourceName,
-            cancellationToken);
+        await DeleteAsync(t => t.ResourceName == resourceName, cancellationToken: cancellationToken);
     }
 
     public async Task DeleteByResourceAndCultureAsync(
@@ -142,10 +139,9 @@ public class MongoLocalizationTextRepository
         string cultureName,
         CancellationToken cancellationToken = default)
     {
-        var collection = await GetCollectionAsync(cancellationToken);
-        await collection.DeleteManyAsync(
+        await DeleteAsync(
             t => t.ResourceName == resourceName && t.CultureName == cultureName,
-            cancellationToken);
+            cancellationToken: cancellationToken);
     }
 
     private static IQueryable<LocalizationText> ApplyFilter(

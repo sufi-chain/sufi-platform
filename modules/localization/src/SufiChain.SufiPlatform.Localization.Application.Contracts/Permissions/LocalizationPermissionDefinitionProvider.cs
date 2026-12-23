@@ -36,13 +36,13 @@ public class LocalizationPermissionDefinitionProvider : PermissionDefinitionProv
             L("Permission:LocalizationResources"));
         resourcesPermission.AddChild(
             LocalizationPermissions.Resources.Create,
-            L("Permission:LocalizationResources"));
+            L("Permission:LocalizationResources.Create"));
         resourcesPermission.AddChild(
             LocalizationPermissions.Resources.Update,
-            L("Permission:LocalizationResources"));
+            L("Permission:LocalizationResources.Update"));
         resourcesPermission.AddChild(
             LocalizationPermissions.Resources.Delete,
-            L("Permission:LocalizationResources"));
+            L("Permission:LocalizationResources.Delete"));
 
         localizationGroup.AddPermission(
             LocalizationPermissions.Settings.Manage,
