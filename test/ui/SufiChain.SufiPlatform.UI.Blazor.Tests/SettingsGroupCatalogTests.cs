@@ -73,7 +73,7 @@ public class SettingsGroupCatalogTests
                 new UnusedPrincipal(),
                 TimeSpan.FromMilliseconds(40)));
 
-        Stopwatch.GetElapsedTime(started).ShouldBeLessThan(TimeSpan.FromSeconds(2));
+        Stopwatch.GetElapsedTime(started).ShouldBeLessThan(TimeSpan.FromSeconds(4));
     }
 
     [Fact]

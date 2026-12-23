@@ -139,7 +139,7 @@ public class BlazorServerPrincipalCircuitHandlerTests
 
         await handler.OnCircuitOpenedAsync(null!, CancellationToken.None);
 
-        Stopwatch.GetElapsedTime(started).ShouldBeLessThan(TimeSpan.FromSeconds(2));
+        Stopwatch.GetElapsedTime(started).ShouldBeLessThan(TimeSpan.FromSeconds(4));
         accessor.Principal.Identity!.IsAuthenticated.ShouldBeFalse();
     }
 

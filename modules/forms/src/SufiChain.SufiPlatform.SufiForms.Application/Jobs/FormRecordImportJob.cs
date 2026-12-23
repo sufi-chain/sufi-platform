@@ -19,7 +19,7 @@ using Volo.Abp.Uow;
 
 namespace SufiChain.SufiPlatform.SufiForms.Jobs;
 
-public class FormRecordImportJobArgs
+public class FormRecordImportJobArgs : IMultiTenant
 {
     public Guid FormDataJobId { get; set; }
 

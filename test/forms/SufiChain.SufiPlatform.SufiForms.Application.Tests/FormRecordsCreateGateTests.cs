@@ -22,6 +22,7 @@ using SufiChain.SufiPlatform.SufiForms.Enums;
 using SufiChain.SufiPlatform.SufiForms.Forms;
 using SufiChain.SufiPlatform.SufiForms.Forms.Dtos;
 using SufiChain.SufiPlatform.SufiForms.Hooshvare;
+using SufiChain.SufiPlatform.SufiForms.Integration;
 using SufiChain.SufiPlatform.SufiForms.Jobs;
 using SufiChain.SufiPlatform.SufiForms.Permissions;
 using SufiChain.SufiPlatform.SufiForms.Records;
@@ -45,6 +46,7 @@ namespace SufiChain.SufiPlatform.SufiForms;
 public class FormRecordsCreateGateTests : BunitContext
 {
     private readonly IFormDefinitionAppService _forms = Substitute.For<IFormDefinitionAppService>();
+    private readonly IFormDefinitionIntegrationService _publishedForms = Substitute.For<IFormDefinitionIntegrationService>();
     private readonly IFormRecordAppService _records = Substitute.For<IFormRecordAppService>();
 
     public FormRecordsCreateGateTests()
@@ -67,6 +69,7 @@ public class FormRecordsCreateGateTests : BunitContext
         branding.AppName.Returns("Sufi");
         Services.AddSingleton(branding);
         Services.AddSingleton(_forms);
+        Services.AddSingleton(_publishedForms);
         Services.AddSingleton(_records);
         Services.AddSingleton(Substitute.For<IFormDataJobAppService>());
         Services.AddSingleton(Substitute.For<IFormRecordHooshvareAppService>());
@@ -77,8 +80,8 @@ public class FormRecordsCreateGateTests : BunitContext
         Services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
         Services.AddSingleton(Substitute.For<IFileUploadAccessTokenProvider>());
         Services.AddSingleton<FileManagerJsInterop, DisposableFileManagerJsInterop>();
-        _forms.GetListAsync(Arg.Any<GetFormDefinitionsInput>())
-            .Returns(new PagedResultDto<FormDefinitionListItemDto>(1, [ListItem()]));
+        _publishedForms.GetPublishedListAsync()
+            .Returns([ListItem()]);
         _records.QueryAsync(Arg.Any<string>(), Arg.Any<FormQueryInput>())
             .Returns(new PagedResultDto<FormRecordDto>(0, []));
         this.AddAuthorization().SetAuthorized("admin");
@@ -133,7 +136,7 @@ public class FormRecordsCreateGateTests : BunitContext
 
     private IRenderedComponent<DynamicFormRecordsPage> RenderPage(FormPublishState state)
     {
-        _forms.GetByKeyAsync("intake").Returns(Detail(state));
+        _publishedForms.FindByKeyAsync("intake").Returns(Detail(state));
         return Render<DynamicFormRecordsPage>(parameters => parameters.Add(page => page.FormKey, "intake"));
     }
 

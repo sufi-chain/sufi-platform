@@ -19,9 +19,12 @@ public class FormRecordExportScopeTests
         FormRecordExportScope.HasFilters("{\"filters\":[{\"field\":\"city\",\"op\":\"eq\",\"value\":\"Shiraz\"}]}").ShouldBeTrue();
 
         typeof(IMultiTenant).IsAssignableFrom(typeof(FormRecordExportJobArgs)).ShouldBeTrue();
+        typeof(IMultiTenant).IsAssignableFrom(typeof(FormRecordImportJobArgs)).ShouldBeTrue();
         var tenantId = Guid.NewGuid();
-        IMultiTenant args = new FormRecordExportJobArgs { TenantId = tenantId };
-        args.TenantId.ShouldBe(tenantId);
+        IMultiTenant exportArgs = new FormRecordExportJobArgs { TenantId = tenantId };
+        exportArgs.TenantId.ShouldBe(tenantId);
+        IMultiTenant importArgs = new FormRecordImportJobArgs { TenantId = tenantId };
+        importArgs.TenantId.ShouldBe(tenantId);
     }
 
     [Fact]

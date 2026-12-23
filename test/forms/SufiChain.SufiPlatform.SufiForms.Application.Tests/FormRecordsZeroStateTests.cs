@@ -20,6 +20,7 @@ using SufiChain.SufiPlatform.SufiForms.Enums;
 using SufiChain.SufiPlatform.SufiForms.Forms;
 using SufiChain.SufiPlatform.SufiForms.Forms.Dtos;
 using SufiChain.SufiPlatform.SufiForms.Hooshvare;
+using SufiChain.SufiPlatform.SufiForms.Integration;
 using SufiChain.SufiPlatform.SufiForms.Jobs;
 using SufiChain.SufiPlatform.SufiForms.Permissions;
 using SufiChain.SufiPlatform.SufiForms.Records;
@@ -46,6 +47,7 @@ public class FormRecordsZeroStateTests : BunitContext
 {
     private static readonly Guid DefinitionId = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
     private readonly IFormDefinitionAppService _forms = Substitute.For<IFormDefinitionAppService>();
+    private readonly IFormDefinitionIntegrationService _publishedForms = Substitute.For<IFormDefinitionIntegrationService>();
     private readonly IFormRecordAppService _records = Substitute.For<IFormRecordAppService>();
 
     public FormRecordsZeroStateTests()
@@ -71,6 +73,7 @@ public class FormRecordsZeroStateTests : BunitContext
         branding.AppName.Returns("Sufi");
         Services.AddSingleton(branding);
         Services.AddSingleton(_forms);
+        Services.AddSingleton(_publishedForms);
         Services.AddSingleton(_records);
         Services.AddSingleton(Substitute.For<IFormDataJobAppService>());
         Services.AddSingleton(Substitute.For<IFormRecordHooshvareAppService>());
@@ -81,8 +84,8 @@ public class FormRecordsZeroStateTests : BunitContext
         Services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
         Services.AddSingleton(Substitute.For<IFileUploadAccessTokenProvider>());
         Services.AddSingleton<FileManagerJsInterop, DisposableFileManagerJsInterop>();
-        _forms.GetListAsync(Arg.Any<GetFormDefinitionsInput>())
-            .Returns(new PagedResultDto<FormDefinitionListItemDto>(1, [ListItem()]));
+        _publishedForms.GetPublishedListAsync()
+            .Returns([ListItem()]);
         this.AddAuthorization().SetAuthorized("admin");
         Services.AddSingleton<IAuthorizationService>(new GrantingAuthorizationService(
             SufiFormsPermissions.Records.Default,
@@ -93,7 +96,7 @@ public class FormRecordsZeroStateTests : BunitContext
     [Fact]
     public async Task RecordsPage_ZeroRecords_FormWithFields_ShowsAddCta()
     {
-        _forms.GetByKeyAsync("intake").Returns(Detail(withField: true));
+        _publishedForms.FindByKeyAsync("intake").Returns(Detail(withField: true));
         _records.QueryAsync("intake", Arg.Any<FormQueryInput>())
             .Returns(new PagedResultDto<FormRecordDto>(0, []));
 
@@ -109,7 +112,7 @@ public class FormRecordsZeroStateTests : BunitContext
     [Fact]
     public async Task RecordsPage_ZeroRecords_NoFields_ShowsDesignerHint()
     {
-        _forms.GetByKeyAsync("intake").Returns(Detail(withField: false));
+        _publishedForms.FindByKeyAsync("intake").Returns(Detail(withField: false));
         _records.QueryAsync("intake", Arg.Any<FormQueryInput>())
             .Returns(new PagedResultDto<FormRecordDto>(0, []));
 
@@ -125,7 +128,7 @@ public class FormRecordsZeroStateTests : BunitContext
     [Fact]
     public async Task RecordsPage_WithRecords_ShowsGrid()
     {
-        _forms.GetByKeyAsync("intake").Returns(Detail(withField: true));
+        _publishedForms.FindByKeyAsync("intake").Returns(Detail(withField: true));
         _records.QueryAsync("intake", Arg.Any<FormQueryInput>())
             .Returns(new PagedResultDto<FormRecordDto>(1,
             [

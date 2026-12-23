@@ -141,6 +141,24 @@ public class FormRecordJobTenantTests
     }
 
     [Fact]
+    public async Task EnqueueImport_ArgsCarryTenantId()
+    {
+        var definition = Published("qa-form");
+        var (service, background, jobs) = Service(definition);
+        FormRecordImportJobArgs? captured = null;
+        background.EnqueueAsync(Arg.Do<FormRecordImportJobArgs>(args => captured = args))
+            .Returns("1");
+        jobs.InsertAsync(Arg.Any<FormDataJob>(), true, Arg.Any<CancellationToken>())
+            .Returns(call => call.Arg<FormDataJob>());
+        jobs.HasRunningJobAsync(definition.Id, FormDataJobType.Import, Arg.Any<CancellationToken>()).Returns(false);
+
+        await service.EnqueueImportAsync("qa-form", new EnqueueImportJobDto { SourceFileItemId = Guid.NewGuid() });
+
+        captured.ShouldNotBeNull();
+        captured!.TenantId.ShouldBe(DemoTenant);
+    }
+
+    [Fact]
     public async Task EnqueueImport_DraftDefinition_ThrowsFormDefinitionNotPublished()
     {
         var definition = new FormDefinition(Guid.NewGuid(), DemoTenant, "qa-form", "QA", "QA");

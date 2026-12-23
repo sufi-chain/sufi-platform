@@ -13,7 +13,7 @@ tags:
 # SufiChain.SufiPlatform.SufiCom.Providers.Tests
 
 Public (OSS) channel tests for Kavenegar SMS + Voice and IdehPardazan (SMS.ir).
-Project references stay inside `sufi-platform` only (Abstractionsions + the three OSS providers).
+Project references stay inside `sufi-platform` only (Abstractions and the three OSS providers).
 
 These tests cover the open-source SMS channel providers.
 Email connector tests live in

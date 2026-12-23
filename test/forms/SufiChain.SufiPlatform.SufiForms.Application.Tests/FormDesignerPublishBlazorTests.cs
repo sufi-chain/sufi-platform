@@ -44,7 +44,9 @@ public class FormDesignerPublishBlazorTests
     [Theory]
     [InlineData("en", "\"Forms.Publish\": \"Publish\"", "\"Forms.Unpublish\": \"Unpublish\"", "\"SufiForms:FormDefinitionNotPublished\": \"The form definition is not published.\"")]
     [InlineData("fa", "\"Forms.Publish\": \"انتشار\"", "\"Forms.Unpublish\": \"لغو انتشار\"", "\"SufiForms:FormDefinitionNotPublished\": \"تعریف فرم منتشر نشده است.\"")]
-    public void Designer_publish_strings_exist_for_english_and_persian(string culture, string publish, string unpublish, string blocked)
+    [InlineData("ar", "\"Forms.Publish\": \"نشر\"", "\"Forms.Unpublish\": \"إلغاء النشر\"", "\"SufiForms:FormDefinitionNotPublished\": \"تعريف النموذج غير منشور.\"")]
+    [InlineData("es", "\"Forms.Publish\": \"Publicar\"", "\"Forms.Unpublish\": \"Despublicar\"", "\"SufiForms:FormDefinitionNotPublished\": \"La definición del formulario no está publicada.\"")]
+    public void Designer_publish_strings_exist_for_product_cultures(string culture, string publish, string unpublish, string blocked)
     {
         var json = Read($"modules/forms/src/SufiChain.SufiPlatform.SufiForms.Domain.Shared/Localization/SufiForms/{culture}.json");
         json.ShouldContain(publish);

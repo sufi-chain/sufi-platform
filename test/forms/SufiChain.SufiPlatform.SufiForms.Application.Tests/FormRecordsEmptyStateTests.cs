@@ -20,6 +20,7 @@ using SufiChain.SufiPlatform.SufiForms.Enums;
 using SufiChain.SufiPlatform.SufiForms.Forms;
 using SufiChain.SufiPlatform.SufiForms.Forms.Dtos;
 using SufiChain.SufiPlatform.SufiForms.Hooshvare;
+using SufiChain.SufiPlatform.SufiForms.Integration;
 using SufiChain.SufiPlatform.SufiForms.Jobs;
 using SufiChain.SufiPlatform.SufiForms.Permissions;
 using SufiChain.SufiPlatform.SufiForms.Records;
@@ -42,6 +43,7 @@ namespace SufiChain.SufiPlatform.SufiForms;
 public class FormRecordsEmptyStateTests : BunitContext
 {
     private readonly IFormDefinitionAppService _forms = Substitute.For<IFormDefinitionAppService>();
+    private readonly IFormDefinitionIntegrationService _publishedForms = Substitute.For<IFormDefinitionIntegrationService>();
 
     public FormRecordsEmptyStateTests()
     {
@@ -63,6 +65,7 @@ public class FormRecordsEmptyStateTests : BunitContext
         branding.AppName.Returns("Sufi");
         Services.AddSingleton(branding);
         Services.AddSingleton(_forms);
+        Services.AddSingleton(_publishedForms);
         Services.AddSingleton(Substitute.For<IFormRecordAppService>());
         Services.AddSingleton(Substitute.For<IFormDataJobAppService>());
         Services.AddSingleton(Substitute.For<IFormRecordHooshvareAppService>());
@@ -82,9 +85,9 @@ public class FormRecordsEmptyStateTests : BunitContext
     [Fact]
     public async Task Empty_state_stays_hidden_until_the_forms_list_finishes()
     {
-        var gate = new TaskCompletionSource<PagedResultDto<FormDefinitionListItemDto>>(
+        var gate = new TaskCompletionSource<List<FormDefinitionListItemDto>>(
             TaskCreationOptions.RunContinuationsAsynchronously);
-        _forms.GetListAsync(Arg.Any<GetFormDefinitionsInput>()).Returns(_ => gate.Task);
+        _publishedForms.GetPublishedListAsync().Returns(_ => gate.Task);
 
         var cut = Render<DynamicFormRecordsPage>();
         var timeout = TimeSpan.FromSeconds(5);
@@ -95,7 +98,7 @@ public class FormRecordsEmptyStateTests : BunitContext
             cut.Markup.ShouldContain("sb-skeleton");
         }, timeout);
 
-        gate.SetResult(new PagedResultDto<FormDefinitionListItemDto>(0, []));
+        gate.SetResult([]);
 
         await cut.WaitForAssertionAsync(() =>
         {
@@ -107,8 +110,8 @@ public class FormRecordsEmptyStateTests : BunitContext
     [Fact]
     public async Task Loaded_forms_show_the_picker_instead_of_the_empty_state()
     {
-        _forms.GetListAsync(Arg.Any<GetFormDefinitionsInput>())
-            .Returns(new PagedResultDto<FormDefinitionListItemDto>(1, [ListItem()]));
+        _publishedForms.GetPublishedListAsync()
+            .Returns([ListItem()]);
 
         var cut = Render<DynamicFormRecordsPage>();
 

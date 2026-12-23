@@ -33,7 +33,11 @@ public class FormUploadAndRecordTimeTests
         Read("modules/forms/src/SufiChain.SufiPlatform.SufiForms.Domain.Shared/Localization/SufiForms/fa.json")
             .ShouldContain("\"CreatedAt\": \"تاریخ ایجاد\"");
         Read("modules/forms/src/SufiChain.SufiPlatform.SufiForms.Domain.Shared/Localization/SufiForms/en.json")
-            .ShouldContain("\"CreatedAt\":");
+            .ShouldContain("\"CreatedAt\": \"Created at\"");
+        Read("modules/forms/src/SufiChain.SufiPlatform.SufiForms.Domain.Shared/Localization/SufiForms/ar.json")
+            .ShouldContain("\"CreatedAt\": \"تاريخ الإنشاء\"");
+        Read("modules/forms/src/SufiChain.SufiPlatform.SufiForms.Domain.Shared/Localization/SufiForms/es.json")
+            .ShouldContain("\"CreatedAt\": \"Fecha de creación\"");
     }
 
     private static string Read(string relative)

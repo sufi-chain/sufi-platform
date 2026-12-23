@@ -24,8 +24,7 @@ public class FormRecordLookupDisplayResolverTests
         var records = Substitute.For<IFormRecordAppService>();
         records.QueryAsync("pulse", Arg.Any<FormQueryInput>())
             .Returns(new PagedResultDto<FormRecordDto>(7, new[] { record }));
-        var tools = new FormsMcpAppService(fixture.Definitions, Substitute.For<IFormDefinitionAppService>(),
-            records, fixture.Resolver);
+        var tools = new FormsMcpAppService(fixture.Definitions, records, fixture.Resolver);
 
         var result = await tools.QueryRecordsAsync("pulse", new FormQueryInput());
 
@@ -94,8 +93,7 @@ public class FormRecordLookupDisplayResolverTests
         records.GetAsync(record.Id).Returns(record);
         records.CreateAsync("pulse", Arg.Any<CreateUpdateFormRecordDto>()).Returns(record);
         records.UpdateAsync(record.Id, Arg.Any<CreateUpdateFormRecordDto>()).Returns(record);
-        var tools = new FormsMcpAppService(fixture.Definitions, Substitute.For<IFormDefinitionAppService>(),
-            records, fixture.Resolver);
+        var tools = new FormsMcpAppService(fixture.Definitions, records, fixture.Resolver);
 
         (await tools.GetRecordAsync(record.Id)).LookupDisplayValues["department"].Single().DisplayName.ShouldBe("منابع انسانی");
         record.LookupDisplayValues.Clear();

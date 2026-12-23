@@ -202,13 +202,13 @@ public class KavenegarVoiceChannel : IVoiceOtpChannel, ITransientDependency
             throw new AbpException("Provider not configured. Call Configure() first.");
         }
 
+        if (!long.TryParse(externalId, out var messageId))
+        {
+            throw new ArgumentException($"Invalid call ID format: {externalId}", nameof(externalId));
+        }
+
         try
         {
-            if (!long.TryParse(externalId, out var messageId))
-            {
-                throw new ArgumentException($"Invalid call ID format: {externalId}");
-            }
-
             var results = await _api.Status(new List<string> { messageId.ToString() });
             var result = results.FirstOrDefault();
 
