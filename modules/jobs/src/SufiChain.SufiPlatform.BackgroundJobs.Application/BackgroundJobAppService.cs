@@ -90,6 +90,7 @@ public class BackgroundJobAppService : SufiApplicationService, IBackgroundJobApp
         var job = await _backgroundJobRepository.GetAsync(id);
         job.TryCount = 0;
         job.IsAbandoned = false;
+        job.CompletionTime = null;
         job.NextTryTime = Clock.Now;
         await _backgroundJobRepository.UpdateAsync(job);
     }

@@ -2,43 +2,37 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Volo.Abp.BackgroundJobs;
 using Volo.Abp.DependencyInjection;
-using Volo.Abp.ObjectMapping;
 using BackgroundJobNameFilter = Volo.Abp.BackgroundJobs.BackgroundJobNameFilter;
 
 namespace SufiChain.SufiPlatform.BackgroundJobs;
 
+[Dependency(ReplaceServices = true)]
+[ExposeServices(typeof(IBackgroundJobStore), typeof(Volo.Abp.BackgroundJobs.IBackgroundJobStore))]
 public class BackgroundJobStore : IBackgroundJobStore, ITransientDependency
 {
     protected IBackgroundJobRepository BackgroundJobRepository { get; }
 
-    protected IObjectMapper<SufiBackgroundJobsDomainModule> ObjectMapper { get; }
-
-    public BackgroundJobStore(
-        IBackgroundJobRepository backgroundJobRepository,
-        IObjectMapper<SufiBackgroundJobsDomainModule> objectMapper)
+    public BackgroundJobStore(IBackgroundJobRepository backgroundJobRepository)
     {
-        ObjectMapper = objectMapper;
         BackgroundJobRepository = backgroundJobRepository;
     }
 
     public virtual async Task<BackgroundJobInfo> FindAsync(Guid jobId)
     {
-        return ObjectMapper.Map<BackgroundJobRecord, BackgroundJobInfo>(
-            await BackgroundJobRepository.FindAsync(jobId)
-        );
+        var record = await BackgroundJobRepository.FindAsync(jobId);
+        return record == null ? null! : MapToInfo(record);
     }
 
     public virtual async Task InsertAsync(BackgroundJobInfo jobInfo)
     {
-        await BackgroundJobRepository.InsertAsync(
-            ObjectMapper.Map<BackgroundJobInfo, BackgroundJobRecord>(jobInfo)
-        );
+        await BackgroundJobRepository.InsertAsync(MapToRecord(jobInfo));
     }
 
     public virtual async Task<List<BackgroundJobInfo>> GetWaitingJobsAsync(string? applicationName, int maxResultCount)
     {
-        return ObjectMapper.Map<List<BackgroundJobRecord>, List<BackgroundJobInfo>>(
+        return MapToInfoList(
             await BackgroundJobRepository.GetWaitingListAsync(applicationName, maxResultCount)
         );
     }
@@ -48,7 +42,7 @@ public class BackgroundJobStore : IBackgroundJobStore, ITransientDependency
         int maxResultCount,
         BackgroundJobNameFilter? jobNameFilter)
     {
-        return ObjectMapper.Map<List<BackgroundJobRecord>, List<BackgroundJobInfo>>(
+        return MapToInfoList(
             await BackgroundJobRepository.GetWaitingListAsync(applicationName, maxResultCount, jobNameFilter)
         );
     }
@@ -75,7 +69,57 @@ public class BackgroundJobStore : IBackgroundJobStore, ITransientDependency
             return;
         }
 
-        ObjectMapper.Map(jobInfo, backgroundJobRecord);
+        MapToRecord(jobInfo, backgroundJobRecord);
         await BackgroundJobRepository.UpdateAsync(backgroundJobRecord);
+    }
+
+    private static List<BackgroundJobInfo> MapToInfoList(List<BackgroundJobRecord> records)
+    {
+        var jobs = new List<BackgroundJobInfo>(records.Count);
+        foreach (var record in records)
+        {
+            jobs.Add(MapToInfo(record));
+        }
+
+        return jobs;
+    }
+
+    private static BackgroundJobInfo MapToInfo(BackgroundJobRecord record)
+    {
+        return new BackgroundJobInfo
+        {
+            Id = record.Id,
+            ApplicationName = record.ApplicationName,
+            JobName = record.JobName,
+            JobArgs = record.JobArgs,
+            TryCount = record.TryCount,
+            CreationTime = record.CreationTime,
+            NextTryTime = record.NextTryTime,
+            LastTryTime = record.LastTryTime,
+            IsAbandoned = record.IsAbandoned,
+            CompletionTime = record.CompletionTime,
+            Priority = (Volo.Abp.BackgroundJobs.BackgroundJobPriority)(byte)record.Priority
+        };
+    }
+
+    private static BackgroundJobRecord MapToRecord(BackgroundJobInfo jobInfo)
+    {
+        var record = new BackgroundJobRecord(jobInfo.Id);
+        MapToRecord(jobInfo, record);
+        return record;
+    }
+
+    private static void MapToRecord(BackgroundJobInfo jobInfo, BackgroundJobRecord record)
+    {
+        record.ApplicationName = jobInfo.ApplicationName!;
+        record.JobName = jobInfo.JobName;
+        record.JobArgs = jobInfo.JobArgs;
+        record.TryCount = jobInfo.TryCount;
+        record.CreationTime = jobInfo.CreationTime;
+        record.NextTryTime = jobInfo.NextTryTime;
+        record.LastTryTime = jobInfo.LastTryTime;
+        record.IsAbandoned = jobInfo.IsAbandoned;
+        record.CompletionTime = jobInfo.CompletionTime;
+        record.Priority = (BackgroundJobPriority)(byte)jobInfo.Priority;
     }
 }

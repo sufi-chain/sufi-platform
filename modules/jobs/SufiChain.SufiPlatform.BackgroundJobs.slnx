@@ -1,13 +1,13 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/SufiChain.SufiAbp.BackgroundJobs.Application.Contracts/SufiChain.SufiAbp.BackgroundJobs.Application.Contracts.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.BackgroundJobs.Application/SufiChain.SufiAbp.BackgroundJobs.Application.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.BackgroundJobs.Blazor/SufiChain.SufiAbp.BackgroundJobs.Blazor.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.BackgroundJobs.Domain.Shared/SufiChain.SufiAbp.BackgroundJobs.Domain.Shared.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.BackgroundJobs.Domain/SufiChain.SufiAbp.BackgroundJobs.Domain.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.BackgroundJobs.EntityFrameworkCore/SufiChain.SufiAbp.BackgroundJobs.EntityFrameworkCore.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.BackgroundJobs.HttpApi.Client/SufiChain.SufiAbp.BackgroundJobs.HttpApi.Client.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.BackgroundJobs.HttpApi/SufiChain.SufiAbp.BackgroundJobs.HttpApi.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.BackgroundJobs.MongoDB/SufiChain.SufiAbp.BackgroundJobs.MongoDB.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.BackgroundJobs.Application.Contracts/SufiChain.SufiPlatform.BackgroundJobs.Application.Contracts.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.BackgroundJobs.Application/SufiChain.SufiPlatform.BackgroundJobs.Application.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.BackgroundJobs.Blazor/SufiChain.SufiPlatform.BackgroundJobs.Blazor.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.BackgroundJobs.Domain.Shared/SufiChain.SufiPlatform.BackgroundJobs.Domain.Shared.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.BackgroundJobs.Domain/SufiChain.SufiPlatform.BackgroundJobs.Domain.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.BackgroundJobs.EntityFrameworkCore/SufiChain.SufiPlatform.BackgroundJobs.EntityFrameworkCore.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.BackgroundJobs.HttpApi.Client/SufiChain.SufiPlatform.BackgroundJobs.HttpApi.Client.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.BackgroundJobs.HttpApi/SufiChain.SufiPlatform.BackgroundJobs.HttpApi.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.BackgroundJobs.MongoDB/SufiChain.SufiPlatform.BackgroundJobs.MongoDB.csproj" />
   </Folder>
 </Solution>

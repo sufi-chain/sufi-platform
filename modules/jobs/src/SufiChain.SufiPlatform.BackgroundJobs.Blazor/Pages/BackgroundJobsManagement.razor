@@ -21,12 +21,14 @@
 					<div class="filter-field" @onkeydown="HandleFilterKeyDown">
 						<label class="filter-field-label">@L["JobName"]</label>
 						<SbTextField @bind-Value="_jobName"
-									 Placeholder="@L["SearchByJobName"]" />
+									 Placeholder="@L["SearchByJobName"]"
+									 AriaLabel="@L["SearchByJobName"]" />
 					</div>
 					<div class="filter-field" @onkeydown="HandleFilterKeyDown">
 						<label class="filter-field-label">@L["Application"]</label>
 						<SbTextField @bind-Value="_applicationName"
-									 Placeholder="@L["SearchByApplication"]" />
+									 Placeholder="@L["SearchByApplication"]"
+									 AriaLabel="@L["SearchByApplication"]" />
 					</div>
 					<div class="filter-field">
 						<label class="filter-field-label">@L["Priority"]</label>
