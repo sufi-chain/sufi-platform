@@ -49,7 +49,13 @@ public static class KnowledgeBaseMongoDbContextExtensions
                         Builders<BsonDocument>.IndexKeys
                             .Ascending("ArticleId")
                             .Ascending("LanguageCode"),
-                        new CreateIndexOptions { Name = "IX_KBArticleTranslation_Article_Language", Background = true, Unique = true }));
+                        new CreateIndexOptions<BsonDocument>
+                        {
+                            Name = "IX_KBArticleTranslation_Article_Language",
+                            Background = true,
+                            Unique = true,
+                            PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                        }));
 
                 indexes.CreateOne(
                     new CreateIndexModel<BsonDocument>(

@@ -19,4 +19,5 @@ public static class HelpDeskErrorCodes
     public const string ProjectKeyAlreadyExists = Namespace + ":ProjectKeyAlreadyExists";
     public const string ProjectKeyReserved = Namespace + ":ProjectKeyReserved";
     public const string ProjectKeyImmutable = Namespace + ":ProjectKeyImmutable";
+    public const string MaxProjectsReached = Namespace + ":MaxProjectsReached";
 }

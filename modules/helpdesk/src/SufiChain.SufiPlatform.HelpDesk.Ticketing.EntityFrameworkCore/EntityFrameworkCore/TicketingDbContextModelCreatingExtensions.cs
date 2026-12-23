@@ -48,7 +48,7 @@ public static class TicketingDbContextModelCreatingExtensions
             b.Property(x => x.TimeSpentMinutes).IsRequired().HasDefaultValue(0);
 
             b.HasIndex(x => x.TenantId);
-            b.HasIndex(x => new { x.TenantId, x.Number }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.Number }).IsUnique().HasFilter("[IsDeleted] = 0");
             b.Property(x => x.BoardRank).HasMaxLength(TicketingConsts.MaxBoardRankLength);
             b.Property(x => x.LabelNames);
             b.Property(x => x.PaymentState).HasMaxLength(32);
@@ -274,7 +274,7 @@ public static class TicketingDbContextModelCreatingExtensions
 
             b.HasIndex(x => x.TenantId);
             b.HasIndex(x => x.ProjectId);
-            b.HasIndex(x => new { x.TenantId, x.ProjectId, x.EventName }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.ProjectId, x.EventName }).IsUnique().HasFilter("[IsDeleted] = 0");
         });
 
         builder.Entity<TicketIntakeProfile>(b =>
@@ -282,7 +282,7 @@ public static class TicketingDbContextModelCreatingExtensions
             b.ToTable(HelpDeskTicketingDbProperties.DbTablePrefix + "IntakeProfiles", HelpDeskTicketingDbProperties.DbSchema);
             b.ConfigureByConvention();
             b.Property(x => x.SelectedOrganizationUnitIds).HasMaxLength(TicketingConsts.MaxIntakeSelectedOrganizationUnitsLength);
-            b.HasIndex(x => new { x.TenantId, x.ProjectId }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.ProjectId }).IsUnique().HasFilter("[IsDeleted] = 0");
         });
 
         builder.Entity<TicketIntakeCategory>(b =>

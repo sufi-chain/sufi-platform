@@ -115,7 +115,7 @@ public class HelpDeskProjectAppService : SufiApplicationService, IHelpDeskProjec
         var current = await AsyncExecuter.CountAsync(query);
         if (current >= limit)
         {
-            throw new BusinessException("SufiHelpDesk:MaxProjectsReached")
+            throw new BusinessException(HelpDeskErrorCodes.MaxProjectsReached)
                 .WithData("Limit", limit);
         }
     }

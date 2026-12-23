@@ -362,6 +362,14 @@
     "KnowledgeBase:AutomatedPublishForbidden": "یک فراخوان خودکار نمی‌تواند مقاله پایگاه دانش را منتشر یا از انتشار خارج کند. این کار را باید یک شخص با مجوز انتشار انجام دهد.",
     "KnowledgeBase:PublishRequiresPermission": "برای انتشار این مقاله به مجوز انتشار نیاز دارید.",
     "KnowledgeBase:SaveDraftRequiresPermission": "برای ذخیره این پیش‌نویس به مجوز ویرایش نیاز دارید.",
-    "KnowledgeBase:PendingPublication": "به‌صورت پیش‌نویس ذخیره شد. صفحه عمومی تا وقتی کسی با مجوز انتشار آن را منتشر کند، تغییر نمی‌کند."
+    "KnowledgeBase:PendingPublication": "به‌صورت پیش‌نویس ذخیره شد. صفحه عمومی تا وقتی کسی با مجوز انتشار آن را منتشر کند، تغییر نمی‌کند.",
+    "KnowledgeBase:UnsupportedRagSource": "این منبع RAG برای پایگاه دانش پشتیبانی مشتری پشتیبانی نمی‌شود.",
+    "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase:UnsupportedRagSource": "این منبع RAG برای پایگاه دانش پشتیبانی مشتری پشتیبانی نمی‌شود.",
+    "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase:ArticleAttachmentNotFound": "پیوست مقاله پیدا نشد.",
+    "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase:ArticleVersionNotFound": "نسخه مقاله پیدا نشد.",
+    "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase:ProjectLanguageNotFound": "زبان پروژه پیدا نشد.",
+    "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase:ArticleContentNotFound": "محتوای مقاله در ذخیره‌سازی پیدا نشد.",
+    "KnowledgeBase:HooshvareRequired": "یک هوشواره انتخاب کنید.",
+    "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase:HooshvareRequired": "یک هوشواره انتخاب کنید."
   }
 }

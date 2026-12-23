@@ -6,6 +6,7 @@ using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Permissions;
 using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Repositories;
 using SufiChain.SufiPlatform.Application.Services;
 using SufiChain.SufiPlatform.FileManager;
+using Volo.Abp;
 
 namespace SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Files;
 
@@ -56,6 +57,7 @@ public class KBFileAppService : SufiApplicationService, IKBFileAppService
         var article = await _articleRepository.GetAsync(input.ArticleId);
         await HelpDeskProjectAccessLookup.EnsureAsync(LazyServiceProvider, article.ProjectId);
         var file = await _fileStorageIntegrationService.GetAsync(input.FileId);
+        EnsureArticleAttachmentFile(file, input.ArticleId);
 
         article.AddAttachment(file.Id, file.FileName, file.SizeInBytes, file.MimeType, Clock.Now);
         await _articleRepository.UpdateAsync(article);
@@ -67,6 +69,14 @@ public class KBFileAppService : SufiApplicationService, IKBFileAppService
     public virtual async Task<KBArticleAttachmentDto> GetAsync(Guid id)
     {
         var file = await _fileStorageIntegrationService.GetAsync(id);
+        var article = await RequireOwningArticleAsync(file);
+        await HelpDeskProjectAccessLookup.EnsureAsync(LazyServiceProvider, article.ProjectId);
+        if (article.Attachments.All(attachment => attachment.FileId != file.Id))
+        {
+            throw new BusinessException(KnowledgeBaseErrorCodes.ArticleAttachmentNotFound)
+                .WithData("FileId", file.Id);
+        }
+
         return new KBArticleAttachmentDto
         {
             FileId = file.Id,
@@ -75,6 +85,32 @@ public class KBFileAppService : SufiApplicationService, IKBFileAppService
             MimeType = file.MimeType,
             Url = BuildDownloadUrl(file)
         };
+    }
+
+    protected virtual void EnsureArticleAttachmentFile(FileReferenceDto file, Guid articleId)
+    {
+        if (!string.Equals(file.StructureKey, KnowledgeBaseConsts.ArticleAttachmentStructureKey, StringComparison.Ordinal)
+            || !string.Equals(file.EntityType, KnowledgeBaseConsts.ArticleAttachmentEntityType, StringComparison.Ordinal)
+            || file.EntityId != articleId)
+        {
+            throw new BusinessException(KnowledgeBaseErrorCodes.ArticleAttachmentNotFound)
+                .WithData("FileId", file.Id);
+        }
+    }
+
+    protected virtual async Task<KBArticle> RequireOwningArticleAsync(FileReferenceDto file)
+    {
+        if (!string.Equals(file.StructureKey, KnowledgeBaseConsts.ArticleAttachmentStructureKey, StringComparison.Ordinal)
+            || !string.Equals(file.EntityType, KnowledgeBaseConsts.ArticleAttachmentEntityType, StringComparison.Ordinal)
+            || file.EntityId is not Guid articleId)
+        {
+            throw new BusinessException(KnowledgeBaseErrorCodes.ArticleAttachmentNotFound)
+                .WithData("FileId", file.Id);
+        }
+
+        return await _articleRepository.FindAsync(articleId, includeDetails: true)
+            ?? throw new BusinessException(KnowledgeBaseErrorCodes.ArticleAttachmentNotFound)
+                .WithData("FileId", file.Id);
     }
 
     [Authorize(KnowledgeBasePermissions.Articles.ManageAttachments)]

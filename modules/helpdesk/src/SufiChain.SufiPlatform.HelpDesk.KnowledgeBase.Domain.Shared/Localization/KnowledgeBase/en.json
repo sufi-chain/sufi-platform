@@ -362,6 +362,14 @@
     "KnowledgeBase:AutomatedPublishForbidden": "An automated caller cannot publish or unpublish a knowledge base article. A person with the publish permission has to do that.",
     "KnowledgeBase:PublishRequiresPermission": "You need the publish permission to publish this article.",
     "KnowledgeBase:SaveDraftRequiresPermission": "You need the edit permission to save this draft.",
-    "KnowledgeBase:PendingPublication": "Saved as a draft. The public page stays unchanged until someone with the publish permission publishes it."
+    "KnowledgeBase:PendingPublication": "Saved as a draft. The public page stays unchanged until someone with the publish permission publishes it.",
+    "KnowledgeBase:UnsupportedRagSource": "This RAG source is not supported for Customer Support knowledge base.",
+    "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase:UnsupportedRagSource": "This RAG source is not supported for Customer Support knowledge base.",
+    "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase:ArticleAttachmentNotFound": "The article attachment was not found.",
+    "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase:ArticleVersionNotFound": "Article version was not found.",
+    "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase:ProjectLanguageNotFound": "Project language was not found.",
+    "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase:ArticleContentNotFound": "Article content was not found in storage.",
+    "KnowledgeBase:HooshvareRequired": "Select a hooshvare.",
+    "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase:HooshvareRequired": "Select a hooshvare."
   }
 }

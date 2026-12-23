@@ -264,6 +264,7 @@ public class TicketIntakeAppService : SufiApplicationService, ITicketIntakeAppSe
         return await ToProgressAsync(draft, context);
     }
 
+    [RemoteService(IsEnabled = false)]
     public virtual async Task<bool> IsRequiredAsync(Guid projectId, CancellationToken cancellationToken = default)
     {
         if (!await CanSeeProjectAsync(projectId))
@@ -275,6 +276,7 @@ public class TicketIntakeAppService : SufiApplicationService, ITicketIntakeAppSe
         return context.Project is { IsActive: true } && context.IsRequired;
     }
 
+    [RemoteService(IsEnabled = false)]
     public virtual async Task EnsureReadyAsync(
         Guid projectId,
         Guid draftId,
@@ -289,6 +291,7 @@ public class TicketIntakeAppService : SufiApplicationService, ITicketIntakeAppSe
         }
     }
 
+    [RemoteService(IsEnabled = false)]
     public virtual async Task BindToChatSessionAsync(
         Guid draftId,
         Guid chatSessionId,
@@ -301,6 +304,7 @@ public class TicketIntakeAppService : SufiApplicationService, ITicketIntakeAppSe
         await _drafts.UpdateAsync(draft, autoSave: true, cancellationToken: cancellationToken);
     }
 
+    [RemoteService(IsEnabled = false)]
     public virtual async Task<Guid?> FindSubmittedFormRecordAsync(
         Guid draftId,
         Guid formDefinitionId,

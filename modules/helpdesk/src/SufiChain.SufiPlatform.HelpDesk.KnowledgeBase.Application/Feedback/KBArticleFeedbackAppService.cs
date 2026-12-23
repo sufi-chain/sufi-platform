@@ -3,6 +3,10 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Caching.Distributed;
 using SufiChain.SufiPlatform.Application.Services;
+using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Articles;
+using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Repositories;
+using SufiChain.SufiPlatform.HelpDesk.Projects;
+using Volo.Abp.Domain.Entities;
 using Volo.Abp.Guids;
 
 namespace SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Feedback;
@@ -11,16 +15,26 @@ public class KBArticleFeedbackAppService : SufiApplicationService, IKBArticleFee
 {
     private readonly IDistributedCache _cache;
     private readonly IGuidGenerator _guidGenerator;
+    private readonly IKBArticleRepository _articleRepository;
+    private readonly IHelpDeskProjectRepository _projectRepository;
 
-    public KBArticleFeedbackAppService(IDistributedCache cache, IGuidGenerator guidGenerator)
+    public KBArticleFeedbackAppService(
+        IDistributedCache cache,
+        IGuidGenerator guidGenerator,
+        IKBArticleRepository articleRepository,
+        IHelpDeskProjectRepository projectRepository)
     {
         _cache = cache;
         _guidGenerator = guidGenerator;
+        _articleRepository = articleRepository;
+        _projectRepository = projectRepository;
     }
 
     [AllowAnonymous]
     public virtual async Task<KBArticleFeedbackResultDto> CreateAsync(CreateKBArticleFeedbackDto input)
     {
+        await EnsurePublicArticleAsync(input);
+
         var principal = CurrentUser.Id.HasValue
             ? "user:" + CurrentUser.Id.Value.ToString("N")
             : "visitor:" + NormalizeVisitor(input.VisitorId);
@@ -43,6 +57,18 @@ public class KBArticleFeedbackAppService : SufiApplicationService, IKBArticleFee
                 AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(180)
             });
         return ToResult(input, created, alreadyRecorded: false);
+    }
+
+    private async Task EnsurePublicArticleAsync(CreateKBArticleFeedbackDto input)
+    {
+        var project = await _projectRepository.FindAsync(input.ProjectId);
+        var article = await _articleRepository.FindAsync(input.ArticleId, includeDetails: true);
+        if (article == null
+            || article.ProjectId != input.ProjectId
+            || !KnowledgeBasePublicVisibility.IsArticlePubliclyVisible(project, article, input.LanguageCode))
+        {
+            throw new EntityNotFoundException(typeof(KBArticle), input.ArticleId);
+        }
     }
 
     private static string NormalizeVisitor(string? visitorId)

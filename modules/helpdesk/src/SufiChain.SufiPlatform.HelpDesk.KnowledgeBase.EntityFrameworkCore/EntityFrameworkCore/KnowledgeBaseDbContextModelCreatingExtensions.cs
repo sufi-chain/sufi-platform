@@ -57,7 +57,7 @@ public static class KnowledgeBaseDbContextModelCreatingExtensions
             b.Property(x => x.DraftTitle).HasMaxLength(KnowledgeBaseConsts.MaxArticleTitleLength);
             b.Property(x => x.DraftSlug).HasMaxLength(KnowledgeBaseConsts.MaxArticleSlugLength);
 
-            b.HasIndex(x => new { x.ArticleId, x.LanguageCode }).IsUnique();
+            b.HasIndex(x => new { x.ArticleId, x.LanguageCode }).IsUnique().HasFilter("[IsDeleted] = 0");
             b.HasIndex(x => new { x.LanguageCode, x.Slug });
         });
 

@@ -196,6 +196,8 @@
     "KnowledgeBase:ArticleAlreadyPublished": "El artículo ya está publicado.",
     "KnowledgeBase:ArticleArchived": "Artículo archivado.",
     "KnowledgeBase:ArticleAttachmentAlreadyExists": "El archivo ya está adjunto a este artículo.",
+    "KnowledgeBase:ArticleAttachmentNotFound": "No se encontró el adjunto del artículo.",
+    "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase:ArticleAttachmentNotFound": "No se encontró el adjunto del artículo.",
     "KnowledgeBase:ArticleAttachmentLimitExceeded": "Se ha alcanzado el límite de archivos adjuntos de artículos.",
     "KnowledgeBase:ArticleCreated": "Artículo creado",
     "KnowledgeBase:ArticleDeleted": "Artículo eliminado.",
@@ -359,6 +361,16 @@
     "Project": "Proyecto",
     "StorageType:None": "Solo base de datos",
     "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase:AutomatedPublishForbidden": "Una persona que llama automáticamente no puede publicar ni cancelar la publicación de un artículo de la base de conocimientos. Una persona con permiso de publicación tiene que hacer eso.",
-    "Visibility": "Visibilidad"
+    "Visibility": "Visibilidad",
+    "KnowledgeBase:ArticleVersionNotFound": "No se encontró la versión del artículo.",
+    "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase:ArticleVersionNotFound": "No se encontró la versión del artículo.",
+    "KnowledgeBase:ProjectLanguageNotFound": "No se encontró el idioma del proyecto.",
+    "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase:ProjectLanguageNotFound": "No se encontró el idioma del proyecto.",
+    "KnowledgeBase:ArticleContentNotFound": "No se encontró el contenido del artículo en el almacenamiento.",
+    "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase:ArticleContentNotFound": "No se encontró el contenido del artículo en el almacenamiento.",
+    "KnowledgeBase:UnsupportedRagSource": "Esta fuente RAG no es compatible con la base de conocimiento de atención al cliente.",
+    "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase:UnsupportedRagSource": "Esta fuente RAG no es compatible con la base de conocimiento de atención al cliente.",
+    "KnowledgeBase:HooshvareRequired": "Seleccione un hooshvare.",
+    "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase:HooshvareRequired": "Seleccione un hooshvare."
   }
 }

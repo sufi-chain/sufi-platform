@@ -163,6 +163,8 @@
     "KnowledgeBase:ArticleAlreadyPublished": "تم نشر المقال بالفعل.",
     "KnowledgeBase:ArticleArchived": "تم أرشفة المقالة.",
     "KnowledgeBase:ArticleAttachmentAlreadyExists": "الملف مرفق بالفعل بهذه المقالة.",
+    "KnowledgeBase:ArticleAttachmentNotFound": "لم يتم العثور على مرفق المقالة.",
+    "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase:ArticleAttachmentNotFound": "لم يتم العثور على مرفق المقالة.",
     "KnowledgeBase:ArticleAttachmentLimitExceeded": "لقد تم الوصول إلى الحد الأقصى لمرفقات المقالة.",
     "KnowledgeBase:ArticleCreated": "تم إنشاء المقالة",
     "KnowledgeBase:ArticleDeleted": "تم حذف المقالة.",
@@ -359,6 +361,16 @@
     "StorageType:GitBacked": "مدعوم بواسطة Git",
     "StorageType:LocalOnly": "محلي فقط",
     "StorageType:None": "قاعدة البيانات فقط",
-    "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase:AutomatedPublishForbidden": "لا يمكن للمتصل الآلي نشر أو إلغاء نشر مقالة قاعدة معارف. يجب على الشخص الذي لديه إذن النشر أن يفعل ذلك."
+    "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase:AutomatedPublishForbidden": "لا يمكن للمتصل الآلي نشر أو إلغاء نشر مقالة قاعدة معارف. يجب على الشخص الذي لديه إذن النشر أن يفعل ذلك.",
+    "KnowledgeBase:ArticleVersionNotFound": "لم يتم العثور على نسخة المقالة.",
+    "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase:ArticleVersionNotFound": "لم يتم العثور على نسخة المقالة.",
+    "KnowledgeBase:ProjectLanguageNotFound": "لم يتم العثور على لغة المشروع.",
+    "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase:ProjectLanguageNotFound": "لم يتم العثور على لغة المشروع.",
+    "KnowledgeBase:ArticleContentNotFound": "لم يتم العثور على محتوى المقالة في التخزين.",
+    "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase:ArticleContentNotFound": "لم يتم العثور على محتوى المقالة في التخزين.",
+    "KnowledgeBase:UnsupportedRagSource": "مصدر RAG هذا غير مدعوم لقاعدة معرفة دعم العملاء.",
+    "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase:UnsupportedRagSource": "مصدر RAG هذا غير مدعوم لقاعدة معرفة دعم العملاء.",
+    "KnowledgeBase:HooshvareRequired": "اختر هوشواره.",
+    "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase:HooshvareRequired": "اختر هوشواره."
   }
 }

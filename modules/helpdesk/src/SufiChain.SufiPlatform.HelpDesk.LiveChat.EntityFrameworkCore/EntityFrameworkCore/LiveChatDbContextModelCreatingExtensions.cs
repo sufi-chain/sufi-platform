@@ -29,7 +29,7 @@ public static class LiveChatDbContextModelCreatingExtensions
            b.Property(x => x.AiWorkspaceId);
 
            b.HasIndex(x => x.TenantId);
-           b.HasIndex(x => x.ChatSessionId).IsUnique();
+           b.HasIndex(x => x.ChatSessionId).IsUnique().HasFilter("[IsDeleted] = 0");
            b.HasIndex(x => x.InboxId);
            b.HasIndex(x => x.ProjectId);
            b.HasIndex(x => x.TicketIntakeDraftId);
@@ -93,8 +93,8 @@ public static class LiveChatDbContextModelCreatingExtensions
             b.HasIndex(x => x.TenantId);
             b.HasIndex(x => x.ProjectId);
             b.HasIndex(x => x.Slug);
-            b.HasIndex(x => new { x.TenantId, x.EmbedToken }).IsUnique();
-            b.HasIndex(x => new { x.ProjectId, x.Slug }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.EmbedToken }).IsUnique().HasFilter("[IsDeleted] = 0");
+            b.HasIndex(x => new { x.ProjectId, x.Slug }).IsUnique().HasFilter("[IsDeleted] = 0");
         });
 
         builder.Entity<OperatorPresence>(b =>

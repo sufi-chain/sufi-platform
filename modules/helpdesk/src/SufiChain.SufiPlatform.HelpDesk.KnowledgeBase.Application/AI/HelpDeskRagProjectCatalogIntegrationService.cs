@@ -467,7 +467,7 @@ public class HelpDeskRagProjectCatalogIntegrationService :
 
         {
 
-            throw new BusinessException("HelpDesk:UnsupportedRagSource")
+            throw new BusinessException(KnowledgeBaseErrorCodes.UnsupportedRagSource)
 
                 .WithData("SourceName", sourceName);
 
@@ -489,7 +489,7 @@ public class HelpDeskRagProjectCatalogIntegrationService :
 
         {
 
-            throw new BusinessException("SufiAIHooshvare:HooshvareRequired");
+            throw new BusinessException(KnowledgeBaseErrorCodes.HooshvareRequired);
 
         }
 

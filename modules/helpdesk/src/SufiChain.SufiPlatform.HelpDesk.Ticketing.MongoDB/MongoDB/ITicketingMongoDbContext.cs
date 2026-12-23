@@ -30,6 +30,7 @@ public interface ITicketingMongoDbContext : IAbpMongoDbContext
     IMongoCollection<TicketComment> Comments { get; }
     IMongoCollection<TicketCommentAttachment> CommentAttachments { get; }
     IMongoCollection<TicketEvent> Events { get; }
+    IMongoCollection<TicketFinanceEventReceipt> TicketFinanceEventReceipts { get; }
     IMongoCollection<TicketNumberSequence> NumberSequences { get; }
     IMongoCollection<ProjectTicketNumberSequence> ProjectNumberSequences { get; }
     IMongoCollection<SlaPolicy> SlaPolicies { get; }

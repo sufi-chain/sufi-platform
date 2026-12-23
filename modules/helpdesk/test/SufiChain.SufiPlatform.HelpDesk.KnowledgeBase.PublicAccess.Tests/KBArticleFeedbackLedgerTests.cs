@@ -1,8 +1,12 @@
 using Microsoft.Extensions.Caching.Distributed;
 using NSubstitute;
 using Shouldly;
+using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Articles;
 using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Feedback;
+using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Repositories;
+using SufiChain.SufiPlatform.HelpDesk.Projects;
 using Volo.Abp.DependencyInjection;
+using Volo.Abp.Domain.Entities;
 using Volo.Abp.Guids;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.Timing;
@@ -17,9 +21,11 @@ public class KBArticleFeedbackLedgerTests
     public async Task The_same_visitor_or_user_cannot_vote_twice()
     {
         var cache = new DictionaryCache();
-        var visitor = Service(cache, userId: null);
-        var articleId = Guid.NewGuid();
-        var projectId = Guid.NewGuid();
+        var project = PublicProject();
+        var article = Published(project.Id);
+        var visitor = Service(cache, userId: null, project, article);
+        var articleId = article.Id;
+        var projectId = project.Id;
 
         var first = await visitor.CreateAsync(Input(projectId, articleId, helpful: true, visitorId: "visitor-a"));
         var second = await visitor.CreateAsync(Input(projectId, articleId, helpful: false, visitorId: "visitor-a"));
@@ -33,7 +39,7 @@ public class KBArticleFeedbackLedgerTests
         other.Id.ShouldNotBe(first.Id);
 
         var userId = Guid.NewGuid();
-        var user = Service(cache, userId);
+        var user = Service(cache, userId, project, article);
         var userFirst = await user.CreateAsync(Input(projectId, articleId, helpful: true, visitorId: "visitor-c"));
         var userSecond = await user.CreateAsync(Input(projectId, articleId, helpful: false, visitorId: "visitor-d"));
         userSecond.AlreadyRecorded.ShouldBeTrue();
@@ -41,9 +47,30 @@ public class KBArticleFeedbackLedgerTests
         userSecond.Helpful.ShouldBeTrue();
     }
 
-    private static KBArticleFeedbackAppService Service(IDistributedCache cache, Guid? userId)
+    [Fact]
+    public async Task Feedback_is_refused_when_the_article_is_not_public()
     {
-        var service = new KBArticleFeedbackAppService(cache, new SequenceGuidGenerator());
+        var cache = new DictionaryCache();
+        var project = PublicProject();
+        var article = Published(project.Id);
+        article.SetVisibility(ArticleVisibility.Internal);
+        var visitor = Service(cache, userId: null, project, article);
+
+        await Should.ThrowAsync<EntityNotFoundException>(() =>
+            visitor.CreateAsync(Input(project.Id, article.Id, helpful: true, visitorId: "visitor-a")));
+    }
+
+    private static KBArticleFeedbackAppService Service(
+        IDistributedCache cache,
+        Guid? userId,
+        HelpDeskProject project,
+        KBArticle article)
+    {
+        var articles = Substitute.For<IKBArticleRepository>();
+        articles.FindAsync(article.Id, includeDetails: true).Returns(article);
+        var projects = Substitute.For<IHelpDeskProjectRepository>();
+        projects.FindAsync(project.Id).Returns(project);
+        var service = new KBArticleFeedbackAppService(cache, new SequenceGuidGenerator(), articles, projects);
         var user = Substitute.For<ICurrentUser>();
         user.Id.Returns(userId);
         var clock = Substitute.For<IClock>();
@@ -102,9 +129,24 @@ public class KBArticleFeedbackLedgerTests
         {
             ProjectId = projectId,
             ArticleId = articleId,
-            LanguageCode = "fa",
+            LanguageCode = "en",
             Helpful = helpful,
             VisitorId = visitorId
         };
+    }
+
+    private static HelpDeskProject PublicProject()
+    {
+        var project = new HelpDeskProject(Guid.NewGuid(), "Support", "support");
+        project.SetIsKnowledgeBasePublic(true);
+        return project;
+    }
+
+    private static KBArticle Published(Guid projectId)
+    {
+        var article = new KBArticle(Guid.NewGuid(), projectId, Guid.NewGuid());
+        article.AddTranslation(Guid.NewGuid(), "en", "Public article", "public-article", "body");
+        article.Publish(DateTime.UtcNow);
+        return article;
     }
 }

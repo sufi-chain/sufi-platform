@@ -22,7 +22,13 @@ public static class LiveChatMongoDbContextExtensions
                 indexes.CreateOne(
                     new CreateIndexModel<BsonDocument>(
                         Builders<BsonDocument>.IndexKeys.Ascending("ChatSessionId"),
-                        new CreateIndexOptions { Name = "IX_LiveChatSessionProfile_ChatSessionId", Background = true, Unique = true }));
+                        new CreateIndexOptions<BsonDocument>
+                        {
+                            Name = "IX_LiveChatSessionProfile_ChatSessionId",
+                            Background = true,
+                            Unique = true,
+                            PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                        }));
 
                 indexes.CreateOne(
                     new CreateIndexModel<BsonDocument>(
@@ -63,7 +69,13 @@ public static class LiveChatMongoDbContextExtensions
                         Builders<BsonDocument>.IndexKeys
                             .Ascending("TenantId")
                             .Ascending("EmbedToken"),
-                        new CreateIndexOptions { Name = "IX_LiveChatInboxConfig_Tenant_EmbedToken", Background = true, Unique = true }));
+                        new CreateIndexOptions<BsonDocument>
+                        {
+                            Name = "IX_LiveChatInboxConfig_Tenant_EmbedToken",
+                            Background = true,
+                            Unique = true,
+                            PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                        }));
 
                 indexes.CreateOne(
                     new CreateIndexModel<BsonDocument>(
@@ -75,7 +87,13 @@ public static class LiveChatMongoDbContextExtensions
                         Builders<BsonDocument>.IndexKeys
                             .Ascending("ProjectId")
                             .Ascending("Slug"),
-                        new CreateIndexOptions { Name = "IX_LiveChatInboxConfig_Project_Slug", Background = true, Unique = true }));
+                        new CreateIndexOptions<BsonDocument>
+                        {
+                            Name = "IX_LiveChatInboxConfig_Project_Slug",
+                            Background = true,
+                            Unique = true,
+                            PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                        }));
             });
         });
 

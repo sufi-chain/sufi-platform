@@ -56,17 +56,31 @@
 
     "HelpDesk:TagNameRequired": "El nombre de la etiqueta es obligatorio.",
 
+    "SufiChain.SufiPlatform.HelpDesk:TagNameRequired": "El nombre de la etiqueta es obligatorio.",
+
     "HelpDesk:TagNameTooLong": "El nombre de la etiqueta es demasiado largo.",
+
+    "SufiChain.SufiPlatform.HelpDesk:TagNameTooLong": "El nombre de la etiqueta es demasiado largo.",
 
     "HelpDesk:TagColorTooLong": "El color de la etiqueta es demasiado largo.",
 
+    "SufiChain.SufiPlatform.HelpDesk:TagColorTooLong": "El color de la etiqueta es demasiado largo.",
+
     "HelpDesk:InvalidLanguageCode": "El código de idioma debe ser un código BCP-47 corto válido como en, fa, ar o en-US.",
+
+    "SufiChain.SufiPlatform.HelpDesk:InvalidLanguageCode": "El código de idioma debe ser un código BCP-47 corto válido como en, fa, ar o en-US.",
 
     "HelpDesk:DuplicateProjectLanguage": "Este idioma del proyecto ya existe.",
 
+    "SufiChain.SufiPlatform.HelpDesk:DuplicateProjectLanguage": "Este idioma del proyecto ya existe.",
+
     "HelpDesk:ProjectLanguageNotFound": "No se encontró el idioma del proyecto.",
 
+    "SufiChain.SufiPlatform.HelpDesk:ProjectLanguageNotFound": "No se encontró el idioma del proyecto.",
+
     "HelpDesk:DefaultLanguageRequired": "No se puede eliminar el idioma predeterminado del proyecto.",
+
+    "SufiChain.SufiPlatform.HelpDesk:DefaultLanguageRequired": "No se puede eliminar el idioma predeterminado del proyecto.",
 
     "HelpDesk:ProjectAccessDenied": "No tiene acceso a este proyecto.",
 
@@ -83,6 +97,30 @@
     "HelpDesk:ProjectSlugAlreadyExists": "Este slug ya está en uso.",
 
     "SufiChain.SufiPlatform.HelpDesk:ProjectSlugAlreadyExists": "Este slug ya está en uso.",
+
+    "HelpDesk:ProjectKey": "Clave del proyecto",
+
+    "HelpDesk:ProjectKeyHint": "De 2 a 10 letras inglesas. Se usa en los números de ticket y en los archivos de este proyecto. No se puede cambiar después de definirla.",
+
+    "HelpDesk:ProjectKeyInvalid": "Use de 2 a 10 letras inglesas.",
+
+    "SufiChain.SufiPlatform.HelpDesk:ProjectKeyInvalid": "Use de 2 a 10 letras inglesas.",
+
+    "HelpDesk:ProjectKeyAlreadyExists": "Esta clave de proyecto ya está en uso.",
+
+    "SufiChain.SufiPlatform.HelpDesk:ProjectKeyAlreadyExists": "Esta clave de proyecto ya está en uso.",
+
+    "HelpDesk:ProjectKeyReserved": "Esta clave de proyecto coincide con el prefijo de tickets del inquilino.",
+
+    "SufiChain.SufiPlatform.HelpDesk:ProjectKeyReserved": "Esta clave de proyecto coincide con el prefijo de tickets del inquilino.",
+
+    "HelpDesk:ProjectKeyImmutable": "La clave del proyecto no se puede cambiar.",
+
+    "SufiChain.SufiPlatform.HelpDesk:ProjectKeyImmutable": "La clave del proyecto no se puede cambiar.",
+
+    "HelpDesk:MaxProjectsReached": "Este inquilino ha alcanzado el número máximo de proyectos.",
+
+    "SufiChain.SufiPlatform.HelpDesk:MaxProjectsReached": "Este inquilino ha alcanzado el número máximo de proyectos.",
 
     "HelpDesk:CreateProject": "Crear proyecto",
     "HelpDesk:DiscardUnsavedChanges": "Los cambios no están guardados. ¿Cerrar sin guardar?",
@@ -271,6 +309,8 @@
     "Feature:SufiHelpDesk.KnowledgeBase.Storage.GitBacked.Description": "Permite que los proyectos de la base de conocimiento confirmen markdown en un repositorio Git.",
 
     "HelpDesk:StorageTypeNotAllowed": "El tipo de almacenamiento seleccionado no está habilitado para este inquilino.",
+
+    "SufiChain.SufiPlatform.HelpDesk:StorageTypeNotAllowed": "El tipo de almacenamiento seleccionado no está habilitado para este inquilino.",
 
     "Feature:SufiHelpDesk.LiveChat": "Chat en vivo",
 

@@ -81,6 +81,18 @@ public class EfCoreTicketRepository :
             .FirstOrDefaultAsync(x => x.PrimaryChatSessionId == chatSessionId, GetCancellationToken(cancellationToken));
     }
 
+    public virtual async Task<Ticket?> FindByCommentIdAsync(
+        Guid commentId,
+        bool includeDetails = false,
+        CancellationToken cancellationToken = default)
+    {
+        return await (await GetDbSetAsync())
+            .IncludeDetails(includeDetails)
+            .FirstOrDefaultAsync(
+                ticket => ticket.Comments.Any(comment => comment.Id == commentId),
+                GetCancellationToken(cancellationToken));
+    }
+
     public virtual async Task<int> GetOpenCountByAgentAsync(Guid agentId, CancellationToken cancellationToken = default)
     {
         var openIds = await GetOpenWorkflowStatusIdsAsync(cancellationToken);
@@ -622,7 +634,7 @@ public class EfCoreTicketRepository :
         }
 
         var updated = await (await GetDbSetAsync())
-            .Where(ticket => ticket.Id == ticketId && ticket.WorkflowStatusId == Guid.Empty)
+            .Where(ticket => ticket.Id == ticketId && ticket.WorkflowStatusId == Guid.Empty && !ticket.IsDeleted)
             .ExecuteUpdateAsync(
                 setters => setters.SetProperty(ticket => ticket.WorkflowStatusId, workflowStatusId),
                 GetCancellationToken(cancellationToken));
@@ -664,7 +676,7 @@ public class EfCoreTicketRepository :
         }
 
         var updated = await (await GetDbSetAsync())
-            .Where(ticket => ticket.Id == ticketId && ticket.WorkflowStatusId == fromStatusId)
+            .Where(ticket => ticket.Id == ticketId && ticket.WorkflowStatusId == fromStatusId && !ticket.IsDeleted)
             .ExecuteUpdateAsync(
                 setters => setters.SetProperty(ticket => ticket.WorkflowStatusId, toStatusId),
                 GetCancellationToken(cancellationToken));

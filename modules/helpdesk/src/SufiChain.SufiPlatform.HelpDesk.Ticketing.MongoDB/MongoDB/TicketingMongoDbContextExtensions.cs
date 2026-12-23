@@ -45,7 +45,13 @@ public static class TicketingMongoDbContextExtensions
                         Builders<BsonDocument>.IndexKeys
                             .Ascending("TenantId")
                             .Ascending("Number"),
-                        new CreateIndexOptions { Name = "IX_Ticket_TenantId_Number", Background = true, Unique = true }));
+                        new CreateIndexOptions<BsonDocument>
+                        {
+                            Name = "IX_Ticket_TenantId_Number",
+                            Background = true,
+                            Unique = true,
+                            PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                        }));
 
                 indexes.CreateOne(
                     new CreateIndexModel<BsonDocument>(
@@ -194,6 +200,30 @@ public static class TicketingMongoDbContextExtensions
                             .Ascending("OccurredAt"),
                         new CreateIndexOptions { Name = "IX_TicketEvent_TicketId_OccurredAt", Background = true }));
             });
+        });
+
+        builder.Entity<TicketFinanceEventReceipt>(b =>
+        {
+            b.CollectionName = HelpDeskTicketingDbProperties.DbTablePrefix + "FinanceEventReceipts";
+            b.ConfigureIndexes(indexes =>
+            {
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys
+                        .Ascending("TenantScope")
+                        .Ascending("Consumer")
+                        .Ascending("EventId"),
+                    new CreateIndexOptions
+                    {
+                        Name = "IX_TicketFinanceEventReceipt_TenantScope_Consumer_EventId",
+                        Background = true,
+                        Unique = true
+                    }));
+            });
+        });
+
+        builder.Entity<TicketWorkflow>(b =>
+        {
+            b.CollectionName = HelpDeskTicketingDbProperties.DbTablePrefix + "TicketWorkflows";
         });
 
         builder.Entity<TicketNumberSequence>(b =>
@@ -414,13 +444,31 @@ public static class TicketingMongoDbContextExtensions
                             .Ascending("TenantId")
                             .Ascending("ProjectId")
                             .Ascending("EventName"),
-                        new CreateIndexOptions { Name = "IX_NotificationPreference_TenantId_ProjectId_EventName", Background = true, Unique = true }));
+                        new CreateIndexOptions<BsonDocument>
+                        {
+                            Name = "IX_NotificationPreference_TenantId_ProjectId_EventName",
+                            Background = true,
+                            Unique = true,
+                            PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                        }));
             });
         });
 
         builder.Entity<TicketIntakeProfile>(b =>
         {
             b.CollectionName = HelpDeskTicketingDbProperties.DbTablePrefix + "IntakeProfiles";
+            b.ConfigureIndexes(indexes =>
+            {
+                indexes.CreateOne(new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("ProjectId"),
+                    new CreateIndexOptions<BsonDocument>
+                    {
+                        Name = "IX_TicketIntakeProfile_TenantId_ProjectId",
+                        Background = true,
+                        Unique = true,
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                    }));
+            });
         });
 
         builder.Entity<TicketIntakeCategory>(b =>
@@ -578,7 +626,13 @@ public static class TicketingMongoDbContextExtensions
                 indexes.CreateOne(
                     new CreateIndexModel<BsonDocument>(
                         Builders<BsonDocument>.IndexKeys.Ascending("ProjectId").Ascending("Key"),
-                        new CreateIndexOptions { Name = "IX_TicketIssueType_ProjectId_Key", Background = true }));
+                        new CreateIndexOptions<BsonDocument>
+                        {
+                            Name = "IX_TicketIssueType_ProjectId_Key",
+                            Background = true,
+                            Unique = true,
+                            PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                        }));
             });
         });
 
@@ -669,7 +723,13 @@ public static class TicketingMongoDbContextExtensions
             {
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("ProjectId").Ascending("Name"),
-                    new CreateIndexOptions { Name = "IX_TicketVersion_TenantId_ProjectId_Name", Background = true }));
+                    new CreateIndexOptions<BsonDocument>
+                    {
+                        Name = "IX_TicketVersion_TenantId_ProjectId_Name",
+                        Background = true,
+                        Unique = true,
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                    }));
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("ProjectId").Ascending("ReleaseDate"),
                     new CreateIndexOptions { Name = "IX_TicketVersion_TenantId_ProjectId_ReleaseDate", Background = true }));
@@ -683,7 +743,13 @@ public static class TicketingMongoDbContextExtensions
             {
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("ProjectId").Ascending("Name"),
-                    new CreateIndexOptions { Name = "IX_TicketComponent_TenantId_ProjectId_Name", Background = true }));
+                    new CreateIndexOptions<BsonDocument>
+                    {
+                        Name = "IX_TicketComponent_TenantId_ProjectId_Name",
+                        Background = true,
+                        Unique = true,
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                    }));
             });
         });
 
@@ -694,7 +760,13 @@ public static class TicketingMongoDbContextExtensions
             {
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("TicketId").Ascending("VersionId"),
-                    new CreateIndexOptions { Name = "IX_TicketFixVersion_TenantId_TicketId_VersionId", Background = true }));
+                    new CreateIndexOptions<BsonDocument>
+                    {
+                        Name = "IX_TicketFixVersion_TenantId_TicketId_VersionId",
+                        Background = true,
+                        Unique = true,
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                    }));
             });
         });
 
@@ -705,7 +777,13 @@ public static class TicketingMongoDbContextExtensions
             {
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("TenantId").Ascending("TicketId").Ascending("ComponentId"),
-                    new CreateIndexOptions { Name = "IX_TicketComponentLink_TenantId_TicketId_ComponentId", Background = true }));
+                    new CreateIndexOptions<BsonDocument>
+                    {
+                        Name = "IX_TicketComponentLink_TenantId_TicketId_ComponentId",
+                        Background = true,
+                        Unique = true,
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                    }));
             });
         });
 

@@ -122,6 +122,7 @@ public class TicketKbDraftAppService :
     /// <summary>
     /// Prepares a ticket-side draft from a KB article suggestion (event-driven; no sync KB app service).
     /// </summary>
+    [RemoteService(IsEnabled = false)]
     public virtual async Task HandleEventAsync(KBArticleSuggestedForTicketEto eventData)
     {
         var draftText = !string.IsNullOrWhiteSpace(eventData.Snippet)

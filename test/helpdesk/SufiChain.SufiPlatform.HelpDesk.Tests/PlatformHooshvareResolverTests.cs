@@ -2,6 +2,8 @@ using NSubstitute;
 
 using Shouldly;
 
+using SufiChain.SufiPlatform.Features;
+
 using SufiChain.SufiPlatform.SufiAI.Hooshvare;
 
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
@@ -69,9 +71,9 @@ public class PlatformHooshvareResolverTests
 
 
 
-        var availabilityChecker = Substitute.For<HooshvareAvailabilityChecker>(
-            Substitute.For<Volo.Abp.Features.IFeatureChecker>());
-        availabilityChecker.IsAvailableAsync(Arg.Any<HooshvareDefinition>()).Returns(true);
+        var featureChecker = Substitute.For<IFeatureChecker>();
+        featureChecker.IsEnabledAsync(Arg.Any<string>()).Returns(true);
+        var availabilityChecker = new HooshvareAvailabilityChecker(featureChecker);
         var resolver = new PlatformHooshvareResolver(repository, currentTenant, availabilityChecker);
 
 
@@ -103,8 +105,9 @@ public class PlatformHooshvareResolverTests
 
 
 
-        var availabilityChecker = Substitute.For<HooshvareAvailabilityChecker>(
-            Substitute.For<Volo.Abp.Features.IFeatureChecker>());
+        var featureChecker = Substitute.For<IFeatureChecker>();
+        featureChecker.IsEnabledAsync(Arg.Any<string>()).Returns(true);
+        var availabilityChecker = new HooshvareAvailabilityChecker(featureChecker);
         var resolver = new PlatformHooshvareResolver(repository, currentTenant, availabilityChecker);
 
 

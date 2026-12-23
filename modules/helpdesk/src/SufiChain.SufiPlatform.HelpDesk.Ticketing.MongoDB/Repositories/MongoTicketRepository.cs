@@ -122,6 +122,23 @@ public class MongoTicketRepository :
             : ticket;
     }
 
+    public virtual async Task<Ticket?> FindByCommentIdAsync(
+        Guid commentId,
+        bool includeDetails = false,
+        CancellationToken cancellationToken = default)
+    {
+        var dbContext = await GetDbContextAsync();
+        var comment = await dbContext.Comments
+            .Find(x => x.Id == commentId && !x.IsDeleted)
+            .FirstOrDefaultAsync(GetCancellationToken(cancellationToken));
+        if (comment == null)
+        {
+            return null;
+        }
+
+        return await FindAsync(comment.TicketId, includeDetails, GetCancellationToken(cancellationToken));
+    }
+
     public virtual async Task<int> GetOpenCountByAgentAsync(Guid agentId, CancellationToken cancellationToken = default)
     {
         var openIds = await GetOpenWorkflowStatusIdsAsync(cancellationToken);
@@ -805,7 +822,7 @@ public class MongoTicketRepository :
 
         var collection = await GetCollectionAsync(GetCancellationToken(cancellationToken));
         var result = await collection.UpdateOneAsync(
-            ticket => ticket.Id == ticketId && ticket.WorkflowStatusId == Guid.Empty,
+            ticket => ticket.Id == ticketId && ticket.WorkflowStatusId == Guid.Empty && !ticket.IsDeleted,
             Builders<Ticket>.Update.Set(ticket => ticket.WorkflowStatusId, workflowStatusId),
             cancellationToken: GetCancellationToken(cancellationToken));
         return result.ModifiedCount > 0;
@@ -847,7 +864,7 @@ public class MongoTicketRepository :
 
         var collection = await GetCollectionAsync(GetCancellationToken(cancellationToken));
         var result = await collection.UpdateOneAsync(
-            ticket => ticket.Id == ticketId && ticket.WorkflowStatusId == fromStatusId,
+            ticket => ticket.Id == ticketId && ticket.WorkflowStatusId == fromStatusId && !ticket.IsDeleted,
             Builders<Ticket>.Update.Set(ticket => ticket.WorkflowStatusId, toStatusId),
             cancellationToken: GetCancellationToken(cancellationToken));
         return result.ModifiedCount > 0;

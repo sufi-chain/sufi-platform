@@ -252,6 +252,24 @@ public class TicketAttachmentUploadTests
         await fixture.Files.DidNotReceive().UploadAsync(Arg.Any<FileUploadRequest>());
     }
 
+    [Fact]
+    public async Task Get_refuses_a_file_that_is_not_a_ticket_attachment()
+    {
+        var fixture = new UploadFixture(isRequester: true);
+        var fileId = Guid.NewGuid();
+        fixture.Files.GetAsync(fileId).Returns(new FileReferenceDto
+        {
+            Id = fileId,
+            FileName = "payroll.pdf",
+            StructureKey = "OtherStructure",
+            EntityType = "Other.Entity",
+            EntityId = Guid.NewGuid()
+        });
+
+        var error = await Should.ThrowAsync<BusinessException>(() => fixture.Service.GetAsync(fileId));
+        error.Code.ShouldBe(TicketingErrorCodes.CommentAttachmentNotFound);
+    }
+
     private sealed class UploadFixture
     {
         public Ticket Ticket { get; }

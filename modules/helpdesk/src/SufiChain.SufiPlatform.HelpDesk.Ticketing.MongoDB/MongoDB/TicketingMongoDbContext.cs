@@ -30,6 +30,7 @@ public class TicketingMongoDbContext : AbpMongoDbContext, ITicketingMongoDbConte
     public IMongoCollection<TicketComment> Comments => Collection<TicketComment>();
     public IMongoCollection<TicketCommentAttachment> CommentAttachments => Collection<TicketCommentAttachment>();
     public IMongoCollection<TicketEvent> Events => Collection<TicketEvent>();
+    public IMongoCollection<TicketFinanceEventReceipt> TicketFinanceEventReceipts => Collection<TicketFinanceEventReceipt>();
     public IMongoCollection<TicketNumberSequence> NumberSequences => Collection<TicketNumberSequence>();
     public IMongoCollection<ProjectTicketNumberSequence> ProjectNumberSequences => Collection<ProjectTicketNumberSequence>();
     public IMongoCollection<SlaPolicy> SlaPolicies => Collection<SlaPolicy>();

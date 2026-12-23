@@ -42,12 +42,24 @@ public class KnowledgeBaseArticleCreateFlowTests
         protected override TimeSpan[] RetryDelays { get; } = [TimeSpan.Zero, TimeSpan.Zero, TimeSpan.Zero];
     }
 
+    private static void StubImportFile(IFileStorageIntegrationService storage, Guid fileId, string fileName)
+    {
+        storage.GetAsync(fileId).Returns(new FileReferenceDto
+        {
+            Id = fileId,
+            FileName = fileName,
+            StructureKey = KnowledgeBaseConsts.ArticleAttachmentStructureKey,
+            EntityType = KnowledgeBaseConsts.ArticleAttachmentEntityType
+        });
+    }
+
     [Fact]
     public async Task First_markdown_import_succeeds_when_the_upload_is_not_committed_yet()
     {
         var fileId = Guid.NewGuid();
         var markdown = "# پیشخوان\n\nصفحه اول پنل.";
         var storage = Substitute.For<IFileStorageIntegrationService>();
+        StubImportFile(storage, fileId, "seller-dashboard.md");
         var calls = 0;
         storage.GetContentAsync(fileId).Returns(_ =>
         {
@@ -77,10 +89,30 @@ public class KnowledgeBaseArticleCreateFlowTests
     {
         var fileId = Guid.NewGuid();
         var storage = Substitute.For<IFileStorageIntegrationService>();
+        StubImportFile(storage, fileId, "a.exe");
         storage.GetContentAsync(fileId).Returns(new FileContentBytesDto { Id = fileId, FileName = "a.exe", Content = [1] });
 
         await Should.ThrowAsync<Volo.Abp.BusinessException>(() => new FastImportService(storage).ConvertToMarkdownAsync(fileId));
         await storage.Received(1).GetContentAsync(fileId);
+    }
+
+    [Fact]
+    public async Task Import_refuses_a_file_that_is_not_a_knowledge_base_upload()
+    {
+        var fileId = Guid.NewGuid();
+        var storage = Substitute.For<IFileStorageIntegrationService>();
+        storage.GetAsync(fileId).Returns(new FileReferenceDto
+        {
+            Id = fileId,
+            FileName = "secret.md",
+            StructureKey = "OtherStructure",
+            EntityType = "Other.Entity"
+        });
+
+        var error = await Should.ThrowAsync<Volo.Abp.BusinessException>(() =>
+            new FastImportService(storage).ConvertToMarkdownAsync(fileId));
+        error.Code.ShouldBe(KnowledgeBaseErrorCodes.ArticleAttachmentNotFound);
+        await storage.DidNotReceive().GetContentAsync(fileId);
     }
 
     [Theory]
@@ -381,6 +413,7 @@ public class KnowledgeBaseArticleCreateFlowTests
         {
             var fileId = Guid.NewGuid();
             var storage = Substitute.For<IFileStorageIntegrationService>();
+            StubImportFile(storage, fileId, "seller-guide.md");
             storage.GetContentAsync(fileId).Returns(new FileContentBytesDto
             {
                 Id = fileId,

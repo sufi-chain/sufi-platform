@@ -61,6 +61,7 @@ public class KBFileImportService : SufiApplicationService, IKBFileImportService
     public virtual async Task<string> ConvertToMarkdownAsync(Guid fileId)
     {
         using var automated = KnowledgeBasePublicationAmbient.Begin(KnowledgeBaseAutomatedCaller.Import);
+        await EnsureImportFileAsync(fileId);
         var content = await GetContentWithRetryAsync(fileId);
         ValidateSupportedFile(content.FileName);
         return ConvertBytesToMarkdown(content.Content, content.FileName);
@@ -70,6 +71,32 @@ public class KBFileImportService : SufiApplicationService, IKBFileImportService
     /// A file uploaded from the import dialog can be read before its upload request has committed,
     /// which made the first import fail (sufi-chain#457). Retry briefly before giving up.
     /// </summary>
+    protected virtual async Task EnsureImportFileAsync(Guid fileId)
+    {
+        FileReferenceDto? file = null;
+        var delays = RetryDelays;
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                file = await _fileStorageIntegrationService.GetAsync(fileId);
+                break;
+            }
+            catch (Exception ex) when (attempt < delays.Length && IsNotReadyYet(ex))
+            {
+                await Task.Delay(delays[attempt]);
+            }
+        }
+
+        if (file == null
+            || !string.Equals(file.StructureKey, KnowledgeBaseConsts.ArticleAttachmentStructureKey, StringComparison.Ordinal)
+            || !string.Equals(file.EntityType, KnowledgeBaseConsts.ArticleAttachmentEntityType, StringComparison.Ordinal))
+        {
+            throw new BusinessException(KnowledgeBaseErrorCodes.ArticleAttachmentNotFound)
+                .WithData("FileId", fileId);
+        }
+    }
+
     protected virtual async Task<FileContentBytesDto> GetContentWithRetryAsync(Guid fileId)
     {
         var delays = RetryDelays;

@@ -142,21 +142,19 @@ public class LegacyTicketStatusColumnCopyTests
     }
 
     [Fact]
-    public void Migration_copies_status_before_the_column_drop_and_restores_it_on_the_way_down()
+    public void Initial_helpdesk_creates_workflow_status_without_the_legacy_status_column()
     {
-        var source = File.ReadAllText(FindMigration());
-        var up = source[source.IndexOf("void Up", StringComparison.Ordinal)..source.IndexOf("void Down", StringComparison.Ordinal)];
-        var down = source[source.IndexOf("void Down", StringComparison.Ordinal)..];
-        var copy = up.IndexOf("CopyToWorkflowStatusSql", StringComparison.Ordinal);
-        var drop = up.LastIndexOf("DropColumn", StringComparison.Ordinal);
-        copy.ShouldBeGreaterThan(0);
-        drop.ShouldBeGreaterThan(copy);
-        up.IndexOf("EnsureDefaultWorkflowSql", StringComparison.Ordinal).ShouldBeLessThan(copy);
-
-        var restore = down.IndexOf("RestoreStatusSql", StringComparison.Ordinal);
-        var dropStatuses = down.IndexOf("TicketWorkflowStatuses", StringComparison.Ordinal);
-        restore.ShouldBeGreaterThan(0);
-        dropStatuses.ShouldBeGreaterThan(restore);
+        var source = File.ReadAllText(FindInitialMigration());
+        var ticketsStart = source.IndexOf("name: \"SufiHelpDesk.Ticketing.Tickets\"", StringComparison.Ordinal);
+        ticketsStart.ShouldBeGreaterThan(0);
+        var ticketsEnd = source.IndexOf("name: \"SufiHelpDesk.Ticketing.TicketSavedFilters\"", ticketsStart, StringComparison.Ordinal);
+        ticketsEnd.ShouldBeGreaterThan(ticketsStart);
+        var tickets = source[ticketsStart..ticketsEnd];
+        tickets.ShouldContain("WorkflowStatusId = table.Column<Guid>");
+        tickets.ShouldContain("SlaStatus = table.Column<int>");
+        tickets.ShouldNotContain("\n                    Status = table.Column<int>");
+        source.ShouldContain("filter: \"[IsDeleted] = 0\"");
+        source.ShouldNotContain("HelpDeskBoardV13_0a");
     }
 
     private static Dictionary<string, Guid> SeedWorkflow(SqliteConnection connection, Guid? tenantId, Guid? projectId)
@@ -209,7 +207,7 @@ public class LegacyTicketStatusColumnCopyTests
         command.ExecuteNonQuery();
     }
 
-    private static string FindMigration()
+    private static string FindInitialMigration()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir != null)
@@ -222,7 +220,7 @@ public class LegacyTicketStatusColumnCopyTests
                 "SufiChane.SufiPlatform.EntityFrameworkCore",
                 "Migrations",
                 "HelpDesk",
-                "20261203132213_HelpDeskBoardV13_0a.cs");
+                "20261221222202_InitialHelpDesk.cs");
             if (File.Exists(candidate))
             {
                 return candidate;
@@ -231,6 +229,6 @@ public class LegacyTicketStatusColumnCopyTests
             dir = dir.Parent;
         }
 
-        throw new FileNotFoundException("HelpDeskBoardV13_0a migration");
+        throw new FileNotFoundException("InitialHelpDesk migration");
     }
 }

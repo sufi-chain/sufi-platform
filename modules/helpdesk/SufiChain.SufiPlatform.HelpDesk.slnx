@@ -45,11 +45,6 @@
     <Project Path="src/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.HttpApi.Client/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.HttpApi.Client.csproj" />
     <Project Path="src/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.MongoDB/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.MongoDB.csproj" />
   </Folder>
-  <Folder Name="/Host/">
-    <Project Path="host/SufiChain.SufiPlatform.HelpDesk.DemoHost.Blazor.Server/SufiChain.SufiPlatform.HelpDesk.DemoHost.Blazor.Server.csproj" />
-    <Project Path="host/SufiChain.SufiPlatform.HelpDesk.DemoHost.Blazor.WebAssembly/SufiChain.SufiPlatform.HelpDesk.DemoHost.Blazor.WebAssembly.csproj" />
-    <Project Path="host/SufiChain.SufiPlatform.HelpDesk.DemoHost.HttpApi.Host/SufiChain.SufiPlatform.HelpDesk.DemoHost.HttpApi.Host.csproj" />
-  </Folder>
   <Folder Name="/Test/">
     <Project Path="test/SufiChain.SufiPlatform.HelpDesk.Application.Tests/SufiChain.SufiPlatform.HelpDesk.Application.Tests.csproj" />
     <Project Path="test/SufiChain.SufiPlatform.HelpDesk.TestBase/SufiChain.SufiPlatform.HelpDesk.TestBase.csproj" />
@@ -66,6 +61,7 @@
     <Project Path="../../test/helpdesk/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.EntityFrameworkCore.Tests/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.EntityFrameworkCore.Tests.csproj" />
     <Project Path="../../test/helpdesk/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.MongoDB.Tests/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.MongoDB.Tests.csproj" />
     <Project Path="../../test/helpdesk/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.HttpApi.Tests/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.HttpApi.Tests.csproj" />
+    <Project Path="../../test/helpdesk/SufiChain.SufiPlatform.HelpDesk.Ticketing.Application.Tests/SufiChain.SufiPlatform.HelpDesk.Ticketing.Application.Tests.csproj" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path="Directory.Build.props" />

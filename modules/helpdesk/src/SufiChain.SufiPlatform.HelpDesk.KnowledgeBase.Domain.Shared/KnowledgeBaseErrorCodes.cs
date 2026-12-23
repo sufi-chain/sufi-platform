@@ -40,6 +40,8 @@ public static class KnowledgeBaseErrorCodes
 
     // Storage errors
     public const string ArticleContentNotFound = Namespace + ":ArticleContentNotFound";
+    public const string UnsupportedRagSource = Namespace + ":UnsupportedRagSource";
+    public const string HooshvareRequired = Namespace + ":HooshvareRequired";
     public const string StorageReadFailed = Namespace + ":StorageReadFailed";
     public const string StorageWriteFailed = Namespace + ":StorageWriteFailed";
     public const string StorageDeleteFailed = Namespace + ":StorageDeleteFailed";
