@@ -1,4 +1,13 @@
 {
   "culture": "es",
-  "texts": {}
+  "texts": {
+    "Permissions:PermissionDisabled": "El permiso '{PermissionName}' está deshabilitado.",
+    "Permissions:ProviderIncompatible": "El permiso '{PermissionName}' no se puede conceder al proveedor '{ProviderName}'.",
+    "Permissions:MultiTenancySideIncompatible": "El permiso '{PermissionName}' no está disponible en el lado de multiinquilinato actual.",
+    "Permissions:UnknownProvider": "El proveedor de permisos '{ProviderName}' no está registrado.",
+    "Permissions:InvalidPermissionName": "No se pudo leer el nombre del permiso desde la clave de caché '{CacheKey}'.",
+    "Permissions:UnknownProviderKeyLookupService": "El servicio de búsqueda de claves de proveedor '{ServiceName}' no está registrado.",
+    "Permissions:ProviderKeyLookupServiceUnavailable": "El servicio de búsqueda de claves de proveedor '{ServiceName}' no está disponible.",
+    "Permissions:ResourcePermissionProviderUnavailable": "El proveedor de permisos de recurso '{ProviderName}' no está disponible."
+  }
 }

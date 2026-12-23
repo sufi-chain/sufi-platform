@@ -1,5 +1,13 @@
 {
   "culture": "en",
   "texts": {
+    "Permissions:PermissionDisabled": "The permission '{PermissionName}' is disabled.",
+    "Permissions:ProviderIncompatible": "The permission '{PermissionName}' cannot be granted to provider '{ProviderName}'.",
+    "Permissions:MultiTenancySideIncompatible": "The permission '{PermissionName}' is not available on the current multi-tenancy side.",
+    "Permissions:UnknownProvider": "The permission provider '{ProviderName}' is not registered.",
+    "Permissions:InvalidPermissionName": "The permission name could not be read from cache key '{CacheKey}'.",
+    "Permissions:UnknownProviderKeyLookupService": "The provider-key lookup service '{ServiceName}' is not registered.",
+    "Permissions:ProviderKeyLookupServiceUnavailable": "The provider-key lookup service '{ServiceName}' is not available.",
+    "Permissions:ResourcePermissionProviderUnavailable": "The resource permission provider '{ProviderName}' is not available."
   }
 }

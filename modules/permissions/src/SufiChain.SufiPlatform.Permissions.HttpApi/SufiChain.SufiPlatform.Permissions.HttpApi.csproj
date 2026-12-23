@@ -18,8 +18,4 @@
     <ProjectReference Include="../SufiChain.SufiPlatform.Permissions.Application.Contracts/SufiChain.SufiPlatform.Permissions.Application.Contracts.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\SufiChain.SufiPlatform.Permissions.Application.Contracts\SufiChain.SufiPlatform.Permissions.Application.Contracts.csproj" />
-  </ItemGroup>
-
 </Project>

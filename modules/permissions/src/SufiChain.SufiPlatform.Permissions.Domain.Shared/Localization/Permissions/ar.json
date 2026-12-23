@@ -1,5 +1,13 @@
 {
   "culture": "ar",
   "texts": {
+    "Permissions:PermissionDisabled": "الإذن '{PermissionName}' معطّل.",
+    "Permissions:ProviderIncompatible": "لا يمكن منح الإذن '{PermissionName}' للموفّر '{ProviderName}'.",
+    "Permissions:MultiTenancySideIncompatible": "الإذن '{PermissionName}' غير متاح في جانب تعدد المستأجرين الحالي.",
+    "Permissions:UnknownProvider": "موفّر الإذن '{ProviderName}' غير مسجّل.",
+    "Permissions:InvalidPermissionName": "تعذّرت قراءة اسم الإذن من مفتاح التخزين المؤقت '{CacheKey}'.",
+    "Permissions:UnknownProviderKeyLookupService": "خدمة البحث عن مفتاح الموفّر '{ServiceName}' غير مسجّلة.",
+    "Permissions:ProviderKeyLookupServiceUnavailable": "خدمة البحث عن مفتاح الموفّر '{ServiceName}' غير متاحة.",
+    "Permissions:ResourcePermissionProviderUnavailable": "موفّر إذن المورد '{ProviderName}' غير متاح."
   }
 }

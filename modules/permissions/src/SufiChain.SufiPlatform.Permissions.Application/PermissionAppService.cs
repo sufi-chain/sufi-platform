@@ -157,19 +157,21 @@ public class PermissionAppService : SufiApplicationService, IPermissionAppServic
 
     public virtual async Task<GetResourceProviderListResultDto> GetResourceProviderKeyLookupServicesAsync(string resourceName)
     {
+        await CheckAnyProviderPolicyAsync();
         var lookupServices = await ResourcePermissionManager.GetProviderKeyLookupServicesAsync();
         return new GetResourceProviderListResultDto
         {
             Providers = lookupServices.Select(service => new ResourceProviderDto
             {
                 Name = service.Name,
-                DisplayName = service.DisplayName.ToString()
+                DisplayName = service.DisplayName.Localize(StringLocalizerFactory)
             }).ToList()
         };
     }
 
     public virtual async Task<SearchProviderKeyListResultDto> SearchResourceProviderKeyAsync(string resourceName, string serviceName, string filter, int page)
     {
+        await CheckAnyProviderPolicyAsync();
         var lookupService = await ResourcePermissionManager.GetProviderKeyLookupServiceAsync(serviceName);
         var keys = await lookupService.SearchAsync(filter, page);
         return new SearchProviderKeyListResultDto
@@ -200,36 +202,55 @@ public class PermissionAppService : SufiApplicationService, IPermissionAppServic
     {
         await CheckAnyProviderPolicyAsync();
         var resourcePermissionGrants = await ResourcePermissionManager.GetAllGroupAsync(resourceName, resourceKey);
-        return new GetResourcePermissionListResultDto
+        var result = new GetResourcePermissionListResultDto
         {
-            Permissions = resourcePermissionGrants.Select(grant => new ResourcePermissionGrantInfoDto
+            Permissions = new List<ResourcePermissionGrantInfoDto>()
+        };
+
+        foreach (var grant in resourcePermissionGrants)
+        {
+            var permissions = new List<GrantedResourcePermissionDto>();
+            foreach (var permissionName in grant.Permissions)
+            {
+                permissions.Add(new GrantedResourcePermissionDto
+                {
+                    Name = permissionName,
+                    DisplayName = await GetResourcePermissionDisplayNameAsync(resourceName, permissionName)
+                });
+            }
+
+            result.Permissions.Add(new ResourcePermissionGrantInfoDto
             {
                 ProviderName = grant.ProviderName,
                 ProviderKey = grant.ProviderKey,
                 ProviderDisplayName = grant.ProviderDisplayName,
-                ProviderNameDisplayName = grant.ProviderNameDisplayName?.ToString(),
-                Permissions = grant.Permissions.Select(permission => new GrantedResourcePermissionDto
-                {
-                    Name = permission,
-                    DisplayName = permission
-                }).ToList()
-            }).ToList()
-        };
+                ProviderNameDisplayName = grant.ProviderNameDisplayName?.Localize(StringLocalizerFactory),
+                Permissions = permissions
+            });
+        }
+
+        return result;
     }
 
     public virtual async Task<GetResourcePermissionWithProviderListResultDto> GetResourceByProviderAsync(string resourceName, string resourceKey, string providerName, string providerKey)
     {
         await CheckProviderPolicyAsync(providerName);
         var grants = await ResourcePermissionManager.GetAllAsync(resourceName, resourceKey, providerName, providerKey);
-        return new GetResourcePermissionWithProviderListResultDto
+        var permissions = new List<ResourcePermissionWithProdiverGrantInfoDto>();
+        foreach (var grant in grants)
         {
-            Permissions = grants.Select(grant => new ResourcePermissionWithProdiverGrantInfoDto
+            permissions.Add(new ResourcePermissionWithProdiverGrantInfoDto
             {
                 Name = grant.Name,
-                DisplayName = grant.Name,
+                DisplayName = await GetResourcePermissionDisplayNameAsync(resourceName, grant.Name),
                 Providers = grant.Providers.Select(provider => provider.Name).ToList(),
                 IsGranted = grant.IsGranted
-            }).ToList()
+            });
+        }
+
+        return new GetResourcePermissionWithProviderListResultDto
+        {
+            Permissions = permissions
         };
     }
 
@@ -246,6 +267,12 @@ public class PermissionAppService : SufiApplicationService, IPermissionAppServic
     {
         await CheckProviderPolicyAsync(providerName);
         await ResourcePermissionManager.DeleteAsync(resourceName, resourceKey, providerName, providerKey);
+    }
+
+    protected virtual async Task<string> GetResourcePermissionDisplayNameAsync(string resourceName, string permissionName)
+    {
+        var permission = await PermissionDefinitionManager.GetResourcePermissionOrNullAsync(resourceName, permissionName);
+        return permission?.DisplayName?.Localize(StringLocalizerFactory) ?? permissionName;
     }
 
     protected virtual async Task CheckProviderPolicyAsync(string providerName)

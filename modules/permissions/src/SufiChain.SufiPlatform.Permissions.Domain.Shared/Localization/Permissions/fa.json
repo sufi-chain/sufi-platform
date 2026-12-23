@@ -1,5 +1,13 @@
 {
   "culture": "fa",
   "texts": {
+    "Permissions:PermissionDisabled": "مجوز '{PermissionName}' غیرفعال است.",
+    "Permissions:ProviderIncompatible": "مجوز '{PermissionName}' را نمی‌توان به ارائه‌دهنده '{ProviderName}' داد.",
+    "Permissions:MultiTenancySideIncompatible": "مجوز '{PermissionName}' در سمت چندمستأجری فعلی در دسترس نیست.",
+    "Permissions:UnknownProvider": "ارائه‌دهنده مجوز '{ProviderName}' ثبت نشده است.",
+    "Permissions:InvalidPermissionName": "نام مجوز از کلید کش '{CacheKey}' خوانده نشد.",
+    "Permissions:UnknownProviderKeyLookupService": "سرویس جست‌وجوی کلید ارائه‌دهنده '{ServiceName}' ثبت نشده است.",
+    "Permissions:ProviderKeyLookupServiceUnavailable": "سرویس جست‌وجوی کلید ارائه‌دهنده '{ServiceName}' در دسترس نیست.",
+    "Permissions:ResourcePermissionProviderUnavailable": "ارائه‌دهنده مجوز منبع '{ProviderName}' در دسترس نیست."
   }
 }

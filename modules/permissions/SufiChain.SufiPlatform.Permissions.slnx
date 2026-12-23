@@ -1,12 +1,12 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/SufiChain.SufiAbp.PermissionManagement.Application.Contracts/SufiChain.SufiAbp.PermissionManagement.Application.Contracts.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.PermissionManagement.Application/SufiChain.SufiAbp.PermissionManagement.Application.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.PermissionManagement.Domain.Shared/SufiChain.SufiAbp.PermissionManagement.Domain.Shared.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.PermissionManagement.Domain/SufiChain.SufiAbp.PermissionManagement.Domain.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.PermissionManagement.EntityFrameworkCore/SufiChain.SufiAbp.PermissionManagement.EntityFrameworkCore.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.PermissionManagement.HttpApi.Client/SufiChain.SufiAbp.PermissionManagement.HttpApi.Client.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.PermissionManagement.HttpApi/SufiChain.SufiAbp.PermissionManagement.HttpApi.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.PermissionManagement.MongoDB/SufiChain.SufiAbp.PermissionManagement.MongoDB.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Permissions.Application.Contracts/SufiChain.SufiPlatform.Permissions.Application.Contracts.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Permissions.Application/SufiChain.SufiPlatform.Permissions.Application.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Permissions.Domain.Shared/SufiChain.SufiPlatform.Permissions.Domain.Shared.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Permissions.Domain/SufiChain.SufiPlatform.Permissions.Domain.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Permissions.EntityFrameworkCore/SufiChain.SufiPlatform.Permissions.EntityFrameworkCore.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Permissions.HttpApi.Client/SufiChain.SufiPlatform.Permissions.HttpApi.Client.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Permissions.HttpApi/SufiChain.SufiPlatform.Permissions.HttpApi.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Permissions.MongoDB/SufiChain.SufiPlatform.Permissions.MongoDB.csproj" />
   </Folder>
 </Solution>
