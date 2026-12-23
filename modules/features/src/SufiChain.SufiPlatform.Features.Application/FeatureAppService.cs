@@ -49,7 +49,8 @@ public class FeatureAppService : SufiApplicationService, IFeatureAppService
         }
 
         var granted = (await FeatureManager.GetAllWithProviderAsync(providerName, providerKey))
-            .ToDictionary(feature => feature.Name);
+            .GroupBy(feature => feature.Name)
+            .ToDictionary(group => group.Key, group => group.First());
 
         foreach (var group in await FeatureDefinitionManager.GetGroupsAsync())
         {
@@ -106,7 +107,9 @@ public class FeatureAppService : SufiApplicationService, IFeatureAppService
         }
 
         var inputFeatureNames = inputFeatures.Select(feature => feature.Name).ToHashSet();
-        var featureMap = inputFeatures.ToDictionary(feature => feature.Name);
+        var featureMap = inputFeatures
+            .GroupBy(feature => feature.Name)
+            .ToDictionary(group => group.Key, group => group.First());
         var features = new Dictionary<UpdateFeatureDto, List<UpdateFeatureDto>>();
         var processed = new HashSet<string>();
 
@@ -189,9 +192,8 @@ public class FeatureAppService : SufiApplicationService, IFeatureAppService
             policyName = Options.ProviderPolicies.GetOrDefault(providerName);
             if (policyName.IsNullOrEmpty())
             {
-                throw new AbpException(
-                    $"No policy defined to get/set permissions for the provider '{providerName}'. Use {nameof(FeaturesOptions)} to map the policy."
-                );
+                throw new BusinessException(FeaturesDomainErrorCodes.ProviderPolicyMissing)
+                    .WithData("ProviderName", providerName);
             }
         }
 

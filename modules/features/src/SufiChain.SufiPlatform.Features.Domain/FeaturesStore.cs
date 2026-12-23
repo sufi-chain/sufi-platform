@@ -110,7 +110,8 @@ public class FeaturesStore : IFeaturesStore, ITransientDependency
     {
         var featureDefinitions = await FeatureDefinitionManager.GetAllAsync();
         var featuresDictionary = (await FeatureValueRepository.GetListAsync(providerName, providerKey))
-            .ToDictionary(s => s.Name, s => s.Value);
+            .GroupBy(item => item.Name)
+            .ToDictionary(group => group.Key, group => group.First().Value);
 
         var cacheItems = new List<KeyValuePair<string, FeatureValueCacheItem>>();
 

@@ -2,7 +2,6 @@
   "culture": "ar",
   "texts": {
     "Menu:Features": "إدارة الميزات",
-    "Menu:Features": "الميزات",
     "Features": "الميزات",
     "Feature": "ميزة",
     "FeaturesSavedSuccessfully": "تم حفظ الميزات بنجاح",
@@ -32,6 +31,8 @@
     "FeatureCountTitle": "{0} من {1} ميزة مُعدّة",
     "HostFeaturesTitle": "ميزات المضيف",
     "TenantFeaturesTitle": "ميزات {0}",
-    "HostFeaturesDoNotApplyToTenants": "تنطبق هذه القيم على المضيف فقط، ولا تنطبق على المستأجرين."
+    "HostFeaturesDoNotApplyToTenants": "تنطبق هذه القيم على المضيف فقط، ولا تنطبق على المستأجرين.",
+    "SufiChain.SufiPlatform.Features:InvalidFeatureValue": "رفضت الميزة '{FeatureName}' القيمة '{Value}'.",
+    "SufiChain.SufiPlatform.Features:ProviderPolicyMissing": "لا توجد سياسة معرّفة لموفّر الميزات '{ProviderName}'."
   }
 }

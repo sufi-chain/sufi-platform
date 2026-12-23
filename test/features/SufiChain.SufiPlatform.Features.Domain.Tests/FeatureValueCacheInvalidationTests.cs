@@ -140,4 +140,35 @@ public class FeatureValueCacheInvalidationTests
         cache.Removes.Select(remove => remove.Key).ShouldContain(
             FeatureValueCacheItem.CalculateCacheKey(featureName, "T", null));
     }
+
+    [Fact]
+    public async Task Duplicate_host_feature_values_do_not_break_cache_fill()
+    {
+        const string featureName = "SufiFileManager.Storage.MaxBytes";
+        var rows = new List<FeatureValue>
+        {
+            new(Guid.NewGuid(), featureName, "100", "T", null),
+            new(Guid.NewGuid(), featureName, "200", "T", null)
+        };
+        var repository = Substitute.For<IFeatureValueRepository>();
+        repository.GetListAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(call => rows
+                .Where(row =>
+                    row.ProviderName == call.ArgAt<string>(0) &&
+                    row.ProviderKey == call.ArgAt<string>(1))
+                .ToList());
+
+        var definition = new FeatureDefinition(
+            new Volo.Abp.Features.FeatureDefinition(featureName, "100000000"));
+        var definitions = Substitute.For<IFeatureDefinitionManager>();
+        definitions.GetAllAsync().Returns(new List<FeatureDefinition> { definition });
+
+        var store = new FeaturesStore(
+            repository,
+            Substitute.For<IGuidGenerator>(),
+            new RecordingDistributedCache<FeatureValueCacheItem>(),
+            definitions);
+
+        (await store.GetOrNullAsync(featureName, "T", null!)).ShouldBe("100");
+    }
 }

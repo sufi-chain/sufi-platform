@@ -1,13 +1,13 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/SufiChain.SufiAbp.FeatureManagement.Application.Contracts/SufiChain.SufiAbp.FeatureManagement.Application.Contracts.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.FeatureManagement.Application/SufiChain.SufiAbp.FeatureManagement.Application.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.FeatureManagement.Blazor/SufiChain.SufiAbp.FeatureManagement.Blazor.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.FeatureManagement.Domain.Shared/SufiChain.SufiAbp.FeatureManagement.Domain.Shared.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.FeatureManagement.Domain/SufiChain.SufiAbp.FeatureManagement.Domain.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.FeatureManagement.EntityFrameworkCore/SufiChain.SufiAbp.FeatureManagement.EntityFrameworkCore.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.FeatureManagement.HttpApi.Client/SufiChain.SufiAbp.FeatureManagement.HttpApi.Client.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.FeatureManagement.HttpApi/SufiChain.SufiAbp.FeatureManagement.HttpApi.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.FeatureManagement.MongoDB/SufiChain.SufiAbp.FeatureManagement.MongoDB.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Features.Application.Contracts/SufiChain.SufiPlatform.Features.Application.Contracts.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Features.Application/SufiChain.SufiPlatform.Features.Application.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Features.Blazor/SufiChain.SufiPlatform.Features.Blazor.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Features.Domain.Shared/SufiChain.SufiPlatform.Features.Domain.Shared.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Features.Domain/SufiChain.SufiPlatform.Features.Domain.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Features.EntityFrameworkCore/SufiChain.SufiPlatform.Features.EntityFrameworkCore.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Features.HttpApi.Client/SufiChain.SufiPlatform.Features.HttpApi.Client.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Features.HttpApi/SufiChain.SufiPlatform.Features.HttpApi.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Features.MongoDB/SufiChain.SufiPlatform.Features.MongoDB.csproj" />
   </Folder>
 </Solution>
