@@ -14,7 +14,9 @@ public class TenantDomainNameTests
     [Fact]
     public void NormalizeHost_Should_Reject_An_Empty_Or_Invalid_Host()
     {
-        Should.Throw<ArgumentException>(() => TenantDomainName.NormalizeHost(" "));
-        Should.Throw<ArgumentException>(() => TenantDomainName.NormalizeHost("https://example.com"));
+        Should.Throw<Volo.Abp.BusinessException>(() => TenantDomainName.NormalizeHost(" "))
+            .Code.ShouldBe(TenantsErrorCodes.InvalidDomainHost);
+        Should.Throw<Volo.Abp.BusinessException>(() => TenantDomainName.NormalizeHost("https://example.com"))
+            .Code.ShouldBe(TenantsErrorCodes.InvalidDomainHost);
     }
 }

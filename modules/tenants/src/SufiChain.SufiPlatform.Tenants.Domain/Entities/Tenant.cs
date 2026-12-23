@@ -156,9 +156,8 @@ public class Tenant : FullAuditedAggregateRoot<Guid>, IHasEntityVersion
                 !IsAsciiLetterOrDigit(character) &&
                 character != '_'))
         {
-            throw new ArgumentException(
-                "Tenant database name may contain only ASCII letters, digits, and underscores.",
-                nameof(databaseName));
+            throw new BusinessException(TenantsErrorCodes.InvalidDatabaseName)
+                .WithData("DatabaseName", databaseName);
         }
 
         if (!DatabaseName.IsNullOrWhiteSpace() &&
@@ -221,7 +220,7 @@ public class Tenant : FullAuditedAggregateRoot<Guid>, IHasEntityVersion
         {
             normalized = TenantDomainName.NormalizeHost(host);
         }
-        catch (ArgumentException)
+        catch (BusinessException exception) when (exception.Code == TenantsErrorCodes.InvalidDomainHost)
         {
             return false;
         }

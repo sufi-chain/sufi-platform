@@ -23,14 +23,6 @@ public class SufiTenantsHttpApiClientModule : AbpModule
             TenantsRemoteServiceConsts.RemoteServiceName
         );
 
-        // Override ABP's TenantClientProxy to use Sufi routes (/api/tenants/tenants).
-        // SufiTenantsHttpApiClientModule registers proxies for ABP's default routes,
-        // but our Sufi TenantController serves ITenantAppService under the Sufi remote service name.
-        context.Services.AddHttpClientProxies(
-            typeof(SufiTenantsApplicationContractsModule).Assembly,
-            TenantsRemoteServiceConsts.RemoteServiceName
-        );
-
         Configure<AbpVirtualFileSystemOptions>(options =>
         {
             options.FileSets.AddEmbedded<SufiTenantsHttpApiClientModule>();

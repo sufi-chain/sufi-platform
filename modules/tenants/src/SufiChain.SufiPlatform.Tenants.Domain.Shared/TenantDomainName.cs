@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.Linq;
+using Volo.Abp;
 
 namespace SufiChain.SufiPlatform.Tenants;
 
@@ -10,7 +11,8 @@ public static class TenantDomainName
     {
         if (string.IsNullOrWhiteSpace(host))
         {
-            throw new ArgumentException("Tenant domain host can not be empty.", nameof(host));
+            throw new BusinessException(TenantsErrorCodes.InvalidDomainHost)
+                .WithData("Host", host ?? string.Empty);
         }
 
         if (!string.Equals(host, host.Trim(), StringComparison.Ordinal) ||
@@ -18,7 +20,8 @@ public static class TenantDomainName
             host.Contains("://", StringComparison.Ordinal) ||
             host.IndexOfAny(['/', '\\', ':', '*', '?', '#', '@']) >= 0)
         {
-            throw new ArgumentException("Tenant domain host is invalid.", nameof(host));
+            throw new BusinessException(TenantsErrorCodes.InvalidDomainHost)
+                .WithData("Host", host);
         }
 
         string normalizedHost;
@@ -31,7 +34,8 @@ public static class TenantDomainName
         }
         catch (ArgumentException)
         {
-            throw new ArgumentException("Tenant domain host is invalid.", nameof(host));
+            throw new BusinessException(TenantsErrorCodes.InvalidDomainHost)
+                .WithData("Host", host);
         }
 
         if (normalizedHost.Length > TenantConsts.MaxDomainHostLength ||
@@ -42,7 +46,8 @@ public static class TenantDomainName
                 label.EndsWith("-", StringComparison.Ordinal) ||
                 label.Any(character => !IsAsciiLetterOrDigit(character) && character != '-')))
         {
-            throw new ArgumentException("Tenant domain host is invalid.", nameof(host));
+            throw new BusinessException(TenantsErrorCodes.InvalidDomainHost)
+                .WithData("Host", host);
         }
 
         return normalizedHost;
@@ -55,7 +60,7 @@ public static class TenantDomainName
             normalizedHost = NormalizeHost(host!);
             return true;
         }
-        catch (ArgumentException)
+        catch (BusinessException)
         {
             normalizedHost = string.Empty;
             return false;
@@ -66,7 +71,8 @@ public static class TenantDomainName
     {
         if (string.IsNullOrWhiteSpace(subdomain))
         {
-            throw new ArgumentException("Tenant subdomain can not be empty.", nameof(subdomain));
+            throw new BusinessException(TenantsErrorCodes.InvalidSubdomain)
+                .WithData("PrimarySubdomain", subdomain ?? string.Empty);
         }
 
         var normalized = new IdnMapping().GetAscii(subdomain.Trim()).ToLowerInvariant();
@@ -77,7 +83,8 @@ public static class TenantDomainName
                 !IsAsciiLetterOrDigit(character) &&
                 character != '-'))
         {
-            throw new ArgumentException("Tenant subdomain is invalid.", nameof(subdomain));
+            throw new BusinessException(TenantsErrorCodes.InvalidSubdomain)
+                .WithData("PrimarySubdomain", subdomain);
         }
 
         return normalized;

@@ -40,7 +40,9 @@ public static class SufiTenantsMongoDbContextExtensions
                         Name = "IX_Tenant_DatabaseName",
                         Unique = true,
                         Background = true,
-                        PartialFilterExpression = Builders<BsonDocument>.Filter.Type("DatabaseName", BsonType.String)
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.And(
+                            Builders<BsonDocument>.Filter.Type("DatabaseName", BsonType.String),
+                            Builders<BsonDocument>.Filter.Eq("IsDeleted", false))
                     }));
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("PrimarySubdomain"),
@@ -49,11 +51,19 @@ public static class SufiTenantsMongoDbContextExtensions
                         Name = "IX_Tenant_PrimarySubdomain",
                         Unique = true,
                         Background = true,
-                        PartialFilterExpression = Builders<BsonDocument>.Filter.Type("PrimarySubdomain", BsonType.String)
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.And(
+                            Builders<BsonDocument>.Filter.Type("PrimarySubdomain", BsonType.String),
+                            Builders<BsonDocument>.Filter.Eq("IsDeleted", false))
                     }));
                 indexes.CreateOne(new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending("Domains.Host"),
-                    new CreateIndexOptions { Name = "IX_Tenant_Domains_Host", Unique = true, Background = true }));
+                    new CreateIndexOptions<BsonDocument>
+                    {
+                        Name = "IX_Tenant_Domains_Host",
+                        Unique = true,
+                        Background = true,
+                        PartialFilterExpression = Builders<BsonDocument>.Filter.Eq("IsDeleted", false)
+                    }));
             });
         });
     }

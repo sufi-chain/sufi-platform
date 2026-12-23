@@ -86,7 +86,7 @@ public class TenantStore : ITenantStore, ITransientDependency
             }
         }
 
-        throw new BusinessException("Both id and normalizedName can't be invalid.");
+        throw new BusinessException(TenantsErrorCodes.TenantStoreLookupInvalid);
     }
 
     protected virtual async Task<TenantConfigurationCacheItem> SetCacheAsync(

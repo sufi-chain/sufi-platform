@@ -17,12 +17,12 @@ public class SufiTenantValidator : ITenantValidator
     {
         if (string.IsNullOrWhiteSpace(tenant.Name))
         {
-            throw new ArgumentException("Tenant name can not be empty.", nameof(tenant));
+            throw new BusinessException(TenantsErrorCodes.TenantNameRequired);
         }
 
         if (string.IsNullOrWhiteSpace(tenant.NormalizedName))
         {
-            throw new ArgumentException("Tenant normalized name can not be empty.", nameof(tenant));
+            throw new BusinessException(TenantsErrorCodes.TenantNormalizedNameRequired);
         }
 
         var owner = await TenantRepository.FindByNameAsync(tenant.NormalizedName);

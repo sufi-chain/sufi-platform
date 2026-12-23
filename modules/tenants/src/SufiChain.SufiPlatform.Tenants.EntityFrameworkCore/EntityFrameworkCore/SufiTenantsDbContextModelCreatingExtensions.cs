@@ -42,10 +42,10 @@ public static class SufiTenantsDbContextModelCreatingExtensions
             b.HasIndex(u => u.EditionId);
             b.HasIndex(u => u.DatabaseName)
                 .IsUnique()
-                .HasFilter("[DatabaseName] IS NOT NULL");
+                .HasFilter("[DatabaseName] IS NOT NULL AND [IsDeleted] = 0");
             b.HasIndex(u => u.PrimarySubdomain)
                 .IsUnique()
-                .HasFilter("[PrimarySubdomain] IS NOT NULL");
+                .HasFilter("[PrimarySubdomain] IS NOT NULL AND [IsDeleted] = 0");
 
             b.ApplyObjectExtensionMappings();
         });

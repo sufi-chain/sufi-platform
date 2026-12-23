@@ -150,7 +150,10 @@ public class TenantAppService : TenantsAppServiceBase, ITenantAppService
     public virtual async Task DeleteAsync(Guid id)
     {
         await CheckPolicyAsync(TenantsPermissions.Tenants.Delete);
-        await TenantRepository.DeleteAsync(id, autoSave: true);
+        var tenant = await TenantRepository.GetAsync(id, includeDetails: true);
+        tenant.Domains.Clear();
+        await TenantRepository.UpdateAsync(tenant, autoSave: true);
+        await TenantRepository.DeleteAsync(tenant, autoSave: true);
     }
 
     [Authorize(TenantsPermissions.Tenants.Update)]

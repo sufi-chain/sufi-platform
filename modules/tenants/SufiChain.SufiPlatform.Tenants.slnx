@@ -1,13 +1,17 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/SufiChain.SufiAbp.TenantManagement.Application.Contracts/SufiChain.SufiAbp.TenantManagement.Application.Contracts.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.TenantManagement.Application/SufiChain.SufiAbp.TenantManagement.Application.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.TenantManagement.Blazor/SufiChain.SufiAbp.TenantManagement.Blazor.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.TenantManagement.Domain.Shared/SufiChain.SufiAbp.TenantManagement.Domain.Shared.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.TenantManagement.Domain/SufiChain.SufiAbp.TenantManagement.Domain.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.TenantManagement.EntityFrameworkCore/SufiChain.SufiAbp.TenantManagement.EntityFrameworkCore.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.TenantManagement.HttpApi.Client/SufiChain.SufiAbp.TenantManagement.HttpApi.Client.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.TenantManagement.HttpApi/SufiChain.SufiAbp.TenantManagement.HttpApi.csproj" />
-    <Project Path="src/SufiChain.SufiAbp.TenantManagement.MongoDB/SufiChain.SufiAbp.TenantManagement.MongoDB.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Tenants.Application.Contracts/SufiChain.SufiPlatform.Tenants.Application.Contracts.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Tenants.Application/SufiChain.SufiPlatform.Tenants.Application.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Tenants.Blazor/SufiChain.SufiPlatform.Tenants.Blazor.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Tenants.Domain.Shared/SufiChain.SufiPlatform.Tenants.Domain.Shared.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Tenants.Domain/SufiChain.SufiPlatform.Tenants.Domain.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Tenants.EntityFrameworkCore/SufiChain.SufiPlatform.Tenants.EntityFrameworkCore.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Tenants.HttpApi.Client/SufiChain.SufiPlatform.Tenants.HttpApi.Client.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Tenants.HttpApi/SufiChain.SufiPlatform.Tenants.HttpApi.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.Tenants.MongoDB/SufiChain.SufiPlatform.Tenants.MongoDB.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="../../test/tenants/SufiChain.SufiPlatform.Tenants.Domain.Tests/SufiChain.SufiPlatform.Tenants.Domain.Tests.csproj" />
+    <Project Path="../../test/tenants/SufiChain.SufiPlatform.Tenants.EntityFrameworkCore.Tests/SufiChain.SufiPlatform.Tenants.EntityFrameworkCore.Tests.csproj" />
   </Folder>
 </Solution>

@@ -27,4 +27,16 @@ public static class TenantsErrorCodes
     public const string TenantDatabaseNotProvisioned = Namespace + ":TenantDatabaseNotProvisioned";
 
     public const string DedicatedTenantHostWrite = Namespace + ":DedicatedTenantHostWrite";
+
+    public const string InvalidDatabaseName = Namespace + ":InvalidDatabaseName";
+
+    public const string InvalidDomainHost = Namespace + ":InvalidDomainHost";
+
+    public const string InvalidSubdomain = Namespace + ":InvalidSubdomain";
+
+    public const string TenantNameRequired = Namespace + ":TenantNameRequired";
+
+    public const string TenantNormalizedNameRequired = Namespace + ":TenantNormalizedNameRequired";
+
+    public const string TenantStoreLookupInvalid = Namespace + ":TenantStoreLookupInvalid";
 }

@@ -128,7 +128,7 @@ public class CmsCustomDomainHostIndex : ITransientDependency
         {
             return TenantDomainName.NormalizeHost(relaxed);
         }
-        catch (ArgumentException)
+        catch (Volo.Abp.BusinessException exception) when (exception.Code == TenantsErrorCodes.InvalidDomainHost)
         {
             return null;
         }

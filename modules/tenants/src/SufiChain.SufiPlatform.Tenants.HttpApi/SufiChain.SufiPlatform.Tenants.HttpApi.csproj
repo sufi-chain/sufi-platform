@@ -19,9 +19,4 @@
     <ProjectReference Include="../SufiChain.SufiPlatform.Tenants.Application.Contracts/SufiChain.SufiPlatform.Tenants.Application.Contracts.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <!-- Project References -->
-    <ProjectReference Include="..\SufiChain.SufiPlatform.Tenants.Application.Contracts\SufiChain.SufiPlatform.Tenants.Application.Contracts.csproj" />
-  </ItemGroup>
-
 </Project>
