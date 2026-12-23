@@ -328,6 +328,8 @@
     "Sufi.Identity:UserNotAuthenticated": "No ha iniciado sesión.",
     "Sufi.Identity:UserNotFound": "No se encontró el usuario.",
     "Sufi.Identity:AuthenticationNotAvailable": "El inicio de sesión no está disponible en este momento.",
+    "SufiIdentity:DuplicateOrganizationUnitDisplayName": "Ya existe una unidad organizativa llamada '{0}' en este nivel.",
+    "Identity:DuplicateClaimType": "Ya existe un tipo de reclamación llamado '{Name}'.",
     "IdentityError:DuplicateUserName": "Ese nombre de usuario ya está en uso.",
     "IdentityError:DuplicateEmail": "Ese correo electrónico ya está en uso.",
     "IdentityError:InvalidUserName": "Ese nombre de usuario no es válido.",

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using SufiChain.SufiPlatform.Application.Dtos;
 using SufiChain.SufiPlatform.Application.Services;
 
@@ -51,10 +52,7 @@ public class IdentityRoleAppService : SufiApplicationService, IIdentityRoleAppSe
         };
 
         var result = await RoleManager.CreateAsync(role);
-        if (!result.Succeeded)
-        {
-            throw new InvalidOperationException(string.Join("; ", result.Errors.Select(e => e.Description)));
-        }
+        result.CheckErrors();
 
         return MapToDto(role);
     }
@@ -69,10 +67,7 @@ public class IdentityRoleAppService : SufiApplicationService, IIdentityRoleAppSe
         role.IsPublic = input.IsPublic;
 
         var result = await RoleManager.UpdateAsync(role);
-        if (!result.Succeeded)
-        {
-            throw new InvalidOperationException(string.Join("; ", result.Errors.Select(e => e.Description)));
-        }
+        result.CheckErrors();
 
         return MapToDto(role);
     }
@@ -82,10 +77,7 @@ public class IdentityRoleAppService : SufiApplicationService, IIdentityRoleAppSe
     {
         var role = await RoleManager.GetByIdAsync(id);
         var result = await RoleManager.DeleteAsync(role);
-        if (!result.Succeeded)
-        {
-            throw new InvalidOperationException(string.Join("; ", result.Errors.Select(e => e.Description)));
-        }
+        result.CheckErrors();
     }
 
     protected virtual IdentityRoleDto MapToDto(IdentityRole role)

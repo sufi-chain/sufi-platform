@@ -350,6 +350,8 @@
     "Sufi.Identity:UserNotAuthenticated": "You are not signed in.",
     "Sufi.Identity:UserNotFound": "The user was not found.",
     "Sufi.Identity:AuthenticationNotAvailable": "Sign-in is not available right now.",
+    "SufiIdentity:DuplicateOrganizationUnitDisplayName": "An organization unit named '{0}' already exists at this level.",
+    "Identity:DuplicateClaimType": "A claim type named '{Name}' already exists.",
     "IdentityError:DuplicateUserName": "That username is already in use.",
     "IdentityError:DuplicateEmail": "That email address is already in use.",
     "IdentityError:InvalidUserName": "That username is not valid.",

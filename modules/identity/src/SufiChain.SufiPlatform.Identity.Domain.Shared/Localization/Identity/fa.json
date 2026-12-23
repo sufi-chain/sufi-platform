@@ -365,6 +365,8 @@
     "Sufi.Identity:UserNotAuthenticated": "شما وارد نشده‌اید.",
     "Sufi.Identity:UserNotFound": "کاربر پیدا نشد.",
     "Sufi.Identity:AuthenticationNotAvailable": "ورود در حال حاضر در دسترس نیست.",
+    "SufiIdentity:DuplicateOrganizationUnitDisplayName": "واحد سازمانی با نام '{0}' در این سطح از قبل وجود دارد.",
+    "Identity:DuplicateClaimType": "نوع ادعای با نام '{Name}' از قبل وجود دارد.",
     "IdentityError:DuplicateUserName": "این نام کاربری قبلاً استفاده شده است.",
     "IdentityError:DuplicateEmail": "این آدرس ایمیل قبلاً استفاده شده است.",
     "IdentityError:InvalidUserName": "این نام کاربری معتبر نیست.",

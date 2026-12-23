@@ -35,6 +35,8 @@ public class SufiIdentityDomainSharedModule : AbpModule
         {
             options.MapCodeNamespace("SufiChain.SufiPlatform.Identity", typeof(SufiIdentityResource));
             options.MapCodeNamespace("Sufi.Identity", typeof(SufiIdentityResource));
+            options.MapCodeNamespace("SufiIdentity", typeof(SufiIdentityResource));
+            options.MapCodeNamespace("Identity", typeof(SufiIdentityResource));
         });
     }
 }

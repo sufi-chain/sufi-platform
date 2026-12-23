@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Identity;
 using Shouldly;
 using SufiChain.SufiPlatform.Identity.EntityFrameworkCore;
+using SufiChain.SufiPlatform.Identity.OrganizationUnits;
+using SufiChain.SufiPlatform.Identity.OrganizationUnits.Dtos;
 using Volo.Abp;
 using Volo.Abp.EntityFrameworkCore;
 using Volo.Abp.Testing;
@@ -49,6 +51,44 @@ public class IdentityUserCreateAppServiceTests : IdentityUserCreateAppServiceTes
             .ShouldBe(PasswordVerificationResult.Success);
         (await GetRequiredService<IIdentityUserRepository>().GetRoleNamesAsync(stored.Id))
             .ShouldContain("editor");
+    }
+
+    [Fact]
+    public async Task Role_search_returns_public_roles_only()
+    {
+        var roles = GetRequiredService<IIdentityRoleAppService>();
+        var lookup = GetRequiredService<IIdentityRoleLookupAppService>();
+
+        var publicRole = await roles.CreateAsync(new IdentityRoleCreateDto { Name = "public-editor", IsPublic = true });
+        var privateRole = await roles.CreateAsync(new IdentityRoleCreateDto { Name = "private-editor", IsPublic = false });
+
+        var result = await lookup.SearchAsync(new GetIdentityRolesInput
+        {
+            Filter = "editor",
+            MaxResultCount = 20
+        });
+
+        result.Items.Select(role => role.Name).ShouldContain("public-editor");
+        result.Items.Select(role => role.Name).ShouldNotContain("private-editor");
+        (await lookup.GetAsync(privateRole.Id)).Name.ShouldBe("private-editor");
+        (await lookup.GetAsync(publicRole.Id)).IsPublic.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Organization_unit_search_returns_matching_labels()
+    {
+        var units = GetRequiredService<IOrganizationUnitAppService>();
+        var lookup = GetRequiredService<IOrganizationUnitLookupAppService>();
+
+        var created = await units.CreateAsync(new CreateOrganizationUnitDto { DisplayName = "Lookup Desk" });
+
+        var matches = await lookup.SearchAsync("Lookup", 20);
+        matches.Select(unit => unit.Id).ShouldContain(created.Id);
+        matches.ShouldAllBe(unit => unit.MemberCount == 0 && unit.RoleCount == 0);
+
+        var loaded = await lookup.GetAsync(created.Id);
+        loaded.DisplayName.ShouldBe("Lookup Desk");
+        loaded.Code.ShouldNotBeNullOrWhiteSpace();
     }
 }
 

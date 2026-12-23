@@ -7,6 +7,7 @@
             <SbTextField @bind-Value="_filter"
                          @bind-Value:after="OnFilterChangedAsync"
                          Placeholder="@L["SearchUsers"]"
+                         AriaLabel="@L["SearchUsers"]"
                          Clearable="true">
                 <StartAdornment>
                     <SbIcon Name="search" />

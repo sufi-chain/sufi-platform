@@ -11,6 +11,7 @@
             <SbTextField @bind-Value="_filter" 
                          @bind-Value:after="OnFilterChangedAsync"
                          Placeholder="@L["SearchRoles"]"
+                         AriaLabel="@L["SearchRoles"]"
                          Clearable="true">
                 <StartAdornment>
                     <SbIcon Name="search" />

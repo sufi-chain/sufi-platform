@@ -17,6 +17,7 @@ public class OrganizationUnitIntegrationService : SufiApplicationService, IOrgan
         OrganizationUnitRepository = organizationUnitRepository;
     }
 
+    [Authorize(IdentityPermissions.OrganizationUnits.Default)]
     public virtual async Task<List<Guid>> GetMemberUserIdsAsync(Guid organizationUnitId, bool includeChildren = false)
     {
         return await OrganizationUnitRepository.GetMemberIdsAsync(organizationUnitId, includeChildren);

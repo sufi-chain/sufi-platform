@@ -347,6 +347,8 @@
     "Sufi.Identity:UserNotAuthenticated": "لم تسجل الدخول.",
     "Sufi.Identity:UserNotFound": "لم يتم العثور على المستخدم.",
     "Sufi.Identity:AuthenticationNotAvailable": "تسجيل الدخول غير متاح حالياً.",
+    "SufiIdentity:DuplicateOrganizationUnitDisplayName": "توجد بالفعل وحدة تنظيمية باسم '{0}' في هذا المستوى.",
+    "Identity:DuplicateClaimType": "يوجد بالفعل نوع مطالبة باسم '{Name}'.",
     "IdentityError:DuplicateUserName": "اسم المستخدم مستخدم بالفعل.",
     "IdentityError:DuplicateEmail": "عنوان البريد الإلكتروني مستخدم بالفعل.",
     "IdentityError:InvalidUserName": "اسم المستخدم غير صالح.",

@@ -85,6 +85,7 @@ public class OrganizationUnitAppService : SufiApplicationService, IOrganizationU
         await _organizationUnitManager.DeleteAsync(id);
     }
 
+    [Authorize(IdentityPermissions.OrganizationUnits.Update)]
     public virtual async Task MoveAsync(MoveOrganizationUnitDto input)
     {
         await _organizationUnitManager.MoveAsync(input.Id, input.NewParentId);

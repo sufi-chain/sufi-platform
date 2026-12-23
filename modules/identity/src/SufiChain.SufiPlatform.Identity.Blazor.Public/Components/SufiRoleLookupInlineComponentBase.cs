@@ -6,14 +6,14 @@ public abstract class SufiRoleLookupInlineComponentBase : IdentityPublicComponen
 {
     protected const int DefaultMaxResultCount = 20;
 
-    protected IIdentityRoleAppService RoleAppService => LazyGetRequiredService(ref _roleAppService);
-    private IIdentityRoleAppService? _roleAppService;
+    protected IIdentityRoleLookupAppService RoleLookupAppService => LazyGetRequiredService(ref _roleLookupAppService);
+    private IIdentityRoleLookupAppService? _roleLookupAppService;
 
     protected static string FormatRoleLabel(IdentityRoleDto role) => role.Name;
 
     protected virtual async Task<List<IdentityRoleDto>> SearchRolesAsync(string? filter, int maxResultCount = DefaultMaxResultCount)
     {
-        var result = await RoleAppService.GetListAsync(new GetIdentityRolesInput
+        var result = await RoleLookupAppService.SearchAsync(new GetIdentityRolesInput
         {
             Filter = filter,
             SkipCount = 0,
@@ -27,7 +27,7 @@ public abstract class SufiRoleLookupInlineComponentBase : IdentityPublicComponen
     {
         try
         {
-            return await RoleAppService.GetAsync(roleId);
+            return await RoleLookupAppService.GetAsync(roleId);
         }
         catch
         {

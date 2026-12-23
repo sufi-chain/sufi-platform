@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Identity;
 using SufiChain.SufiPlatform.Identity;
 using SufiChain.SufiPlatform.UI.Layout;
@@ -54,6 +55,8 @@ public partial class UserEditor : IdentityComponentBase
 
     private object FormModel => IsEdit ? _updateModel : _createModel;
 
+    private EditContext? EditContext { get; set; }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         await base.OnAfterRenderAsync(firstRender);
@@ -100,6 +103,7 @@ public partial class UserEditor : IdentityComponentBase
                 _selectedRoles = new HashSet<string>();
             }
 
+            EditContext = new EditContext(FormModel);
             _ready = true;
         }, LoadingKeys.Load);
 
@@ -125,6 +129,11 @@ public partial class UserEditor : IdentityComponentBase
     private async Task SaveFromToolbarAsync()
     {
         if (!_ready || IsOperationLoading(LoadingKeys.Save))
+        {
+            return;
+        }
+
+        if (EditContext is null || !EditContext.Validate())
         {
             return;
         }
