@@ -29,8 +29,7 @@ public class SufiOpenIddictAspNetCoreModule : AbpModule
                 .EnableAuthorizationEndpointPassthrough()
                 .EnableTokenEndpointPassthrough()
                 .EnableUserInfoEndpointPassthrough()
-                .EnableEndSessionEndpointPassthrough()
-                .DisableTransportSecurityRequirement();
+                .EnableEndSessionEndpointPassthrough();
         });
 
         PreConfigure<OpenIddictValidationBuilder>(builder =>
@@ -84,17 +83,17 @@ public class SufiOpenIddictAspNetCoreModule : AbpModule
                     global::OpenIddict.Abstractions.OpenIddictConstants.Scopes.Address,
                     global::OpenIddict.Abstractions.OpenIddictConstants.Scopes.OfflineAccess);
 
-                builder.UseAspNetCore()
+                var aspNetCore = builder.UseAspNetCore()
                     .EnableAuthorizationEndpointPassthrough()
                     .EnableTokenEndpointPassthrough()
                     .EnableUserInfoEndpointPassthrough()
                     .EnableEndSessionEndpointPassthrough()
                     .EnableEndUserVerificationEndpointPassthrough()
-                    .EnableStatusCodePagesIntegration()
-                    .DisableTransportSecurityRequirement();
+                    .EnableStatusCodePagesIntegration();
 
                 if (hostingEnvironment.IsDevelopment())
                 {
+                    aspNetCore.DisableTransportSecurityRequirement();
                     builder
                         .AddDevelopmentEncryptionCertificate()
                         .AddDevelopmentSigningCertificate();

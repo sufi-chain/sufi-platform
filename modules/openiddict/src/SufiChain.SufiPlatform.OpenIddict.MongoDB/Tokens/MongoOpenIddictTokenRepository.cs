@@ -116,7 +116,7 @@ public class MongoOpenIddictTokenRepository : MongoDbRepository<OpenIddictMongoD
             .Where(x => x.CreationDate < date)
             .Where(x => (x.Status != OpenIddictConstants.Statuses.Inactive &&
                          x.Status != OpenIddictConstants.Statuses.Valid) ||
-                        authorizationIds.Contains(x.Id) ||
+                        (x.AuthorizationId != null && authorizationIds.Contains(x.AuthorizationId.Value)) ||
                         x.ExpirationDate < DateTime.UtcNow)
             .OrderBy(x => x.Id)
             .ToListAsync(GetCancellationToken(cancellationToken));

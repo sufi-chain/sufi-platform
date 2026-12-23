@@ -38,6 +38,10 @@ public class OpenIddictTokenEndpointTests
             "modules/openiddict/src/SufiChain.SufiPlatform.OpenIddict.AspNetCore/SufiOpenIddictAspNetCoreModule.cs");
         module.ShouldContain("OpenIddictServerConfigurator.ApplyEndpointsAndFlows");
         module.ShouldNotContain("connect/revocat");
+        module.ShouldContain("hostingEnvironment.IsDevelopment()");
+        module.ShouldContain("aspNetCore.DisableTransportSecurityRequirement()");
+        module.IndexOf("DisableTransportSecurityRequirement()", StringComparison.Ordinal)
+            .ShouldBeGreaterThan(module.IndexOf("hostingEnvironment.IsDevelopment()", StringComparison.Ordinal));
     }
 
     [Fact]

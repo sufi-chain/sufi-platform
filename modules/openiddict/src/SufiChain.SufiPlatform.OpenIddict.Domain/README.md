@@ -21,7 +21,7 @@ The project source is `sufi-platform/modules/openiddict/src/SufiChain.SufiPlatfo
 | --- | --- |
 | Project file | `sufi-platform/modules/openiddict/src/SufiChain.SufiPlatform.OpenIddict.Domain/SufiChain.SufiPlatform.OpenIddict.Domain.csproj` |
 | Target framework(s) | `net10.0` |
-| Project references | ../../../users/src/SufiChain.SufiPlatform.Users/SufiChain.SufiPlatform.Users.csproj,../SufiChain.SufiPlatform.OpenIddict.Domain.Shared/SufiChain.SufiPlatform.OpenIddict.Domain.Shared.csproj ../../../identity/src/SufiChain.SufiPlatform.Identity.Domain/SufiChain.SufiPlatform.Identity.Domain.csproj |
+| Project references | ../../../users/src/SufiChain.SufiPlatform.Users.Abstractions/SufiChain.SufiPlatform.Users.Abstractions.csproj, ../SufiChain.SufiPlatform.OpenIddict.Domain.Shared/SufiChain.SufiPlatform.OpenIddict.Domain.Shared.csproj, ../../../identity/src/SufiChain.SufiPlatform.Identity.Domain/SufiChain.SufiPlatform.Identity.Domain.csproj |
 
 ## Developer wiki
 
