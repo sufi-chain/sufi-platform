@@ -8,6 +8,7 @@ using Volo.Abp.Domain.Entities.Events.Distributed;
 using Volo.Abp.Mapperly;
 using Volo.Abp.Security.Claims;
 using Volo.Abp.Settings;
+using SufiChain.SufiPlatform.Permissions;
 using SufiChain.SufiPlatform.Users;
 
 namespace SufiChain.SufiPlatform.Identity;
@@ -15,6 +16,7 @@ namespace SufiChain.SufiPlatform.Identity;
 [DependsOn(
     typeof(SufiIdentityDomainSharedModule),
     typeof(SufiUsersDomainModule),
+    typeof(SufiPermissionsDomainModule),
     typeof(AbpDddDomainModule),
     typeof(AbpMapperlyModule),
     typeof(AbpSettingsModule),
