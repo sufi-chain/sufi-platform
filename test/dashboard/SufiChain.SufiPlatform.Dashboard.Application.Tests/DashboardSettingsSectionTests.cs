@@ -3,10 +3,10 @@ using Shouldly;
 using SufiChain.SufiPlatform.Dashboard.Dashboard;
 using SufiChain.SufiPlatform.Dashboard.Settings;
 using SufiChain.SufiPlatform.Settings;
+using Volo.Abp;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.Settings;
-using Volo.Abp.Validation;
 using Xunit;
 
 namespace SufiChain.SufiPlatform.Dashboard;
@@ -34,7 +34,19 @@ public class DashboardSettingsSectionTests
         var store = new SectionMemorySettings();
         var service = Host(new DashboardSettingsAppService(store, store));
 
-        await Should.ThrowAsync<AbpValidationException>(() => service.UpdateAsync(new DashboardSettingsDto { CacheMinutes = 0 }));
+        var error = await Should.ThrowAsync<BusinessException>(() => service.UpdateAsync(new DashboardSettingsDto { CacheMinutes = 0 }));
+        error.Code.ShouldBe("SufiDashboard:CacheMinutesOutOfRange");
+        store.Get(DashboardSettings.CacheMinutes).ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Cache_minutes_above_1440_are_rejected()
+    {
+        var store = new SectionMemorySettings();
+        var service = Host(new DashboardSettingsAppService(store, store));
+
+        var error = await Should.ThrowAsync<BusinessException>(() => service.UpdateAsync(new DashboardSettingsDto { CacheMinutes = 1441 }));
+        error.Code.ShouldBe("SufiDashboard:CacheMinutesOutOfRange");
         store.Get(DashboardSettings.CacheMinutes).ShouldBeNull();
     }
 

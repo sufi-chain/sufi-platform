@@ -34,6 +34,7 @@ public class SufiDashboardDomainSharedModule : AbpModule
         Configure<AbpExceptionLocalizationOptions>(options =>
         {
             options.MapCodeNamespace("Dashboard", typeof(SufiDashboardResource));
+            options.MapCodeNamespace("SufiDashboard", typeof(SufiDashboardResource));
         });
     }
 }

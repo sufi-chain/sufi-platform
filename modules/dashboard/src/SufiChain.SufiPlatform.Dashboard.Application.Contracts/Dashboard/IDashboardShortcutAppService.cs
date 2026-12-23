@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Volo.Abp.Application.Services;
 
 namespace SufiChain.SufiPlatform.Dashboard.Dashboard;
 
@@ -8,7 +9,7 @@ namespace SufiChain.SufiPlatform.Dashboard.Dashboard;
 /// Manages the current user's personal shortcut widgets on the dashboard.
 /// Each user can pin/unpin panel menu items and reorder them.
 /// </summary>
-public interface IDashboardShortcutAppService
+public interface IDashboardShortcutAppService : IApplicationService
 {
     /// <summary>Panel menu items the current user is authorized to pin.</summary>
     Task<List<AvailableShortcutDto>> GetAvailableAsync(CancellationToken cancellationToken = default);

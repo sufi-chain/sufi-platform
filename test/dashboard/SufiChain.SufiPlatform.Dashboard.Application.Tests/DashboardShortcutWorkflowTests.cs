@@ -50,6 +50,34 @@ public class DashboardShortcutWorkflowTests
     }
 
     [Fact]
+    public async Task Duplicate_stored_keys_do_not_break_available_or_reorder()
+    {
+        var userId = Guid.NewGuid();
+        var menus = Substitute.For<IMenuManager>();
+        menus.GetAsync(StandardMenus.Main).Returns(Menu());
+        var settings = Substitute.For<ISettingProvider>();
+        settings.GetOrNullAsync(Arg.Any<string>()).Returns(
+            """[{"MenuKey":"home","SortOrder":0},{"MenuKey":"home","SortOrder":1}]""");
+        var store = Substitute.For<ISettingsStore>();
+        var service = new DashboardShortcutAppService(menus, settings, store);
+        var currentUser = Substitute.For<ICurrentUser>();
+        currentUser.Id.Returns(userId);
+        var services = new ServiceCollection();
+        services.AddSingleton(currentUser);
+        service.LazyServiceProvider = new AbpLazyServiceProvider(services.BuildServiceProvider());
+
+        var available = await service.GetAvailableAsync();
+        available.ShouldHaveSingleItem().IsPinned.ShouldBeTrue();
+
+        await service.ReorderShortcutsAsync(new ReorderShortcutsInput { OrderedMenuKeys = ["home"] });
+        await store.Received().SetAsync(
+            Arg.Any<string>(),
+            Arg.Is<string>(json => json.Contains("home") && json.IndexOf("home", StringComparison.Ordinal) == json.LastIndexOf("home", StringComparison.Ordinal)),
+            Arg.Any<string>(),
+            userId.ToString());
+    }
+
+    [Fact]
     public async Task GetMyShortcuts_Should_Fail_Soft_When_The_Menu_Cannot_Load()
     {
         var menus = Substitute.For<IMenuManager>();

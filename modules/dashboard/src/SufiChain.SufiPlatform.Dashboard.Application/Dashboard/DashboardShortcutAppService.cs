@@ -57,7 +57,9 @@ public class DashboardShortcutAppService : SufiApplicationService, IDashboardSho
         try
         {
             var items = await GetAuthorizedPanelItemsAsync(cancellationToken);
-            var pinned = (await GetStoredAsync(cancellationToken)).ToDictionary(s => s.MenuKey);
+            var pinned = (await GetStoredAsync(cancellationToken))
+                .GroupBy(s => s.MenuKey, StringComparer.Ordinal)
+                .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
 
             return items
                 .OrderBy(i => i.DisplayName)
@@ -176,7 +178,9 @@ public class DashboardShortcutAppService : SufiApplicationService, IDashboardSho
         CancellationToken cancellationToken = default)
     {
         var stored = await GetStoredAsync(cancellationToken);
-        var byKey = stored.ToDictionary(s => s.MenuKey);
+        var byKey = stored
+            .GroupBy(s => s.MenuKey, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
 
         for (var i = 0; i < input.OrderedMenuKeys.Count; i++)
         {
@@ -241,7 +245,8 @@ public class DashboardShortcutAppService : SufiApplicationService, IDashboardSho
 
         try
         {
-            return JsonSerializer.Deserialize<List<StoredShortcut>>(json, JsonOptions) ?? new List<StoredShortcut>();
+            var stored = JsonSerializer.Deserialize<List<StoredShortcut>>(json, JsonOptions) ?? new List<StoredShortcut>();
+            return Deduplicate(stored);
         }
         catch
         {
@@ -257,7 +262,7 @@ public class DashboardShortcutAppService : SufiApplicationService, IDashboardSho
         var userId = CurrentUser.Id ?? throw new BusinessException("SufiDashboard:NotAuthenticated");
 
         // Drop denormalized / legacy fields (Url, Hotkey, etc.) — persist MenuKey + SortOrder only.
-        var compact = stored
+        var compact = Deduplicate(stored)
             .Select(s => new StoredShortcut
             {
                 MenuKey = s.MenuKey,
@@ -277,6 +282,23 @@ public class DashboardShortcutAppService : SufiApplicationService, IDashboardSho
             UserSettingValueProvider.ProviderName,
             userId.ToString());
         cancellationToken.ThrowIfCancellationRequested();
+    }
+
+    private static List<StoredShortcut> Deduplicate(List<StoredShortcut> stored)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var unique = new List<StoredShortcut>();
+        foreach (var item in stored.OrderBy(s => s.SortOrder))
+        {
+            if (string.IsNullOrWhiteSpace(item.MenuKey) || !seen.Add(item.MenuKey))
+            {
+                continue;
+            }
+
+            unique.Add(item);
+        }
+
+        return unique;
     }
 
     private sealed class StoredShortcut
