@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using SufiChain.SufiPlatform.HelpDesk;
 using SufiChain.SufiPlatform.HelpDesk.Ai;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
@@ -9,8 +10,8 @@ namespace SufiChain.SufiPlatform.HelpDesk.LiveChat.Ai;
 public class LiveChatInboxAiBindingResolver : ILiveChatInboxAiBindingResolver, ITransientDependency
 {
     private readonly IHelpDeskAiWorkspaceResolver _workspaceResolver;
-    private readonly IHooshvareDefinitionRepository _hooshvareDefinitionRepository;
-    private readonly HooshvareBusinessLocalizationService _businessLocalization;
+    private readonly IHooshvareDefinitionRepository? _hooshvareDefinitionRepository;
+    private readonly HooshvareBusinessLocalizationService? _businessLocalization;
     private readonly HelpDeskAiBindingEnricher _bindingEnricher;
     private readonly ILogger<LiveChatInboxAiBindingResolver> _logger;
 
@@ -26,6 +27,19 @@ public class LiveChatInboxAiBindingResolver : ILiveChatInboxAiBindingResolver, I
         _businessLocalization = businessLocalization;
         _bindingEnricher = bindingEnricher;
         _logger = logger;
+    }
+
+    public LiveChatInboxAiBindingResolver(
+        IHelpDeskAiWorkspaceResolver workspaceResolver,
+        HelpDeskAiBindingEnricher bindingEnricher,
+        IServiceProvider serviceProvider,
+        ILogger<LiveChatInboxAiBindingResolver> logger)
+    {
+        _workspaceResolver = workspaceResolver;
+        _bindingEnricher = bindingEnricher;
+        _logger = logger;
+        _hooshvareDefinitionRepository = serviceProvider.GetService<IHooshvareDefinitionRepository>();
+        _businessLocalization = serviceProvider.GetService<HooshvareBusinessLocalizationService>();
     }
 
     public virtual async Task<HelpDeskAiBindingResultDto> ResolveAsync(
@@ -66,6 +80,11 @@ public class LiveChatInboxAiBindingResolver : ILiveChatInboxAiBindingResolver, I
             Source = HelpDeskAiBindingSource.Inbox,
             Readiness = HelpDeskAiBindingReadiness.MissingHooshvare
         };
+
+        if (_hooshvareDefinitionRepository == null || _businessLocalization == null)
+        {
+            return result;
+        }
 
         try
         {

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
 using Volo.Abp.DependencyInjection;
 
@@ -5,9 +6,9 @@ namespace SufiChain.SufiPlatform.HelpDesk.Projects;
 
 public class HelpDeskProjectAiWorkspaceAssignmentDtoMapper : ITransientDependency
 {
-    protected IHooshvareDefinitionRepository HooshvareRepository { get; }
-    protected HooshvareBusinessLocalizationService BusinessLocalization { get; }
-    protected IHooshvareWorkspaceResolver WorkspaceResolver { get; }
+    protected IHooshvareDefinitionRepository? HooshvareRepository { get; }
+    protected HooshvareBusinessLocalizationService? BusinessLocalization { get; }
+    protected IHooshvareWorkspaceResolver? WorkspaceResolver { get; }
 
     public HelpDeskProjectAiWorkspaceAssignmentDtoMapper(
         IHooshvareDefinitionRepository hooshvareRepository,
@@ -17,6 +18,13 @@ public class HelpDeskProjectAiWorkspaceAssignmentDtoMapper : ITransientDependenc
         HooshvareRepository = hooshvareRepository;
         BusinessLocalization = businessLocalization;
         WorkspaceResolver = workspaceResolver;
+    }
+
+    public HelpDeskProjectAiWorkspaceAssignmentDtoMapper(IServiceProvider serviceProvider)
+    {
+        HooshvareRepository = serviceProvider.GetService<IHooshvareDefinitionRepository>();
+        BusinessLocalization = serviceProvider.GetService<HooshvareBusinessLocalizationService>();
+        WorkspaceResolver = serviceProvider.GetService<IHooshvareWorkspaceResolver>();
     }
 
     public virtual async Task<List<HelpDeskProjectAiWorkspaceAssignmentDto>> MapListAsync(
@@ -59,6 +67,11 @@ public class HelpDeskProjectAiWorkspaceAssignmentDtoMapper : ITransientDependenc
             .ToList();
 
         var hooshvares = new Dictionary<Guid, HooshvareDefinition>(hooshvareIds.Count);
+        if (HooshvareRepository == null)
+        {
+            return hooshvares;
+        }
+
         foreach (var hooshvareId in hooshvareIds)
         {
             var hooshvare = await HooshvareRepository.FindByIdAsync(hooshvareId, cancellationToken);
@@ -87,14 +100,15 @@ public class HelpDeskProjectAiWorkspaceAssignmentDtoMapper : ITransientDependenc
 
         if (!hooshvares.TryGetValue(assignment.HooshvareId, out var hooshvare))
         {
-            dto.HooshvareName = BusinessLocalization.ResolveText(null, assignment.HooshvareName);
+            dto.HooshvareName = BusinessLocalization?.ResolveText(null, assignment.HooshvareName)
+                ?? assignment.HooshvareName;
             return dto;
         }
 
-        dto.HooshvareName = BusinessLocalization.ResolveDisplayName(hooshvare);
+        dto.HooshvareName = BusinessLocalization?.ResolveDisplayName(hooshvare) ?? hooshvare.Key;
         dto.WorkspaceId = hooshvare.WorkspaceId;
 
-        if (hooshvare.WorkspaceId != Guid.Empty)
+        if (hooshvare.WorkspaceId != Guid.Empty && WorkspaceResolver != null)
         {
             var binding = await WorkspaceResolver.ResolveAsync(hooshvare.WorkspaceId, cancellationToken);
             dto.WorkspaceName = binding.WorkspaceName;

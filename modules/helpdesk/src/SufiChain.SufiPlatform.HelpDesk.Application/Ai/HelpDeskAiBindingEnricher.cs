@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
 using Microsoft.Extensions.Logging;
 using Volo.Abp.DependencyInjection;
@@ -10,7 +11,7 @@ namespace SufiChain.SufiPlatform.HelpDesk.Ai;
 /// </summary>
 public class HelpDeskAiBindingEnricher : ITransientDependency
 {
-    protected IHooshvareWorkspaceResolver WorkspaceResolver { get; }
+    protected IHooshvareWorkspaceResolver? WorkspaceResolver { get; }
     protected ILogger<HelpDeskAiBindingEnricher> Logger { get; }
 
     public HelpDeskAiBindingEnricher(
@@ -18,6 +19,14 @@ public class HelpDeskAiBindingEnricher : ITransientDependency
         ILogger<HelpDeskAiBindingEnricher> logger)
     {
         WorkspaceResolver = workspaceResolver;
+        Logger = logger;
+    }
+
+    public HelpDeskAiBindingEnricher(
+        IServiceProvider serviceProvider,
+        ILogger<HelpDeskAiBindingEnricher> logger)
+    {
+        WorkspaceResolver = serviceProvider.GetService<IHooshvareWorkspaceResolver>();
         Logger = logger;
     }
 
@@ -39,6 +48,12 @@ public class HelpDeskAiBindingEnricher : ITransientDependency
                 "HelpDesk AI binding missing workspace id. HooshvareId={HooshvareId}, HooshvareName={HooshvareName}",
                 hooshvareId,
                 hooshvareName);
+            result.Readiness = HelpDeskAiBindingReadiness.MissingWorkspace;
+            return;
+        }
+
+        if (WorkspaceResolver == null)
+        {
             result.Readiness = HelpDeskAiBindingReadiness.MissingWorkspace;
             return;
         }

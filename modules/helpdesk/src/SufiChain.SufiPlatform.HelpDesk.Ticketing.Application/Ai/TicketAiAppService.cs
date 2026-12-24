@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using SufiChain.SufiPlatform.Application.Services;
 using SufiChain.SufiPlatform.HelpDesk.Features;
@@ -29,8 +30,8 @@ public class TicketAiAppService : SufiApplicationService, ITicketAiAppService
         RegexOptions.CultureInvariant | RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private readonly ITicketRepository _ticketRepository;
-    private readonly IHooshvareRuntimeAppService _hooshvareRuntime;
-    private readonly IPlatformHooshvareResolver _hooshvareResolver;
+    private readonly IHooshvareRuntimeAppService? _hooshvareRuntime;
+    private readonly IPlatformHooshvareResolver? _hooshvareResolver;
     private readonly TicketAiHooshvareSelector _hooshvareSelector;
     private List<TicketAiCitationDto> _searchCitations = [];
 
@@ -46,6 +47,14 @@ public class TicketAiAppService : SufiApplicationService, ITicketAiAppService
         _hooshvareSelector = hooshvareSelector;
     }
 
+    public TicketAiAppService(IServiceProvider serviceProvider)
+    {
+        _ticketRepository = serviceProvider.GetRequiredService<ITicketRepository>();
+        _hooshvareRuntime = serviceProvider.GetService<IHooshvareRuntimeAppService>();
+        _hooshvareResolver = serviceProvider.GetService<IPlatformHooshvareResolver>();
+        _hooshvareSelector = serviceProvider.GetRequiredService<TicketAiHooshvareSelector>();
+    }
+
     [Authorize(TicketingPermissions.UseAiSuggestions)]
     public virtual async Task<TicketAiAvailabilityDto> GetAvailabilityAsync(
         Guid ticketId,
@@ -54,6 +63,11 @@ public class TicketAiAppService : SufiApplicationService, ITicketAiAppService
         if (!await IsFeatureEnabledAsync())
         {
             return UnavailableAll(TicketingErrorCodes.AiFeatureDisabled);
+        }
+
+        if (_hooshvareRuntime == null)
+        {
+            return UnavailableAll(TicketingErrorCodes.AiHooshvareNotFound);
         }
 
         var ticket = await LoadTicketAsync(ticketId);
@@ -85,6 +99,11 @@ public class TicketAiAppService : SufiApplicationService, ITicketAiAppService
     public virtual async Task<bool> IsAvailableAsync(CancellationToken cancellationToken = default)
     {
         if (!await IsFeatureEnabledAsync())
+        {
+            return false;
+        }
+
+        if (_hooshvareResolver == null)
         {
             return false;
         }
@@ -364,6 +383,11 @@ public class TicketAiAppService : SufiApplicationService, ITicketAiAppService
     {
         // 9.4 (sufi-chain#340): the 60s SendTimeout is removed. The request token (user abort, circuit
         // close, shutdown) is the only cancellation source; a slow provider simply takes longer.
+        if (_hooshvareRuntime == null)
+        {
+            return (null, TicketingErrorCodes.AiHooshvareNotFound);
+        }
+
         try
         {
             var result = await _hooshvareRuntime.SendAsync(request, cancellationToken);

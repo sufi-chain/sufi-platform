@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using SufiChain.SufiPlatform.HelpDesk.Options;
 using SufiChain.SufiPlatform.HelpDesk.Projects;
@@ -14,8 +15,8 @@ public class HelpDeskAiWorkspaceResolver : IHelpDeskAiWorkspaceResolver, ITransi
     protected IDistributedCache<HelpDeskProjectAiWorkspaceAssignmentCacheItem> Cache { get; }
     protected IHelpDeskOptionsProvider OptionsProvider { get; }
     protected ICurrentTenant CurrentTenant { get; }
-    protected IHooshvareDefinitionRepository HooshvareDefinitionRepository { get; }
-    protected HooshvareBusinessLocalizationService BusinessLocalization { get; }
+    protected IHooshvareDefinitionRepository? HooshvareDefinitionRepository { get; }
+    protected HooshvareBusinessLocalizationService? BusinessLocalization { get; }
     protected HelpDeskAiBindingEnricher BindingEnricher { get; }
     protected ILogger<HelpDeskAiWorkspaceResolver> Logger { get; }
 
@@ -37,6 +38,25 @@ public class HelpDeskAiWorkspaceResolver : IHelpDeskAiWorkspaceResolver, ITransi
         BusinessLocalization = businessLocalization;
         BindingEnricher = bindingEnricher;
         Logger = logger;
+    }
+
+    public HelpDeskAiWorkspaceResolver(
+        IProjectAiWorkspaceAssignmentRepository assignmentRepository,
+        IDistributedCache<HelpDeskProjectAiWorkspaceAssignmentCacheItem> cache,
+        IHelpDeskOptionsProvider optionsProvider,
+        ICurrentTenant currentTenant,
+        HelpDeskAiBindingEnricher bindingEnricher,
+        IServiceProvider serviceProvider,
+        ILogger<HelpDeskAiWorkspaceResolver> logger)
+    {
+        AssignmentRepository = assignmentRepository;
+        Cache = cache;
+        OptionsProvider = optionsProvider;
+        CurrentTenant = currentTenant;
+        BindingEnricher = bindingEnricher;
+        Logger = logger;
+        HooshvareDefinitionRepository = serviceProvider.GetService<IHooshvareDefinitionRepository>();
+        BusinessLocalization = serviceProvider.GetService<HooshvareBusinessLocalizationService>();
     }
 
     public virtual async Task<HelpDeskAiBindingResultDto> ResolveAsync(
@@ -115,6 +135,12 @@ public class HelpDeskAiWorkspaceResolver : IHelpDeskAiWorkspaceResolver, ITransi
             return result;
         }
 
+        if (HooshvareDefinitionRepository == null || BusinessLocalization == null)
+        {
+            result.Readiness = HelpDeskAiBindingReadiness.MissingHooshvare;
+            return result;
+        }
+
         try
         {
             var hooshvare = await HooshvareDefinitionRepository.GetAsync(assignment.HooshvareId, cancellationToken: cancellationToken);
@@ -145,6 +171,12 @@ public class HelpDeskAiWorkspaceResolver : IHelpDeskAiWorkspaceResolver, ITransi
         CancellationToken cancellationToken)
     {
         result.HooshvareId = hooshvareId;
+
+        if (HooshvareDefinitionRepository == null || BusinessLocalization == null)
+        {
+            result.Readiness = HelpDeskAiBindingReadiness.MissingHooshvare;
+            return result;
+        }
 
         try
         {

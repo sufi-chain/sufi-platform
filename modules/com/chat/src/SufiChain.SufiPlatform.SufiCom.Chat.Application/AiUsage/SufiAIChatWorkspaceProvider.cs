@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using SufiChain.SufiPlatform.SufiAI;
 using Volo.Abp.DependencyInjection;
 
@@ -8,21 +9,26 @@ namespace SufiChain.SufiPlatform.SufiCom.Chat.AiUsage;
 /// </summary>
 public class SufiAIChatWorkspaceProvider : IChatAiWorkspaceProvider, ITransientDependency
 {
-    protected ISufiAIWorkspaceCatalog WorkspaceCatalog { get; }
+    protected ISufiAIWorkspaceCatalog? WorkspaceCatalog { get; }
 
     public SufiAIChatWorkspaceProvider(ISufiAIWorkspaceCatalog workspaceCatalog)
     {
         WorkspaceCatalog = workspaceCatalog;
     }
 
+    public SufiAIChatWorkspaceProvider(IServiceProvider serviceProvider)
+    {
+        WorkspaceCatalog = serviceProvider.GetService<ISufiAIWorkspaceCatalog>();
+    }
+
     public virtual Task<bool> IsIntegrationReadyAsync()
     {
-        return Task.FromResult(true);
+        return Task.FromResult(WorkspaceCatalog != null);
     }
 
     public virtual async Task<bool> IsHealthyAsync(string workspaceName)
     {
-        if (string.IsNullOrWhiteSpace(workspaceName))
+        if (WorkspaceCatalog is null || string.IsNullOrWhiteSpace(workspaceName))
         {
             return false;
         }
@@ -33,7 +39,7 @@ public class SufiAIChatWorkspaceProvider : IChatAiWorkspaceProvider, ITransientD
 
     public virtual async Task<bool> IsHealthyAsync(Guid workspaceId)
     {
-        if (workspaceId == Guid.Empty)
+        if (WorkspaceCatalog is null || workspaceId == Guid.Empty)
         {
             return false;
         }

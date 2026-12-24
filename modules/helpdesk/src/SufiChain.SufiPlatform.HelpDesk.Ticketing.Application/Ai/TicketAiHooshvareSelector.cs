@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using SufiChain.SufiPlatform.HelpDesk;
 using SufiChain.SufiPlatform.HelpDesk.Ai;
@@ -14,7 +15,7 @@ namespace SufiChain.SufiPlatform.HelpDesk.Ticketing.Ai;
 public class TicketAiHooshvareSelector : ITransientDependency
 {
     private readonly IHelpDeskAiWorkspaceResolver _workspaceResolver;
-    private readonly IPlatformHooshvareResolver _hooshvareResolver;
+    private readonly IPlatformHooshvareResolver? _hooshvareResolver;
     private readonly ILogger<TicketAiHooshvareSelector> _logger;
 
     public TicketAiHooshvareSelector(
@@ -25,6 +26,13 @@ public class TicketAiHooshvareSelector : ITransientDependency
         _workspaceResolver = workspaceResolver;
         _hooshvareResolver = hooshvareResolver;
         _logger = logger;
+    }
+
+    public TicketAiHooshvareSelector(IServiceProvider serviceProvider)
+    {
+        _workspaceResolver = serviceProvider.GetRequiredService<IHelpDeskAiWorkspaceResolver>();
+        _hooshvareResolver = serviceProvider.GetService<IPlatformHooshvareResolver>();
+        _logger = serviceProvider.GetRequiredService<ILogger<TicketAiHooshvareSelector>>();
     }
 
     public virtual async Task<TicketAiHooshvareSelection> SelectAsync(
@@ -70,7 +78,9 @@ public class TicketAiHooshvareSelector : ITransientDependency
             }
         }
 
-        var keyId = await _hooshvareResolver.TryGetRuntimeIdByKeyAsync(fallbackKey, cancellationToken);
+        var keyId = _hooshvareResolver == null
+            ? Guid.Empty
+            : await _hooshvareResolver.TryGetRuntimeIdByKeyAsync(fallbackKey, cancellationToken);
         if (keyId != Guid.Empty)
         {
             _logger.LogInformation(

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using SufiChain.SufiPlatform.HelpDesk.LiveChat.Repositories;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
 using Volo.Abp.DependencyInjection;
@@ -13,7 +14,7 @@ public class LiveChatInboxResolver : ILiveChatInboxResolver, ITransientDependenc
 {
     private readonly ILiveChatInboxConfigRepository _inboxConfigRepository;
     private readonly Ai.ILiveChatInboxAiBindingResolver _aiBindingResolver;
-    private readonly IHooshvareDefinitionRepository _hooshvareDefinitionRepository;
+    private readonly IHooshvareDefinitionRepository? _hooshvareDefinitionRepository;
 
     public LiveChatInboxResolver(
         ILiveChatInboxConfigRepository inboxConfigRepository,
@@ -23,6 +24,16 @@ public class LiveChatInboxResolver : ILiveChatInboxResolver, ITransientDependenc
         _inboxConfigRepository = inboxConfigRepository;
         _aiBindingResolver = aiBindingResolver;
         _hooshvareDefinitionRepository = hooshvareDefinitionRepository;
+    }
+
+    public LiveChatInboxResolver(
+        ILiveChatInboxConfigRepository inboxConfigRepository,
+        Ai.ILiveChatInboxAiBindingResolver aiBindingResolver,
+        IServiceProvider serviceProvider)
+    {
+        _inboxConfigRepository = inboxConfigRepository;
+        _aiBindingResolver = aiBindingResolver;
+        _hooshvareDefinitionRepository = serviceProvider.GetService<IHooshvareDefinitionRepository>();
     }
 
     public virtual async Task<LiveChatInboxPolicy?> FindByEmbedTokenAsync(string embedToken, CancellationToken cancellationToken = default)
@@ -109,7 +120,7 @@ public class LiveChatInboxResolver : ILiveChatInboxResolver, ITransientDependenc
         Guid? hooshvareId,
         CancellationToken cancellationToken)
     {
-        if (hooshvareId is not Guid id || id == Guid.Empty)
+        if (hooshvareId is not Guid id || id == Guid.Empty || _hooshvareDefinitionRepository == null)
         {
             return ResolvedComposerToolbar.Empty;
         }

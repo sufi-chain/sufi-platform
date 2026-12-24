@@ -14,7 +14,7 @@ namespace SufiChain.SufiPlatform.SufiCom.Chat.AiUsage;
 [RemoteService(false)]
 public class SufiAIChatAssistantWorkspaceResolver : IChatAssistantWorkspaceResolver, ITransientDependency
 {
-    protected ISufiAIWorkspaceCatalog WorkspaceCatalog { get; }
+    protected ISufiAIWorkspaceCatalog? WorkspaceCatalog { get; }
 
     protected IHooshvareCatalogAppService? HooshvareCatalogAppService { get; }
 
@@ -23,6 +23,12 @@ public class SufiAIChatAssistantWorkspaceResolver : IChatAssistantWorkspaceResol
         IServiceProvider serviceProvider)
     {
         WorkspaceCatalog = workspaceCatalog;
+        HooshvareCatalogAppService = serviceProvider.GetService<IHooshvareCatalogAppService>();
+    }
+
+    public SufiAIChatAssistantWorkspaceResolver(IServiceProvider serviceProvider)
+    {
+        WorkspaceCatalog = serviceProvider.GetService<ISufiAIWorkspaceCatalog>();
         HooshvareCatalogAppService = serviceProvider.GetService<IHooshvareCatalogAppService>();
     }
 
@@ -54,6 +60,11 @@ public class SufiAIChatAssistantWorkspaceResolver : IChatAssistantWorkspaceResol
         foreach (var candidate in candidates)
         {
             if (string.IsNullOrWhiteSpace(candidate))
+            {
+                continue;
+            }
+
+            if (WorkspaceCatalog is null)
             {
                 continue;
             }
@@ -103,6 +114,11 @@ public class SufiAIChatAssistantWorkspaceResolver : IChatAssistantWorkspaceResol
 
     protected virtual async Task<ChatAssistantWorkspaceResolution?> TryResolveHealthyAsync(Guid workspaceId)
     {
+        if (WorkspaceCatalog is null)
+        {
+            return null;
+        }
+
         var workspace = await WorkspaceCatalog.FindByIdAsync(workspaceId);
         return IsChatHealthy(workspace) ? FromDescriptor(workspace!) : null;
     }

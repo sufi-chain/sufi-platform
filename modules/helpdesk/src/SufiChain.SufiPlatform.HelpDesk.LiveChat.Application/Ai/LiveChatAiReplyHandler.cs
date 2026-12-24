@@ -25,6 +25,8 @@ using SufiChain.SufiPlatform.SufiCom.Chat.ETOs;
 
 using SufiChain.SufiPlatform.SufiCom.Chat.Messages;
 
+using Microsoft.Extensions.DependencyInjection;
+
 using Microsoft.Extensions.Hosting;
 
 using Microsoft.Extensions.Logging;
@@ -75,7 +77,7 @@ public class LiveChatAiReplyHandler :
 
     private readonly ILiveChatSessionProfileRepository _sessionRepository;
 
-    private readonly IHooshvareRuntimeAppService _hooshvareRuntime;
+    private readonly IHooshvareRuntimeAppService? _hooshvareRuntime;
 
     private readonly ILiveChatChatIntegration _chatIntegration;
 
@@ -93,9 +95,9 @@ public class LiveChatAiReplyHandler :
 
     private readonly IDistributedEventIdempotencyStore _idempotencyStore;
 
-    private readonly ISufiAIMediaResolver _mediaResolver;
+    private readonly ISufiAIMediaResolver? _mediaResolver;
 
-    private readonly ISufiAIAudioService _audioService;
+    private readonly ISufiAIAudioService? _audioService;
 
     private readonly ILiveChatAiTurnQueue _turnQueue;
 
@@ -169,6 +171,25 @@ public class LiveChatAiReplyHandler :
 
     }
 
+    public LiveChatAiReplyHandler(IServiceProvider serviceProvider)
+    {
+        _sessionRepository = serviceProvider.GetRequiredService<ILiveChatSessionProfileRepository>();
+        _hooshvareRuntime = serviceProvider.GetService<IHooshvareRuntimeAppService>();
+        _chatIntegration = serviceProvider.GetRequiredService<ILiveChatChatIntegration>();
+        _handoffService = serviceProvider.GetRequiredService<ILiveChatHandoffService>();
+        _aiPolicyGate = serviceProvider.GetRequiredService<ILiveChatAiPolicyGate>();
+        _inboxResolver = serviceProvider.GetRequiredService<ILiveChatInboxResolver>();
+        _aiBindingResolver = serviceProvider.GetRequiredService<ILiveChatInboxAiBindingResolver>();
+        _localizer = serviceProvider.GetRequiredService<IStringLocalizer<LiveChatResource>>();
+        _lazyServiceProvider = serviceProvider.GetRequiredService<IAbpLazyServiceProvider>();
+        _idempotencyStore = serviceProvider.GetRequiredService<IDistributedEventIdempotencyStore>();
+        _mediaResolver = serviceProvider.GetService<ISufiAIMediaResolver>();
+        _audioService = serviceProvider.GetService<ISufiAIAudioService>();
+        _turnQueue = serviceProvider.GetRequiredService<ILiveChatAiTurnQueue>();
+        _presenceService = serviceProvider.GetRequiredService<LiveChatPresenceService>();
+        Logger = serviceProvider.GetRequiredService<ILogger<LiveChatAiReplyHandler>>();
+    }
+
 
 
     /// <summary>
@@ -213,6 +234,14 @@ public class LiveChatAiReplyHandler :
 
     {
 
+        if (_hooshvareRuntime == null)
+
+        {
+
+            return Task.CompletedTask;
+
+        }
+
         if (eventData.SenderKind != ChatMessageSenderKind.Visitor)
 
         {
@@ -252,6 +281,14 @@ public class LiveChatAiReplyHandler :
     public virtual async Task ProcessVisitorMessageAsync(ChatMessageSentEto eventData)
 
     {
+
+        if (_hooshvareRuntime == null)
+
+        {
+
+            return;
+
+        }
 
         Logger.LogDebug(
 
@@ -404,6 +441,14 @@ public class LiveChatAiReplyHandler :
 
     {
 
+        if (_hooshvareRuntime == null)
+
+        {
+
+            return Task.CompletedTask;
+
+        }
+
         if (eventData.CurrentMode != HandoffMode.Ai)
 
         {
@@ -435,6 +480,14 @@ public class LiveChatAiReplyHandler :
     public virtual async Task ProcessHandoffToAiAsync(LiveChatHandoffChangedEto eventData)
 
     {
+
+        if (_hooshvareRuntime == null)
+
+        {
+
+            return;
+
+        }
 
         if (eventData.CurrentMode != HandoffMode.Ai)
 
@@ -1796,27 +1849,43 @@ public class LiveChatAiReplyHandler :
 
         var query = triggering?.Body ?? string.Empty;
 
-        var media = await _mediaResolver.ResolveAsync(
+        IReadOnlyList<SufiAIMedia> media = Array.Empty<SufiAIMedia>();
 
-            attachmentFileIds,
+        if (_mediaResolver != null)
 
-            new SufiAIMediaResolutionContext
+        {
 
-            {
+            media = await _mediaResolver.ResolveAsync(
 
-                TenantId = triggering?.TenantId ?? transcript.Session.TenantId,
+                attachmentFileIds,
 
-                SessionId = chatSessionId,
+                new SufiAIMediaResolutionContext
 
-                AllowOperatorGallery = false
+                {
 
-            },
+                    TenantId = triggering?.TenantId ?? transcript.Session.TenantId,
 
-            cancellationToken);
+                    SessionId = chatSessionId,
+
+                    AllowOperatorGallery = false
+
+                },
+
+                cancellationToken);
+
+        }
 
         foreach (var item in media.Where(x => x.Kind == SufiAIMediaKind.Audio))
 
         {
+
+            if (_audioService == null)
+
+            {
+
+                continue;
+
+            }
 
             var transcription = await _audioService.TranscribeAsync(new SufiAITranscriptionRequest
 

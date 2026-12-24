@@ -2,6 +2,8 @@ using System.Text.Json;
 
 using Microsoft.AspNetCore.Authorization;
 
+using Microsoft.Extensions.DependencyInjection;
+
 using Microsoft.Extensions.Logging;
 
 using SufiChain.SufiPlatform.SufiCom.Chat;
@@ -84,13 +86,13 @@ public class KBEditorAiModeratorAppService : SufiApplicationService, IKBEditorAi
 
     private readonly IHelpDeskAiWorkspaceResolver _workspaceResolver;
 
-    private readonly IHooshvareRuntimeAppService _hooshvareRuntimeAppService;
+    private readonly IHooshvareRuntimeAppService? _hooshvareRuntimeAppService;
 
     private readonly IChatIntegrationService _chatIntegrationService;
 
     private readonly IConversationLinkAppService _conversationLinkAppService;
 
-    private readonly ISufiAIAudioService _audioService;
+    private readonly ISufiAIAudioService? _audioService;
 
     private readonly IHelpDeskAiWorkspaceRuntimeResolver _workspaceRuntimeResolver;
 
@@ -134,6 +136,25 @@ public class KBEditorAiModeratorAppService : SufiApplicationService, IKBEditorAi
 
         _articleEditorHooshvareResolver = articleEditorHooshvareResolver;
 
+    }
+
+    public KBEditorAiModeratorAppService(
+        IKBArticleRepository articleRepository,
+        IHelpDeskAiWorkspaceResolver workspaceResolver,
+        IChatIntegrationService chatIntegrationService,
+        IConversationLinkAppService conversationLinkAppService,
+        IHelpDeskAiWorkspaceRuntimeResolver workspaceRuntimeResolver,
+        IKbArticleEditorHooshvareResolver articleEditorHooshvareResolver,
+        IServiceProvider serviceProvider)
+    {
+        _articleRepository = articleRepository;
+        _workspaceResolver = workspaceResolver;
+        _chatIntegrationService = chatIntegrationService;
+        _conversationLinkAppService = conversationLinkAppService;
+        _workspaceRuntimeResolver = workspaceRuntimeResolver;
+        _articleEditorHooshvareResolver = articleEditorHooshvareResolver;
+        _hooshvareRuntimeAppService = serviceProvider.GetService<IHooshvareRuntimeAppService>();
+        _audioService = serviceProvider.GetService<ISufiAIAudioService>();
     }
 
 
@@ -365,6 +386,11 @@ public class KBEditorAiModeratorAppService : SufiApplicationService, IKBEditorAi
 
         {
 
+            if (_hooshvareRuntimeAppService == null)
+            {
+                throw new BusinessException(KnowledgeBaseErrorCodes.AiWorkspaceNotConfigured);
+            }
+
             var aiResponse = await _hooshvareRuntimeAppService.SendAsync(new HooshvareRuntimeRequestDto
 
             {
@@ -458,6 +484,11 @@ public class KBEditorAiModeratorAppService : SufiApplicationService, IKBEditorAi
         try
 
         {
+
+            if (_audioService == null)
+            {
+                throw new BusinessException(KnowledgeBaseErrorCodes.AiWorkspaceNotConfigured);
+            }
 
             var result = await _audioService.TranscribeAsync(new SufiAITranscriptionRequest
 

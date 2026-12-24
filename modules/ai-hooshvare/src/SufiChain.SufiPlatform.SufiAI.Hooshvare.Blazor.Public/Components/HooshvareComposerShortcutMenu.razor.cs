@@ -26,9 +26,9 @@ public partial class HooshvareComposerShortcutMenu : AIHooshvarePublicComponentB
 
 
 
-    private IHooshvareUserShortcutAppService ShortcutApp =>
+    private IHooshvareUserShortcutAppService? ShortcutApp =>
 
-        LazyGetRequiredService(ref _shortcutApp);
+        LazyGetService(ref _shortcutApp);
 
 
 
@@ -166,7 +166,7 @@ public partial class HooshvareComposerShortcutMenu : AIHooshvarePublicComponentB
 
 
 
-        if (string.IsNullOrWhiteSpace(key) || !CurrentUser.IsAuthenticated)
+        if (string.IsNullOrWhiteSpace(key) || !CurrentUser.IsAuthenticated || ShortcutApp is null)
 
         {
 
@@ -366,6 +366,16 @@ public partial class HooshvareComposerShortcutMenu : AIHooshvarePublicComponentB
 
 
 
+        if (ShortcutApp is null)
+
+        {
+
+            return;
+
+        }
+
+
+
         _busy = true;
 
         try
@@ -423,6 +433,16 @@ public partial class HooshvareComposerShortcutMenu : AIHooshvarePublicComponentB
     {
 
         if (!CanManage || _busy)
+
+        {
+
+            return;
+
+        }
+
+
+
+        if (ShortcutApp is null)
 
         {
 

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
 using Microsoft.Extensions.Logging;
 using Volo.Abp.DependencyInjection;
@@ -17,7 +18,7 @@ public interface IHelpDeskAiWorkspaceRuntimeResolver
 
 public class HelpDeskAiWorkspaceRuntimeResolver : IHelpDeskAiWorkspaceRuntimeResolver, ITransientDependency
 {
-    protected IHooshvareWorkspaceResolver WorkspaceResolver { get; }
+    protected IHooshvareWorkspaceResolver? WorkspaceResolver { get; }
     protected ILogger<HelpDeskAiWorkspaceRuntimeResolver> Logger { get; }
 
     public HelpDeskAiWorkspaceRuntimeResolver(
@@ -28,6 +29,14 @@ public class HelpDeskAiWorkspaceRuntimeResolver : IHelpDeskAiWorkspaceRuntimeRes
         Logger = logger;
     }
 
+    public HelpDeskAiWorkspaceRuntimeResolver(
+        IServiceProvider serviceProvider,
+        ILogger<HelpDeskAiWorkspaceRuntimeResolver> logger)
+    {
+        WorkspaceResolver = serviceProvider.GetService<IHooshvareWorkspaceResolver>();
+        Logger = logger;
+    }
+
     public virtual async Task<HooshvareWorkspaceBinding?> TryResolveAsync(
         Guid workspaceId,
         CancellationToken cancellationToken = default)
@@ -35,6 +44,11 @@ public class HelpDeskAiWorkspaceRuntimeResolver : IHelpDeskAiWorkspaceRuntimeRes
         if (workspaceId == Guid.Empty)
         {
             Logger.LogDebug("Runtime workspace resolution skipped because workspace id is empty.");
+            return null;
+        }
+
+        if (WorkspaceResolver == null)
+        {
             return null;
         }
 

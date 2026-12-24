@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 
+using Microsoft.Extensions.DependencyInjection;
+
 using SufiChain.SufiPlatform.Identity;
 
 using SufiChain.SufiPlatform.Features;
@@ -34,7 +36,7 @@ public class ChatSettingsAppService : ChatAppService, IChatSettingsAppService
 
     new IFeatureChecker FeatureChecker { get; }
 
-    protected IHooshvareCatalogAppService HooshvareCatalogAppService { get; }
+    protected IHooshvareCatalogAppService? HooshvareCatalogAppService { get; }
 
     protected IIdentityRoleRepository RoleRepository { get; }
 
@@ -65,6 +67,34 @@ public class ChatSettingsAppService : ChatAppService, IChatSettingsAppService
         RoleRepository = roleRepository;
 
         AvailabilityCache = availabilityCache;
+
+    }
+
+
+
+    public ChatSettingsAppService(
+
+        ISettingManager settingManager,
+
+        IFeatureChecker featureChecker,
+
+        IIdentityRoleRepository roleRepository,
+
+        IChatAssistantAvailabilityCache availabilityCache,
+
+        IServiceProvider serviceProvider)
+
+    {
+
+        SettingManager = settingManager;
+
+        FeatureChecker = featureChecker;
+
+        RoleRepository = roleRepository;
+
+        AvailabilityCache = availabilityCache;
+
+        HooshvareCatalogAppService = serviceProvider.GetService<IHooshvareCatalogAppService>();
 
     }
 
@@ -237,6 +267,16 @@ public class ChatSettingsAppService : ChatAppService, IChatSettingsAppService
     protected virtual async Task<List<ChatInboxAssistantCandidateDto>> GetAvailableInboxAssistantsAsync()
 
     {
+
+        if (HooshvareCatalogAppService is null)
+
+        {
+
+            return new List<ChatInboxAssistantCandidateDto>();
+
+        }
+
+
 
         var hooshvares = await HooshvareCatalogAppService.GetListAsync(new GetHooshvareCatalogInput
 

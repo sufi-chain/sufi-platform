@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using SufiChain.SufiPlatform.HelpDesk.Ai;
 using SufiChain.SufiPlatform.HelpDesk.Features;
@@ -27,7 +28,7 @@ public class KbArticleEditorHooshvareResolver : IKbArticleEditorHooshvareResolve
 {
     private readonly IFeatureChecker _featureChecker;
     private readonly IHelpDeskAiWorkspaceResolver _workspaceResolver;
-    private readonly IHooshvareCatalogAppService _catalog;
+    private readonly IHooshvareCatalogAppService? _catalog;
     private readonly IStringLocalizer<KnowledgeBaseResource> _localizer;
 
     public KbArticleEditorHooshvareResolver(
@@ -39,6 +40,18 @@ public class KbArticleEditorHooshvareResolver : IKbArticleEditorHooshvareResolve
         _featureChecker = featureChecker;
         _workspaceResolver = workspaceResolver;
         _catalog = catalog;
+        _localizer = localizer;
+    }
+
+    public KbArticleEditorHooshvareResolver(
+        IFeatureChecker featureChecker,
+        IHelpDeskAiWorkspaceResolver workspaceResolver,
+        IServiceProvider serviceProvider,
+        IStringLocalizer<KnowledgeBaseResource> localizer)
+    {
+        _featureChecker = featureChecker;
+        _workspaceResolver = workspaceResolver;
+        _catalog = serviceProvider.GetService<IHooshvareCatalogAppService>();
         _localizer = localizer;
     }
 
@@ -61,6 +74,15 @@ public class KbArticleEditorHooshvareResolver : IKbArticleEditorHooshvareResolve
             HelpDeskAiWorkspacePurpose.ContentEditing,
             cancellationToken);
         var contentEditingId = GetContentEditingHooshvareId(binding);
+
+        if (_catalog == null)
+        {
+            throw new BusinessException(
+                    KnowledgeBaseErrorCodes.ArticleHooshvareNotSeeded,
+                    _localizer["KnowledgeBase:ArticleHooshvareNotSeeded", PlatformHooshvareKeys.HelpDeskKbArticleEditor].Value)
+                .WithData("ProjectId", projectId)
+                .WithData("Key", PlatformHooshvareKeys.HelpDeskKbArticleEditor);
+        }
 
         if (contentEditingId.HasValue)
         {

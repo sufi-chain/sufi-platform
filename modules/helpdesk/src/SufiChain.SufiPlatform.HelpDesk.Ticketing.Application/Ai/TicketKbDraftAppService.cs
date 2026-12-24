@@ -29,7 +29,7 @@ public class TicketKbDraftAppService :
 {
     private readonly ITicketRepository _ticketRepository;
     private readonly IDistributedEventBus _distributedEventBus;
-    private readonly IHooshvareRuntimeAppService _hooshvareRuntime;
+    private readonly IHooshvareRuntimeAppService? _hooshvareRuntime;
     private readonly TicketAiHooshvareSelector _hooshvareSelector;
 
     public TicketKbDraftAppService(
@@ -42,6 +42,14 @@ public class TicketKbDraftAppService :
         _distributedEventBus = distributedEventBus;
         _hooshvareRuntime = hooshvareRuntime;
         _hooshvareSelector = hooshvareSelector;
+    }
+
+    public TicketKbDraftAppService(IServiceProvider serviceProvider)
+    {
+        _ticketRepository = serviceProvider.GetRequiredService<ITicketRepository>();
+        _distributedEventBus = serviceProvider.GetRequiredService<IDistributedEventBus>();
+        _hooshvareRuntime = serviceProvider.GetService<IHooshvareRuntimeAppService>();
+        _hooshvareSelector = serviceProvider.GetRequiredService<TicketAiHooshvareSelector>();
     }
 
     [Authorize(TicketingPermissions.UseAiSuggestions)]
@@ -74,6 +82,11 @@ public class TicketKbDraftAppService :
         else
         {
             await HelpDeskProjectAccessLookup.EnsureAsync(LazyServiceProvider, input.ProjectId, cancellationToken: cancellationToken);
+        }
+
+        if (_hooshvareRuntime == null)
+        {
+            throw new BusinessException(TicketingErrorCodes.AiHooshvareNotFound);
         }
 
         var selection = await _hooshvareSelector.SelectAsync(
@@ -214,6 +227,11 @@ public class TicketKbDraftAppService :
             {
                 return await SendDraftOnceAsync(runtime, request);
             }
+        }
+
+        if (_hooshvareRuntime == null)
+        {
+            throw new BusinessException(TicketingErrorCodes.AiHooshvareNotFound);
         }
 
         return await SendDraftOnceAsync(_hooshvareRuntime, request);

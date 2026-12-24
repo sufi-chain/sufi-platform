@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.DependencyInjection;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
 using SufiChain.SufiPlatform.SufiCMS.Settings;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Volo.Abp;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Settings;
 
@@ -17,12 +19,18 @@ namespace SufiChain.SufiPlatform.SufiCMS.Hooshvare;
 /// </summary>
 public class SufiCMSHooshvareResolver : ISufiCMSHooshvareResolver, ITransientDependency
 {
-    protected IPlatformHooshvareResolver PlatformResolver { get; }
+    protected IPlatformHooshvareResolver? PlatformResolver { get; }
     protected ISettingProvider SettingProvider { get; }
 
     public SufiCMSHooshvareResolver(IPlatformHooshvareResolver platformResolver, ISettingProvider settingProvider)
     {
         PlatformResolver = platformResolver;
+        SettingProvider = settingProvider;
+    }
+
+    public SufiCMSHooshvareResolver(IServiceProvider serviceProvider, ISettingProvider settingProvider)
+    {
+        PlatformResolver = serviceProvider.GetService<IPlatformHooshvareResolver>();
         SettingProvider = settingProvider;
     }
 
@@ -44,6 +52,11 @@ public class SufiCMSHooshvareResolver : ISufiCMSHooshvareResolver, ITransientDep
         var settingName = GetSettingName(hooshvareKey);
         var configured = await SettingProvider.GetOrNullAsync(settingName);
 
+        if (PlatformResolver == null)
+        {
+            return Guid.Empty;
+        }
+
         if (string.IsNullOrWhiteSpace(configured))
         {
             return await PlatformResolver.GetRuntimeIdByKeyAsync(hooshvareKey, cancellationToken);
@@ -59,6 +72,11 @@ public class SufiCMSHooshvareResolver : ISufiCMSHooshvareResolver, ITransientDep
 
     public virtual async Task<PlatformHooshvareRuntimeDto> ResolveRuntimeDefinitionAsync(string hooshvareKey, CancellationToken cancellationToken = default)
     {
+        if (PlatformResolver == null)
+        {
+            throw new BusinessException("SufiCMS:HooshvareUnavailable");
+        }
+
         var settingName = GetSettingName(hooshvareKey);
         var configured = await SettingProvider.GetOrNullAsync(settingName);
 

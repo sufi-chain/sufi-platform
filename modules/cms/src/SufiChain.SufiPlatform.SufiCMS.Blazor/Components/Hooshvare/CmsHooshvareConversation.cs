@@ -28,9 +28,9 @@ namespace SufiChain.SufiPlatform.SufiCMS.Blazor.Components.Hooshvare;
 public class CmsHooshvareConversation : IDisposable
 {
     private static readonly ConcurrentDictionary<string, SemaphoreSlim> EntityLocks = new();
-    private readonly IHooshvareRuntimeAppService _runtime;
+    private readonly IHooshvareRuntimeAppService? _runtime;
     private readonly ISufiCMSHooshvareResolver _resolver;
-    private readonly IHooshvareCatalogAppService _catalog;
+    private readonly IHooshvareCatalogAppService? _catalog;
     private readonly IChatComposerCapabilitiesAppService _composerCapabilities;
     private readonly IChatSessionAppService _sessions;
     private readonly ICmsPendingActionAppService _pendingActions;
@@ -45,9 +45,9 @@ public class CmsHooshvareConversation : IDisposable
     private readonly IChatMessageAppService? _messages;
 
     public CmsHooshvareConversation(
-        IHooshvareRuntimeAppService runtime,
+        IHooshvareRuntimeAppService? runtime,
         ISufiCMSHooshvareResolver resolver,
-        IHooshvareCatalogAppService catalog,
+        IHooshvareCatalogAppService? catalog,
         IChatComposerCapabilitiesAppService composerCapabilities,
         IChatSessionAppService sessions,
         ICmsPendingActionAppService pendingActions,
@@ -214,9 +214,21 @@ public class CmsHooshvareConversation : IDisposable
             return;
         }
 
+        if (_runtime == null || _catalog == null)
+        {
+            IsInitialized = true;
+            return;
+        }
+
         if (HooshvareId == Guid.Empty)
         {
             HooshvareId = await _resolver.ResolveRuntimeIdAsync(HooshvareKey);
+        }
+
+        if (HooshvareId == Guid.Empty)
+        {
+            IsInitialized = true;
+            return;
         }
 
         var catalog = await _catalog.GetAsync(HooshvareId);
@@ -348,9 +360,14 @@ public class CmsHooshvareConversation : IDisposable
                     MetadataJson = HooshvareRequestContextMetadata.BuildJson(metadata),
                     ProgressTurnId = progress?.TurnId
                 };
+                if (_runtime == null && TurnRunner == null)
+                {
+                    throw new InvalidOperationException("CMS Hooshvare runtime is not available.");
+                }
+
                 result = TurnRunner != null
                     ? await TurnRunner.SendAsync(runtimeRequest, turnCancellation)
-                    : await _runtime.SendAsync(runtimeRequest, turnCancellation);
+                    : await _runtime!.SendAsync(runtimeRequest, turnCancellation);
                 }
                 finally
                 {
@@ -687,6 +704,11 @@ public class CmsHooshvareConversation : IDisposable
 
     private async Task<ChatSessionListDto?> FindLatestSessionAsync()
     {
+        if (_runtime == null || _catalog == null)
+        {
+            return null;
+        }
+
         if (HooshvareId == Guid.Empty)
         {
             HooshvareId = await _resolver.ResolveRuntimeIdAsync(HooshvareKey);

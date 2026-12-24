@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using SufiChain.SufiPlatform.SufiAI;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
 using SufiChain.SufiPlatform.SufiCom.Chat.Hooshvare;
@@ -12,8 +13,8 @@ namespace SufiChain.SufiPlatform.SufiCom.Chat.AiUsage;
 [RemoteService(false)]
 public class DefaultChatAssistantWorkspaceResolver : IChatAssistantWorkspaceResolver, ITransientDependency
 {
-    protected IHooshvareCatalogAppService HooshvareCatalogAppService { get; }
-    protected ISufiAIWorkspaceCatalog WorkspaceCatalog { get; }
+    protected IHooshvareCatalogAppService? HooshvareCatalogAppService { get; }
+    protected ISufiAIWorkspaceCatalog? WorkspaceCatalog { get; }
 
     public DefaultChatAssistantWorkspaceResolver(
         IHooshvareCatalogAppService hooshvareCatalogAppService,
@@ -21,6 +22,12 @@ public class DefaultChatAssistantWorkspaceResolver : IChatAssistantWorkspaceReso
     {
         HooshvareCatalogAppService = hooshvareCatalogAppService;
         WorkspaceCatalog = workspaceCatalog;
+    }
+
+    public DefaultChatAssistantWorkspaceResolver(IServiceProvider serviceProvider)
+    {
+        HooshvareCatalogAppService = serviceProvider.GetService<IHooshvareCatalogAppService>();
+        WorkspaceCatalog = serviceProvider.GetService<ISufiAIWorkspaceCatalog>();
     }
 
     public virtual async Task<string?> ResolveWorkspaceNameAsync(ChatAssistantWorkspaceResolveContext context)
@@ -35,7 +42,7 @@ public class DefaultChatAssistantWorkspaceResolver : IChatAssistantWorkspaceReso
             return await ResolveByNameAsync(context.ExplicitWorkspaceName.Trim());
         }
 
-        if (context.AssistantWorkspaceId.HasValue)
+        if (context.AssistantWorkspaceId.HasValue && WorkspaceCatalog != null)
         {
             var workspace = await WorkspaceCatalog.FindByIdAsync(context.AssistantWorkspaceId.Value);
             if (!string.IsNullOrWhiteSpace(workspace?.Name))
@@ -47,6 +54,11 @@ public class DefaultChatAssistantWorkspaceResolver : IChatAssistantWorkspaceReso
         if (!string.IsNullOrWhiteSpace(context.AssistantWorkspaceName))
         {
             return await ResolveByNameAsync(context.AssistantWorkspaceName.Trim());
+        }
+
+        if (HooshvareCatalogAppService is null)
+        {
+            return new ChatAssistantWorkspaceResolution();
         }
 
         var assistantId = context.AssistantId;
@@ -77,6 +89,11 @@ public class DefaultChatAssistantWorkspaceResolver : IChatAssistantWorkspaceReso
 
     protected virtual async Task<ChatAssistantWorkspaceResolution> ResolveByNameAsync(string workspaceName)
     {
+        if (WorkspaceCatalog is null)
+        {
+            return new ChatAssistantWorkspaceResolution { WorkspaceName = workspaceName };
+        }
+
         var workspace = await WorkspaceCatalog.FindAsync(workspaceName);
         if (workspace == null)
         {
@@ -102,10 +119,13 @@ public class DefaultChatAssistantWorkspaceResolver : IChatAssistantWorkspaceReso
             }
         }
 
-        var byId = await WorkspaceCatalog.FindByIdAsync(workspaceId);
-        if (byId != null)
+        if (WorkspaceCatalog != null)
         {
-            return FromDescriptor(byId);
+            var byId = await WorkspaceCatalog.FindByIdAsync(workspaceId);
+            if (byId != null)
+            {
+                return FromDescriptor(byId);
+            }
         }
 
         return new ChatAssistantWorkspaceResolution

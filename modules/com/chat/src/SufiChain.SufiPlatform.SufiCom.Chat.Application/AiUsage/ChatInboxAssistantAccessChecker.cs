@@ -1,3 +1,5 @@
+using Microsoft.Extensions.DependencyInjection;
+
 using SufiChain.SufiPlatform.Identity;
 
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
@@ -32,7 +34,7 @@ public class ChatInboxAssistantAccessChecker : IChatInboxAssistantAccessChecker,
 
     protected ISettingProvider SettingProvider { get; }
 
-    protected IHooshvareCatalogAppService HooshvareCatalogAppService { get; }
+    protected IHooshvareCatalogAppService? HooshvareCatalogAppService { get; }
 
     protected IIdentityRoleRepository RoleRepository { get; }
 
@@ -88,6 +90,32 @@ public class ChatInboxAssistantAccessChecker : IChatInboxAssistantAccessChecker,
 
 
 
+    public ChatInboxAssistantAccessChecker(
+
+        ISettingProvider settingProvider,
+
+        IIdentityRoleRepository roleRepository,
+
+        ICurrentUser currentUser,
+
+        IServiceProvider serviceProvider)
+
+    {
+
+        SettingProvider = settingProvider;
+
+        RoleRepository = roleRepository;
+
+        CurrentUser = currentUser;
+
+        HooshvareCatalogAppService = serviceProvider.GetService<IHooshvareCatalogAppService>();
+
+        FeatureChecker = serviceProvider.GetService<IFeatureChecker>();
+
+    }
+
+
+
 
 
     public virtual bool AppliesTo(CreateChatSessionInput input)
@@ -126,7 +154,7 @@ public class ChatInboxAssistantAccessChecker : IChatInboxAssistantAccessChecker,
 
     {
 
-        if (!CurrentUser.IsAuthenticated)
+        if (!CurrentUser.IsAuthenticated || HooshvareCatalogAppService is null)
 
         {
 

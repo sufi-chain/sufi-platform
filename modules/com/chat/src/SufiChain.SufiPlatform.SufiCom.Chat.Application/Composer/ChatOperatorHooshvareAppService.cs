@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.DependencyInjection;
 using System.Text.Json;
 using SufiChain.SufiPlatform.SufiCom.Chat.AiUsage;
 using SufiChain.SufiPlatform.SufiCom.Chat.Permissions;
@@ -17,9 +18,9 @@ public class ChatOperatorHooshvareAppService : ChatAppService, IChatOperatorHoos
 
     protected IChatUsageGuard UsageGuard { get; }
 
-    protected IHooshvareRuntimeAppService HooshvareRuntimeAppService { get; }
+    protected IHooshvareRuntimeAppService? HooshvareRuntimeAppService { get; }
 
-    protected IPlatformHooshvareResolver PlatformHooshvareResolver { get; }
+    protected IPlatformHooshvareResolver? PlatformHooshvareResolver { get; }
 
     protected IChatAiEnablement AiEnablement { get; }
 
@@ -37,9 +38,23 @@ public class ChatOperatorHooshvareAppService : ChatAppService, IChatOperatorHoos
         AiEnablement = aiEnablement;
     }
 
+    public ChatOperatorHooshvareAppService(
+        IChatSessionRepository sessionRepository,
+        IChatUsageGuard usageGuard,
+        IChatAiEnablement aiEnablement,
+        IServiceProvider serviceProvider)
+    {
+        SessionRepository = sessionRepository;
+        UsageGuard = usageGuard;
+        AiEnablement = aiEnablement;
+        HooshvareRuntimeAppService = serviceProvider.GetService<IHooshvareRuntimeAppService>();
+        PlatformHooshvareResolver = serviceProvider.GetService<IPlatformHooshvareResolver>();
+    }
+
     public virtual async Task<ChatOperatorHooshvareResultDto> AssistAsync(ChatOperatorHooshvareInput input)
     {
-        if (!await AiEnablement.IsInvocationAllowedAsync())
+        if (HooshvareRuntimeAppService is null || PlatformHooshvareResolver is null ||
+            !await AiEnablement.IsInvocationAllowedAsync())
         {
             throw new BusinessException(ChatErrorCodes.AiUnavailable);
         }

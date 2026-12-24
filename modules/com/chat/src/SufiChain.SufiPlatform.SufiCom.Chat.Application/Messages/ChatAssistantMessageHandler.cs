@@ -167,6 +167,8 @@ public class ChatAssistantMessageHandler :
 
     protected IPlatformHooshvareResolver PlatformHooshvareResolver { get; }
 
+    protected bool HooshvareRuntimeAvailable { get; }
+
     protected IUnitOfWorkManager UnitOfWorkManager { get; }
 
     protected IDistributedEventIdempotencyStore IdempotencyStore { get; }
@@ -181,15 +183,15 @@ public class ChatAssistantMessageHandler :
 
     protected IAbpClaimsPrincipalFactory AbpClaimsPrincipalFactory { get; }
 
-    protected IHooshvareTurnProgressAccessor ProgressAccessor { get; }
+    protected IHooshvareTurnProgressAccessor? ProgressAccessor { get; }
 
     protected IChatInboxAssistantAccessChecker AssistantAccessChecker { get; }
 
-    protected ISufiAIMediaResolver MediaResolver { get; }
+    protected ISufiAIMediaResolver? MediaResolver { get; }
 
-    protected ISufiAIAudioService AudioService { get; }
+    protected ISufiAIAudioService? AudioService { get; }
 
-    protected HooshvareChatSessionTitleService SessionTitleService { get; }
+    protected HooshvareChatSessionTitleService? SessionTitleService { get; }
 
     protected ChatAssistantTurnUsageWriter UsageWriter { get; }
 
@@ -211,11 +213,11 @@ public class ChatAssistantMessageHandler :
 
     protected IChatAgentOrchestratorAppService? ChatAgentOrchestrator { get; }
 
-    protected IStringLocalizer<AIHooshvareResource> HooshvareLocalizer { get; }
+    protected IStringLocalizer<AIHooshvareResource>? HooshvareLocalizer { get; }
 
-    protected IHooshvareCatalogAppService HooshvareCatalog { get; }
+    protected IHooshvareCatalogAppService? HooshvareCatalog { get; }
 
-    protected IChatAgentTurnEntitlement AgentTurnEntitlement { get; }
+    protected IChatAgentTurnEntitlement? AgentTurnEntitlement { get; }
 
     protected ISettingProvider SettingProvider { get; }
 
@@ -331,6 +333,8 @@ public class ChatAssistantMessageHandler :
 
         UsageWriter = usageWriter;
 
+        HooshvareRuntimeAvailable = true;
+
         CancellationTokenProvider = serviceProvider.GetService<ICancellationTokenProvider>()
 
             ?? NullCancellationTokenProvider.Instance;
@@ -357,6 +361,88 @@ public class ChatAssistantMessageHandler :
 
 
 
+    public ChatAssistantMessageHandler(IServiceProvider serviceProvider)
+
+    {
+
+        Logger = serviceProvider.GetRequiredService<ILogger<ChatAssistantMessageHandler>>();
+
+        Localizer = serviceProvider.GetRequiredService<IStringLocalizer<ChatResource>>();
+
+        Clock = serviceProvider.GetRequiredService<IClock>();
+
+        SessionRepository = serviceProvider.GetRequiredService<IChatSessionRepository>();
+
+        MessageRepository = serviceProvider.GetRequiredService<IChatMessageRepository>();
+
+        MessageManager = serviceProvider.GetRequiredService<ChatMessageManager>();
+
+        RealtimeNotifier = serviceProvider.GetRequiredService<IChatRealtimeNotifier>();
+
+        Mapper = serviceProvider.GetRequiredService<ChatApplicationMapper>();
+
+        UnitOfWorkManager = serviceProvider.GetRequiredService<IUnitOfWorkManager>();
+
+        IdempotencyStore = serviceProvider.GetRequiredService<IDistributedEventIdempotencyStore>();
+
+        CurrentTenant = serviceProvider.GetRequiredService<ICurrentTenant>();
+
+        CurrentPrincipalAccessor = serviceProvider.GetRequiredService<ICurrentPrincipalAccessor>();
+
+        UserManager = serviceProvider.GetRequiredService<SufiIdentityUserManager>();
+
+        UserClaimsPrincipalFactory = serviceProvider.GetRequiredService<IUserClaimsPrincipalFactory<SufiIdentityUser>>();
+
+        AbpClaimsPrincipalFactory = serviceProvider.GetRequiredService<IAbpClaimsPrincipalFactory>();
+
+        AssistantAccessChecker = serviceProvider.GetRequiredService<IChatInboxAssistantAccessChecker>();
+
+        ChatOptions = serviceProvider.GetRequiredService<IOptions<ChatOptions>>();
+
+        TurnQueue = serviceProvider.GetRequiredService<ChatAssistantTurnQueue>();
+
+        UsageWriter = serviceProvider.GetRequiredService<ChatAssistantTurnUsageWriter>();
+
+        HooshvareRuntimeAppService = serviceProvider.GetService<IHooshvareRuntimeAppService>()!;
+
+        PlatformHooshvareResolver = serviceProvider.GetService<IPlatformHooshvareResolver>()!;
+
+        ProgressAccessor = serviceProvider.GetService<IHooshvareTurnProgressAccessor>()!;
+
+        MediaResolver = serviceProvider.GetService<ISufiAIMediaResolver>()!;
+
+        AudioService = serviceProvider.GetService<ISufiAIAudioService>()!;
+
+        SessionTitleService = serviceProvider.GetService<HooshvareChatSessionTitleService>()!;
+
+        HooshvareRuntimeAvailable = HooshvareRuntimeAppService != null && PlatformHooshvareResolver != null;
+
+        CancellationTokenProvider = serviceProvider.GetService<ICancellationTokenProvider>()
+
+            ?? NullCancellationTokenProvider.Instance;
+
+        ApplicationLifetime = serviceProvider.GetService<IHostApplicationLifetime>();
+
+        SettingProvider = serviceProvider.GetRequiredService<ISettingProvider>();
+
+        AiEnablement = serviceProvider.GetRequiredService<IChatAiEnablement>();
+
+        HandlesAgentTurns = ChatAgentTurnHost.HandlesTurns(serviceProvider);
+
+        ChatAgentOrchestrator = serviceProvider.GetService<IChatAgentOrchestratorAppService>();
+
+        HooshvareLocalizer = serviceProvider.GetService<IStringLocalizer<AIHooshvareResource>>()!;
+
+        HooshvareCatalog = serviceProvider.GetService<IHooshvareCatalogAppService>()!;
+
+        AgentTurnEntitlement = serviceProvider.GetService<IChatAgentTurnEntitlement>()!;
+
+        AiLocalizer = serviceProvider.GetService<IStringLocalizer<AIResource>>();
+
+    }
+
+
+
     public Task HandleEventAsync(ChatMessageSentEto eventData)
 
     {
@@ -367,7 +453,7 @@ public class ChatAssistantMessageHandler :
 
 
 
-        if (!HandlesAgentTurns)
+        if (!HandlesAgentTurns || !HooshvareRuntimeAvailable)
 
         {
 
@@ -410,6 +496,16 @@ public class ChatAssistantMessageHandler :
     public async Task ProcessAsync(ChatMessageSentEto eventData)
 
     {
+
+        if (!HooshvareRuntimeAvailable)
+
+        {
+
+            Logger.LogDebug("Skipping chat assistant processing because Hooshvare runtime is unavailable.");
+
+            return;
+
+        }
 
         try
 
@@ -569,7 +665,7 @@ public class ChatAssistantMessageHandler :
 
                 using (CurrentPrincipalAccessor.Change(principal ?? new ClaimsPrincipal(new ClaimsIdentity())))
 
-                using (ProgressAccessor.Begin(eventData.SessionId, context.TenantId))
+                using (ProgressAccessor?.Begin(eventData.SessionId, context.TenantId))
 
                 {
 
@@ -613,7 +709,11 @@ public class ChatAssistantMessageHandler :
 
                     var turnClock = Stopwatch.StartNew();
 
-                    var homeAgentId = await PlatformHooshvareResolver.TryGetRuntimeIdByKeyAsync(
+                    var homeAgentId = PlatformHooshvareResolver is null
+
+                        ? Guid.Empty
+
+                        : await PlatformHooshvareResolver.TryGetRuntimeIdByKeyAsync(
 
                         ChatHooshvareKeys.HomeAgent.Key,
 
@@ -683,9 +783,15 @@ public class ChatAssistantMessageHandler :
 
                     {
 
-                        await AgentTurnEntitlement.EnsureAgentInPlanAsync(turnTimeout.Token);
+                        if (AgentTurnEntitlement != null)
 
-                        await AgentTurnEntitlement.EnsureQuotaAsync(context.SessionId, turnTimeout.Token);
+                        {
+
+                            await AgentTurnEntitlement.EnsureAgentInPlanAsync(turnTimeout.Token);
+
+                            await AgentTurnEntitlement.EnsureQuotaAsync(context.SessionId, turnTimeout.Token);
+
+                        }
 
                     }
 
@@ -848,7 +954,7 @@ public class ChatAssistantMessageHandler :
 
 
 
-                    if (agentKind)
+                    if (agentKind && AgentTurnEntitlement != null)
 
                     {
 
@@ -1102,6 +1208,14 @@ public class ChatAssistantMessageHandler :
 
         {
 
+            if (HooshvareCatalog is null)
+
+            {
+
+                return false;
+
+            }
+
             var bound = await HooshvareCatalog.GetAsync(hooshvareId);
 
             return bound.Kind == HooshvareKind.Agent;
@@ -1138,7 +1252,7 @@ public class ChatAssistantMessageHandler :
 
         {
 
-            return HooshvareLocalizer[businessException.Code].Value;
+            return HooshvareLocalizer?[businessException.Code].Value ?? businessException.Code;
 
         }
 
@@ -1306,7 +1420,11 @@ public class ChatAssistantMessageHandler :
 
         var hooshvareId = session.GetAssistantId()
 
-                        ?? await PlatformHooshvareResolver.GetRuntimeIdByKeyAsync(ChatHooshvareKeys.PublicAssistant.Key);
+                        ?? (PlatformHooshvareResolver is null
+
+                            ? Guid.Empty
+
+                            : await PlatformHooshvareResolver.GetRuntimeIdByKeyAsync(ChatHooshvareKeys.PublicAssistant.Key));
 
         var workspaceName = session.GetAssistantWorkspaceName();
 
@@ -1366,7 +1484,11 @@ public class ChatAssistantMessageHandler :
 
 
 
-            var media = await MediaResolver.ResolveAsync(
+            var media = MediaResolver is null
+
+                ? []
+
+                : await MediaResolver.ResolveAsync(
 
                 userMessage.AttachmentFileIds,
 
@@ -1389,6 +1511,14 @@ public class ChatAssistantMessageHandler :
         foreach (var item in audio)
 
         {
+
+            if (AudioService is null)
+
+            {
+
+                break;
+
+            }
 
             var transcript = await AudioService.TranscribeAsync(new SufiAITranscriptionRequest
 
@@ -1620,6 +1750,14 @@ public class ChatAssistantMessageHandler :
         try
 
         {
+
+            if (SessionTitleService is null)
+
+            {
+
+                return;
+
+            }
 
             await SessionTitleService.TrySetFromFirstExchangeAsync(
 

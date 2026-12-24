@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text;
 using System.Text.RegularExpressions;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using SufiChain.SufiPlatform.SufiCom.Chat;
 using SufiChain.SufiPlatform.SufiCom.Chat.AiUsage;
@@ -27,8 +28,8 @@ public class MessageTemplateEditorAiAppService : SufiApplicationService, IMessag
         "```(?:html|scriban|txt|text)?\\s*([\\s\\S]*?)```",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
-    private readonly IHooshvareCatalogAppService _hooshvareCatalogAppService;
-    private readonly IHooshvareRuntimeAppService _hooshvareRuntimeAppService;
+    private readonly IHooshvareCatalogAppService? _hooshvareCatalogAppService;
+    private readonly IHooshvareRuntimeAppService? _hooshvareRuntimeAppService;
     private readonly IChatIntegrationService _chatIntegrationService;
     private readonly IStringLocalizerFactory _stringLocalizerFactory;
 
@@ -42,6 +43,18 @@ public class MessageTemplateEditorAiAppService : SufiApplicationService, IMessag
         _hooshvareRuntimeAppService = hooshvareRuntimeAppService;
         _chatIntegrationService = chatIntegrationService;
         _stringLocalizerFactory = stringLocalizerFactory;
+        LocalizationResource = typeof(SufiComResource);
+    }
+
+    public MessageTemplateEditorAiAppService(
+        IChatIntegrationService chatIntegrationService,
+        IStringLocalizerFactory stringLocalizerFactory,
+        IServiceProvider serviceProvider)
+    {
+        _chatIntegrationService = chatIntegrationService;
+        _stringLocalizerFactory = stringLocalizerFactory;
+        _hooshvareCatalogAppService = serviceProvider.GetService<IHooshvareCatalogAppService>();
+        _hooshvareRuntimeAppService = serviceProvider.GetService<IHooshvareRuntimeAppService>();
         LocalizationResource = typeof(SufiComResource);
     }
 
@@ -169,7 +182,7 @@ public class MessageTemplateEditorAiAppService : SufiApplicationService, IMessag
     {
         Check.NotNull(input, nameof(input));
         var hooshvare = await GetRequiredHooshvareAsync();
-        var response = await _hooshvareRuntimeAppService.SendAsync(new HooshvareRuntimeRequestDto
+        var response = await RequireRuntime().SendAsync(new HooshvareRuntimeRequestDto
         {
             HooshvareId = hooshvare.Id,
             Message = BuildUserPrompt(input),
@@ -190,7 +203,7 @@ public class MessageTemplateEditorAiAppService : SufiApplicationService, IMessag
             BuildHooshvareContextValues(input));
         var history = input.ConversationHistory;
 
-        var response = await _hooshvareRuntimeAppService.SendAsync(new HooshvareRuntimeRequestDto
+        var response = await RequireRuntime().SendAsync(new HooshvareRuntimeRequestDto
         {
             HooshvareId = hooshvare.Id,
             SessionId = input.SessionId,
@@ -222,7 +235,7 @@ public class MessageTemplateEditorAiAppService : SufiApplicationService, IMessag
         var hooshvare = await GetRequiredHooshvareAsync();
         var contentBuilder = new StringBuilder();
 
-        await foreach (var chunk in _hooshvareRuntimeAppService.StreamAsync(new HooshvareRuntimeRequestDto
+        await foreach (var chunk in RequireRuntime().StreamAsync(new HooshvareRuntimeRequestDto
         {
             HooshvareId = hooshvare.Id,
             Message = BuildUserPrompt(input),
@@ -245,8 +258,17 @@ public class MessageTemplateEditorAiAppService : SufiApplicationService, IMessag
     }
 #endif
 
+    private IHooshvareRuntimeAppService RequireRuntime() =>
+        _hooshvareRuntimeAppService
+        ?? throw new BusinessException("AIHooshvare:HooshvareNotFound");
+
     protected virtual async Task<HooshvareCatalogItemDto?> TryGetHooshvareAsync()
     {
+        if (_hooshvareCatalogAppService == null)
+        {
+            return null;
+        }
+
         try
         {
             return await _hooshvareCatalogAppService.GetByKeyAsync(SufiComTemplateEditorHooshvareKeys.Key);

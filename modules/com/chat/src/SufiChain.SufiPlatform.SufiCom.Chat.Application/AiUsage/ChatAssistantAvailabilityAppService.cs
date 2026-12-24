@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 
+using Microsoft.Extensions.DependencyInjection;
+
 using SufiChain.SufiPlatform.SufiCom.Chat.Settings;
 
 using SufiChain.SufiPlatform.SufiCom.Chat.Hooshvare;
@@ -32,7 +34,7 @@ public class ChatAssistantAvailabilityAppService : ChatAppService, IChatAssistan
 
     protected IChatAiWorkspaceProvider WorkspaceProvider { get; }
 
-    protected IHooshvareCatalogAppService HooshvareCatalogAppService { get; }
+    protected IHooshvareCatalogAppService? HooshvareCatalogAppService { get; }
 
     protected new IFeatureChecker FeatureChecker { get; }
 
@@ -71,6 +73,38 @@ public class ChatAssistantAvailabilityAppService : ChatAppService, IChatAssistan
         AssistantAccessChecker = assistantAccessChecker;
 
         AvailabilityCache = availabilityCache;
+
+    }
+
+
+
+    public ChatAssistantAvailabilityAppService(
+
+        ISettingProvider settingProvider,
+
+        IChatAiWorkspaceProvider workspaceProvider,
+
+        IFeatureChecker featureChecker,
+
+        IChatInboxAssistantAccessChecker assistantAccessChecker,
+
+        IChatAssistantAvailabilityCache availabilityCache,
+
+        IServiceProvider serviceProvider)
+
+    {
+
+        SettingProvider = settingProvider;
+
+        WorkspaceProvider = workspaceProvider;
+
+        FeatureChecker = featureChecker;
+
+        AssistantAccessChecker = assistantAccessChecker;
+
+        AvailabilityCache = availabilityCache;
+
+        HooshvareCatalogAppService = serviceProvider.GetService<IHooshvareCatalogAppService>();
 
     }
 
@@ -210,6 +244,16 @@ public class ChatAssistantAvailabilityAppService : ChatAppService, IChatAssistan
 
 
 
+        if (HooshvareCatalogAppService is null)
+
+        {
+
+            return new List<ChatAssistantPickerOptionDto>();
+
+        }
+
+
+
         var hooshvares = await HooshvareCatalogAppService.GetListAsync(new GetHooshvareCatalogInput
 
         {
@@ -308,7 +352,11 @@ public class ChatAssistantAvailabilityAppService : ChatAppService, IChatAssistan
 
         {
 
-            var agents = await HooshvareCatalogAppService.GetListAsync(new GetHooshvareCatalogInput
+            var agents = HooshvareCatalogAppService is null
+
+                ? new List<HooshvareCatalogItemDto>()
+
+                : await HooshvareCatalogAppService.GetListAsync(new GetHooshvareCatalogInput
 
             {
 

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
 using SufiChain.SufiPlatform.SufiCom;
@@ -16,8 +17,8 @@ namespace SufiChain.SufiPlatform.SufiCom.Chat.Integration;
 public class ChatBotAiCompletionSource : ChatAppService, IChatBotAiCompletionSource
 {
     protected IChatUsageGuard UsageGuard { get; }
-    protected IHooshvareRuntimeAppService HooshvareRuntime { get; }
-    protected IPlatformHooshvareResolver HooshvareResolver { get; }
+    protected IHooshvareRuntimeAppService? HooshvareRuntime { get; }
+    protected IPlatformHooshvareResolver? HooshvareResolver { get; }
     protected IChatAssistantWorkspaceResolver WorkspaceResolver { get; }
     protected IChatSessionRepository SessionRepository { get; }
     protected IChatAiEnablement AiEnablement { get; }
@@ -41,11 +42,29 @@ public class ChatBotAiCompletionSource : ChatAppService, IChatBotAiCompletionSou
         Logger = logger;
     }
 
+    public ChatBotAiCompletionSource(
+        IChatUsageGuard usageGuard,
+        IChatAssistantWorkspaceResolver workspaceResolver,
+        IChatSessionRepository sessionRepository,
+        IChatAiEnablement aiEnablement,
+        ILogger<ChatBotAiCompletionSource> logger,
+        IServiceProvider serviceProvider)
+    {
+        UsageGuard = usageGuard;
+        WorkspaceResolver = workspaceResolver;
+        SessionRepository = sessionRepository;
+        AiEnablement = aiEnablement;
+        Logger = logger;
+        HooshvareRuntime = serviceProvider.GetService<IHooshvareRuntimeAppService>();
+        HooshvareResolver = serviceProvider.GetService<IPlatformHooshvareResolver>();
+    }
+
     public virtual async Task<ChatBotAiCompletionResult> CompleteAsync(
         ChatBotAiCompletionRequest request,
         CancellationToken cancellationToken = default)
     {
-        if (!await AiEnablement.IsInvocationAllowedAsync(cancellationToken))
+        if (HooshvareRuntime is null || HooshvareResolver is null ||
+            !await AiEnablement.IsInvocationAllowedAsync(cancellationToken))
         {
             return Denied();
         }

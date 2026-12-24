@@ -1,4 +1,7 @@
+using System;
 using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Agents;
 using SufiChain.SufiPlatform.SufiCom.Chat.Usage;
 using Volo.Abp.DependencyInjection;
@@ -16,9 +19,9 @@ namespace SufiChain.SufiPlatform.SufiCom.Chat.Application.Messages;
 [ExposeServices(typeof(IChatAgentOrchestratorAppService))]
 public class ChatAgentTurnUsageGate : IChatAgentOrchestratorAppService, ITransientDependency
 {
-    private readonly ChatAgentOrchestratorAppService _inner;
-    private readonly IChatAgentTurnEntitlement _entitlement;
-    private readonly IRepository<AgentRun, Guid> _runs;
+    private readonly ChatAgentOrchestratorAppService? _inner;
+    private readonly IChatAgentTurnEntitlement? _entitlement;
+    private readonly IRepository<AgentRun, Guid>? _runs;
 
     public ChatAgentTurnUsageGate(
         ChatAgentOrchestratorAppService inner,
@@ -30,10 +33,22 @@ public class ChatAgentTurnUsageGate : IChatAgentOrchestratorAppService, ITransie
         _runs = runs;
     }
 
+    public ChatAgentTurnUsageGate(IServiceProvider serviceProvider)
+    {
+        _inner = serviceProvider.GetService<ChatAgentOrchestratorAppService>();
+        _entitlement = serviceProvider.GetService<IChatAgentTurnEntitlement>();
+        _runs = serviceProvider.GetService<IRepository<AgentRun, Guid>>();
+    }
+
     public virtual async Task<ChatAgentTurnResultDto> HandleUserMessageAsync(
         ChatAgentUserTurnInput input,
         CancellationToken cancellationToken = default)
     {
+        if (_inner == null || _entitlement == null)
+        {
+            return Unavailable();
+        }
+
         await _entitlement.EnsureAgentInPlanAsync(cancellationToken);
         await _entitlement.EnsureQuotaAsync(input.SessionId, cancellationToken);
         ChatAgentTurnResultDto result;
@@ -48,6 +63,11 @@ public class ChatAgentTurnUsageGate : IChatAgentOrchestratorAppService, ITransie
 
     public virtual async Task<ChatAgentTurnResultDto> ContinueAsync(ChatAgentContinueInput input)
     {
+        if (_inner == null || _entitlement == null)
+        {
+            return Unavailable();
+        }
+
         await _entitlement.EnsureAgentInPlanAsync();
         var sessionId = await TryReadSessionAsync(input.MessageId);
         if (sessionId.HasValue)
@@ -71,7 +91,7 @@ public class ChatAgentTurnUsageGate : IChatAgentOrchestratorAppService, ITransie
 
     private async Task RecordAsync(Guid sessionId, ChatAgentTurnResultDto result)
     {
-        if (!result.RuntimeInvoked)
+        if (!result.RuntimeInvoked || _entitlement == null)
         {
             return;
         }
@@ -87,6 +107,11 @@ public class ChatAgentTurnUsageGate : IChatAgentOrchestratorAppService, ITransie
 
     private async Task<Guid?> TryReadSessionAsync(Guid messageId)
     {
+        if (_runs == null)
+        {
+            return null;
+        }
+
         var messageKey = messageId.ToString("D");
         var runs = await _runs.GetListAsync(
             run => run.PendingApprovalIdempotencyKey == messageKey,
@@ -98,5 +123,14 @@ public class ChatAgentTurnUsageGate : IChatAgentOrchestratorAppService, ITransie
         }
 
         return sessionId;
+    }
+
+    private static ChatAgentTurnResultDto Unavailable()
+    {
+        return new ChatAgentTurnResultDto
+        {
+            RuntimeInvoked = false,
+            MissReason = "Chat agent runtime is unavailable."
+        };
     }
 }
