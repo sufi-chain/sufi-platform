@@ -12,12 +12,12 @@
 
   <!-- Needed by Sufi Platform -->
   <PropertyGroup>
-      <SufiBlazorVersion>0.1.0-beta.15.0.0</SufiBlazorVersion>
+      <SufiBlazorVersion>0.1.0-beta.15.2.0</SufiBlazorVersion>
   </PropertyGroup>
 
   <!-- Needed by hosts -->
   <PropertyGroup>
-    <SufiVersion>0.1.0-beta.15.1.0</SufiVersion>
+    <SufiVersion>0.1.0-beta.15.2.0</SufiVersion>
   </PropertyGroup>
 
 
