@@ -52,13 +52,26 @@ public static class PaymentCallbackUrls
     {
         if (origin.IsNullOrWhiteSpace()
             || !Uri.TryCreate(origin.Trim(), UriKind.Absolute, out var uri)
-            || !string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase)
             || !string.IsNullOrEmpty(uri.UserInfo)
-            || (uri.Port != -1 && uri.Port != 443)
             || (!string.IsNullOrEmpty(uri.AbsolutePath) && uri.AbsolutePath != "/")
             || !string.IsNullOrEmpty(uri.Query)
             || !string.IsNullOrEmpty(uri.Fragment)
             || uri.Host.IsNullOrWhiteSpace())
+        {
+            throw new BusinessException(SufiFinancePaymentsErrorCodes.CallbackUrlNotHttps);
+        }
+
+        var loopback = IsLoopbackHost(uri.Host);
+        var https = string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase);
+        var http = string.Equals(uri.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase);
+        if (loopback)
+        {
+            if (!https && !http)
+            {
+                throw new BusinessException(SufiFinancePaymentsErrorCodes.CallbackUrlNotHttps);
+            }
+        }
+        else if (!https || (uri.Port != -1 && uri.Port != 443))
         {
             throw new BusinessException(SufiFinancePaymentsErrorCodes.CallbackUrlNotHttps);
         }
@@ -73,6 +86,23 @@ public static class PaymentCallbackUrls
             throw new BusinessException(SufiFinancePaymentsErrorCodes.CallbackUrlNotHttps);
         }
 
+        if (loopback)
+        {
+            var builder = new UriBuilder(uri.Scheme, asciiHost) { Path = string.Empty };
+            if (!uri.IsDefaultPort)
+            {
+                builder.Port = uri.Port;
+            }
+
+            return builder.Uri;
+        }
+
         return new UriBuilder(Uri.UriSchemeHttps, asciiHost) { Path = string.Empty }.Uri;
     }
+
+    private static bool IsLoopbackHost(string host) =>
+        host.Equals("localhost", StringComparison.OrdinalIgnoreCase)
+        || host.Equals("127.0.0.1", StringComparison.OrdinalIgnoreCase)
+        || host.Equals("::1", StringComparison.OrdinalIgnoreCase)
+        || host.Equals("[::1]", StringComparison.OrdinalIgnoreCase);
 }

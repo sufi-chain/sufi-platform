@@ -45,6 +45,16 @@ public class PaymentPublicOriginTests
     }
 
     [Fact]
+    public void Loopback_http_origin_is_accepted_for_native_hosts()
+    {
+        PaymentCallbackUrls.EnsureHttpsBase(Config("http://127.0.0.1:8080"));
+        PaymentCallbackUrls.ValidatePublicOrigin("http://localhost:8080")
+            .ShouldBe("http://localhost:8080");
+        PaymentCallbackUrls.Build("http://127.0.0.1:8080", "Shaparak.ZarinPal", "tok")
+            .ShouldBe("http://127.0.0.1:8080/api/finance/payments/callback/Shaparak.ZarinPal/tok");
+    }
+
+    [Fact]
     public void Non_443_port_is_rejected()
     {
         Should.Throw<BusinessException>(() =>
