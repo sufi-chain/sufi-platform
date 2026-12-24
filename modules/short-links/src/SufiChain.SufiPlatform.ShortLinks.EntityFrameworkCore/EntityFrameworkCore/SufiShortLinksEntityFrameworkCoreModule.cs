@@ -20,6 +20,7 @@ public class SufiShortLinksEntityFrameworkCoreModule : AbpModule
             options.AddDefaultRepositories(includeAllEntities: true);
             options.AddRepository<ShortUrl, EfCoreShortUrlRepository>();
         });
+        context.Services.AddTransient<ISufiShortLinksDbContext>(sp => sp.GetRequiredService<ShortLinksDbContext>());
 
         Configure<AbpDbConnectionOptions>(options =>
         {
