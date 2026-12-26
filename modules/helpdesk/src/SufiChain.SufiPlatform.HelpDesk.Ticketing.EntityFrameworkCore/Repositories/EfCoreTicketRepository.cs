@@ -93,6 +93,24 @@ public class EfCoreTicketRepository :
                 GetCancellationToken(cancellationToken));
     }
 
+    public virtual async Task<Ticket?> FindByAttachmentFileIdAsync(
+        Guid fileId,
+        bool includeDetails = false,
+        CancellationToken cancellationToken = default)
+    {
+        var dbContext = await GetDbContextAsync();
+        var commentId = await dbContext.TicketCommentAttachments
+            .Where(attachment => attachment.Id == fileId)
+            .Select(attachment => attachment.CommentId)
+            .FirstOrDefaultAsync(GetCancellationToken(cancellationToken));
+        if (commentId == Guid.Empty)
+        {
+            return null;
+        }
+
+        return await FindByCommentIdAsync(commentId, includeDetails, cancellationToken);
+    }
+
     public virtual async Task<int> GetOpenCountByAgentAsync(Guid agentId, CancellationToken cancellationToken = default)
     {
         var openIds = await GetOpenWorkflowStatusIdsAsync(cancellationToken);

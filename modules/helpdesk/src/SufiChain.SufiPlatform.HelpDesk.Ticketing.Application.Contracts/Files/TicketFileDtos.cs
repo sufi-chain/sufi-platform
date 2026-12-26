@@ -52,7 +52,8 @@ public class TicketFileUploadInput
 }
 
 /// <summary>
-/// Links an already-uploaded FileManager item to a ticket comment (composer attach-then-send).
+/// Links an already-uploaded FileManager item to a ticket comment.
+/// Accepts a pending ticket upload, or a HelpDesk project file already stored on the private ticket structure.
 /// </summary>
 public class TicketFileAttachExistingInput
 {

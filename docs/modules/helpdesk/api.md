@@ -424,7 +424,7 @@ SufiOSS also publishes HelpDesk Ticketing conventional routes that the compositi
 |---|---|---|---|
 | `DELETE` | `/api/app/ticket-file` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
 | `GET` | `/api/app/ticket-file` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
-| `POST` | `/api/app/ticket-file/attach-existing` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | JSON body |
+| `POST` | `/api/app/ticket-file/attach-existing` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | JSON body. Accepts a pending ticket upload, or a `HelpDeskProject` file already stored on `HelpDeskTicketAttachments` for that ticket's project. |
 | `POST` | `/api/app/ticket-file/upload` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | JSON body |
 | `POST` | `/api/app/ticket-file/upload-pending` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | JSON body |
 

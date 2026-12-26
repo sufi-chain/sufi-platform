@@ -139,6 +139,23 @@ public class MongoTicketRepository :
         return await FindAsync(comment.TicketId, includeDetails, GetCancellationToken(cancellationToken));
     }
 
+    public virtual async Task<Ticket?> FindByAttachmentFileIdAsync(
+        Guid fileId,
+        bool includeDetails = false,
+        CancellationToken cancellationToken = default)
+    {
+        var dbContext = await GetDbContextAsync();
+        var attachment = await dbContext.CommentAttachments
+            .Find(x => x.Id == fileId)
+            .FirstOrDefaultAsync(GetCancellationToken(cancellationToken));
+        if (attachment == null)
+        {
+            return null;
+        }
+
+        return await FindByCommentIdAsync(attachment.CommentId, includeDetails, cancellationToken);
+    }
+
     public virtual async Task<int> GetOpenCountByAgentAsync(Guid agentId, CancellationToken cancellationToken = default)
     {
         var openIds = await GetOpenWorkflowStatusIdsAsync(cancellationToken);

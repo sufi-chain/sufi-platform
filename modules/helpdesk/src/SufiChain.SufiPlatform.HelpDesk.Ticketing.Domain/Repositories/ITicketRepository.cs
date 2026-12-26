@@ -13,6 +13,8 @@ public interface ITicketRepository : IRepository<Ticket, Guid>
 
     Task<Ticket?> FindByCommentIdAsync(Guid commentId, bool includeDetails = false, CancellationToken cancellationToken = default);
 
+    Task<Ticket?> FindByAttachmentFileIdAsync(Guid fileId, bool includeDetails = false, CancellationToken cancellationToken = default);
+
     Task<int> GetOpenCountByAgentAsync(Guid agentId, CancellationToken cancellationToken = default);
 
     Task<List<Ticket>> GetListByQueueAsync(

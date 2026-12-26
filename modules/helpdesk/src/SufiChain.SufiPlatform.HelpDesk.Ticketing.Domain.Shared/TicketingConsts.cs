@@ -96,6 +96,7 @@ public static class TicketingConsts
     public const string TicketCommentAttachmentStructureKey = HelpDeskConsts.TicketAttachmentStructureKey;
     public const string TicketCommentAttachmentFolderPath = HelpDeskConsts.TicketAttachmentFolderPath;
     public const string TicketCommentAttachmentEntityType = HelpDeskConsts.TicketCommentAttachmentEntityType;
+    public const string ProjectAttachmentEntityType = HelpDeskConsts.ProjectAttachmentEntityType;
 
     public const int DefaultAgentCapacity = 10;
     public const int AgentHeartbeatTimeoutSeconds = 90;

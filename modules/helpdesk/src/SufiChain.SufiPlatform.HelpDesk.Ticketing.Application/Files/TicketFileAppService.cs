@@ -152,10 +152,14 @@ public class TicketFileAppService : SufiApplicationService, ITicketFileAppServic
 
         var comment = ticket.GetComment(input.CommentId);
         var file = await _fileStorageIntegrationService.GetAsync(input.FileId);
-        EnsureTicketAttachmentFile(file, input.TicketId, input.CommentId);
+        EnsureAttachableFile(file, ticket, input.CommentId);
 
-        comment.AddAttachment(file.Id, file.FileName, file.SizeInBytes, file.MimeType, Clock.Now, TicketingConsts.DefaultMaxCommentAttachmentCount);
-        await _ticketRepository.UpdateAsync(ticket);
+        if (comment.Attachments.All(attachment => attachment.FileId != file.Id))
+        {
+            comment.AddAttachment(file.Id, file.FileName, file.SizeInBytes, file.MimeType, Clock.Now, TicketingConsts.DefaultMaxCommentAttachmentCount);
+            await _ticketRepository.UpdateAsync(ticket);
+        }
+
         await EnsureAccessTokenAsync(file);
 
         return MapAttachmentDto(comment.Id, file);
@@ -198,6 +202,13 @@ public class TicketFileAppService : SufiApplicationService, ITicketFileAppServic
 
         comment.RemoveAttachment(fileId);
         await _ticketRepository.UpdateAsync(ticket);
+
+        var file = await _fileStorageIntegrationService.GetAsync(fileId);
+        if (IsReusableProjectFile(file, ticket.ProjectId))
+        {
+            return;
+        }
+
         await _fileStorageIntegrationService.DeleteAsync(fileId);
     }
 
@@ -263,33 +274,58 @@ public class TicketFileAppService : SufiApplicationService, ITicketFileAppServic
         };
     }
 
-    protected virtual void EnsureTicketAttachmentFile(FileReferenceDto file, Guid ticketId, Guid? commentId = null)
+    protected virtual void EnsureAttachableFile(FileReferenceDto file, Ticket ticket, Guid commentId)
     {
-        if (!string.Equals(file.StructureKey, TicketingConsts.TicketCommentAttachmentStructureKey, StringComparison.Ordinal)
-            || !string.Equals(file.EntityType, TicketingConsts.TicketCommentAttachmentEntityType, StringComparison.Ordinal)
-            || file.EntityId is not Guid entityId
-            || (entityId != ticketId && entityId != commentId))
+        if (IsPendingTicketFile(file, ticket.Id, commentId) || IsReusableProjectFile(file, ticket.ProjectId))
         {
-            throw new BusinessException(TicketingErrorCodes.CommentAttachmentNotFound)
-                .WithData("FileId", file.Id);
+            return;
         }
+
+        throw new BusinessException(TicketingErrorCodes.CommentAttachmentNotFound)
+            .WithData("FileId", file.Id);
+    }
+
+    protected virtual bool IsPendingTicketFile(FileReferenceDto file, Guid ticketId, Guid? commentId = null)
+    {
+        return string.Equals(file.StructureKey, TicketingConsts.TicketCommentAttachmentStructureKey, StringComparison.Ordinal)
+            && string.Equals(file.EntityType, TicketingConsts.TicketCommentAttachmentEntityType, StringComparison.Ordinal)
+            && file.EntityId is Guid entityId
+            && (entityId == ticketId || entityId == commentId);
+    }
+
+    protected virtual bool IsReusableProjectFile(FileReferenceDto file, Guid? projectId)
+    {
+        return projectId.HasValue
+            && string.Equals(file.StructureKey, TicketingConsts.TicketCommentAttachmentStructureKey, StringComparison.Ordinal)
+            && string.Equals(file.EntityType, TicketingConsts.ProjectAttachmentEntityType, StringComparison.Ordinal)
+            && file.EntityId == projectId;
     }
 
     protected virtual async Task<Ticket> RequireOwningTicketAsync(FileReferenceDto file)
     {
-        if (!string.Equals(file.StructureKey, TicketingConsts.TicketCommentAttachmentStructureKey, StringComparison.Ordinal)
-            || !string.Equals(file.EntityType, TicketingConsts.TicketCommentAttachmentEntityType, StringComparison.Ordinal)
-            || file.EntityId is not Guid entityId)
+        if (string.Equals(file.StructureKey, TicketingConsts.TicketCommentAttachmentStructureKey, StringComparison.Ordinal)
+            && string.Equals(file.EntityType, TicketingConsts.TicketCommentAttachmentEntityType, StringComparison.Ordinal)
+            && file.EntityId is Guid entityId)
         {
-            throw new BusinessException(TicketingErrorCodes.CommentAttachmentNotFound)
-                .WithData("FileId", file.Id);
+            var owned = await _ticketRepository.FindAsync(entityId, includeDetails: true)
+                ?? await _ticketRepository.FindByCommentIdAsync(entityId, includeDetails: true);
+            if (owned != null)
+            {
+                return owned;
+            }
         }
 
-        var ticket = await _ticketRepository.FindAsync(entityId, includeDetails: true)
-            ?? await _ticketRepository.FindByCommentIdAsync(entityId, includeDetails: true);
-        return ticket
-            ?? throw new BusinessException(TicketingErrorCodes.CommentAttachmentNotFound)
-                .WithData("FileId", file.Id);
+        if (string.Equals(file.StructureKey, TicketingConsts.TicketCommentAttachmentStructureKey, StringComparison.Ordinal))
+        {
+            var attached = await _ticketRepository.FindByAttachmentFileIdAsync(file.Id, includeDetails: true);
+            if (attached != null)
+            {
+                return attached;
+            }
+        }
+
+        throw new BusinessException(TicketingErrorCodes.CommentAttachmentNotFound)
+            .WithData("FileId", file.Id);
     }
 
     protected virtual async Task EnsureTicketFileAccessAsync(Ticket ticket)
