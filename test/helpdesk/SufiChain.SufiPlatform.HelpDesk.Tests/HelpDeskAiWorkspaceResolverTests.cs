@@ -1,5 +1,6 @@
 using NSubstitute;
 using Shouldly;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using SufiChain.SufiPlatform.HelpDesk.Ai;
@@ -32,6 +33,8 @@ public class HelpDeskAiWorkspaceResolverTests
         _hooshvareDefinitionRepository = Substitute.For<IHooshvareDefinitionRepository>();
         _businessLocalization = new HooshvareBusinessLocalizationService(Substitute.For<IStringLocalizerFactory>());
         _hooshvareWorkspaceResolver = Substitute.For<IHooshvareWorkspaceResolver>();
+        var services = new ServiceCollection();
+        services.AddSingleton(_hooshvareWorkspaceResolver);
 
         _cache
             .GetOrAddAsync(
@@ -51,7 +54,7 @@ public class HelpDeskAiWorkspaceResolverTests
             _hooshvareDefinitionRepository,
             _businessLocalization,
             new HelpDeskAiBindingEnricher(
-                _hooshvareWorkspaceResolver,
+                services.BuildServiceProvider(),
                 NullLogger<HelpDeskAiBindingEnricher>.Instance),
             NullLogger<HelpDeskAiWorkspaceResolver>.Instance);
     }
