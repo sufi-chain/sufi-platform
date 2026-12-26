@@ -34,18 +34,6 @@ public class KbArticleEditorHooshvareResolver : IKbArticleEditorHooshvareResolve
     public KbArticleEditorHooshvareResolver(
         IFeatureChecker featureChecker,
         IHelpDeskAiWorkspaceResolver workspaceResolver,
-        IHooshvareCatalogAppService catalog,
-        IStringLocalizer<KnowledgeBaseResource> localizer)
-    {
-        _featureChecker = featureChecker;
-        _workspaceResolver = workspaceResolver;
-        _catalog = catalog;
-        _localizer = localizer;
-    }
-
-    public KbArticleEditorHooshvareResolver(
-        IFeatureChecker featureChecker,
-        IHelpDeskAiWorkspaceResolver workspaceResolver,
         IServiceProvider serviceProvider,
         IStringLocalizer<KnowledgeBaseResource> localizer)
     {

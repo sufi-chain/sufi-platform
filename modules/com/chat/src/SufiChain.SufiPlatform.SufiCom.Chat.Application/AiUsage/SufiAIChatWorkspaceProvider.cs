@@ -11,11 +11,6 @@ public class SufiAIChatWorkspaceProvider : IChatAiWorkspaceProvider, ITransientD
 {
     protected ISufiAIWorkspaceCatalog? WorkspaceCatalog { get; }
 
-    public SufiAIChatWorkspaceProvider(ISufiAIWorkspaceCatalog workspaceCatalog)
-    {
-        WorkspaceCatalog = workspaceCatalog;
-    }
-
     public SufiAIChatWorkspaceProvider(IServiceProvider serviceProvider)
     {
         WorkspaceCatalog = serviceProvider.GetService<ISufiAIWorkspaceCatalog>();

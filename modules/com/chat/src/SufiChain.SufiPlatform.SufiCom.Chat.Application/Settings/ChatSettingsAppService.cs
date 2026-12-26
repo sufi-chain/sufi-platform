@@ -50,34 +50,6 @@ public class ChatSettingsAppService : ChatAppService, IChatSettingsAppService
 
         IFeatureChecker featureChecker,
 
-        IHooshvareCatalogAppService hooshvareCatalogAppService,
-
-        IIdentityRoleRepository roleRepository,
-
-        IChatAssistantAvailabilityCache availabilityCache)
-
-    {
-
-        SettingManager = settingManager;
-
-        FeatureChecker = featureChecker;
-
-        HooshvareCatalogAppService = hooshvareCatalogAppService;
-
-        RoleRepository = roleRepository;
-
-        AvailabilityCache = availabilityCache;
-
-    }
-
-
-
-    public ChatSettingsAppService(
-
-        ISettingManager settingManager,
-
-        IFeatureChecker featureChecker,
-
         IIdentityRoleRepository roleRepository,
 
         IChatAssistantAvailabilityCache availabilityCache,

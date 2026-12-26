@@ -22,14 +22,6 @@ public class HelpDeskAiWorkspaceRuntimeResolver : IHelpDeskAiWorkspaceRuntimeRes
     protected ILogger<HelpDeskAiWorkspaceRuntimeResolver> Logger { get; }
 
     public HelpDeskAiWorkspaceRuntimeResolver(
-        IHooshvareWorkspaceResolver workspaceResolver,
-        ILogger<HelpDeskAiWorkspaceRuntimeResolver> logger)
-    {
-        WorkspaceResolver = workspaceResolver;
-        Logger = logger;
-    }
-
-    public HelpDeskAiWorkspaceRuntimeResolver(
         IServiceProvider serviceProvider,
         ILogger<HelpDeskAiWorkspaceRuntimeResolver> logger)
     {

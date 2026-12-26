@@ -19,16 +19,6 @@ public class LiveChatInboxResolver : ILiveChatInboxResolver, ITransientDependenc
     public LiveChatInboxResolver(
         ILiveChatInboxConfigRepository inboxConfigRepository,
         Ai.ILiveChatInboxAiBindingResolver aiBindingResolver,
-        IHooshvareDefinitionRepository hooshvareDefinitionRepository)
-    {
-        _inboxConfigRepository = inboxConfigRepository;
-        _aiBindingResolver = aiBindingResolver;
-        _hooshvareDefinitionRepository = hooshvareDefinitionRepository;
-    }
-
-    public LiveChatInboxResolver(
-        ILiveChatInboxConfigRepository inboxConfigRepository,
-        Ai.ILiveChatInboxAiBindingResolver aiBindingResolver,
         IServiceProvider serviceProvider)
     {
         _inboxConfigRepository = inboxConfigRepository;

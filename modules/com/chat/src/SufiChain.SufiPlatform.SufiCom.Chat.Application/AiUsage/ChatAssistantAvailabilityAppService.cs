@@ -52,38 +52,6 @@ public class ChatAssistantAvailabilityAppService : ChatAppService, IChatAssistan
 
         IChatAiWorkspaceProvider workspaceProvider,
 
-        IHooshvareCatalogAppService hooshvareCatalogAppService,
-
-        IFeatureChecker featureChecker,
-
-        IChatInboxAssistantAccessChecker assistantAccessChecker,
-
-        IChatAssistantAvailabilityCache availabilityCache)
-
-    {
-
-        SettingProvider = settingProvider;
-
-        WorkspaceProvider = workspaceProvider;
-
-        HooshvareCatalogAppService = hooshvareCatalogAppService;
-
-        FeatureChecker = featureChecker;
-
-        AssistantAccessChecker = assistantAccessChecker;
-
-        AvailabilityCache = availabilityCache;
-
-    }
-
-
-
-    public ChatAssistantAvailabilityAppService(
-
-        ISettingProvider settingProvider,
-
-        IChatAiWorkspaceProvider workspaceProvider,
-
         IFeatureChecker featureChecker,
 
         IChatInboxAssistantAccessChecker assistantAccessChecker,

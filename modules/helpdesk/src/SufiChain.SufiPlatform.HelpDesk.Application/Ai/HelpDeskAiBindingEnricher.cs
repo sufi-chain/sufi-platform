@@ -15,14 +15,6 @@ public class HelpDeskAiBindingEnricher : ITransientDependency
     protected ILogger<HelpDeskAiBindingEnricher> Logger { get; }
 
     public HelpDeskAiBindingEnricher(
-        IHooshvareWorkspaceResolver workspaceResolver,
-        ILogger<HelpDeskAiBindingEnricher> logger)
-    {
-        WorkspaceResolver = workspaceResolver;
-        Logger = logger;
-    }
-
-    public HelpDeskAiBindingEnricher(
         IServiceProvider serviceProvider,
         ILogger<HelpDeskAiBindingEnricher> logger)
     {

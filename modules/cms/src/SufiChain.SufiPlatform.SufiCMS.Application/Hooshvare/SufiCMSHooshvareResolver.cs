@@ -22,12 +22,6 @@ public class SufiCMSHooshvareResolver : ISufiCMSHooshvareResolver, ITransientDep
     protected IPlatformHooshvareResolver? PlatformResolver { get; }
     protected ISettingProvider SettingProvider { get; }
 
-    public SufiCMSHooshvareResolver(IPlatformHooshvareResolver platformResolver, ISettingProvider settingProvider)
-    {
-        PlatformResolver = platformResolver;
-        SettingProvider = settingProvider;
-    }
-
     public SufiCMSHooshvareResolver(IServiceProvider serviceProvider, ISettingProvider settingProvider)
     {
         PlatformResolver = serviceProvider.GetService<IPlatformHooshvareResolver>();

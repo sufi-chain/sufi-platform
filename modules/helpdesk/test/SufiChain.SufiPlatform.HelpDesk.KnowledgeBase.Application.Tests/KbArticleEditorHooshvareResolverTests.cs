@@ -269,6 +269,8 @@ public class KbArticleEditorHooshvareResolverTests
                 var args = call.Arg<object[]>();
                 return new LocalizedString(name, name + " " + string.Join(' ', args));
             });
+            var services = new ServiceCollection();
+            services.AddSingleton(catalog);
 
             return new Fixture
             {
@@ -278,7 +280,11 @@ public class KbArticleEditorHooshvareResolverTests
                 Features = features,
                 Workspace = workspace,
                 Catalog = catalog,
-                Resolver = new KbArticleEditorHooshvareResolver(features, workspace, catalog, localizer)
+                Resolver = new KbArticleEditorHooshvareResolver(
+                    features,
+                    workspace,
+                    services.BuildServiceProvider(),
+                    localizer)
             };
         }
     }
