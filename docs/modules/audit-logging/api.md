@@ -1,22 +1,20 @@
 # Audit Logging API
 
-The module contains dedicated APIs for audit logs and entity changes.
+Generated from the composition host Swagger document at `/swagger/v1/swagger.json`.
+Each row is a real method and path. Do not invent routes.
 
-## Controllers in source
+## AuditLog
 
-The HTTP API layer includes:
+| Method | Path | Auth | Body |
+|---|---|---|---|
+| `GET` | `/api/audit-logging/audit-logs` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
+| `GET` | `/api/audit-logging/audit-logs/average-execution-duration-per-day` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
+| `GET` | `/api/audit-logging/audit-logs/{id}` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
 
-- `AuditLogController`
-- `EntityChangeController`
+## EntityChange
 
-## Contract surface
-
-The contracts layer includes DTOs for:
-
-- audit-log listing and detail behavior
-- entity-change listing and detail behavior
-- query/filter inputs for both areas
-
-## Notes
-
-This API surface is designed for administrative and operational tooling rather than public end-user behavior.
+| Method | Path | Auth | Body |
+|---|---|---|---|
+| `GET` | `/api/audit-logging/entity-changes` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
+| `GET` | `/api/audit-logging/entity-changes/by-entity` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
+| `GET` | `/api/audit-logging/entity-changes/{id}` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |

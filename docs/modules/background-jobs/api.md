@@ -1,20 +1,14 @@
 # Background Jobs API
 
-The module exposes an API for administrative background-job operations.
+Generated from the composition host Swagger document at `/swagger/v1/swagger.json`.
+Each row is a real method and path. Do not invent routes.
 
-## Controllers in source
+## BackgroundJob
 
-The HTTP API layer includes:
-
-- `BackgroundJobController`
-
-## Contract surface
-
-The contracts layer includes DTOs for:
-
-- background-job listing
-- background-job data transfer in administrative workflows
-
-## Notes
-
-This API is intended for management and operations flows rather than public application behavior.
+| Method | Path | Auth | Body |
+|---|---|---|---|
+| `GET` | `/api/jobs` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
+| `DELETE` | `/api/jobs/{id}` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
+| `GET` | `/api/jobs/{id}` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
+| `POST` | `/api/jobs/{id}/abandon` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
+| `POST` | `/api/jobs/{id}/retry` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
