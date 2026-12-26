@@ -172,6 +172,11 @@
     "Sufi.Account:InvalidEmail": "Escriba un correo válido o deje el campo vacío.",
     "Sufi.Account:InvalidMailboxUserName": "Elija un nombre de usuario que sirva como buzón: letras, números, puntos, guiones o guiones bajos.",
   
-    "ConfirmPhoneSessionInvalid": "Este enlace de confirmación telefónica no es válido o ha caducado. Regístrese o inicie sesión nuevamente."
+    "ConfirmPhoneSessionInvalid": "Este enlace de confirmación telefónica no es válido o ha caducado. Regístrese o inicie sesión nuevamente.",
+    "CliSignedInTitle": "SufiBot ha iniciado sesión",
+    "CliSignedInMessage": "Puede cerrar esta ventana o ir al panel.",
+    "CliSignedInClose": "Cerrar esta ventana",
+    "CliSignedInOpenPanel": "Ir al panel",
+    "CliSignedInFailed": "El inicio de sesión no terminó. Cierre esta ventana e inténtelo de nuevo."
   }
 }

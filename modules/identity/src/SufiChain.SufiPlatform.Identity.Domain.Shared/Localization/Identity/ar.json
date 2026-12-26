@@ -329,6 +329,7 @@
     "Sufi.Identity:VerificationChannelUnavailable": "قناة التحقق المحددة غير متاحة. قم بتكوين مزودي المراسلة أو اختر قناة أخرى.",
     "Sufi.Identity:PhoneNumberRequired": "رقم الهاتف مطلوب للإرسال عبر SMS أو الصوت. أضف رقم هاتف إلى ملفك الشخصي.",
     "Sufi.Identity:PhoneNumberNotConfirmed": "يجب تأكيد رقم هاتفك قبل استخدام SMS أو الصوت.",
+    "Sufi.Identity:PhoneNumberAlreadyInUse": "رقم الهاتف المحمول هذا يخص حساباً آخر.",
     "Sufi.Identity:AuthenticatorKeyStoreUnavailable": "إعداد تطبيق المصادقة غير متاح لهذا الحساب. يرجى التواصل مع مسؤول النظام.",
     "Sufi.Identity:CaptchaValidationFailed": "فشل فحص الأمان أو انتهت صلاحيته. يرجى إكمال فحص أمان جديد.",
     "Sufi.Identity:SelfRegistrationDisabled": "تسجيل الحسابات الجديدة معطل حالياً.",

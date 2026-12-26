@@ -153,7 +153,7 @@ public partial class Register
         if (string.IsNullOrWhiteSpace(Input.UserName) ||
             string.IsNullOrWhiteSpace(Input.Password) ||
             string.IsNullOrWhiteSpace(ConfirmPassword) ||
-            (RequiresPhoneConfirmation && string.IsNullOrWhiteSpace(Input.PhoneNumber)))
+            string.IsNullOrWhiteSpace(Input.PhoneNumber))
         {
             ErrorMessage = L["PleaseEnterAllFields"];
             return;
@@ -196,7 +196,7 @@ public partial class Register
                 UserName = Input.UserName,
                 EmailAddress = string.IsNullOrWhiteSpace(Input.EmailAddress) ? null : Input.EmailAddress,
                 Password = Input.Password,
-                PhoneNumber = RequiresPhoneConfirmation ? Input.PhoneNumber : null,
+                PhoneNumber = Input.PhoneNumber,
                 AppName = "Account",
                 ReturnUrl = ReturnUrl,
                 CaptchaChallengeId = CaptchaChallengeId,

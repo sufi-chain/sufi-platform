@@ -297,12 +297,34 @@ public class AccountOtpAppService : SufiApplicationService, IAccountOtpAppServic
                 throw new BusinessException(IdentitySecurityErrorCodes.OtpInvalidOrExpired);
             }
         }
-        else if (!RegistrationEmailResolver.TryResolve(input.UserName, input.EmailAddress, out email, out var emailError))
+        else
         {
-            throw new BusinessException(
-                emailError == "InvalidMailboxUserName"
-                    ? AccountErrorCodes.InvalidMailboxUserName
-                    : AccountErrorCodes.InvalidEmail);
+            if (string.IsNullOrWhiteSpace(input.EmailAddress))
+            {
+                throw new BusinessException(AccountErrorCodes.InvalidEmail);
+            }
+
+            if (!RegistrationEmailResolver.TryResolve(input.UserName, input.EmailAddress, out email, out var emailError))
+            {
+                throw new BusinessException(
+                    emailError == "InvalidMailboxUserName"
+                        ? AccountErrorCodes.InvalidMailboxUserName
+                        : AccountErrorCodes.InvalidEmail);
+            }
+        }
+
+        var phone = verifiedIsEmail
+            ? input.PhoneNumber
+            : verifiedIdentifier;
+        if (string.IsNullOrWhiteSpace(phone))
+        {
+            throw new BusinessException(IdentitySecurityErrorCodes.PhoneNumberRequired);
+        }
+
+        var normalizedPhone = VerificationIdentifierHelper.NormalizePhone(phone);
+        if (await VerificationIdentifierHelper.FindByPhoneNumberAsync(UserRepository, normalizedPhone) != null)
+        {
+            throw new BusinessException(IdentitySecurityErrorCodes.PhoneNumberAlreadyInUse);
         }
 
         var user = new IdentityUser(
@@ -316,12 +338,9 @@ public class AccountOtpAppService : SufiApplicationService, IAccountOtpAppServic
         (await UserManager.CreateAsync(user, input.Password)).CheckErrors();
         await UserManager.SetEmailAsync(user, email);
 
-        if (!verifiedIsEmail)
-        {
-            (await UserManager.SetPhoneNumberAsync(user, verifiedIdentifier)).CheckErrors();
-            user.SetPhoneNumber(verifiedIdentifier, confirmed: true);
-            (await UserManager.UpdateAsync(user)).CheckErrors();
-        }
+        (await UserManager.SetPhoneNumberAsync(user, normalizedPhone)).CheckErrors();
+        user.SetPhoneNumber(normalizedPhone, confirmed: !verifiedIsEmail);
+        (await UserManager.UpdateAsync(user)).CheckErrors();
 
         await UserManager.AddDefaultRolesAsync(user);
 

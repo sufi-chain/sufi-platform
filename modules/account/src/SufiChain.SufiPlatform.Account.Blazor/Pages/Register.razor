@@ -74,16 +74,13 @@
                                              AutoComplete="email"
                                              name="Input.EmailAddress" />
                             </SbFormField>
-                            @if (RequiresPhoneConfirmation)
-                            {
-                                <SbFormField Label="@L["PhoneNumber"]" InputId="PhoneNumber" Required="true">
-                                    <SbTextField @bind-Value="Input.PhoneNumber"
-                                                 Id="PhoneNumber"
-                                                 Type="tel"
-                                                 AutoComplete="tel"
-                                                 name="Input.PhoneNumber" />
-                                </SbFormField>
-                            }
+                            <SbFormField Label="@L["PhoneNumber"]" InputId="PhoneNumber" Required="true">
+                                <SbTextField @bind-Value="Input.PhoneNumber"
+                                             Id="PhoneNumber"
+                                             Type="tel"
+                                             AutoComplete="tel"
+                                             name="Input.PhoneNumber" />
+                            </SbFormField>
                             <SbFormField Label="@L["Password"]" InputId="Password" Required="true">
                                 <SbTextField @bind-Value="Input.Password"
                                              Id="Password"

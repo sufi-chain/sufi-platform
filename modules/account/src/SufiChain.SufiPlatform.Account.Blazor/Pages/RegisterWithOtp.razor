@@ -103,12 +103,21 @@
                         {
                             @if (SelectedChannel.IsPhoneChannel())
                             {
-                                <SbFormField Label="@AccountL["EmailOptional"]" InputId="RegistrationEmail">
+                                <SbFormField Label="@L["Email"]" InputId="RegistrationEmail" Required="true">
                                     <SbTextField @bind-Value="EmailAddress"
                                                  Id="RegistrationEmail"
                                                  Type="email"
-                                                 Placeholder="@AccountL["EnterEmailOptional"]"
+                                                 Placeholder="@L["EnterEmail"]"
                                                  AutoComplete="email" />
+                                </SbFormField>
+                            }
+                            else
+                            {
+                                <SbFormField Label="@L["PhoneNumber"]" InputId="RegistrationPhone" Required="true">
+                                    <SbTextField @bind-Value="PhoneNumber"
+                                                 Id="RegistrationPhone"
+                                                 Type="tel"
+                                                 AutoComplete="tel" />
                                 </SbFormField>
                             }
                             <SbFormField Label="@L["UserName"]" InputId="UserName" Required="true">

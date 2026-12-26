@@ -172,6 +172,11 @@
     "Sufi.Account:InvalidEmail": "أدخل بريدًا إلكترونيًا صالحًا، أو اترك الحقل فارغًا.",
     "Sufi.Account:InvalidMailboxUserName": "اختر اسم مستخدم يصلح اسم صندوق بريد: حروف أو أرقام أو نقاط أو شرطات.",
   
-    "ConfirmPhoneSessionInvalid": "رابط تأكيد الهاتف هذا غير صالح أو انتهت صلاحيته. قم بالتسجيل أو تسجيل الدخول مرة أخرى."
+    "ConfirmPhoneSessionInvalid": "رابط تأكيد الهاتف هذا غير صالح أو انتهت صلاحيته. قم بالتسجيل أو تسجيل الدخول مرة أخرى.",
+    "CliSignedInTitle": "تم تسجيل دخول SufiBot",
+    "CliSignedInMessage": "يمكنك إغلاق هذه النافذة أو الانتقال إلى اللوحة.",
+    "CliSignedInClose": "إغلاق هذه النافذة",
+    "CliSignedInOpenPanel": "الانتقال إلى اللوحة",
+    "CliSignedInFailed": "لم يكتمل تسجيل الدخول. أغلق هذه النافذة وحاول مرة أخرى."
   }
 }

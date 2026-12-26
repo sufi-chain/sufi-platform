@@ -310,6 +310,7 @@
     "Sufi.Identity:VerificationChannelUnavailable": "El canal seleccionado no está disponible. Configure los proveedores de mensajería o elija otro canal.",
     "Sufi.Identity:PhoneNumberRequired": "Se requiere un número de teléfono para envío por SMS o voz. Agregue un número a su perfil.",
     "Sufi.Identity:PhoneNumberNotConfirmed": "Su número de teléfono debe estar confirmado antes de usar SMS o voz.",
+    "Sufi.Identity:PhoneNumberAlreadyInUse": "Ese teléfono móvil ya pertenece a otra cuenta.",
     "Sufi.Identity:AuthenticatorKeyStoreUnavailable": "La configuración de la aplicación de autenticación no está disponible para esta cuenta. Póngase en contacto con el administrador.",
     "Sufi.Identity:CaptchaValidationFailed": "La comprobación de seguridad falló o expiró. Complete una nueva comprobación.",
     "Sufi.Identity:SelfRegistrationDisabled": "El registro de nuevas cuentas está deshabilitado actualmente.",

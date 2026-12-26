@@ -64,6 +64,8 @@ public partial class RegisterWithOtp
 
     protected string EmailAddress { get; set; } = string.Empty;
 
+    protected string PhoneNumber { get; set; } = string.Empty;
+
     protected string Password { get; set; } = string.Empty;
 
     protected string? RegistrationToken { get; set; }
@@ -254,7 +256,9 @@ public partial class RegisterWithOtp
 
         if (string.IsNullOrWhiteSpace(RegistrationToken) ||
             string.IsNullOrWhiteSpace(UserName) ||
-            string.IsNullOrWhiteSpace(Password))
+            string.IsNullOrWhiteSpace(Password) ||
+            (SelectedChannel.IsPhoneChannel() && string.IsNullOrWhiteSpace(EmailAddress)) ||
+            (!SelectedChannel.IsPhoneChannel() && string.IsNullOrWhiteSpace(PhoneNumber)))
         {
             ErrorMessage = L["PleaseEnterAllFields"];
             return;
@@ -270,8 +274,9 @@ public partial class RegisterWithOtp
                 RegistrationToken = RegistrationToken,
                 UserName = UserName,
                 EmailAddress = SelectedChannel.IsPhoneChannel()
-                    ? (string.IsNullOrWhiteSpace(EmailAddress) ? null : EmailAddress)
+                    ? EmailAddress
                     : Identifier,
+                PhoneNumber = SelectedChannel.IsPhoneChannel() ? Identifier : PhoneNumber,
                 Password = Password,
                 AppName = "Account",
                 ReturnUrl = ReturnUrl

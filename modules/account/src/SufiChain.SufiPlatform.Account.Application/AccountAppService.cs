@@ -68,9 +68,15 @@ public class AccountAppService : SufiApplicationService, IAccountAppService
         await ValidateCaptchaAsync(input, CaptchaPurpose.Register);
 
         var requirePhoneConfirmation = await IdentityPhoneConfirmationRules.IsRequiredForRegistrationAsync(SettingProvider);
-        if (requirePhoneConfirmation && string.IsNullOrWhiteSpace(input.PhoneNumber))
+        if (string.IsNullOrWhiteSpace(input.PhoneNumber))
         {
             throw new BusinessException(IdentitySecurityErrorCodes.PhoneNumberRequired);
+        }
+
+        var phone = VerificationIdentifierHelper.NormalizePhone(input.PhoneNumber);
+        if (await VerificationIdentifierHelper.FindByPhoneNumberAsync(UserRepository, phone) != null)
+        {
+            throw new BusinessException(IdentitySecurityErrorCodes.PhoneNumberAlreadyInUse);
         }
 
         if (!RegistrationEmailResolver.TryResolve(input.UserName, input.EmailAddress, out var email, out var emailError))
@@ -97,11 +103,10 @@ public class AccountAppService : SufiApplicationService, IAccountAppService
         await UserManager.SetEmailAsync(user, email);
         await UserManager.AddDefaultRolesAsync(user);
 
+        user.SetPhoneNumber(phone, confirmed: false);
+        (await UserManager.UpdateAsync(user)).CheckErrors();
         if (requirePhoneConfirmation)
         {
-            var phone = VerificationIdentifierHelper.NormalizePhone(input.PhoneNumber!);
-            user.SetPhoneNumber(phone, confirmed: false);
-            (await UserManager.UpdateAsync(user)).CheckErrors();
             await SendRegistrationPhoneConfirmationCodeAsync(user, phone);
         }
 

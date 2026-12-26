@@ -171,6 +171,11 @@
     "EnterEmailOptional": "خالی بگذارید تا از username@sufichain.com استفاده شود",
     "InvalidMailboxUserName": "نام کاربری باید بتواند نام صندوق پستی باشد: حروف، رقم، نقطه، خط تیره یا زیرخط.",
     "Sufi.Account:InvalidEmail": "یک ایمیل معتبر وارد کنید، یا ایمیل را خالی بگذارید.",
-    "Sufi.Account:InvalidMailboxUserName": "نام کاربری باید بتواند نام صندوق پستی باشد: حروف، رقم، نقطه، خط تیره یا زیرخط."
+    "Sufi.Account:InvalidMailboxUserName": "نام کاربری باید بتواند نام صندوق پستی باشد: حروف، رقم، نقطه، خط تیره یا زیرخط.",
+    "CliSignedInTitle": "ورود صوفی بات انجام شد",
+    "CliSignedInMessage": "می‌توانید این پنجره را ببندید یا به پنل بروید.",
+    "CliSignedInClose": "بستن این پنجره",
+    "CliSignedInOpenPanel": "رفتن به پنل",
+    "CliSignedInFailed": "ورود کامل نشد. این پنجره را ببندید و دوباره تلاش کنید."
   }
 }
