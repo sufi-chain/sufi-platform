@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 
 using SufiChain.SufiPlatform.Application.Services;
 
-using SufiChain.SufiPlatform.HelpDesk.Ai;
+using SufiChain.SufiPlatform.SufiWorks.Ai;
 
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Permissions;
 
@@ -422,7 +422,7 @@ public class HooshvareRagProjectBindingAppService :
 
         var catalog = HelpDeskRagCatalog
 
-            ?? throw new BusinessException("SufiHelpDesk:RagCatalogUnavailable")
+            ?? throw new BusinessException("SufiWorks:RagCatalogUnavailable")
 
                 .WithData("SourceName", sourceName);
 
@@ -436,7 +436,7 @@ public class HooshvareRagProjectBindingAppService :
 
             var invalid = validation.InvalidProjects[0];
 
-            throw new BusinessException("SufiHelpDesk:InvalidRagProjectBinding")
+            throw new BusinessException("SufiWorks:InvalidRagProjectBinding")
 
                 .WithData("ProjectId", invalid.ProjectId)
 

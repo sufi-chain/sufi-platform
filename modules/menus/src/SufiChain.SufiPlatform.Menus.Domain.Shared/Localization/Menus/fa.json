@@ -11,7 +11,7 @@
     "Menu:SufiMenus.Menus": "منوها",
     "ContextType:Public": "عمومی",
     "ContextType:SufiCMS": "مدیریت محتوا",
-    "ContextType:SufiHelpDesk.KnowledgeBase.Project": "پروژه پایگاه دانش",
+    "ContextType:SufiWorks.KnowledgeBase.Project": "پروژه پایگاه دانش",
     "ContextType:KnowledgeBase.Project": "پروژه پایگاه دانش",
     "DisplayNameLocalizationMode": "حالت نام نمایشی",
     "NameIsRequired": "نام الزامی است.",

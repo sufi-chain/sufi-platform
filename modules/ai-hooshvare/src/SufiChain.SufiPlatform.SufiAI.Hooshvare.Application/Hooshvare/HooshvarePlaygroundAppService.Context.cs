@@ -10,11 +10,11 @@ using SufiChain.SufiPlatform.Application.Dtos;
 
 using SufiChain.SufiPlatform.Calendar.Calendars;
 
-using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Articles;
+using SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Articles;
 
-using SufiChain.SufiPlatform.HelpDesk.LiveChat.Sessions;
+using SufiChain.SufiPlatform.SufiWorks.LiveChat.Sessions;
 
-using SufiChain.SufiPlatform.HelpDesk.Ticketing.Tickets;
+using SufiChain.SufiPlatform.SufiWorks.Ticketing.Tickets;
 
 using SufiChain.SufiPlatform.SufiCom.Chat.Sessions;
 

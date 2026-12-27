@@ -24,7 +24,7 @@
     <ProjectReference Include="..\..\..\ai\src\SufiChain.SufiPlatform.SufiAI.Application.Contracts\SufiChain.SufiPlatform.SufiAI.Application.Contracts.csproj" />
     <ProjectReference Include="..\..\..\ai-hooshvare\src\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts.csproj" />
     <ProjectReference Include="..\..\..\ai-hooshvare\src\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.csproj" />
-    <ProjectReference Include="..\..\..\helpdesk\src\SufiChain.SufiPlatform.HelpDesk.LiveChat.Application.Contracts\SufiChain.SufiPlatform.HelpDesk.LiveChat.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\works\src\SufiChain.SufiPlatform.SufiWorks.LiveChat.Application.Contracts\SufiChain.SufiPlatform.SufiWorks.LiveChat.Application.Contracts.csproj" />
     <ProjectReference Include="..\..\..\com\src\SufiChain.SufiPlatform.SufiCom.Domain.Shared\SufiChain.SufiPlatform.SufiCom.Domain.Shared.csproj" />
   </ItemGroup>
   <ItemGroup>

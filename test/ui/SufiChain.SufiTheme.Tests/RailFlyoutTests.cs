@@ -53,9 +53,9 @@ public class RailFlyoutTests
     [Fact]
     public void IconRail_EnterOnLeaf_Navigates()
     {
-        Assert.True(RailKeyboard.Navigates("Enter", hasChildren: false, url: "/panel/helpdesk"));
+        Assert.True(RailKeyboard.Navigates("Enter", hasChildren: false, url: "/panel/works"));
         Assert.False(RailKeyboard.OpensFlyout("Enter", hasChildren: false));
-        Assert.False(RailKeyboard.Navigates("Tab", hasChildren: false, url: "/panel/helpdesk"));
+        Assert.False(RailKeyboard.Navigates("Tab", hasChildren: false, url: "/panel/works"));
     }
 
     [Fact]

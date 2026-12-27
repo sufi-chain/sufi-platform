@@ -24,6 +24,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public\SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public.csproj" />
-    <ProjectReference Include="..\..\..\..\helpdesk\src\SufiChain.SufiPlatform.HelpDesk.LiveChat.Application\SufiChain.SufiPlatform.HelpDesk.LiveChat.Application.csproj" />
+    <ProjectReference Include="..\..\..\..\works\src\SufiChain.SufiPlatform.SufiWorks.LiveChat.Application\SufiChain.SufiPlatform.SufiWorks.LiveChat.Application.csproj" />
   </ItemGroup>
 </Project>

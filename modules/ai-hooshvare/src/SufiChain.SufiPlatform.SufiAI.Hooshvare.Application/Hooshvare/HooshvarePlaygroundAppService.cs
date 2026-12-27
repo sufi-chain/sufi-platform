@@ -20,15 +20,15 @@ using SufiChain.SufiPlatform.Application.Services;
 
 using SufiChain.SufiPlatform.SufiCom.Chat.Usage;
 
-using SufiChain.SufiPlatform.HelpDesk.Ai;
+using SufiChain.SufiPlatform.SufiWorks.Ai;
 
-using SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Articles;
+using SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Articles;
 
-using SufiChain.SufiPlatform.HelpDesk.Projects;
+using SufiChain.SufiPlatform.SufiWorks.Projects;
 
-using SufiChain.SufiPlatform.HelpDesk.LiveChat.Sessions;
+using SufiChain.SufiPlatform.SufiWorks.LiveChat.Sessions;
 
-using SufiChain.SufiPlatform.HelpDesk.Ticketing.Tickets;
+using SufiChain.SufiPlatform.SufiWorks.Ticketing.Tickets;
 
 using SufiChain.SufiPlatform.Calendar.Calendars;
 

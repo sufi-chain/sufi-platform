@@ -27,7 +27,7 @@
     <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.SufiAI.Hooshvare.Abstractions\SufiChain.SufiPlatform.SufiAI.Hooshvare.Abstractions.csproj" />
     <ProjectReference Include="..\SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.Shared\SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.Shared.csproj" />
 
-    <ProjectReference Include="..\..\..\helpdesk\src\SufiChain.SufiPlatform.HelpDesk.Application.Contracts\SufiChain.SufiPlatform.HelpDesk.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\works\src\SufiChain.SufiPlatform.SufiWorks.Application.Contracts\SufiChain.SufiPlatform.SufiWorks.Application.Contracts.csproj" />
 
   </ItemGroup>
 

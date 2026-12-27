@@ -5,7 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using SufiChain.SufiPlatform.Application.Dtos;
 using SufiChain.SufiPlatform.Dashboard.Dashboard;
-using SufiChain.SufiPlatform.HelpDesk.Ticketing.Tickets;
+using SufiChain.SufiPlatform.SufiWorks.Ticketing.Tickets;
 using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.Features;
 
@@ -17,8 +17,8 @@ public class HelpDeskModuleStatsProvider : ModuleStatsProviderBase
     public override string Module => "HelpDesk";
     public override string DisplayNameKey => "Module:HelpDesk";
     public override string Icon => "ticket";
-    public override string RequiredPermission => "SufiHelpDesk.Ticketing.Tickets";
-    public override string? RequiredFeature => "SufiHelpDesk.Ticketing";
+    public override string RequiredPermission => "SufiWorks.Ticketing.Tickets";
+    public override string? RequiredFeature => "SufiWorks.Ticketing";
     public override int Order => 90;
 
     private static readonly Dictionary<string, string> KnownStatusKeys = new(StringComparer.OrdinalIgnoreCase)

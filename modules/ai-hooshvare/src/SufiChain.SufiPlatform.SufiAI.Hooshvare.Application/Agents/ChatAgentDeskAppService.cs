@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using SufiChain.SufiPlatform.Application.Services;
 using SufiChain.SufiPlatform.Calendar.Availability;
 using SufiChain.SufiPlatform.Calendar.Calendars;
-using SufiChain.SufiPlatform.HelpDesk.Projects;
+using SufiChain.SufiPlatform.SufiWorks.Projects;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare;
 using SufiChain.SufiPlatform.SufiAI;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Features;

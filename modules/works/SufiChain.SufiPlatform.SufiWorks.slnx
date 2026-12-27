@@ -1,0 +1,74 @@
+<Solution>
+  <Folder Name="/Src/" />
+  <Folder Name="/Src/HelpDesk/">
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.Application/SufiChain.SufiPlatform.SufiWorks.Application.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.Application.Contracts/SufiChain.SufiPlatform.SufiWorks.Application.Contracts.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.Blazor/SufiChain.SufiPlatform.SufiWorks.Blazor.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.Domain/SufiChain.SufiPlatform.SufiWorks.Domain.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.Domain.Shared/SufiChain.SufiPlatform.SufiWorks.Domain.Shared.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.EntityFrameworkCore/SufiChain.SufiPlatform.SufiWorks.EntityFrameworkCore.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.MongoDB/SufiChain.SufiPlatform.SufiWorks.MongoDB.csproj" />
+  </Folder>
+  <Folder Name="/Src/HelpDesk/Ticketing/">
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.Ticketing.Application/SufiChain.SufiPlatform.SufiWorks.Ticketing.Application.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.Ticketing.Application.Contracts/SufiChain.SufiPlatform.SufiWorks.Ticketing.Application.Contracts.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.Ticketing.Domain/SufiChain.SufiPlatform.SufiWorks.Ticketing.Domain.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.Ticketing.Domain.Shared/SufiChain.SufiPlatform.SufiWorks.Ticketing.Domain.Shared.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.Ticketing.HttpApi/SufiChain.SufiPlatform.SufiWorks.Ticketing.HttpApi.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.Ticketing.HttpApi.Client/SufiChain.SufiPlatform.SufiWorks.Ticketing.HttpApi.Client.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.Ticketing.Blazor/SufiChain.SufiPlatform.SufiWorks.Ticketing.Blazor.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.Ticketing.EntityFrameworkCore/SufiChain.SufiPlatform.SufiWorks.Ticketing.EntityFrameworkCore.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.Ticketing.MongoDB/SufiChain.SufiPlatform.SufiWorks.Ticketing.MongoDB.csproj" />
+  </Folder>
+  <Folder Name="/Src/HelpDesk/LiveChat/">
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.LiveChat.Application/SufiChain.SufiPlatform.SufiWorks.LiveChat.Application.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.LiveChat.Application.Contracts/SufiChain.SufiPlatform.SufiWorks.LiveChat.Application.Contracts.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.LiveChat.Blazor/SufiChain.SufiPlatform.SufiWorks.LiveChat.Blazor.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.LiveChat.Domain/SufiChain.SufiPlatform.SufiWorks.LiveChat.Domain.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.LiveChat.Domain.Shared/SufiChain.SufiPlatform.SufiWorks.LiveChat.Domain.Shared.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.LiveChat.EntityFrameworkCore/SufiChain.SufiPlatform.SufiWorks.LiveChat.EntityFrameworkCore.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.LiveChat.HttpApi/SufiChain.SufiPlatform.SufiWorks.LiveChat.HttpApi.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.LiveChat.HttpApi.Client/SufiChain.SufiPlatform.SufiWorks.LiveChat.HttpApi.Client.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.LiveChat.MongoDB/SufiChain.SufiPlatform.SufiWorks.LiveChat.MongoDB.csproj" />
+  </Folder>
+  <Folder Name="/Src/HelpDesk/KnowledgeBase/">
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Application/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Application.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Application.Contracts/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Application.Contracts.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Blazor/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Blazor.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Blazor.Public/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Blazor.Public.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Blazor.Server/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Blazor.Server.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Blazor.WebAssembly/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Blazor.WebAssembly.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Domain/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Domain.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Domain.Shared/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Domain.Shared.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.EntityFrameworkCore/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.EntityFrameworkCore.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.HttpApi/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.HttpApi.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.HttpApi.Client/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.HttpApi.Client.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.MongoDB/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.MongoDB.csproj" />
+  </Folder>
+  <Folder Name="/Test/">
+    <Project Path="test/SufiChain.SufiPlatform.SufiWorks.Application.Tests/SufiChain.SufiPlatform.SufiWorks.Application.Tests.csproj" />
+    <Project Path="test/SufiChain.SufiPlatform.SufiWorks.TestBase/SufiChain.SufiPlatform.SufiWorks.TestBase.csproj" />
+    <Project Path="test/SufiChain.SufiPlatform.SufiWorks.EntityFrameworkCore.Tests/SufiChain.SufiPlatform.SufiWorks.EntityFrameworkCore.Tests.csproj" />
+    <Project Path="test/SufiChain.SufiPlatform.SufiWorks.MongoDB.Tests/SufiChain.SufiPlatform.SufiWorks.MongoDB.Tests.csproj" />
+    <Project Path="test/SufiChain.SufiPlatform.SufiWorks.Blazor.Tests/SufiChain.SufiPlatform.SufiWorks.Blazor.Tests.csproj" />
+    <Project Path="test/SufiChain.SufiPlatform.SufiWorks.LiveChat.Application.Tests/SufiChain.SufiPlatform.SufiWorks.LiveChat.Application.Tests.csproj" />
+    <Project Path="test/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.PublicAccess.Tests/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.PublicAccess.Tests.csproj" />
+    <Project Path="../../test/works/SufiChain.SufiPlatform.SufiWorks.LiveChat.TestBase/SufiChain.SufiPlatform.SufiWorks.LiveChat.TestBase.csproj" />
+    <Project Path="../../test/works/SufiChain.SufiPlatform.SufiWorks.Tests/SufiChain.SufiPlatform.SufiWorks.Tests.csproj" />
+    <Project Path="../../test/works/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.TestBase/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.TestBase.csproj" />
+    <Project Path="test/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Application.Tests/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Application.Tests.csproj" />
+    <Project Path="../../test/works/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Domain.Tests/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Domain.Tests.csproj" />
+    <Project Path="../../test/works/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.EntityFrameworkCore.Tests/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.EntityFrameworkCore.Tests.csproj" />
+    <Project Path="../../test/works/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.MongoDB.Tests/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.MongoDB.Tests.csproj" />
+    <Project Path="../../test/works/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.HttpApi.Tests/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.HttpApi.Tests.csproj" />
+    <Project Path="../../test/works/SufiChain.SufiPlatform.SufiWorks.Ticketing.Application.Tests/SufiChain.SufiPlatform.SufiWorks.Ticketing.Application.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="common.props" />
+    <File Path="NuGet.Config" />
+    <File Path=".editorconfig" />
+    <File Path="README.md" />
+  </Folder>
+</Solution>

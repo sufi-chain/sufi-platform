@@ -18,7 +18,7 @@ public class ProductLocalizationLeftoverTests
         portal["ar"]["Menu:Portal"].ShouldBe("البوابة");
         portal["ar"]["Menu:Portal"].ShouldNotBe("پورتال");
 
-        var tickets = Load("modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.Ticketing.Domain.Shared/Localization/Ticketing");
+        var tickets = Load("modules/works/src/SufiChain.SufiPlatform.SufiWorks.Ticketing.Domain.Shared/Localization/Ticketing");
         AssertTranslated(tickets, "Ticketing:CreateTicket");
         AssertTranslated(tickets, "Ticketing:TicketNumber");
         tickets["ar"]["Ticketing:CreateTicket"].ShouldBe("إنشاء تذكرة");

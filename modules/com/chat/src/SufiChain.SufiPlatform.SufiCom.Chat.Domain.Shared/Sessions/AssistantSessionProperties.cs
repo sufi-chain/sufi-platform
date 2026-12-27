@@ -20,7 +20,7 @@ public static class AssistantSessionProperties
     public static readonly IReadOnlyList<(string Prefix, string LabelKey)> Modules = new (string, string)[]
     {
         ("SufiCMS", "Module:SufiCMS"),
-        ("SufiHelpDesk", "Module:HelpDesk"),
+        ("SufiWorks", "Module:HelpDesk"),
         ("SufiForms", "Module:Forms"),
         ("SufiCRM", "Module:CRM")
     };

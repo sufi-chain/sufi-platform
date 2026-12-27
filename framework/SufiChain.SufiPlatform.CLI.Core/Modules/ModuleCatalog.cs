@@ -92,25 +92,25 @@ internal static class ModuleCatalog
             mongoTypeSuffix: "MongoDb");
 
         yield return Feature(
-            "helpdesk",
-            "HelpDesk Suite",
+            "works",
+            "SufiWorks Suite",
             "HelpDesk core, knowledge base, ticketing, and live chat",
             ["file-manager", "ai-hooshvare", "com"],
-            FullStackBindings("SufiChain.SufiPlatform.HelpDesk", "SufiChain.SufiPlatform.HelpDesk", "HelpDesk", mongoTypeSuffix: "MongoDb")
+            FullStackBindings("SufiChain.SufiPlatform.SufiWorks", "SufiChain.SufiPlatform.SufiWorks", "HelpDesk", mongoTypeSuffix: "MongoDb")
                 .Where(binding => binding.IntegrationPoint is not ModuleIntegrationPoint.HttpApi and not ModuleIntegrationPoint.HttpApiClient)
                 .ToArray(),
-            FullStackBindings("SufiChain.SufiPlatform.HelpDesk.KnowledgeBase", "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase", "HelpDeskKnowledgeBase", mongoTypeSuffix: "MongoDb"),
-            FullStackBindings("SufiChain.SufiPlatform.HelpDesk.Ticketing", "SufiChain.SufiPlatform.HelpDesk.Ticketing", "HelpDeskTicketing", mongoTypeSuffix: "MongoDb"),
+            FullStackBindings("SufiChain.SufiPlatform.SufiWorks.KnowledgeBase", "SufiChain.SufiPlatform.SufiWorks.KnowledgeBase", "HelpDeskKnowledgeBase", mongoTypeSuffix: "MongoDb"),
+            FullStackBindings("SufiChain.SufiPlatform.SufiWorks.Ticketing", "SufiChain.SufiPlatform.SufiWorks.Ticketing", "HelpDeskTicketing", mongoTypeSuffix: "MongoDb"),
             FullStackBindings(
-                "SufiChain.SufiPlatform.HelpDesk.LiveChat",
-                "SufiChain.SufiPlatform.HelpDesk.LiveChat",
+                "SufiChain.SufiPlatform.SufiWorks.LiveChat",
+                "SufiChain.SufiPlatform.SufiWorks.LiveChat",
                 "HelpDeskLiveChat",
                 mongoTypeSuffix: "MongoDb",
-                blazorNamespace: "SufiChain.SufiPlatform.HelpDesk.LiveChat.Blazor"),
+                blazorNamespace: "SufiChain.SufiPlatform.SufiWorks.LiveChat.Blazor"),
             [
-                B(ModuleIntegrationPoint.BlazorWebApp, "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Blazor.Server", "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.HelpDeskKnowledgeBaseBlazorServerModule"),
-                B(ModuleIntegrationPoint.BlazorWebSite, "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Blazor.Public", "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.HelpDeskKnowledgeBaseBlazorPublicModule"),
-                B(ModuleIntegrationPoint.DbMigrator, "SufiChain.SufiPlatform.HelpDesk.Application", "SufiChain.SufiPlatform.HelpDesk.HelpDeskApplicationModule")
+                B(ModuleIntegrationPoint.BlazorWebApp, "SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Blazor.Server", "SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.HelpDeskKnowledgeBaseBlazorServerModule"),
+                B(ModuleIntegrationPoint.BlazorWebSite, "SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Blazor.Public", "SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.HelpDeskKnowledgeBaseBlazorPublicModule"),
+                B(ModuleIntegrationPoint.DbMigrator, "SufiChain.SufiPlatform.SufiWorks.Application", "SufiChain.SufiPlatform.SufiWorks.HelpDeskApplicationModule")
             ]);
 
         yield return Feature(

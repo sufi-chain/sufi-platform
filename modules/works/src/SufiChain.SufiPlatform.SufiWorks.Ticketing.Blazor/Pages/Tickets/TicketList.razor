@@ -1,0 +1,310 @@
+@attribute [Authorize(Policy = TicketingPermissions.Tickets.Default)]
+@inherits TicketingComponentBase
+
+@if (!HelpDeskEmbedded)
+{
+<SufiPageToolbar>
+    <AuthorizeView Policy="@TicketingPermissions.Tickets.Create">
+        <SbButton Color="SbColor.Primary" OnClick="@CreateTicketAsync">
+            <StartIcon><SbIcon Name="plus" /></StartIcon>
+            <ChildContent>@L["Ticketing:CreateTicket"]</ChildContent>
+        </SbButton>
+    </AuthorizeView>
+    <TicketBoardAiMenu ProjectId="@SelectedProjectId" />
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@RefreshAsync">
+        <StartIcon><SbIcon Name="refresh" /></StartIcon>
+        <ChildContent>@L["Refresh"]</ChildContent>
+    </SbButton>
+</SufiPageToolbar>
+}
+
+<SbStack Direction="SbStackDirection.Column" Gap="4">
+    @if (HelpDeskEmbedded)
+    {
+        <div class="hd-list-bar">
+            <SbTextField @bind-Value="_keyword"
+                         @bind-Value:after="ApplyFiltersAsync"
+                         Placeholder="@L["Ticketing:SearchTickets"]" />
+        </div>
+    }
+    else
+    {
+    <SbCard>
+        <ChildContent>
+            <SbStack Direction="SbStackDirection.Column" Gap="3" @onkeydown="HandleFilterKeyDown">
+                <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Justify="SbJustify.SpaceBetween" Wrap="true">
+                    <SbText Weight="SbFontWeight.Semibold">@L["Ticketing:Filters"]</SbText>
+                    @if (HasActiveFilters)
+                    {
+                        <SbChip Size="SbSize.Sm" Color="SbColor.Primary" Variant="SbChipVariant.Outlined">
+                            @L["Ticketing:ActiveFilters"]
+                        </SbChip>
+                    }
+                </SbStack>
+                <SbGrid Columns="12" Gap="4">
+                    <SbGridItem Span="12" SpanMd="6">
+                        <SbTextField @bind-Value="_keyword"
+                                     Label="@L["Search"]"
+                                     Placeholder="@L["Ticketing:SearchTickets"]" />
+                    </SbGridItem>
+                    <SbGridItem Span="12" SpanSm="6" SpanMd="3">
+                        <SbSimpleSelect TValue="string"
+                                        Value="@_project"
+                                        ValueChanged="@((string? value) => _project = value ?? string.Empty)"
+                                        Label="@L["Ticketing:Project"]"
+                                        Placeholder="@L["All"]">
+                            <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["All"]">@L["All"]</SbSelectOption>
+                            @if (_allowNoProject)
+                            {
+                                <SbSelectOption TValue="string" Value="@ProjectNone" Text="@L["Ticketing:NoProject"]">@L["Ticketing:NoProject"]</SbSelectOption>
+                            }
+                            @foreach (var option in _projectOptions)
+                            {
+                                <SbSelectOption TValue="string" Value="@option.Id.ToString()" Text="@option.Name">@option.Name</SbSelectOption>
+                            }
+                        </SbSimpleSelect>
+                    </SbGridItem>
+                    <SbGridItem Span="12" SpanSm="6" SpanMd="3">
+                        <SbSimpleSelect TValue="string"
+                                        Value="@_status"
+                                        ValueChanged="@((string? value) => _status = value ?? string.Empty)"
+                                        Label="@L["Ticketing:Status"]"
+                                        Placeholder="@L["All"]">
+                            <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["All"]">@L["All"]</SbSelectOption>
+                            @foreach (var status in _statusOptions)
+                            {
+                                <SbSelectOption TValue="string" Value="@status.Id.ToString()" Text="@LocalizeStoredName(status.Name)">@LocalizeStoredName(status.Name)</SbSelectOption>
+                            }
+                        </SbSimpleSelect>
+                    </SbGridItem>
+                    <SbGridItem Span="12" SpanSm="6" SpanMd="3">
+                        <SbSimpleSelect TValue="string"
+                                        Value="@_assignee"
+                                        ValueChanged="@((string? value) => _assignee = value ?? string.Empty)"
+                                        Label="@L["Ticketing:Assignee"]"
+                                        Placeholder="@L["All"]">
+                            <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["All"]">@L["All"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@AssigneeMe" Text="@L["Ticketing:AssigneeMe"]">@L["Ticketing:AssigneeMe"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@AssigneeUnassigned" Text="@L["Ticketing:Unassigned"]">@L["Ticketing:Unassigned"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@AssigneeSpecific" Text="@L["Ticketing:SpecificAgent"]">@L["Ticketing:SpecificAgent"]</SbSelectOption>
+                        </SbSimpleSelect>
+                    </SbGridItem>
+                    <SbGridItem Span="12" SpanSm="6" SpanMd="3">
+                        <SbSimpleSelect TValue="string"
+                                        Value="@_sla"
+                                        ValueChanged="@((string? value) => _sla = value ?? string.Empty)"
+                                        Label="@L["Ticketing:SlaState"]"
+                                        Placeholder="@L["All"]">
+                            <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["All"]">@L["All"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@nameof(TicketSlaStatus.OnTrack)" Text="@L["TicketSlaStatus:OnTrack"]">@L["TicketSlaStatus:OnTrack"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@nameof(TicketSlaStatus.AtRisk)" Text="@L["TicketSlaStatus:AtRisk"]">@L["TicketSlaStatus:AtRisk"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@nameof(TicketSlaStatus.Breached)" Text="@L["TicketSlaStatus:Breached"]">@L["TicketSlaStatus:Breached"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@nameof(TicketSlaStatus.Paused)" Text="@L["TicketSlaStatus:Paused"]">@L["TicketSlaStatus:Paused"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@SlaNone" Text="@L["Ticketing:SlaNone"]">@L["Ticketing:SlaNone"]</SbSelectOption>
+                        </SbSimpleSelect>
+                    </SbGridItem>
+                    @if (_assignee == AssigneeSpecific)
+                    {
+                        <SbGridItem Span="12">
+                            <SufiUserSelector UserId="@_agentId" UserIdChanged="@OnAgentChangedAsync" Label="@L["Ticketing:SpecificAgent"]" />
+                        </SbGridItem>
+                    }
+                    <SbGridItem Span="12" SpanSm="6" SpanMd="3">
+                        <SbSimpleSelect TValue="string"
+                                        Value="@_priority"
+                                        ValueChanged="@((string? value) => _priority = value ?? string.Empty)"
+                                        Label="@L["Ticketing:Priority"]"
+                                        Placeholder="@L["All"]">
+                            <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["All"]">@L["All"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@TicketPriority.Low.ToString()" Text="@L["TicketPriority:Low"]">@L["TicketPriority:Low"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@TicketPriority.Normal.ToString()" Text="@L["TicketPriority:Normal"]">@L["TicketPriority:Normal"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@TicketPriority.High.ToString()" Text="@L["TicketPriority:High"]">@L["TicketPriority:High"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@TicketPriority.Urgent.ToString()" Text="@L["TicketPriority:Urgent"]">@L["TicketPriority:Urgent"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@TicketPriority.Critical.ToString()" Text="@L["TicketPriority:Critical"]">@L["TicketPriority:Critical"]</SbSelectOption>
+                        </SbSimpleSelect>
+                    </SbGridItem>
+                </SbGrid>
+                <SbGrid Columns="12" Gap="4">
+                    <SbGridItem Span="12" SpanMd="4">
+                        <SbSimpleSelect TValue="string"
+                                        Value="@_savedFilterId"
+                                        ValueChanged="@OnSavedFilterChangedAsync"
+                                        Label="@L["Ticketing:SavedFilters"]">
+                            <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["Ticketing:SavedFilters"]">@L["Ticketing:SavedFilters"]</SbSelectOption>
+                            @foreach (var filter in _savedFilters)
+                            {
+                                <SbSelectOption TValue="string" Value="@filter.Id.ToString()" Text="@SavedFilterLabel(filter)">@SavedFilterLabel(filter)</SbSelectOption>
+                            }
+                        </SbSimpleSelect>
+                    </SbGridItem>
+                    <SbGridItem Span="12" SpanMd="4">
+                        <SbTextField @bind-Value="_filterName" Label="@L["Ticketing:FilterName"]" />
+                    </SbGridItem>
+                    <SbGridItem Span="12" SpanMd="4">
+                        <SbTextField @bind-Value="_query" Label="@L["Ticketing:SearchExpression"]" />
+                    </SbGridItem>
+                </SbGrid>
+                <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true" Align="SbAlign.Center">
+                    <SbCheckbox @bind-Value="_shareFilter" Label="@L["Ticketing:SharedFilter"]" />
+                    <SbButton Variant="SbButtonVariant.Outline" OnClick="@SaveFilterAsync">@L["Ticketing:SaveFilter"]</SbButton>
+                    @if (SelectedFilter?.IsOwner == true)
+                    {
+                        <SbButton Variant="SbButtonVariant.Ghost" Color="SbColor.Danger" OnClick="@DeleteFilterAsync">@L["Ticketing:DeleteFilter"]</SbButton>
+                    }
+                </SbStack>
+                <SbStack Direction="SbStackDirection.Row" Gap="2" Justify="SbJustify.End" Wrap="true">
+                    <SbButton Variant="SbButtonVariant.Outline"
+                              OnClick="@ClearFiltersAsync"
+                              Disabled="@(!HasActiveFilters)">
+                        @L["ClearFilters"]
+                    </SbButton>
+                    <SbButton Color="SbColor.Primary" OnClick="@ApplyFiltersAsync">
+                        <StartIcon><SbIcon Name="search" /></StartIcon>
+                        <ChildContent>@L["ApplyFilters"]</ChildContent>
+                    </SbButton>
+                </SbStack>
+            </SbStack>
+        </ChildContent>
+    </SbCard>
+    }
+
+    @if (!HelpDeskEmbedded && _selected.Count > 0)
+    {
+        <SbCard>
+            <Header><SbHeading Level="6">@L["Ticketing:BulkEdit"] (@_selected.Count)</SbHeading></Header>
+            <ChildContent>
+                <SbGrid Columns="12" Gap="4">
+                    <SbGridItem Span="12" SpanMd="3">
+                        <SbSimpleSelect TValue="string" @bind-Value="_bulkStatus" Label="@L["Ticketing:Status"]">
+                            <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["All"]">@L["All"]</SbSelectOption>
+                            @foreach (var status in _statusOptions)
+                            {
+                                <SbSelectOption TValue="string" Value="@status.Id.ToString()" Text="@LocalizeStoredName(status.Name)">@LocalizeStoredName(status.Name)</SbSelectOption>
+                            }
+                        </SbSimpleSelect>
+                    </SbGridItem>
+                    <SbGridItem Span="12" SpanMd="3">
+                        <SbSimpleSelect TValue="string" @bind-Value="_bulkPriority" Label="@L["Ticketing:Priority"]">
+                            <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["All"]">@L["All"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@TicketPriority.Low.ToString()" Text="@L["TicketPriority:Low"]">@L["TicketPriority:Low"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@TicketPriority.Normal.ToString()" Text="@L["TicketPriority:Normal"]">@L["TicketPriority:Normal"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@TicketPriority.High.ToString()" Text="@L["TicketPriority:High"]">@L["TicketPriority:High"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@TicketPriority.Urgent.ToString()" Text="@L["TicketPriority:Urgent"]">@L["TicketPriority:Urgent"]</SbSelectOption>
+                            <SbSelectOption TValue="string" Value="@TicketPriority.Critical.ToString()" Text="@L["TicketPriority:Critical"]">@L["TicketPriority:Critical"]</SbSelectOption>
+                        </SbSimpleSelect>
+                    </SbGridItem>
+                    <SbGridItem Span="12" SpanMd="3">
+                        <SufiUserSelector UserId="@_bulkAssigneeId" UserIdChanged="@OnBulkAssigneeChangedAsync" Label="@L["Ticketing:Assignee"]" />
+                    </SbGridItem>
+                    <SbGridItem Span="12" SpanMd="3">
+                        <SbTextField @bind-Value="_bulkComment" Label="@L["Ticketing:TransitionScreenComment"]" />
+                    </SbGridItem>
+                    <SbGridItem Span="12" SpanMd="6">
+                        <SbTextField @bind-Value="_bulkAddLabels" Label="@L["Ticketing:BulkLabelsAdd"]" />
+                    </SbGridItem>
+                    <SbGridItem Span="12" SpanMd="6">
+                        <SbTextField @bind-Value="_bulkRemoveLabels" Label="@L["Ticketing:BulkLabelsRemove"]" />
+                    </SbGridItem>
+                </SbGrid>
+                <SbButton Color="SbColor.Primary" OnClick="@ApplyBulkAsync">@L["Ticketing:BulkApply"]</SbButton>
+            </ChildContent>
+        </SbCard>
+    }
+
+    <SbCard>
+        <ChildContent>
+            <SbDataGrid TItem="TicketListDto"
+                        @ref="_gridRef"
+                        ItemsProvider="LoadTicketsDataAsync"
+                        Loading="@IsOperationLoading(LoadingKeys.LoadTickets)"
+                        PageIndex="@_pageIndex"
+                        PageSize="@_pageSize"
+                        TotalCount="@_totalCount"
+                        PageIndexChanged="@OnPageIndexChangedAsync"
+                        PageSizeChanged="@OnPageSizeChangedAsync"
+                        KeySelector="@(item => item.Id.ToString())"
+                        ShowFilterRow="false"
+                        ShowColumnChooser="@(!HelpDeskEmbedded)"
+                        SelectionMode="@(HelpDeskEmbedded ? SbSelectionMode.None : SbSelectionMode.MultipleRows)"
+                        SelectedItemsChanged="OnSelectedChanged">
+                <ChildContent>
+                    <SbColumn TItem="TicketListDto" Title="@L["Actions"]" MinWidth="72px" Sortable="false">
+                        <CellTemplate Context="cellContext">
+                            <SbStack Direction="SbStackDirection.Row" Gap="1">
+                                <SbTooltip Text="@L["Edit"]"><SbIconButton Size="SbSize.Sm" Color="SbColor.Primary" AriaLabel="@L["Edit"]" OnClick="@(() => OpenTicketAsync(cellContext.Item.Id))"><Icon><SbIcon Name="edit" Size="SbSize.Sm" /></Icon></SbIconButton></SbTooltip>
+                                @if (!HelpDeskEmbedded)
+                                {
+                                    <TicketBoardCardMenu TicketId="@cellContext.Item.Id" />
+                                }
+                            </SbStack>
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="TicketListDto" Field="Number" Title="@L["Ticketing:TicketNumber"]" MinWidth="140px" Sortable="true" Filterable="@(!HelpDeskEmbedded)">
+                        <CellTemplate Context="cellContext">
+                            <button type="button" class="hd-list-open" @onclick="@(() => OpenTicketAsync(cellContext.Item.Id))">@cellContext.Item.Number</button>
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="TicketListDto" Field="Subject" Title="@L["Ticketing:Subject"]" Sortable="true" Filterable="@(!HelpDeskEmbedded)">
+                        <CellTemplate Context="cellContext">
+                            <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Wrap="true">
+                                <span>@cellContext.Item.Subject</span>
+                                <TicketPaymentStateBadge PaymentState="@cellContext.Item.PaymentState" />
+                            </SbStack>
+                        </CellTemplate>
+                    </SbColumn>
+                    @if (!HelpDeskEmbedded)
+                    {
+                    <SbColumn TItem="TicketListDto" Field="ProjectName" Title="@L["Ticketing:Project"]" MinWidth="160px" Sortable="false">
+                        <CellTemplate Context="cellContext">
+                            @ProjectLabel(cellContext.Item)
+                        </CellTemplate>
+                    </SbColumn>
+                    }
+                    <SbColumn TItem="TicketListDto" Field="Status" Title="@L["Ticketing:Status"]" MinWidth="150px" Sortable="true" Filterable="@(!HelpDeskEmbedded)" FilterItems="@StatusFilterItems">
+                        <CellTemplate Context="cellContext">
+                            <SbBadge Color="@TicketWorkflowStatusLook.Color(cellContext.Item)">@LocalizeStoredName(cellContext.Item.WorkflowStatusName)</SbBadge>
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="TicketListDto" Field="Priority" Title="@L["Ticketing:Priority"]" MinWidth="130px" Sortable="true" Filterable="@(!HelpDeskEmbedded)" FilterItems="@PriorityFilterItems">
+                        <CellTemplate Context="cellContext">
+                            <SbBadge Color="@GetPriorityColor(cellContext.Item.Priority)">@GetPriorityText(cellContext.Item.Priority)</SbBadge>
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="TicketListDto" Field="AssignedAgentName" Title="@L["Ticketing:Assignee"]" MinWidth="160px" Sortable="false">
+                        <CellTemplate Context="cellContext">
+                            @if (string.IsNullOrWhiteSpace(cellContext.Item.AssignedAgentName))
+                            {
+                                @if (!HelpDeskEmbedded)
+                                {
+                                    @L["Ticketing:Unassigned"]
+                                }
+                            }
+                            else
+                            {
+                                <span class="hd-list-person">
+                                    <span class="hd-list-person__initials">@PersonInitials(cellContext.Item.AssignedAgentName)</span>
+                                    <span>@cellContext.Item.AssignedAgentName</span>
+                                </span>
+                            }
+                        </CellTemplate>
+                    </SbColumn>
+                    @if (!HelpDeskEmbedded)
+                    {
+                    <SbColumn TItem="TicketListDto" Field="SlaStatus" Title="@L["Ticketing:SlaState"]" MinWidth="140px" Sortable="false">
+                        <CellTemplate Context="cellContext">
+                            <SbBadge Color="@GetSlaColor(cellContext.Item.SlaStatus)">@GetSlaText(cellContext.Item.SlaStatus)</SbBadge>
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="TicketListDto" Field="CreationTime" Title="@L["Ticketing:CreationTime"]" MinWidth="160px" Sortable="true" Filterable="false">
+                        <CellTemplate Context="cellContext">
+                            <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">
+                                @FormatDisplayTime(cellContext.Item.CreationTime)
+                            </SbText>
+                        </CellTemplate>
+                    </SbColumn>
+                    }
+                </ChildContent>
+            </SbDataGrid>
+        </ChildContent>
+    </SbCard>
+</SbStack>

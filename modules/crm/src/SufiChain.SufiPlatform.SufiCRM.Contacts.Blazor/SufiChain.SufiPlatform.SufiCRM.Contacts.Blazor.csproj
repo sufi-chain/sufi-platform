@@ -14,7 +14,7 @@
     <ProjectReference Include="../SufiChain.SufiPlatform.SufiCRM.Contacts.Application.Contracts/SufiChain.SufiPlatform.SufiCRM.Contacts.Application.Contracts.csproj" />
     <ProjectReference Include="../SufiChain.SufiPlatform.SufiCRM.Contacts.Domain.Shared/SufiChain.SufiPlatform.SufiCRM.Contacts.Domain.Shared.csproj" />
     <ProjectReference Include="..\..\..\com\src\SufiChain.SufiPlatform.SufiCom.Blazor.Public\SufiChain.SufiPlatform.SufiCom.Blazor.Public.csproj" />
-    <ProjectReference Include="..\..\..\helpdesk\src\SufiChain.SufiPlatform.HelpDesk.Application.Contracts\SufiChain.SufiPlatform.HelpDesk.Application.Contracts.csproj" />
-    <ProjectReference Include="..\..\..\helpdesk\src\SufiChain.SufiPlatform.HelpDesk.LiveChat.Application.Contracts\SufiChain.SufiPlatform.HelpDesk.LiveChat.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\works\src\SufiChain.SufiPlatform.SufiWorks.Application.Contracts\SufiChain.SufiPlatform.SufiWorks.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\works\src\SufiChain.SufiPlatform.SufiWorks.LiveChat.Application.Contracts\SufiChain.SufiPlatform.SufiWorks.LiveChat.Application.Contracts.csproj" />
   </ItemGroup>
 </Project>

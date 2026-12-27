@@ -4,10 +4,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Mongo2Go;
 using MongoDB.Driver;
 using Shouldly;
-using SufiChain.SufiPlatform.HelpDesk;
-using SufiChain.SufiPlatform.HelpDesk.LiveChat;
-using SufiChain.SufiPlatform.HelpDesk.LiveChat.EntityFrameworkCore;
-using SufiChain.SufiPlatform.HelpDesk.LiveChat.Inboxes;
+using SufiChain.SufiPlatform.SufiWorks;
+using SufiChain.SufiPlatform.SufiWorks.LiveChat;
+using SufiChain.SufiPlatform.SufiWorks.LiveChat.EntityFrameworkCore;
+using SufiChain.SufiPlatform.SufiWorks.LiveChat.Inboxes;
 using SufiChain.SufiPlatform.SufiCom;
 using SufiChain.SufiPlatform.SufiCom.Channels;
 using SufiChain.SufiPlatform.SufiCom.Chat;
@@ -370,7 +370,7 @@ public class FormChatIntakeEfModule : AbpModule
             options.ConnectionStrings[SufiFormsDbProperties.ConnectionStringName] = "Data Source=:memory:";
             options.ConnectionStrings[SufiComChatDbProperties.ConnectionStringName] = "Data Source=:memory:";
             options.ConnectionStrings[HelpDeskLiveChatDbProperties.ConnectionStringName] = "Data Source=:memory:";
-            options.ConnectionStrings[SufiHelpDeskDbProperties.ConnectionStringName] = "Data Source=:memory:";
+            options.ConnectionStrings[SufiWorksDbProperties.ConnectionStringName] = "Data Source=:memory:";
         });
         Configure<AbpDbContextOptions>(options =>
             options.Configure(configuration => configuration.DbContextOptions.UseSqlite(_connection)));
@@ -433,7 +433,7 @@ public class FormChatIntakeMongoModule : AbpModule
             options.ConnectionStrings[SufiFormsDbProperties.ConnectionStringName] = connectionString;
             options.ConnectionStrings[ChatDbProperties.ConnectionStringName] = connectionString;
             options.ConnectionStrings[HelpDeskLiveChatDbProperties.ConnectionStringName] = connectionString;
-            options.ConnectionStrings[SufiHelpDeskDbProperties.ConnectionStringName] = connectionString;
+            options.ConnectionStrings[SufiWorksDbProperties.ConnectionStringName] = connectionString;
         });
         Configure<AbpUnitOfWorkDefaultOptions>(options =>
             options.TransactionBehavior = UnitOfWorkTransactionBehavior.Disabled);

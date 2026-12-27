@@ -1,4 +1,4 @@
-using SufiChain.SufiPlatform.HelpDesk.LiveChat.Integration;
+using SufiChain.SufiPlatform.SufiWorks.LiveChat.Integration;
 
 namespace SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public.Tests;
 

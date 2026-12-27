@@ -74,7 +74,7 @@ public partial class DynamicFormRecordsPage : SufiFormsComponentBase
     protected bool HasLiveChatSessionView { get; set; }
     protected Guid? EditingChatSessionId { get; set; }
 
-    private const string LiveChatSessionViewPermission = "SufiHelpDesk.LiveChat.Sessions.View";
+    private const string LiveChatSessionViewPermission = "SufiWorks.LiveChat.Sessions.View";
 
     protected List<FormDataJobDto> Jobs { get; set; } = [];
     protected Guid? ImportSourceFileItemId { get; set; }

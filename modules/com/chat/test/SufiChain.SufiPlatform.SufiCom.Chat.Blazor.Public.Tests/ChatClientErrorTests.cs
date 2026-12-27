@@ -8,7 +8,7 @@ public class ChatClientErrorTests
     [Fact]
     public void Business_exception_uses_the_localized_code_and_hides_the_runtime_message()
     {
-        var exception = new BusinessException("SufiChain.SufiPlatform.HelpDesk.LiveChat:SessionNotFound");
+        var exception = new BusinessException("SufiChain.SufiPlatform.SufiWorks.LiveChat:SessionNotFound");
 
         var presentation = ChatClientError.Present(exception, Localize);
 

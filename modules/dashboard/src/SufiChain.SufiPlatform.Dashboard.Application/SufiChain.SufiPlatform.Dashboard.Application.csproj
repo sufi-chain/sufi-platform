@@ -35,9 +35,9 @@
         <ProjectReference Include="../../../cms/src/SufiChain.SufiPlatform.SufiCMS.Application.Contracts/SufiChain.SufiPlatform.SufiCMS.Application.Contracts.csproj" />
         <ProjectReference Include="../../../com/src/SufiChain.SufiPlatform.SufiCom.Application.Contracts/SufiChain.SufiPlatform.SufiCom.Application.Contracts.csproj" />
         <ProjectReference Include="../../../com/chat/src/SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts/SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts.csproj" />
-        <ProjectReference Include="../../../helpdesk/src/SufiChain.SufiPlatform.HelpDesk.Ticketing.Application.Contracts/SufiChain.SufiPlatform.HelpDesk.Ticketing.Application.Contracts.csproj" />
-        <ProjectReference Include="../../../helpdesk/src/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Application.Contracts/SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Application.Contracts.csproj" />
-        <ProjectReference Include="../../../helpdesk/src/SufiChain.SufiPlatform.HelpDesk.LiveChat.Application.Contracts/SufiChain.SufiPlatform.HelpDesk.LiveChat.Application.Contracts.csproj" />
+        <ProjectReference Include="../../../works/src/SufiChain.SufiPlatform.SufiWorks.Ticketing.Application.Contracts/SufiChain.SufiPlatform.SufiWorks.Ticketing.Application.Contracts.csproj" />
+        <ProjectReference Include="../../../works/src/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Application.Contracts/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Application.Contracts.csproj" />
+        <ProjectReference Include="../../../works/src/SufiChain.SufiPlatform.SufiWorks.LiveChat.Application.Contracts/SufiChain.SufiPlatform.SufiWorks.LiveChat.Application.Contracts.csproj" />
         <ProjectReference Include="../../../forms/src/SufiChain.SufiPlatform.SufiForms.Application.Contracts/SufiChain.SufiPlatform.SufiForms.Application.Contracts.csproj" />
         <ProjectReference Include="../../../crm/src/SufiChain.SufiPlatform.SufiCRM.Contacts.Application.Contracts/SufiChain.SufiPlatform.SufiCRM.Contacts.Application.Contracts.csproj" />
         <ProjectReference Include="../../../finance/src/SufiChain.SufiPlatform.SufiFinance.Application.Contracts/SufiChain.SufiPlatform.SufiFinance.Application.Contracts.csproj" />

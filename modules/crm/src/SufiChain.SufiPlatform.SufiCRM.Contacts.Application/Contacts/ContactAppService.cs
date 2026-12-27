@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Logging;
-using SufiChain.SufiPlatform.HelpDesk.LiveChat.Inboxes;
+using SufiChain.SufiPlatform.SufiWorks.LiveChat.Inboxes;
 using SufiChain.SufiPlatform.Application.Dtos;
 using SufiChain.SufiPlatform.Application.Services;
 using SufiChain.SufiPlatform.ShortLinks;

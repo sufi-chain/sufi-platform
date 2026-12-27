@@ -486,7 +486,7 @@ public class AgentFoundationsTests
     {
         var board = PlatformHooshvareOwnership.Seeded.Single(item =>
             item.Key == PlatformHooshvareKeys.HelpDeskBoard);
-        board.Key.ShouldBe("SufiHelpDesk:Board");
+        board.Key.ShouldBe("SufiWorks:Board");
         board.SourceModule.ShouldBe("HelpDesk.Ticketing");
         board.Kind.ShouldBe(HooshvareKind.Assistant);
     }

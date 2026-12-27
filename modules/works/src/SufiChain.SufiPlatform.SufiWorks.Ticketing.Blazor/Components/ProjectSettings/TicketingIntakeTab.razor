@@ -1,0 +1,118 @@
+@inherits TicketingComponentBase
+
+@if (_settings is null)
+{
+    <SbLoadingSkeleton Preset="SbLoadingSkeletonPreset.Text" Count="3" Label="@L["Loading"]" />
+}
+else
+{
+    <SbStack Direction="SbStackDirection.Column" Gap="3">
+        <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@L["Ticketing:IntakeDescription"]</SbText>
+        <SbCheckbox @bind-Value="_settings.OuStepEnabled" Label="@L["Ticketing:IntakeOuStep"]" />
+        <SbCheckbox @bind-Value="_settings.CategoryStepEnabled" Label="@L["Ticketing:IntakeCategoryStep"]" />
+        <SbCheckbox @bind-Value="_settings.FormStepEnabled" Label="@L["Ticketing:IntakeFormStep"]" />
+
+        @if (_settings.OuStepEnabled)
+        {
+            <SbSimpleSelect TValue="string"
+                            Value="@OuModeValue"
+                            ValueChanged="@OnOuModeChanged"
+                            Label="@L["Ticketing:IntakeOuMode"]">
+                <SbSelectOption TValue="string" Value="@SubtreeMode">@L["Ticketing:IntakeOuSubtree"]</SbSelectOption>
+                <SbSelectOption TValue="string" Value="@SelectionMode">@L["Ticketing:IntakeOuSelection"]</SbSelectOption>
+            </SbSimpleSelect>
+            @if (_settings.OuMode == TicketIntakeOuMode.Subtree)
+            {
+                <SufiOrganizationUnitSelect OrganizationUnitId="@_settings.OuRootId"
+                                            OrganizationUnitIdChanged="@OnRootChanged"
+                                            Label="@L["Ticketing:IntakeOuRoot"]"
+                                            AllowClear="true" />
+            }
+            else
+            {
+                <SbHeading Level="6">@L["Ticketing:IntakeAddOu"]</SbHeading>
+                @foreach (var unit in _settings.OrganizationUnits)
+                {
+                    var unitId = unit.Id;
+                    <SbCheckbox Value="@_settings.SelectedOrganizationUnitIds.Contains(unitId)"
+                                ValueChanged="@(selected => ToggleUnit(unitId, selected))"
+                                Label="@unit.DisplayName" />
+                }
+            }
+        }
+
+        @if (_settings.CategoryStepEnabled)
+        {
+            <SbHeading Level="6">@L["Ticketing:IntakeCategories"]</SbHeading>
+            @foreach (var category in _settings.Categories)
+            {
+                <SbStack Direction="SbStackDirection.Column" Gap="2">
+                    <SbTextField @bind-Value="category.DisplayName" Label="@L["Ticketing:IntakeCategoryName"]" />
+                    <SbSimpleSelect TValue="string"
+                                    Value="@OptionalGuid(category.OrganizationUnitId)"
+                                    ValueChanged="@(value => category.OrganizationUnitId = ParseOptionalGuid(value))"
+                                    Label="@L["Ticketing:IntakeCategoryOu"]">
+                        <SbSelectOption TValue="string" Value="@string.Empty">@L["Ticketing:IntakeCategoryGlobal"]</SbSelectOption>
+                        @foreach (var unit in _settings.OrganizationUnits)
+                        {
+                            <SbSelectOption TValue="string" Value="@unit.Id.ToString("D")">@unit.DisplayName</SbSelectOption>
+                        }
+                    </SbSimpleSelect>
+                    <SbNumberField TValue="int" @bind-Value="category.SortOrder" Label="@L["Ticketing:IntakeSortOrder"]" />
+                    <SbCheckbox @bind-Value="category.IsActive" Label="@L["Ticketing:IntakeActive"]" />
+                    <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => RemoveCategory(category))">@L["Ticketing:IntakeRemove"]</SbButton>
+                </SbStack>
+            }
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@AddCategory">@L["Ticketing:IntakeAddCategory"]</SbButton>
+        }
+
+        @if (_settings.FormStepEnabled)
+        {
+            <SbHeading Level="6">@L["Ticketing:IntakeFormBindings"]</SbHeading>
+            <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Ticketing:IntakeProjectDefault"]</SbText>
+            @foreach (var binding in _settings.FormBindings)
+            {
+                <SbStack Direction="SbStackDirection.Column" Gap="2">
+                    <SbSimpleSelect TValue="string"
+                                    Value="@OptionalGuid(binding.OrganizationUnitId)"
+                                    ValueChanged="@(value => binding.OrganizationUnitId = ParseOptionalGuid(value))"
+                                    Label="@L["Ticketing:IntakeBindingOu"]">
+                        <SbSelectOption TValue="string" Value="@string.Empty">@L["Ticketing:IntakeProjectDefault"]</SbSelectOption>
+                        @foreach (var unit in _settings.OrganizationUnits)
+                        {
+                            <SbSelectOption TValue="string" Value="@unit.Id.ToString("D")">@unit.DisplayName</SbSelectOption>
+                        }
+                    </SbSimpleSelect>
+                    <SbSimpleSelect TValue="string"
+                                    Value="@OptionalGuid(binding.CategoryId)"
+                                    ValueChanged="@(value => binding.CategoryId = ParseOptionalGuid(value))"
+                                    Label="@L["Ticketing:IntakeBindingCategory"]">
+                        <SbSelectOption TValue="string" Value="@string.Empty">@L["Ticketing:IntakeProjectDefault"]</SbSelectOption>
+                        @foreach (var category in _settings.Categories)
+                        {
+                            <SbSelectOption TValue="string" Value="@category.Id.ToString("D")">@category.DisplayName</SbSelectOption>
+                        }
+                    </SbSimpleSelect>
+                    <SbSimpleSelect TValue="string"
+                                    Value="@binding.FormDefinitionId.ToString("D")"
+                                    ValueChanged="@(value => binding.FormDefinitionId = ParseRequiredGuid(value))"
+                                    Label="@L["Ticketing:IntakeForm"]">
+                        @foreach (var form in _settings.PublishedForms)
+                        {
+                            <SbSelectOption TValue="string" Value="@form.Id.ToString("D")">@form.Name</SbSelectOption>
+                        }
+                    </SbSimpleSelect>
+                    <SbNumberField TValue="int" @bind-Value="binding.SortOrder" Label="@L["Ticketing:IntakeSortOrder"]" />
+                    <SbButton Variant="SbButtonVariant.Outline" OnClick="@(() => RemoveBinding(binding))">@L["Ticketing:IntakeRemove"]</SbButton>
+                </SbStack>
+            }
+            <SbButton Variant="SbButtonVariant.Outline" OnClick="@AddBinding">@L["Ticketing:IntakeAddBinding"]</SbButton>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(_error))
+        {
+            <SbAlert Color="SbColor.Danger">@_error</SbAlert>
+        }
+        <SbButton Color="SbColor.Primary" OnClick="@SaveAsync" Loading="@IsOperationLoading(LoadingKeys.Save)">@L["Save"]</SbButton>
+    </SbStack>
+}

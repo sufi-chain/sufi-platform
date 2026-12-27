@@ -1,6 +1,6 @@
 using Shouldly;
-using SufiChain.SufiPlatform.HelpDesk.Features;
-using SufiChain.SufiPlatform.HelpDesk.LiveChat.Inboxes;
+using SufiChain.SufiPlatform.SufiWorks.Features;
+using SufiChain.SufiPlatform.SufiWorks.LiveChat.Inboxes;
 using SufiChain.SufiPlatform.SufiCom;
 using SufiChain.SufiPlatform.SufiCom.Chat.Bot;
 using SufiChain.SufiPlatform.SufiCom.Chat.Sessions;
@@ -143,7 +143,7 @@ public class FormChatIntakeModelTests
     [Fact]
     public void Interactive_intake_is_a_feature_flag_that_defaults_off()
     {
-        HelpDeskFeatures.Names.LiveChatInteractiveIntake.ShouldBe("SufiHelpDesk.LiveChat.InteractiveIntake");
+        HelpDeskFeatures.Names.LiveChatInteractiveIntake.ShouldBe("SufiWorks.LiveChat.InteractiveIntake");
         var context = new FeatureDefinitionContext();
         new HelpDeskFeatureDefinitionProvider().Define(context);
         var group = context.GetGroupOrNull(HelpDeskFeatures.GroupName);

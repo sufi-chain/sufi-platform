@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.SufiWorks.KnowledgeBase</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\..\..\test\_shared\SourceTree.cs" Link="Infrastructure\SourceTree.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Application/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Application.csproj" />
+    <ProjectReference Include="../../../../test/works/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.TestBase/SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.TestBase.csproj" />
+    <PackageReference Include="Volo.Abp.TestBase" Version="$(AbpVersion)" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNetTestSdkVersion)" />
+    <PackageReference Include="Shouldly" Version="$(ShouldlyVersion)" />
+    <PackageReference Include="NSubstitute" Version="$(NSubstituteVersion)" />
+    <PackageReference Include="xunit" Version="$(XunitVersion)" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="$(XunitRunnerVisualStudioVersion)" PrivateAssets="All" />
+  </ItemGroup>
+</Project>

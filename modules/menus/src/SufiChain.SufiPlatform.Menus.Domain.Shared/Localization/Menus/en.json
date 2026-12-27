@@ -136,7 +136,7 @@
     "DisplayOrderMustBeNumber": "Display order must be a number.",
     "ContextType:Public": "Public",
     "ContextType:SufiCMS": "CMS",
-    "ContextType:SufiHelpDesk.KnowledgeBase.Project": "Knowledge Base project",
+    "ContextType:SufiWorks.KnowledgeBase.Project": "Knowledge Base project",
     "ContextType:KnowledgeBase.Project": "Knowledge Base project",
     "DisplayNameLocalizationMode": "Display name mode",
     "MenuItemSection:Link": "Link",

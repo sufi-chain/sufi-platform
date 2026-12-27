@@ -19,7 +19,7 @@ public static class ChatClientError
     public const string HubTurnAccessRequired = "Chat:HubTurnAccessRequired";
     public const string CorrelationItemKey = "Sufi.Chat.ClientCorrelationId";
 
-    private const string LiveChatCodePrefix = "SufiChain.SufiPlatform.HelpDesk.LiveChat:";
+    private const string LiveChatCodePrefix = "SufiChain.SufiPlatform.SufiWorks.LiveChat:";
     private const string EnglishUnexpected = "Something went wrong. Please try again. Reference: {0}";
 
     public delegate bool TryLocalize(string key, object[]? arguments, out string value);

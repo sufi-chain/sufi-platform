@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.SufiWorks</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../modules/works/src/SufiChain.SufiPlatform.SufiWorks.Application/SufiChain.SufiPlatform.SufiWorks.Application.csproj" />
+    <ProjectReference Include="../../../modules/works/src/SufiChain.SufiPlatform.SufiWorks.Ticketing.Application/SufiChain.SufiPlatform.SufiWorks.Ticketing.Application.csproj" />
+    <ProjectReference Include="../../../modules/works/src/SufiChain.SufiPlatform.SufiWorks.Ticketing.Domain/SufiChain.SufiPlatform.SufiWorks.Ticketing.Domain.csproj" />
+    <ProjectReference Include="../../../modules/works/src/SufiChain.SufiPlatform.SufiWorks.Ticketing.Domain.Shared/SufiChain.SufiPlatform.SufiWorks.Ticketing.Domain.Shared.csproj" />
+    <ProjectReference Include="..\..\..\modules\ai-hooshvare\src\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.csproj" />
+    <ProjectReference Include="..\..\..\modules\ai-hooshvare\src\SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain\SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.csproj" />
+    <ProjectReference Include="..\..\..\framework\SufiChain.SufiPlatform.Data\SufiChain.SufiPlatform.Data.csproj" />
+    <PackageReference Include="Volo.Abp.TestBase" Version="$(AbpVersion)" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="Shouldly" Version="4.3.0" />
+    <PackageReference Include="NSubstitute" Version="5.3.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" PrivateAssets="All" />
+  </ItemGroup>
+</Project>

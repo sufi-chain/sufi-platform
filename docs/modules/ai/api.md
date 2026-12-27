@@ -85,13 +85,13 @@ Each row is a real method and path. Do not invent routes.
 
 | Method | Path | Auth | Body |
 |---|---|---|---|
-| `GET` | `/api/helpdesk/kb/editor-ai/articles/{articleId}/session` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
-| `POST` | `/api/helpdesk/kb/editor-ai/articles/{articleId}/session` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
-| `GET` | `/api/helpdesk/kb/editor-ai/messages` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
-| `POST` | `/api/helpdesk/kb/editor-ai/messages/send` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | JSON body |
-| `GET` | `/api/helpdesk/kb/editor-ai/projects/{projectId}/hooshvare` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
-| `POST` | `/api/helpdesk/kb/editor-ai/sessions/{sessionId}/clear` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
-| `POST` | `/api/helpdesk/kb/editor-ai/voice/transcribe` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | JSON body |
+| `GET` | `/api/works/kb/editor-ai/articles/{articleId}/session` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
+| `POST` | `/api/works/kb/editor-ai/articles/{articleId}/session` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
+| `GET` | `/api/works/kb/editor-ai/messages` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
+| `POST` | `/api/works/kb/editor-ai/messages/send` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | JSON body |
+| `GET` | `/api/works/kb/editor-ai/projects/{projectId}/hooshvare` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
+| `POST` | `/api/works/kb/editor-ai/sessions/{sessionId}/clear` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
+| `POST` | `/api/works/kb/editor-ai/voice/transcribe` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | JSON body |
 
 ## McpUserToken
 

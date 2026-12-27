@@ -73,9 +73,9 @@ public class PersonaRoleSeedTests
 
         var frontDesk = PersonaRoleCatalog.GetPermissions("staff.front-desk");
         frontDesk.ShouldContain("Chat.Inbox.Reply");
-        frontDesk.ShouldContain("SufiHelpDesk.LiveChat.Sessions.View");
-        frontDesk.ShouldContain("SufiHelpDesk.LiveChat.Handoff.TakeOver");
-        frontDesk.ShouldNotContain("SufiHelpDesk.LiveChat.Sessions.Manage");
+        frontDesk.ShouldContain("SufiWorks.LiveChat.Sessions.View");
+        frontDesk.ShouldContain("SufiWorks.LiveChat.Handoff.TakeOver");
+        frontDesk.ShouldNotContain("SufiWorks.LiveChat.Sessions.Manage");
 
         var editor = PersonaRoleCatalog.GetPermissions("staff.editor");
         editor.ShouldContain("SufiCMS.Pages.Review");
@@ -88,13 +88,13 @@ public class PersonaRoleSeedTests
         supervisor.ShouldContain("SufiFinance.Payments.Reconcile");
         supervisor.ShouldContain("SufiCMS.Pages.Publish");
         supervisor.ShouldContain("SufiForms.Forms.Publish");
-        supervisor.ShouldContain("SufiHelpDesk.KnowledgeBase.Articles.Publish");
+        supervisor.ShouldContain("SufiWorks.KnowledgeBase.Articles.Publish");
 
         foreach (var role in PersonaRoleCatalog.CoreRoleNames)
         {
             var grants = PersonaRoleCatalog.GetPermissions(role);
-            grants.ShouldNotContain("SufiHelpDesk.Projects.ViewAll");
-            grants.ShouldNotContain("SufiHelpDesk.LiveChat.Sessions.Manage");
+            grants.ShouldNotContain("SufiWorks.Projects.ViewAll");
+            grants.ShouldNotContain("SufiWorks.LiveChat.Sessions.Manage");
             grants.ShouldNotContain("SufiIdentity.Users");
             grants.ShouldNotContain("SufiIdentity.Roles");
             grants.ShouldNotContain("SufiIdentity.Settings");
@@ -114,7 +114,7 @@ public class PersonaRoleSeedTests
         {
             var grants = PersonaRoleCatalog.GetPermissions(role);
             grants.ShouldContain("Chat.Inbox.Reply");
-            grants.ShouldNotContain("SufiHelpDesk.LiveChat.Sessions.Manage");
+            grants.ShouldNotContain("SufiWorks.LiveChat.Sessions.Manage");
         }
     }
 
@@ -180,7 +180,7 @@ public class PersonaRoleSeedTests
 
         var frontDesk = sut.GrantCalls.Single(call => call.RoleName == "staff.front-desk");
         frontDesk.Permissions.ShouldContain("Chat.Inbox.Reply");
-        frontDesk.Permissions.ShouldNotContain("SufiHelpDesk.LiveChat.Sessions.Manage");
+        frontDesk.Permissions.ShouldNotContain("SufiWorks.LiveChat.Sessions.Manage");
     }
 
     [Fact]

@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 
 using Microsoft.Extensions.Logging;
 
-using SufiChain.SufiPlatform.HelpDesk.Ai;
+using SufiChain.SufiPlatform.SufiWorks.Ai;
 
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Permissions;
 

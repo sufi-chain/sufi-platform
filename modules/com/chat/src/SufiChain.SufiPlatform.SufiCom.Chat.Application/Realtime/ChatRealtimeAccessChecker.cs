@@ -119,6 +119,6 @@ public class ChatRealtimeAccessChecker : IChatRealtimeAccessChecker, ITransientD
 
         // LiveChat operator console is authorized with HelpDesk LiveChat permissions
         // (see LiveChatPermissions.Sessions.View). Chat stays free of a HelpDesk project reference.
-        return await PermissionChecker.IsGrantedAsync("SufiHelpDesk.LiveChat.Sessions.View");
+        return await PermissionChecker.IsGrantedAsync("SufiWorks.LiveChat.Sessions.View");
     }
 }

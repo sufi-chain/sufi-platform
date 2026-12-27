@@ -100,7 +100,7 @@ public class SharedHostPipelineTests
             endpoints.MapSufiErrorEndpoint();
             endpoints.Map("/boom", _ => throw new InvalidOperationException("boom"));
             endpoints.MapGet("/limited", () => Results.Text("ok"))
-                .RequireRateLimiting(SufiPublicRateLimiter.HelpDeskPublicSearch);
+                .RequireRateLimiting(SufiPublicRateLimiter.SufiWorksPublicSearch);
         });
         await app.StartAsync();
         return app;

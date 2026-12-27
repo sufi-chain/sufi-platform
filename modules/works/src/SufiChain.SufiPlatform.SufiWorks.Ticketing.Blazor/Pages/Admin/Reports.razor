@@ -1,0 +1,61 @@
+@attribute [Authorize(Policy = TicketingPermissions.Tickets.Default)]
+@inherits TicketingComponentBase
+
+<SbStack Direction="SbStackDirection.Column" Gap="4">
+    <div class="hd-time-bar">
+        <div class="hd-time-bar__field"><SbDatePicker @bind-Value="_fromOn" /></div>
+        <div class="hd-time-bar__field"><SbDatePicker @bind-Value="_toOn" /></div>
+        <SbButton Variant="SbButtonVariant.Outline" OnClick="@LoadFlowAsync">@L["Refresh"]</SbButton>
+    </div>
+
+    <div class="hd-time-cards">
+        <SbCard><ChildContent><SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Ticketing:OpenNow"]</SbText><SbHeading Level="5">@_open</SbHeading></ChildContent></SbCard>
+        <SbCard><ChildContent><SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Ticketing:ReportTotal"]</SbText><SbHeading Level="5">@_summary.Total</SbHeading></ChildContent></SbCard>
+        <SbCard><ChildContent><SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Ticketing:FinishedInRange"]</SbText><SbHeading Level="5">@_cycle.CompletedCount</SbHeading></ChildContent></SbCard>
+        <SbCard><ChildContent><SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Ticketing:CycleTime"]</SbText><SbHeading Level="5">@Hours(_cycle.AverageMinutes) / @Hours(_cycle.MedianMinutes)</SbHeading></ChildContent></SbCard>
+    </div>
+
+    <SbStack Direction="SbStackDirection.Row" Gap="2" Wrap="true">
+        @foreach (var sla in _summary.BySlaStatus)
+        {
+            <SbBadge Color="SbColor.Info">@L[$"TicketSlaStatus:{sla.Key}"]: @sla.Count</SbBadge>
+        }
+    </SbStack>
+
+    <SbCard>
+        <Header>@L["Ticketing:ReportByStatus"]</Header>
+        <ChildContent>
+            <SbChart ChartType="SbChartType.Bar" Values="@_statusValues" Labels="@_statusLabels" AriaLabel="@L["Ticketing:ReportByStatus"].Value" EmptyText="@L["NoDataAvailableInDatatable"].Value" Height="180" Width="640" />
+        </ChildContent>
+    </SbCard>
+
+    <SbCard>
+        <Header>@L["Ticketing:CumulativeFlow"]</Header>
+        <ChildContent>
+            <SbChart ChartType="SbChartType.Line" Values="@_flowValues" Labels="@_flowLabels" AriaLabel="@L["Ticketing:CumulativeFlow"].Value" EmptyText="@L["NoDataAvailableInDatatable"].Value" Height="180" Width="640" />
+        </ChildContent>
+    </SbCard>
+
+    <SbCard>
+        <Header>@L["Ticketing:SlowestTickets"]</Header>
+        <ChildContent>
+            <SbDataGrid TItem="CycleTimeItemDto"
+                        Items="@_slowest"
+                        ShowPagination="false"
+                        EmptyText="@L["NoDataAvailableInDatatable"].Value"
+                        KeySelector="@(item => item.TicketId.ToString())"
+                        ShowFilterRow="false"
+                        ShowColumnChooser="false"
+                        SelectionMode="SbSelectionMode.None">
+                <ChildContent>
+                    <SbColumn TItem="CycleTimeItemDto" Field="Number" Title="@L["Ticketing:TicketNumber"]" Sortable="false">
+                        <CellTemplate Context="cell">
+                            <button type="button" class="hd-list-open" @onclick="@(() => OpenTicket(cell.Item.TicketId))">@cell.Item.Number</button>
+                        </CellTemplate>
+                    </SbColumn>
+                    <SbColumn TItem="CycleTimeItemDto" Field="Minutes" Title="@L["Ticketing:Minutes"]" Sortable="false" />
+                </ChildContent>
+            </SbDataGrid>
+        </ChildContent>
+    </SbCard>
+</SbStack>

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.SufiWorks</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.SufiWorks.Application.Contracts/SufiChain.SufiPlatform.SufiWorks.Application.Contracts.csproj" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.SufiWorks.Application/SufiChain.SufiPlatform.SufiWorks.Application.csproj" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.SufiWorks.Ticketing.Application/SufiChain.SufiPlatform.SufiWorks.Ticketing.Application.csproj" />
+    <ProjectReference Include="../../../tags/src/SufiChain.SufiPlatform.Tags.Domain/SufiChain.SufiPlatform.Tags.Domain.csproj" />
+    <ProjectReference Include="../../src/SufiChain.SufiPlatform.SufiWorks.Ticketing.HttpApi/SufiChain.SufiPlatform.SufiWorks.Ticketing.HttpApi.csproj" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNetTestSdkVersion)" />
+    <PackageReference Include="NSubstitute" Version="$(NSubstituteVersion)" />
+    <PackageReference Include="xunit" Version="$(XunitVersion)" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="$(XunitRunnerVisualStudioVersion)" PrivateAssets="All" />
+    <PackageReference Include="Shouldly" Version="$(ShouldlyVersion)" />
+    <PackageReference Include="Volo.Abp.Ddd.Domain" Version="$(AbpVersion)" />
+  </ItemGroup>
+</Project>

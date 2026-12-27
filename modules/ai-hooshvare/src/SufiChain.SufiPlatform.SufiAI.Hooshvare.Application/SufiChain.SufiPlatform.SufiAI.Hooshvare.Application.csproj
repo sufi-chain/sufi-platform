@@ -43,10 +43,10 @@
   <ItemGroup>
     <ProjectReference Include="..\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts\SufiChain.SufiPlatform.SufiAI.Hooshvare.Application.Contracts.csproj" />
     <ProjectReference Include="..\SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain\SufiChain.SufiPlatform.SufiAI.Hooshvare.Domain.csproj" />
-    <ProjectReference Include="..\..\..\helpdesk\src\SufiChain.SufiPlatform.HelpDesk.Application.Contracts\SufiChain.SufiPlatform.HelpDesk.Application.Contracts.csproj" />
-    <ProjectReference Include="..\..\..\helpdesk\src\SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Application.Contracts\SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Application.Contracts.csproj" />
-    <ProjectReference Include="..\..\..\helpdesk\src\SufiChain.SufiPlatform.HelpDesk.Ticketing.Application.Contracts\SufiChain.SufiPlatform.HelpDesk.Ticketing.Application.Contracts.csproj" />
-    <ProjectReference Include="..\..\..\helpdesk\src\SufiChain.SufiPlatform.HelpDesk.LiveChat.Application.Contracts\SufiChain.SufiPlatform.HelpDesk.LiveChat.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\works\src\SufiChain.SufiPlatform.SufiWorks.Application.Contracts\SufiChain.SufiPlatform.SufiWorks.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\works\src\SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Application.Contracts\SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\works\src\SufiChain.SufiPlatform.SufiWorks.Ticketing.Application.Contracts\SufiChain.SufiPlatform.SufiWorks.Ticketing.Application.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\works\src\SufiChain.SufiPlatform.SufiWorks.LiveChat.Application.Contracts\SufiChain.SufiPlatform.SufiWorks.LiveChat.Application.Contracts.csproj" />
     <ProjectReference Include="..\..\..\forms\src\SufiChain.SufiPlatform.SufiForms.Application.Contracts\SufiChain.SufiPlatform.SufiForms.Application.Contracts.csproj" />
     <ProjectReference Include="..\..\..\com\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts\SufiChain.SufiPlatform.SufiCom.Chat.Application.Contracts.csproj" />
     <ProjectReference Include="..\..\..\com\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.Domain\SufiChain.SufiPlatform.SufiCom.Chat.Domain.csproj" />

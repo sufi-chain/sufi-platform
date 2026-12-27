@@ -13,9 +13,9 @@ namespace SufiChain.SufiPlatform.AspNetCore;
 /// </summary>
 public static class SufiPublicRateLimiter
 {
-    public const string HelpDeskPublicSearch = "HelpDeskPublicSearch";
+    public const string SufiWorksPublicSearch = "SufiWorksPublicSearch";
 
-    public const string HelpDeskPublicChat = "HelpDeskPublicChat";
+    public const string SufiWorksPublicChat = "SufiWorksPublicChat";
 
     public const string LicenseServerAnonymous = "LicenseServerAnonymous";
 
@@ -23,8 +23,8 @@ public static class SufiPublicRateLimiter
 
     public static readonly string[] PolicyNames =
     [
-        HelpDeskPublicSearch,
-        HelpDeskPublicChat,
+        SufiWorksPublicSearch,
+        SufiWorksPublicChat,
         LicenseServerAnonymous,
         FormsPublicSubmit
     ];

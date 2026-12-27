@@ -251,7 +251,7 @@
                                 <CellTemplate Context="cellContext">
                                     @if (ResolveChatSessionId(cellContext.Item) is Guid sessionId)
                                     {
-                                        <a href="@($"/panel/helpdesk/livechat/console?session={sessionId:D}")">@L["Forms.ChatSession"]</a>
+                                        <a href="@($"/panel/works/livechat/console?session={sessionId:D}")">@L["Forms.ChatSession"]</a>
                                     }
                                 </CellTemplate>
                             </SbColumn>
@@ -314,7 +314,7 @@
             <DynamicFormRenderer Definition="@ActiveDefinition" Values="@EditingRecordValues" />
             @if (HasLiveChatSessionView && EditingChatSessionId is Guid editSessionId && editSessionId != Guid.Empty)
             {
-                <p><a href="@($"/panel/helpdesk/livechat/console?session={editSessionId:D}")">@L["Forms.OpenChatSession"]</a></p>
+                <p><a href="@($"/panel/works/livechat/console?session={editSessionId:D}")">@L["Forms.OpenChatSession"]</a></p>
             }
         }
     </ChildContent>

@@ -111,7 +111,7 @@ public class GlobalAiLauncherTests
     {
         Assert.True(GlobalAiLauncherPolicy.RelatesToPage("/panel/cms/pages", "SufiCMS"));
         Assert.False(GlobalAiLauncherPolicy.RelatesToPage("/panel/cms/pages", "HelpDesk.Ticketing"));
-        Assert.True(GlobalAiLauncherPolicy.RelatesToPage("/panel/admin/helpdesk/projects", "HelpDesk.Ticketing"));
+        Assert.True(GlobalAiLauncherPolicy.RelatesToPage("/panel/admin/works/projects", "HelpDesk.Ticketing"));
         Assert.True(GlobalAiLauncherPolicy.RelatesToPage("/panel/finance/invoices/new", "SufiFinance.Invoicing"));
         Assert.False(GlobalAiLauncherPolicy.IsWidgetHooshvare(HooshvareKind.Agent));
         Assert.True(GlobalAiLauncherPolicy.IsWidgetHooshvare(HooshvareKind.Assistant));

@@ -15,13 +15,13 @@ namespace SufiChain.SufiPlatform.SufiCom.Inbox;
 /// </summary>
 public static class InboxTicketingNotificationPresentation
 {
-    public const string SourceName = "SufiHelpDesk.Ticketing";
+    public const string SourceName = "SufiWorks.Ticketing";
     public const string TicketingResourceName = "Ticketing";
     public const string TicketIdKey = "TicketId";
     public const string TicketNumberKey = "TicketNumber";
     public const string PortalUrlKey = "PortalUrl";
 
-    public const string AdminTicketUrlFormat = "/panel/admin/helpdesk/ticketing/tickets/{0}";
+    public const string AdminTicketUrlFormat = "/panel/admin/works/ticketing/tickets/{0}";
 
     private static readonly Regex LegacyTitleTicketNumber =
         new(@"^(?:Ticket|تیکت|تذكرة)\s+(?<number>.+?)\s*:", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);

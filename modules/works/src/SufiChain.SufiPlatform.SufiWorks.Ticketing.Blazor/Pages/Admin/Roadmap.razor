@@ -1,0 +1,46 @@
+@attribute [Authorize(Policy = TicketingPermissions.Tickets.Default)]
+@inherits TicketingComponentBase
+
+@if (HelpDeskEmbedded && !HelpDeskPlanEditors)
+{
+    <section class="hd-plan-col">
+        <h3>@L["Menu:TicketingRoadmap"]</h3>
+        @foreach (var item in _roadmap.Events.Take(6))
+        {
+            <article class="hd-plan-card">
+                <strong>@item.Name</strong>
+                <span>@(item.ReleaseDate?.ToString("yyyy-MM-dd") ?? L["Ticketing:Unscheduled"].Value)</span>
+            </article>
+        }
+    </section>
+}
+else
+{
+<SbStack Direction="SbStackDirection.Column" Gap="3">
+    <SbAlert Severity="SbAlertSeverity.Info">@L["Ticketing:RoadmapReadOnly"]</SbAlert>
+    <SbSimpleSelect TValue="string" @bind-Value="_projectId" Label="@L["Ticketing:AssignProject"]">
+        @foreach (var project in _projects)
+        {
+            <SbSelectOption TValue="string" Value="@project.Id.ToString()" Text="@project.Name">@project.Name</SbSelectOption>
+        }
+    </SbSimpleSelect>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@LoadAsync">@L["Refresh"]</SbButton>
+    <a href="@_roadmap.CalendarUrl">@L["Ticketing:OpenCalendar"]</a>
+    @foreach (var item in _roadmap.Events)
+    {
+        <SbCard>
+            <ChildContent>
+                <SbStack Direction="SbStackDirection.Column" Gap="1">
+                    <SbHeading Level="6">@item.Name</SbHeading>
+                    <SbText Variant="SbTextVariant.BodySmall">
+                        @(item.ReleaseDate?.ToString("yyyy-MM-dd") ?? L["Ticketing:Unscheduled"].Value)
+                        · @L[$"TicketVersionState:{item.State}"]
+                        · @item.TicketCount
+                    </SbText>
+                    <a href="@item.CalendarUrl">@L["Ticketing:OpenCalendar"]</a>
+        </SbStack>
+    </ChildContent>
+</SbCard>
+    }
+</SbStack>
+}

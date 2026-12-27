@@ -170,7 +170,7 @@ public partial class PermissionsModal : IdentityComponentBase
 
     /// <summary>
     /// Resolves product-family parents from dotted group names
-    /// (e.g. SufiHelpDesk.Ticketing → SufiHelpDesk when that group exists).
+    /// (e.g. SufiWorks.Ticketing → SufiWorks when that group exists).
     /// </summary>
     private static string? FindParentGroupName(string groupName, IReadOnlyDictionary<string, PermissionGroupDto> byName)
     {

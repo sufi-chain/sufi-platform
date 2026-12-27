@@ -143,7 +143,7 @@ public class AssistantLauncherFocusTests
     public void Users_page_hosts_the_assistant_and_project_settings_does_not()
     {
         var users = Read("sufi-platform/modules/identity/src/SufiChain.SufiPlatform.Identity.Blazor/Pages/UserManagement.razor");
-        var settings = Read("modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.Blazor/Pages/Projects/ProjectSettings.razor");
+        var settings = Read("modules/works/src/SufiChain.SufiPlatform.SufiWorks.Blazor/Pages/Projects/ProjectSettings.razor");
 
         Assert.Contains("ReadOnlyHooshvareDrawer", users, StringComparison.Ordinal);
         Assert.DoesNotContain("ReadOnlyHooshvareDrawer", settings, StringComparison.Ordinal);

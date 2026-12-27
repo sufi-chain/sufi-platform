@@ -66,7 +66,7 @@ public class MenuItemAppServiceLocalizationTests
             "modules",
             "helpdesk",
             "src",
-            "SufiChain.SufiPlatform.HelpDesk.KnowledgeBase.Blazor",
+            "SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Blazor",
             "Components",
             "ProjectSettings",
             "CategoryNavigationTab.razor.cs"),

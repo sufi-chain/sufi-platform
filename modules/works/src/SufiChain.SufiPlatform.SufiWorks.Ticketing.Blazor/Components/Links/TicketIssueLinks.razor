@@ -1,0 +1,91 @@
+@inherits TicketingComponentBase
+
+<SbCard Class="ticket-detail-issue-links mt-3">
+    <Header>
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Justify="SbJustify.SpaceBetween">
+            <SbHeading Level="6">@L["Ticketing:IssueLinks"]</SbHeading>
+            @if (_items.Count > 0)
+            {
+                <SbBadge Color="SbColor.Info" Value="@_items.Count" AriaLabel="@L["Ticketing:CardIssueLinks"]" />
+            }
+        </SbStack>
+    </Header>
+    <ChildContent>
+        <SbStack Direction="SbStackDirection.Column" Gap="2">
+            @if (_items.Count == 0)
+            {
+                <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Ticketing:NoIssueLinks"]</SbText>
+            }
+            else
+            {
+                @foreach (var link in _items)
+                {
+                    <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Wrap="true" Justify="SbJustify.SpaceBetween">
+                        <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Wrap="true">
+                            <SbBadge Color="SbColor.Secondary">@RelationLabel(link)</SbBadge>
+                            <a href="@TicketingConsts.BuildAdminTicketDetailUrl(link.OtherTicketId)">@link.OtherTicketNumber</a>
+                            <SbText Variant="SbTextVariant.Caption">@link.OtherTicketSubject</SbText>
+                        </SbStack>
+                        <AuthorizeView Policy="@TicketingPermissions.Tickets.Update">
+                            <SbIconButton Size="SbSize.Sm"
+                                          Variant="SbButtonVariant.Ghost"
+                                          AriaLabel="@L["Ticketing:RemoveIssueLink"]"
+                                          Title="@L["Ticketing:RemoveIssueLink"]"
+                                          OnClick="@(() => RemoveAsync(link.Id))">
+                                <Icon><SbIcon Name="trash" Size="SbSize.Sm" /></Icon>
+                            </SbIconButton>
+                        </AuthorizeView>
+                    </SbStack>
+                }
+            }
+
+            <AuthorizeView Policy="@TicketingPermissions.Tickets.Update">
+                <SbStack Direction="SbStackDirection.Column" Gap="2">
+                    <SbSimpleSelect TValue="string" @bind-Value="_selectedType" Label="@L["Ticketing:LinkType"]">
+                        <SbSelectOption TValue="string" Value="@string.Empty" Text="@L["Ticketing:LinkType"]">@L["Ticketing:LinkType"]</SbSelectOption>
+                        @foreach (var option in TypeOptions())
+                        {
+                            <SbSelectOption TValue="string" Value="@option.Value" Text="@option.Label">@option.Label</SbSelectOption>
+                        }
+                    </SbSimpleSelect>
+                    <SbTextField @bind-Value="_query" Label="@L["Ticketing:LinkSearchPlaceholder"]" />
+                    <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@SearchAsync">@L["Ticketing:BoardKeyword"]</SbButton>
+                    @if (_searched && _candidates.Count == 0)
+                    {
+                        <SbText Variant="SbTextVariant.Caption" Color="SbColor.Muted">@L["Ticketing:LinkSearchEmpty"]</SbText>
+                    }
+                    @foreach (var candidate in _candidates)
+                    {
+                        <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Justify="SbJustify.SpaceBetween">
+                            <SbText Variant="SbTextVariant.Caption">@candidate.Number — @candidate.Subject</SbText>
+                            <SbButton Size="SbSize.Sm"
+                                      Color="SbColor.Primary"
+                                      Disabled="@string.IsNullOrWhiteSpace(_selectedType)"
+                                      OnClick="@(() => AddAsync(candidate.Id))">
+                                @L["Ticketing:AddIssueLink"]
+                            </SbButton>
+                        </SbStack>
+                    }
+                </SbStack>
+            </AuthorizeView>
+
+            <AuthorizeView Policy="@TicketingPermissions.ManageIssueTypes">
+                <SbStack Direction="SbStackDirection.Column" Gap="2">
+                    <SbHeading Level="6">@L["Ticketing:CreateLinkType"]</SbHeading>
+                    <SbTextField @bind-Value="_typeKey" Label="@L["Ticketing:LinkTypeKey"]" />
+                    <SbTextField @bind-Value="_outwardName" Label="@L["Ticketing:LinkTypeOutward"]" />
+                    <SbTextField @bind-Value="_inwardName" Label="@L["Ticketing:LinkTypeInward"]" />
+                    <SbCheckbox @bind-Value="_symmetric" Label="@L["Ticketing:LinkTypeSymmetric"]" />
+                    <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" OnClick="@CreateTypeAsync">@L["Ticketing:CreateLinkType"]</SbButton>
+                    @foreach (var type in _types.Where(item => !item.IsSystem))
+                    {
+                        <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Justify="SbJustify.SpaceBetween">
+                            <SbText Variant="SbTextVariant.Caption">@type.OutwardName / @type.InwardName</SbText>
+                            <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Ghost" OnClick="@(() => DeleteTypeAsync(type.Id))">@L["Ticketing:DeleteLinkType"]</SbButton>
+                        </SbStack>
+                    }
+                </SbStack>
+            </AuthorizeView>
+        </SbStack>
+    </ChildContent>
+</SbCard>

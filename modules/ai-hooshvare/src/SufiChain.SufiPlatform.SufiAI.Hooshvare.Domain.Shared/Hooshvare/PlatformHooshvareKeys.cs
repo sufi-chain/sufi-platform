@@ -16,19 +16,19 @@ namespace SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare
 
         public const string CrmOnboarding = "SufiCRM:Onboarding";
 
-        public const string HelpDeskKbArticleEditor = "SufiHelpDesk:ArticleEditor";
+        public const string HelpDeskKbArticleEditor = "SufiWorks:ArticleEditor";
 
-        public const string HelpDeskAgentReply = "SufiHelpDesk:AgentReply";
+        public const string HelpDeskAgentReply = "SufiWorks:AgentReply";
 
-        public const string HelpDeskTicketTriage = "SufiHelpDesk:TicketTriage";
+        public const string HelpDeskTicketTriage = "SufiWorks:TicketTriage";
 
-        public const string HelpDeskBoard = "SufiHelpDesk:Board";
+        public const string HelpDeskBoard = "SufiWorks:Board";
 
-        public const string HelpDeskKbDraft = "SufiHelpDesk:KbDraft";
+        public const string HelpDeskKbDraft = "SufiWorks:KbDraft";
 
-        public const string HelpDeskVisitorSupport = "SufiHelpDesk:VisitorSupport";
+        public const string HelpDeskVisitorSupport = "SufiWorks:VisitorSupport";
 
-        public const string HelpDeskOperatorAssist = "SufiHelpDesk:OperatorAssist";
+        public const string HelpDeskOperatorAssist = "SufiWorks:OperatorAssist";
 
         public const string SufiFormsRecordAnalyst = "SufiForms:RecordAnalyst";
 

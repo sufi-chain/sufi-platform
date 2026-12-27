@@ -29,7 +29,7 @@ public interface ITicketEmailIntake
 
 public class TicketAgentReplyMail
 {
-    public const string OutboundNotConfigured = "SufiChain.SufiPlatform.HelpDesk.Ticketing:TicketEmailOutboundNotConfigured";
+    public const string OutboundNotConfigured = "SufiChain.SufiPlatform.SufiWorks.Ticketing:TicketEmailOutboundNotConfigured";
 
     public string To { get; set; } = string.Empty;
 

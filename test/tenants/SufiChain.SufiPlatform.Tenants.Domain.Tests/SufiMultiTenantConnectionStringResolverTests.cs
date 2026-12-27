@@ -22,10 +22,10 @@ public class SufiMultiTenantConnectionStringResolverTests
     private const string TenantDefault = "Host=tenant-default";
 
     [Theory]
-    [InlineData("SufiHelpDesk")]
-    [InlineData("SufiHelpDeskKnowledgeBase")]
-    [InlineData("SufiHelpDeskTicketing")]
-    [InlineData("SufiHelpDeskLiveChat")]
+    [InlineData("SufiWorks")]
+    [InlineData("SufiWorksKnowledgeBase")]
+    [InlineData("SufiWorksTicketing")]
+    [InlineData("SufiWorksLiveChat")]
     [InlineData("SufiAI")]
     [InlineData("SufiFileManager")]
     [InlineData("Default")]
@@ -59,11 +59,11 @@ public class SufiMultiTenantConnectionStringResolverTests
             tenantConnectionStrings: new ConnectionStrings
             {
                 [ConnectionStrings.DefaultConnectionStringName] = TenantDefault,
-                ["SufiHelpDeskKnowledgeBase"] = tenantKb
+                ["SufiWorksKnowledgeBase"] = tenantKb
             });
 
-        (await resolver.ResolveAsync("SufiHelpDeskKnowledgeBase")).ShouldBe(tenantKb);
-        (await resolver.ResolveAsync("SufiHelpDesk")).ShouldBe(TenantDefault);
+        (await resolver.ResolveAsync("SufiWorksKnowledgeBase")).ShouldBe(tenantKb);
+        (await resolver.ResolveAsync("SufiWorks")).ShouldBe(TenantDefault);
     }
 
     [Fact]
@@ -71,10 +71,10 @@ public class SufiMultiTenantConnectionStringResolverTests
     {
         var resolver = CreateResolver(tenantId: null, tenantConnectionStrings: null);
 
-        (await resolver.ResolveAsync("SufiHelpDeskKnowledgeBase")).ShouldBe(HostKnowledgeBase);
-        (await resolver.ResolveAsync("SufiHelpDesk")).ShouldBe(HostHelpDesk);
-        (await resolver.ResolveAsync("SufiHelpDeskTicketing")).ShouldBe(HostTicketing);
-        (await resolver.ResolveAsync("SufiHelpDeskLiveChat")).ShouldBe(HostLiveChat);
+        (await resolver.ResolveAsync("SufiWorksKnowledgeBase")).ShouldBe(HostKnowledgeBase);
+        (await resolver.ResolveAsync("SufiWorks")).ShouldBe(HostHelpDesk);
+        (await resolver.ResolveAsync("SufiWorksTicketing")).ShouldBe(HostTicketing);
+        (await resolver.ResolveAsync("SufiWorksLiveChat")).ShouldBe(HostLiveChat);
         (await resolver.ResolveAsync("SufiFileManager")).ShouldBe(HostFileManager);
         (await resolver.ResolveAsync("Default")).ShouldBe(HostDefault);
     }
@@ -94,8 +94,8 @@ public class SufiMultiTenantConnectionStringResolverTests
     }
 
     [Theory]
-    [InlineData("SufiHelpDeskKnowledgeBase", HostKnowledgeBase)]
-    [InlineData("SufiHelpDesk", HostHelpDesk)]
+    [InlineData("SufiWorksKnowledgeBase", HostKnowledgeBase)]
+    [InlineData("SufiWorks", HostHelpDesk)]
     [InlineData("Default", HostDefault)]
     [InlineData("SufiFileManager", HostFileManager)]
     [InlineData(null, HostDefault)]
@@ -117,7 +117,7 @@ public class SufiMultiTenantConnectionStringResolverTests
                 [ConnectionStrings.DefaultConnectionStringName] = TenantDefault
             });
 
-        (await resolver.ResolveAsync("SufiHelpDesk")).ShouldBe(TenantDefault);
+        (await resolver.ResolveAsync("SufiWorks")).ShouldBe(TenantDefault);
         (await resolver.ResolveAsync("SufiFileManager")).ShouldBe(TenantDefault);
     }
 
@@ -126,7 +126,7 @@ public class SufiMultiTenantConnectionStringResolverTests
     {
         var resolver = CreateResolver(Guid.NewGuid(), tenantConnectionStrings: null, tenantFound: false);
 
-        var error = await Should.ThrowAsync<Volo.Abp.BusinessException>(() => resolver.ResolveAsync("SufiHelpDesk"));
+        var error = await Should.ThrowAsync<Volo.Abp.BusinessException>(() => resolver.ResolveAsync("SufiWorks"));
         error.Code.ShouldBe(TenantsErrorCodes.TenantUnavailable);
     }
 
@@ -161,7 +161,7 @@ public class SufiMultiTenantConnectionStringResolverTests
         };
         var resolver = CreateResolver(Guid.NewGuid(), strings);
 
-        (await resolver.ResolveAsync("SufiHelpDesk")).ShouldBe(TenantDefault);
+        (await resolver.ResolveAsync("SufiWorks")).ShouldBe(TenantDefault);
         (await resolver.ResolveAsync(SufiTenantIsolation.DatabaseNameKey)).ShouldBe(TenantDefault);
     }
 
@@ -171,10 +171,10 @@ public class SufiMultiTenantConnectionStringResolverTests
         const string tenantKb = "Host=tenant-kb-only";
         var resolver = CreateResolver(
             Guid.NewGuid(),
-            tenantConnectionStrings: new ConnectionStrings { ["SufiHelpDeskKnowledgeBase"] = tenantKb });
+            tenantConnectionStrings: new ConnectionStrings { ["SufiWorksKnowledgeBase"] = tenantKb });
 
-        (await resolver.ResolveAsync("SufiHelpDeskKnowledgeBase")).ShouldBe(tenantKb);
-        (await resolver.ResolveAsync("SufiHelpDesk")).ShouldBe(HostHelpDesk);
+        (await resolver.ResolveAsync("SufiWorksKnowledgeBase")).ShouldBe(tenantKb);
+        (await resolver.ResolveAsync("SufiWorks")).ShouldBe(HostHelpDesk);
         (await resolver.ResolveAsync("Default")).ShouldBe(HostDefault);
     }
 
@@ -185,10 +185,10 @@ public class SufiMultiTenantConnectionStringResolverTests
     {
         var options = new AbpDbConnectionOptions();
         options.ConnectionStrings.Default = HostDefault;
-        options.ConnectionStrings["SufiHelpDesk"] = HostHelpDesk;
-        options.ConnectionStrings["SufiHelpDeskKnowledgeBase"] = HostKnowledgeBase;
-        options.ConnectionStrings["SufiHelpDeskTicketing"] = HostTicketing;
-        options.ConnectionStrings["SufiHelpDeskLiveChat"] = HostLiveChat;
+        options.ConnectionStrings["SufiWorks"] = HostHelpDesk;
+        options.ConnectionStrings["SufiWorksKnowledgeBase"] = HostKnowledgeBase;
+        options.ConnectionStrings["SufiWorksTicketing"] = HostTicketing;
+        options.ConnectionStrings["SufiWorksLiveChat"] = HostLiveChat;
         options.ConnectionStrings["SufiFileManager"] = HostFileManager;
 
         var monitor = Substitute.For<IOptionsMonitor<AbpDbConnectionOptions>>();

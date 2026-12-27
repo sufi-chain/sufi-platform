@@ -1,0 +1,35 @@
+@attribute [Authorize(Policy = TicketingPermissions.ManageVersions)]
+@inherits TicketingComponentBase
+
+<SbStack Direction="SbStackDirection.Column" Gap="3">
+    <SbSimpleSelect TValue="string" @bind-Value="_projectId" Label="@L["Ticketing:AssignProject"]">
+        @foreach (var project in _projects)
+        {
+            <SbSelectOption TValue="string" Value="@project.Id.ToString()" Text="@project.Name">@project.Name</SbSelectOption>
+        }
+    </SbSimpleSelect>
+    <SbButton Variant="SbButtonVariant.Outline" OnClick="@LoadAsync">@L["Refresh"]</SbButton>
+
+    <SbHeading Level="6">@L["Ticketing:Versions"]</SbHeading>
+    <SbTextField @bind-Value="_versionName" Label="@L["Ticketing:Version"]" />
+    <SbTextField @bind-Value="_releaseDate" Label="@L["Ticketing:ReleaseDate"]" />
+    <SbButton Color="SbColor.Primary" OnClick="@CreateVersionAsync">@L["Ticketing:Version"]</SbButton>
+    @foreach (var version in _versions)
+    {
+        <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Wrap="true">
+            <SbText>@version.Name</SbText>
+            <SbText Variant="SbTextVariant.Caption">@L[$"TicketVersionState:{version.State}"]</SbText>
+            <SbText Variant="SbTextVariant.Caption">@(version.ReleaseDate?.ToString("yyyy-MM-dd") ?? L["Ticketing:Unscheduled"].Value)</SbText>
+            <SbButton Size="SbSize.Sm" OnClick="@(() => ReleaseAsync(version.Id))">@L["Ticketing:Release"]</SbButton>
+            <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Ghost" OnClick="@(() => ArchiveAsync(version.Id))">@L["Ticketing:Archive"]</SbButton>
+        </SbStack>
+    }
+
+    <SbHeading Level="6">@L["Ticketing:Components"]</SbHeading>
+    <SbTextField @bind-Value="_componentName" Label="@L["Ticketing:Component"]" />
+    <SbButton OnClick="@CreateComponentAsync">@L["Ticketing:Component"]</SbButton>
+    @foreach (var component in _components)
+    {
+        <SbText>@component.Name</SbText>
+    }
+</SbStack>

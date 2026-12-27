@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.SufiWorks.LiveChat</RootNamespace>
+    <PackageId>SufiChain.SufiPlatform.SufiWorks.LiveChat.MongoDB</PackageId>
+    <Description>HelpDesk LiveChat MongoDB provider.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\framework\SufiChain.SufiPlatform.Core\SufiChain.SufiPlatform.Core.csproj" />
+    <PackageReference Include="Volo.Abp.MongoDB" Version="$(AbpVersion)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiWorks.MongoDB/SufiChain.SufiPlatform.SufiWorks.MongoDB.csproj" />
+    <ProjectReference Include="../SufiChain.SufiPlatform.SufiWorks.LiveChat.Domain/SufiChain.SufiPlatform.SufiWorks.LiveChat.Domain.csproj" />
+  </ItemGroup>
+</Project>

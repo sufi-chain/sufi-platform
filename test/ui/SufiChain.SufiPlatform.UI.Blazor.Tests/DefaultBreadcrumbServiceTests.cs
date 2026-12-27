@@ -105,10 +105,10 @@ public class DefaultBreadcrumbServiceTests
     public async Task DefaultBreadcrumbService_DetailUrl_ListCrumbIsLinked()
     {
         var menu = new ApplicationMenu("Main");
-        menu.AddItem(new ApplicationMenuItem("Tickets", "تیکت‌ها", url: "/panel/helpdesk/tickets"));
+        menu.AddItem(new ApplicationMenuItem("Tickets", "تیکت‌ها", url: "/panel/works/tickets"));
         var service = new DefaultBreadcrumbService(Menu(menu), AnonymousUser);
-        var crumbs = await service.GetBreadcrumbsForUrlAsync("/panel/helpdesk/tickets/hd-1");
-        crumbs.ShouldHaveSingleItem().Url.ShouldBe("/panel/helpdesk/tickets");
+        var crumbs = await service.GetBreadcrumbsForUrlAsync("/panel/works/tickets/hd-1");
+        crumbs.ShouldHaveSingleItem().Url.ShouldBe("/panel/works/tickets");
     }
 
     [Fact]
@@ -125,7 +125,7 @@ public class DefaultBreadcrumbServiceTests
     [Fact]
     public void TicketDetail_SetsEntityCrumbAndTitle_NumberAndSubject()
     {
-        var source = File.ReadAllText(Find("modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.Ticketing.Blazor/Pages/Tickets/TicketDetail.razor.cs"));
+        var source = File.ReadAllText(Find("modules/works/src/SufiChain.SufiPlatform.SufiWorks.Ticketing.Blazor/Pages/Tickets/TicketDetail.razor.cs"));
         source.ShouldContain("EntityBreadcrumbTracker");
         source.ShouldContain("—");
     }
@@ -141,7 +141,7 @@ public class DefaultBreadcrumbServiceTests
     [Fact]
     public void ProjectSettings_SetsEntityCrumb()
     {
-        var source = File.ReadAllText(Find("modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.Blazor/Pages/Projects/ProjectSettings.razor.cs"));
+        var source = File.ReadAllText(Find("modules/works/src/SufiChain.SufiPlatform.SufiWorks.Blazor/Pages/Projects/ProjectSettings.razor.cs"));
         source.ShouldContain("EntityBreadcrumbTracker");
         source.ShouldContain("_project?.Name");
     }

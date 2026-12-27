@@ -28,7 +28,7 @@ public class PlatformHooshvareResolverTests
 
 
 
-        var id = await resolver.TryGetRuntimeIdByKeyAsync("SufiHelpDesk:AgentReply");
+        var id = await resolver.TryGetRuntimeIdByKeyAsync("SufiWorks:AgentReply");
 
 
 
@@ -44,7 +44,7 @@ public class PlatformHooshvareResolverTests
 
     {
 
-        var definition = CreateDefinition("SufiHelpDesk:AgentReply", enabled: false);
+        var definition = CreateDefinition("SufiWorks:AgentReply", enabled: false);
 
         var resolver = CreateResolver(definition, featureEnabled: true);
 
@@ -66,7 +66,7 @@ public class PlatformHooshvareResolverTests
 
     {
 
-        var definition = CreateDefinition("SufiHelpDesk:AgentReply", enabled: true);
+        var definition = CreateDefinition("SufiWorks:AgentReply", enabled: true);
 
         var resolver = CreateResolver(definition, featureEnabled: true);
 

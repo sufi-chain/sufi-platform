@@ -16,7 +16,7 @@ namespace SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare
         /// Prefix shared by every HelpDesk and LiveChat hooshvare key. A key with this prefix and no explicit
         /// RAG source still belongs to the HelpDesk knowledge base.
         /// </summary>
-        public const string HelpDeskHooshvareKeyPrefix = "SufiHelpDesk:";
+        public const string HelpDeskHooshvareKeyPrefix = "SufiWorks:";
 
         // IReadOnlyCollection rather than IReadOnlySet: this assembly targets netstandard2.1, which has no IReadOnlySet.
         public static IReadOnlyCollection<string> StaffHooshvareKeys { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase)

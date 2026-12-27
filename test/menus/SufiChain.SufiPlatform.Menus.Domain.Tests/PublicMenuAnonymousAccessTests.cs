@@ -26,7 +26,7 @@ public class PublicMenuAnonymousAccessTests
     [InlineData("")]
     [InlineData("   ")]
     [InlineData("Main")]
-    [InlineData("SufiHelpDesk.KnowledgeBase.Project")]
+    [InlineData("SufiWorks.KnowledgeBase.Project")]
     public async Task Unknown_contexts_are_denied_until_a_policy_allows_them(string? contextType)
     {
         var access = new PublicMenuAnonymousAccess([]);
@@ -40,11 +40,11 @@ public class PublicMenuAnonymousAccessTests
         var projectId = Guid.NewGuid();
         var access = new PublicMenuAnonymousAccess(
         [
-            new StubVisibility("SufiHelpDesk.KnowledgeBase.Project", true),
-            new StubVisibility("SufiHelpDesk.KnowledgeBase.Project", false)
+            new StubVisibility("SufiWorks.KnowledgeBase.Project", true),
+            new StubVisibility("SufiWorks.KnowledgeBase.Project", false)
         ]);
 
-        (await access.AllowsAsync("SufiHelpDesk.KnowledgeBase.Project", projectId)).ShouldBeFalse();
+        (await access.AllowsAsync("SufiWorks.KnowledgeBase.Project", projectId)).ShouldBeFalse();
         (await access.AllowsAsync("Public", null)).ShouldBeTrue();
     }
 
@@ -54,11 +54,11 @@ public class PublicMenuAnonymousAccessTests
         var projectId = Guid.NewGuid();
         var access = new PublicMenuAnonymousAccess(
         [
-            new StubVisibility("SufiHelpDesk.KnowledgeBase.Project", true, projectId)
+            new StubVisibility("SufiWorks.KnowledgeBase.Project", true, projectId)
         ]);
 
-        (await access.AllowsAsync("SufiHelpDesk.KnowledgeBase.Project", projectId)).ShouldBeTrue();
-        (await access.AllowsAsync("SufiHelpDesk.KnowledgeBase.Project", Guid.NewGuid())).ShouldBeFalse();
+        (await access.AllowsAsync("SufiWorks.KnowledgeBase.Project", projectId)).ShouldBeTrue();
+        (await access.AllowsAsync("SufiWorks.KnowledgeBase.Project", Guid.NewGuid())).ShouldBeFalse();
         (await access.AllowsAsync("Main", null)).ShouldBeFalse();
     }
 
@@ -67,11 +67,11 @@ public class PublicMenuAnonymousAccessTests
     {
         var menus = new RecordingPublicMenus(
         [
-            new StubVisibility("SufiHelpDesk.KnowledgeBase.Project", false)
+            new StubVisibility("SufiWorks.KnowledgeBase.Project", false)
         ]);
 
-        var privateTree = await menus.GetTreeAsync("SufiHelpDesk.KnowledgeBase.Project", Guid.NewGuid(), "Categories");
-        var privateItem = await menus.FindItemBySlugAsync("SufiHelpDesk.KnowledgeBase.Project", Guid.NewGuid(), "Categories", "billing");
+        var privateTree = await menus.GetTreeAsync("SufiWorks.KnowledgeBase.Project", Guid.NewGuid(), "Categories");
+        var privateItem = await menus.FindItemBySlugAsync("SufiWorks.KnowledgeBase.Project", Guid.NewGuid(), "Categories", "billing");
         privateTree.ShouldBeEmpty();
         privateItem.ShouldBeNull();
         menus.TreeLoads.ShouldBe(0);
@@ -91,7 +91,7 @@ public class PublicMenuAnonymousAccessTests
     [Fact]
     public async Task Tree_by_id_returns_null_for_a_private_context_and_the_tree_for_a_public_one()
     {
-        var privateMenu = new Menu(Guid.NewGuid(), "SufiHelpDesk.KnowledgeBase.Project", Guid.NewGuid(), "Categories", "Categories");
+        var privateMenu = new Menu(Guid.NewGuid(), "SufiWorks.KnowledgeBase.Project", Guid.NewGuid(), "Categories", "Categories");
         var publicMenu = new Menu(Guid.NewGuid(), "Public", null, "Default", "Default");
         var missingId = Guid.NewGuid();
         var repository = Substitute.For<IMenuRepository>();
@@ -113,7 +113,7 @@ public class PublicMenuAnonymousAccessTests
             });
 
         var menus = new RecordingPublicMenus(
-            [new StubVisibility("SufiHelpDesk.KnowledgeBase.Project", false)],
+            [new StubVisibility("SufiWorks.KnowledgeBase.Project", false)],
             repository);
 
         (await menus.GetTreeByIdAsync(missingId)).ShouldBeNull();

@@ -147,9 +147,9 @@ public static class GlobalAiLauncherPolicy
         [
             ("/panel/admin/cms", "SufiCMS"),
             ("/panel/cms", "SufiCMS"),
-            ("/panel/admin/helpdesk", "HelpDesk"),
-            ("/panel/helpdesk", "HelpDesk"),
-            ("/panel/portal/helpdesk", "HelpDesk"),
+            ("/panel/admin/works", "HelpDesk"),
+            ("/panel/works", "HelpDesk"),
+            ("/panel/portal/works", "HelpDesk"),
             ("/panel/admin/finance", "SufiFinance"),
             ("/panel/finance", "SufiFinance"),
             ("/finance", "SufiFinance"),

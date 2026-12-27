@@ -1,4 +1,4 @@
-using SufiChain.SufiPlatform.HelpDesk.LiveChat.Inboxes;
+using SufiChain.SufiPlatform.SufiWorks.LiveChat.Inboxes;
 
 namespace SufiChain.SufiPlatform.SufiCRM.Contacts.Contacts;
 

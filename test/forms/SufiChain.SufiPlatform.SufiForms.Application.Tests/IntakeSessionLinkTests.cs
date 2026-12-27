@@ -13,8 +13,8 @@ public class IntakeSessionLinkTests
         var code = Read("modules/forms/src/SufiChain.SufiPlatform.SufiForms.Blazor/Pages/DynamicFormRecordsPage.razor.cs");
         page.ShouldContain("HasLiveChatSessionView");
         page.ShouldContain("ChatSessionId");
-        page.ShouldContain("/panel/helpdesk/livechat/console?session=");
-        code.ShouldContain("SufiHelpDesk.LiveChat.Sessions.View");
+        page.ShouldContain("/panel/works/livechat/console?session=");
+        code.ShouldContain("SufiWorks.LiveChat.Sessions.View");
     }
 
     [Fact]
@@ -22,7 +22,7 @@ public class IntakeSessionLinkTests
     {
         var page = Read("modules/forms/src/SufiChain.SufiPlatform.SufiForms.Blazor/Pages/DynamicFormRecordsPage.razor");
         var granted = page.IndexOf("HasLiveChatSessionView", System.StringComparison.Ordinal);
-        var link = page.IndexOf("/panel/helpdesk/livechat/console?session=", System.StringComparison.Ordinal);
+        var link = page.IndexOf("/panel/works/livechat/console?session=", System.StringComparison.Ordinal);
         granted.ShouldBeGreaterThanOrEqualTo(0);
         link.ShouldBeGreaterThan(granted);
     }
@@ -30,8 +30,8 @@ public class IntakeSessionLinkTests
     [Fact]
     public void OperatorConsole_ShowsFormRecordLink_WhenPermissionGranted()
     {
-        var page = Read("modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.LiveChat.Blazor/Pages/Admin/Console/OperatorConsole.razor");
-        var code = Read("modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.LiveChat.Blazor/Pages/Admin/Console/OperatorConsole.razor.cs");
+        var page = Read("modules/works/src/SufiChain.SufiPlatform.SufiWorks.LiveChat.Blazor/Pages/Admin/Console/OperatorConsole.razor");
+        var code = Read("modules/works/src/SufiChain.SufiPlatform.SufiWorks.LiveChat.Blazor/Pages/Admin/Console/OperatorConsole.razor.cs");
         page.ShouldContain("_canViewFormRecords");
         page.ShouldContain("FormRecordId");
         page.ShouldContain("/panel/forms/records?record=");
@@ -41,7 +41,7 @@ public class IntakeSessionLinkTests
     [Fact]
     public void OperatorConsole_HidesFormRecordLink_WithoutFormsPermission()
     {
-        var page = Read("modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.LiveChat.Blazor/Pages/Admin/Console/OperatorConsole.razor");
+        var page = Read("modules/works/src/SufiChain.SufiPlatform.SufiWorks.LiveChat.Blazor/Pages/Admin/Console/OperatorConsole.razor");
         var granted = page.IndexOf("_canViewFormRecords", System.StringComparison.Ordinal);
         var link = page.IndexOf("/panel/forms/records?record=", System.StringComparison.Ordinal);
         granted.ShouldBeGreaterThanOrEqualTo(0);
@@ -51,7 +51,7 @@ public class IntakeSessionLinkTests
     [Fact]
     public void Intake_WritePath_StillSetsBothFormRecordIdAndChatSessionId()
     {
-        var starter = Read("modules/helpdesk/src/SufiChain.SufiPlatform.HelpDesk.LiveChat.Application/Integration/LiveChatSessionStarter.cs");
+        var starter = Read("modules/works/src/SufiChain.SufiPlatform.SufiWorks.LiveChat.Application/Integration/LiveChatSessionStarter.cs");
         var link = Read("modules/forms/src/SufiChain.SufiPlatform.SufiForms.Application/Integration/FormChatIntakeIntegrationService.cs");
         starter.ShouldContain("SetFormRecordId");
         starter.ShouldContain("LinkChatSessionAsync");

@@ -56,7 +56,7 @@
     "Cancel": "إلغاء",
     "ContextTypeExample": "مثال: Public",
     "ContextType:SufiCMS": "إدارة المحتوى",
-    "ContextType:SufiHelpDesk.KnowledgeBase.Project": "مشروع قاعدة المعرفة",
+    "ContextType:SufiWorks.KnowledgeBase.Project": "مشروع قاعدة المعرفة",
     "Sufi.Menus:DisplayNameRequired": "عنوان {0} مطلوب.",
     "Sufi.Menus:DisplayNameLooksLikeKey": "هذه القيمة تشبه معرّفًا نظاميًا. أدخل النص الذي يراه الزوار.",
     "Sufi.Menus:DisplayNameTooLong": "بحد أقصى {0} حرفًا.",

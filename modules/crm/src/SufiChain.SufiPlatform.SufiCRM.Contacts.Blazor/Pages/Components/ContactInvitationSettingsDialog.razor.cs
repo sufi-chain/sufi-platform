@@ -2,8 +2,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
 using Microsoft.JSInterop;
-using SufiChain.SufiPlatform.HelpDesk.LiveChat.Inboxes;
-using SufiChain.SufiPlatform.HelpDesk.Projects;
+using SufiChain.SufiPlatform.SufiWorks.LiveChat.Inboxes;
+using SufiChain.SufiPlatform.SufiWorks.Projects;
 using SufiChain.SufiPlatform.Settings.Blazor.Settings;
 using SufiChain.SufiPlatform.SufiCom.Localization;
 using SufiChain.SufiPlatform.SufiCom.Templates;
@@ -310,8 +310,8 @@ public partial class ContactInvitationSettingsDialog : ContactsComponentBase, IE
 
         // Prefer the inbox editor (embed / «جاسازی» tab) when an inbox is bound.
         var path = _selectedInboxId is Guid inboxId && inboxId != Guid.Empty
-            ? $"/panel/admin/helpdesk/projects/{_selectedProjectId.Value:D}/livechat/inboxes/{inboxId:D}"
-            : $"/panel/admin/helpdesk/projects/{_selectedProjectId.Value:D}/settings";
+            ? $"/panel/admin/works/projects/{_selectedProjectId.Value:D}/livechat/inboxes/{inboxId:D}"
+            : $"/panel/admin/works/projects/{_selectedProjectId.Value:D}/settings";
         var url = NavigationManager.ToAbsoluteUri(path).ToString();
 
         await JsRuntime.InvokeVoidAsync("open", url, "_blank");

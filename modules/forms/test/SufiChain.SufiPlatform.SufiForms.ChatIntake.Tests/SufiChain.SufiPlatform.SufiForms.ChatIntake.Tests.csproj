@@ -14,10 +14,10 @@
     <ProjectReference Include="..\..\..\com\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.EntityFrameworkCore\SufiChain.SufiPlatform.SufiCom.Chat.EntityFrameworkCore.csproj" />
     <ProjectReference Include="..\..\..\com\chat\src\SufiChain.SufiPlatform.SufiCom.Chat.MongoDB\SufiChain.SufiPlatform.SufiCom.Chat.MongoDB.csproj" />
     <ProjectReference Include="..\..\..\com\chat-bot\src\SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain.Shared\SufiChain.SufiPlatform.SufiCom.Chat.Bot.Domain.Shared.csproj" />
-    <ProjectReference Include="..\..\..\helpdesk\src\SufiChain.SufiPlatform.HelpDesk.Domain.Shared\SufiChain.SufiPlatform.HelpDesk.Domain.Shared.csproj" />
-    <ProjectReference Include="..\..\..\helpdesk\src\SufiChain.SufiPlatform.HelpDesk.LiveChat.Domain\SufiChain.SufiPlatform.HelpDesk.LiveChat.Domain.csproj" />
-    <ProjectReference Include="..\..\..\helpdesk\src\SufiChain.SufiPlatform.HelpDesk.LiveChat.EntityFrameworkCore\SufiChain.SufiPlatform.HelpDesk.LiveChat.EntityFrameworkCore.csproj" />
-    <ProjectReference Include="..\..\..\helpdesk\src\SufiChain.SufiPlatform.HelpDesk.LiveChat.MongoDB\SufiChain.SufiPlatform.HelpDesk.LiveChat.MongoDB.csproj" />
+    <ProjectReference Include="..\..\..\works\src\SufiChain.SufiPlatform.SufiWorks.Domain.Shared\SufiChain.SufiPlatform.SufiWorks.Domain.Shared.csproj" />
+    <ProjectReference Include="..\..\..\works\src\SufiChain.SufiPlatform.SufiWorks.LiveChat.Domain\SufiChain.SufiPlatform.SufiWorks.LiveChat.Domain.csproj" />
+    <ProjectReference Include="..\..\..\works\src\SufiChain.SufiPlatform.SufiWorks.LiveChat.EntityFrameworkCore\SufiChain.SufiPlatform.SufiWorks.LiveChat.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="..\..\..\works\src\SufiChain.SufiPlatform.SufiWorks.LiveChat.MongoDB\SufiChain.SufiPlatform.SufiWorks.LiveChat.MongoDB.csproj" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="$(MicrosoftEntityFrameworkCoreVersion)" />
     <PackageReference Include="Mongo2Go" Version="$(Mongo2GoVersion)" />
     <PackageReference Include="Volo.Abp.Autofac" Version="$(AbpVersion)" />

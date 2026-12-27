@@ -1,0 +1,264 @@
+@inherits LiveChatComponentBase
+@inject IJSRuntime JsRuntime
+
+@*
+    Operator console dual-rail — mirrors ChatContextRail / SufiDualSidebar:
+    narrow icon rail always visible; expand panel on hover; pin keeps it open.
+*@
+
+<div class="livechat-console-rail @GetRailClass()"
+     @onmouseenter="OnMouseEnter"
+     @onmouseleave="OnMouseLeave">
+    @if (Side == LiveChatConsoleRailSide.Start)
+    {
+        <div class="livechat-console-rail__icons">
+            <nav class="livechat-console-rail__nav" aria-label="@Title">
+                @if (RailActions != null)
+                {
+                    @RailActions
+                }
+                else
+                {
+                    <SbIconButton Type="button"
+                                  Class="@($"livechat-console-rail__item {(_isExpanded || _isPinned ? "livechat-console-rail__item--active" : null)}")"
+                                  Title="@Title"
+                                  AriaLabel="@Title"
+                                  OnClick="ToggleExpandedAsync">
+                        <SbIcon Name="@ToggleIcon" Size="SbSize.Md" />
+                    </SbIconButton>
+                }
+            </nav>
+            <div class="livechat-console-rail__footer">
+                <SbIconButton Type="button"
+                              Class="@($"livechat-console-rail__item {(_isPinned ? "livechat-console-rail__item--active" : null)}")"
+                              Title="@(_isPinned ? L["LiveChat:UnpinSidebar"].Value : L["LiveChat:PinSidebar"].Value)"
+                              AriaLabel="@(_isPinned ? L["LiveChat:UnpinSidebar"].Value : L["LiveChat:PinSidebar"].Value)"
+                              OnClick="TogglePinAsync">
+                    <SbIcon Name="@(_isPinned ? "unpin" : "thumbtack")" Size="SbSize.Sm" />
+                </SbIconButton>
+            </div>
+        </div>
+        <div class="livechat-console-rail__panel @(_isExpanded || _isPinned ? "livechat-console-rail__panel--visible" : null)">
+            <div class="livechat-console-rail__panel-header">
+                <span class="livechat-console-rail__panel-title">@Title</span>
+                <SbButton Variant="SbButtonVariant.Ghost"
+                          Size="SbSize.Sm"
+                          Color="SbColor.Primary"
+                          OnClick="TogglePinAsync"
+                          title="@(_isPinned ? L["LiveChat:UnpinSidebar"].Value : L["LiveChat:PinSidebar"].Value)"
+                          AriaLabel="@(_isPinned ? L["LiveChat:UnpinSidebar"].Value : L["LiveChat:PinSidebar"].Value)">
+                    <SbIcon Name="@(_isPinned ? "unpin" : "thumbtack")" Size="SbSize.Sm" />
+                </SbButton>
+            </div>
+            <div class="livechat-console-rail__panel-body">
+                @ChildContent
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="livechat-console-rail__panel @(_isExpanded || _isPinned ? "livechat-console-rail__panel--visible" : null)">
+            <div class="livechat-console-rail__panel-header">
+                <span class="livechat-console-rail__panel-title">@Title</span>
+                <SbButton Variant="SbButtonVariant.Ghost"
+                          Size="SbSize.Sm"
+                          Color="SbColor.Primary"
+                          OnClick="TogglePinAsync"
+                          title="@(_isPinned ? L["LiveChat:UnpinSidebar"].Value : L["LiveChat:PinSidebar"].Value)"
+                          AriaLabel="@(_isPinned ? L["LiveChat:UnpinSidebar"].Value : L["LiveChat:PinSidebar"].Value)">
+                    <SbIcon Name="@(_isPinned ? "unpin" : "thumbtack")" Size="SbSize.Sm" />
+                </SbButton>
+            </div>
+            <div class="livechat-console-rail__panel-body">
+                @ChildContent
+            </div>
+        </div>
+        <div class="livechat-console-rail__icons">
+            <nav class="livechat-console-rail__nav" aria-label="@Title">
+                @if (RailActions != null)
+                {
+                    @RailActions
+                }
+                else
+                {
+                    <SbIconButton Type="button"
+                                  Class="@($"livechat-console-rail__item {(_isExpanded || _isPinned ? "livechat-console-rail__item--active" : null)}")"
+                                  Title="@Title"
+                                  AriaLabel="@Title"
+                                  OnClick="ToggleExpandedAsync">
+                        <SbIcon Name="@ToggleIcon" Size="SbSize.Md" />
+                    </SbIconButton>
+                }
+            </nav>
+            <div class="livechat-console-rail__footer">
+                <SbIconButton Type="button"
+                              Class="@($"livechat-console-rail__item {(_isPinned ? "livechat-console-rail__item--active" : null)}")"
+                              Title="@(_isPinned ? L["LiveChat:UnpinSidebar"].Value : L["LiveChat:PinSidebar"].Value)"
+                              AriaLabel="@(_isPinned ? L["LiveChat:UnpinSidebar"].Value : L["LiveChat:PinSidebar"].Value)"
+                              OnClick="TogglePinAsync">
+                    <SbIcon Name="@(_isPinned ? "unpin" : "thumbtack")" Size="SbSize.Sm" />
+                </SbIconButton>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private bool _isExpanded;
+    private bool _isPinned;
+    private bool _pinRestored;
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public RenderFragment? RailActions { get; set; }
+
+    [Parameter]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string ToggleIcon { get; set; } = "layout-sidebar-right";
+
+    [Parameter]
+    public LiveChatConsoleRailSide Side { get; set; } = LiveChatConsoleRailSide.End;
+
+    [Parameter]
+    public bool Pinned { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> PinnedChanged { get; set; }
+
+    [Parameter]
+    public bool ExpandOnHover { get; set; } = true;
+
+    [Parameter]
+    public string PinStorageKey { get; set; } = "sufi-livechat-console-rail-pinned";
+
+    [Parameter]
+    public string? Class { get; set; }
+
+    public bool IsExpanded => _isExpanded || _isPinned;
+
+    public bool IsPinned => _isPinned;
+
+    protected override void OnParametersSet()
+    {
+        _isPinned = Pinned;
+        if (_isPinned)
+        {
+            _isExpanded = true;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_pinRestored || !IsInteractive)
+        {
+            return;
+        }
+
+        try
+        {
+            var stored = await JsRuntime.InvokeAsync<string?>("localStorage.getItem", PinStorageKey);
+            _pinRestored = true;
+            if (string.IsNullOrEmpty(stored))
+            {
+                // Persist the initial default so first visit keeps the designed pin state.
+                await PersistPinAsync(_isPinned);
+                return;
+            }
+
+            if (bool.TryParse(stored, out var pinned) && pinned != _isPinned)
+            {
+                _isPinned = pinned;
+                _isExpanded = pinned;
+                await PinnedChanged.InvokeAsync(_isPinned);
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (InvalidOperationException)
+        {
+            // Prerender — retry next interactive render.
+        }
+    }
+
+    private string GetRailClass()
+    {
+        var classes = new List<string>
+        {
+            Side == LiveChatConsoleRailSide.Start
+                ? "livechat-console-rail--start"
+                : "livechat-console-rail--end"
+        };
+
+        if (!string.IsNullOrWhiteSpace(Class))
+        {
+            classes.Add(Class!);
+        }
+
+        if (_isExpanded || _isPinned)
+        {
+            classes.Add("livechat-console-rail--expanded");
+        }
+
+        if (_isPinned)
+        {
+            classes.Add("livechat-console-rail--pinned");
+        }
+
+        return string.Join(' ', classes);
+    }
+
+    private void OnMouseEnter()
+    {
+        if (ExpandOnHover && !_isPinned)
+        {
+            _isExpanded = true;
+        }
+    }
+
+    private void OnMouseLeave()
+    {
+        if (!_isPinned)
+        {
+            _isExpanded = false;
+        }
+    }
+
+    private Task ToggleExpandedAsync()
+    {
+        if (_isPinned)
+        {
+            return Task.CompletedTask;
+        }
+
+        _isExpanded = !_isExpanded;
+        return Task.CompletedTask;
+    }
+
+    private async Task TogglePinAsync()
+    {
+        _isPinned = !_isPinned;
+        _isExpanded = _isPinned;
+        await PersistPinAsync(_isPinned);
+        await PinnedChanged.InvokeAsync(_isPinned);
+    }
+
+    private async Task PersistPinAsync(bool pinned)
+    {
+        try
+        {
+            await JsRuntime.InvokeVoidAsync("localStorage.setItem", PinStorageKey, pinned.ToString());
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (InvalidOperationException)
+        {
+        }
+    }
+}

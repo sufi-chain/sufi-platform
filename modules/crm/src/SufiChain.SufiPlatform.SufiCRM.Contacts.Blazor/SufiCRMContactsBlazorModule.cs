@@ -1,4 +1,4 @@
-using SufiChain.SufiPlatform.HelpDesk.LiveChat;
+using SufiChain.SufiPlatform.SufiWorks.LiveChat;
 using SufiChain.SufiPlatform.Settings.Blazor;
 using SufiChain.SufiPlatform.Settings.Blazor.Settings;
 using SufiChain.SufiPlatform.SufiCom.Blazor.Public;

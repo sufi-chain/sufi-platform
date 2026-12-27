@@ -160,7 +160,7 @@ public class ChatTenantIsolation_Tests : ChatApplicationTestBase<SufiComChatAppl
             var link = await _conversationLinkAppService.CreateAsync(new CreateConversationLinkInput
             {
                 SessionId = session.Id,
-                LinkedEntityType = "SufiHelpDesk.Ticket",
+                LinkedEntityType = "SufiWorks.Ticket",
                 LinkedEntityId = Guid.NewGuid().ToString("D"),
                 ExtraProperties =
                 {

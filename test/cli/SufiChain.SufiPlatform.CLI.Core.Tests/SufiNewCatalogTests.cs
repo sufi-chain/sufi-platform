@@ -21,7 +21,7 @@ public class SufiNewCatalogTests
         "dashboard",
         "finance",
         "forms",
-        "helpdesk",
+        "works",
         "com"
     ];
 

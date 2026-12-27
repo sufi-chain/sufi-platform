@@ -63,7 +63,7 @@ public class FormChatIntakeIntegrationService : SufiApplicationService, IFormCha
         var record = await _records.CreateAsync(definition.Key, new CreateUpdateFormRecordDto
         {
             Values = values,
-            SourceModule = "SufiHelpDesk.LiveChat",
+            SourceModule = "SufiWorks.LiveChat",
             ChatSessionId = chatSessionId
         });
 

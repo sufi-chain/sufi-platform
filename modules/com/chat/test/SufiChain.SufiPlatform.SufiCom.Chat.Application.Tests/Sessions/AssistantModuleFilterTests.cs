@@ -20,10 +20,10 @@ public class AssistantModuleFilterTests
     {
         var extra = new ExtraPropertyDictionary
         {
-            [AssistantSessionProperties.HooshvareKey] = "SufiHelpDesk:KbDraft"
+            [AssistantSessionProperties.HooshvareKey] = "SufiWorks:KbDraft"
         };
 
-        AssistantSessionProperties.MatchesModule(extra, "About us", "SufiHelpDesk").ShouldBeTrue();
+        AssistantSessionProperties.MatchesModule(extra, "About us", "SufiWorks").ShouldBeTrue();
         AssistantSessionProperties.MatchesModule(extra, "About us", "SufiCRM").ShouldBeFalse();
     }
 

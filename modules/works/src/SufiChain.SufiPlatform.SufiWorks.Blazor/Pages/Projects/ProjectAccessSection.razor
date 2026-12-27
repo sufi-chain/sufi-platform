@@ -1,0 +1,71 @@
+@inherits HelpDeskComponentBase
+
+<SbStack Direction="SbStackDirection.Column" Gap="3">
+    <SbText Color="SbColor.Muted">@L["HelpDesk:ProjectAccessHelp"]</SbText>
+    @if (IsOperationLoading(LoadingKeys.Load) && _grants.Count == 0)
+    {
+        <SbLoadingSkeleton Preset="SbLoadingSkeletonPreset.Table" Count="2" Label="@L["Loading"]" />
+    }
+    else if (_grants.Count == 0)
+    {
+        <SbEmptyState Title="@L["HelpDesk:AccessEmpty"]" />
+    }
+    else
+    {
+        <SbStack Direction="SbStackDirection.Column" Gap="2">
+            @foreach (var grant in _grants)
+            {
+                <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center" Justify="SbJustify.SpaceBetween">
+                    <SbStack Direction="SbStackDirection.Row" Gap="2" Align="SbAlign.Center">
+                        <SbBadge Color="SbColor.Info">@PrincipalKindLabel(grant.PrincipalKind)</SbBadge>
+                        @if (grant.PrincipalMissing)
+                        {
+                            <SbText title="@ShortPrincipalId(grant.PrincipalId)">@MissingPrincipalLabel(grant.PrincipalKind)</SbText>
+                        }
+                        else
+                        {
+                            <SbText>@grant.PrincipalDisplayName</SbText>
+                        }
+                    </SbStack>
+                    @if (CanEdit)
+                    {
+                        <SbButton Size="SbSize.Sm" Variant="SbButtonVariant.Outline" Color="SbColor.Danger" OnClick="@(() => RevokeAsync(grant.Id))" Disabled="@IsOperationLoading(LoadingKeys.Save)">
+                            @L["HelpDesk:AccessRemove"]
+                        </SbButton>
+                    }
+                </SbStack>
+            }
+        </SbStack>
+    }
+    @if (CanEdit)
+    {
+        <div class="hd-access-add">
+            <div class="hd-access-add__kind">
+                <SbSimpleSelect TValue="string" Value="@_principalKind" ValueChanged="@OnKindChanged" Label="@L["HelpDesk:AccessPrincipalKind"]">
+                    <SbSelectOption TValue="string" Value="@UserKind">@L["HelpDesk:AccessPrincipalKind.User"]</SbSelectOption>
+                    <SbSelectOption TValue="string" Value="@RoleKind">@L["HelpDesk:AccessPrincipalKind.Role"]</SbSelectOption>
+                    <SbSelectOption TValue="string" Value="@OrganizationUnitKind">@L["HelpDesk:AccessPrincipalKind.OrganizationUnit"]</SbSelectOption>
+                </SbSimpleSelect>
+            </div>
+            <div class="hd-access-add__principal">
+                @if (_principalKind == RoleKind)
+                {
+                    <SufiRoleSelect @bind-RoleId="_roleId" Label="@L["HelpDesk:AccessPrincipalKind.Role"]" />
+                }
+                else if (_principalKind == OrganizationUnitKind)
+                {
+                    <SufiOrganizationUnitSelect @bind-OrganizationUnitId="_organizationUnitId" Label="@L["HelpDesk:AccessPrincipalKind.OrganizationUnit"]" />
+                }
+                else
+                {
+                    <SufiUserSelect @bind-UserId="_userId" Label="@L["HelpDesk:AccessPrincipalKind.User"]" />
+                }
+            </div>
+            <div class="hd-access-add__action">
+                <SbButton Variant="SbButtonVariant.Outline" OnClick="@GrantAsync" Disabled="@(!SelectedPrincipalId.HasValue || IsOperationLoading(LoadingKeys.Save))" Loading="@IsOperationLoading(LoadingKeys.Save)">
+                    @L["HelpDesk:AccessAdd"]
+                </SbButton>
+            </div>
+        </div>
+    }
+</SbStack>

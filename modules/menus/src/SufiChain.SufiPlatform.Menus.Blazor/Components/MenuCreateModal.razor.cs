@@ -100,7 +100,7 @@ public partial class MenuCreateModal : MenusComponentBase
 
     private static List<string> ContextTypeOptions()
     {
-        var types = new List<string> { "Public", "SufiCMS", "SufiHelpDesk.KnowledgeBase.Project" };
+        var types = new List<string> { "Public", "SufiCMS", "SufiWorks.KnowledgeBase.Project" };
         foreach (var registered in MenuLocalizationRegistry.GetContextTypes())
         {
             if (!types.Any(type => string.Equals(type, registered, StringComparison.OrdinalIgnoreCase)))

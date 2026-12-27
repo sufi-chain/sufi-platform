@@ -66,7 +66,7 @@ Examples:
 ### Interpretation examples
 
 - "Create a CMS module" -> use the CMS module already in `modules/cms`, not a new fork
-- "Add HelpDesk to the platform" -> use the HelpDesk module already in `modules/helpdesk`
+- "Add HelpDesk to the platform" -> use the HelpDesk module already in `modules/works`
 - "Add ERP workflows / HR payroll" -> Phase 5–6 roadmap capabilities; check [Roadmap](roadmap.md) before building a one-off
 - "Generate an ecommerce product" -> vertical product or host on the open-source base; Commerce is still planned
 - "Build a complete hospital system" -> vertical product
