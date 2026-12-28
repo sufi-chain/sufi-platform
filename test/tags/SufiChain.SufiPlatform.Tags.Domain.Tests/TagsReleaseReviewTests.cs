@@ -57,7 +57,7 @@ public class TagsReleaseReviewTests
     }
 
     [Fact]
-    public void Unique_indexes_match_ef_mongo_and_host_initial()
+    public void Unique_indexes_match_ef_mongo_and_host_snapshot()
     {
         var ef = File.ReadAllText(Find(
             "SufiChain.SufiPlatform.Tags.EntityFrameworkCore/EntityFrameworkCore/TagsDbContextModelCreatingExtensions.cs"));
@@ -69,9 +69,10 @@ public class TagsReleaseReviewTests
         mongo.ShouldContain("IX_TagLink_TenantId_EntityType_EntityId_TagId");
         mongo.ShouldContain("Unique = true");
 
-        var initial = File.ReadAllText(FindHost("Migrations/Tags/20261221222307_InitialTags.cs"));
-        initial.ShouldContain("IX_SufiTags.TagLinks_TenantId_EntityType_EntityId_TagId");
-        initial.ShouldNotContain("filter: \"[TenantId] IS NOT NULL\"");
+        var snapshot = File.ReadAllText(FindHost("Migrations/Tags/TagsDbContextModelSnapshot.cs"));
+        snapshot.ShouldContain("\"TenantId\", \"EntityType\", \"EntityId\", \"TagId\"");
+        snapshot.ShouldContain(".IsUnique()");
+        snapshot.ShouldNotContain("HasFilter(\"[TenantId] IS NOT NULL\"");
     }
 
     private static string Find(string relativePath)

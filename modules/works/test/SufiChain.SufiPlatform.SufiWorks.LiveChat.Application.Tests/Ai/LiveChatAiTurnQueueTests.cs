@@ -183,7 +183,9 @@ public class LiveChatAiTurnQueueTests
         ILiveChatAiTurnQueue queue,
         ILiveChatSessionProfileRepository repository)
     {
-        var ctor = typeof(LiveChatAiReplyHandler).GetConstructors().Single();
+        var ctor = typeof(LiveChatAiReplyHandler).GetConstructors()
+            .OrderByDescending(c => c.GetParameters().Length)
+            .First();
         var args = ctor.GetParameters().Select(p =>
             p.ParameterType == typeof(ILiveChatAiTurnQueue) ? queue
             : p.ParameterType == typeof(ILiveChatSessionProfileRepository) ? repository

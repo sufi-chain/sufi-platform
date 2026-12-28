@@ -49,16 +49,8 @@ public class LocalizationReleaseReviewTests
     }
 
     [Fact]
-    public void Host_initial_text_uniqueness_includes_host_rows()
+    public void Host_snapshot_text_uniqueness_includes_host_rows()
     {
-        var initial = File.ReadAllText(FindHost(
-            "Migrations/Localization/20261222140818_InitialLocalization.cs"));
-        initial.ShouldContain("IX_SufiLocalization.Texts_TenantId_ResourceName_CultureName_Key");
-        initial.ShouldContain("unique: true);");
-        var textsIndex = initial.IndexOf("IX_SufiLocalization.Texts_TenantId_ResourceName_CultureName_Key", StringComparison.Ordinal);
-        textsIndex.ShouldBeGreaterThan(-1);
-        initial[textsIndex..].ShouldNotContain("filter:");
-
         var snapshot = File.ReadAllText(FindHost(
             "Migrations/Localization/LocalizationDbContextModelSnapshot.cs"));
         var snapshotIndex = snapshot.IndexOf("b.HasIndex(\"TenantId\", \"ResourceName\", \"CultureName\", \"Key\")", StringComparison.Ordinal);

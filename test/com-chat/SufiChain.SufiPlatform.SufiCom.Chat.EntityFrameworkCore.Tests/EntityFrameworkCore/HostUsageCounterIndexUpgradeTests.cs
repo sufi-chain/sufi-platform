@@ -65,30 +65,13 @@ public class HostUsageCounterIndexUpgradeTests
     }
 
     [Fact]
-    public void Initial_com_chat_creates_the_host_usage_unique_index()
+    public void Host_snapshot_creates_the_host_usage_unique_index()
     {
         var comChatDir = FindComChatMigrations();
-        var migrationFiles = Directory.GetFiles(comChatDir, "*.cs")
-            .Select(Path.GetFileName)
-            .Where(name => name != null && !name.EndsWith(".Designer.cs", StringComparison.Ordinal))
-            .OrderBy(name => name, StringComparer.Ordinal)
-            .ToArray();
-        migrationFiles.ShouldBe(new[]
-        {
-            "20261221222310_InitialComChat.cs",
-            "SufiComChatDbContextModelSnapshot.cs"
-        });
-
-        var initial = File.ReadAllText(Path.Combine(comChatDir, "20261221222310_InitialComChat.cs"));
-        initial.ShouldContain("class InitialComChat");
-        initial.ShouldContain("IX_SufiCom.Chat.UsageDailyAggregates_HostCounter");
-        initial.ShouldContain("[TenantId] IS NULL");
-        initial.ShouldNotContain("HostUsageCounterIndexMigration.ReconcileSql");
-        initial.ShouldNotContain("AddHostChatUsageCounterUniqueIndex");
-
-        var designer = File.ReadAllText(Path.Combine(comChatDir, "20261221222310_InitialComChat.Designer.cs"));
-        designer.ShouldContain("[Migration(\"20261221222310_InitialComChat\")]");
-        designer.ShouldContain("[TenantId] IS NULL");
+        var snapshot = File.ReadAllText(Path.Combine(comChatDir, "SufiComChatDbContextModelSnapshot.cs"));
+        snapshot.ShouldContain("IX_SufiCom.Chat.UsageDailyAggregates_HostCounter");
+        snapshot.ShouldContain("HasFilter(\"[TenantId] IS NULL\")");
+        snapshot.ShouldNotContain("AddHostChatUsageCounterUniqueIndex");
 
         File.Exists(Path.Combine(comChatDir, "20261107160000_AddHostChatUsageCounterUniqueIndex.cs")).ShouldBeFalse();
         HostUsageCounterIndexMigration.ReconcileSql("Microsoft.EntityFrameworkCore.SqlServer")

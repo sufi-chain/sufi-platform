@@ -64,7 +64,7 @@ public class MenuItemAppServiceLocalizationTests
     {
         var source = File.ReadAllText(FindRepoFile(Path.Combine(
             "modules",
-            "helpdesk",
+            "works",
             "src",
             "SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.Blazor",
             "Components",

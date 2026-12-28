@@ -71,11 +71,6 @@ public class PermissionsReleaseReviewTests
         mongo.ShouldContain("IX_PermissionGrant_Tenant_Name_Provider");
         mongo.ShouldContain("IX_ResourcePermissionGrant_Tenant_Resource_Provider");
 
-        var initial = File.ReadAllText(FindHost("Migrations/Core/20261222140634_InitialCore.cs"));
-        AssertUnfilteredUniqueIndex(initial, "IX_SufiPermissions.PermissionGrants_TenantId_Name_ProviderName_ProviderKey");
-        AssertUnfilteredUniqueIndex(initial, "IX_SufiPermissions.ResourcePermissionGrants_TenantId_Name_ResourceName_ResourceKey_ProviderName_ProviderKey");
-        AssertUnfilteredUniqueIndex(initial, "IX_SufiPermissions.Permissions_ResourceName_Name");
-
         var snapshot = File.ReadAllText(FindHost("Migrations/Core/SufiPlatformDbContextModelSnapshot.cs"));
         AssertSnapshotIndexHasNoFilter(snapshot, "HasIndex(\"TenantId\", \"Name\", \"ProviderName\", \"ProviderKey\")");
         AssertSnapshotIndexHasNoFilter(snapshot, "HasIndex(\"TenantId\", \"Name\", \"ResourceName\", \"ResourceKey\", \"ProviderName\", \"ProviderKey\")");

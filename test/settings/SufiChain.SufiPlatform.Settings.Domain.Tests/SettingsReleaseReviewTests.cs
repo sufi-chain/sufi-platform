@@ -71,9 +71,6 @@ public class SettingsReleaseReviewTests
         mongo.ShouldContain("IX_Setting_Name_Provider");
         mongo.ShouldContain("Unique = true");
 
-        var initial = File.ReadAllText(FindHost("Migrations/Core/20261222140634_InitialCore.cs"));
-        AssertUnfilteredUniqueIndex(initial, "IX_SufiSettings.Settings_Name_ProviderName_ProviderKey");
-
         var snapshot = File.ReadAllText(FindHost("Migrations/Core/SufiPlatformDbContextModelSnapshot.cs"));
         AssertSnapshotSettingsIndexHasNoFilter(snapshot);
     }

@@ -54,8 +54,8 @@ public class ChatAgentTurnHostTests
     public void The_turn_handler_returns_before_it_claims_the_event()
     {
         var handler = File.ReadAllText(FindHandler());
-        var gate = handler.IndexOf("if (!HandlesAgentTurns)", StringComparison.Ordinal);
-        var enqueue = handler.IndexOf("TurnQueue", gate, StringComparison.Ordinal);
+        var gate = handler.IndexOf("!HandlesAgentTurns", StringComparison.Ordinal);
+        var enqueue = handler.IndexOf("TurnQueue.Enqueue", gate, StringComparison.Ordinal);
         gate.ShouldBeGreaterThan(0);
         enqueue.ShouldBeGreaterThan(gate);
     }

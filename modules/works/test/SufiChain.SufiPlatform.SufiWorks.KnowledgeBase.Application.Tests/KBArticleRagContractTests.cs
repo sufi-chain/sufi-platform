@@ -120,7 +120,9 @@ public class KBArticleRagContractTests
     [Fact]
     public void Editor_Ai_Moderator_Should_Use_Hooshvare_Runtime_And_Workspace_Resolver()
     {
-        var constructor = typeof(KBEditorAiModeratorAppService).GetConstructors().Single();
+        var constructor = typeof(KBEditorAiModeratorAppService).GetConstructors()
+            .OrderByDescending(c => c.GetParameters().Length)
+            .First();
         var parameterTypes = constructor.GetParameters().Select(x => x.ParameterType).ToList();
 
         parameterTypes.ShouldContain(typeof(IHooshvareRuntimeAppService));

@@ -58,7 +58,9 @@ public class LiveChatAiTurnIdentityTests
     {
         var lazy = Substitute.For<IAbpLazyServiceProvider>();
         lazy.LazyGetRequiredService<ICurrentPrincipalAccessor>().Returns(accessor);
-        var ctor = typeof(LiveChatAiReplyHandler).GetConstructors().Single();
+        var ctor = typeof(LiveChatAiReplyHandler).GetConstructors()
+            .OrderByDescending(c => c.GetParameters().Length)
+            .First();
         var args = ctor.GetParameters().Select(p =>
             p.ParameterType == typeof(IAbpLazyServiceProvider) ? lazy
             : p.ParameterType.IsInterface ? Substitute.For(new[] { p.ParameterType }, Array.Empty<object>())

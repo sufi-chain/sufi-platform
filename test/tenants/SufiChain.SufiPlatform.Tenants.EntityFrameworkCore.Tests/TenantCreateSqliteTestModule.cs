@@ -1,13 +1,17 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using SufiChain.SufiPlatform.Caching;
 using SufiChain.SufiPlatform.Identity.EntityFrameworkCore;
+using SufiChain.SufiPlatform.Permissions;
+using SufiChain.SufiPlatform.Permissions.EntityFrameworkCore;
 using SufiChain.SufiPlatform.Tenants.Data;
 using SufiChain.SufiPlatform.Tenants.EntityFrameworkCore;
 using Volo.Abp;
 using Volo.Abp.Autofac;
 using Volo.Abp.Data;
+using Volo.Abp.DistributedLocking;
 using Volo.Abp.EntityFrameworkCore;
 using Volo.Abp.EntityFrameworkCore.Sqlite;
 using Volo.Abp.Modularity;
@@ -20,7 +24,8 @@ namespace SufiChain.SufiPlatform.Tenants;
     typeof(AbpEntityFrameworkCoreSqliteModule),
     typeof(SufiTenantsApplicationModule),
     typeof(SufiTenantsEntityFrameworkCoreModule),
-    typeof(SufiIdentityEntityFrameworkCoreModule))]
+    typeof(SufiIdentityEntityFrameworkCoreModule),
+    typeof(SufiPermissionsEntityFrameworkCoreModule))]
 public class TenantCreateSqliteTestModule : AbpModule
 {
     // Shared-cache memory database. One open connection keeps it alive for every context.
@@ -37,6 +42,16 @@ public class TenantCreateSqliteTestModule : AbpModule
         {
             options.ConnectionStrings.Default = ConnectionString;
             options.ConnectionStrings[SufiTenantsDbProperties.ConnectionStringName] = ConnectionString;
+            options.ConnectionStrings[SufiPermissionsDbProperties.ConnectionStringName] = ConnectionString;
+        });
+
+        context.Services.AddDistributedMemoryCache();
+        context.Services.Replace(ServiceDescriptor.Singleton<IAbpDistributedLock, TenantCreateTestDistributedLock>());
+
+        Configure<PermissionsOptions>(options =>
+        {
+            options.SaveStaticPermissionsToDatabase = false;
+            options.IsDynamicPermissionStoreEnabled = false;
         });
         Configure<AbpDbContextOptions>(options =>
             options.Configure(configuration => configuration.DbContextOptions.UseSqlite(ConnectionString)));
@@ -61,5 +76,19 @@ public class TenantCreateSqliteTestModule : AbpModule
     public override void OnApplicationShutdown(ApplicationShutdownContext context)
     {
         _keepAlive.Dispose();
+    }
+
+    private sealed class TenantCreateTestDistributedLock : IAbpDistributedLock
+    {
+        public Task<IAbpDistributedLockHandle?> TryAcquireAsync(
+            string name,
+            TimeSpan timeout = default,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult<IAbpDistributedLockHandle?>(new TenantCreateTestDistributedLockHandle());
+    }
+
+    private sealed class TenantCreateTestDistributedLockHandle : IAbpDistributedLockHandle
+    {
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
 }

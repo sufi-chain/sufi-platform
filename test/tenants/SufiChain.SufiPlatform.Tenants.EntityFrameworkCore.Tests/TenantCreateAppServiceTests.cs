@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 using Shouldly;
 using SufiChain.SufiPlatform.Identity;
 using SufiChain.SufiPlatform.Identity.EntityFrameworkCore;
+using SufiChain.SufiPlatform.Permissions.EntityFrameworkCore;
 using SufiChain.SufiPlatform.Tenants.EntityFrameworkCore;
 using Volo.Abp;
 using Volo.Abp.EntityFrameworkCore;
@@ -67,6 +68,8 @@ public abstract class TenantCreateAppServiceTestBase : AbpIntegratedTest<TenantC
         // are created explicitly on that same database.
         var identity = await GetRequiredService<IDbContextProvider<SufiIdentityDbContext>>().GetDbContextAsync();
         identity.GetService<IRelationalDatabaseCreator>().CreateTables();
+        var permissions = await GetRequiredService<IDbContextProvider<PermissionsDbContext>>().GetDbContextAsync();
+        permissions.GetService<IRelationalDatabaseCreator>().CreateTables();
         await uow.CompleteAsync();
     }
 

@@ -11,6 +11,7 @@
     <ProjectReference Include="../../../modules/tenants/src/SufiChain.SufiPlatform.Tenants.Application/SufiChain.SufiPlatform.Tenants.Application.csproj" />
     <ProjectReference Include="../../../modules/tenants/src/SufiChain.SufiPlatform.Tenants.EntityFrameworkCore/SufiChain.SufiPlatform.Tenants.EntityFrameworkCore.csproj" />
     <ProjectReference Include="../../../modules/identity/src/SufiChain.SufiPlatform.Identity.EntityFrameworkCore/SufiChain.SufiPlatform.Identity.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="../../../modules/permissions/src/SufiChain.SufiPlatform.Permissions.EntityFrameworkCore/SufiChain.SufiPlatform.Permissions.EntityFrameworkCore.csproj" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNetTestSdkVersion)" />
     <PackageReference Include="Shouldly" Version="$(ShouldlyVersion)" />
     <PackageReference Include="Volo.Abp.Authorization" Version="$(AbpVersion)" />

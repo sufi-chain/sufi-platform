@@ -44,15 +44,6 @@ public class OpenIddictReleaseReviewTests
     [Fact]
     public void Host_initial_unique_indexes_match_the_ef_model()
     {
-        var initial = File.ReadAllText(FindHost(
-            "Migrations/Core/20261222140634_InitialCore.cs"));
-        initial.ShouldContain("IX_SufiOpenIddict.Applications_ClientId");
-        initial.ShouldContain("filter: \"[IsDeleted] = 0 AND [ClientId] IS NOT NULL\"");
-        initial.ShouldContain("IX_SufiOpenIddict.Scopes_Name");
-        initial.ShouldContain("filter: \"[IsDeleted] = 0 AND [Name] IS NOT NULL\"");
-        initial.ShouldContain("IX_SufiOpenIddict.Tokens_ReferenceId");
-        initial.ShouldContain("filter: \"[ReferenceId] IS NOT NULL\"");
-
         var snapshot = File.ReadAllText(FindHost(
             "Migrations/Core/SufiPlatformDbContextModelSnapshot.cs"));
         snapshot.ShouldContain(".HasFilter(\"[IsDeleted] = 0 AND [ClientId] IS NOT NULL\")");

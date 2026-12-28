@@ -73,10 +73,10 @@ public class TenantsReleaseReviewTests
             "SufiChain.SufiPlatform.Tenants.MongoDB/MongoDB/SufiTenantsMongoDbContextExtensions.cs"));
         mongo.ShouldContain("Builders<BsonDocument>.Filter.Eq(\"IsDeleted\", false)");
 
-        var initial = File.ReadAllText(FindHost("Migrations/Core/20261222140634_InitialCore.cs"));
-        initial.ShouldContain("filter: \"[DatabaseName] IS NOT NULL AND [IsDeleted] = 0\"");
-        initial.ShouldContain("filter: \"[PrimarySubdomain] IS NOT NULL AND [IsDeleted] = 0\"");
-        initial.ShouldContain("filter: \"[IsDeleted] = 0\"");
+        var snapshot = File.ReadAllText(FindHost("Migrations/Core/SufiPlatformDbContextModelSnapshot.cs"));
+        snapshot.ShouldContain(".HasFilter(\"[DatabaseName] IS NOT NULL AND [IsDeleted] = 0\")");
+        snapshot.ShouldContain(".HasFilter(\"[PrimarySubdomain] IS NOT NULL AND [IsDeleted] = 0\")");
+        snapshot.ShouldContain(".HasFilter(\"[IsDeleted] = 0\")");
     }
 
     [Fact]

@@ -67,9 +67,9 @@ public class ShortLinksReleaseReviewTests
         mongo.ShouldContain("IX_ShortUrl_TenantId_ShortCode");
         mongo.ShouldContain("Unique = true");
 
-        var initial = File.ReadAllText(FindHost("Migrations/ShortLinks/20261221222303_InitialShortLinks.cs"));
-        initial.ShouldContain("IX_SufiShortLinks.ShortUrls_TenantId_ShortCode");
-        initial.ShouldContain("unique: true");
+        var snapshot = File.ReadAllText(FindHost("Migrations/ShortLinks/ShortLinksDbContextModelSnapshot.cs"));
+        snapshot.ShouldContain("HasIndex(\"TenantId\", \"ShortCode\")");
+        snapshot.ShouldContain(".IsUnique()");
     }
 
     private static int CountOccurrences(string text, string value)

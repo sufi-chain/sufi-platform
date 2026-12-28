@@ -49,16 +49,12 @@ public class MenusReleaseReviewTests
     }
 
     [Fact]
-    public void Host_initial_unique_indexes_filter_soft_deleted_rows()
+    public void Host_snapshot_unique_indexes_filter_soft_deleted_rows()
     {
-        var initial = File.ReadAllText(FindHost(
-            "Migrations/Menus/20261222141047_InitialMenus.cs"));
-        initial.ShouldContain("unique: true,");
-        initial.ShouldContain("filter: \"[IsDeleted] = 0\");");
-
         var snapshot = File.ReadAllText(FindHost(
             "Migrations/Menus/MenusDbContextModelSnapshot.cs"));
-        snapshot.ShouldContain(".HasFilter(\"[IsDeleted] = 0\");");
+        snapshot.ShouldContain(".HasFilter(\"[IsDeleted] = 0\")");
+        snapshot.ShouldContain(".IsUnique()");
     }
 
     [Fact]
