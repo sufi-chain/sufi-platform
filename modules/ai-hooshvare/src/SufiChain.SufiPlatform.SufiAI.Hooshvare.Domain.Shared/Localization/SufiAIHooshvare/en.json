@@ -593,8 +593,6 @@
     "Feature:SufiAI.Hooshvare.AgentAccessCeiling": "Agent access ceiling",
     "Feature:SufiAI.Hooshvare.AgentAccessCeiling.Description": "The most access an edition allows: ReadOnly, Limited, or Full.",
     "Feature:SufiAI.Hooshvare.Agents.Description": "Turns agent runs on for this tenant. Off by default.",
-    "Feature:SufiAI.IranMcp": "Iran MCP assistants",
-    "Feature:SufiAI.IranMcp.Description": "Turns the host Iran MCP job assistants on for this tenant. Off unless a plan or a tenant value enables it.",
     "AIHooshvare:ToolBudgetExceeded": "The distinct tool-call budget for this turn is used up, so this tool was not called.",
     "AIHooshvare:HostApprovalRuleCannotBeRemoved": "A host minimum approval rule cannot be removed.",
     "Permission:AIHooshvare.Settings": "Hooshvare settings",

@@ -589,8 +589,6 @@
     "Feature:SufiAI.Hooshvare.MaxTokensPerTenantPerDay": "الحد الأقصى للرموز يومياً لكل مساحة عمل",
     "Feature:SufiAI.Hooshvare.Agents": "الوكلاء",
     "Feature:SufiAI.Hooshvare.Agents.Description": "يشغّل تشغيل الوكلاء لهذا المستأجر. متوقف افتراضيًا.",
-    "Feature:SufiAI.IranMcp": "مساعدو Iran MCP",
-    "Feature:SufiAI.IranMcp.Description": "يشغّل مساعدي مهام Iran MCP على المضيف لهذا المستأجر. متوقف ما لم يفعّله مخطط أو قيمة للمستأجر.",
     "Feature:SufiAI.Hooshvare.AgentAccessCeiling": "سقف وصول الوكيل",
     "Feature:SufiAI.Hooshvare.AgentAccessCeiling.Description": "أقصى وصول تسمح به هذه النسخة: ReadOnly أو Limited أو Full.",
     "AIHooshvare:ToolBudgetExceeded": "استُهلك حد أدوات هذه الجولة، لذلك لم تُستدعَ الأداة.",

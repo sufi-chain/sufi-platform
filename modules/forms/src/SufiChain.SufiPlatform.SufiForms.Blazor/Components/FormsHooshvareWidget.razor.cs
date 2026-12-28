@@ -158,7 +158,12 @@ public partial class FormsHooshvareWidget : SufiFormsComponentBase
 
     [Inject] protected IChatComposerCapabilitiesAppService ComposerCapabilities { get; set; } = default!;
 
-    [Inject] protected IHooshvareCatalogAppService HooshvareCatalogAppService { get; set; } = default!;
+    private IHooshvareCatalogAppService? _hooshvareCatalogAppService;
+    protected IHooshvareCatalogAppService? HooshvareCatalogAppService
+    {
+        get => LazyGetService(ref _hooshvareCatalogAppService);
+        set => _hooshvareCatalogAppService = value;
+    }
 
     [Inject] new IStringLocalizerFactory StringLocalizerFactory { get; set; } = default!;
 
@@ -621,6 +626,13 @@ public partial class FormsHooshvareWidget : SufiFormsComponentBase
 
         HooshvareDisplayName = null;
 
+        var catalog = HooshvareCatalogAppService;
+        if (catalog == null)
+        {
+            SetUnavailable(L["Forms.Hooshvare.Unavailable"]);
+            return;
+        }
+
 
 
         if (string.IsNullOrWhiteSpace(FormKey))
@@ -655,7 +667,7 @@ public partial class FormsHooshvareWidget : SufiFormsComponentBase
 
         {
 
-            var hooshvare = await HooshvareCatalogAppService.GetByKeyAsync(hooshvareKey);
+            var hooshvare = await catalog.GetByKeyAsync(hooshvareKey);
 
             if (version != _conversationVersion) return;
 

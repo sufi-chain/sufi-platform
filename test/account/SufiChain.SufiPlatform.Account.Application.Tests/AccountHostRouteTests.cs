@@ -28,6 +28,33 @@ public class AccountHostRouteTests
         File.ReadAllText(Path.Combine(module, "CreateLinkUser.razor.cs")).ShouldContain("InvalidLinkUserToken");
     }
 
+    [Fact]
+    public void Shared_profile_page_requires_sign_in_and_uses_the_host_layout()
+    {
+        var page = typeof(SufiChain.SufiPlatform.Account.Blazor.Pages.Profile);
+
+        page.GetCustomAttributes(typeof(Microsoft.AspNetCore.Components.RouteAttribute), false)
+            .Cast<Microsoft.AspNetCore.Components.RouteAttribute>()
+            .Select(route => route.Template)
+            .ShouldBe(new[] { "/panel/portal/profile" });
+        page.IsDefined(typeof(Microsoft.AspNetCore.Authorization.AuthorizeAttribute), true).ShouldBeTrue();
+        page.IsDefined(typeof(Microsoft.AspNetCore.Components.LayoutAttribute), true).ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData("change-password", "password")]
+    [InlineData("security", "two-factor")]
+    [InlineData("twofactor", "two-factor")]
+    [InlineData("linked", "linked-accounts")]
+    [InlineData(null, "profile")]
+    public void Shared_profile_page_resolves_tab_aliases(string? requested, string expected)
+    {
+        var normalize = typeof(SufiChain.SufiPlatform.Account.Blazor.Pages.Profile)
+            .GetMethod("NormalizeTab", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
+
+        normalize.Invoke(null, new object?[] { requested }).ShouldBe(expected);
+    }
+
     private static string FindRepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);

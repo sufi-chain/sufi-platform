@@ -59,6 +59,57 @@ public class EntityBreadcrumbTrackerTests
         changes.ShouldBeGreaterThan(0);
     }
 
+    [Fact]
+    public async Task Inline_dispatch_reapplies_after_the_collection_change_finishes()
+    {
+        var layout = new DefaultPageLayout();
+        layout.BreadcrumbItems.Add(new BreadcrumbItem("Projects", "/projects"));
+        var uiThread = new object();
+        using var tracker = new EntityBreadcrumbTracker(layout, action =>
+        {
+            lock (uiThread)
+            {
+                action();
+            }
+
+            return Task.CompletedTask;
+        });
+        var laterSubscriber = 0;
+        layout.BreadcrumbItems.CollectionChanged += (_, _) => laterSubscriber++;
+        tracker.Set("North desk");
+
+        lock (uiThread)
+        {
+            layout.Reset();
+            layout.BreadcrumbItems.Add(new BreadcrumbItem("Dashboard", "/dashboard"));
+        }
+
+        await WaitUntilAsync(() => layout.BreadcrumbItems.Count == 2);
+        layout.BreadcrumbItems.Select(x => x.Text).ShouldBe(new[] { "Dashboard", "North desk" });
+        laterSubscriber.ShouldBeGreaterThan(0);
+    }
+
+    [Fact]
+    public async Task Disposed_tracker_does_not_reapply()
+    {
+        var layout = new DefaultPageLayout();
+        layout.BreadcrumbItems.Add(new BreadcrumbItem("Projects", "/projects"));
+        var pending = new TaskCompletionSource<System.Action>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var tracker = new EntityBreadcrumbTracker(layout, action =>
+        {
+            pending.TrySetResult(action);
+            return Task.CompletedTask;
+        });
+        tracker.Set("North desk");
+
+        layout.BreadcrumbItems.Add(new BreadcrumbItem("Settings", "/settings"));
+        var reapply = await pending.Task.WaitAsync(System.TimeSpan.FromSeconds(5));
+        tracker.Dispose();
+        reapply();
+        tracker.Set("South desk");
+        layout.BreadcrumbItems.Select(x => x.Text).ShouldBe(new[] { "Projects", "Settings" });
+    }
+
     // Polls instead of a fixed 500 ms settle: the tracker re-appends asynchronously and a loaded CI runner can take longer.
     private static async Task WaitUntilAsync(System.Func<bool> condition, int timeoutMs = 5000)
     {

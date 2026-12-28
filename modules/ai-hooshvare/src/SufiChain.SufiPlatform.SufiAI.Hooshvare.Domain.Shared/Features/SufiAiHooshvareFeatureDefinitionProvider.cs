@@ -19,12 +19,6 @@ public class SufiAiHooshvaresFeatureDefinitionProvider : FeatureDefinitionProvid
             L("Feature:SufiAI.Hooshvare.AgentAccessCeiling"),
             L("Feature:SufiAI.Hooshvare.AgentAccessCeiling.Description"),
             valueType: new FreeTextStringValueType());
-        group.AddFeature(
-            SufiAiHooshvaresFeatures.IranMcp,
-            SufiAiHooshvaresFeatures.IranMcpDefaultValue,
-            L("Feature:SufiAI.IranMcp"),
-            L("Feature:SufiAI.IranMcp.Description"),
-            valueType: new ToggleStringValueType());
     }
 
     private static LocalizableString L(string name) => LocalizableString.Create<AIHooshvareResource>(name);

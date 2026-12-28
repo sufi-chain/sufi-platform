@@ -1,0 +1,70 @@
+@page "/panel/portal/profile"
+@* Do not add a trailing-slash template. It is the same route and crashes the router. The zone redirect canonicalizes the slash. *@
+@attribute [Authorize]
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.Extensions.Localization
+@using SufiChain.SufiPlatform.Account.Blazor.Components.Profile
+@using SufiChain.SufiPlatform.Account.Localization
+@using SufiChain.SufiPlatform.Identity.Localization
+@using SufiChain.SufiPlatform.UI.Blazor.Components
+@using SufiChain.SufiPlatform.UI.Layout
+@using SufiChain.SufiBlazor
+@using SufiChain.SufiBlazor.Icons
+@inject IPageLayout PageLayout
+@inject NavigationManager NavigationManager
+@inject IStringLocalizer<SufiIdentityResource> IdentityL
+@inject IStringLocalizer<SufiAccountResource> AccountL
+
+<PageTitle>@_pageTitle</PageTitle>
+
+<SufiPageToolbar />
+
+<SbCard>
+    <ChildContent>
+        <SbTabs Vertical="true"
+                ActiveTab="@_activeTab"
+                ActiveTabChanged="OnActiveTabChangedAsync"
+                LazyLoad="true"
+                Class="portal-profile-tabs">
+            <SbTab Id="@ProfileTabs.Profile" Label="@IdentityL["Menu:Profile"]">
+                <Icon><SbIcon Name="user" Size="SbSize.Sm" /></Icon>
+                <ChildContent>
+                    <div class="p-4">
+                        <SbHeading Level="3" Class="mb-3">@IdentityL["Menu:Profile"]</SbHeading>
+                        <ProfileSettings />
+                    </div>
+                </ChildContent>
+            </SbTab>
+
+            <SbTab Id="@ProfileTabs.Password" Label="@IdentityL["Menu:ChangePassword"]">
+                <Icon><SbIcon Name="lock" Size="SbSize.Sm" /></Icon>
+                <ChildContent>
+                    <div class="p-4">
+                        <SbHeading Level="3" Class="mb-3">@IdentityL["Menu:ChangePassword"]</SbHeading>
+                        <ChangePasswordSettings />
+                    </div>
+                </ChildContent>
+            </SbTab>
+
+            <SbTab Id="@ProfileTabs.TwoFactor" Label="@AccountL["Menu:TwoFactor"]">
+                <Icon><SbIcon Name="shield" Size="SbSize.Sm" /></Icon>
+                <ChildContent>
+                    <div class="p-4">
+                        <SbHeading Level="3" Class="mb-3">@AccountL["ManageTwoFactor"]</SbHeading>
+                        <TwoFactorSettings ReturnUrl="@ReturnUrl" />
+                    </div>
+                </ChildContent>
+            </SbTab>
+
+            <SbTab Id="@ProfileTabs.LinkedAccounts" Label="@AccountL["Menu:LinkedAccounts"]">
+                <Icon><SbIcon Name="link" Size="SbSize.Sm" /></Icon>
+                <ChildContent>
+                    <div class="p-4">
+                        <SbHeading Level="3" Class="mb-3">@AccountL["LinkedAccounts"]</SbHeading>
+                        <LinkedAccountsSettings />
+                    </div>
+                </ChildContent>
+            </SbTab>
+        </SbTabs>
+    </ChildContent>
+</SbCard>

@@ -46,7 +46,6 @@ public static class AIErrorCodes
     public const string MCPStdioConfigInvalid = "AI:MCPStdioConfigInvalid";
     public const string MCPHttpConfigInvalid = "AI:MCPHttpConfigInvalid";
     public const string MCPToolNotExecutableFromCache = "AI:MCPToolNotExecutableFromCache";
-    public const string IranMcpTokenVerifyUrlRequired = "AI:IranMcpTokenVerifyUrlRequired";
 
     public const string GuardModelReply = "AI:GuardModelReply";
     public const string ToolLoopLimitReached = "AI:ToolLoopLimitReached";

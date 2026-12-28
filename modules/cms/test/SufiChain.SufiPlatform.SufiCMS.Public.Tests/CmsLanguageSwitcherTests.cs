@@ -221,6 +221,15 @@ public class CmsLanguageSwitcherTests
     }
 
     [Theory]
+    [InlineData("/en/kb")]
+    [InlineData("/en/kb/visitor-support/fa")]
+    [InlineData("/fa/forms/support-desk")]
+    public void Culture_prefixed_knowledge_base_and_form_routes_are_not_cms_routes(string path)
+    {
+        CMSRouteMatcher.TryMatch(path, out _).ShouldBeFalse();
+    }
+
+    [Theory]
     [InlineData("", "en")]
     [InlineData("/p/about", "")]
     [InlineData("/p/about", null)]

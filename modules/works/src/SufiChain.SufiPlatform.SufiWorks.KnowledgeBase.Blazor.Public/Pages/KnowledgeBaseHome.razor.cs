@@ -104,6 +104,12 @@ public partial class KnowledgeBaseHome : KnowledgeBasePublicComponentBase
                 return;
             }
         }
+        else if (!string.IsNullOrWhiteSpace(Culture))
+        {
+            _canonicalRedirect = true;
+            NavigationManager.NavigateTo($"/kb/{_project!.Slug}/{LanguageCode}", forceLoad: true);
+            return;
+        }
 
         _categories = await CategoryAppService.GetCategoryTreeAsync(_project!.Id, EffectiveLanguage);
         var articles = await ArticleAppService.GetPublicListAsync(new GetKBArticlesInput

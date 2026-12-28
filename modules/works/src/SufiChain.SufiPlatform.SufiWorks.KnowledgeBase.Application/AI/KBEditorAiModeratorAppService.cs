@@ -120,6 +120,8 @@ public class KBEditorAiModeratorAppService : SufiApplicationService, IKBEditorAi
 
     {
 
+        LocalizationResource = typeof(Localization.KnowledgeBaseResource);
+
         _articleRepository = articleRepository;
 
         _workspaceResolver = workspaceResolver;
@@ -147,6 +149,8 @@ public class KBEditorAiModeratorAppService : SufiApplicationService, IKBEditorAi
         IKbArticleEditorHooshvareResolver articleEditorHooshvareResolver,
         IServiceProvider serviceProvider)
     {
+        LocalizationResource = typeof(Localization.KnowledgeBaseResource);
+
         _articleRepository = articleRepository;
         _workspaceResolver = workspaceResolver;
         _chatIntegrationService = chatIntegrationService;

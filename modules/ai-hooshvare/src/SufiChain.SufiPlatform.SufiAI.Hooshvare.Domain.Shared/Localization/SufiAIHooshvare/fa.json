@@ -591,8 +591,6 @@
     "Feature:SufiAI.Hooshvare.MaxTokensPerTenantPerDay": "حداکثر توکن روزانه هر فضای کاری",
     "Feature:SufiAI.Hooshvare.Agents": "عامل‌ها",
     "Feature:SufiAI.Hooshvare.Agents.Description": "اجرای عامل‌ها را برای این مستاجر روشن می‌کند. پیش‌فرض خاموش است.",
-    "Feature:SufiAI.IranMcp": "دستیارهای ایران‌ام‌سی‌پی",
-    "Feature:SufiAI.IranMcp.Description": "دستیارهای شغلی ایران‌ام‌سی‌پی میزبان را برای این مستاجر روشن می‌کند. خاموش است مگر اینکه طرح یا مقدار مستاجر آن را روشن کند.",
     "Feature:SufiAI.Hooshvare.AgentAccessCeiling": "سقف دسترسی عامل",
     "Feature:SufiAI.Hooshvare.AgentAccessCeiling.Description": "بیشترین دسترسی که این نسخه اجازه می‌دهد: ReadOnly، Limited یا Full.",
     "AIHooshvare:ToolBudgetExceeded": "سقف ابزارهای متمایز این نوبت پر شده است، پس این ابزار فراخوانی نشد.",

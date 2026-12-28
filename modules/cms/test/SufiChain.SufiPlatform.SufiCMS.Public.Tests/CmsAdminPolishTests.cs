@@ -1,10 +1,23 @@
 using Shouldly;
+using SufiChain.SufiPlatform.SufiCMS.Features;
 using Xunit;
 
 namespace SufiChain.SufiPlatform.SufiCMS.Public;
 
 public class CmsAdminPolishTests
 {
+    [Fact]
+    public void EngagementFeature_DefaultsToOn()
+    {
+        var context = new Volo.Abp.Features.FeatureDefinitionContext();
+        new CMSFeatureDefinitionProvider().Define(context);
+
+        var group = context.GetGroupOrNull(CMSFeatures.GroupName);
+        group.ShouldNotBeNull();
+        group!.Features.Single(item => item.Name == CMSFeatures.EnableEngagement)
+            .DefaultValue.ShouldBe("true");
+    }
+
     [Fact]
     public void EngagementModeration_FeatureOff_ThrowsFeatureNotEnabled()
     {

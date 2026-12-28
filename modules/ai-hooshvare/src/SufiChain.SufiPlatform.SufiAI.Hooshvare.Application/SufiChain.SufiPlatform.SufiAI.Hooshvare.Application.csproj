@@ -7,18 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Data\iran-mcp-hooshvares.json">
-      <LogicalName>SufiChain.SufiPlatform.SufiAI.Hooshvare.Data.iran-mcp-hooshvares.json</LogicalName>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Data\iran-mcp-job-hooshvares.json">
-      <LogicalName>SufiChain.SufiPlatform.SufiAI.Hooshvare.Data.iran-mcp-job-hooshvares.json</LogicalName>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Data\iran-mcp-group-hooshvares.json">
-      <LogicalName>SufiChain.SufiPlatform.SufiAI.Hooshvare.Data.iran-mcp-group-hooshvares.json</LogicalName>
-    </EmbeddedResource>
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="Volo.Abp.BackgroundWorkers" Version="$(AbpVersion)" />
     <PackageReference Include="Volo.Abp.DistributedLocking.Abstractions" Version="$(AbpVersion)" />
     <PackageReference Include="PdfPig" Version="$(PdfPigVersion)" />

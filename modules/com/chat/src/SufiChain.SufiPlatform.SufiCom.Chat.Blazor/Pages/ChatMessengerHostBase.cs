@@ -1,5 +1,7 @@
 using System.Globalization;
 
+using Microsoft.AspNetCore.Authorization;
+
 using Microsoft.AspNetCore.Components;
 
 using Microsoft.AspNetCore.Components.Rendering;
@@ -333,11 +335,18 @@ public abstract class ChatMessengerHostBase : ChatComponentBase, IAsyncDisposabl
 
 
 
+    private IAuthorizationPolicyProvider? _authorizationPolicyProvider;
+
+    private IAuthorizationPolicyProvider AuthorizationPolicyProvider =>
+        LazyGetRequiredService(ref _authorizationPolicyProvider);
+
     protected override async Task OnInitializedAsync()
 
     {
 
-        _canManageShortcuts = await IsGrantedAsync(AIHooshvarePermissions.Use);
+        // Hosts without Hooshvare never define this permission.
+        _canManageShortcuts = await AuthorizationPolicyProvider.GetPolicyAsync(AIHooshvarePermissions.Use) != null
+            && await IsGrantedAsync(AIHooshvarePermissions.Use);
 
 
 

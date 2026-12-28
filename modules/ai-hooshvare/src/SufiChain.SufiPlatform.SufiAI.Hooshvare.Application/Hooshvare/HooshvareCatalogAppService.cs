@@ -3,8 +3,6 @@ using SufiChain.SufiPlatform.Application.Services;
 using System;
 using System.Threading.Tasks;
 using Volo.Abp;
-using Volo.Abp.Domain.Entities;
-using Volo.Abp.MultiTenancy;
 using SufiChain.SufiPlatform.Features;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Features;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Permissions;
@@ -41,7 +39,7 @@ public class HooshvareCatalogAppService : SufiApplicationService, IHooshvareCata
 
     public virtual async Task<HooshvareCatalogItemDto> FindExistingAsync(Guid id)
     {
-        var definition = await FindDefinitionForCallerAsync(id);
+        var definition = await Repository.GetAsync(id);
         return await MapCatalogDtoAsync(definition);
     }
 
@@ -50,15 +48,6 @@ public class HooshvareCatalogAppService : SufiApplicationService, IHooshvareCata
         Check.NotNullOrWhiteSpace(key, nameof(key));
 
         var definition = await Repository.FindByKeyAsync(key, CurrentTenant.Id);
-        if ((definition == null || definition.IsDeleted)
-            && CurrentTenant.Id.HasValue
-            && IranMcpJobHooshvareAccess.IsJobKey(key)
-            && await LazyServiceProvider.LazyGetRequiredService<SufiChain.SufiPlatform.Features.IFeatureChecker>()
-                .IsEnabledAsync(SufiAiHooshvaresFeatures.IranMcp))
-        {
-            definition = await Repository.FindByKeyAsync(key, tenantId: null);
-        }
-
         if (definition == null
             || definition.IsDeleted
             || !definition.IsEnabled
@@ -93,8 +82,6 @@ public class HooshvareCatalogAppService : SufiApplicationService, IHooshvareCata
             }
         }
 
-        await IncludeHostJobDefinitionsAsync(entities, input);
-
         var workspaceNames = await ResolveWorkspaceNamesAsync(entities);
         return entities
             .Select(entity => HooshvareDefinitionMapper.ToCatalogDto(
@@ -104,80 +91,14 @@ public class HooshvareCatalogAppService : SufiApplicationService, IHooshvareCata
             .ToList();
     }
 
-    protected virtual async Task IncludeHostJobDefinitionsAsync(
-        List<HooshvareDefinition> entities,
-        GetHooshvareCatalogInput input)
-    {
-        if (!CurrentTenant.Id.HasValue
-            || !await LazyServiceProvider.LazyGetRequiredService<SufiChain.SufiPlatform.Features.IFeatureChecker>()
-                .IsEnabledAsync(SufiAiHooshvaresFeatures.IranMcp))
-        {
-            return;
-        }
-
-        // Inbox / catalog: include every public active IranMcp host row by source key
-        // (IranMcp:…), not by Persian display-name prefix.
-        List<HooshvareDefinition> hostJobs;
-        using (DataFilter.Disable<IMultiTenant>())
-        {
-            var queryable = await Repository.GetQueryableAsync();
-            hostJobs = queryable
-                .Where(x => x.TenantId == null
-                    && x.IsEnabled
-                    && x.Key != null
-                    && x.Key.StartsWith(IranMcpJobHooshvareAccess.KeyPrefix))
-                .WhereIf(input.IncludePublicOnly, x => x.IsPublic)
-                .WhereIf(input.Kind.HasValue, x => x.Kind == input.Kind)
-                .WhereIf(!string.IsNullOrWhiteSpace(input.Purpose), x => x.Purpose == input.Purpose)
-                .ToList();
-        }
-
-        foreach (var hostJob in hostJobs)
-        {
-            if (!IranMcpCatalogScope.Matches(hostJob, input)
-                || entities.Any(x => x.Id == hostJob.Id)
-                || !await AvailabilityChecker.IsAvailableAsync(hostJob))
-            {
-                continue;
-            }
-
-            entities.Add(hostJob);
-        }
-    }
-
     protected virtual async Task<HooshvareDefinition> GetEnabledDefinitionAsync(Guid id)
     {
-        var definition = await FindDefinitionForCallerAsync(id);
+        var definition = await Repository.GetAsync(id);
         if (PlatformHooshvareKeys.IsHiddenFromAdminCatalog(definition.Key)
             || !await AvailabilityChecker.IsAvailableAsync(definition))
         {
             throw new BusinessException(AIHooshvareErrorCodes.HooshvareDisabled)
                 .WithData("Id", id);
-        }
-
-        return definition;
-    }
-
-    protected virtual async Task<HooshvareDefinition> FindDefinitionForCallerAsync(Guid id)
-    {
-        var definition = await Repository.FindByIdAsync(id);
-        if (definition == null || definition.IsDeleted)
-        {
-            throw new EntityNotFoundException(typeof(HooshvareDefinition), id);
-        }
-
-        if (definition.TenantId != CurrentTenant.Id)
-        {
-            var sharedHostJob = definition.TenantId == null
-                && !definition.IsDeleted
-                && CurrentTenant.Id.HasValue
-                && IranMcpJobHooshvareAccess.IsJobKey(definition.Key)
-                && await LazyServiceProvider.LazyGetRequiredService<SufiChain.SufiPlatform.Features.IFeatureChecker>()
-                    .IsEnabledAsync(SufiAiHooshvaresFeatures.IranMcp);
-            if (!sharedHostJob)
-            {
-                throw new EntityNotFoundException(typeof(HooshvareDefinition), id);
-            }
         }
 
         return definition;

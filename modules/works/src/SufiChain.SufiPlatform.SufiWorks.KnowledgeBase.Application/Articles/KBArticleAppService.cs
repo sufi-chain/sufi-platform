@@ -34,6 +34,7 @@ public class KBArticleAppService : SufiApplicationService, IKBArticleAppService
         KBArticleManager articleManager,
         KBStorageManager storageManager)
     {
+        LocalizationResource = typeof(Localization.KnowledgeBaseResource);
         _articleRepository = articleRepository;
         _versionRepository = versionRepository;
         _projectRepository = projectRepository;

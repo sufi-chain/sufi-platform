@@ -11,18 +11,15 @@ public class PlatformHooshvareResolver : IPlatformHooshvareResolver
     protected IHooshvareDefinitionRepository Repository { get; }
     protected ICurrentTenant CurrentTenant { get; }
     protected HooshvareAvailabilityChecker AvailabilityChecker { get; }
-    protected IranMcpJobHooshvareAccess? JobAccess { get; }
 
     public PlatformHooshvareResolver(
         IHooshvareDefinitionRepository repository,
         ICurrentTenant currentTenant,
-        HooshvareAvailabilityChecker availabilityChecker,
-        IranMcpJobHooshvareAccess? jobAccess = null)
+        HooshvareAvailabilityChecker availabilityChecker)
     {
         Repository = repository;
         CurrentTenant = currentTenant;
         AvailabilityChecker = availabilityChecker;
-        JobAccess = jobAccess;
     }
 
     public virtual async Task<Guid> GetRuntimeIdByKeyAsync(
@@ -39,8 +36,8 @@ public class PlatformHooshvareResolver : IPlatformHooshvareResolver
     {
         Check.NotNullOrWhiteSpace(hooshvareKey, nameof(hooshvareKey));
 
-        var definition = await FindVisibleDefinitionAsync(hooshvareKey, cancellationToken);
-        if (definition == null)
+        var definition = await Repository.FindByKeyAsync(hooshvareKey, CurrentTenant.Id, cancellationToken);
+        if (definition == null || definition.IsDeleted)
         {
             return Guid.Empty;
         }
@@ -59,8 +56,8 @@ public class PlatformHooshvareResolver : IPlatformHooshvareResolver
     {
         Check.NotNullOrWhiteSpace(hooshvareKey, nameof(hooshvareKey));
 
-        var definition = await FindVisibleDefinitionAsync(hooshvareKey, cancellationToken);
-        if (definition == null)
+        var definition = await Repository.FindByKeyAsync(hooshvareKey, CurrentTenant.Id, cancellationToken);
+        if (definition == null || definition.IsDeleted)
         {
             throw new BusinessException(AIHooshvareErrorCodes.HooshvareNotFound)
                 .WithData("Key", hooshvareKey)
@@ -82,39 +79,13 @@ public class PlatformHooshvareResolver : IPlatformHooshvareResolver
     {
         Check.NotNullOrWhiteSpace(hooshvareKey, nameof(hooshvareKey));
 
-        var definition = await FindVisibleDefinitionAsync(hooshvareKey, cancellationToken);
-        if (definition == null)
-        {
-            return null;
-        }
-
-        return ToRuntimeDto(definition);
-    }
-
-    /// <summary>
-    /// The current tenant's row, or the host Iran MCP job row when that feature is on.
-    /// A tenant without the feature does not receive a copy and does not see the host row.
-    /// </summary>
-    protected virtual async Task<HooshvareDefinition?> FindVisibleDefinitionAsync(
-        string hooshvareKey,
-        CancellationToken cancellationToken)
-    {
         var definition = await Repository.FindByKeyAsync(hooshvareKey, CurrentTenant.Id, cancellationToken);
-        if ((definition == null || definition.IsDeleted)
-            && CurrentTenant.Id.HasValue
-            && JobAccess != null
-            && IranMcpJobHooshvareAccess.IsJobKey(hooshvareKey)
-            && await JobAccess.IsEnabledAsync())
-        {
-            definition = await Repository.FindByKeyAsync(hooshvareKey, tenantId: null, cancellationToken);
-        }
-
         if (definition == null || definition.IsDeleted)
         {
             return null;
         }
 
-        return definition;
+        return ToRuntimeDto(definition);
     }
 
     protected virtual PlatformHooshvareRuntimeDto ToRuntimeDto(HooshvareDefinition definition)

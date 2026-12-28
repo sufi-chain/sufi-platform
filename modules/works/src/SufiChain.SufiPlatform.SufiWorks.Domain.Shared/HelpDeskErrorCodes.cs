@@ -20,4 +20,5 @@ public static class HelpDeskErrorCodes
     public const string ProjectKeyReserved = Namespace + ":ProjectKeyReserved";
     public const string ProjectKeyImmutable = Namespace + ":ProjectKeyImmutable";
     public const string MaxProjectsReached = Namespace + ":MaxProjectsReached";
+    public const string AiUnavailable = Namespace + ":AiUnavailable";
 }

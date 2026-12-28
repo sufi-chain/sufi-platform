@@ -46,6 +46,7 @@ public partial class Menus : MenusComponentBase
         {
             await RefreshGridAsync();
             _showInitialSkeleton = false;
+            await InvokeAsync(StateHasChanged);
         }
     }
 

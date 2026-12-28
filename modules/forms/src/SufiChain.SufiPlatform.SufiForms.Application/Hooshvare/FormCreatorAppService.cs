@@ -4,6 +4,8 @@ using System.Net.Http;
 
 using Microsoft.AspNetCore.Authorization;
 
+using Microsoft.Extensions.DependencyInjection;
+
 using Microsoft.Extensions.Logging;
 
 using Microsoft.Extensions.Logging.Abstractions;
@@ -36,9 +38,9 @@ public partial class FormCreatorAppService : SufiApplicationService, IFormCreato
 
 {
 
-    private readonly IPlatformHooshvareResolver _resolver;
+    private readonly IPlatformHooshvareResolver? _resolver;
 
-    private readonly IHooshvareRuntimeAppService _runtime;
+    private readonly IHooshvareRuntimeAppService? _runtime;
 
     private readonly IFormDefinitionAppService _forms;
 
@@ -64,6 +66,38 @@ public partial class FormCreatorAppService : SufiApplicationService, IFormCreato
 
     }
 
+    /// <summary>Hooshvare is optional. Hosts without it still construct this service.</summary>
+
+    public FormCreatorAppService(IFormDefinitionAppService forms, IServiceProvider serviceProvider,
+
+        ILogger<FormCreatorAppService>? logger = null)
+
+    {
+
+        _resolver = serviceProvider.GetService<IPlatformHooshvareResolver>();
+
+        _runtime = serviceProvider.GetService<IHooshvareRuntimeAppService>();
+
+        _forms = forms;
+
+        _logger = logger ?? NullLogger<FormCreatorAppService>.Instance;
+
+    }
+
+    private void EnsureHooshvareAvailable()
+
+    {
+
+        if (_resolver is null || _runtime is null)
+
+        {
+
+            throw new BusinessException(SufiFormsErrorCodes.HooshvareUnavailable);
+
+        }
+
+    }
+
 
 
     public virtual async Task<FormCreatorReplyDto> ConverseAsync(FormCreatorConversationInput input)
@@ -71,6 +105,8 @@ public partial class FormCreatorAppService : SufiApplicationService, IFormCreato
     {
 
         await CheckOperationAsync(input.DefinitionId);
+
+        EnsureHooshvareAvailable();
 
         if (input.AttachmentFileIds == null || input.AttachmentFileIds.Count > 10 ||
 
@@ -116,7 +152,7 @@ public partial class FormCreatorAppService : SufiApplicationService, IFormCreato
 
             throw new BusinessException("SufiForms:CreatorInvalidReply");
 
-        var hooshvareId = await _resolver.GetRuntimeIdByKeyAsync(SufiFormsHooshvareKeys.FormCreator);
+        var hooshvareId = await _resolver!.GetRuntimeIdByKeyAsync(SufiFormsHooshvareKeys.FormCreator);
 
         var conversation = await PrepareConversationAsync(input, hooshvareId);
 
@@ -336,6 +372,8 @@ public partial class FormCreatorAppService : SufiApplicationService, IFormCreato
 
         await CheckOperationAsync(input.DefinitionId);
 
+        EnsureHooshvareAvailable();
+
         using var scope = new FormCreatorBuildScope(input.DefinitionId);
 
         try
@@ -346,7 +384,7 @@ public partial class FormCreatorAppService : SufiApplicationService, IFormCreato
 
             {
 
-                HooshvareId = await _resolver.GetRuntimeIdByKeyAsync(SufiFormsHooshvareKeys.FormCreator),
+                HooshvareId = await _resolver!.GetRuntimeIdByKeyAsync(SufiFormsHooshvareKeys.FormCreator),
                 ProgressTurnId = input.ProgressTurnId,
                 Message = "Build exactly the approved proposal using the definition tool. Do not add requirements or publish.",
 
@@ -421,7 +459,7 @@ public partial class FormCreatorAppService : SufiApplicationService, IFormCreato
 
         {
 
-            return await _runtime.SendAsync(request, timeout.Token).WaitAsync(timeout.Token);
+            return await _runtime!.SendAsync(request, timeout.Token).WaitAsync(timeout.Token);
 
         }
 

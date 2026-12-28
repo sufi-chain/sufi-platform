@@ -44,7 +44,12 @@ public partial class FormCreateWizard : SufiFormsComponentBase, IAsyncDisposable
 
     [Inject] protected NavigationManager Navigation { get; set; } = default!;
 
-    [Inject] protected IHooshvareCatalogAppService HooshvareCatalog { get; set; } = default!;
+    private IHooshvareCatalogAppService? _hooshvareCatalog;
+    protected IHooshvareCatalogAppService? HooshvareCatalog
+    {
+        get => LazyGetService(ref _hooshvareCatalog);
+        set => _hooshvareCatalog = value;
+    }
 
     [Inject] protected IChatComposerCapabilitiesAppService ComposerCapabilities { get; set; } = default!;
 
@@ -162,7 +167,13 @@ public partial class FormCreateWizard : SufiFormsComponentBase, IAsyncDisposable
 
             {
 
-                Hooshvare = await HooshvareCatalog.GetByKeyAsync(SufiFormsHooshvareKeys.FormCreator);
+                var catalog = HooshvareCatalog;
+                if (catalog == null)
+                {
+                    return;
+                }
+
+                Hooshvare = await catalog.GetByKeyAsync(SufiFormsHooshvareKeys.FormCreator);
 
                 if (Hooshvare == null || Hooshvare.WorkspaceId == Guid.Empty)
                 {

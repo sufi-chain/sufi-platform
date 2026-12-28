@@ -62,6 +62,17 @@ public class ChatHttpAuthorizationAlignmentTests
         page.ShouldNotContain("[CHAT DEBUG]");
     }
 
+    [Fact]
+    public void Messenger_checks_that_the_hooshvare_permission_exists_before_granting_shortcuts()
+    {
+        var host = ReadModuleFile("chat", "src", "SufiChain.SufiPlatform.SufiCom.Chat.Blazor", "Pages", "ChatMessengerHostBase.cs");
+        var init = Slice(host, "protected override async Task OnInitializedAsync()", "MessengerState.Reset();");
+
+        init.ShouldContain("GetPolicyAsync(AIHooshvarePermissions.Use) != null");
+        init.IndexOf("GetPolicyAsync(AIHooshvarePermissions.Use)", StringComparison.Ordinal)
+            .ShouldBeLessThan(init.IndexOf("IsGrantedAsync(AIHooshvarePermissions.Use)", StringComparison.Ordinal));
+    }
+
     private static string Slice(string source, string start, string end)
     {
         var startIndex = source.IndexOf(start, StringComparison.Ordinal);

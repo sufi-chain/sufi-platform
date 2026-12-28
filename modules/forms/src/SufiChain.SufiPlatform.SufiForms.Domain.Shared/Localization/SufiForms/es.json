@@ -408,6 +408,7 @@
     "SufiForms:QuerySortOnNonIndexableField": "El campo no es indexable y no se puede utilizar para ordenar.",
     "SufiForms:QueryUnknownField": "Nombre de campo desconocido en la consulta.",
     "Forms.ChatSession": "Chat en vivo",
+    "SufiForms:HooshvareUnavailable": "El asistente de formularios no está disponible en este sitio. Cree el formulario manualmente.",
     "SufiForms:FormDefinitionNotFound": "No se encontró la definición del formulario.",
     "SufiForms:FormRecordNotFound": "No se encontró el registro del formulario.",
     "SufiForms:FormDataJobNotFound": "No se encontró el trabajo de datos del formulario.",

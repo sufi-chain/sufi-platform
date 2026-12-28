@@ -329,7 +329,7 @@
     private async Task RefreshAsync()
     {
         _state.IsLoading = true;
-        StateHasChanged();
+        await InvokeAsync(StateHasChanged);
 
         try
         {

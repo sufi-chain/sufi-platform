@@ -5,6 +5,7 @@ using SufiChain.SufiPlatform.SufiWorks;
 using SufiChain.SufiPlatform.SufiWorks.Features;
 using SufiChain.SufiPlatform.SufiWorks.LiveChat.Blazor.Components;
 using SufiChain.SufiPlatform.SufiWorks.LiveChat.Inboxes;
+using SufiChain.SufiPlatform.SufiWorks.Permissions;
 using SufiChain.SufiPlatform.SufiWorks.Projects;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Hooshvare;
 using Volo.Abp.Features;
@@ -22,7 +23,6 @@ public partial class LiveChatInboxEditorPage
     {
         public const string Load = "load-inbox";
         public const string Save = "save-inbox";
-        public const string Assignments = "load-assignments";
     }
 
     public static string CreateRoute(Guid projectId) =>
@@ -445,12 +445,15 @@ public partial class LiveChatInboxEditorPage
 
     private async Task LoadProjectFallbackAssignmentAsync()
     {
-        await ExecuteWithLoadingAsync(async () =>
+        if (!await ProjectSettingsSectionVisibility.AllowAsync(HelpDeskPermissions.Projects.ManageAIWorkspaces, IsGrantedAsync))
         {
-            var assignments = await AssignmentAppService.GetListAsync(ProjectId);
-            _projectFallbackAssignment = assignments.FirstOrDefault(x => x.Purpose == HelpDeskAiWorkspacePurpose.LiveChat)
-                ?? assignments.FirstOrDefault(x => x.Purpose == HelpDeskAiWorkspacePurpose.Default);
-        }, LoadingKeys.Assignments);
+            _projectFallbackAssignment = null;
+            return;
+        }
+
+        var assignments = await AssignmentAppService.GetListAsync(ProjectId);
+        _projectFallbackAssignment = assignments.FirstOrDefault(x => x.Purpose == HelpDeskAiWorkspacePurpose.LiveChat)
+            ?? assignments.FirstOrDefault(x => x.Purpose == HelpDeskAiWorkspacePurpose.Default);
     }
 
     private async Task OnUseProjectFallbackChangedAsync(bool value)

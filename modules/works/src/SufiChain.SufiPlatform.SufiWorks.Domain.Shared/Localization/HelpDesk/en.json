@@ -27,6 +27,7 @@
     "Permission:SufiWorks.Budgets.Manage": "Manage budgets",
     "Permission:SufiWorks.Budgets.ManageRates": "Manage hourly cost rates",
     "HelpDesk:TagNameRequired": "Tag name is required.",
+    "SufiChain.SufiPlatform.SufiWorks:AiUnavailable": "AI assistants are not available on this site.",
     "SufiChain.SufiPlatform.SufiWorks:TagNameRequired": "Tag name is required.",
     "HelpDesk:TagNameTooLong": "Tag name is too long.",
     "SufiChain.SufiPlatform.SufiWorks:TagNameTooLong": "Tag name is too long.",

@@ -51,7 +51,7 @@ public sealed class EntityBreadcrumbTracker : IDisposable
 
         if (_dispatch != null)
         {
-            _ = _dispatch(Apply);
+            _ = DispatchAfterChangeAsync(_dispatch);
             return;
         }
 
@@ -64,9 +64,19 @@ public sealed class EntityBreadcrumbTracker : IDisposable
         }, null);
     }
 
+    // InvokeAsync runs inline when already on the UI thread, so yield before dispatching.
+    private async Task DispatchAfterChangeAsync(Func<Action, Task> dispatch)
+    {
+        await Task.Yield();
+        if (!_disposed)
+        {
+            await dispatch(Apply);
+        }
+    }
+
     private void Apply()
     {
-        if (_applying)
+        if (_applying || _disposed)
         {
             return;
         }

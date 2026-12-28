@@ -88,7 +88,7 @@ public static partial class TextToolCallMarkup
         var value = (raw ?? string.Empty).Trim();
         if (value.StartsWith("mcp__", StringComparison.OrdinalIgnoreCase))
         {
-            // mcp__iranmcp__get_latest_news -> prefer external-style when possible
+            // mcp__<server>__<tool> -> <tool>
             var parts = value.Split("__", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             if (parts.Length >= 3)
             {

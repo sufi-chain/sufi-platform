@@ -47,4 +47,5 @@ public static class SufiFormsErrorCodes
     public const string AgentFillNotWaiting = Namespace + ":AgentFillNotWaiting";
     public const string AgentFillAnswerRejected = Namespace + ":AgentFillAnswerRejected";
     public const string AgentFillPausedForApproval = Namespace + ":AgentFillPausedForApproval";
+    public const string HooshvareUnavailable = Namespace + ":HooshvareUnavailable";
 }

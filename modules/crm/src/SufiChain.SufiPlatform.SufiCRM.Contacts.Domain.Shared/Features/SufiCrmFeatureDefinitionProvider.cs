@@ -24,7 +24,7 @@ public class SufiCrmFeatureDefinitionProvider : FeatureDefinitionProvider
         group.AddFeature(SufiCrmFeatures.MaxInvitationsPerMonth, "0", L("Feature:SufiCRM.MaxInvitationsPerMonth"), valueType: new FreeTextStringValueType(new NumericValueValidator(0)));
         group.AddFeature(
             SufiCrmDealFeatures.Enable,
-            defaultValue: "false",
+            defaultValue: "true",
             displayName: LocalizableString.Create<CrmResource>("Feature:SufiCRM.Deals.Enable"),
             valueType: new ToggleStringValueType());
     }

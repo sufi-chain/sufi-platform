@@ -63,6 +63,7 @@
     "Setting:SufiForms.AgentFillSessionIdleTimeout.Description": "نشست‌های بیکار پر کردن فرم پس از این مدت حذف می‌شوند. مقدار یک بازه زمانی است، مانند 00:30:00.",
     "Setting:SufiForms.AgentFillEnabled": "اجازه پر کردن فرم توسط عامل",
     "Setting:SufiForms.AgentFillEnabled.Description": "عامل گفت‌وگو می‌تواند فرم‌های این مستاجر را پر کند. تا روشن نشود خاموش است.",
+    "SufiForms:HooshvareUnavailable": "هوشواره فرم‌ها در این سایت در دسترس نیست. فرم را به‌صورت دستی ایجاد کنید.",
     "SufiForms:FormDefinitionNotFound": "تعریف فرم یافت نشد.",
     "SufiForms:FormDefinitionKeyAlreadyExists": "فرمی با این کلید از قبل وجود دارد.",
     "SufiForms:FormDefinitionNotPublished": "تعریف فرم منتشر نشده است.",

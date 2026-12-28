@@ -62,6 +62,7 @@
     "Setting:SufiForms.AgentFillSessionIdleTimeout.Description": "تُحذف جلسات تعبئة النموذج الخاملة بعد هذه المدة. القيمة مدة زمنية مثل 00:30:00.",
     "Setting:SufiForms.AgentFillEnabled": "السماح بتعبئة النموذج بواسطة الوكيل",
     "Setting:SufiForms.AgentFillEnabled.Description": "يسمح لوكيل المحادثة بتعبئة نماذج هذا المستأجر. متوقف حتى يُفعَّل.",
+    "SufiForms:HooshvareUnavailable": "مساعد النماذج غير متاح في هذا الموقع. أنشئ النموذج يدويًا بدلًا من ذلك.",
     "SufiForms:FormDefinitionNotFound": "تعريف النموذج غير موجود.",
     "SufiForms:FormDefinitionKeyAlreadyExists": "نموذج بهذا المفتاح موجود بالفعل.",
     "SufiForms:FormDefinitionNotPublished": "تعريف النموذج غير منشور.",

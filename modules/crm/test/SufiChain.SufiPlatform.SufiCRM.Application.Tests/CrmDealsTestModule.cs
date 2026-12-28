@@ -87,9 +87,9 @@ public class CrmDealsTestFeatureValueProvider : FeatureValueProvider
 
     public override Task<string?> GetOrNullAsync(FeatureDefinition feature)
     {
-        if (feature.Name == SufiCrmDealFeatures.Enable && DealsEnabled)
+        if (feature.Name == SufiCrmDealFeatures.Enable)
         {
-            return Task.FromResult<string?>("true");
+            return Task.FromResult<string?>(DealsEnabled ? "true" : "false");
         }
 
         return Task.FromResult<string?>(null);

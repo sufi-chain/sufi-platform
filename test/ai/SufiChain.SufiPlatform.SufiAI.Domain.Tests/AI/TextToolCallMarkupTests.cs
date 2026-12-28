@@ -12,7 +12,7 @@ public class TextToolCallMarkupTests
         var text = """
             Checking prices.
             <dots_function_call>
-            <invoke name="mcp__iranmcp__get_latest_news">
+            <invoke name="mcp__demo__get_latest_news">
             <parameter name="query">tehran</parameter>
             </invoke>
             </dots_function_call>
@@ -50,7 +50,7 @@ public class TextToolCallMarkupTests
     {
         var routing = """
             <function_call>
-            <invoke name="external.tgju-mcp.tj_get_prices">
+            <invoke name="external.demo-server.get_prices">
             <parameter name="q">gold</parameter>
             </invoke>
             </function_call>
@@ -59,7 +59,7 @@ public class TextToolCallMarkupTests
         var result = TextToolCallMarkup.Process(routing);
         result.HadMarkup.ShouldBeTrue();
         result.RequiresNotice.ShouldBeFalse();
-        result.Calls.Single().Name.ShouldBe("external.tgju-mcp.tj_get_prices");
+        result.Calls.Single().Name.ShouldBe("external.demo-server.get_prices");
         result.Calls.Single().Arguments["q"].ShouldBe("gold");
         result.CleanText.ShouldBeEmpty();
     }

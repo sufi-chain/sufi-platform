@@ -38,4 +38,3 @@ AI Hooshvare stores assistant definitions, runtime configuration, and the manage
 - `SufiAI.Hooshvare.Enable`
 - `SufiAI.Hooshvare.MaxDefinitions`
 - `SufiAI.Hooshvare.MaxTokensPerTenantPerDay`
-- `SufiAI.IranMcp`

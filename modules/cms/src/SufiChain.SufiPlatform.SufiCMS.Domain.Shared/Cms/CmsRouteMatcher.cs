@@ -108,6 +108,12 @@ public static class CMSRouteMatcher
         {
             culture = segments[0];
             segments = segments.Skip(1).ToArray();
+
+            // Culture-prefixed knowledge base and public form routes belong to those modules.
+            if (segments.Length > 0 && (Is(segments[0], "kb") || Is(segments[0], "forms")))
+            {
+                return false;
+            }
         }
 
         switch (segments.Length)

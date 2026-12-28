@@ -107,6 +107,18 @@ public class FileManagerExplorerTests
     }
 
     [Fact]
+    public void Refresh_rerenders_on_the_dispatcher()
+    {
+        var manager = Read("Components", "FileManager", "FileManager.razor");
+        var start = manager.IndexOf("private async Task RefreshAsync()", StringComparison.Ordinal);
+        var end = manager.IndexOf("private void SyncShellFolderCrumb()", start, StringComparison.Ordinal);
+        var refresh = manager[start..end];
+
+        refresh.ShouldContain("await InvokeAsync(StateHasChanged);");
+        refresh.ShouldNotContain("StateHasChanged();");
+    }
+
+    [Fact]
     public void Upload_drop_zone_handles_drag_and_drop()
     {
         var razor = Read("Components", "Upload", "FileUploader.razor");

@@ -27,17 +27,22 @@ public partial class ProjectPlan
     private string _versionName = string.Empty;
     private DateOnly? _versionOn;
 
+    private Guid _loadedProjectId;
+
     protected override async Task OnParametersSetAsync()
     {
-        if (ProjectId == Guid.Empty)
+        if (ProjectId == Guid.Empty || ProjectId == _loadedProjectId)
         {
             return;
         }
 
+        _loadedProjectId = ProjectId;
         await LoadAsync();
     }
 
-    private async Task LoadAsync()
+    private Task LoadAsync() => ExecuteWithLoadingAsync(LoadPlanAsync, "load-project-plan");
+
+    private async Task LoadPlanAsync()
     {
         var board = await Sprints.GetBoardAsync(new GetSprintBoardInput
         {

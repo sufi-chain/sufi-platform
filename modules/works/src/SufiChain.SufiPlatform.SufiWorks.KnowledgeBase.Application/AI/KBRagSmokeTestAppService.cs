@@ -43,6 +43,7 @@ public class KBRagSmokeTestAppService : SufiApplicationService, IKBRagSmokeTestA
         KBArticleRagIndexer articleIndexer,
         IHooshvareRagCircuitStore ragCircuit)
     {
+        LocalizationResource = typeof(Localization.KnowledgeBaseResource);
         _articleRepository = articleRepository;
         _workspaceResolver = workspaceResolver;
         _ragService = ragService;

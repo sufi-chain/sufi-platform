@@ -151,6 +151,28 @@ public class KBRagSmokeTestAppServiceTests
         result.FailureReason.ShouldBe("KnowledgeBase:RagEmbeddingsModelNotConfigured");
     }
 
+    [Theory]
+    [InlineData(typeof(KBArticleIndexingStatusAppService))]
+    [InlineData(typeof(KBRagSmokeTestAppService))]
+    [InlineData(typeof(KBArticleAppService))]
+    [InlineData(typeof(KBEditorAiModeratorAppService))]
+    public void Knowledge_base_services_use_the_knowledge_base_resource(Type serviceType)
+    {
+        var resource = serviceType.GetProperty(
+            "LocalizationResource",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public)!;
+        using var services = Microsoft.Extensions.DependencyInjection.ServiceCollectionContainerBuilderExtensions
+            .BuildServiceProvider(new Microsoft.Extensions.DependencyInjection.ServiceCollection());
+
+        foreach (var constructor in serviceType.GetConstructors())
+        {
+            var arguments = constructor.GetParameters()
+                .Select(parameter => parameter.ParameterType == typeof(IServiceProvider) ? services : null)
+                .ToArray();
+            resource.GetValue(constructor.Invoke(arguments)).ShouldBe(typeof(KnowledgeBaseResource));
+        }
+    }
+
     private sealed class Fixture
     {
         public required Guid ProjectId { get; init; }
@@ -231,8 +253,6 @@ public class KBRagSmokeTestAppServiceTests
             IHooshvareRagCircuitStore ragCircuit)
             : base(articleRepository, workspaceResolver, ragService, workspaceCatalog, articleIndexer, ragCircuit)
         {
-            LocalizationResource = typeof(KnowledgeBaseResource);
-
             var localizer = Substitute.For<IStringLocalizer>();
             localizer[Arg.Any<string>()].Returns(call => new LocalizedString(call.Arg<string>(), call.Arg<string>()));
             var factory = Substitute.For<IStringLocalizerFactory>();

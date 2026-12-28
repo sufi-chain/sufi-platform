@@ -25,6 +25,7 @@ public class KBArticleIndexingStatusAppService : SufiApplicationService, IKBArti
         ISufiAIRagService ragService,
         KBArticleRagIndexer articleIndexer)
     {
+        LocalizationResource = typeof(Localization.KnowledgeBaseResource);
         _articleRepository = articleRepository;
         _workspaceResolver = workspaceResolver;
         _ragService = ragService;

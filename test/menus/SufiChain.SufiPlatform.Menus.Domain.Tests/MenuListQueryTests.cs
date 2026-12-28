@@ -29,6 +29,18 @@ public class MenuListQueryTests
         model.ShouldContain("HasIndex(x => new { x.TenantId, x.IsActive, x.DisplayName })");
     }
 
+    [Fact]
+    public void Menu_list_rerenders_after_hiding_the_initial_skeleton()
+    {
+        var page = File.ReadAllText(Path.Combine(
+            FindRepoRoot(), "modules", "menus", "src",
+            "SufiChain.SufiPlatform.Menus.Blazor", "Pages", "Menus.razor.cs"));
+        var afterHide = page[page.IndexOf("_showInitialSkeleton = false;", StringComparison.Ordinal)..];
+
+        afterHide.ShouldStartWith("_showInitialSkeleton = false;");
+        afterHide[..afterHide.IndexOf('}')].ShouldContain("await InvokeAsync(StateHasChanged);");
+    }
+
     private static string FindRepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);

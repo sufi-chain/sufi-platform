@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Routing;
 using Microsoft.Extensions.Logging;
 using SufiChain.SufiBlazor.Components.Forms;
 using SufiChain.SufiBlazor.Components.Navigation;
@@ -144,9 +145,49 @@ public partial class ProjectSettings
         _sectionActions.Changed += OnSectionActionsChanged;
         if (ProjectSettingsSections.TryCreateLegacyRedirect(NavigationManager.Uri, ProjectId, out var target))
         {
-            _redirecting = true;
-            NavigationManager.NavigateTo(target, new NavigationOptions { ReplaceHistoryEntry = true });
+            RedirectToCanonical(target);
         }
+    }
+
+    private void RedirectToCanonical(string target)
+    {
+        _redirecting = true;
+        NavigationManager.LocationChanged -= OnRedirectLocationChanged;
+        NavigationManager.LocationChanged += OnRedirectLocationChanged;
+        NavigationManager.NavigateTo(target, new NavigationOptions { ReplaceHistoryEntry = true });
+    }
+
+    // The router reuses this page instance for the canonical URL, so OnParametersSetAsync may not run again.
+    private void OnRedirectLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        if (!_redirecting || !Uri.TryCreate(e.Location, UriKind.Absolute, out var location))
+        {
+            return;
+        }
+
+        var path = location.AbsolutePath.TrimEnd('/');
+        if (!path.Equals(ProjectSettingsSections.SettingsPath(ProjectId), StringComparison.OrdinalIgnoreCase)
+            || ProjectSettingsSections.TryCreateLegacyRedirect(e.Location, ProjectId, out _))
+        {
+            return;
+        }
+
+        NavigationManager.LocationChanged -= OnRedirectLocationChanged;
+        _redirecting = false;
+        _ = InvokeAsync(async () =>
+        {
+            try
+            {
+                await StartAsync();
+            }
+            catch (Exception exception)
+            {
+                await DispatchExceptionAsync(exception);
+                return;
+            }
+
+            await InvokeAsync(StateHasChanged);
+        });
     }
 
     protected override async Task OnParametersSetAsync()
@@ -160,14 +201,23 @@ public partial class ProjectSettings
         {
             if (!_redirecting)
             {
-                _redirecting = true;
-                NavigationManager.NavigateTo(target, new NavigationOptions { ReplaceHistoryEntry = true });
+                RedirectToCanonical(target);
             }
 
             return;
         }
 
+        if (_redirecting)
+        {
+            NavigationManager.LocationChanged -= OnRedirectLocationChanged;
+        }
+
         _redirecting = false;
+        await StartAsync();
+    }
+
+    private async Task StartAsync()
+    {
         if (_started || ProjectId == Guid.Empty)
         {
             return;
@@ -188,6 +238,7 @@ public partial class ProjectSettings
     {
         if (disposing)
         {
+            NavigationManager.LocationChanged -= OnRedirectLocationChanged;
             _sectionActions.Changed -= OnSectionActionsChanged;
             _projectCrumb?.Dispose();
         }

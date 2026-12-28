@@ -50,6 +50,8 @@ public partial class FormCreatorAppService
 
         await CheckOperationAsync(null);
 
+        EnsureHooshvareAvailable();
+
         var hooshvare = await ComposerCatalog.GetByKeyAsync(SufiFormsHooshvareKeys.FormCreator);
 
         var session = await ComposerChat.CreateSessionAsync(new CreateChatSessionInput

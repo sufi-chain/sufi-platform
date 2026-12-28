@@ -24,10 +24,10 @@ public class CrmDealsAppServiceTests : CrmDealsTestBase<CrmDealsTestModule>
     }
 
     [Fact]
-    public async Task Deals_feature_defaults_to_off()
+    public async Task Deals_feature_defaults_to_on()
     {
         var definition = await GetRequiredService<IFeatureDefinitionManager>().GetAsync(SufiCrmDealFeatures.Enable);
-        definition.DefaultValue.ShouldBe("false");
+        definition.DefaultValue.ShouldBe("true");
     }
 
     [Fact]

@@ -47,6 +47,19 @@ public class LiveChatIntakeFormPickerTests
         ReadEditorCode().ShouldContain("LiveChat:IntakeFormMissing");
     }
 
+    [Fact]
+    public void InboxEditor_FallbackAssignment_IsPermissionGatedAndQuiet()
+    {
+        var code = ReadEditorCode();
+        var start = code.IndexOf("private async Task LoadProjectFallbackAssignmentAsync()", StringComparison.Ordinal);
+        var end = code.IndexOf("private async Task OnUseProjectFallbackChangedAsync", start, StringComparison.Ordinal);
+        var load = code[start..end];
+
+        load.ShouldContain("HelpDeskPermissions.Projects.ManageAIWorkspaces");
+        load.ShouldContain("AssignmentAppService.GetListAsync(ProjectId)");
+        load.ShouldNotContain("ExecuteWithLoadingAsync");
+    }
+
     private static string ReadEditorCode() => File.ReadAllText(Path.Combine(
         FindModuleRoot(),
         "src/SufiChain.SufiPlatform.SufiWorks.LiveChat.Blazor/Pages/Admin/LiveChatInboxEditorPage.razor.cs"));

@@ -63,6 +63,7 @@
     "Setting:SufiForms.AgentFillSessionIdleTimeout.Description": "Idle form-fill sessions are removed after this duration. Use a TimeSpan such as 00:30:00.",
     "Setting:SufiForms.AgentFillEnabled": "Allow agent form fill",
     "Setting:SufiForms.AgentFillEnabled.Description": "Let the chat agent fill forms for this tenant. Off until enabled.",
+    "SufiForms:HooshvareUnavailable": "The forms assistant is not available on this site. Create the form manually instead.",
     "SufiForms:FormDefinitionNotFound": "Form definition not found.",
     "SufiForms:FormDefinitionKeyAlreadyExists": "A form with this key already exists.",
     "SufiForms:FormDefinitionNotPublished": "The form definition is not published.",

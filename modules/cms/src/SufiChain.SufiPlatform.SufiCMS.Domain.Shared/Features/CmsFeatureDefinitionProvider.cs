@@ -19,7 +19,7 @@ public class CMSFeatureDefinitionProvider : FeatureDefinitionProvider
         AddToggle(group, CMSFeatures.Enable, "true", "Feature:SufiCMS.Enable");
         AddToggle(group, CMSFeatures.EnableBlog, "true", "Feature:SufiCMS.Blog");
         AddToggle(group, CMSFeatures.EnableSeo, "true", "Feature:SufiCMS.Seo");
-        AddToggle(group, CMSFeatures.EnableEngagement, "false", "Feature:SufiCMS.Engagement");
+        AddToggle(group, CMSFeatures.EnableEngagement, "true", "Feature:SufiCMS.Engagement");
         AddToggle(group, CMSFeatures.EnableAnalytics, "true", "Feature:SufiCMS.Analytics");
         AddToggle(group, CMSFeatures.EnableHooshvares, "true", "Feature:SufiCMS.Hooshvare");
 

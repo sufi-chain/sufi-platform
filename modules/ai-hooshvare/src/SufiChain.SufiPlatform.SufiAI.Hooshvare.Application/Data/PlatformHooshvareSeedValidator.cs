@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using SufiChain.SufiPlatform.Localization;
 using SufiChain.SufiPlatform.SufiAI.MCP.Abstractions;
 using Volo.Abp.MultiTenancy;
@@ -116,42 +115,18 @@ public class PlatformHooshvareSeedValidator : IPlatformHooshvareSeedValidator
 
         if (allowedToolNames.Count > 0)
         {
-            // sufi-chain#746: Console MCP rows are operator-configured, so a well-formed
-            // external.<server>.<tool> name cannot resolve at seed time. #557 owns the connection.
-            // Malformed external names still fail. Internal names still have to resolve.
-            var internalNames = new List<string>();
-            foreach (var name in allowedToolNames)
+            var resolution = await McpToolRegistry.ResolveAsync(allowedToolNames, cancellationToken);
+            if (resolution.Diagnostics.Count > 0 || resolution.Tools.Count != allowedToolNames.Count)
             {
-                if (IsWellFormedExternalToolName(name))
-                {
-                    continue;
-                }
-
-                if (name.StartsWith("external.", StringComparison.Ordinal))
-                {
-                    throw new ArgumentException(
-                        $"Hooshvare seed contains a malformed external MCP tool name: {name}.",
-                        nameof(definition));
-                }
-
-                internalNames.Add(name);
-            }
-
-            if (internalNames.Count > 0)
-            {
-                var resolution = await McpToolRegistry.ResolveAsync(internalNames, cancellationToken);
-                if (resolution.Diagnostics.Count > 0 || resolution.Tools.Count != internalNames.Count)
-                {
-                    var unresolved = resolution.Diagnostics
-                        .Select(item => item.ToolName)
-                        .Concat(internalNames.Except(
-                            resolution.Tools.Select(tool => tool.Name),
-                            StringComparer.Ordinal))
-                        .Distinct(StringComparer.Ordinal);
-                    throw new ArgumentException(
-                        $"Hooshvare seed contains unresolved MCP tools: {string.Join(", ", unresolved)}.",
-                        nameof(definition));
-                }
+                var unresolved = resolution.Diagnostics
+                    .Select(item => item.ToolName)
+                    .Concat(allowedToolNames.Except(
+                        resolution.Tools.Select(tool => tool.Name),
+                        StringComparer.Ordinal))
+                    .Distinct(StringComparer.Ordinal);
+                throw new ArgumentException(
+                    $"Hooshvare seed contains unresolved MCP tools: {string.Join(", ", unresolved)}.",
+                    nameof(definition));
             }
         }
 
@@ -365,34 +340,6 @@ public class PlatformHooshvareSeedValidator : IPlatformHooshvareSeedValidator
                 nameof(storedKeyOrText));
         }
     }
-
-    private static bool IsWellFormedExternalToolName(string name)
-    {
-        const string prefix = "external.";
-        if (!name.StartsWith(prefix, StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        var rest = name[prefix.Length..];
-        var separator = rest.IndexOf('.');
-        if (separator <= 0 || separator >= rest.Length - 1)
-        {
-            return false;
-        }
-
-        var server = rest[..separator];
-        var tool = rest[(separator + 1)..];
-        return ExternalServerKey.IsMatch(server) && ExternalToolName.IsMatch(tool);
-    }
-
-    private static readonly Regex ExternalServerKey = new(
-        "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-        RegexOptions.CultureInvariant | RegexOptions.Compiled);
-
-    private static readonly Regex ExternalToolName = new(
-        "^[A-Za-z0-9_-]+$",
-        RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
     private static void ValidateRequiredText(string value, string propertyName, int maxLength)
     {

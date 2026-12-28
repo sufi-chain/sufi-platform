@@ -588,8 +588,6 @@
     "Feature:SufiAI.Hooshvare.MaxTokensPerTenantPerDay": "Máximo de tokens por espacio de trabajo al día",
     "Feature:SufiAI.Hooshvare.Agents": "Agentes",
     "Feature:SufiAI.Hooshvare.Agents.Description": "Activa las ejecuciones de agentes para este inquilino. Desactivado de forma predeterminada.",
-    "Feature:SufiAI.IranMcp": "Asistentes Iran MCP",
-    "Feature:SufiAI.IranMcp.Description": "Activa los asistentes de trabajo Iran MCP del host para este inquilino. Desactivado salvo que un plan o un valor del inquilino lo active.",
     "Feature:SufiAI.Hooshvare.AgentAccessCeiling": "Techo de acceso del agente",
     "Feature:SufiAI.Hooshvare.AgentAccessCeiling.Description": "El acceso máximo que permite esta edición: ReadOnly, Limited o Full.",
     "AIHooshvare:ToolBudgetExceeded": "Se agotó el presupuesto de herramientas distintas de este turno, así que la herramienta no se llamó.",

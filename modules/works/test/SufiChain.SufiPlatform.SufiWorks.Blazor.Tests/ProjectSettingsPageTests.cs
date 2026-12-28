@@ -160,6 +160,62 @@ public class ProjectSettingsPageTests : BunitContext
         });
     }
 
+    [Theory]
+    [InlineData("/panel/admin/works/projects/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/kb-settings")]
+    [InlineData("/panel/admin/works/kb/projects/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/categories")]
+    [InlineData("/panel/admin/works/projects/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/settings?tab=public-access")]
+    public async Task Legacy_settings_routes_load_after_the_deferred_redirect(string legacyPath)
+    {
+        var projectId = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+        var projects = Substitute.For<IKBProjectAppService>();
+        projects.GetAsync(projectId).Returns(new KBProjectDto
+        {
+            Id = projectId,
+            Name = "North desk",
+            Slug = "north",
+            DefaultLanguage = "fa",
+            IsActive = true,
+            StorageType = StorageType.None,
+            Languages = [new HelpDeskProjectLanguageDto { LanguageCode = "fa", DisplayName = "فارسی" }]
+        });
+        Services.AddSingleton(projects);
+        var articles = Substitute.For<IKBArticleAppService>();
+        articles.GetPublicVisibilitySummaryAsync(projectId).Returns(new KnowledgeBasePublicVisibilitySummaryDto());
+        Services.AddSingleton(articles);
+        var navigation = new DeferredNavigationManager("http://localhost" + legacyPath);
+        Services.AddSingleton<NavigationManager>(navigation);
+        Renderer.SetRendererInfo(new RendererInfo("Server", isInteractive: true));
+
+        var cut = Render<ProjectSettings>(parameters => parameters.Add(component => component.ProjectId, projectId));
+        await projects.DidNotReceive().GetAsync(projectId);
+
+        await cut.InvokeAsync(navigation.Complete);
+
+        Assert.Contains($"/panel/admin/works/projects/{projectId:D}/settings", navigation.Uri, StringComparison.Ordinal);
+        cut.WaitForAssertion(() => cut.Find(".sb-settings-rail [data-section-id='general']"));
+        await projects.Received(1).GetAsync(projectId);
+    }
+
+    private sealed class DeferredNavigationManager : NavigationManager
+    {
+        private string? _pending;
+
+        public DeferredNavigationManager(string uri) => Initialize("http://localhost/", uri);
+
+        protected override void NavigateToCore(string uri, NavigationOptions options) =>
+            _pending = ToAbsoluteUri(uri).ToString();
+
+        protected override void SetNavigationLockState(bool value)
+        {
+        }
+
+        public void Complete()
+        {
+            Uri = _pending!;
+            NotifyLocationChanged(isInterceptedLink: false);
+        }
+    }
+
     private IRenderedComponent<ProjectSettings> RenderProject(bool isActive)
     {
         var projectId = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
