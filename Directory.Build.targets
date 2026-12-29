@@ -3,4 +3,101 @@
   <ItemGroup Condition="$(MSBuildProjectName.EndsWith('Tests')) Or $(MSBuildProjectName.EndsWith('TestBase'))">
     <PackageReference Include="AngleSharp" Version="$(AngleSharpVersion)" />
   </ItemGroup>
+
+  <!--
+    ComputeCssScope hashes TargetName into each b-{scope} identifier.
+    _ProcessScopedCssFiles is incremental on .razor.css timestamps only, so a
+    TargetName rename recompiles the assembly with new scopes and leaves the
+    previous rewritten CSS in obj/. Hosts that consume the NuGet package then
+    load that stale bundle. Delete the scopedcss intermediates when TargetName
+    changes, including the first build after this stamp is introduced.
+
+    ScopedCssEnabled is often unset while Directory.Build.targets is evaluated,
+    so the stamp path is assigned unconditionally and the targets themselves
+    check ScopedCssEnabled at execution time.
+  -->
+  <PropertyGroup>
+    <_SufiCssScopeStampFile>$(IntermediateOutputPath)sufi-css-scope-targetname.txt</_SufiCssScopeStampFile>
+  </PropertyGroup>
+
+  <Target Name="SufiInvalidateScopedCssWhenTargetNameChanges"
+          BeforeTargets="_ProcessScopedCssFiles;GenerateScopedCssFiles;BundleScopedCssFiles"
+          Condition="'$(ScopedCssEnabled)' == 'true' And '$(TargetName)' != '' And '$(IntermediateOutputPath)' != ''">
+    <PropertyGroup>
+      <_SufiCssScopeStampFile Condition="'$(_SufiCssScopeStampFile)' == ''">$(IntermediateOutputPath)sufi-css-scope-targetname.txt</_SufiCssScopeStampFile>
+    </PropertyGroup>
+    <ReadLinesFromFile File="$(_SufiCssScopeStampFile)" Condition="Exists('$(_SufiCssScopeStampFile)')">
+      <Output TaskParameter="Lines" ItemName="_SufiCssScopeStampLines" />
+    </ReadLinesFromFile>
+    <PropertyGroup>
+      <_SufiCssScopeStampValue>@(_SufiCssScopeStampLines)</_SufiCssScopeStampValue>
+      <_SufiScopedCssIntermediateDir>$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)scopedcss'))</_SufiScopedCssIntermediateDir>
+    </PropertyGroup>
+    <RemoveDir Directories="$(_SufiScopedCssIntermediateDir)"
+               Condition="'$(_SufiCssScopeStampValue)' != '$(TargetName)' And Exists('$(_SufiScopedCssIntermediateDir)')" />
+  </Target>
+
+  <UsingTask TaskName="SufiVerifyScopedCssRewrites"
+             TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <RewrittenFiles ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <TargetName ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.IO" />
+      <Code Type="Fragment"><![CDATA[
+        foreach (var item in RewrittenFiles)
+        {
+            var path = item.GetMetadata("OutputFile");
+            if (string.IsNullOrEmpty(path))
+            {
+                path = item.ItemSpec;
+            }
+
+            var scope = item.GetMetadata("CssScope");
+            if (string.IsNullOrEmpty(scope) || string.IsNullOrEmpty(path) || !File.Exists(path))
+            {
+                continue;
+            }
+
+            var text = File.ReadAllText(path);
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                continue;
+            }
+
+            if (text.IndexOf(scope, StringComparison.Ordinal) < 0)
+            {
+                Log.LogError("Rewritten scoped CSS '{0}' is missing computed scope {1} for TargetName '{2}'. Rebuild after deleting obj scopedcss intermediates.", path, scope, TargetName);
+            }
+        }
+
+        if (Log.HasLoggedErrors)
+        {
+            return false;
+        }
+
+        return true;
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="SufiVerifyScopedCssRewritesMatchComputedScopes"
+          AfterTargets="BundleScopedCssFiles"
+          DependsOnTargets="ResolveScopedCssOutputs"
+          Condition="'$(ScopedCssEnabled)' == 'true' And '$(TargetName)' != '' And '$(IntermediateOutputPath)' != ''">
+    <PropertyGroup>
+      <_SufiCssScopeStampFile Condition="'$(_SufiCssScopeStampFile)' == ''">$(IntermediateOutputPath)sufi-css-scope-targetname.txt</_SufiCssScopeStampFile>
+    </PropertyGroup>
+    <SufiVerifyScopedCssRewrites RewrittenFiles="@(_ScopedCss)"
+                                 TargetName="$(TargetName)"
+                                 Condition="'@(_ScopedCss)' != ''" />
+    <MakeDir Directories="$(IntermediateOutputPath)" />
+    <WriteLinesToFile File="$(_SufiCssScopeStampFile)" Lines="$(TargetName)" Overwrite="true" />
+    <ItemGroup>
+      <FileWrites Include="$(_SufiCssScopeStampFile)" />
+    </ItemGroup>
+  </Target>
 </Project>
