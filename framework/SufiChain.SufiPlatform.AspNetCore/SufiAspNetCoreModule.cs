@@ -2,10 +2,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Options;
 using SufiChain.SufiPlatform.AspNetCore.Auditing;
 using SufiChain.SufiPlatform.AspNetCore.DataProtection;
-using Volo.Abp;
 using Volo.Abp.AspNetCore;
 using Volo.Abp.AspNetCore.Auditing;
 using Volo.Abp.AspNetCore.Uow;
@@ -17,8 +15,6 @@ namespace SufiChain.SufiPlatform.AspNetCore;
 [DependsOn(typeof(AbpAspNetCoreModule))]
 public class SufiAspNetCoreModule : AbpModule
 {
-    private IServiceProvider? _applicationServices;
-
     public override void ConfigureServices(ServiceConfigurationContext context)
     {
         context.Services.AddSufiPublicRateLimiter();
@@ -53,37 +49,6 @@ public class SufiAspNetCoreModule : AbpModule
             options.IgnoredUrls.AddIfNotContains("/_blazor");
         });
 
-        Configure<AbpAuditingOptions>(options =>
-        {
-            options.Contributors.Add(new SufiAuditLogFallbackContributor());
-
-            // Force logging of Blazor Server direct in-process calls (e.g. delete, copy, move),
-            // but only when the action is NOT a blacklisted HTTP method (e.g. GET).
-            // Otherwise we'd bypass the GET filter and log read operations.
-            options.AlwaysLogSelectors.Add(auditInfo =>
-            {
-                if (auditInfo.Actions?.Count == 0)
-                    return Task.FromResult(false);
-                var hasAuditableAction = auditInfo.Actions!.Any(a =>
-                    a.ServiceName != null &&
-                    (a.ServiceName.EndsWith("AppService") || a.ServiceName.EndsWith("Controller")));
-                if (!hasAuditableAction)
-                    return Task.FromResult(false);
-
-                var filter = _applicationServices?
-                    .GetService<IOptions<SufiAuditingHttpMethodFilterOptions>>()
-                    ?.Value ?? new SufiAuditingHttpMethodFilterOptions();
-                var first = auditInfo.Actions!.FirstOrDefault();
-                var effectiveMethod = first?.MethodName != null
-                    ? SufiAuditHttpMethod.InferFromMethodName(first.MethodName)
-                    : auditInfo.HttpMethod ?? "Invoke";
-                return Task.FromResult(SufiAuditHttpMethod.ShouldAudit(effectiveMethod, filter));
-            });
-        });
-    }
-
-    public override void OnApplicationInitialization(ApplicationInitializationContext context)
-    {
-        _applicationServices = context.ServiceProvider;
+        context.Services.ConfigureOptions<SufiAuditingOptionsConfigurator>();
     }
 }

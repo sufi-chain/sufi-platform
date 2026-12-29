@@ -1,5 +1,8 @@
 using System.Reflection;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using NSubstitute;
 using Shouldly;
 using SufiChain.SufiPlatform.AspNetCore.Auditing;
@@ -83,7 +86,34 @@ public class AuditingReviewTests
             root,
             "framework/SufiChain.SufiPlatform.AspNetCore/SufiAspNetCoreModule.cs"));
         module.ShouldNotContain("BuildServiceProvider(");
-        module.ShouldContain("OnApplicationInitialization");
+        module.ShouldContain("ConfigureOptions<SufiAuditingOptionsConfigurator>");
+    }
+
+    [Fact]
+    public async Task Always_log_selector_works_after_host_initialization_and_uses_the_configured_filter()
+    {
+        var builder = WebApplication.CreateBuilder();
+        builder.Logging.ClearProviders();
+        await builder.AddApplicationAsync<SufiAspNetCoreModule>();
+        builder.Services.Configure<SufiAuditingHttpMethodFilterOptions>(options =>
+            options.BlacklistedHttpMethods.Add("DELETE"));
+        await using var app = builder.Build();
+        await app.InitializeApplicationAsync();
+
+        var auditing = app.Services.GetRequiredService<IOptions<AbpAuditingOptions>>().Value;
+        var selector = auditing.AlwaysLogSelectors.Single();
+
+        (await selector(AuditFor("CreateAsync"))).ShouldBeTrue();
+        (await selector(AuditFor("GetListAsync"))).ShouldBeFalse();
+        (await selector(AuditFor("DeleteAsync"))).ShouldBeFalse();
+        auditing.Contributors.OfType<SufiAuditLogFallbackContributor>().Count().ShouldBe(1);
+    }
+
+    private static AuditLogInfo AuditFor(string methodName)
+    {
+        var auditInfo = new AuditLogInfo();
+        auditInfo.Actions.Add(new AuditLogActionInfo { ServiceName = "DemoAppService", MethodName = methodName });
+        return auditInfo;
     }
 
     private static string FindRepoRoot()
