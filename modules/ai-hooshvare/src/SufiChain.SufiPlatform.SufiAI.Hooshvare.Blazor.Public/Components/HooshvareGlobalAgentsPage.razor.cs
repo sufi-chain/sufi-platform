@@ -1,6 +1,7 @@
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Agents;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Launchers;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Features;
+using SufiChain.SufiPlatform.SufiAI.Hooshvare.Permissions;
 using SufiChain.SufiPlatform.SufiCom.Chat.Permissions;
 using SufiChain.SufiPlatform.UI.Layout;
 
@@ -19,7 +20,8 @@ public partial class HooshvareGlobalAgentsPage
         {
             var agentsEnabled = await FeatureChecker.IsEnabledAsync(SufiAiHooshvaresFeatures.Agents);
             var inbox = await IsGrantedAsync(ChatPermissions.Inbox.User);
-            _allowed = GlobalAiLauncherPolicy.CanOpenChatAgent(agentsEnabled, inbox);
+            var agents = await IsGrantedAsync(AIHooshvarePermissions.Agents);
+            _allowed = GlobalAiLauncherPolicy.CanOpenChatAgent(agentsEnabled, inbox, agents);
             if (!_allowed)
             {
                 return;

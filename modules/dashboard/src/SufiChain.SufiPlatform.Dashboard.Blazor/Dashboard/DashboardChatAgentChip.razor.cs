@@ -16,6 +16,7 @@ namespace SufiChain.SufiPlatform.Dashboard.Blazor.Dashboard;
 public partial class DashboardChatAgentChip
 {
     public const string InboxUserPermission = "Chat.Inbox.User";
+    public const string AgentsPermission = "SufiAI.Hooshvare.Agents";
 
     private IFeatureChecker? _featureChecker;
     private ISettingProvider? _settingProvider;
@@ -39,6 +40,7 @@ public partial class DashboardChatAgentChip
             && await FeatureChecker.IsEnabledAsync(SufiAIFeatures.Workspaces)
             && await FeatureChecker.IsEnabledAsync(SufiAIFeatures.Chat)
             && await SettingProvider.IsTrueAsync(ChatSettingNames.Ai.Enabled)
-            && await IsGrantedAsync(InboxUserPermission);
+            && await IsGrantedAsync(InboxUserPermission)
+            && await IsGrantedAsync(AgentsPermission);
     }
 }

@@ -39,6 +39,7 @@ public class AgentsMenuAndRouteTests
         foreach (var service in new[]
         {
             "ChatAgentOrchestratorAppService.cs",
+            "ChatAgentDeskAppService.cs",
             "AgentMemoryAppService.cs",
             "AgentRunApprovalAppService.cs",
             "AgentToolApprovalAppService.cs"
@@ -47,6 +48,17 @@ public class AgentsMenuAndRouteTests
             var source = File.ReadAllText(Find("src", "SufiChain.SufiPlatform.SufiAI.Hooshvare.Application", "Agents", service));
             source.ShouldContain("[Authorize");
             source.ShouldContain("SufiAiHooshvaresFeatures.Agents");
+        }
+
+        foreach (var service in new[]
+        {
+            "ChatAgentOrchestratorAppService.cs",
+            "ChatAgentDeskAppService.cs",
+            "AgentMemoryAppService.cs"
+        })
+        {
+            var source = File.ReadAllText(Find("src", "SufiChain.SufiPlatform.SufiAI.Hooshvare.Application", "Agents", service));
+            source.ShouldContain("AIHooshvarePermissions.Agents");
         }
 
         var features = File.ReadAllText(Find(

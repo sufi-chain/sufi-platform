@@ -9,8 +9,8 @@ public static class GlobalAiLauncherPolicy
 {
     public const string FullPageRoute = "/panel/ai/agents";
 
-    public static bool CanOpenChatAgent(bool agentsEnabled, bool hasInboxAccess) =>
-        agentsEnabled && hasInboxAccess;
+    public static bool CanOpenChatAgent(bool agentsEnabled, bool hasInboxAccess, bool hasAgentsPermission) =>
+        agentsEnabled && hasInboxAccess && hasAgentsPermission;
 
     public static bool CanShow(
         bool authenticated,

@@ -9,6 +9,7 @@
     "Permission:AIHooshvare.Delete": "حذف هوشواره",
     "Permission:AIHooshvare.ManagePrompts": "مدیریت دستورهای هوشواره",
     "Permission:AIHooshvare.Use": "استفاده از هوشواره",
+    "Permission:AIHooshvare.Agents": "استفاده از عامل گفت‌وگو",
     "Permission:AIHooshvare.ViewRuns": "مشاهده اجراهای هوشواره",
     "Permission:AIHooshvare.ViewRawProviderDiagnostics": "مشاهده عیب‌یابی خام ارائه‌دهنده",
     "AIHooshvare:HooshvareNotFound": "تعریف هوشواره یافت نشد.",

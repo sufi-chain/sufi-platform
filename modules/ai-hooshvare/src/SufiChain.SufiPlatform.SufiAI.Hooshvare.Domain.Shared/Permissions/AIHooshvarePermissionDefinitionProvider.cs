@@ -21,6 +21,7 @@ public class AIHooshvarePermissionDefinitionProvider : PermissionDefinitionProvi
         hooshvares.AddChild(AIHooshvarePermissions.Delete, L("Permission:AIHooshvare.Delete"));
         hooshvares.AddChild(AIHooshvarePermissions.ManagePrompts, L("Permission:AIHooshvare.ManagePrompts"));
         hooshvares.AddChild(AIHooshvarePermissions.Use, L("Permission:AIHooshvare.Use"));
+        hooshvares.AddChild(AIHooshvarePermissions.Agents, L("Permission:AIHooshvare.Agents"));
         hooshvares.AddChild(AIHooshvarePermissions.ViewRuns, L("Permission:AIHooshvare.ViewRuns"));
         hooshvares.AddChild(
             AIHooshvarePermissions.ViewRawProviderDiagnostics,

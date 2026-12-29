@@ -10,6 +10,7 @@ using SufiChain.SufiPlatform.SufiAI.Hooshvare;
 using SufiChain.SufiPlatform.SufiAI.MCP.Abstractions;
 using SufiChain.SufiPlatform.SufiCom;
 using SufiChain.SufiPlatform.SufiCom.Chat.Messages;
+using SufiChain.SufiPlatform.SufiAI.Hooshvare.Permissions;
 using SufiChain.SufiPlatform.SufiCom.Chat.Permissions;
 using Volo.Abp;
 using Volo.Abp.Domain.Repositories;
@@ -22,6 +23,7 @@ namespace SufiChain.SufiPlatform.SufiAI.Hooshvare.Agents;
 /// Confirmation and publish approval are question cards. The runtime call is the draft.
 /// </summary>
 [Authorize(ChatPermissions.Inbox.User)]
+[Authorize(AIHooshvarePermissions.Agents)]
 [RequiresFeature(SufiAiHooshvaresFeatures.Enable, SufiAiHooshvaresFeatures.Agents, RequiresAll = true)]
 public class ChatAgentOrchestratorAppService : SufiApplicationService, IChatAgentOrchestratorAppService
 {

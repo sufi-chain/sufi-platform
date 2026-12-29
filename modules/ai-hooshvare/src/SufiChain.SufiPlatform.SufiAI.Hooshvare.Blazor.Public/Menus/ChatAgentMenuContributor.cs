@@ -3,6 +3,7 @@ using SufiChain.SufiPlatform.SufiAI.Hooshvare;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Agents;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Launchers;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Features;
+using SufiChain.SufiPlatform.SufiAI.Hooshvare.Permissions;
 using SufiChain.SufiPlatform.SufiCom.Chat.Permissions;
 using SufiChain.SufiPlatform.UI.Navigation;
 
@@ -35,7 +36,7 @@ public class ChatAgentMenuContributor : IMenuContributor
                 IsCollapsed = false
             };
             agents.RequireFeatures(SufiAiHooshvaresFeatures.Agents)
-                .RequirePermissions(ChatPermissions.Inbox.User);
+                .RequirePermissions(ChatPermissions.Inbox.User, AIHooshvarePermissions.Agents);
             context.Menu.AddItem(agents);
         }
 
@@ -80,5 +81,5 @@ public class ChatAgentMenuContributor : IMenuContributor
 
     private static ApplicationMenuItem Gate(ApplicationMenuItem item) =>
         item.RequireFeatures(SufiAiHooshvaresFeatures.Agents)
-            .RequirePermissions(ChatPermissions.Inbox.User);
+            .RequirePermissions(ChatPermissions.Inbox.User, AIHooshvarePermissions.Agents);
 }

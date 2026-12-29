@@ -102,8 +102,9 @@ public class GlobalAiLauncherTests
     public void Launcher_does_not_require_the_agents_feature()
     {
         Assert.True(GlobalAiLauncherPolicy.CanShow(true, true, "/panel/home", false, agentsEnabled: false, hasInboxAccess: false));
-        Assert.False(GlobalAiLauncherPolicy.CanOpenChatAgent(agentsEnabled: false, hasInboxAccess: true));
-        Assert.True(GlobalAiLauncherPolicy.CanOpenChatAgent(agentsEnabled: true, hasInboxAccess: true));
+        Assert.False(GlobalAiLauncherPolicy.CanOpenChatAgent(agentsEnabled: false, hasInboxAccess: true, hasAgentsPermission: true));
+        Assert.False(GlobalAiLauncherPolicy.CanOpenChatAgent(agentsEnabled: true, hasInboxAccess: true, hasAgentsPermission: false));
+        Assert.True(GlobalAiLauncherPolicy.CanOpenChatAgent(agentsEnabled: true, hasInboxAccess: true, hasAgentsPermission: true));
     }
 
     [Fact]

@@ -10,6 +10,7 @@ public static class AIHooshvarePermissions
     public const string Delete = Default + ".Delete";
     public const string ManagePrompts = Default + ".ManagePrompts";
     public const string Use = Default + ".Use";
+    public const string Agents = Default + ".Agents";
     public const string ViewRuns = Default + ".ViewRuns";
     public const string ViewRawProviderDiagnostics = Default + ".ViewRawProviderDiagnostics";
     public const string Settings = Default + ".Settings";

@@ -9,6 +9,7 @@
     "Permission:AIHooshvare.Delete": "Delete hooshvares",
     "Permission:AIHooshvare.ManagePrompts": "Manage hooshvare prompts",
     "Permission:AIHooshvare.Use": "Use hooshvares",
+    "Permission:AIHooshvare.Agents": "Use Chat Agent",
     "Permission:AIHooshvare.ViewRuns": "View hooshvare runs",
     "Permission:AIHooshvare.ViewRawProviderDiagnostics": "View raw provider diagnostics",
     "AIHooshvare:HooshvareNotFound": "Hooshvare definition was not found.",

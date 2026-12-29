@@ -1,5 +1,5 @@
 @page "/panel/ai/agents/{AgentKey}"
-@attribute [Microsoft.AspNetCore.Authorization.Authorize(SufiChain.SufiPlatform.SufiAI.Hooshvare.Permissions.AIHooshvarePermissions.Use)]
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(SufiChain.SufiPlatform.SufiAI.Hooshvare.Permissions.AIHooshvarePermissions.Agents)]
 @inherits SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.AIHooshvareComponentBase
 
 <SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public.Components.HooshvareGlobalAgentPage AgentKey="@AgentKey" />

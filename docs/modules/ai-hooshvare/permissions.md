@@ -10,6 +10,7 @@ Permission names resolved from `*Permission*.cs` in `modules/ai-hooshvare`, excl
 | `SufiAI.Hooshvare.Edit` |
 | `SufiAI.Hooshvare.ManagePrompts` |
 | `SufiAI.Hooshvare.Settings` |
+| `SufiAI.Hooshvare.Agents` |
 | `SufiAI.Hooshvare.Use` |
 | `SufiAI.Hooshvare.ViewRawProviderDiagnostics` |
 | `SufiAI.Hooshvare.ViewRuns` |

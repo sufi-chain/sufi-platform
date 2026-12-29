@@ -9,6 +9,7 @@
     "Permission:AIHooshvare.Delete": "حذف المساعدات الذكية",
     "Permission:AIHooshvare.ManagePrompts": "إدارة التعليمات",
     "Permission:AIHooshvare.Use": "استخدام المساعدات الذكية",
+    "Permission:AIHooshvare.Agents": "استخدام وكيل الدردشة",
     "Permission:AIHooshvare.ViewRuns": "عرض عمليات التشغيل",
     "Permission:AIHooshvare.ViewRawProviderDiagnostics": "عرض تشخيصات المزوّد الأولية",
     "AIHooshvare:HooshvareNotFound": "لم يتم العثور على تعريف المساعد الذكي.",

@@ -8,6 +8,7 @@ using SufiChain.SufiPlatform.SufiWorks.Projects;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare;
 using SufiChain.SufiPlatform.SufiAI;
 using SufiChain.SufiPlatform.SufiAI.Hooshvare.Features;
+using SufiChain.SufiPlatform.SufiAI.Hooshvare.Permissions;
 using SufiChain.SufiPlatform.SufiCom.Chat.Permissions;
 using RequiresFeatureAttribute = SufiChain.SufiPlatform.Features.RequiresFeatureAttribute;
 using Volo.Abp;
@@ -17,6 +18,7 @@ using Volo.Abp.Domain.Repositories;
 namespace SufiChain.SufiPlatform.SufiAI.Hooshvare.Agents;
 
 [Authorize(ChatPermissions.Inbox.User)]
+[Authorize(AIHooshvarePermissions.Agents)]
 [RequiresFeature(SufiAiHooshvaresFeatures.Enable, SufiAiHooshvaresFeatures.Agents, RequiresAll = true)]
 public class ChatAgentDeskAppService : SufiApplicationService, IChatAgentDeskAppService
 {

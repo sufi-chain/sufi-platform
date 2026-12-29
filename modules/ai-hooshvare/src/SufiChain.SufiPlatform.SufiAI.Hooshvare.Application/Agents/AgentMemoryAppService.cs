@@ -9,7 +9,7 @@ using Volo.Abp.Domain.Repositories;
 
 namespace SufiChain.SufiPlatform.SufiAI.Hooshvare.Agents;
 
-[Authorize]
+[Authorize(AIHooshvarePermissions.Agents)]
 [RequiresFeature(SufiAiHooshvaresFeatures.Enable, SufiAiHooshvaresFeatures.Agents, RequiresAll = true)]
 public class AgentMemoryAppService : SufiApplicationService, IAgentMemoryAppService
 {

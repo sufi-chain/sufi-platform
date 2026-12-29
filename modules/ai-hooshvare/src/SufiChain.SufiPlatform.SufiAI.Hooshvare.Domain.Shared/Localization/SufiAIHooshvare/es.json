@@ -9,6 +9,7 @@
     "Permission:AIHooshvare.Delete": "Eliminar hooshvares",
     "Permission:AIHooshvare.ManagePrompts": "Gestionar indicaciones de hooshvare",
     "Permission:AIHooshvare.Use": "Usar hooshvares",
+    "Permission:AIHooshvare.Agents": "Usar el agente de chat",
     "Permission:AIHooshvare.ViewRuns": "Ver ejecuciones de hooshvare",
     "Permission:AIHooshvare.ViewRawProviderDiagnostics": "Ver diagnósticos sin procesar del proveedor",
     "AIHooshvare:HooshvareNotFound": "No se encontró la definición del hooshvare.",
