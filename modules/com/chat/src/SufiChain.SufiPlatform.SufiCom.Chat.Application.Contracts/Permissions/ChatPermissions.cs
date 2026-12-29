@@ -16,6 +16,7 @@ public static class ChatPermissions
     {
         public const string Default = NamePrefix + ".Sessions";
         public const string Create = Default + ".Create";
+        public const string CreateGroup = Default + ".CreateGroup";
         public const string Close = Default + ".Close";
         public const string Manage = Default + ".Manage";
     }

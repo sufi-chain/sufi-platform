@@ -38,6 +38,8 @@
 
     "Permission:Create": "Crear",
 
+    "Permission:CreateGroup": "Crear chats de grupo",
+
     "Permission:Close": "Cerrar",
 
     "Permission:Manage": "Administrar",

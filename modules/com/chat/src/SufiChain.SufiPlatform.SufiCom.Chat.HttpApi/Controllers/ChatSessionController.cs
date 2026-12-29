@@ -126,7 +126,7 @@ public class ChatSessionController : ChatController, IChatSessionAppService
     }
 
     [HttpPost("groups")]
-    [Authorize(ChatPermissions.Inbox.User)]
+    [Authorize(ChatPermissions.Sessions.CreateGroup)]
     public virtual Task<ChatSessionDto> CreateGroupSessionAsync([FromBody] CreateGroupChatSessionInput input)
     {
         return _sessionAppService.CreateGroupSessionAsync(input);

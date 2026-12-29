@@ -29,6 +29,7 @@ using SufiChain.SufiPlatform.SufiCom.Chat.Sessions;
 using SufiChain.SufiPlatform.SufiCom.Chat.Settings;
 
 using SufiChain.SufiPlatform.SufiCom.Chat.Integration;
+using SufiChain.SufiPlatform.SufiCom.Chat.Permissions;
 
 using SufiChain.SufiPlatform.SufiCom.Chat.Usage;
 
@@ -376,7 +377,8 @@ public abstract class ChatMessengerHostBase : ChatComponentBase, IAsyncDisposabl
 
         CanCreateDirectMessages = await FeatureChecker.IsEnabledAsync(ChatFeatures.Enable);
 
-        CanCreateGroups = await FeatureChecker.IsEnabledAsync(ChatFeatures.Enable);
+        CanCreateGroups = await FeatureChecker.IsEnabledAsync(ChatFeatures.Enable)
+            && await IsGrantedAsync(ChatPermissions.Sessions.CreateGroup);
 
 
 

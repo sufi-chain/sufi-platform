@@ -23,6 +23,7 @@ Permission names resolved from `*Permission*.cs` in `modules/com`, excluding tes
 | `Chat.Sessions` |
 | `Chat.Sessions.Close` |
 | `Chat.Sessions.Create` |
+| `Chat.Sessions.CreateGroup` |
 | `Chat.Sessions.Manage` |
 | `Chat.Settings` |
 | `Chat.Settings.Manage` |

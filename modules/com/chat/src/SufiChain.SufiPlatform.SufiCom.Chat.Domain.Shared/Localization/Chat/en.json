@@ -21,6 +21,7 @@
     "Permission:Links": "Conversation links",
     "Permission:Settings": "Settings",
     "Permission:Create": "Create",
+    "Permission:CreateGroup": "Create group chats",
     "Permission:Close": "Close",
     "Permission:Manage": "Manage",
     "Permission:Send": "Send",

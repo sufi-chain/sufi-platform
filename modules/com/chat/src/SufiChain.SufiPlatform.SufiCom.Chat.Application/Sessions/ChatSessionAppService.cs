@@ -73,6 +73,11 @@ public class ChatSessionAppService : ChatAppService, IChatSessionAppService
     public virtual async Task<ChatSessionDto> CreateAsync(CreateChatSessionInput input)
     {
         await EnsureCanCreateSessionAsync(input.AccessMode);
+        if (input.ConversationKind == ConversationKind.Group)
+        {
+            await CheckPolicyAsync(ChatPermissions.Sessions.CreateGroup);
+        }
+
         if (AssistantAccessChecker.AppliesTo(input))
         {
             await AssistantAccessChecker.EnsureCanAccessAsync(input.AssistantId);
@@ -376,7 +381,7 @@ public class ChatSessionAppService : ChatAppService, IChatSessionAppService
         return sessionDto;
     }
 
-    [Authorize(ChatPermissions.Inbox.User)]
+    [Authorize(ChatPermissions.Sessions.CreateGroup)]
     public virtual async Task<ChatSessionDto> CreateGroupSessionAsync(CreateGroupChatSessionInput input)
     {
         var createInput = new CreateChatSessionInput

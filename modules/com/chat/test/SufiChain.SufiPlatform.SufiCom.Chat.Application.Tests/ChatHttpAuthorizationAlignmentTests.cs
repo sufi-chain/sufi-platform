@@ -20,6 +20,9 @@ public class ChatHttpAuthorizationAlignmentTests
         var mySessions = Slice(sessions, "GetMySessionsAsync", "GetOrCreateDirectSessionAsync");
         mySessions.ShouldContain("ChatPermissions.Inbox.User");
         mySessions.ShouldNotContain("ChatPermissions.Sessions.Default");
+        var createGroup = Slice(sessions, "[HttpPost(\"groups\")]", "[HttpPost(\"{sessionId}/join\")]");
+        createGroup.ShouldContain("ChatPermissions.Sessions.CreateGroup");
+        createGroup.ShouldNotContain("ChatPermissions.Inbox.User");
 
         var upload = ReadModuleFile("chat", "src", "SufiChain.SufiPlatform.SufiCom.Chat.HttpApi", "Controllers", "ChatComposerUploadController.cs");
         upload.ShouldContain("[AllowAnonymous]");

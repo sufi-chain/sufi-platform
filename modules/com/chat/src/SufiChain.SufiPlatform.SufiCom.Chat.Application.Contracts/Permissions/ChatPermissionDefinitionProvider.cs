@@ -12,6 +12,7 @@ public class ChatPermissionDefinitionProvider : PermissionDefinitionProvider
 
         var sessionsPermission = group.AddPermission(ChatPermissions.Sessions.Default, L("Permission:Sessions"));
         sessionsPermission.AddChild(ChatPermissions.Sessions.Create, L("Permission:Create"));
+        sessionsPermission.AddChild(ChatPermissions.Sessions.CreateGroup, L("Permission:CreateGroup"));
         sessionsPermission.AddChild(ChatPermissions.Sessions.Close, L("Permission:Close"));
         sessionsPermission.AddChild(ChatPermissions.Sessions.Manage, L("Permission:Manage"));
 
