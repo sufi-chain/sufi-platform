@@ -11,7 +11,7 @@ namespace SufiChain.SufiPlatform.FileManager.Blazor.Public.Services;
 public class PublicFileUploadJsInterop : IAsyncDisposable
 {
     private const string ModuleUrl =
-        "./_content/SufiChain.SufiPlatform.FileManager.Blazor.Public/js/public-file-uploader.js?v=public-upload-v2";
+        "/_content/SufiChain.SufiPlatform.FileManager.Blazor.Public/js/public-file-uploader.js?v=public-upload-v2";
 
     private readonly Lazy<Task<IJSObjectReference>> _moduleTask;
     private readonly IConfiguration _configuration;

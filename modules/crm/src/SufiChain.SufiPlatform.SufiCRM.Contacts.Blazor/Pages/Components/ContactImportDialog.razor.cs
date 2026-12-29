@@ -48,7 +48,7 @@ public partial class ContactImportDialog : ContactsComponentBase
         _importBound = true;
         _importModule = await JsRuntime.InvokeAsync<IJSObjectReference>(
             "import",
-            "./_content/SufiChain.SufiPlatform.SufiCRM.Contacts.Blazor/contact-import.js");
+            "/_content/SufiChain.SufiPlatform.SufiCRM.Contacts.Blazor/contact-import.js");
         _self = DotNetObjectReference.Create(this);
         await _importModule.InvokeVoidAsync("bind", _fileInput, _self, ContactsConsts.MaxImportFileBytes);
     }

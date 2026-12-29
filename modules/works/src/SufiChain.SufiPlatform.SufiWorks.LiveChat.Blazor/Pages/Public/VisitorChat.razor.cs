@@ -224,7 +224,7 @@ public partial class VisitorChat : LiveChatComponentBase, IAsyncDisposable
     private bool _visitorTypingSent;
     private DateTime _lastVisitorTypingSentUtc = DateTime.MinValue;
 
-    private const string EmbedModulePath = "./_content/SufiChain.SufiPlatform.SufiWorks.LiveChat.Blazor/js/livechat-embed.js";
+    private const string EmbedModulePath = "/_content/SufiChain.SufiPlatform.SufiWorks.LiveChat.Blazor/js/livechat-embed.js";
     private IJSObjectReference? _embedModule;
     private bool _hostReadySent;
 

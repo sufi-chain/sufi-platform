@@ -20,7 +20,7 @@ public class FileManagerJsInterop : IAsyncDisposable
     public FileManagerJsInterop(IJSRuntime jsRuntime, IConfiguration configuration)
     {
         _moduleTask = new(() => jsRuntime.InvokeAsync<IJSObjectReference>(
-            "import", "./_content/SufiChain.SufiPlatform.FileManager.Blazor/js/sufi-file-manager.js?v=file-manager-upload-v2").AsTask());
+            "import", "/_content/SufiChain.SufiPlatform.FileManager.Blazor/js/sufi-file-manager.js?v=file-manager-upload-v2").AsTask());
         _configuration = configuration;
     }
 

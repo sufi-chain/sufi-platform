@@ -14,7 +14,7 @@ public sealed class TicketingBrowserFilePayload
 public class TicketingComposerJsInterop : IAsyncDisposable
 {
     private const string ModuleUrl =
-        "./_content/SufiChain.SufiPlatform.SufiWorks.Ticketing.Blazor/js/ticketing-composer.js?v=ticketing-composer-v1";
+        "/_content/SufiChain.SufiPlatform.SufiWorks.Ticketing.Blazor/js/ticketing-composer.js?v=ticketing-composer-v1";
 
     private readonly IJSRuntime _jsRuntime;
     private readonly ILogger<TicketingComposerJsInterop> _logger;

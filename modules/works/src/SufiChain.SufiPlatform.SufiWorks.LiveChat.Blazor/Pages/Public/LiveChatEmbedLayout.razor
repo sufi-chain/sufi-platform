@@ -96,11 +96,11 @@
         {
             var module = await Js.InvokeAsync<IJSObjectReference>(
                 "import",
-                "./_content/SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public/js/sufi-keyboard-inset.js");
+                "/_content/SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public/js/sufi-keyboard-inset.js");
             await module.InvokeVoidAsync("installKeyboardInset");
             var offline = await Js.InvokeAsync<IJSObjectReference>(
                 "import",
-                "./_content/SufiChain.SufiPlatform.SufiWorks.LiveChat.Blazor/js/livechat-embed.js");
+                "/_content/SufiChain.SufiPlatform.SufiWorks.LiveChat.Blazor/js/livechat-embed.js");
             await offline.InvokeVoidAsync("installOfflineBanner");
         }
         catch

@@ -143,7 +143,7 @@
         {
             var module = await Js.InvokeAsync<IJSObjectReference>(
                 "import",
-                "./_content/SufiChain.SufiPlatform.FileManager.Blazor/js/sufi-file-manager.js?v=file-manager-upload-v2");
+                "/_content/SufiChain.SufiPlatform.FileManager.Blazor/js/sufi-file-manager.js?v=file-manager-upload-v2");
             var box = await module.InvokeAsync<MenuBox?>("clampFixedMenu", _menu, ContextMenuPlacement.Margin);
             if (box == null)
             {

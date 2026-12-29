@@ -42,7 +42,7 @@ public partial class SufiPaymentTransport : SufiFinancePaymentTransportComponent
     {
         _module ??= await JsRuntime.InvokeAsync<IJSObjectReference>(
             "import",
-            "./_content/SufiChain.SufiPlatform.SufiFinance.PaymentTransport.Blazor/payments.js");
+            "/_content/SufiChain.SufiPlatform.SufiFinance.PaymentTransport.Blazor/payments.js");
         await _module.InvokeVoidAsync("submitPaymentForm", FormId);
     }
 

@@ -993,7 +993,7 @@
         {
             var module = await FileManagerJs.InvokeAsync<IJSObjectReference>(
                 "import",
-                "./_content/SufiChain.SufiPlatform.FileManager.Blazor/js/sufi-file-manager.js?v=file-manager-download-v1");
+                "/_content/SufiChain.SufiPlatform.FileManager.Blazor/js/sufi-file-manager.js?v=file-manager-download-v1");
             await module.InvokeVoidAsync("openDownload", url);
         }
         catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException)

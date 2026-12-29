@@ -320,7 +320,7 @@
         {
             var module = await JsRuntime.InvokeAsync<IJSObjectReference>(
                 "import",
-                "./_content/SufiChain.SufiPlatform.FileManager.Blazor/js/sufi-file-manager.js?v=file-manager-upload-v2");
+                "/_content/SufiChain.SufiPlatform.FileManager.Blazor/js/sufi-file-manager.js?v=file-manager-upload-v2");
             await module.InvokeVoidAsync("focusRenameInput", ".fm-rename-input");
         }
         catch (Exception)

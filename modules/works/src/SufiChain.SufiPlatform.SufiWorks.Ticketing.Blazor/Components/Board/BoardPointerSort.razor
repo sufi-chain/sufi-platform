@@ -29,7 +29,7 @@
         _self = DotNetObjectReference.Create(this);
         _module = await JS.InvokeAsync<IJSObjectReference>(
             "import",
-            "./_content/SufiChain.SufiPlatform.SufiWorks.Ticketing.Blazor/js/board-sort.js");
+            "/_content/SufiChain.SufiPlatform.SufiWorks.Ticketing.Blazor/js/board-sort.js");
         _session = await _module.InvokeAsync<IJSObjectReference>("attach", _root, _self);
     }
 

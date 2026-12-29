@@ -62,7 +62,7 @@ public partial class MenuItemEditor
             {
                 _editorModule ??= await JsRuntime.InvokeAsync<IJSObjectReference>(
                     "import",
-                    "./_content/SufiChain.SufiPlatform.Menus.Blazor/menu-item-editor.js");
+                    "/_content/SufiChain.SufiPlatform.Menus.Blazor/menu-item-editor.js");
                 if (openLabelAdvanced)
                 {
                     await _editorModule.InvokeVoidAsync("openDetails", _labelAdvancedRef);
@@ -90,7 +90,7 @@ public partial class MenuItemEditor
         {
             _editorModule ??= await JsRuntime.InvokeAsync<IJSObjectReference>(
                 "import",
-                "./_content/SufiChain.SufiPlatform.Menus.Blazor/menu-item-editor.js");
+                "/_content/SufiChain.SufiPlatform.Menus.Blazor/menu-item-editor.js");
             await _editorModule.InvokeVoidAsync("focusField", fieldId);
         }
         catch (Exception)

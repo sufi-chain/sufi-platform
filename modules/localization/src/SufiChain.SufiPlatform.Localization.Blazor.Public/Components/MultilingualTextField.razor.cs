@@ -333,7 +333,7 @@ public partial class MultilingualTextField : ComponentBase
         {
             _focusModule ??= await Js.InvokeAsync<IJSObjectReference>(
                 "import",
-                "./_content/SufiChain.SufiPlatform.Localization.Blazor.Public/multilingual-text-field.js");
+                "/_content/SufiChain.SufiPlatform.Localization.Blazor.Public/multilingual-text-field.js");
             await _focusModule.InvokeVoidAsync("focus", elementId);
         }
         catch (Exception)

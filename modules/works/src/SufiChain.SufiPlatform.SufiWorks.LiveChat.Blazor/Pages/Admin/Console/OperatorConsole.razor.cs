@@ -1138,7 +1138,7 @@ public partial class OperatorConsole : LiveChatComponentBase, IAsyncDisposable
 
                     "import",
 
-                    "./_content/SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public/js/sufi-keyboard-inset.js");
+                    "/_content/SufiChain.SufiPlatform.SufiCom.Chat.Blazor.Public/js/sufi-keyboard-inset.js");
 
                 await module.InvokeVoidAsync("installKeyboardInset");
 

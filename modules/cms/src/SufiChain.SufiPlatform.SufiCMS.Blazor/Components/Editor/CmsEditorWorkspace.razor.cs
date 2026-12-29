@@ -18,7 +18,7 @@ namespace SufiChain.SufiPlatform.SufiCMS.Blazor.Components.Editor;
 /// </summary>
 public partial class CmsEditorWorkspace : CMSComponentBase, IDisposable
 {
-    private const string EditorModulePath = "./_content/SufiChain.SufiPlatform.SufiCMS.Blazor/cms-editor.js";
+    private const string EditorModulePath = "/_content/SufiChain.SufiPlatform.SufiCMS.Blazor/cms-editor.js";
 
     [Inject] private IJSRuntime JS { get; set; } = default!;
     [Inject] private CmsStyleReviewSession ChangeReview { get; set; } = default!;

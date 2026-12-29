@@ -28,7 +28,7 @@ public class ImageEditorInterop : IAsyncDisposable
         if (_module == null)
         {
             _module = await _jsRuntime.InvokeAsync<IJSObjectReference>(
-                "import", "./_content/SufiChain.SufiPlatform.FileManager.Blazor/js/filemanager-image-editor.js");
+                "import", "/_content/SufiChain.SufiPlatform.FileManager.Blazor/js/filemanager-image-editor.js");
         }
         return _module;
     }

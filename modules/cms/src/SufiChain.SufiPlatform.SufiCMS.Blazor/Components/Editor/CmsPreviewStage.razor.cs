@@ -47,7 +47,7 @@ public sealed class CmsEditorMessage
 /// </summary>
 public partial class CmsPreviewStage : CMSComponentBase, IAsyncDisposable
 {
-    private const string ModulePath = "./_content/SufiChain.SufiPlatform.SufiCMS.Blazor/cms-editor.js";
+    private const string ModulePath = "/_content/SufiChain.SufiPlatform.SufiCMS.Blazor/cms-editor.js";
     private const int MaxMessageTextLength = 64 * 1024;
 
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };

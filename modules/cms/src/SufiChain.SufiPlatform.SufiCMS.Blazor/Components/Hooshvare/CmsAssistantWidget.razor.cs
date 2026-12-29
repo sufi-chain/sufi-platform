@@ -15,7 +15,7 @@ namespace SufiChain.SufiPlatform.SufiCMS.Blazor.Components.Hooshvare;
 /// </summary>
 public partial class CmsAssistantWidget : CMSComponentBase, IDisposable
 {
-    private const string EditorModulePath = "./_content/SufiChain.SufiPlatform.SufiCMS.Blazor/cms-editor.js";
+    private const string EditorModulePath = "/_content/SufiChain.SufiPlatform.SufiCMS.Blazor/cms-editor.js";
 
     [Inject] protected CmsHooshvareConversationFactory ConversationFactory { get; set; } = default!;
     [Inject] private IJSRuntime JS { get; set; } = default!;

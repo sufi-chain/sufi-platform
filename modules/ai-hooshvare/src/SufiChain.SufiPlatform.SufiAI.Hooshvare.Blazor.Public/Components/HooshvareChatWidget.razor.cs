@@ -153,7 +153,7 @@ public partial class HooshvareChatWidget : AIHooshvarePublicComponentBase
     private ChatMessengerState? _subscribedState;
 
     private const string SafeAreaModulePath =
-        "./_content/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public/hooshvare-assistant-safe-area.js";
+        "/_content/SufiChain.SufiPlatform.SufiAI.Hooshvare.Blazor.Public/hooshvare-assistant-safe-area.js";
 
     private ElementReference _rootElement;
 
