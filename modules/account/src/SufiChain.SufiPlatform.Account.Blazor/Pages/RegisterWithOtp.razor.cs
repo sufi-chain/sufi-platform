@@ -43,8 +43,27 @@ public partial class RegisterWithOtp
 
     protected VerificationDeliveryChannel SelectedChannel { get; set; } = VerificationDeliveryChannel.Email;
 
+    protected bool PhoneFirstSignIn => Options?.PhoneFirstSignIn == true;
+
+    protected IReadOnlyList<VerificationDeliveryChannel> RegistrationChannels =>
+        PhoneFirstSignIn
+            ? (Options?.AvailableChannels.Where(channel => channel.IsPhoneChannel()).ToList()
+               ?? [])
+            : Options?.AvailableChannels ?? [];
+
     protected bool ShowChannelPicker =>
-        Options?.AvailableChannels.Count > 1;
+        RegistrationChannels.Count > 1;
+
+    protected bool ShowEmailField =>
+        SelectedChannel.IsPhoneChannel() && !PhoneFirstSignIn;
+
+    protected bool EmailRequired =>
+        ShowEmailField;
+
+    protected string RegisterInstructions =>
+        PhoneFirstSignIn
+            ? AccountL["RegisterWithOtpPhoneInstructions"]
+            : AccountL["RegisterWithOtpInstructions"];
 
     protected string IdentifierLabel =>
         SelectedChannel.IsPhoneChannel() ? L["PhoneNumber"] : L["Email"];
@@ -115,6 +134,14 @@ public partial class RegisterWithOtp
         }
 
         SelectedChannel = Options!.DefaultChannel;
+        if (PhoneFirstSignIn && !SelectedChannel.IsPhoneChannel())
+        {
+            var phoneChannel = RegistrationChannels.FirstOrDefault(channel => channel.IsPhoneChannel());
+            if (phoneChannel.IsPhoneChannel())
+            {
+                SelectedChannel = phoneChannel;
+            }
+        }
     }
 
     protected virtual string GetChannelLabel(VerificationDeliveryChannel channel) => channel switch
@@ -202,6 +229,11 @@ public partial class RegisterWithOtp
 
     protected virtual async Task OnVerifyCodeAsync()
     {
+        if (IsBusy)
+        {
+            return;
+        }
+
         if (!IsSelfRegistrationEnabled)
         {
             ErrorMessage = L["Sufi.Identity:SelfRegistrationDisabled"];
@@ -257,10 +289,18 @@ public partial class RegisterWithOtp
         if (string.IsNullOrWhiteSpace(RegistrationToken) ||
             string.IsNullOrWhiteSpace(UserName) ||
             string.IsNullOrWhiteSpace(Password) ||
-            (SelectedChannel.IsPhoneChannel() && string.IsNullOrWhiteSpace(EmailAddress)) ||
+            (EmailRequired && string.IsNullOrWhiteSpace(EmailAddress)) ||
             (!SelectedChannel.IsPhoneChannel() && string.IsNullOrWhiteSpace(PhoneNumber)))
         {
             ErrorMessage = L["PleaseEnterAllFields"];
+            return;
+        }
+
+        if (PhoneFirstSignIn &&
+            string.IsNullOrWhiteSpace(EmailAddress) &&
+            !RegistrationEmailResolver.IsValidMailboxLocalPart(UserName))
+        {
+            ErrorMessage = L["InvalidMailboxUserName"];
             return;
         }
 
@@ -274,7 +314,7 @@ public partial class RegisterWithOtp
                 RegistrationToken = RegistrationToken,
                 UserName = UserName,
                 EmailAddress = SelectedChannel.IsPhoneChannel()
-                    ? EmailAddress
+                    ? (string.IsNullOrWhiteSpace(EmailAddress) ? null : EmailAddress)
                     : Identifier,
                 PhoneNumber = SelectedChannel.IsPhoneChannel() ? Identifier : PhoneNumber,
                 Password = Password,
@@ -293,6 +333,15 @@ public partial class RegisterWithOtp
 
                 Navigation.NavigateTo(
                     "/account/confirm-phone?token=" + Uri.EscapeDataString(registered.PhoneConfirmationToken),
+                    forceLoad: true);
+                return;
+            }
+
+            if (!string.IsNullOrWhiteSpace(registered.LoginCompletionToken))
+            {
+                var returnUrlEnc = Uri.EscapeDataString(ReturnUrl ?? "/");
+                Navigation.NavigateTo(
+                    $"/account/complete-login?token={Uri.EscapeDataString(registered.LoginCompletionToken)}&returnUrl={returnUrlEnc}",
                     forceLoad: true);
                 return;
             }

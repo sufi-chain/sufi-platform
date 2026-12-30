@@ -86,6 +86,7 @@ public static class IdentitySettingNames
 
         public const string IsEnabled = OtpPrefix + ".IsEnabled";
         public const string AllowRegistration = OtpPrefix + ".AllowRegistration";
+        public const string PhoneFirstSignIn = OtpPrefix + ".PhoneFirstSignIn";
         public const string AllowLogin = OtpPrefix + ".AllowLogin";
         public const string DefaultChannel = OtpPrefix + ".DefaultChannel";
         public const string AllowedChannels = OtpPrefix + ".AllowedChannels";

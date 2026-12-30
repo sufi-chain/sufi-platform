@@ -173,6 +173,11 @@ public partial class LoginWithOtp
 
     protected virtual async Task OnVerifyAsync()
     {
+        if (IsBusy)
+        {
+            return;
+        }
+
         if (string.IsNullOrWhiteSpace(Identifier) || string.IsNullOrWhiteSpace(Code))
         {
             ErrorMessage = L["PleaseEnterAllFields"];

@@ -3,12 +3,15 @@
 @layout AccountLayout
 @using SufiChain.SufiPlatform.Account.Blazor.Components
 
+<link href="_content/SufiChain.SufiPlatform.Account.Blazor/css/otp-code-input.css" rel="stylesheet" />
+<script src="_content/SufiChain.SufiPlatform.Account.Blazor/js/otp-code-input.js"></script>
+
 <div class="account-page">
     <SbCard Class="account-card">
         <ChildContent>
             <SbStack Gap="4" Align="SbAlign.Center">
                 <SbHeading Level="2">@AccountL["RegisterWithOtp"]</SbHeading>
-                <SbText Color="SbColor.Muted">@AccountL["RegisterWithOtpInstructions"]</SbText>
+                <SbText Color="SbColor.Muted">@RegisterInstructions</SbText>
 
                 @if (!IsRegistrationStateKnown)
                 {
@@ -43,7 +46,7 @@
                                                Label="@AccountL["OtpDeliveryChannel"]"
                                                FullWidth="true"
                                                Color="SbColor.Primary">
-                                    @foreach (var channel in Options!.AvailableChannels)
+                                    @foreach (var channel in RegistrationChannels)
                                     {
                                         var option = channel;
                                         <SbToggleItem TValue="VerificationDeliveryChannel" Value="option">
@@ -82,11 +85,10 @@
                         {
                             <SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@Identifier</SbText>
                             <SbFormField Label="@AccountL["OtpCode"]" InputId="Code" Required="true">
-                                <SbTextField @bind-Value="Code"
-                                             Id="Code"
-                                             Type="text"
-                                             Placeholder="@AccountL["OtpCodePlaceholder"]"
-                                             AutoComplete="one-time-code" />
+                                <OtpCodeInput @bind-Value="Code"
+                                              Id="Code"
+                                              Disabled="IsBusy"
+                                              OnCompleted="OnVerifyCodeAsync" />
                             </SbFormField>
                             <SbButton Type="button"
                                       Color="SbColor.Primary"
@@ -101,7 +103,7 @@
                         }
                         else
                         {
-                            @if (SelectedChannel.IsPhoneChannel())
+                            @if (ShowEmailField)
                             {
                                 <SbFormField Label="@L["Email"]" InputId="RegistrationEmail" Required="true">
                                     <SbTextField @bind-Value="EmailAddress"
@@ -153,7 +155,10 @@
                         }
                     </SbStack>
 
-                    <SbLink Href="/account/register">@AccountL["RegisterWithPassword"]</SbLink>
+                    @if (!PhoneFirstSignIn)
+                    {
+                        <SbLink Href="/account/register">@AccountL["RegisterWithPassword"]</SbLink>
+                    }
                 }
             </SbStack>
         </ChildContent>

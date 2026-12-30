@@ -119,6 +119,7 @@
                 <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.OtpIsEnabled" Label="@IdentityL["Setting:OtpIsEnabled"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:OtpIsEnabled"]</SbText></div>
                 <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.OtpAllowLogin" Label="@IdentityL["Setting:OtpAllowLogin"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:OtpAllowLogin"]</SbText></div>
                 <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.OtpAllowRegistration" Label="@IdentityL["Setting:OtpAllowRegistration"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:OtpAllowRegistration"]</SbText></div>
+                <div class="sb-settings-choice"><SbCheckbox @bind-Value="_settings.OtpPhoneFirstSignIn" Label="@IdentityL["Setting:OtpPhoneFirstSignIn"]" /><SbText Variant="SbTextVariant.BodySmall" Color="SbColor.Muted">@IdentityL["SettingHint:OtpPhoneFirstSignIn"]</SbText></div>
                 <SbSimpleSelect TValue="VerificationDeliveryChannel"
                                 @bind-Value="OtpDefaultChannelValue"
                                 Label="@IdentityL["Setting:OtpDefaultChannel"]">

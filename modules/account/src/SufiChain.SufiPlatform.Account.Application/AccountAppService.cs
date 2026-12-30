@@ -30,6 +30,7 @@ public class AccountAppService : SufiApplicationService, IAccountAppService
     protected IOtpCodeStore OtpCodeStore { get; }
     protected OtpResendCooldownGuard ResendCooldownGuard { get; }
     protected IPhoneConfirmationSessionStore PhoneConfirmationSessions { get; }
+    protected IVerificationChannelAvailabilityChecker ChannelAvailabilityChecker { get; }
     new ISettingProvider SettingProvider { get; }
 
     public AccountAppService(
@@ -42,7 +43,8 @@ public class AccountAppService : SufiApplicationService, IAccountAppService
         IOtpCodeStore otpCodeStore,
         ISettingProvider settingProvider,
         OtpResendCooldownGuard resendCooldownGuard,
-        IPhoneConfirmationSessionStore phoneConfirmationSessions)
+        IPhoneConfirmationSessionStore phoneConfirmationSessions,
+        IVerificationChannelAvailabilityChecker channelAvailabilityChecker)
     {
         UserManager = userManager;
         UserRepository = userRepository;
@@ -54,6 +56,7 @@ public class AccountAppService : SufiApplicationService, IAccountAppService
         SettingProvider = settingProvider;
         ResendCooldownGuard = resendCooldownGuard;
         PhoneConfirmationSessions = phoneConfirmationSessions;
+        ChannelAvailabilityChecker = channelAvailabilityChecker;
     }
 
     [AllowAnonymous]
@@ -63,6 +66,11 @@ public class AccountAppService : SufiApplicationService, IAccountAppService
         if (!await SelfRegistrationPolicy.IsEnabledAsync(SettingProvider))
         {
             throw new BusinessException(IdentitySecurityErrorCodes.SelfRegistrationDisabled);
+        }
+
+        if (await OtpPhoneFirstRegistrationRules.IsEnabledAsync(SettingProvider, ChannelAvailabilityChecker))
+        {
+            throw new BusinessException(AccountErrorCodes.PhoneFirstRegistrationRequired);
         }
 
         await ValidateCaptchaAsync(input, CaptchaPurpose.Register);

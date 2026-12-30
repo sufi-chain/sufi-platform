@@ -28,6 +28,7 @@ public class SelfRegistrationDisabledTests
             null!,
             settings,
             null!,
+            null!,
             null!);
 
         var exception = await Should.ThrowAsync<BusinessException>(() => service.RegisterAsync(new RegisterDto

@@ -72,6 +72,7 @@ public class IdentitySettingsAppService : SettingsAppServiceBase, IIdentitySetti
                 IdentitySettingNames.TwoFactor.CodeDeliveryChannel, "Email"),
             OtpIsEnabled = await GetBoolAsync(IdentitySettingNames.Otp.IsEnabled),
             OtpAllowRegistration = await GetBoolAsync(IdentitySettingNames.Otp.AllowRegistration),
+            OtpPhoneFirstSignIn = await GetBoolAsync(IdentitySettingNames.Otp.PhoneFirstSignIn),
             OtpAllowLogin = await GetBoolAsync(IdentitySettingNames.Otp.AllowLogin),
             OtpDefaultChannel = await GetStringAsync(IdentitySettingNames.Otp.DefaultChannel, "Email"),
             OtpMaxAttemptsPerCode = await GetIntAsync(IdentitySettingNames.Otp.MaxAttemptsPerCode, 5),
@@ -189,6 +190,7 @@ public class IdentitySettingsAppService : SettingsAppServiceBase, IIdentitySetti
             BuildChannelList(input.TwoFactorAllowEmailChannel, input.TwoFactorAllowSmsChannel, input.TwoFactorAllowVoiceChannel));
         await SetBoolAsync(IdentitySettingNames.Otp.IsEnabled, input.OtpIsEnabled);
         await SetBoolAsync(IdentitySettingNames.Otp.AllowRegistration, input.OtpAllowRegistration);
+        await SetBoolAsync(IdentitySettingNames.Otp.PhoneFirstSignIn, input.OtpPhoneFirstSignIn);
         await SetBoolAsync(IdentitySettingNames.Otp.AllowLogin, input.OtpAllowLogin);
         await SetStringAsync(IdentitySettingNames.Otp.DefaultChannel, input.OtpDefaultChannel);
         await SetStringAsync(

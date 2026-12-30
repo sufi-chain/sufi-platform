@@ -11,4 +11,6 @@ public static class AccountErrorCodes
     public const string InvalidEmail = "Sufi.Account:InvalidEmail";
 
     public const string InvalidMailboxUserName = "Sufi.Account:InvalidMailboxUserName";
+
+    public const string PhoneFirstRegistrationRequired = "Sufi.Account:PhoneFirstRegistrationRequired";
 }

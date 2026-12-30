@@ -44,6 +44,7 @@ public class IdentitySettingDefinitionProvider : SettingDefinitionProvider
             new SettingDefinition(IdentitySettingNames.Tokens.OtpLength, "6", L("Setting:OtpLength")),
             new SettingDefinition(IdentitySettingNames.Otp.IsEnabled, "false", L("Setting:OtpIsEnabled")),
             new SettingDefinition(IdentitySettingNames.Otp.AllowRegistration, "false", L("Setting:OtpAllowRegistration")),
+            new SettingDefinition(IdentitySettingNames.Otp.PhoneFirstSignIn, "false", L("Setting:OtpPhoneFirstSignIn")),
             new SettingDefinition(IdentitySettingNames.Otp.AllowLogin, "false", L("Setting:OtpAllowLogin")),
             new SettingDefinition(IdentitySettingNames.Otp.DefaultChannel, "Email", L("Setting:OtpDefaultChannel")),
             new SettingDefinition(IdentitySettingNames.Otp.AllowedChannels, "Email", L("Setting:OtpAllowedChannels")),

@@ -70,6 +70,35 @@ public class CaptchaValidatorTests
     }
 
     [Fact]
+    public async Task Otp_send_uses_the_configured_captcha_provider()
+    {
+        var settings = Substitute.For<ISettingProvider>();
+        settings.GetOrNullAsync(IdentitySettingNames.Captcha.IsEnabled).Returns(bool.TrueString);
+        settings.GetOrNullAsync(IdentitySettingNames.Captcha.RequiredOnOtpSend).Returns(bool.TrueString);
+        var provider = Substitute.For<ICaptchaProvider>();
+        provider.Name.Returns("Recaptcha");
+        provider.ValidateAsync(Arg.Any<CaptchaValidationContext>(), Arg.Any<CancellationToken>())
+            .Returns(CaptchaValidationResult.Success());
+        var resolver = Substitute.For<ICaptchaProviderResolver>();
+        resolver.ResolveAsync(Arg.Any<CancellationToken>()).Returns(provider);
+        var validator = new CaptchaValidator(settings, resolver);
+
+        var result = await validator.ValidateAsync(new CaptchaValidationContext
+        {
+            Purpose = CaptchaPurpose.OtpSend,
+            Token = "recaptcha-token"
+        });
+
+        result.IsValid.ShouldBeTrue();
+        await resolver.Received(1).ResolveAsync(Arg.Any<CancellationToken>());
+        await provider.Received(1).ValidateAsync(
+            Arg.Is<CaptchaValidationContext>(context =>
+                context.Purpose == CaptchaPurpose.OtpSend &&
+                context.Token == "recaptcha-token"),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task Should_Ignore_Unreadable_Captcha_Flags()
     {
         var settings = Substitute.For<ISettingProvider>();

@@ -3,6 +3,9 @@
 @layout AccountLayout
 @using SufiChain.SufiPlatform.Account.Blazor.Components
 
+<link href="_content/SufiChain.SufiPlatform.Account.Blazor/css/otp-code-input.css" rel="stylesheet" />
+<script src="_content/SufiChain.SufiPlatform.Account.Blazor/js/otp-code-input.js"></script>
+
 <div class="account-page">
     <SbCard Class="account-card">
         <ChildContent>
@@ -71,11 +74,10 @@
                         else
                         {
                             <SbFormField Label="@AccountL["OtpCode"]" InputId="Code" Required="true">
-                                <SbTextField @bind-Value="Code"
-                                             Id="Code"
-                                             Type="text"
-                                             Placeholder="@AccountL["OtpCodePlaceholder"]"
-                                             AutoComplete="one-time-code" />
+                                <OtpCodeInput @bind-Value="Code"
+                                              Id="Code"
+                                              Disabled="IsBusy"
+                                              OnCompleted="OnVerifyAsync" />
                             </SbFormField>
                             <SbCheckbox @bind-Value="RememberMe" Label="@L["RememberMe"]" />
                             <SbButton Type="button"

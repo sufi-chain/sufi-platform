@@ -1,6 +1,10 @@
 @namespace SufiChain.SufiPlatform.Account.Blazor.Pages
 @page "/account/login-2fa"
 @layout AccountLayout
+@using SufiChain.SufiPlatform.Account.Blazor.Components
+
+<link href="_content/SufiChain.SufiPlatform.Account.Blazor/css/otp-code-input.css" rel="stylesheet" />
+<script src="_content/SufiChain.SufiPlatform.Account.Blazor/js/otp-code-input.js"></script>
 
 <div class="account-page">
     <SbCard Class="account-card">
@@ -22,12 +26,10 @@
                             @if (Options?.AllowAuthenticatorApp == true)
                             {
                                 <SbFormField Label="@AccountL["AuthenticatorCode"]" InputId="Code" Required="true">
-                                    <SbTextField @bind-Value="Input.Code"
-                                                 Id="Code"
-                                                 Type="text"
-                                                 Placeholder="@AccountL["AuthenticatorCodePlaceholder"]"
-                                                 AutoComplete="one-time-code"
-                                                 name="Input.Code" />
+                                    <OtpCodeInput @bind-Value="Input.Code"
+                                                  Id="Code"
+                                                  Name="Input.Code"
+                                                  Disabled="IsSubmitting" />
                                 </SbFormField>
                             }
 

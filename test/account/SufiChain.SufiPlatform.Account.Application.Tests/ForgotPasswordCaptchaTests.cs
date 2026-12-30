@@ -165,6 +165,7 @@ public class ForgotPasswordCaptchaTests
                 null!,
                 null!,
                 null!,
+                null!,
                 null!)
         {
             _floor = floor;

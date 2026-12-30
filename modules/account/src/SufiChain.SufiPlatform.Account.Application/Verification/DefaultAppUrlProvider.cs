@@ -14,6 +14,14 @@ public class DefaultAppUrlProvider : IAppUrlProvider, ITransientDependency
         Options = options.Value;
     }
 
+    public virtual Task<string> GetAppRootUrlAsync(string appName)
+    {
+        var rootUrl = Options.AppRootUrls.TryGetValue(appName, out var configuredRoot)
+            ? configuredRoot
+            : Options.DefaultRootUrl;
+        return Task.FromResult((rootUrl ?? string.Empty).TrimEnd('/'));
+    }
+
     public virtual Task<string> GetEmailConfirmationUrlAsync(
         string appName,
         Guid userId,

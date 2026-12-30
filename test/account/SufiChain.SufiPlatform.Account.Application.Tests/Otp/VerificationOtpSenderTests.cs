@@ -39,12 +39,15 @@ public class VerificationOtpSenderTests
     public async Task SendAsync_Should_Use_The_Otp_Route()
     {
         var smsSender = Substitute.For<ISmsSender>();
-        var sender = new SmsVerificationChannelSender(smsSender, NewRenderer());
+        var sender = new SmsVerificationChannelSender(smsSender, NewRenderer(), NewAppUrlProvider());
 
         await sender.SendAsync(NewMessage());
 
         await smsSender.Received(1).SendOtpAsync(Arg.Is<OtpMessage>(m =>
-            m.Phone == "+989121234567" && m.Code == "123456" && m.Purpose == OtpPurposes.Login));
+            m.Phone == "+989121234567" &&
+            m.Code == "123456" &&
+            m.Purpose == OtpPurposes.Login &&
+            m.Content.Contains("@localhost:45600 #123456")));
         await smsSender.DidNotReceiveWithAnyArgs().SendAsync(default!, default!);
         await smsSender.DidNotReceiveWithAnyArgs().QueueAsync(default!, default!);
     }
@@ -55,9 +58,20 @@ public class VerificationOtpSenderTests
         var smsSender = Substitute.For<ISmsSender>();
         smsSender.SendOtpAsync(Arg.Any<OtpMessage>())
             .Returns(Task.FromException(new InvalidOperationException("gateway down")));
-        var sender = new SmsVerificationChannelSender(smsSender, NewRenderer());
+        var sender = new SmsVerificationChannelSender(smsSender, NewRenderer(), NewAppUrlProvider());
 
         await Should.NotThrowAsync(() => sender.SendAsync(NewMessage()));
+    }
+
+    [Fact]
+    public void AppendWebOtpOrigin_Should_Add_The_Origin_Bound_Last_Line()
+    {
+        var body = SmsVerificationChannelSender.AppendWebOtpOrigin(
+            "Your code is 123456",
+            "https://localhost:45600",
+            "123456");
+
+        body.ShouldBe("Your code is 123456\n\n@localhost:45600 #123456");
     }
 
     [Theory]
@@ -81,6 +95,13 @@ public class VerificationOtpSenderTests
         Code = "123456",
         AppName = "Sufi"
     };
+
+    private static IAppUrlProvider NewAppUrlProvider()
+    {
+        var provider = Substitute.For<IAppUrlProvider>();
+        provider.GetAppRootUrlAsync(Arg.Any<string>()).Returns("https://localhost:45600");
+        return provider;
+    }
 
     private static ITemplateRenderer NewRenderer()
     {

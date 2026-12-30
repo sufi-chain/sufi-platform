@@ -73,6 +73,8 @@ public class IdentitySettingsDto
 
     public bool OtpAllowRegistration { get; set; }
 
+    public bool OtpPhoneFirstSignIn { get; set; }
+
     public bool OtpAllowLogin { get; set; }
 
     public string OtpDefaultChannel { get; set; } = "Email";

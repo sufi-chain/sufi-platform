@@ -217,6 +217,7 @@ public partial class IdentitySettingsGroup : SettingsComponentBase, IEditableSet
             TwoFactorAllowVoiceChannel = _settings.TwoFactorAllowVoiceChannel,
             OtpIsEnabled = _settings.OtpIsEnabled,
             OtpAllowRegistration = _settings.OtpAllowRegistration,
+            OtpPhoneFirstSignIn = _settings.OtpPhoneFirstSignIn,
             OtpAllowLogin = _settings.OtpAllowLogin,
             OtpDefaultChannel = _settings.OtpDefaultChannel,
             OtpAllowEmailChannel = _settings.OtpAllowEmailChannel,

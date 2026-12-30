@@ -23,12 +23,16 @@ public class SmsVerificationChannelSender : IVerificationChannelSender, ITransie
 
     protected ITemplateRenderer TemplateRenderer { get; }
 
+    protected IAppUrlProvider AppUrlProvider { get; }
+
     public SmsVerificationChannelSender(
         ISmsSender smsSender,
-        ITemplateRenderer templateRenderer)
+        ITemplateRenderer templateRenderer,
+        IAppUrlProvider appUrlProvider)
     {
         SmsSender = smsSender;
         TemplateRenderer = templateRenderer;
+        AppUrlProvider = appUrlProvider;
     }
 
     public virtual async Task SendAsync(VerificationMessage message)
@@ -44,6 +48,8 @@ public class SmsVerificationChannelSender : IVerificationChannelSender, ITransie
                 appName = message.AppName
             });
 
+        body = await AppendWebOtpOriginAsync(body, message);
+
         try
         {
             await SmsSender.SendOtpAsync(CreateOtpMessage(message, body));
@@ -55,6 +61,42 @@ public class SmsVerificationChannelSender : IVerificationChannelSender, ITransie
                 "Verification SMS for purpose {Purpose} could not be sent. ExceptionType={ExceptionType}",
                 message.Purpose,
                 ex.GetType().Name);
+        }
+    }
+
+    public static string AppendWebOtpOrigin(string body, string? rootUrl, string? code)
+    {
+        if (string.IsNullOrWhiteSpace(code) ||
+            string.IsNullOrWhiteSpace(rootUrl) ||
+            !Uri.TryCreate(rootUrl, UriKind.Absolute, out var uri) ||
+            string.IsNullOrWhiteSpace(uri.Authority))
+        {
+            return body;
+        }
+
+        var originLine = "@" + uri.Authority + " #" + code.Trim();
+        if (!string.IsNullOrEmpty(body) && body.Contains(originLine, StringComparison.Ordinal))
+        {
+            return body;
+        }
+
+        return (body ?? string.Empty).TrimEnd() + "\n\n" + originLine;
+    }
+
+    protected virtual async Task<string> AppendWebOtpOriginAsync(string body, VerificationMessage message)
+    {
+        try
+        {
+            var rootUrl = await AppUrlProvider.GetAppRootUrlAsync(message.AppName ?? string.Empty);
+            return AppendWebOtpOrigin(body, rootUrl, message.Code);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(
+                "WebOTP origin line could not be added for purpose {Purpose}. ExceptionType={ExceptionType}",
+                message.Purpose,
+                ex.GetType().Name);
+            return body;
         }
     }
 

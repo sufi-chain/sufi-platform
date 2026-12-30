@@ -82,14 +82,19 @@ public class AccountOtpAppService : SufiApplicationService, IAccountOtpAppServic
         var defaultChannel = await ChannelResolver.ResolveAsync(
             VerificationPurpose.OtpLogin,
             available.FirstOrDefault());
+        var allowRegistration = isEnabled &&
+                                await SettingProvider.IsTrueAsync(IdentitySettingNames.Otp.AllowRegistration) &&
+                                await IdentitySelfRegistrationRules.IsEnabledAsync(SettingProvider);
+        var phoneFirstSignIn = allowRegistration &&
+                               await SettingProvider.IsTrueAsync(IdentitySettingNames.Otp.PhoneFirstSignIn) &&
+                               available.Any(channel => channel.IsPhoneChannel());
 
         return new OtpOptionsDto
         {
             IsEnabled = isEnabled,
             AllowLogin = isEnabled && await SettingProvider.IsTrueAsync(IdentitySettingNames.Otp.AllowLogin),
-            AllowRegistration = isEnabled &&
-                                await SettingProvider.IsTrueAsync(IdentitySettingNames.Otp.AllowRegistration) &&
-                                await IdentitySelfRegistrationRules.IsEnabledAsync(SettingProvider),
+            AllowRegistration = allowRegistration,
+            PhoneFirstSignIn = phoneFirstSignIn,
             DefaultChannel = defaultChannel,
             AvailableChannels = available
         };
@@ -211,6 +216,7 @@ public class AccountOtpAppService : SufiApplicationService, IAccountOtpAppServic
         await EnsureOtpRegistrationEnabledAsync();
 
         var channel = await ChannelResolver.ResolveAsync(VerificationPurpose.OtpRegistration, input.Channel);
+        await EnsurePhoneFirstRegistrationChannelAsync(channel);
         var identifier = VerificationIdentifierHelper.NormalizeIdentifier(channel, input.Identifier);
 
         var result = new OtpSendResultDto
@@ -248,6 +254,7 @@ public class AccountOtpAppService : SufiApplicationService, IAccountOtpAppServic
         await EnsureOtpRegistrationEnabledAsync();
 
         var channel = await ChannelResolver.ResolveAsync(VerificationPurpose.OtpRegistration, input.Channel);
+        await EnsurePhoneFirstRegistrationChannelAsync(channel);
         var identifier = VerificationIdentifierHelper.NormalizeIdentifier(channel, input.Identifier);
 
         if (!await VerifyOtpCodeAsync(VerificationPurpose.OtpRegistration, channel, identifier, input.Code))
@@ -299,7 +306,8 @@ public class AccountOtpAppService : SufiApplicationService, IAccountOtpAppServic
         }
         else
         {
-            if (string.IsNullOrWhiteSpace(input.EmailAddress))
+            var phoneFirstSignIn = await IsPhoneFirstSignInAsync();
+            if (string.IsNullOrWhiteSpace(input.EmailAddress) && !phoneFirstSignIn)
             {
                 throw new BusinessException(AccountErrorCodes.InvalidEmail);
             }
@@ -311,6 +319,11 @@ public class AccountOtpAppService : SufiApplicationService, IAccountOtpAppServic
                         ? AccountErrorCodes.InvalidMailboxUserName
                         : AccountErrorCodes.InvalidEmail);
             }
+        }
+
+        if (await IsPhoneFirstSignInAsync() && verifiedIsEmail)
+        {
+            throw new BusinessException(IdentitySecurityErrorCodes.OtpDisabled);
         }
 
         var phone = verifiedIsEmail
@@ -363,6 +376,13 @@ public class AccountOtpAppService : SufiApplicationService, IAccountOtpAppServic
         {
             result.PhoneConfirmationToken = await PhoneConfirmationSessions.CreateAsync(user.Id);
         }
+        else if (LoginCompletionTokenStore.IsSupported)
+        {
+            result.LoginCompletionToken = await LoginCompletionTokenStore.CreateAsync(
+                user.Id,
+                input.ReturnUrl,
+                rememberMe: false);
+        }
 
         return result;
     }
@@ -371,6 +391,21 @@ public class AccountOtpAppService : SufiApplicationService, IAccountOtpAppServic
     {
         if (!await SettingProvider.IsTrueAsync(IdentitySettingNames.Otp.IsEnabled) ||
             !await SettingProvider.IsTrueAsync(IdentitySettingNames.Otp.AllowLogin))
+        {
+            throw new BusinessException(IdentitySecurityErrorCodes.OtpDisabled);
+        }
+    }
+
+    protected virtual async Task<bool> IsPhoneFirstSignInAsync()
+    {
+        return await SettingProvider.IsTrueAsync(IdentitySettingNames.Otp.IsEnabled) &&
+               await SettingProvider.IsTrueAsync(IdentitySettingNames.Otp.AllowRegistration) &&
+               await SettingProvider.IsTrueAsync(IdentitySettingNames.Otp.PhoneFirstSignIn);
+    }
+
+    protected virtual async Task EnsurePhoneFirstRegistrationChannelAsync(VerificationDeliveryChannel channel)
+    {
+        if (await IsPhoneFirstSignInAsync() && !channel.IsPhoneChannel())
         {
             throw new BusinessException(IdentitySecurityErrorCodes.OtpDisabled);
         }

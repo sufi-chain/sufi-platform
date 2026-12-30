@@ -23,6 +23,9 @@ public partial class Register
     protected IAccountAppService AccountAppService { get; set; } = default!;
 
     [Inject]
+    protected IAccountOtpAppService OtpAppService { get; set; } = default!;
+
+    [Inject]
     protected SignInManager<IdentityUser> SignInManager { get; set; } = default!;
 
     [Inject]
@@ -124,12 +127,36 @@ public partial class Register
         ExternalSchemes = namedSchemes.Where(scheme => enabled.Contains(scheme.Name)).ToList();
         IsSelfRegistrationEnabled = await IdentitySelfRegistrationRules.IsEnabledAsync(SettingProvider)
             && await SelfRegistrationPolicy.IsEnabledAsync(SettingProvider);
-        IsRegistrationStateKnown = true;
         IsOtpRegistrationEnabled = IsSelfRegistrationEnabled
             && await SettingProvider.IsTrueAsync(IdentitySettingNames.Otp.IsEnabled)
             && await SettingProvider.IsTrueAsync(IdentitySettingNames.Otp.AllowRegistration);
         RequiresPhoneConfirmation = await IdentityPhoneConfirmationRules.IsRequiredForRegistrationAsync(SettingProvider);
         PasswordMinLength = await SettingProvider.GetAsync(IdentitySettingNames.Password.RequiredLength, 6);
+
+        if (!IsExternalLogin && IsOtpRegistrationEnabled)
+        {
+            try
+            {
+                var otpOptions = await OtpAppService.GetOtpOptionsAsync();
+                if (otpOptions.PhoneFirstSignIn)
+                {
+                    var otpRegisterUrl = "/account/register-otp";
+                    if (!string.IsNullOrWhiteSpace(ReturnUrl))
+                    {
+                        otpRegisterUrl += "?returnUrl=" + Uri.EscapeDataString(ReturnUrl);
+                    }
+
+                    Navigation.NavigateTo(otpRegisterUrl, forceLoad: true);
+                    return;
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogWarning(ex, "OTP first sign-in options could not be loaded.");
+            }
+        }
+
+        IsRegistrationStateKnown = true;
     }
 
     protected virtual async Task OnRegisterAsync()
@@ -145,6 +172,20 @@ public partial class Register
             IsSelfRegistrationEnabled = false;
             ErrorMessage = L["Sufi.Identity:SelfRegistrationDisabled"];
             return;
+        }
+
+        try
+        {
+            var otpOptions = await OtpAppService.GetOtpOptionsAsync();
+            if (otpOptions.PhoneFirstSignIn)
+            {
+                Navigation.NavigateTo("/account/register-otp", forceLoad: true);
+                return;
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "OTP first sign-in options could not be loaded.");
         }
 
         Input ??= new RegisterInputModel();

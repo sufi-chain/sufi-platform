@@ -1,6 +1,10 @@
 @namespace SufiChain.SufiPlatform.Account.Blazor.Pages
 @page "/account/confirm-phone"
 @layout AccountLayout
+@using SufiChain.SufiPlatform.Account.Blazor.Components
+
+<link href="_content/SufiChain.SufiPlatform.Account.Blazor/css/otp-code-input.css" rel="stylesheet" />
+<script src="_content/SufiChain.SufiPlatform.Account.Blazor/js/otp-code-input.js"></script>
 
 <div class="account-page">
     <SbCard Class="account-card">
@@ -45,13 +49,12 @@
                     <form method="post" @onsubmit="OnConfirmAsync" @formname="confirm-phone" class="w-full">
                         <AntiforgeryToken />
                         <SbStack Gap="3">
-                            <SbFormField Label="@AccountL["ConfirmPhoneCode"]" InputId="Code" Required="true">
-                                <SbTextField @bind-Value="Code"
-                                             Id="Code"
-                                             Type="text"
-                                             AutoComplete="one-time-code"
-                                             name="Code" />
-                            </SbFormField>
+                    <SbFormField Label="@AccountL["ConfirmPhoneCode"]" InputId="Code" Required="true">
+                        <OtpCodeInput @bind-Value="Code"
+                                      Id="Code"
+                                      Name="Code"
+                                      Disabled="IsBusy" />
+                    </SbFormField>
                             @if (!string.IsNullOrEmpty(SuccessMessage))
                             {
                                 <SbAlert Severity="SbAlertSeverity.Success">@SuccessMessage</SbAlert>
