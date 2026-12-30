@@ -30,8 +30,8 @@ public static class SufiFinanceWalletsDbContextModelCreatingExtensions
                 wallet.OwnerType,
                 wallet.OwnerId,
                 wallet.CurrencyCode
-            }).IsUnique()
-                .HasFilter("[IsDeleted] = 0");
+            })
+                .IsUniqueForActiveRows(builder);
             entity.HasIndex(wallet => new { wallet.TenantId, wallet.Status });
 
             entity.HasMany(wallet => wallet.Entries)
@@ -63,8 +63,7 @@ public static class SufiFinanceWalletsDbContextModelCreatingExtensions
             entity.HasIndex(entry => new { entry.WalletId, entry.OccurredAt });
             entity.HasIndex(entry => new { entry.WalletId, entry.IdempotencyKey });
             entity.HasIndex(entry => new { entry.TenantId, entry.IdempotencyKey })
-                .IsUnique()
-                .HasFilter("[TenantId] IS NOT NULL");
+                .IsUnique();
             entity.HasIndex(entry => new { entry.WalletId, entry.SourceType, entry.SourceId });
             entity.HasIndex(entry => entry.ReservationId);
             entity.HasIndex(entry => entry.ReversalOfEntryId);
@@ -87,8 +86,7 @@ public static class SufiFinanceWalletsDbContextModelCreatingExtensions
             entity.HasIndex(reservation => new { reservation.WalletId, reservation.CreatedAt });
             entity.HasIndex(reservation => new { reservation.WalletId, reservation.IdempotencyKey });
             entity.HasIndex(reservation => new { reservation.TenantId, reservation.IdempotencyKey })
-                .IsUnique()
-                .HasFilter("[TenantId] IS NOT NULL");
+                .IsUnique();
             entity.HasIndex(reservation => new
             {
                 reservation.WalletId,
@@ -110,8 +108,8 @@ public static class SufiFinanceWalletsDbContextModelCreatingExtensions
             entity.Property(ledger => ledger.ConcurrencyStamp).IsConcurrencyToken();
 
             entity.HasIndex(ledger => ledger.SubjectTenantId)
-                .IsUnique()
-                .HasFilter("[IsDeleted] = 0");
+                
+                .IsUniqueForActiveRows(builder);
             entity.HasIndex(ledger => ledger.PlanId);
 
             entity.HasMany(ledger => ledger.IncludedLots)

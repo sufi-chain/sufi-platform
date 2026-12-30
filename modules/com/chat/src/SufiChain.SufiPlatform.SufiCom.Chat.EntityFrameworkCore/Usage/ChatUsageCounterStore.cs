@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using SufiChain.SufiPlatform.SufiCom.Chat.EntityFrameworkCore;
+using Volo.Abp.EntityFrameworkCore;
 
 namespace SufiChain.SufiPlatform.SufiCom.Chat.Usage;
 
@@ -99,7 +99,7 @@ public static class ChatUsageCounterStore
     }
 
     public static string SqlServerHostFilter =>
-        ChatDbContextModelCreatingExtensions.HostUsageCounterFilter("Microsoft.EntityFrameworkCore.SqlServer");
+        SufiIndexBuilderExtensions.RenderFilter(EfCoreDatabaseProvider.SqlServer, SufiIndexRule.IsNull("TenantId"));
 
     private static IQueryable<ChatUsageCounter> Matching(
         DbContext db,

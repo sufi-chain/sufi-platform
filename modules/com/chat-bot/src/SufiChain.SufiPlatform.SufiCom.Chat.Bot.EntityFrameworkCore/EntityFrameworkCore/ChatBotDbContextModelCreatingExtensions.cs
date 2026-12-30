@@ -30,7 +30,7 @@ public static class ChatBotDbContextModelCreatingExtensions
             b.Property(x => x.PromptVariablesJson).HasMaxLength(ChatBotConsts.MaxPromptVariablesJsonLength);
             b.Property(x => x.AiWorkspaceName).HasMaxLength(ChatBotConsts.MaxWorkspaceNameLength);
             b.Property(x => x.HandoffMode).IsRequired();
-            b.HasIndex(x => new { x.TenantId, x.Slug }).IsUnique().HasFilter("[IsDeleted] = 0");
+            b.HasIndex(x => new { x.TenantId, x.Slug }).IsUniqueForActiveRows(builder);
             b.HasIndex(x => new { x.TenantId, x.IsEnabled });
         });
 
@@ -82,7 +82,7 @@ public static class ChatBotDbContextModelCreatingExtensions
             b.ConfigureFullAuditedAggregateRoot();
             b.ConfigureMultiTenant();
             b.Property(x => x.Version).IsRequired();
-            b.HasIndex(x => new { x.TenantId, x.BotDefinitionId, x.Version }).IsUnique().HasFilter("[IsDeleted] = 0");
+            b.HasIndex(x => new { x.TenantId, x.BotDefinitionId, x.Version }).IsUniqueForActiveRows(builder);
             b.HasIndex(x => new { x.TenantId, x.BotDefinitionId, x.IsPublished });
             b.HasMany(x => x.Steps).WithOne().HasForeignKey(x => x.FlowId).IsRequired().OnDelete(DeleteBehavior.Cascade);
             b.Navigation(x => x.Steps).AutoInclude();
@@ -100,7 +100,7 @@ public static class ChatBotDbContextModelCreatingExtensions
             b.Property(x => x.ConnectorName).HasMaxLength(ChatBotConsts.MaxConnectorNameLength);
             b.Property(x => x.ExternalBotId).HasMaxLength(ChatBotConsts.MaxExternalBotIdLength);
             b.Property(x => x.EncryptedSecretsBlob).HasMaxLength(ChatBotConsts.MaxSecretLength);
-            b.HasIndex(x => new { x.TenantId, x.BindingKey }).IsUnique().HasFilter("[IsDeleted] = 0");
+            b.HasIndex(x => new { x.TenantId, x.BindingKey }).IsUniqueForActiveRows(builder);
             b.HasIndex(x => new { x.TenantId, x.ExternalBotId });
             b.HasIndex(x => new { x.TenantId, x.BotDefinitionId });
         });
@@ -139,7 +139,7 @@ public static class ChatBotDbContextModelCreatingExtensions
             b.Property(x => x.AnonymousVisitorId).HasMaxLength(ChatBotConsts.MaxAnonymousVisitorIdLength);
             b.Property(x => x.Status).IsRequired();
             b.Property(x => x.ChannelType).IsRequired();
-            b.HasIndex(x => new { x.TenantId, x.ChatSessionId }).IsUnique().HasFilter("[IsDeleted] = 0");
+            b.HasIndex(x => new { x.TenantId, x.ChatSessionId }).IsUniqueForActiveRows(builder);
             b.HasIndex(x => new { x.TenantId, x.BotDefinitionId, x.Status });
             b.HasMany(x => x.Path).WithOne().HasForeignKey(x => x.SessionStateId).IsRequired().OnDelete(DeleteBehavior.Cascade);
             b.HasMany(x => x.Answers).WithOne().HasForeignKey(x => x.SessionStateId).IsRequired().OnDelete(DeleteBehavior.Cascade);

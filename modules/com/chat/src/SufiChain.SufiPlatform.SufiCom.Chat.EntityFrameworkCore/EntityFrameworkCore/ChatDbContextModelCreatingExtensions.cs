@@ -6,6 +6,7 @@ using SufiChain.SufiPlatform.SufiCom.Chat.Participants;
 using SufiChain.SufiPlatform.SufiCom.Chat.Sessions;
 using SufiChain.SufiPlatform.SufiCom.Chat.Usage;
 using Volo.Abp;
+using Volo.Abp.EntityFrameworkCore;
 using Volo.Abp.EntityFrameworkCore.Modeling;
 
 namespace SufiChain.SufiPlatform.SufiCom.Chat.EntityFrameworkCore;
@@ -15,6 +16,12 @@ public static class ChatDbContextModelCreatingExtensions
     public static void ConfigureSufiComChat(this ModelBuilder builder, string? databaseProvider = null)
     {
         Check.NotNull(builder, nameof(builder));
+
+        if (builder.GetDatabaseProvider() == null &&
+            EfCoreDatabaseProviderHelper.GetDatabaseProviderOrNull(databaseProvider) is { } provider)
+        {
+            builder.SetDatabaseProvider(provider);
+        }
 
         builder.Entity<ChatSession>(b =>
         {
@@ -65,8 +72,7 @@ public static class ChatDbContextModelCreatingExtensions
             b.HasIndex(x => new { x.SessionId, x.CreationTime });
             b.HasIndex(x => new { x.TenantId, x.SessionId, x.CreationTime });
             b.HasIndex(x => new { x.AssistantOperationId, x.AssistantPartIndex })
-                .IsUnique()
-                .HasFilter(AssistantOperationIndexFilter(databaseProvider));
+                .IsUniqueWhere(builder, SufiIndexRule.IsNotNull("AssistantOperationId"), SufiIndexRule.ActiveRows);
         });
 
         builder.Entity<ChatQuestionCardReply>(b =>
@@ -90,7 +96,7 @@ public static class ChatDbContextModelCreatingExtensions
             b.Property(x => x.Question).IsRequired().HasMaxLength(ChatConsts.MaxQuestionCardQuestionLength);
             b.Property(x => x.AnswerText).HasMaxLength(ChatConsts.MaxQuestionCardAnswerLength);
             b.Property(x => x.SelectedReplyValue).HasMaxLength(ChatConsts.MaxQuestionCardReplyValueLength);
-            b.HasIndex(x => new { x.TenantId, x.MessageId }).IsUnique().HasFilter("[IsDeleted] = 0");
+            b.HasIndex(x => new { x.TenantId, x.MessageId }).IsUniqueForActiveRows(builder);
             b.HasIndex(x => new { x.TenantId, x.SessionId, x.CreationTime });
             b.HasMany(x => x.Replies).WithOne().HasForeignKey(x => x.QuestionCardId).IsRequired().OnDelete(DeleteBehavior.Cascade);
             b.Navigation(x => x.Replies).AutoInclude();
@@ -145,9 +151,8 @@ public static class ChatDbContextModelCreatingExtensions
             b.HasIndex(x => new { x.TenantId, x.CounterKey, x.Period, x.PeriodStart }).IsUnique();
             // SQL Server drops null TenantId rows from the index above. Host usage needs its own unique key.
             b.HasIndex(x => new { x.CounterKey, x.Period, x.PeriodStart })
-                .IsUnique()
-                .HasDatabaseName("IX_SufiCom.Chat.UsageDailyAggregates_HostCounter")
-                .HasFilter(HostUsageCounterFilter(databaseProvider));
+                .IsUniqueForHostRows(builder)
+                .HasDatabaseName("IX_SufiCom.Chat.UsageDailyAggregates_HostCounter");
             b.HasIndex(x => new { x.TenantId, x.PeriodStart });
         });
 
@@ -182,26 +187,5 @@ public static class ChatDbContextModelCreatingExtensions
             b.HasIndex(x => new { x.OperatorUserId, x.OperationKind, x.ReservedAt });
             b.HasIndex(x => new { x.TenantId, x.OperationKind, x.RecordedAt });
         });
-    }
-
-    /// <summary>
-    /// Rows without an assistant turn are left out of the unique index.
-    /// SQL Server and SQLite quote identifiers differently.
-    /// </summary>
-    private static string AssistantOperationIndexFilter(string? databaseProvider)
-    {
-        return databaseProvider?.Contains("Sqlite", StringComparison.OrdinalIgnoreCase) == true
-            ? "\"AssistantOperationId\" IS NOT NULL AND \"IsDeleted\" = 0"
-            : "[AssistantOperationId] IS NOT NULL AND [IsDeleted] = 0";
-    }
-
-    /// <summary>
-    /// Host rows have a null tenant. SQL Server and SQLite quote the filtered unique index differently.
-    /// </summary>
-    internal static string HostUsageCounterFilter(string? databaseProvider)
-    {
-        return databaseProvider?.Contains("Sqlite", StringComparison.OrdinalIgnoreCase) == true
-            ? "\"TenantId\" IS NULL"
-            : "[TenantId] IS NULL";
     }
 }

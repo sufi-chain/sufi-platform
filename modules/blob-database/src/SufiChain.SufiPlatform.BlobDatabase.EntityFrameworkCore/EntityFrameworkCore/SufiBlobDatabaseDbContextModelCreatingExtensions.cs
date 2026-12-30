@@ -23,11 +23,10 @@ public static class SufiBlobDatabaseDbContextModelCreatingExtensions
             b.HasIndex(x => x.Name)
                 .IsUnique()
                 .HasDatabaseName("IX_SufiBlobDatabase_BlobContainers_Host_Name")
-                .HasFilter("[TenantId] IS NULL");
+                .IsUniqueForHostRows(builder);
             b.HasIndex(x => new { x.TenantId, x.Name })
                 .IsUnique()
-                .HasDatabaseName("IX_SufiBlobDatabase_BlobContainers_TenantId_Name")
-                .HasFilter("[TenantId] IS NOT NULL");
+                .HasDatabaseName("IX_SufiBlobDatabase_BlobContainers_TenantId_Name");
             b.ApplyObjectExtensionMappings();
         });
 
@@ -45,11 +44,10 @@ public static class SufiBlobDatabaseDbContextModelCreatingExtensions
             b.HasIndex(x => new { x.ContainerId, x.Name })
                 .IsUnique()
                 .HasDatabaseName("IX_SufiBlobDatabase_Blobs_Host_ContainerId_Name")
-                .HasFilter("[TenantId] IS NULL");
+                .IsUniqueForHostRows(builder);
             b.HasIndex(x => new { x.TenantId, x.ContainerId, x.Name })
                 .IsUnique()
-                .HasDatabaseName("IX_SufiBlobDatabase_Blobs_TenantId_ContainerId_Name")
-                .HasFilter("[TenantId] IS NOT NULL");
+                .HasDatabaseName("IX_SufiBlobDatabase_Blobs_TenantId_ContainerId_Name");
             b.ApplyObjectExtensionMappings();
         });
 

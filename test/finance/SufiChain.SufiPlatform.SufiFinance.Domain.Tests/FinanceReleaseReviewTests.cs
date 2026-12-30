@@ -19,19 +19,19 @@ public class FinanceReleaseReviewTests
     {
         File.ReadAllText(Find(
                 "SufiChain.SufiPlatform.SufiFinance.EntityFrameworkCore/EntityFrameworkCore/SufiFinanceDbContextModelCreatingExtensions.cs"))
-            .ShouldContain(".HasFilter(\"[IsDeleted] = 0\")");
+            .ShouldContain(".IsUniqueForActiveRows(builder)");
         File.ReadAllText(Find(
                 "SufiChain.SufiPlatform.SufiFinance.Payments.EntityFrameworkCore/EntityFrameworkCore/SufiFinancePaymentsDbContextModelCreatingExtensions.cs"))
-            .ShouldContain("[GatewayReference] IS NOT NULL AND [IsDeleted] = 0");
+            .ShouldContain(".IsUniqueWhere(builder, SufiIndexRule.IsNotNull(\"GatewayReference\"), SufiIndexRule.ActiveRows)");
         File.ReadAllText(Find(
                 "SufiChain.SufiPlatform.SufiFinance.Wallets.EntityFrameworkCore/EntityFrameworkCore/SufiFinanceWalletsDbContextModelCreatingExtensions.cs"))
-            .ShouldContain(".HasFilter(\"[IsDeleted] = 0\")");
+            .ShouldContain(".IsUniqueForActiveRows(builder)");
         File.ReadAllText(Find(
                 "SufiChain.SufiPlatform.SufiFinance.Invoicing.EntityFrameworkCore/EntityFrameworkCore/SufiFinanceInvoicingDbContextModelCreatingExtensions.cs"))
-            .ShouldContain("[ExternalReference] IS NOT NULL AND [IsDeleted] = 0");
+            .ShouldContain(".IsUniqueWhere(builder, SufiIndexRule.IsNotNull(\"ExternalReference\"), SufiIndexRule.ActiveRows)");
         File.ReadAllText(Find(
                 "SufiChain.SufiPlatform.SufiFinance.ExchangeRates.EntityFrameworkCore/EntityFrameworkCore/SufiFinanceExchangeRatesDbContextModelCreatingExtensions.cs"))
-            .ShouldContain(".HasFilter(\"[IsDeleted] = 0\")");
+            .ShouldContain(".IsUniqueForActiveRows(builder)");
     }
 
     [Fact]

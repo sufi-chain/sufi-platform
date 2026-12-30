@@ -31,8 +31,8 @@ public static class SufiFeaturesDbContextModelCreatingExtensions
             b.Property(x => x.ProviderKey).HasMaxLength(FeatureValueConsts.MaxProviderKeyLength).IsRequired(false);
 
             b.HasIndex(x => new { x.Name, x.ProviderName, x.ProviderKey })
-                .IsUnique()
-                .HasFilter("[ProviderName] IS NOT NULL AND [ProviderKey] IS NOT NULL");
+                
+                .IsUniqueWhere(builder, SufiIndexRule.IsNotNull("ProviderName"), SufiIndexRule.IsNotNull("ProviderKey"));
 
             b.ApplyObjectExtensionMappings();
         });

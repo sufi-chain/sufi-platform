@@ -12,7 +12,7 @@ public class CrmReleaseGuardTests
         File.ReadAllText(FindRepoFile(
             "src", "SufiChain.SufiPlatform.SufiCRM.Contacts.EntityFrameworkCore",
             "EntityFrameworkCore", "ContactsDbContextModelCreatingExtensions.cs"))
-            .ShouldContain("[TelegramUserId] IS NOT NULL AND [IsDeleted] = 0");
+            .ShouldContain(".IsUniqueWhere(builder, SufiIndexRule.IsNotNull(\"TelegramUserId\"), SufiIndexRule.ActiveRows)");
 
         foreach (var mongo in new[]
                  {

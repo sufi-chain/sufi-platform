@@ -29,10 +29,10 @@ public class OpenIddictReleaseReviewTests
         ef.ShouldContain("tokenAuthorization.Status != OpenIddictConstants.Statuses.Valid");
         File.ReadAllText(Find(
                 "SufiChain.SufiPlatform.OpenIddict.EntityFrameworkCore/EntityFrameworkCore/OpenIddictDbContextModelCreatingExtensions.cs"))
-            .ShouldContain(".HasFilter(\"[IsDeleted] = 0 AND [ClientId] IS NOT NULL\")");
+            .ShouldContain(".IsUniqueForActiveRows(builder, SufiIndexRule.IsNotNull(\"ClientId\"))");
         File.ReadAllText(Find(
                 "SufiChain.SufiPlatform.OpenIddict.EntityFrameworkCore/EntityFrameworkCore/SufiOpenIddictDbContextModelCreatingExtensions.cs"))
-            .ShouldContain(".HasFilter(\"[IsDeleted] = 0 AND [Name] IS NOT NULL\")");
+            .ShouldContain(".IsUniqueForActiveRows(builder, SufiIndexRule.IsNotNull(\"Name\"))");
 
         var mongoIndexes = File.ReadAllText(Find(
             "SufiChain.SufiPlatform.OpenIddict.MongoDB/OpenIddictMongoDbContextExtensions.cs"));

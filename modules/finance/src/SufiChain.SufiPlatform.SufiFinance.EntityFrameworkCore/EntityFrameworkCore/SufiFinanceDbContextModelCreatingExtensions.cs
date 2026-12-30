@@ -33,8 +33,8 @@ public static class SufiFinanceDbContextModelCreatingExtensions
                 .HasPrecision(28, 12);
 
             entity.HasIndex(currency => new { currency.TenantId, currency.Code })
-                .IsUnique()
-                .HasFilter("[IsDeleted] = 0");
+                
+                .IsUniqueForActiveRows(builder);
             entity.HasIndex(currency => new { currency.TenantId, currency.IsActive });
             entity.HasIndex(currency => currency.BaseUnitCode);
         });
@@ -89,8 +89,8 @@ public static class SufiFinanceDbContextModelCreatingExtensions
                 .HasMaxLength(SufiFinanceAccountingConsts.DimensionNameLength);
             entity.Property(item => item.Status).HasConversion<int>();
             entity.HasIndex(item => new { item.TenantId, item.Code })
-                .IsUnique()
-                .HasFilter("[IsDeleted] = 0");
+                
+                .IsUniqueForActiveRows(builder);
             entity.HasMany(item => item.Values)
                 .WithOne()
                 .HasForeignKey(item => item.DimensionId)
@@ -149,8 +149,8 @@ public static class SufiFinanceDbContextModelCreatingExtensions
                 .IsRequired()
                 .HasMaxLength(SufiFinanceAccountingConsts.AccountNameLength);
             entity.HasIndex(item => new { item.TenantId, item.Code })
-                .IsUnique()
-                .HasFilter("[IsDeleted] = 0");
+                
+                .IsUniqueForActiveRows(builder);
         });
 
         builder.Entity<JournalEntry>(entity =>
@@ -183,8 +183,8 @@ public static class SufiFinanceDbContextModelCreatingExtensions
                     .HasColumnName("SourceEventId");
             });
             entity.HasIndex(item => new { item.TenantId, item.EntryNumber })
-                .IsUnique()
-                .HasFilter("[IsDeleted] = 0");
+                
+                .IsUniqueForActiveRows(builder);
             entity.HasIndex(item => new { item.TenantId, item.FiscalPeriodId, item.Status });
             entity.HasMany(item => item.Lines)
                 .WithOne()
@@ -237,8 +237,8 @@ public static class SufiFinanceDbContextModelCreatingExtensions
                 .IsRequired()
                 .HasMaxLength(SufiFinanceAccountingConsts.PostingRuleNameLength);
             entity.HasIndex(item => new { item.TenantId, item.RuleKey })
-                .IsUnique()
-                .HasFilter("[IsDeleted] = 0");
+                
+                .IsUniqueForActiveRows(builder);
             entity.HasIndex(item => new { item.TenantId, item.SourceType, item.IsActive });
             entity.OwnsMany(item => item.Lines, lines =>
             {

@@ -46,7 +46,7 @@ public static class ChannelModelCreatingExtensions
             b.ConfigureFullAuditedAggregateRoot();
             b.ConfigureMultiTenant();
             b.Property(x => x.Name).IsRequired().HasMaxLength(ChannelConsts.MaxNameLength);
-            b.HasIndex(x => new { x.TenantId, x.Name }).IsUnique().HasFilter("[IsDeleted] = 0");
+            b.HasIndex(x => new { x.TenantId, x.Name }).IsUniqueForActiveRows(builder);
         });
     }
 }

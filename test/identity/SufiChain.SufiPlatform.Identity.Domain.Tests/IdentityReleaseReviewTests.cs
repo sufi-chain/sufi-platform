@@ -10,10 +10,10 @@ public class IdentityReleaseReviewTests
     {
         File.ReadAllText(Find(
                 "SufiChain.SufiPlatform.Identity.EntityFrameworkCore/EntityFrameworkCore/SufiIdentityDbContextModelCreatingExtensions.cs"))
-            .ShouldContain(".HasFilter(\"[TenantId] IS NULL AND [IsDeleted] = 0\")");
+            .ShouldContain(".IsUniqueForHostRows(builder, SufiIndexRule.ActiveRows)");
         File.ReadAllText(Find(
                 "SufiChain.SufiPlatform.Identity.EntityFrameworkCore/EntityFrameworkCore/SufiIdentityDbContextModelCreatingExtensions.cs"))
-            .ShouldContain(".HasFilter(\"[TenantId] IS NOT NULL AND [IsDeleted] = 0\")");
+            .ShouldContain(".IsUniqueWhere(builder, SufiIndexRule.IsNotNull(\"TenantId\"), SufiIndexRule.ActiveRows)");
         File.ReadAllText(Find(
                 "SufiChain.SufiPlatform.Identity.MongoDB/MongoDB/SufiIdentityMongoDbContextExtensions.cs"))
             .ShouldContain("PartialFilterExpression = Builders<BsonDocument>.Filter.Eq(\"IsDeleted\", false)");

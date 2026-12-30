@@ -73,8 +73,8 @@ public static class TagsDbContextModelCreatingExtensions
             b.Property(x => x.Kind).HasDefaultValue(TagKind.Classification);
             b.Property(x => x.StableKey).HasMaxLength(TagEntityReference.MaxEntityTypeLength);
             b.HasIndex(x => new { x.TenantId, x.Scope, x.NormalizedName })
-                .IsUnique()
-                .HasFilter("[IsDeleted] = 0");
+                
+                .IsUniqueForActiveRows(builder);
             b.HasIndex(x => new { x.TenantId, x.Name });
             // Scope equality can use the unique index. A Contains filter still scans.
         });
@@ -85,8 +85,8 @@ public static class TagsDbContextModelCreatingExtensions
             b.ConfigureByConvention();
             b.Property(x => x.EntityType).IsRequired().HasMaxLength(TagScopeConsts.MaxEntityTypeLength);
             b.HasIndex(x => new { x.TenantId, x.EntityType, x.EntityId, x.TagId })
-                .IsUnique()
-                .HasFilter(null);
+                
+                .IsUniqueIncludingNulls(builder);
             b.HasIndex(x => new { x.TenantId, x.EntityType, x.EntityId });
             b.HasIndex(x => new { x.TenantId, x.TagId });
         });

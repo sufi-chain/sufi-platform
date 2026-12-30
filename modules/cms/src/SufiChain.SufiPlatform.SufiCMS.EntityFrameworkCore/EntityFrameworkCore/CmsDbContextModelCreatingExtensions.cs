@@ -27,8 +27,8 @@ public static class CMSDbContextModelCreatingExtensions
             b.Property(x => x.ShowBreadcrumb).HasDefaultValue(false);
             b.Property(x => x.DefaultCulture).IsRequired().HasMaxLength(CMSConsts.MaxCultureLength);
             b.HasIndex(x => new { x.TenantId, x.Kind, x.Slug })
-                .IsUnique()
-                .HasFilter("[IsDeleted] = 0");
+                
+                .IsUniqueForActiveRows(builder);
             b.HasIndex(x => new { x.TenantId, x.Kind, x.Status });
             b.HasIndex(x => new { x.TenantId, x.LastModificationTime });
             // Title search is a Contains on the variant and will not seek an index.
@@ -93,7 +93,7 @@ public static class CMSDbContextModelCreatingExtensions
             b.Property(x => x.EnabledCultures).IsRequired().HasMaxLength(CMSConsts.MaxListLength);
             b.Property(x => x.DeliveryCorsOrigins).HasMaxLength(CMSConsts.MaxListLength);
             b.Property(x => x.PublicHosts).HasMaxLength(CMSConsts.MaxListLength);
-            b.HasIndex(x => x.TenantId).IsUnique().HasFilter("[IsDeleted] = 0");
+            b.HasIndex(x => x.TenantId).IsUniqueForActiveRows(builder);
         });
 
         builder.Entity<CmsPendingAction>(b =>
@@ -145,7 +145,7 @@ public static class CMSDbContextModelCreatingExtensions
             b.ConfigureByConvention();
             b.Property(x => x.FromPath).IsRequired().HasMaxLength(CMSConsts.MaxRouteLength);
             b.Property(x => x.ToPath).IsRequired().HasMaxLength(CMSConsts.MaxRouteLength);
-            b.HasIndex(x => new { x.TenantId, x.FromPath }).IsUnique().HasFilter("[IsDeleted] = 0");
+            b.HasIndex(x => new { x.TenantId, x.FromPath }).IsUniqueForActiveRows(builder);
         });
 
         builder.Entity<RobotsTxt>(b =>
@@ -173,7 +173,7 @@ public static class CMSDbContextModelCreatingExtensions
             b.ToTable(SufiCMSDbProperties.DbTablePrefix + "CommentThreads", SufiCMSDbProperties.DbSchema);
             b.ConfigureByConvention();
             b.Property(x => x.TargetType).IsRequired().HasMaxLength(CMSConsts.MaxNameLength);
-            b.HasIndex(x => new { x.TenantId, x.TargetType, x.TargetId }).IsUnique().HasFilter("[IsDeleted] = 0");
+            b.HasIndex(x => new { x.TenantId, x.TargetType, x.TargetId }).IsUniqueForActiveRows(builder);
         });
 
         builder.Entity<Comment>(b =>
@@ -191,7 +191,7 @@ public static class CMSDbContextModelCreatingExtensions
             b.ToTable(SufiCMSDbProperties.DbTablePrefix + "Reactions", SufiCMSDbProperties.DbSchema);
             b.ConfigureByConvention();
             b.Property(x => x.Kind).IsRequired().HasMaxLength(CMSConsts.MaxKeyLength);
-            b.HasIndex(x => new { x.TenantId, x.PageId, x.Kind }).IsUnique().HasFilter("[IsDeleted] = 0");
+            b.HasIndex(x => new { x.TenantId, x.PageId, x.Kind }).IsUniqueForActiveRows(builder);
         });
 
         builder.Entity<Rating>(b =>
@@ -199,7 +199,7 @@ public static class CMSDbContextModelCreatingExtensions
             b.ToTable(SufiCMSDbProperties.DbTablePrefix + "Ratings", SufiCMSDbProperties.DbSchema);
             b.ConfigureByConvention();
             b.Property(x => x.SessionKey).HasMaxLength(CMSConsts.MaxAnalyticsSessionKeyLength);
-            b.HasIndex(x => new { x.TenantId, x.PageId, x.UserId, x.SessionKey }).IsUnique().HasFilter("[IsDeleted] = 0");
+            b.HasIndex(x => new { x.TenantId, x.PageId, x.UserId, x.SessionKey }).IsUniqueForActiveRows(builder);
         });
 
         builder.Entity<CmsCustomDomain>(b =>
@@ -209,8 +209,8 @@ public static class CMSDbContextModelCreatingExtensions
             b.Property(x => x.Host).IsRequired().HasMaxLength(CMSConsts.MaxHostLength);
             b.Property(x => x.VerificationToken).IsRequired().HasMaxLength(CMSConsts.MaxHashLength);
             b.HasIndex(x => x.Host)
-                .IsUnique()
-                .HasFilter("[IsDeleted] = 0 AND [Status] = " + (int)CmsCustomDomainStatus.Verified);
+                
+                .IsUniqueForActiveRows(builder, SufiIndexRule.HasValue("Status", (int)CmsCustomDomainStatus.Verified));
             b.HasIndex(x => new { x.TenantId, x.Status });
         });
     }

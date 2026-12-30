@@ -15,7 +15,7 @@ public class FormsReleaseReviewTests
     {
         File.ReadAllText(Find(
                 "SufiChain.SufiPlatform.SufiForms.EntityFrameworkCore/EntityFrameworkCore/FormsDbContextModelCreatingExtensions.cs"))
-            .ShouldContain(".HasFilter(\"[IsDeleted] = 0\")");
+            .ShouldContain(".IsUniqueForActiveRows(builder)");
         File.ReadAllText(Find(
                 "SufiChain.SufiPlatform.SufiForms.MongoDB/MongoDB/FormsMongoDbContextExtensions.cs"))
             .ShouldContain("PartialFilterExpression = Builders<BsonDocument>.Filter.Eq(\"IsDeleted\", false)");

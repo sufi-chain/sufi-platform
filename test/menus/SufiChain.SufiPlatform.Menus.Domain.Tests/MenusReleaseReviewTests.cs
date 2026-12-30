@@ -45,7 +45,7 @@ public class MenusReleaseReviewTests
             .ShouldContain("AddHttpClientProxies");
         File.ReadAllText(Find(
                 "SufiChain.SufiPlatform.Menus.EntityFrameworkCore/EntityFrameworkCore/MenusDbContextModelCreatingExtensions.cs"))
-            .ShouldContain(".HasFilter(\"[IsDeleted] = 0\")");
+            .ShouldContain(".IsUniqueForActiveRows(builder)");
     }
 
     [Fact]

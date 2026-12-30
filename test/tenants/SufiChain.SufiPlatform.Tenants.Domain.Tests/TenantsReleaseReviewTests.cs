@@ -65,9 +65,9 @@ public class TenantsReleaseReviewTests
     {
         var ef = File.ReadAllText(Find(
             "SufiChain.SufiPlatform.Tenants.EntityFrameworkCore/EntityFrameworkCore/SufiTenantsDbContextModelCreatingExtensions.cs"));
-        ef.ShouldContain(".HasFilter(\"[DatabaseName] IS NOT NULL AND [IsDeleted] = 0\")");
-        ef.ShouldContain(".HasFilter(\"[PrimarySubdomain] IS NOT NULL AND [IsDeleted] = 0\")");
-        ef.ShouldContain(".HasFilter(\"[IsDeleted] = 0\")");
+        ef.ShouldContain(".IsUniqueWhere(builder, SufiIndexRule.IsNotNull(\"DatabaseName\"), SufiIndexRule.ActiveRows)");
+        ef.ShouldContain(".IsUniqueWhere(builder, SufiIndexRule.IsNotNull(\"PrimarySubdomain\"), SufiIndexRule.ActiveRows)");
+        ef.ShouldContain(".IsUniqueForActiveRows(builder)");
 
         var mongo = File.ReadAllText(Find(
             "SufiChain.SufiPlatform.Tenants.MongoDB/MongoDB/SufiTenantsMongoDbContextExtensions.cs"));

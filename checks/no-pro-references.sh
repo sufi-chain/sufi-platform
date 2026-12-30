@@ -9,7 +9,7 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 fail=0
 # Split so this script file itself does not contain the forbidden vendor token.
 vendor_pat='fa''nap'
-path_pat='pro-modules|commercial-modules|sufi-licensing|sufi-saas|SufiLicensing|SufiChain\.SufiPlatform\.SufiSaas'
+path_pat='pro-modules|commercial-modules|sufi-run-server|sufi-licensing|sufi-saas|SufiLicensing|SufiChain\.SufiPlatform\.SufiSaas'
 
 echo "no-pro-references: scanning ${root}"
 

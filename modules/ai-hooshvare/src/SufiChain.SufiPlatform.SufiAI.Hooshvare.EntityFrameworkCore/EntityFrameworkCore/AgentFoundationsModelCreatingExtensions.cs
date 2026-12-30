@@ -76,8 +76,8 @@ public static class AgentFoundationsModelCreatingExtensions
             b.Property(x => x.PendingApprovalToolName).HasMaxLength(AgentFoundationsConsts.MaxToolNameLength);
             b.Property(x => x.PendingApprovalIdempotencyKey).HasMaxLength(AgentFoundationsConsts.MaxIdempotencyKeyLength);
             b.HasIndex(x => new { x.TenantId, x.RequestIdempotencyKey })
-                .IsUnique()
-                .HasFilter("[IsDeleted] = 0 AND [RequestIdempotencyKey] IS NOT NULL");
+                
+                .IsUniqueForActiveRows(builder, SufiIndexRule.IsNotNull("RequestIdempotencyKey"));
             b.HasIndex(x => new { x.TenantId, x.Status });
             b.HasMany(x => x.Steps).WithOne().HasForeignKey(x => x.RunId).IsRequired().OnDelete(DeleteBehavior.Cascade);
             b.HasMany(x => x.Artifacts).WithOne().HasForeignKey(x => x.RunId).IsRequired().OnDelete(DeleteBehavior.Cascade);
@@ -118,7 +118,7 @@ public static class AgentFoundationsModelCreatingExtensions
             b.ConfigureMultiTenant();
             b.Property(x => x.AgentKey).IsRequired().HasMaxLength(AgentFoundationsConsts.MaxAgentKeyLength);
             b.Property(x => x.HooshvareKey).IsRequired().HasMaxLength(AgentFoundationsConsts.MaxHooshvareKeyLength);
-            b.HasIndex(x => new { x.TenantId, x.AgentKey, x.HooshvareKey }).IsUnique().HasFilter("[IsDeleted] = 0");
+            b.HasIndex(x => new { x.TenantId, x.AgentKey, x.HooshvareKey }).IsUniqueForActiveRows(builder);
         });
 
         builder.Entity<AgentSemanticFactRecord>(b =>
@@ -160,7 +160,7 @@ public static class AgentFoundationsModelCreatingExtensions
             b.Property(x => x.SubjectId).IsRequired().HasMaxLength(64);
             b.Property(x => x.MemoryKey).IsRequired().HasMaxLength(128);
             b.Property(x => x.MemoryValue).IsRequired().HasMaxLength(4000);
-            b.HasIndex(x => new { x.TenantId, x.RunId, x.MemoryKey }).IsUnique().HasFilter("[IsDeleted] = 0");
+            b.HasIndex(x => new { x.TenantId, x.RunId, x.MemoryKey }).IsUniqueForActiveRows(builder);
         });
 
         builder.Entity<AgentWorkingMemoryRecord>(b =>
@@ -181,7 +181,7 @@ public static class AgentFoundationsModelCreatingExtensions
             b.ConfigureByConvention();
             b.ConfigureFullAuditedAggregateRoot();
             b.ConfigureMultiTenant();
-            b.HasIndex(x => x.TenantId).IsUnique().HasFilter("[IsDeleted] = 0");
+            b.HasIndex(x => x.TenantId).IsUniqueForActiveRows(builder);
         });
 
         builder.Entity<AgentMemoryErasureRecord>(b =>
@@ -203,7 +203,7 @@ public static class AgentFoundationsModelCreatingExtensions
             b.Property(x => x.Name).IsRequired().HasMaxLength(ChatAgentDeskConsts.MaxNameLength);
             b.Property(x => x.Key).IsRequired().HasMaxLength(ChatAgentDeskConsts.MaxKeyLength);
             b.Property(x => x.StandingInstructions).IsRequired().HasMaxLength(ChatAgentDeskConsts.MaxInstructionsLength);
-            b.HasIndex(x => new { x.TenantId, x.OwnerUserId, x.Key }).IsUnique().HasFilter("[IsDeleted] = 0");
+            b.HasIndex(x => new { x.TenantId, x.OwnerUserId, x.Key }).IsUniqueForActiveRows(builder);
         });
 
         builder.Entity<ChatAgentSkill>(b =>

@@ -62,7 +62,7 @@ public class TagsReleaseReviewTests
         var ef = File.ReadAllText(Find(
             "SufiChain.SufiPlatform.Tags.EntityFrameworkCore/EntityFrameworkCore/TagsDbContextModelCreatingExtensions.cs"));
         ef.ShouldContain("b.HasIndex(x => new { x.TenantId, x.EntityType, x.EntityId, x.TagId })");
-        ef.ShouldContain(".HasFilter(null);");
+        ef.ShouldContain(".IsUniqueIncludingNulls(builder);");
 
         var mongo = File.ReadAllText(Find(
             "SufiChain.SufiPlatform.Tags.MongoDB/MongoDB/TagsMongoDbContextExtensions.cs"));

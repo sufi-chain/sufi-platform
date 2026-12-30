@@ -11,16 +11,16 @@ public class HelpDeskReleaseReviewTests
     {
         File.ReadAllText(Find(
                 "SufiChain.SufiPlatform.SufiWorks.LiveChat.EntityFrameworkCore/EntityFrameworkCore/LiveChatDbContextModelCreatingExtensions.cs"))
-            .ShouldContain("b.HasIndex(x => x.ChatSessionId).IsUnique().HasFilter(\"[IsDeleted] = 0\")");
+            .ShouldContain("b.HasIndex(x => x.ChatSessionId).IsUniqueForActiveRows(builder)");
         File.ReadAllText(Find(
                 "SufiChain.SufiPlatform.SufiWorks.LiveChat.EntityFrameworkCore/EntityFrameworkCore/LiveChatDbContextModelCreatingExtensions.cs"))
-            .ShouldContain("b.HasIndex(x => new { x.TenantId, x.EmbedToken }).IsUnique().HasFilter(\"[IsDeleted] = 0\")");
+            .ShouldContain("b.HasIndex(x => new { x.TenantId, x.EmbedToken }).IsUniqueForActiveRows(builder)");
         File.ReadAllText(Find(
                 "SufiChain.SufiPlatform.SufiWorks.KnowledgeBase.EntityFrameworkCore/EntityFrameworkCore/KnowledgeBaseDbContextModelCreatingExtensions.cs"))
-            .ShouldContain("b.HasIndex(x => new { x.ArticleId, x.LanguageCode }).IsUnique().HasFilter(\"[IsDeleted] = 0\")");
+            .ShouldContain("b.HasIndex(x => new { x.ArticleId, x.LanguageCode }).IsUniqueForActiveRows(builder)");
         File.ReadAllText(Find(
                 "SufiChain.SufiPlatform.SufiWorks.Ticketing.EntityFrameworkCore/EntityFrameworkCore/TicketingDbContextModelCreatingExtensions.cs"))
-            .ShouldContain("b.HasIndex(x => new { x.TenantId, x.Number }).IsUnique().HasFilter(\"[IsDeleted] = 0\")");
+            .ShouldContain("b.HasIndex(x => new { x.TenantId, x.Number }).IsUniqueForActiveRows(builder)");
 
         File.ReadAllText(Find(
                 "SufiChain.SufiPlatform.SufiWorks.LiveChat.MongoDB/MongoDB/LiveChatMongoDbContextExtensions.cs"))

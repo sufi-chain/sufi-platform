@@ -29,7 +29,7 @@ public static class LiveChatDbContextModelCreatingExtensions
            b.Property(x => x.AiWorkspaceId);
 
            b.HasIndex(x => x.TenantId);
-           b.HasIndex(x => x.ChatSessionId).IsUnique().HasFilter("[IsDeleted] = 0");
+           b.HasIndex(x => x.ChatSessionId).IsUniqueForActiveRows(builder);
            b.HasIndex(x => x.InboxId);
            b.HasIndex(x => x.ProjectId);
            b.HasIndex(x => x.TicketIntakeDraftId);
@@ -81,7 +81,6 @@ public static class LiveChatDbContextModelCreatingExtensions
                         ? LiveChatWidgetOptions.CreateDefault()
                         : JsonSerializer.Deserialize<LiveChatWidgetOptions>(value, JsonSerializerOptions.Default)
                           ?? LiveChatWidgetOptions.CreateDefault())
-                .HasColumnType("nvarchar(max)")
                 .IsRequired()
                 .Metadata.SetValueComparer(new ValueComparer<LiveChatWidgetOptions>(
                     (left, right) => JsonSerializer.Serialize(left ?? LiveChatWidgetOptions.CreateDefault(), JsonSerializerOptions.Default)
@@ -93,8 +92,8 @@ public static class LiveChatDbContextModelCreatingExtensions
             b.HasIndex(x => x.TenantId);
             b.HasIndex(x => x.ProjectId);
             b.HasIndex(x => x.Slug);
-            b.HasIndex(x => new { x.TenantId, x.EmbedToken }).IsUnique().HasFilter("[IsDeleted] = 0");
-            b.HasIndex(x => new { x.ProjectId, x.Slug }).IsUnique().HasFilter("[IsDeleted] = 0");
+            b.HasIndex(x => new { x.TenantId, x.EmbedToken }).IsUniqueForActiveRows(builder);
+            b.HasIndex(x => new { x.ProjectId, x.Slug }).IsUniqueForActiveRows(builder);
         });
 
         builder.Entity<OperatorPresence>(b =>

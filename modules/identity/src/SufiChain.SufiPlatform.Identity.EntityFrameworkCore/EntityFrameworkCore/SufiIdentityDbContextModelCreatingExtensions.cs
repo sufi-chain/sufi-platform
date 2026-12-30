@@ -39,19 +39,19 @@ public static class SufiIdentityDbContextModelCreatingExtensions
             b.HasIndex(u => u.NormalizedUserName)
                 .IsUnique()
                 .HasDatabaseName("IX_SufiIdentity_Users_Host_NormalizedUserName")
-                .HasFilter("[TenantId] IS NULL AND [IsDeleted] = 0");
+                .IsUniqueForHostRows(builder, SufiIndexRule.ActiveRows);
             b.HasIndex(u => new { u.TenantId, u.NormalizedUserName })
                 .IsUnique()
                 .HasDatabaseName("IX_SufiIdentity_Users_TenantId_NormalizedUserName")
-                .HasFilter("[TenantId] IS NOT NULL AND [IsDeleted] = 0");
+                .IsUniqueWhere(builder, SufiIndexRule.IsNotNull("TenantId"), SufiIndexRule.ActiveRows);
             b.HasIndex(u => u.NormalizedEmail)
                 .IsUnique()
                 .HasDatabaseName("IX_SufiIdentity_Users_Host_NormalizedEmail")
-                .HasFilter("[TenantId] IS NULL AND [IsDeleted] = 0");
+                .IsUniqueForHostRows(builder, SufiIndexRule.ActiveRows);
             b.HasIndex(u => new { u.TenantId, u.NormalizedEmail })
                 .IsUnique()
                 .HasDatabaseName("IX_SufiIdentity_Users_TenantId_NormalizedEmail")
-                .HasFilter("[TenantId] IS NOT NULL AND [IsDeleted] = 0");
+                .IsUniqueWhere(builder, SufiIndexRule.IsNotNull("TenantId"), SufiIndexRule.ActiveRows);
             b.HasIndex(u => u.UserName);
             b.HasIndex(u => u.Email);
 
@@ -136,11 +136,10 @@ public static class SufiIdentityDbContextModelCreatingExtensions
             b.HasIndex(r => r.NormalizedName)
                 .IsUnique()
                 .HasDatabaseName("IX_SufiIdentity_Roles_Host_NormalizedName")
-                .HasFilter("[TenantId] IS NULL");
+                .IsUniqueForHostRows(builder);
             b.HasIndex(r => new { r.TenantId, r.NormalizedName })
                 .IsUnique()
-                .HasDatabaseName("IX_SufiIdentity_Roles_TenantId_NormalizedName")
-                .HasFilter("[TenantId] IS NOT NULL");
+                .HasDatabaseName("IX_SufiIdentity_Roles_TenantId_NormalizedName");
 
             b.ApplyObjectExtensionMappings();
         });

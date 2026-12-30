@@ -29,8 +29,8 @@ public static class ContactsDbContextModelCreatingExtensions
             b.HasIndex(x => new { x.TenantId, x.UserIdentityId });
             b.HasIndex(x => new { x.TenantId, x.Email });
             b.HasIndex(x => new { x.TenantId, x.TelegramUserId })
-                .IsUnique()
-                .HasFilter("[TelegramUserId] IS NOT NULL AND [IsDeleted] = 0");
+                
+                .IsUniqueWhere(builder, SufiIndexRule.IsNotNull("TelegramUserId"), SufiIndexRule.ActiveRows);
             b.HasIndex(x => x.InvitationToken);
         });
     }

@@ -13,8 +13,8 @@ public class EditionsReleaseReviewTests
         var ef = File.ReadAllText(Find(
             "SufiChain.SufiPlatform.Editions.EntityFrameworkCore/EntityFrameworkCore/EditionsDbContextModelCreatingExtensions.cs",
             "modules/editions/src"));
-        ef.ShouldContain("HasIndex(x => x.Name).IsUnique().HasFilter(\"[IsDeleted] = 0\")");
-        ef.ShouldContain("HasIndex(x => x.Code).IsUnique().HasFilter(\"[IsDeleted] = 0\")");
+        ef.ShouldContain("HasIndex(x => x.Name).IsUniqueForActiveRows(builder)");
+        ef.ShouldContain("HasIndex(x => x.Code).IsUniqueForActiveRows(builder)");
 
         var mongo = File.ReadAllText(Find(
             "SufiChain.SufiPlatform.Editions.MongoDB/MongoDB/EditionsMongoDbContextExtensions.cs",

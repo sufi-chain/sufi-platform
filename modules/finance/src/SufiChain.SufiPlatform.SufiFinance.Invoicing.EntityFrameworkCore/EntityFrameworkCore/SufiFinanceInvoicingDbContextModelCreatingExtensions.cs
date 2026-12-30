@@ -33,14 +33,14 @@ public static class SufiFinanceInvoicingDbContextModelCreatingExtensions
             entity.Property(invoice => invoice.ConcurrencyStamp).IsConcurrencyToken();
 
             entity.HasIndex(invoice => new { invoice.TenantId, invoice.InvoiceNumber })
-                .IsUnique()
-                .HasFilter("[IsDeleted] = 0");
+                
+                .IsUniqueForActiveRows(builder);
             entity.HasIndex(invoice => new { invoice.TenantId, invoice.CustomerUserId, invoice.Status });
             entity.HasIndex(invoice => new { invoice.TenantId, invoice.Status, invoice.DueDate });
             entity.HasIndex(invoice => invoice.PaymentRequestId);
             entity.HasIndex(invoice => new { invoice.TenantId, invoice.ExternalReference })
-                .IsUnique()
-                .HasFilter("[ExternalReference] IS NOT NULL AND [IsDeleted] = 0");
+                
+                .IsUniqueWhere(builder, SufiIndexRule.IsNotNull("ExternalReference"), SufiIndexRule.ActiveRows);
 
             entity.HasMany(invoice => invoice.LineItems)
                 .WithOne()

@@ -94,8 +94,8 @@ public class AIModuleReviewTests
             "SufiChain.SufiPlatform.SufiAI.EntityFrameworkCore",
             "EntityFrameworkCore",
             "AIDbContextModelCreatingExtensions.cs"));
-        ef.ShouldContain(".HasFilter(\"[IsDeleted] = 0\")");
-        ef.ShouldNotContain("[TenantId] IS NOT NULL");
+        ef.ShouldContain(".IsUniqueForActiveRows(builder)");
+        ef.ShouldNotContain("SufiIndexRule.IsNotNull(\"TenantId\")");
 
         var mongo = File.ReadAllText(AiPath(
             "src",

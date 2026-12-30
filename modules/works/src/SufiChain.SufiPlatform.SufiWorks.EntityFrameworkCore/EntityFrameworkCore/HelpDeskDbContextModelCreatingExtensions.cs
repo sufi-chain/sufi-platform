@@ -25,11 +25,11 @@ public static class HelpDeskDbContextModelCreatingExtensions
 
             b.HasIndex(x => x.TenantId);
             b.HasIndex(x => new { x.TenantId, x.Slug })
-                .IsUnique()
-                .HasFilter("[IsDeleted] = 0");
+                
+                .IsUniqueForActiveRows(builder);
             b.HasIndex(x => new { x.TenantId, x.Key })
-                .IsUnique()
-                .HasFilter("[Key] IS NOT NULL AND [IsDeleted] = 0");
+                
+                .IsUniqueWhere(builder, SufiIndexRule.IsNotNull("Key"), SufiIndexRule.ActiveRows);
             b.HasIndex(x => x.IsActive);
             b.HasIndex(x => new { x.TenantId, x.Name });
         });
@@ -52,8 +52,8 @@ public static class HelpDeskDbContextModelCreatingExtensions
             b.HasIndex(x => x.TenantId);
             b.HasIndex(x => x.ProjectId);
             b.HasIndex(x => new { x.TenantId, x.ProjectId, x.PrincipalKind, x.PrincipalId })
-                .IsUnique()
-                .HasFilter("[IsDeleted] = 0");
+                
+                .IsUniqueForActiveRows(builder);
             b.HasIndex(x => new { x.TenantId, x.PrincipalKind, x.PrincipalId });
         });
     }

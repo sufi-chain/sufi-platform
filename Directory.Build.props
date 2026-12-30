@@ -47,6 +47,11 @@
     <None Include="$(MSBuildThisFileDirectory)icon.png" Pack="true" PackagePath="\" Visible="false" />
   </ItemGroup>
 
+  <!-- One shared copy of the provider-aware unique index rules for every EF Core project. -->
+  <ItemGroup Condition="$(MSBuildProjectName.EndsWith('.EntityFrameworkCore'))">
+    <Compile Include="$(MSBuildThisFileDirectory)shared\SufiIndexBuilderExtensions.cs" Link="Shared\SufiIndexBuilderExtensions.cs" />
+  </ItemGroup>
+
   <!-- Lift vulnerable transitive packages that ABP and other dependencies still request. -->
   <ItemGroup>
     <PackageReference Include="System.Text.Json" Version="$(SystemTextJsonVersion)" />

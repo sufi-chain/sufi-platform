@@ -28,8 +28,8 @@ public static class SufiOpenIddictDbContextModelCreatingExtensions
             b.ConfigureByConvention();
 
             b.HasIndex(x => x.ClientId)
-                .IsUnique()
-                .HasFilter("[IsDeleted] = 0 AND [ClientId] IS NOT NULL");
+                
+                .IsUniqueForActiveRows(builder, SufiIndexRule.IsNotNull("ClientId"));
 
             b.Property(x => x.ApplicationType)
                 .HasMaxLength(OpenIddictApplicationConsts.ApplicationTypeMaxLength);
@@ -81,8 +81,8 @@ public static class SufiOpenIddictDbContextModelCreatingExtensions
             b.ConfigureByConvention();
 
             b.HasIndex(x => x.Name)
-                .IsUnique()
-                .HasFilter("[IsDeleted] = 0 AND [Name] IS NOT NULL");
+                
+                .IsUniqueForActiveRows(builder, SufiIndexRule.IsNotNull("Name"));
 
             b.Property(x => x.Name)
                 .HasMaxLength(OpenIddictScopeConsts.NameMaxLength);
@@ -97,8 +97,7 @@ public static class SufiOpenIddictDbContextModelCreatingExtensions
             b.ConfigureByConvention();
 
             b.HasIndex(x => x.ReferenceId)
-                .IsUnique()
-                .HasFilter("[ReferenceId] IS NOT NULL");
+                .IsUnique();
 
             b.HasIndex(x => new
             {

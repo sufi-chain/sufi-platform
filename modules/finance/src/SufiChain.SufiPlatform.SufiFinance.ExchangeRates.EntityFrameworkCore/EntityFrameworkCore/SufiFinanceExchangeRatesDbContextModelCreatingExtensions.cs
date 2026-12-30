@@ -44,8 +44,8 @@ public static class SufiFinanceExchangeRatesDbContextModelCreatingExtensions
             entity.Property(config => config.ConcurrencyStamp).IsConcurrencyToken();
 
             entity.HasIndex(config => new { config.TenantId, config.ProviderKey })
-                .IsUnique()
-                .HasFilter("[IsDeleted] = 0");
+                
+                .IsUniqueForActiveRows(builder);
             entity.HasIndex(config => new { config.TenantId, config.IsActive, config.Priority });
             entity.HasIndex(config => new { config.TenantId, config.LastTestSucceeded });
         });
