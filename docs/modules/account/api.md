@@ -33,15 +33,15 @@ Each row is a real method and path. Do not invent routes.
 
 | Method | Path | Auth | Body |
 |---|---|---|---|
-| `POST` | `/api/account/two-factor/authenticator-setup` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
-| `POST` | `/api/account/two-factor/complete-login` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | JSON body |
-| `POST` | `/api/account/two-factor/disable` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | JSON body |
-| `POST` | `/api/account/two-factor/enable` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | JSON body |
-| `GET` | `/api/account/two-factor/info` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
-| `GET` | `/api/account/two-factor/login-options` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
-| `GET` | `/api/account/two-factor/post-login-redirect` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
-| `POST` | `/api/account/two-factor/recovery-codes` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
-| `POST` | `/api/account/two-factor/send-code` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | JSON body |
+| `POST` | `/api/account/two-factor/authenticator-setup` | authenticated cookie; Sufi Run uses loopback X-SufiRun-Secret, X-SufiRun-Email, and X-SufiRun-Phone | none |
+| `POST` | `/api/account/two-factor/complete-login` | authenticated cookie; Sufi Run uses loopback X-SufiRun-Secret, X-SufiRun-Email, and X-SufiRun-Phone | JSON body |
+| `POST` | `/api/account/two-factor/disable` | authenticated cookie; Sufi Run uses loopback X-SufiRun-Secret, X-SufiRun-Email, and X-SufiRun-Phone | JSON body |
+| `POST` | `/api/account/two-factor/enable` | authenticated cookie; Sufi Run uses loopback X-SufiRun-Secret, X-SufiRun-Email, and X-SufiRun-Phone | JSON body |
+| `GET` | `/api/account/two-factor/info` | authenticated cookie; Sufi Run uses loopback X-SufiRun-Secret, X-SufiRun-Email, and X-SufiRun-Phone | none |
+| `GET` | `/api/account/two-factor/login-options` | authenticated cookie; Sufi Run uses loopback X-SufiRun-Secret, X-SufiRun-Email, and X-SufiRun-Phone | none |
+| `GET` | `/api/account/two-factor/post-login-redirect` | authenticated cookie; Sufi Run uses loopback X-SufiRun-Secret, X-SufiRun-Email, and X-SufiRun-Phone | none |
+| `POST` | `/api/account/two-factor/recovery-codes` | authenticated cookie; Sufi Run uses loopback X-SufiRun-Secret, X-SufiRun-Email, and X-SufiRun-Phone | none |
+| `POST` | `/api/account/two-factor/send-code` | authenticated cookie; Sufi Run uses loopback X-SufiRun-Secret, X-SufiRun-Email, and X-SufiRun-Phone | JSON body |
 
 ## Captcha
 
@@ -54,25 +54,25 @@ Each row is a real method and path. Do not invent routes.
 
 | Method | Path | Auth | Body |
 |---|---|---|---|
-| `POST` | `/api/account/dynamic-claims/refresh` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
+| `POST` | `/api/account/dynamic-claims/refresh` | authenticated cookie; Sufi Run uses loopback X-SufiRun-Secret, X-SufiRun-Email, and X-SufiRun-Phone | none |
 
 ## IdentityLinkUser
 
 | Method | Path | Auth | Body |
 |---|---|---|---|
-| `GET` | `/api/account/link-user` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
-| `POST` | `/api/account/link-user/generate-link-login-token` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
-| `POST` | `/api/account/link-user/generate-link-token` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
-| `POST` | `/api/account/link-user/is-linked` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | JSON body |
-| `POST` | `/api/account/link-user/link` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | JSON body |
-| `POST` | `/api/account/link-user/unlink` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | JSON body |
-| `POST` | `/api/account/link-user/verify-link-login-token` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | JSON body |
-| `POST` | `/api/account/link-user/verify-link-token` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | JSON body |
+| `GET` | `/api/account/link-user` | authenticated cookie; Sufi Run uses loopback X-SufiRun-Secret, X-SufiRun-Email, and X-SufiRun-Phone | none |
+| `POST` | `/api/account/link-user/generate-link-login-token` | authenticated cookie; Sufi Run uses loopback X-SufiRun-Secret, X-SufiRun-Email, and X-SufiRun-Phone | none |
+| `POST` | `/api/account/link-user/generate-link-token` | authenticated cookie; Sufi Run uses loopback X-SufiRun-Secret, X-SufiRun-Email, and X-SufiRun-Phone | none |
+| `POST` | `/api/account/link-user/is-linked` | authenticated cookie; Sufi Run uses loopback X-SufiRun-Secret, X-SufiRun-Email, and X-SufiRun-Phone | JSON body |
+| `POST` | `/api/account/link-user/link` | authenticated cookie; Sufi Run uses loopback X-SufiRun-Secret, X-SufiRun-Email, and X-SufiRun-Phone | JSON body |
+| `POST` | `/api/account/link-user/unlink` | authenticated cookie; Sufi Run uses loopback X-SufiRun-Secret, X-SufiRun-Email, and X-SufiRun-Phone | JSON body |
+| `POST` | `/api/account/link-user/verify-link-login-token` | authenticated cookie; Sufi Run uses loopback X-SufiRun-Secret, X-SufiRun-Email, and X-SufiRun-Phone | JSON body |
+| `POST` | `/api/account/link-user/verify-link-token` | authenticated cookie; Sufi Run uses loopback X-SufiRun-Secret, X-SufiRun-Email, and X-SufiRun-Phone | JSON body |
 
 ## Profile
 
 | Method | Path | Auth | Body |
 |---|---|---|---|
-| `GET` | `/api/account/my-profile` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
-| `PUT` | `/api/account/my-profile` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | JSON body |
-| `POST` | `/api/account/my-profile/change-password` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | JSON body |
+| `GET` | `/api/account/my-profile` | authenticated cookie; Sufi Run uses loopback X-SufiRun-Secret, X-SufiRun-Email, and X-SufiRun-Phone | none |
+| `PUT` | `/api/account/my-profile` | authenticated cookie; Sufi Run uses loopback X-SufiRun-Secret, X-SufiRun-Email, and X-SufiRun-Phone | JSON body |
+| `POST` | `/api/account/my-profile/change-password` | authenticated cookie; Sufi Run uses loopback X-SufiRun-Secret, X-SufiRun-Email, and X-SufiRun-Phone | JSON body |

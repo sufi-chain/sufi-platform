@@ -8,7 +8,7 @@ Each row is a real method and path. Do not invent routes.
 
 | Method | Path | Auth | Body |
 |---|---|---|---|
-| `GET` | `/api/app/user-lookup/{id}` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
-| `GET` | `/api/app/user-lookup/count` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | none |
-| `POST` | `/api/app/user-lookup/search` | authenticated cookie; SufiBot uses loopback X-SufiBot-Secret, X-SufiBot-Email, and X-SufiBot-Phone | JSON body |
+| `GET` | `/api/app/user-lookup/{id}` | authenticated cookie; Sufi Run uses loopback X-SufiRun-Secret, X-SufiRun-Email, and X-SufiRun-Phone | none |
+| `GET` | `/api/app/user-lookup/count` | authenticated cookie; Sufi Run uses loopback X-SufiRun-Secret, X-SufiRun-Email, and X-SufiRun-Phone | none |
+| `POST` | `/api/app/user-lookup/search` | authenticated cookie; Sufi Run uses loopback X-SufiRun-Secret, X-SufiRun-Email, and X-SufiRun-Phone | JSON body |
 
