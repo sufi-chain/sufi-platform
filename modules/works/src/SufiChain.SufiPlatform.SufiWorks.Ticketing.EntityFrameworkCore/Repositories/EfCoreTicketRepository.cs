@@ -257,7 +257,7 @@ public class EfCoreTicketRepository :
                 .ToList();
         }
 
-        query = ApplySorting(query, sorting);
+        query = await ApplyProviderSortingAsync(query, sorting);
 
         return await query
             .Skip(skipCount)
@@ -397,7 +397,28 @@ public class EfCoreTicketRepository :
             .ToListAsync(GetCancellationToken(cancellationToken));
     }
 
+    private async Task<IQueryable<Ticket>> ApplyProviderSortingAsync(IQueryable<Ticket> query, string? sorting)
+    {
+        if (sorting?.Contains("boardrank", StringComparison.OrdinalIgnoreCase) != true)
+        {
+            return ApplySorting(query, sorting);
+        }
+
+        var db = await GetDbContextAsync();
+        var collation = db.Database.ProviderName?.Contains("Npgsql", StringComparison.OrdinalIgnoreCase) == true
+            ? "C"
+            : SqlServerBinaryCollation;
+        return ApplySorting(query, sorting, collation);
+    }
+
+    private const string SqlServerBinaryCollation = "Latin1_General_BIN";
+
     protected virtual IQueryable<Ticket> ApplySorting(IQueryable<Ticket> query, string? sorting)
+    {
+        return ApplySorting(query, sorting, SqlServerBinaryCollation);
+    }
+
+    private static IQueryable<Ticket> ApplySorting(IQueryable<Ticket> query, string? sorting, string binaryCollation)
     {
         if (string.IsNullOrWhiteSpace(sorting))
         {
@@ -417,9 +438,9 @@ public class EfCoreTicketRepository :
             "creationtime" => descending ? query.OrderByDescending(x => x.CreationTime) : query.OrderBy(x => x.CreationTime),
             "boardrank" => descending
                 ? query.OrderBy(x => x.BoardRank == null || x.BoardRank == string.Empty)
-                    .ThenByDescending(x => EF.Functions.Collate(x.BoardRank, "Latin1_General_BIN"))
+                    .ThenByDescending(x => EF.Functions.Collate(x.BoardRank, binaryCollation))
                 : query.OrderBy(x => x.BoardRank == null || x.BoardRank == string.Empty)
-                    .ThenBy(x => EF.Functions.Collate(x.BoardRank, "Latin1_General_BIN")),
+                    .ThenBy(x => EF.Functions.Collate(x.BoardRank, binaryCollation)),
             _ => query.OrderByDescending(x => x.CreationTime)
         };
 
@@ -456,7 +477,7 @@ public class EfCoreTicketRepository :
         CancellationToken cancellationToken = default)
     {
         var query = await BuildRequesterQueryAsync(requesterUserId, workflowStatusIds, keyword);
-        query = ApplySorting(query, sorting);
+        query = await ApplyProviderSortingAsync(query, sorting);
 
         return await query
             .Skip(skipCount)
@@ -549,7 +570,7 @@ public class EfCoreTicketRepository :
         var query = await BuildTeamQueueQueryAsync(
             organizationUnitIds, unassignedOnly, workflowStatusIds, priority, slaStatus, keyword, restrictToProjectIds);
 
-        query = ApplySorting(query, sorting);
+        query = await ApplyProviderSortingAsync(query, sorting);
 
         return await query
             .Skip(skipCount)

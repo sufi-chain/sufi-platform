@@ -542,6 +542,12 @@ public class HelpDeskTicketInvoicePaymentHandler :
                 return true;
             }
 
+            // PostgreSQL unique_violation.
+            if (current is System.Data.Common.DbException { SqlState: "23505" })
+            {
+                return true;
+            }
+
             // SQLite has no SqlException.Number. 2067 is SQLITE_CONSTRAINT_UNIQUE.
             if (ReadInt32(current, "SqliteExtendedErrorCode") == 2067)
             {

@@ -44,7 +44,7 @@ public static class HelpDeskConsts
     /// <summary>Entity type stored on a ticket comment attachment file row.</summary>
     public const string TicketCommentAttachmentEntityType = "SufiWorks.TicketComment";
 
-    /// <summary>Entity type stored when SufiBot saves a file onto a HelpDesk project.</summary>
+    /// <summary>Entity type stored when Sufi Run saves a file onto a HelpDesk project.</summary>
     public const string ProjectAttachmentEntityType = "HelpDeskProject";
 
     public const string TicketCommentAttachmentFolderSegment = "TicketCommentAttachments";
