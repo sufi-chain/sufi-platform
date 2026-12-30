@@ -5,6 +5,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Minio;
+using SufiChain.SufiPlatform.FileManager.FileStructures;
 using SufiChain.SufiPlatform.FileManager.Localization;
 using System;
 using System.IO;
@@ -18,10 +19,14 @@ public class StorageConnectionTester : ITransientDependency
     public ILogger<StorageConnectionTester> Logger { get; set; } = NullLogger<StorageConnectionTester>.Instance;
 
     private readonly IStringLocalizer<SufiFileManagerResource> _localizer;
+    private readonly IStorageDatabaseConnectionProbe? _databaseProbe;
 
-    public StorageConnectionTester(IStringLocalizer<SufiFileManagerResource> localizer)
+    public StorageConnectionTester(
+        IStringLocalizer<SufiFileManagerResource> localizer,
+        IStorageDatabaseConnectionProbe? databaseProbe = null)
     {
         _localizer = localizer;
+        _databaseProbe = databaseProbe;
     }
 
     public virtual async Task<TestStorageConnectionResult> TestAsync(TestStorageConnectionInput input)
@@ -46,9 +51,17 @@ public class StorageConnectionTester : ITransientDependency
 
         try
         {
-            await using var conn = new SqlConnection(connStr);
-            await conn.OpenAsync();
-            await conn.CloseAsync();
+            if (_databaseProbe != null)
+            {
+                await _databaseProbe.ProbeAsync(connStr);
+            }
+            else
+            {
+                await using var conn = new SqlConnection(connStr);
+                await conn.OpenAsync();
+                await conn.CloseAsync();
+            }
+
             return Success("StorageConnectionSuccessful");
         }
         catch (Exception ex)
