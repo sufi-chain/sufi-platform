@@ -89,12 +89,16 @@ public class OtpPhoneFirstSignInTests
         registerOtp.ShouldContain("registered.LoginCompletionToken");
         registerOtp.ShouldContain("/account/complete-login?token=");
         registerOtp.ShouldContain("PhoneFirstSignIn");
+        registerOtp.ShouldContain("ShowPhoneField");
+        registerOtp.ShouldContain("AccountL[\"InvalidMailboxUserName\"]");
+        registerOtp.ShouldNotContain("= L[\"InvalidMailboxUserName\"]");
 
         var registerOtpMarkup = File.ReadAllText(Path.Combine(
             platform.FullName,
             "modules/account/src/SufiChain.SufiPlatform.Account.Blazor/Pages/RegisterWithOtp.razor"));
         registerOtpMarkup.ShouldContain("Purpose=\"CaptchaPurpose.OtpSend\"");
         registerOtpMarkup.ShouldContain("ShowEmailField");
+        registerOtpMarkup.ShouldContain("ShowPhoneField");
         registerOtpMarkup.ShouldContain("OtpCodeInput");
         registerOtpMarkup.ShouldContain("RegisterInstructions");
         registerOtpMarkup.ShouldNotContain("password=true");
@@ -106,6 +110,8 @@ public class OtpPhoneFirstSignInTests
         registerCode.ShouldContain("otpOptions.PhoneFirstSignIn");
         registerCode.ShouldNotContain("PasswordRegister");
         registerCode.ShouldContain("IsRegistrationStateKnown = true");
+        registerCode.ShouldContain("AccountL[\"InvalidMailboxUserName\"]");
+        registerCode.ShouldNotContain("= L[\"InvalidMailboxUserName\"]");
 
         var loginOtpMarkup = File.ReadAllText(Path.Combine(
             platform.FullName,
@@ -118,6 +124,26 @@ public class OtpPhoneFirstSignInTests
             "modules/account/src/SufiChain.SufiPlatform.Account.Blazor/Components/SufiCaptcha.razor.cs"));
         captcha.ShouldContain("CaptchaProviderNames.Recaptcha");
         captcha.ShouldContain("CaptchaPurpose.OtpSend");
+
+        var otpCss = File.ReadAllText(Path.Combine(
+            platform.FullName,
+            "modules/account/src/SufiChain.SufiPlatform.Account.Blazor/wwwroot/css/otp-code-input.css"));
+        otpCss.ShouldContain("--account-border-strong");
+        otpCss.ShouldContain("--sb-color-control-border");
+        otpCss.ShouldContain("input.account-otp-box");
+        otpCss.ShouldContain("border-style: solid");
+        otpCss.ShouldNotContain("var(--sb-border-color");
+
+        var confirmPhone = File.ReadAllText(Path.Combine(
+            platform.FullName,
+            "modules/account/src/SufiChain.SufiPlatform.Account.Blazor/Pages/ConfirmPhone.razor"));
+        confirmPhone.ShouldContain("!ConfirmedUserId.HasValue");
+
+        var login = File.ReadAllText(Path.Combine(
+            platform.FullName,
+            "modules/account/src/SufiChain.SufiPlatform.Account.Blazor/Pages/Login.razor"));
+        login.ShouldContain("IsRequiredToConfirmPhoneToSignInAsync");
+        login.ShouldContain("/account/confirm-phone?token=");
     }
 
     private static AccountOtpAppService CreateService(

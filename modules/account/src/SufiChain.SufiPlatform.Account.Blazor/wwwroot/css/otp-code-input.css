@@ -23,21 +23,36 @@
     direction: ltr;
 }
 
-.account-otp-box {
+/* Beat SufiBlazor's input reset, which sets border-style: none on theme-root inputs. */
+.sb-theme-root input.account-otp-box:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+input.account-otp-box {
+    box-sizing: border-box;
+    appearance: none;
+    -webkit-appearance: none;
     width: 2.75rem;
     height: 3rem;
+    padding: 0;
     text-align: center;
     font-size: 1.25rem;
     font-weight: 600;
-    border: 1px solid var(--sb-border-color, #d0d5dd);
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--account-border-strong, var(--sb-color-control-border, #5E716A));
     border-radius: 0.5rem;
-    background: var(--sb-surface, #fff);
-    color: inherit;
+    background: var(--account-surface-input, var(--sb-color-surface, #fff));
+    color: var(--account-text, var(--sb-color-text, #101F2C));
 }
 
-.account-otp-box:focus {
-    outline: 2px solid var(--sb-primary, #2563eb);
+.sb-theme-root input.account-otp-box:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):focus,
+input.account-otp-box:focus {
+    outline: 2px solid var(--account-primary, var(--sb-color-primary, #0067A5));
     outline-offset: 1px;
+    border-color: var(--account-primary, var(--sb-color-primary, #0067A5));
+}
+
+.sb-theme-root input.account-otp-box:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):disabled,
+input.account-otp-box:disabled {
+    opacity: 0.6;
 }
 
 @media (max-width: 420px) {
@@ -45,7 +60,8 @@
         gap: 0.35rem;
     }
 
-    .account-otp-box {
+    .sb-theme-root input.account-otp-box:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+    input.account-otp-box {
         width: 2.35rem;
         height: 2.75rem;
         font-size: 1.1rem;

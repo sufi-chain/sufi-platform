@@ -430,8 +430,7 @@ public abstract class SufiAccountController : AbpController
             }
 
             var settingProvider = HttpContext.RequestServices.GetRequiredService<ISettingProvider>();
-            if (await IdentityPhoneConfirmationRules.IsRequiredForRegistrationAsync(settingProvider) &&
-                !user.PhoneNumberConfirmed)
+            if (await IdentityPhoneConfirmationRules.IsRequiredToConfirmPhoneToSignInAsync(settingProvider, user, _userManager))
             {
                 return await RedirectToPhoneConfirmationAsync(user);
             }

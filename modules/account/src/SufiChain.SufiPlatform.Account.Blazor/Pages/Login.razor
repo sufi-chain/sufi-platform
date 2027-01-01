@@ -294,8 +294,7 @@
 
 		if (result.Succeeded)
 		{
-			if (await IdentityPhoneConfirmationRules.IsRequiredForRegistrationAsync(SettingProvider) &&
-			    !user.PhoneNumberConfirmed)
+			if (await IdentityPhoneConfirmationRules.IsRequiredToConfirmPhoneToSignInAsync(SettingProvider, user, UserManager))
 			{
 				await SignInManager.SignOutAsync();
 				if (await TryRedirectToPhoneConfirmationAsync(user, useHttpContext: true))
@@ -348,8 +347,7 @@
 
 	private async Task<bool> TryRedirectToPhoneConfirmationAsync(SufiChain.SufiPlatform.Identity.IdentityUser user, bool useHttpContext)
 	{
-		if (!await IdentityPhoneConfirmationRules.IsRequiredForRegistrationAsync(SettingProvider) ||
-		    user.PhoneNumberConfirmed)
+		if (!await IdentityPhoneConfirmationRules.IsRequiredToConfirmPhoneToSignInAsync(SettingProvider, user, UserManager))
 		{
 			return false;
 		}

@@ -130,6 +130,14 @@ public class IdentityDataSeeder : ITransientDependency, IIdentityDataSeeder
                 (await UserManager.AddToRoleAsync(adminUser, adminRoleName)).CheckErrors();
             }
 
+            // Seeded admin has no phone. Confirm the empty number so phone-first sign-in
+            // cannot lock the operator out of an already-seeded database.
+            if (adminUser.PhoneNumber.IsNullOrWhiteSpace() && !adminUser.PhoneNumberConfirmed)
+            {
+                adminUser.SetPhoneNumberConfirmed(true);
+                (await UserManager.UpdateAsync(adminUser)).CheckErrors();
+            }
+
             return result;
         }
     }

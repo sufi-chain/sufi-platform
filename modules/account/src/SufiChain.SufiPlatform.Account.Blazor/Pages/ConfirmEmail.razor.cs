@@ -176,13 +176,14 @@ public partial class ConfirmEmail : IDisposable
 
     protected virtual async Task<bool> RedirectToPhoneConfirmationIfNeededAsync()
     {
-        if (!UserId.HasValue || !await IdentityPhoneConfirmationRules.IsRequiredForRegistrationAsync(SettingProvider))
+        if (!UserId.HasValue)
         {
             return false;
         }
 
         var user = await UserManager.FindByIdAsync(UserId.Value.ToString());
-        if (user == null || user.PhoneNumberConfirmed)
+        if (user == null ||
+            !await IdentityPhoneConfirmationRules.IsRequiredToConfirmPhoneToSignInAsync(SettingProvider, user, UserManager))
         {
             return false;
         }

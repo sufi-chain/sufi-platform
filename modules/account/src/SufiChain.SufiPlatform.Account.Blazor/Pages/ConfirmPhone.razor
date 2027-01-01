@@ -16,6 +16,16 @@
                 {
                     <SbText Color="SbColor.Muted">@AccountL["ConfirmPhoneProcessing"]</SbText>
                 }
+                else if (!ConfirmedUserId.HasValue)
+                {
+                    @if (!string.IsNullOrEmpty(ErrorMessage))
+                    {
+                        <SbAlert Severity="SbAlertSeverity.Danger">@ErrorMessage</SbAlert>
+                    }
+                    <SbButton Color="SbColor.Primary" FullWidth="true" OnClick="@(() => Navigation.NavigateTo("/account/login", forceLoad: true))">
+                        @L["SignIn"]
+                    </SbButton>
+                }
                 else if (NeedsPhoneNumber)
                 {
                     <SbText>@AccountL["ConfirmPhoneEnterNumber"]</SbText>
