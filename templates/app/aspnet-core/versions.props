@@ -12,8 +12,8 @@
 
   <!-- Sufi Platform Package Versions -->
   <PropertyGroup>
-    <SufiVersion>0.1.0</SufiVersion>
-    <SufiBlazorVersion>0.1.0</SufiBlazorVersion>
+    <SufiVersion>0.1.0-rc.3</SufiVersion>
+    <SufiBlazorVersion>0.1.0-rc.3</SufiBlazorVersion>
   </PropertyGroup>
 
 
