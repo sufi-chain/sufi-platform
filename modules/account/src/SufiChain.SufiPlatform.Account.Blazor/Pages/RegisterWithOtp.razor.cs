@@ -57,6 +57,9 @@ public partial class RegisterWithOtp
     protected bool ShowEmailField =>
         SelectedChannel.IsPhoneChannel() && !PhoneFirstSignIn;
 
+    protected bool ShowPhoneField =>
+        !SelectedChannel.IsPhoneChannel();
+
     protected bool EmailRequired =>
         ShowEmailField;
 
@@ -300,7 +303,7 @@ public partial class RegisterWithOtp
             string.IsNullOrWhiteSpace(EmailAddress) &&
             !RegistrationEmailResolver.IsValidMailboxLocalPart(UserName))
         {
-            ErrorMessage = L["InvalidMailboxUserName"];
+            ErrorMessage = AccountL["InvalidMailboxUserName"];
             return;
         }
 

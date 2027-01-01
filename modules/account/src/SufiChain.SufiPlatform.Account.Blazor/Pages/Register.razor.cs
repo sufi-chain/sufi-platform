@@ -203,8 +203,8 @@ public partial class Register
         if (string.IsNullOrWhiteSpace(Input.EmailAddress) &&
             !RegistrationEmailResolver.IsValidMailboxLocalPart(Input.UserName))
         {
-            FieldErrors[AccountIdentityErrorMap.EmailField] = L["InvalidMailboxUserName"];
-            ErrorMessage = L["InvalidMailboxUserName"];
+            FieldErrors[AccountIdentityErrorMap.EmailField] = AccountL["InvalidMailboxUserName"];
+            ErrorMessage = AccountL["InvalidMailboxUserName"];
             return;
         }
 
