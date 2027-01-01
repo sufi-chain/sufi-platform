@@ -3,6 +3,7 @@ using Shouldly;
 using SufiChain.SufiPlatform.SufiWorks;
 using SufiChain.SufiPlatform.SufiWorks.Features;
 using SufiChain.SufiPlatform.SufiWorks.LiveChat.Data;
+using SufiChain.SufiPlatform.SufiWorks.LiveChat.Handoff;
 using SufiChain.SufiPlatform.SufiWorks.LiveChat.Inboxes;
 using SufiChain.SufiPlatform.SufiWorks.LiveChat.Repositories;
 using SufiChain.SufiPlatform.SufiWorks.Projects;
@@ -41,6 +42,10 @@ public class DefaultVisitorLiveChatInboxDataSeedContributorTests
         hostInbox.RequireContactBeforeChat.ShouldBeFalse();
         hostInbox.Slug.ShouldBe(HelpDeskVisitorSupport.InboxSlug);
         hostInbox.IsActive.ShouldBeTrue();
+        hostInbox.AiEnabled.ShouldBeTrue();
+        hostInbox.InitialHandoffMode.ShouldBe(LiveChatInitialHandoffMode.StartWithAi);
+        tenantInbox.AiEnabled.ShouldBeTrue();
+        tenantInbox.InitialHandoffMode.ShouldBe(LiveChatInitialHandoffMode.StartWithAi);
 
         fixture.Setting(null).ShouldBe(hostInbox.Id.ToString("D"));
         fixture.Setting(tenantId).ShouldBe(tenantInbox.Id.ToString("D"));
@@ -171,6 +176,29 @@ public class DefaultVisitorLiveChatInboxDataSeedContributorTests
         fixture.Setting(null).ShouldNotBe(inactive.Id.ToString("D"));
     }
 
+    [Fact]
+    public async Task Seed_starts_the_existing_visitor_inbox_with_customer_support_ai()
+    {
+        var fixture = new Fixture(liveChatEnabled: true);
+        var visitor = new LiveChatInboxConfig(
+            Guid.Parse("77777777-7777-7777-7777-777777777777"),
+            Guid.Parse("88888888-8888-8888-8888-888888888888"),
+            HelpDeskVisitorSupport.InboxName,
+            HelpDeskVisitorSupport.InboxSlug,
+            allowAnonymous: true,
+            aiEnabled: false);
+        visitor.SetRequireContactBeforeChat(false);
+        fixture.Place(null, visitor);
+        fixture.Remember(null, visitor.Id);
+
+        await fixture.Seed.SeedAsync(new DataSeedContext(null));
+
+        visitor.AiEnabled.ShouldBeTrue();
+        visitor.InitialHandoffMode.ShouldBe(LiveChatInitialHandoffMode.StartWithAi);
+        fixture.Setting(null).ShouldBe(visitor.Id.ToString("D"));
+        fixture.InboxesIn("HostDb").Count.ShouldBe(1);
+    }
+
     private sealed class Fixture
     {
         private readonly Dictionary<string, List<LiveChatInboxConfig>> _inboxes = new(StringComparer.Ordinal);
@@ -221,6 +249,8 @@ public class DefaultVisitorLiveChatInboxDataSeedContributorTests
                     Inboxes().Add(inbox);
                     return inbox;
                 });
+            inboxes.UpdateAsync(Arg.Any<LiveChatInboxConfig>(), Arg.Any<bool>(), Arg.Any<CancellationToken>())
+                .Returns(call => call.Arg<LiveChatInboxConfig>());
 
             settings.GetOrNullAsync(Arg.Any<string>(), Arg.Any<Guid?>(), Arg.Any<bool>())
                 .Returns(call => Setting(call.Arg<Guid?>()));

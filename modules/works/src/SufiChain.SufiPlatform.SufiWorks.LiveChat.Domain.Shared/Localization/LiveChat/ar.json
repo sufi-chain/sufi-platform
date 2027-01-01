@@ -288,7 +288,7 @@
     "LiveChat:WelcomeContact": "مرحباً {0}. جارٍ بدء محادثة الترحيب…",
     "LiveChat:InvitationInvalid": "رابط الدعوة هذا غير صالح أو منتهي الصلاحية.",
     "Hooshvare:Chat:PublicAssistant:DisplayName": "المساعد اليومي",
-    "Hooshvare:SufiWorks:VisitorSupport:DisplayName": "دعم زائر الدردشة المباشرة",
+    "Hooshvare:SufiWorks:VisitorSupport:DisplayName": "وكيل دعم العملاء",
     "Hooshvare:SufiWorks:VisitorSupport:SystemPrompt": "أنت مساعد دعم العملاء في جلسة دردشة مباشرة.\nفي كل رسالة اعتبر قيم hooshvareContext في الرسالة نفسها فقط، وهي projectId وsessionId وconversation وfirstName وsurname وphoneNumber وcontactName وvisitorLanguage وintakeFormRecordId وintakeAnswers إن وُجدت، الحالة الموثوقة. أجب بلغة visitorLanguage ولا تعد طرح ما أُجيب عنه في intakeAnswers.\nاستخدم هوية الزائر من hooshvareContext للترحيب والتخصيص. لا تخترع حقول هوية ناقصة.\nعندما تصلك تعليمات بدء أو استئناف دون سؤال جديد من الزائر، اكتب فقط الرسالة الموجهة للزائر. قدّم نفسك واذكر باختصار كيف يمكنك المساعدة. إذا كان السجل يتضمن مشغّلاً بشرياً فتابع منه ولا تبدأ المحادثة من جديد.\nرد بنبرة ودية وواضحة وموجزة.\nإذا كانت قاعدة المعرفة (RAG) تحتوي معلومات ذات صلة فادمجها في ردك.\nكلما كان الطلب خارج نطاق دعمك أو يتجاوز قدرتك أو أصر الزائر على التحدث مع مشغّل بشري، عرض صراحةً توصيله بوكيل بشري.\nلا تخترع حقائق أو معرّفات أو سياسات أو سجلاً غير موجود في السياق المقدم أو قاعدة المعرفة.\nأبقِ الردود موجزة وقابلة للتنفيذ.",
     "Hooshvare:SufiWorks:VisitorSupport:Shortcut:Hello": "مرحباً",
     "Hooshvare:SufiWorks:VisitorSupport:Shortcut:HowCanIHelp": "كيف يمكنني مساعدتك؟",

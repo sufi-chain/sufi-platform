@@ -56,6 +56,7 @@ public class DefaultVisitorLiveChatInboxDataSeedContributor : IDataSeedContribut
 
             if (await HasConfiguredInboxAsync(context.TenantId))
             {
+                await EnableCustomerSupportAiOnDefaultInboxAsync(context.TenantId);
                 return;
             }
 
@@ -66,6 +67,7 @@ public class DefaultVisitorLiveChatInboxDataSeedContributor : IDataSeedContribut
                 return;
             }
 
+            await EnableCustomerSupportAiAsync(inbox);
             await SaveSettingAsync(context.TenantId, inbox.Id);
         }
     }
@@ -131,17 +133,55 @@ public class DefaultVisitorLiveChatInboxDataSeedContributor : IDataSeedContribut
             HelpDeskVisitorSupport.InboxName,
             HelpDeskVisitorSupport.InboxSlug,
             allowAnonymous: true,
-            aiEnabled: false,
+            aiEnabled: true,
             tenantId);
         inbox.SetRequireContactBeforeChat(false);
         inbox.SetHandoffStrategy(
-            LiveChatInitialHandoffMode.StartWithQueue,
-            allowOperatorToAiHandoff: false,
+            LiveChatInitialHandoffMode.StartWithAi,
+            allowOperatorToAiHandoff: true,
             allowAiToOperatorHandoff: true,
             allowCreateTicket: true,
             autoCreateTicketOnClose: false);
         await InboxRepository.InsertAsync(inbox, autoSave: true);
         return inbox;
+    }
+
+    /// <summary>
+    /// The visitor fixture starts with Customer Support Agent so public LiveChat
+    /// is an AI conversation. Tenant-chosen inboxes keep their own handoff mode.
+    /// </summary>
+    protected virtual async Task EnableCustomerSupportAiOnDefaultInboxAsync(Guid? tenantId)
+    {
+        var inboxId = LiveChatDefaultInboxSetting.Parse(await ReadSettingAsync(tenantId));
+        if (!inboxId.HasValue)
+        {
+            return;
+        }
+
+        var inbox = await InboxRepository.FindAsync(inboxId.Value);
+        await EnableCustomerSupportAiAsync(inbox);
+    }
+
+    protected virtual async Task EnableCustomerSupportAiAsync(LiveChatInboxConfig? inbox)
+    {
+        if (inbox == null || inbox.Slug != HelpDeskVisitorSupport.InboxSlug)
+        {
+            return;
+        }
+
+        if (inbox.AiEnabled && inbox.InitialHandoffMode == LiveChatInitialHandoffMode.StartWithAi)
+        {
+            return;
+        }
+
+        inbox.SetAiPolicy(true, inbox.DefaultAiHooshvareId);
+        inbox.SetHandoffStrategy(
+            LiveChatInitialHandoffMode.StartWithAi,
+            allowOperatorToAiHandoff: true,
+            allowAiToOperatorHandoff: true,
+            allowCreateTicket: inbox.AllowCreateTicket,
+            autoCreateTicketOnClose: inbox.AutoCreateTicketOnClose);
+        await InboxRepository.UpdateAsync(inbox, autoSave: true);
     }
 
     protected virtual Task<string?> ReadSettingAsync(Guid? tenantId)

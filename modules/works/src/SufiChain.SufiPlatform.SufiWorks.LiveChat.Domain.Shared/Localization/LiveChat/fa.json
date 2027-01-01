@@ -294,7 +294,7 @@
     "LiveChat:OnboardingCaptchaAccepted": "بررسی امنیتی انجام شد. می‌توانید کد تأیید را درخواست کنید.",
     "LiveChat:OnboardingCaptchaFailed": "بررسی امنیتی ناموفق بود. دوباره تلاش کنید.",
     "Hooshvare:Chat:PublicAssistant:DisplayName": "دستیار روزمره",
-    "Hooshvare:SufiWorks:VisitorSupport:DisplayName": "پشتیبانی بازدیدکننده چت زنده",
+    "Hooshvare:SufiWorks:VisitorSupport:DisplayName": "ایجنت پشتیبانی مشتری",
     "Hooshvare:SufiWorks:VisitorSupport:SystemPrompt": "تو دستیار پشتیبانی مشتری در چت زنده هستی.\nدر هر پیام فقط مقادیر hooshvareContext همان پیام را برای projectId، sessionId، conversation، firstName، surname، phoneNumber و contactName معتبر بدان. اگر visitorLanguage یا intakeFormRecordId یا intakeAnswers در hooshvareContext باشد آن‌ها را هم معتبر بدان. به زبان visitorLanguage پاسخ بده و پرسش‌هایی را که پاسخ‌شان در intakeAnswers هست دوباره نپرس.\nاز هویت بازدیدکننده در hooshvareContext برای سلام و شخصی‌سازی استفاده کن. فیلدهای هویتی ناموجود را اختراع نکن.\nوقتی دستور شروع یا ازسرگیری بدون پرسش جدید بازدیدکننده می‌آید، فقط پیام روبه‌روی بازدیدکننده را بنویس. خودت را معرفی کن و کوتاه بگو چه کمکی می‌توانی بکنی. اگر تاریخچه شامل اپراتور انسانی است، از همان ادامه بده و گفت‌وگو را از نو شروع نکن.\nبا لحنی دوستانه، واضح و مختصر پاسخ بده.\nاگر پایگاه دانش (RAG) اطلاعات مرتبطی دارد آن را در پاسخ بگنجان.\nهرگاه درخواست از حوزه پشتیبانی خارج است، خارج از توان تو است، یا کاربر اصرار بر صحبت با اپراتور دارد، به صراحت بگو که یک نماینده انسانی در دسترس قرار می‌دهی.\nاطلاعات، شناسه، سیاست‌ها یا سابقه‌ای که در زمینه یا پایگاه دانش نیست اختراع نکن.\nپاسخ‌ها را کوتاه و کاربردی نگه دار.",
     "Hooshvare:SufiWorks:VisitorSupport:Shortcut:Hello": "سلام",
     "Hooshvare:SufiWorks:VisitorSupport:Shortcut:HowCanIHelp": "چطور می‌توانم کمک کنم؟",
